@@ -431,3 +431,12 @@ body.lv-v6 .lv-v6-rail-meter[hidden]{display:none}
  body.lv-v6 .lv-v6-catalog-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
  body.lv-v6 .lv-retail-native-card .product-card__content:has(.lv-v6-native-action){grid-template-columns:minmax(0,1fr) 44px}
 }
+
+/* Keep recommendation shelves contained at every viewport, including section grids. */
+body.lv-v6 .lv-beauty-pairings,body.lv-v6 .lv-beauty-pairings>.lv-container{min-width:0;max-width:100%}
+body.lv-v6 .lv-beauty-pairings__grid{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 42px)/4);gap:14px;width:100%;min-width:0;max-width:100%;margin:0;padding:0 0 4px;box-sizing:border-box;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:none;contain:inline-size}
+body.lv-v6 .lv-beauty-pairings__grid>*{width:100%;min-width:0;max-width:100%;box-sizing:border-box;scroll-snap-align:start}
+body.lv-v6 .lv-retail-card .lv-card__media{width:100%;min-width:0;max-width:100%}
+body.lv-v6 .lv-v6-price-row .lv-card__price{overflow-wrap:anywhere}
+@media(max-width:749px){body.lv-v6 .lv-beauty-pairings__grid{grid-auto-columns:calc((100% - 15px)/2.25);gap:12px}}
+@media(pointer:fine){body.lv-v6 .lv-beauty-pairings__grid{cursor:grab}}

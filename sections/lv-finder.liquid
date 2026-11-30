@@ -74,7 +74,7 @@
             {% if price_filter != blank or load_filters %}
               {% assign budget_values = section.settings.budget_values | split: ',' %}
               {% assign range_max = price_filter.range_max | divided_by: 100.0 %}
-              <div class="lv-finder__budgets" aria-label="{% if request.locale.iso_code == 'bn' %}বাজেট বাছাই করুন{% else %}Budget shortcuts{% endif %}" hidden>
+              <div class="lv-finder__budgets" role="group" aria-label="{% if request.locale.iso_code == 'bn' %}বাজেট বাছাই করুন{% else %}Budget shortcuts{% endif %}" hidden>
                 {% for raw_budget in budget_values limit: 8 %}
                   {% assign budget = raw_budget | strip | plus: 0 %}
                   {% if budget > 0 %}

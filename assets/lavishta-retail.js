@@ -3,7 +3,7 @@
  * Mouse dragging activates only after horizontal intent, then suppresses the
  * resulting accidental click. No interception of form buttons or touch scroll.
  */
-const selector = '.lv-product-rail,.lv-categories__rail,.lv-v6-edits,.lv-discovery-links__rail';
+const selector = '.lv-product-rail,.lv-categories__rail,.lv-v6-edits,.lv-discovery-links__rail,.lv-beauty-pairings__grid';
 const rails = new Map();
 const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : {matches:true};
 export function railProgress(scrollLeft, scrollWidth, clientWidth) {
