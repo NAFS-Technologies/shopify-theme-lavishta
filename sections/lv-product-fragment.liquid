@@ -2,6 +2,7 @@
 {%- if product != blank -%}
   <div data-lv-product-fragment data-handle="{{ product.handle | escape }}">
     <div data-lv-product-card>{% render 'lv-product-card', product: product %}</div>
+    {% if settings.lv_quick_view %}<template data-lv-quick-content>{% render 'lv-quick-view', product: product %}</template>{% endif %}
     <template data-lv-comparison>
       <div data-lv-product-heading>
         <a href="{{ product.url }}" class="lv-comparison-product">

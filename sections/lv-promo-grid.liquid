@@ -1,0 +1,139 @@
+{% if section.blocks.size > 0 %}
+  <section class="lv-container lv-section lv-promo-grid-section" aria-labelledby="lv-grid-{{ section.id }}">
+    <div class="lv-section-heading"><h2 id="lv-grid-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2></div>
+    <div class="lv-promo-grid" style="--lv-grid-columns: {{ section.settings.columns }};">
+      {% for block in section.blocks %}
+        {% assign target = block.settings.link | default: block.settings.collection.url %}
+        {% assign art = block.settings.image | default: block.settings.collection.image %}
+        {% if target != blank or request.design_mode %}
+          <article class="lv-promo-tile" {{ block.shopify_attributes }}>
+            {% if art != blank %}{{ art | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '320, 480, 720, 960, 1200', sizes: '(min-width: 990px) 40vw, 90vw', class: 'lv-promo-tile__image', alt: art.alt }}{% endif %}
+            <div class="lv-promo-tile__copy"><h3>{{ block.settings.title | default: block.settings.collection.title | escape }}</h3>{% if block.settings.body != blank %}<p>{{ block.settings.body | escape }}</p>{% endif %}{% if target != blank %}<a class="lv-text-link" href="{{ target }}">{{ block.settings.button | escape }}<span class="visually-hidden"> — {{ block.settings.title | default: block.settings.collection.title | escape }}</span></a>{% elsif request.design_mode %}<p class="lv-editor-note">Choose a destination.</p>{% endif %}</div>
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+{% schema %}
+{
+  "name": "Lavishta promotion grid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Explore more"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Desktop columns",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 2
+    }
+  ],
+  "max_blocks": 12,
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Campaign tile",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading"
+        },
+        {
+          "type": "textarea",
+          "id": "body",
+          "label": "Description"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "text",
+          "id": "button",
+          "label": "Link label",
+          "default": "Shop now"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lavishta campaign grid",
+      "settings": {
+        "heading": "Explore our latest campaigns"
+      },
+      "blocks": [
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        }
+      ]
+    },
+    {
+      "name": "Lavishta split campaigns",
+      "settings": {
+        "heading": "Find your next favorite",
+        "columns": 2
+      },
+      "blocks": [
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        }
+      ]
+    },
+    {
+      "name": "Lavishta gift campaigns",
+      "settings": {
+        "heading": "Gifts with purchase"
+      },
+      "blocks": [
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        }
+      ]
+    },
+    {
+      "name": "Lavishta volume offers",
+      "settings": {
+        "heading": "Buy more, save more"
+      },
+      "blocks": [
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

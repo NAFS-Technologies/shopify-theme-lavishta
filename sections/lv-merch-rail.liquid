@@ -1,0 +1,161 @@
+{% liquid
+  assign selected_collection = section.settings.collection
+  if section.settings.use_sale and selected_collection == blank
+    assign selected_collection = settings.lv_sale_collection
+  endif
+  assign selected_products = selected_collection.products
+  assign selected_url = selected_collection.url
+  if section.settings.use_current_collection and collection != blank
+    assign selected_products = collection.products
+    assign selected_url = collection.url
+  endif
+%}
+{% if selected_products.size > 0 or request.design_mode %}
+  <section class="lv-container lv-section lv-merch" style="--lv-rail-desktop: {{ section.settings.desktop_cards }}; --lv-rail-mobile: {{ section.settings.mobile_cards }};" aria-labelledby="lv-merch-{{ section.id }}">
+    <div class="lv-section-heading">
+      <div><h2 id="lv-merch-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div>
+      {% if selected_url != blank %}<a class="lv-text-link" href="{{ selected_url }}">{{ section.settings.link_label | escape }}</a>{% endif %}
+    </div>
+    {% if selected_products.size > 0 %}
+      <div class="lv-product-rail lv-merch-rail{% if section.settings.ranked %} lv-ranked-rail{% endif %}">
+        {% for product in selected_products limit: section.settings.product_limit %}
+          <div class="lv-merch-item">
+            {% if section.settings.ranked %}<span class="lv-rank"><span class="visually-hidden">Position </span>{{ forloop.index }}</span>{% endif %}
+            {% render 'lv-product-card', product: product, index: forloop.index %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}<p class="lv-editor-note">Select a populated collection to show this section.</p>{% endif %}
+  </section>
+{% endif %}
+{% schema %}
+{
+  "name": "Lavishta product rail",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Discover beauty"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_sale",
+      "label": "Use theme offers collection",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "use_current_collection",
+      "label": "Use current collection",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "ranked",
+      "label": "Number products in collection order",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "product_limit",
+      "label": "Product limit",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "desktop_cards",
+      "label": "Desktop visible cards",
+      "min": 3,
+      "max": 6,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "select",
+      "id": "mobile_cards",
+      "label": "Mobile visible cards",
+      "options": [
+        {
+          "value": "1.25",
+          "label": "1¼"
+        },
+        {
+          "value": "2.25",
+          "label": "2¼"
+        },
+        {
+          "value": "3.25",
+          "label": "3¼"
+        }
+      ],
+      "default": "2.25"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "View collection label",
+      "default": "View all"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lavishta featured products",
+      "settings": {}
+    },
+    {
+      "name": "Lavishta bestsellers",
+      "settings": {
+        "heading": "Bestsellers",
+        "ranked": true
+      }
+    },
+    {
+      "name": "Lavishta new arrivals",
+      "settings": {
+        "heading": "New arrivals"
+      }
+    },
+    {
+      "name": "Lavishta restocked",
+      "settings": {
+        "heading": "Back in stock"
+      }
+    },
+    {
+      "name": "Lavishta sale products",
+      "settings": {
+        "heading": "Shop the offers",
+        "use_sale": true
+      }
+    },
+    {
+      "name": "Lavishta brand products",
+      "settings": {
+        "heading": "Explore the collection",
+        "use_current_collection": true
+      }
+    },
+    {
+      "name": "Lavishta trending",
+      "settings": {
+        "heading": "Trending now"
+      }
+    }
+  ]
+}
+{% endschema %}

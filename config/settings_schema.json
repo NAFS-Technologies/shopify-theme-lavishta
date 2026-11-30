@@ -10,6 +10,10 @@
   {
     "name": "Lavishta storefront",
     "settings": [
+      {"type":"page","id":"lv_offers_page","label":"Offers landing page"},
+      {"type":"image_picker","id":"lv_menu_feature_image","label":"Mega menu campaign image"},
+      {"type":"url","id":"lv_menu_feature_link","label":"Mega menu campaign link"},
+      {"type":"text","id":"lv_menu_feature_label","label":"Mega menu campaign label","default":"Explore beauty"},
       {
         "type": "text",
         "id": "lv_wordmark",
@@ -61,6 +65,7 @@
   {
     "name": "Lavishta boosters",
     "settings": [
+      {"type":"checkbox","id":"lv_quick_view","label":"Product quick view","default":true},
       {
         "type": "checkbox",
         "id": "lv_wishlist",

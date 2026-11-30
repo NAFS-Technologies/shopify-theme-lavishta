@@ -18,6 +18,7 @@
                     {% if child.links.size > 0 %}<ul role="list">{% for grandchild in child.links %}<li><a href="{{ grandchild.url }}">{{ grandchild.title | escape }}</a></li>{% endfor %}</ul>{% endif %}
                   </div>
                 {% endfor %}
+                {% if mode == 'desktop' and settings.lv_menu_feature_image != blank and settings.lv_menu_feature_link != blank %}<a class="lv-mega-feature lv-mega-feature--image" href="{{ settings.lv_menu_feature_link }}">{{ settings.lv_menu_feature_image | image_url: width: 480 | image_tag: loading: 'lazy', widths: '240, 480', sizes: '240px', alt: '' }}<span>{{ settings.lv_menu_feature_label | escape }}</span></a>{% endif %}
               </div>
             </div>
           </details>
@@ -48,6 +49,6 @@
     <li><a href="{{ routes.search_url }}?type=product&amp;q=K-Beauty">{{ 'lavishta.navigation.kbeauty' | t }}</a></li>
     <li><details class="lv-nav-disclosure"><summary>{{ 'lavishta.navigation.brands' | t }}{% render 'lv-icon', name: 'chevron' %}</summary><div class="lv-mega-panel lv-mega-panel--brands"><p class="lv-mega-title">{{ 'lavishta.navigation.brands' | t }}</p><ul class="lv-mega-brand-list" role="list">{% for vendor in shop.vendors limit: 24 %}<li>{{ vendor | link_to_vendor }}</li>{% else %}<li><a href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a></li>{% endfor %}</ul>{% if settings.lv_brands_page != blank %}<a class="lv-mega-all" href="{{ settings.lv_brands_page.url }}">{{ 'lavishta.navigation.all_brands' | t }}</a>{% endif %}</div></details></li>
     <li><a href="{{ routes.all_products_collection_url }}?sort_by=best-selling">{{ 'lavishta.navigation.bestsellers' | t }}</a></li>
-    {% if settings.lv_sale_collection != blank %}<li><a class="lv-nav-sale" href="{{ settings.lv_sale_collection.url }}">{{ 'lavishta.navigation.offers' | t }}</a></li>{% endif %}
+    {% assign offers_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url %}{% if offers_url != blank %}<li><a class="lv-nav-sale" href="{{ offers_url }}">{{ 'lavishta.navigation.offers' | t }}</a></li>{% endif %}
   {% endif %}
 </ul>

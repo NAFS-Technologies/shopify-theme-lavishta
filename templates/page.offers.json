@@ -1,0 +1,28 @@
+{
+  "sections": {
+    "main": {
+      "type": "lv-offers-header",
+      "settings": {}
+    },
+    "deals": {
+      "type": "lv-merch-rail",
+      "settings": {
+        "heading": "Shop the offers",
+        "use_sale": true,
+        "product_limit": 8
+      }
+    },
+    "campaigns": {
+      "type": "lv-promo-grid",
+      "settings": {
+        "heading": "Current campaigns"
+      },
+      "disabled": true
+    }
+  },
+  "order": [
+    "main",
+    "deals",
+    "campaigns"
+  ]
+}

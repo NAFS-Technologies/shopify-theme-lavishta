@@ -1,0 +1,31 @@
+<section class="lv-container lv-section lv-offers-heading">
+  <h1 class="lv-heading">{{ page.title | default: section.settings.heading | escape }}</h1>
+  {% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}
+  {% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}
+  {% if settings.lv_sale_collection != blank %}<a class="lv-button" href="{{ settings.lv_sale_collection.url }}">Browse offers</a>{% endif %}
+</section>
+{% schema %}
+{
+  "name": "Lavishta offers header",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Offers"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lavishta offers heading",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}
