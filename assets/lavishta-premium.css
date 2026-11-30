@@ -85,7 +85,8 @@
 .lv-theme .lv-native-card-actions .lv-icon-button[aria-pressed="true"] svg{fill:#d900631a}
 .lv-theme .lv-card__badge,.lv-theme .product-badges__badge{font-size:.72rem;font-weight:650;letter-spacing:0;text-transform:none}
 .lv-theme .product-card__content [ref="productTitleLink"]{font-size:.9rem}
-.lv-theme .lv-product-rail{align-items:stretch}
+/* Keep screen-reader-only price labels inside the scrolling rail. */
+.lv-theme .lv-product-rail{position:relative;align-items:stretch}
 .lv-theme .lv-merch-item{height:100%}
 .lv-theme .lv-merch-item>.lv-card{height:100%}
 .lv-rail-controls{display:flex;justify-content:flex-end;gap:4px;margin:-12px 0 8px}
