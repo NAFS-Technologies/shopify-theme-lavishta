@@ -60,7 +60,7 @@
 %}
 
 <product-card
-  class="product-card size-style{% if product != blank and product.available == false %} lv-card--sold-out{% endif %}"
+  class="product-card lv-retail-native-card size-style{% if product != blank and product.available == false %} lv-card--sold-out{% endif %}"
   style="{% render 'size-style', settings: block_settings %}"
   data-product-id="{{ product.id }}"
   id="product-card-{{ block.id }}"

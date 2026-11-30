@@ -245,8 +245,8 @@
       ],
       "settings": {
         "eyebrow": "",
-        "heading": "Shop by category",
-        "link_label": "Shop all beauty",
+        "heading": "Categories",
+        "link_label": "Shop all",
         "link": "",
         "use_collection_product_image": false,
         "image_style": "icons"
@@ -380,8 +380,8 @@
       ],
       "settings": {
         "eyebrow": "",
-        "heading": "Featured brands",
-        "link_label": "Explore all brands",
+        "heading": "Shop by brand",
+        "link_label": "All brands",
         "link": "",
         "show_captions": false
       }
@@ -698,7 +698,8 @@
       ],
       "settings": {
         "heading": "Watch & shop"
-      }
+      },
+      "disabled": true
     },
     "lv_guides": {
       "type": "lv-beauty-guides",
@@ -725,10 +726,12 @@
     "lv_v2_bestsellers": {
       "type": "lv-merch-rail",
       "settings": {
-        "heading": "Bestsellers",
+        "heading": "Shop beauty",
         "desktop_cards": 5,
         "mobile_cards": "2.25",
-        "product_limit": 8
+        "product_limit": 8,
+        "collection": "all",
+        "link_label": "Shop all"
       }
     },
     "lv_v2_new": {
@@ -738,7 +741,8 @@
         "desktop_cards": 5,
         "mobile_cards": "2.25",
         "product_limit": 8,
-        "collection": "lavishta-new-arrivals"
+        "collection": "lavishta-new-arrivals",
+        "link_label": "View all"
       }
     },
     "lv_v2_discovery": {
@@ -813,11 +817,11 @@
     "hero",
     "categories",
     "lv_v2_bestsellers",
-    "brands",
     "lv_v2_new",
+    "brands",
+    "lv_v2_store",
     "campaign",
     "lv_video_edit",
-    "lv_v2_store",
     "discover",
     "lv_timed_campaign",
     "concerns",

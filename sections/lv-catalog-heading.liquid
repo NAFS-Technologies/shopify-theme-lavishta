@@ -1,0 +1,12 @@
+<header class="lv-container lv-retail-catalog-heading">
+  <h1>{{ collection.title | escape }}</h1>
+  {% if collection.description != blank %}
+    <details{% if section.settings.open_description %} open{% endif %}>
+      <summary>{% if request.locale.iso_code == 'bn' %}বিস্তারিত{% else %}About this collection{% endif %}</summary>
+      <div class="rte">{{ collection.description }}</div>
+    </details>
+  {% endif %}
+</header>
+{% schema %}
+{"name":"Collection heading","enabled_on":{"templates":["collection"]},"settings":[{"type":"checkbox","id":"open_description","label":"Show collection description","default":false}],"presets":[{"name":"Collection heading"}]}
+{% endschema %}

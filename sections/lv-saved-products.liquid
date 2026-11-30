@@ -1,4 +1,4 @@
-<div class="lv-container lv-section" data-lv-saved-section>
+<div class="lv-container lv-section lv-retail-saved" data-lv-saved-section>
   <lv-saved-products data-mode="{{ section.settings.mode }}" data-limit="{{ section.settings.limit }}"{% if section.settings.hide_empty and request.design_mode == false %} data-hide-empty{% endif %}>
     <header class="lv-section-heading"><div><p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% if template.name == 'page' %}<h1 class="lv-heading">{{ section.settings.heading | escape }}</h1>{% else %}<h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>{% endif %}</div></header>
     {%- if section.settings.mode == 'wishlist' -%}<p class="lv-list-note">{% if request.locale.iso_code == 'bn' %}আপনার পছন্দের পণ্য এই ব্রাউজারে সংরক্ষিত থাকবে।{% else %}Your saved favourites stay on this browser.{% endif %}</p>{%- endif -%}

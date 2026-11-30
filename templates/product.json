@@ -69,7 +69,7 @@
             "custom_width_mobile": 100,
             "height": "fit",
             "details_position": "flex-start",
-            "gap": 12,
+            "gap": 16,
             "sticky_details_desktop": true,
             "background_media": "none",
             "background_color": "",
@@ -306,8 +306,8 @@
         "gap": 32,
         "enable_sticky_add_to_cart": true,
         "background_color": "",
-        "padding-block-start": 16,
-        "padding-block-end": 28
+        "padding-block-start": 8,
+        "padding-block-end": 24
       }
     },
     "beauty_details": {
@@ -655,7 +655,8 @@
         "hide_empty": true,
         "empty_heading": "Your beauty discoveries start here.",
         "empty_text": "The products you explore will appear here, ready for another look."
-      }
+      },
+      "disabled": true
     }
   },
   "order": [
