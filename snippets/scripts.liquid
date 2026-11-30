@@ -4,9 +4,11 @@
   @param {object} [product] - The product object, available on product pages.
 {% enddoc %}
 
+{%- assign lv_experience_model_url = 'lavishta-experience-model.js' | asset_url -%}
 <script type="importmap">
   {
     "imports": {
+      {{ lv_experience_model_url | split: '?' | first | json }}: {{ lv_experience_model_url | json }},
       "@theme/overflow-list": "{{ 'overflow-list.js' | asset_url }}",
       "@theme/component": "{{ 'component.js' | asset_url }}",
       "@theme/dialog": "{{ 'dialog.js' | asset_url }}",
