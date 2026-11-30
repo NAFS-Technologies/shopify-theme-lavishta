@@ -90,8 +90,8 @@
         "horizontal_alignment_flex_direction_column": "center",
         "vertical_alignment_flex_direction_column": "center",
         "gap": 20,
-        "padding-block-start": 100,
-        "padding-block-end": 100
+        "padding-block-start": 64,
+        "padding-block-end": 64
       }
     },
     "product_list_iA96Tq": {
@@ -262,7 +262,8 @@
         "gap": 36,
         "padding-block-start": 48,
         "padding-block-end": 48
-      }
+      },
+      "disabled": true
     }
   },
   "order": [

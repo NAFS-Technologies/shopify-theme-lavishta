@@ -93,7 +93,8 @@
         "border_radius": 0,
         "padding-block-start": 20,
         "padding-block-end": 12
-      }
+      },
+      "disabled": true
     },
     "main": {
       "type": "main-collection",
@@ -123,7 +124,7 @@
           "type": "_product-card",
           "static": true,
           "settings": {
-            "product_card_gap": 5,
+            "product_card_gap": 8,
             "border": "none",
             "border_width": 1,
             "border_opacity": 100,
@@ -220,7 +221,7 @@
         "mobile_product_card_size": "small",
         "product_grid_width": "centered",
         "full_width_on_mobile": true,
-        "columns_gap_horizontal": 16,
+        "columns_gap_horizontal": 12,
         "columns_gap_vertical": 24,
         "padding-inline-start": 0,
         "padding-inline-end": 0,
@@ -236,12 +237,20 @@
         "body": "<p>See current and regular prices on selected skincare, makeup, hair and body products.</p>",
         "link": "/pages/offers",
         "button": "Browse offers"
+      },
+      "disabled": true
+    },
+    "lv_catalog_heading": {
+      "type": "lv-catalog-heading",
+      "settings": {
+        "open_description": false
       }
     }
   },
   "order": [
+    "lv_catalog_heading",
+    "main",
     "section",
-    "lv_collection_campaign",
-    "main"
+    "lv_collection_campaign"
   ]
 }
