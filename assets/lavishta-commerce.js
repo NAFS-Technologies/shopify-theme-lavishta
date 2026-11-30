@@ -421,6 +421,11 @@ function syncQuickVariant(scope) {
   quantity.value = quantity.min;
   const price = scope.querySelector('[data-lv-quick-price]');
   if (price) price.textContent = option.dataset.price;
+  const image = scope.querySelector('.lv-quick-image');
+  if (image && option.dataset.image) {
+    if (image.getAttribute('src') !== option.dataset.image) { image.removeAttribute('srcset'); image.src = option.dataset.image; }
+    image.alt = option.dataset.imageAlt || '';
+  }
   const button = scope.querySelector('[type="submit"]');
   if (button) button.disabled = option.disabled;
 }
@@ -432,17 +437,19 @@ document.addEventListener('change', (event) => {
   }
 });
 
+// Capture before Horizon card navigation and product view-transition listeners.
+document.addEventListener('click', (event) => {
+  const trigger = event.target instanceof Element ? event.target.closest('[data-lv-quick-view]') : null;
+  const dialog = document.getElementById('lv-quick-view-dialog');
+  if (!trigger || !dialog || typeof dialog.showModal !== 'function' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  event.stopPropagation();
+  openQuickView(trigger, dialog);
+}, true);
+
 document.addEventListener('click', (event) => {
   const target = event.target instanceof Element ? event.target : null;
-  const quickTrigger = target?.closest('[data-lv-quick-view]');
-  const quickDialog = document.getElementById('lv-quick-view-dialog');
-  if (quickTrigger && quickDialog && typeof quickDialog.showModal === 'function' && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-    event.preventDefault();
-    event.stopPropagation();
-    openQuickView(quickTrigger, quickDialog);
-    return;
-  }
-  const saveButton = target?.closest('[data-lv-save], [data-lv-compare]');
+   const saveButton = target?.closest('[data-lv-save], [data-lv-compare]');
   if (saveButton) {
     event.preventDefault();
     event.stopPropagation();

@@ -1,0 +1,90 @@
+{% if section.settings.image != blank or request.design_mode %}
+  <section class="lv-container lv-section lv-hotspot-section" aria-labelledby="lv-hotspots-{{ section.id }}">
+    <div class="lv-section-heading"><h2 class="lv-heading" id="lv-hotspots-{{ section.id }}">{{ section.settings.heading | escape }}</h2></div>
+    <div class="lv-hotspot-layout">
+      <div class="lv-hotspot-image">
+        {% if section.settings.image != blank %}{{ section.settings.image | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '360, 720, 1000, 1400', sizes: '(min-width: 990px) 60vw, 100vw' }}{% else %}<p class="lv-editor-note">Choose a campaign image and position product markers.</p>{% endif %}
+        {% for block in section.blocks %}{% if block.settings.product != blank and section.settings.image != blank %}<a class="lv-hotspot" style="--lv-x:{{ block.settings.x }}%;--lv-y:{{ block.settings.y }}%;" href="{{ block.settings.product.url }}" aria-label="{{ block.settings.product.title | escape }}" {{ block.shopify_attributes }}>{{ forloop.index }}</a>{% endif %}{% endfor %}
+      </div>
+      <div class="lv-hotspot-products">
+        {% for block in section.blocks %}
+          {% assign item = block.settings.product %}
+          {% if item != blank %}<article class="lv-hotspot-product"><span class="lv-hotspot-index">{{ forloop.index }}</span>{% if item.featured_image != blank %}{{ item.featured_image | image_url: width: 180 | image_tag: loading: 'lazy', widths: '90, 180', sizes: '70px', alt: '' }}{% endif %}<div><p>{{ item.vendor | escape }}</p><h3><a href="{{ item.url }}">{{ item.title | escape }}</a></h3><strong>{% if item.price_varies %}From {% endif %}{{ item.price | money }}</strong></div></article>{% elsif request.design_mode %}<p class="lv-editor-note" {{ block.shopify_attributes }}>Select a product for this marker.</p>{% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+{% schema %}
+{
+  "name": "Lavishta shoppable image",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop the edit"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Campaign image"
+    }
+  ],
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "hotspot",
+      "name": "Product marker",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "range",
+          "id": "x",
+          "label": "Horizontal position (%)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "y",
+          "label": "Vertical position (%)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "default": 50
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lavishta shoppable image",
+      "settings": {},
+      "blocks": [
+        {
+          "type": "hotspot",
+          "settings": {
+            "x": 25,
+            "y": 50
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "x": 75,
+            "y": 50
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

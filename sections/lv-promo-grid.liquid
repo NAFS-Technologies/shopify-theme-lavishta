@@ -1,4 +1,8 @@
-{% if section.blocks.size > 0 %}
+{% assign configured_count = 0 %}
+{% for block in section.blocks %}
+  {% if block.settings.link != blank or block.settings.collection != blank %}{% assign configured_count = configured_count | plus: 1 %}{% endif %}
+{% endfor %}
+{% if configured_count > 0 or request.design_mode %}
   <section class="lv-container lv-section lv-promo-grid-section" aria-labelledby="lv-grid-{{ section.id }}">
     <div class="lv-section-heading"><h2 id="lv-grid-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2></div>
     <div class="lv-promo-grid" style="--lv-grid-columns: {{ section.settings.columns }};">

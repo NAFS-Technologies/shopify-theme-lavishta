@@ -1,0 +1,38 @@
+<section class="lv-newsletter lv-standalone-newsletter" aria-labelledby="lv-news-{{ section.id }}">
+  <div class="lv-container lv-newsletter-inner"><div><h2 class="lv-heading" id="lv-news-{{ section.id }}">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}</div>
+    {% assign form_id = 'lv-standalone-news-' | append: section.id %}
+    {% form 'customer', id: form_id %}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      <label class="visually-hidden" for="{{ form_id }}-email">{{ 'lavishta.footer.email' | t }}</label>
+      <div class="lv-newsletter-row"><input id="{{ form_id }}-email" name="contact[email]" type="email" value="{{ form.email | escape }}" autocomplete="email" required placeholder="{{ 'lavishta.footer.email' | t }}" {% if form.errors %}aria-invalid="true" aria-describedby="{{ form_id }}-error"{% endif %}><button class="lv-button" type="submit">{{ 'lavishta.footer.subscribe' | t }}</button></div>
+      {% if form.posted_successfully? %}<p role="status">{{ 'lavishta.footer.subscribed' | t }}</p>{% endif %}
+      {% if form.errors %}<div role="alert" id="{{ form_id }}-error">{{ form.errors | default_errors }}</div>{% endif %}
+      {% if shop.privacy_policy != blank %}<p><a href="{{ shop.privacy_policy.url }}">{{ 'lavishta.footer.privacy' | t }}</a></p>{% endif %}
+    {% endform %}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Lavishta newsletter",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Beauty news, delivered"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lavishta newsletter",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

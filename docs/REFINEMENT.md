@@ -8,13 +8,14 @@ This release extends the existing Horizon-based implementation without replacing
 - Discovery links: category, skin type, ingredient, country and concern presets with actual selected links.
 - Shoppable video: Shopify-hosted video, product link, no autoplay, captions URL and transcript. Provide captions and visual descriptions as required; test caption hosting and content accessibility.
 - Flash sale: explicit timezone expiry, hidden before valid configuration and after expiration. Does not grant or remove discounts.
+- Shoppable campaign image with numbered product links and matching product list; native blog-powered guides, standalone newsletter, and merchant-approved offer terms presets for gifts, volume offers, preorders and authenticity.
 - Brand spotlight and optional collection.brand template. Offers page template uses the real sale collection; create the page record in Admin and assign template during controlled launch.
 - Quick view: actual server-rendered product, price and eligible variants, quantity constraints, Horizon-compatible cart addition. Complex products (selling plans, gift cards, high-variant products) go to full product pages. Saved lists remain browser-local.
 - Configurable mega-menu campaign image/link; optional offers page link; no default fake campaign.
 - Shared CSS refinement across card density, footer, header/search, responsive rails and dialogs.
 
 ## Admin dependencies
-In the unpublished theme, choose the actual collections and images for each new section. Select the optional offers page and menu campaign under Lavishta storefront settings. Quick view is available under Lavishta boosters. Do not add unapproved offers or install paid services. The new section presets are optional; existing homepage composition and settings_data are untouched to preserve merchant customizations.
+In the unpublished theme, choose the actual collections and images for each new section. Select the optional offers page and menu campaign under Lavishta storefront settings. Quick view is available under Lavishta boosters. Do not add unapproved offers or install paid services. The new section presets are optional; existing homepage composition and settings_data are untouched to preserve merchant customizations. Disable the footer's newsletter if you add the standalone newsletter to avoid duplication. Product offer terms are display only; the merchant must configure the actual fulfillment, discount or deposit rules.
 
 ## Verification boundary
 The automated workflow validates Liquid schemas, JavaScript syntax, component tests and package integrity. This is not a substitute for browser or authenticated Shopify preview checks. Test quick view (including invalid quantities, stale stock, closed dialog, keyboard focus, links, sold-out and multi-variant products), campaign expiry, mobile rails, captions and theme-editor reloading. Confirm real discounts and shipping rules at checkout.

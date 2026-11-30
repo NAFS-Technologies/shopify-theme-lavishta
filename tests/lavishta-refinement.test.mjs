@@ -16,3 +16,8 @@ test('countdown displays remaining whole seconds without disappearing early', ()
   assert.deepEqual(remainingUnits(1, 0), [0,0,0,1]);
   assert.deepEqual(remainingUnits(90061000, 0), [1,1,1,1]);
 });
+
+test('calendar overflow and invalid offsets do not schedule campaigns', () => {
+  for (const value of ['2027-02-29T12:00:00Z','2026-04-31T12:00:00Z','2026-12-01T24:00:00Z','2026-12-01T12:00:00+24:00']) assert.equal(campaignDeadline(value), null);
+  assert.equal(campaignDeadline('2028-02-29T12:00:00Z'), Date.parse('2028-02-29T12:00:00Z'));
+});

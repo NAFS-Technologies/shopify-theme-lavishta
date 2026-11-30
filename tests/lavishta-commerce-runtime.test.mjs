@@ -189,3 +189,60 @@ test('localized product redirects keep saved products and canonical button state
     assert.deepEqual(JSON.parse(page.window.localStorage.getItem('lavishta:v1:wishlist')), []);
   } finally { await page.dispose(); }
 });
+
+const quickMarkup = '<article><a href="/bn/products/serum" data-lv-quick-view="serum">Quick view</a></article><dialog id="lv-quick-view-dialog" class="lv-commerce-dialog"><button data-lv-close>Close</button><p data-lv-quick-status role="status"></p><div data-lv-quick-body></div></dialog>';
+const quickFragment = '<div data-lv-product-fragment data-handle="serum"><template data-lv-quick-content><div><p data-lv-quick-price>100</p><form data-lv-product-form id="quick-form"><label for="variant">Option</label><select id="variant" name="id" data-lv-quick-variant><option value="42" data-price="100" data-min="1" data-step="1">Small</option><option value="43" data-price="250" data-min="2" data-step="2" data-max="6">Large</option><option value="44" disabled>Unavailable</option></select><input name="quantity" type="number" value="1"><button type="submit">Add</button><p data-lv-form-error hidden></p></form></div></template></div>';
+test('quick view fetches fresh localized product data, updates variant quantity rules and adds once', async () => {
+  const requests = [], adds = [];
+  let opens = 0, navigations = 0;
+  const page = await mount(quickMarkup, {
+    fetch: async (url) => { requests.push(String(url)); return { ok: true, text: async () => quickFragment }; },
+    actions: { updateCart: async (payload) => { adds.push(payload); return {}; }, openCart: async () => { opens++; } },
+  });
+  try {
+    const opener = page.document.querySelector('[data-lv-quick-view]');
+    const dialog = page.document.querySelector('dialog');
+    page.document.querySelector('article').addEventListener('click', () => { navigations++; });
+    opener.click();
+    await tick();
+    assert.equal(navigations, 0);
+    assert.equal(dialog.open, true);
+    assert.equal(globalThis.__lvLocks.has(dialog), true);
+    assert.equal(requests[0], 'https://lavishta.test/bn/products/serum?section_id=lv-product-fragment');
+    const select = dialog.querySelector('select');
+    const quantity = dialog.querySelector('input');
+    assert.equal(dialog.querySelector('label').htmlFor, select.id);
+    select.value = '43';
+    select.dispatchEvent(new page.window.Event('change', { bubbles: true }));
+    assert.equal(dialog.querySelector('[data-lv-quick-price]').textContent, '250');
+    assert.equal(quantity.value, '2');
+    assert.equal(quantity.min, '2');
+    assert.equal(quantity.step, '2');
+    assert.equal(quantity.max, '6');
+    dialog.querySelector('form').dispatchEvent(new page.window.Event('submit', { bubbles: true, cancelable: true }));
+    await tick();
+    assert.deepEqual(adds[0].lines, [{ merchandiseId: '43', quantity: 2 }]);
+    assert.equal(adds.length, 1);
+    assert.equal(opens, 1);
+    assert.equal(dialog.open, false);
+    assert.equal(globalThis.__lvLocks.has(dialog), false);
+    opener.click();
+    await tick();
+    assert.equal(requests.length, 2, 'quick view must not use a stale cached fragment');
+    dialog.querySelector('[data-lv-close]').click();
+    assert.equal(page.document.activeElement, opener);
+  } finally { await page.dispose(); }
+});
+test('quick view failure leaves a real product link and restores focus', async () => {
+  const page = await mount(quickMarkup, { fetch: async () => ({ ok: false, status: 404 }) });
+  try {
+    const opener = page.document.querySelector('[data-lv-quick-view]');
+    opener.click();
+    await tick();
+    const dialog = page.document.querySelector('dialog');
+    assert.match(dialog.querySelector('[data-lv-quick-status]').textContent, /Could not load/);
+    assert.equal(dialog.querySelector('[data-lv-quick-body] a').pathname, '/bn/products/serum');
+    dialog.querySelector('[data-lv-close]').click();
+    assert.equal(page.document.activeElement, opener);
+  } finally { await page.dispose(); }
+});
