@@ -257,12 +257,17 @@ try{
     const pageErrors=[];mobile.on('pageerror',e=>pageErrors.push(e.message));
     await mobile.goto(origin+'/preview/index.html',{waitUntil:'load'});
     await mobile.waitForFunction(()=>document.documentElement.classList.contains('lv-commerce-ready'));
-    assert.ok(await mobile.evaluate(()=>matchMedia('(pointer:coarse)').matches && navigator.maxTouchPoints>0));
+    // Linux WebKit does not always expose iOS pointer capability flags. Verify
+    // actual touch delivery and UI behavior rather than assuming those flags.
+    const capabilities=await mobile.evaluate(()=>({coarsePointer:matchMedia('(pointer:coarse)').matches,maxTouchPoints:navigator.maxTouchPoints??null}));
+    if(engine===chromium) assert.ok(capabilities.coarsePointer && capabilities.maxTouchPoints>0);
+    await mobile.evaluate(()=>{ window.lvQATouchStarts=0;document.addEventListener('touchstart',()=>window.lvQATouchStarts++,{passive:true,capture:true}); });
     assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
     const menu=mobile.locator('#lv-menu-dialog');
     await mobile.locator('.lv-mobile-bar [data-lv-dialog="lv-menu-dialog"]').tap();
     await menu.waitFor();
     assert.ok(await menu.evaluate(el=>el.open));
+    assert.ok(await mobile.evaluate(()=>window.lvQATouchStarts>0),'Menu tap must deliver a touch event');
     await menu.locator('#lv-sm-shop [data-lv-sm-push]').first().tap();
     await menu.locator('[data-lv-sm-back]').tap();
     await menu.locator('[data-lv-sm-close]').tap();
@@ -274,12 +279,12 @@ try{
     await dialog.locator('[data-lv-close]').tap();
     await mobile.waitForFunction(()=>!document.querySelector('#lv-quick-view-dialog')?.open);
     assert.deepEqual(pageErrors,[]);
-    report.deviceChecks.push({name,device,passed:true,viewport:await mobile.evaluate(()=>({width:innerWidth,height:innerHeight}))});
+    report.deviceChecks.push({name,device,passed:true,capabilities,touchStarts:await mobile.evaluate(()=>window.lvQATouchStarts),viewport:await mobile.evaluate(()=>({width:innerWidth,height:innerHeight}))});
     await mobileContext.close();
    }finally{await mobileBrowser.close();}
   });
  }
 }catch(error){report.failures.push(error.stack||error.message)}
 finally{await browser?.close();await new Promise(resolve=>server.close(resolve));await fs.writeFile(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n')}
-console.log(JSON.stringify({pages:report.pages.length,interactions:report.interactions,accessibilityFindings:report.pages.reduce((n,p)=>n+p.accessibility.length,0),accessibilityRules:[...new Set(report.pages.flatMap(p=>p.accessibility.map(v=>v.id)))],accessibilityExamples:[...new Map(report.pages.flatMap(p=>p.accessibility.map(v=>[v.id+JSON.stringify(v.nodes),{page:p.name,id:v.id,nodes:v.nodes}]))).values()].slice(0,12),failures:report.failures},null,2));
+console.log(JSON.stringify({pages:report.pages.length,interactions:report.interactions,deviceChecks:report.deviceChecks,accessibilityFindings:report.pages.reduce((n,p)=>n+p.accessibility.length,0),accessibilityRules:[...new Set(report.pages.flatMap(p=>p.accessibility.map(v=>v.id)))],accessibilityExamples:[...new Map(report.pages.flatMap(p=>p.accessibility.map(v=>[v.id+JSON.stringify(v.nodes),{page:p.name,id:v.id,nodes:v.nodes}]))).values()].slice(0,12),failures:report.failures},null,2));
 assert.equal(report.failures.length,0,'Browser fixture regressions; see preview/browser-report/report.json');
