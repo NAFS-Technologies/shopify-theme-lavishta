@@ -4,7 +4,7 @@
 {% assign rating_count = product.metafields.reviews.rating_count.value | default: 0 | plus: 0 %}
 {% assign rating = product.metafields.reviews.rating.value %}
 {% if settings.lv_card_rating and rating != blank and rating_count > 0 %}
-  <p class="lv-card__rating" aria-label="{{ 'accessibility.rating' | t: rating: rating.rating | escape }}">
+  <p class="lv-card__rating">
     <span aria-hidden="true">★</span> {{ rating.rating | round: 1 }} / {{ rating.scale_max }} <span>({{ rating_count }})</span>
   </p>
 {% endif %}

@@ -151,7 +151,7 @@ body:has(dialog[open]) .lv-campaign-shortcut{visibility:hidden}
 .lv-rankings__group+.lv-rankings__group{border-top:1px solid var(--lv-line)}
 .lv-rankings__group h3{font-size:1.25rem;font-weight:650;margin:0}
 .lv-more-brand .lv-section-heading{align-items:baseline}
-.lv-theme:not(.shopify-design-mode) product-recommendations:has([data-has-recommendations="false"]){display:none}
+html:not(.shopify-design-mode) .lv-theme product-recommendations:has([data-has-recommendations="false"]){display:none}
 .lv-theme .variant-option__button-label.lv-shade-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:72px;padding:8px;min-height:78px}
 .lv-shade-image{width:40px;height:40px;object-fit:contain;border-radius:3px;z-index:1}
 .lv-quick-shades{display:flex;gap:8px;flex-wrap:wrap;max-height:240px;overflow:auto;padding:4px}
@@ -170,3 +170,8 @@ body:has(dialog[open]) .lv-campaign-shortcut{visibility:hidden}
 .lv-campaign-bar [data-lv-bar-next] svg{transform:rotate(-90deg)}
 @media(max-width:749px){.lv-discovery-intro{flex-direction:column;align-items:stretch;gap:16px}.lv-discovery-intro__image{width:100%}.lv-finder__heading{flex-wrap:wrap;margin-bottom:16px}.lv-finder__fields{grid-template-columns:1fr 1fr;gap:10px}.lv-finder-field select,.lv-finder-field input{font-size:16px}.lv-curated-edits__grid{grid-template-columns:1fr 1fr;gap:12px}.lv-curated-edit>div{padding:12px}.lv-curated-edit h3{font-size:1rem}.lv-curated-edit p{font-size:.8rem}.lv-campaign-bar{gap:0;padding-inline:4px}.lv-campaign-bar button{min-width:36px}.lv-campaign-bar__messages{font-size:.75rem}}
 @media(max-width:380px){.lv-finder__fields{grid-template-columns:1fr}}
+
+.lv-scheduled-promotions{display:block}
+.lv-scheduled-promotions[hidden],.lv-scheduled-promotions [hidden],.lv-campaign-bar[hidden],.lv-campaign-bar [hidden]{display:none!important}
+.lv-collection-campaign{margin-block:24px}.lv-collection-campaign .lv-promo-tile{display:flex;align-items:stretch}.lv-collection-campaign .lv-promo-tile__image{width:42%;object-fit:cover}.lv-collection-campaign .lv-promo-tile__copy{flex:1;padding:clamp(20px,4vw,40px)}
+@media(max-width:749px){.lv-collection-campaign .lv-promo-tile{display:block}.lv-collection-campaign .lv-promo-tile__image{width:100%;aspect-ratio:2/1}}

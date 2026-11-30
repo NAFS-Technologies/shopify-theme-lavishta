@@ -218,10 +218,15 @@
         "padding-block-start": 0,
         "padding-block-end": 32
       }
+    },
+    "lv_collection_campaign": {
+      "type": "lv-collection-campaign",
+      "settings": {}
     }
   },
   "order": [
     "section",
+    "lv_collection_campaign",
     "main"
   ]
 }

@@ -1,0 +1,39 @@
+{% liquid
+  assign target = section.settings.link | default: section.settings.destination.url
+  assign matching_collection = false
+  if collection != blank and section.settings.scope == collection
+    assign matching_collection = true
+  endif
+%}
+{% if request.design_mode or matching_collection and target != blank and section.settings.heading != blank %}
+  <lv-scheduled-promotions class="lv-scheduled-promotions lv-container lv-collection-campaign" {% if request.design_mode == false %}{% if section.settings.starts_at != blank or section.settings.ends_at != blank %}hidden{% endif %}{% endif %}>
+    {% if matching_collection and target != blank and section.settings.heading != blank %}
+      <article class="lv-promo-tile" data-lv-promo-tile data-lv-promo-start="{{ section.settings.starts_at | escape }}" data-lv-promo-end="{{ section.settings.ends_at | escape }}" {% if request.design_mode == false %}{% if section.settings.starts_at != blank or section.settings.ends_at != blank %}hidden{% endif %}{% endif %}>
+        {% if section.settings.image != blank %}{{ section.settings.image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '320, 480, 720, 960, 1200', sizes: '(min-width: 750px) 40vw, 100vw', class: 'lv-promo-tile__image' }}{% endif %}
+        <div class="lv-promo-tile__copy">
+          <h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>
+          {% if section.settings.body != blank %}<div class="rte">{{ section.settings.body }}</div>{% endif %}
+          <a class="lv-text-link" href="{{ target }}">{{ section.settings.button | escape }}</a>
+        </div>
+      </article>
+    {% elsif request.design_mode %}<p class="lv-editor-note">Select a collection scope, approved offer heading, and actual destination. The campaign only displays on its selected collection.</p>{% endif %}
+  </lv-scheduled-promotions>
+{% endif %}
+{% schema %}
+{
+  "name": "Lavishta collection offer",
+  "enabled_on": {"templates": ["collection"]},
+  "settings": [
+    {"type":"collection","id":"scope","label":"Display on this collection"},
+    {"type":"text","id":"heading","label":"Approved offer heading"},
+    {"type":"richtext","id":"body","label":"Offer details and terms"},
+    {"type":"image_picker","id":"image","label":"Campaign artwork"},
+    {"type":"collection","id":"destination","label":"Destination collection"},
+    {"type":"url","id":"link","label":"Optional destination link"},
+    {"type":"text","id":"button","label":"Link label","default":"Explore offer"},
+    {"type":"text","id":"starts_at","label":"Optional start (ISO 8601 with timezone)"},
+    {"type":"text","id":"ends_at","label":"Optional end (ISO 8601 with timezone)"}
+  ],
+  "presets":[{"name":"Lavishta collection offer"}]
+}
+{% endschema %}

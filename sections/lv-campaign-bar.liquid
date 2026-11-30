@@ -1,8 +1,10 @@
 {% assign message_count = 0 %}
+{% assign unscheduled_count = 0 %}
 {% capture messages %}
   {% for block in section.blocks %}
     {% if block.settings.text != blank %}
       {% assign message_count = message_count | plus: 1 %}
+      {% if block.settings.starts_at == blank and block.settings.ends_at == blank %}{% assign unscheduled_count = unscheduled_count | plus: 1 %}{% endif %}
       <div data-lv-bar-message data-start="{{ block.settings.starts_at | escape }}" data-end="{{ block.settings.ends_at | escape }}" {% if block.settings.starts_at != blank or block.settings.ends_at != blank %}hidden{% endif %} {{ block.shopify_attributes }}>
         {% if block.settings.link != blank %}<a href="{{ block.settings.link }}">{{ block.settings.text | escape }}</a>{% else %}<span>{{ block.settings.text | escape }}</span>{% endif %}
       </div>
@@ -10,7 +12,7 @@
   {% endfor %}
 {% endcapture %}
 {% if message_count > 0 or request.design_mode %}
-  <lv-campaign-bar class="lv-campaign-bar" data-autoplay="{{ section.settings.autoplay }}" data-interval="{{ section.settings.interval | times: 1000 }}" aria-label="{% if request.locale.iso_code == 'bn' %}ঘোষণা{% else %}Store announcements{% endif %}" role="region">
+  <lv-campaign-bar {% if unscheduled_count == 0 and request.design_mode == false %}hidden{% endif %} class="lv-campaign-bar" data-autoplay="{{ section.settings.autoplay }}" data-interval="{{ section.settings.interval | times: 1000 }}" aria-label="{% if request.locale.iso_code == 'bn' %}ঘোষণা{% else %}Store announcements{% endif %}" role="region">
     <button type="button" data-lv-bar-prev hidden aria-label="{{ 'accessibility.slideshow_previous' | t }}">{% render 'lv-icon', name: 'chevron' %}</button>
     <div class="lv-campaign-bar__messages">{{ messages }}</div>
     <button type="button" data-lv-bar-next hidden aria-label="{{ 'accessibility.slideshow_next' | t }}">{% render 'lv-icon', name: 'chevron' %}</button>

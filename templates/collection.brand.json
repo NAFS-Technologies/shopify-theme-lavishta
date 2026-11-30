@@ -231,11 +231,16 @@
     "spotlight": {
       "type": "lv-brand-spotlight",
       "settings": {}
+    },
+    "lv_collection_campaign": {
+      "type": "lv-collection-campaign",
+      "settings": {}
     }
   },
   "order": [
     "section",
     "spotlight",
+    "lv_collection_campaign",
     "main"
   ]
 }

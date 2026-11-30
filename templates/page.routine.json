@@ -61,9 +61,19 @@
         "protect"
       ],
       "settings": {}
+    },
+    "lv_routine_finder": {
+      "type": "lv-finder",
+      "settings": {
+        "heading": "Discover products for your routine",
+        "mode": "beauty",
+        "require_collection": true,
+        "show_unconfigured": false
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "lv_routine_finder"
   ]
 }

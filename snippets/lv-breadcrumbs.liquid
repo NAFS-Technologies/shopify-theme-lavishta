@@ -37,9 +37,9 @@
   {% unless request.page_type == 'search' %}
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
-        {"@type":"ListItem","position":1,"name":{{ root_title | json }},"item":{{ root_path | json }}},
-        {% if parent_title != blank and parent_path != blank %}{"@type":"ListItem","position":2,"name":{{ parent_title | json }},"item":{{ parent_url | json }}},{% endif %}
-        {"@type":"ListItem","position":{% if parent_title != blank and parent_path != blank %}3{% else %}2{% endif %},"name":{{ current_title | json | replace: '</', '<\/' }},"item":{{ canonical_url | json }}}
+        {"@type":"ListItem","position":1,"name":{{ root_title | json | replace: '</', '<\/' }},"item":{{ root_path | json | replace: '</', '<\/' }}},
+        {% if parent_title != blank and parent_path != blank %}{"@type":"ListItem","position":2,"name":{{ parent_title | json | replace: '</', '<\/' }},"item":{{ parent_url | json | replace: '</', '<\/' }}},{% endif %}
+        {"@type":"ListItem","position":{% if parent_title != blank and parent_path != blank %}3{% else %}2{% endif %},"name":{{ current_title | json | replace: '</', '<\/' }},"item":{{ canonical_url | json | replace: '</', '<\/' }}}
       ]}
     </script>
   {% endunless %}

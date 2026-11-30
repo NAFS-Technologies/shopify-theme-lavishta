@@ -27,3 +27,9 @@ All new toggles are under Lavishta browsing and Lavishta campaign shortcuts. Sel
 - Shade buttons use actual variant images only for Shade/Color/Colour options, preserving native radio/variant behavior. Quick view has optional single-option shade thumbnails; products with large or complex variant structures retain native product-page selection.
 - New announcement carousel preset in header group, with approved copy, optional actual start/end time, manual controls, opt-in rotation, pause, reduced motion and focus protection. Existing header group is unchanged.
 - Admin must create page records and assign templates, configure selected gift/mini/brand/ranking collections and fill relevant resources. Do not create false deals or claims. Existing Shopify-synchronized data and homepage composition are retained.
+
+## Scheduled and collection-specific campaigns
+- Existing promotional grid tiles can be scheduled by start and end time using strict ISO 8601 with an explicit time zone. Invalid or expired dates fail closed; unscheduled approved tiles continue to display.
+- Optional collection offer section only displays on its explicitly selected collection and requires an approved heading and actual destination. The section does not create discounts.
+- The existing routine page retains all merchant-selected steps and products. An optional finder section can be configured with a skincare collection and native routine-step/concern filters.
+- Native card rating displays the actual metafield rating scale and count. It does not verify individual reviews.

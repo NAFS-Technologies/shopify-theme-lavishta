@@ -225,11 +225,16 @@
         "heading": "Explore the ingredient",
         "button": "Browse products"
       }
+    },
+    "lv_collection_campaign": {
+      "type": "lv-collection-campaign",
+      "settings": {}
     }
   },
   "order": [
     "section",
     "spotlight",
+    "lv_collection_campaign",
     "main"
   ]
 }

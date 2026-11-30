@@ -135,7 +135,10 @@ class CampaignBar extends HTMLElement {
     const available = this.eligible();
     const changed = !available.includes(this.current);
     if (changed) this.current = available[0] || null;
+    const active = document.activeElement;
+    const focusExpired = this.messages.some(message => message !== this.current && message.contains(active));
     this.messages.forEach(message => { message.hidden = message !== this.current; });
+    if (focusExpired && this.current) { const nextFocus = this.current.querySelector('a, button') || this; if (nextFocus === this) this.tabIndex = -1; nextFocus.focus({preventScroll:true}); }
     this.hidden = !this.current && !window.Shopify?.designMode;
     const editor = this.querySelector('[data-lv-bar-editor]');
     if (editor) editor.hidden = Boolean(this.current);
@@ -146,7 +149,9 @@ class CampaignBar extends HTMLElement {
       this.pause.hidden = !multiple || this.dataset.autoplay !== 'true' || this.motion.matches;
       this.pause.setAttribute('aria-pressed', String(this.paused));
       this.pause.setAttribute('aria-label', this.paused ? this.pause.dataset.playLabel : this.pause.dataset.pauseLabel);
-      this.pause.querySelector('span').textContent = this.paused ? '▷' : 'Ⅱ';
+      const icon = this.pause.querySelector('span');
+      const symbol = this.paused ? '▷' : 'Ⅱ';
+      if (icon && icon.textContent !== symbol) icon.textContent = symbol;
     }
     if (reschedule || changed) this.schedule();
   }
@@ -162,6 +167,27 @@ class CampaignBar extends HTMLElement {
     this.rotation = setTimeout(() => this.move(1), Math.max(5000, Number(this.dataset.interval) || 8000));
   }
 }
-for (const [name, ctor] of [['lv-campaign-bar',CampaignBar],['lv-facet-search',FacetSearch],['lv-search-shortcuts',SearchShortcuts],['lv-discovery-finder',DiscoveryFinder],['lv-campaign-shortcut',CampaignShortcut]]) {
+class ScheduledPromotions extends HTMLElement {
+  connectedCallback() {
+    clearInterval(this.timer);
+    this.refresh();
+    if (this.querySelector('[data-lv-promo-start]:not([data-lv-promo-start=""]),[data-lv-promo-end]:not([data-lv-promo-end=""])')) {
+      this.timer = setInterval(() => this.refresh(), 1000);
+    }
+  }
+  disconnectedCallback() { clearInterval(this.timer); }
+  refresh() {
+    const now = Date.now();
+    const designMode = Boolean(window.Shopify?.designMode);
+    let active = 0;
+    for (const tile of this.querySelectorAll('[data-lv-promo-tile]')) {
+      const visible = campaignActive(tile.dataset.lvPromoStart, tile.dataset.lvPromoEnd, now);
+      tile.hidden = !visible && !designMode;
+      if (visible) active++;
+    }
+    this.hidden = active === 0 && !designMode;
+  }
+}
+for (const [name, ctor] of [['lv-scheduled-promotions',ScheduledPromotions],['lv-campaign-bar',CampaignBar],['lv-facet-search',FacetSearch],['lv-search-shortcuts',SearchShortcuts],['lv-discovery-finder',DiscoveryFinder],['lv-campaign-shortcut',CampaignShortcut]]) {
   if (!customElements.get(name)) customElements.define(name, ctor);
 }
