@@ -343,6 +343,10 @@
 }
 @media (max-width: 359px) {
   .lv-theme .lv-container {width:calc(100% - 24px);}
+  .lv-theme :is(.lv-categories__rail,.lv-product-rail,.lv-brands__rail) {
+    margin-inline-end:-12px;
+    padding-inline-end:12px;
+  }
   .lv-theme .lv-native-card-actions .lv-product-actions {flex-wrap:wrap;}
   .lv-theme .lv-card__add {padding-inline:6px;}
   .lv-theme .lv-mobile-bar {padding-inline:4px;}

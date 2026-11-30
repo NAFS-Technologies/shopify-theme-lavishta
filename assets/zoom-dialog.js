@@ -5,7 +5,6 @@ import {
   onAnimationEnd,
   prefersReducedMotion,
   debounce,
-  preloadImage,
   isLowPowerDevice,
 } from '@theme/utilities';
 import { scrollIntoView } from '@theme/scrolling';
@@ -24,7 +23,8 @@ import { DialogCloseEvent } from '@theme/dialog';
 export class ZoomDialog extends Component {
   requiredRefs = ['dialog', 'media', 'thumbnails'];
 
-  #highResImagesLoaded = /** @type {Set<string>} */ (new Set());
+  #highResImagesLoaded = new WeakSet();
+  #highResImagesPending = new WeakSet();
 
   connectedCallback() {
     super.connectedCallback();
@@ -58,9 +58,13 @@ export class ZoomDialog extends Component {
     const { dialog, media, thumbnails } = this.refs;
     const targetImage = media[index];
     const targetThumbnail = thumbnails.children[index];
+    if (!targetImage || dialog.open) return;
 
     const open = () => {
+      if (dialog.open) return;
       dialog.showModal();
+      this.loadHighResolutionImage(targetImage);
+      dialog.querySelector('.dialog-zoomed-gallery__close-button')?.focus({preventScroll:true});
 
       for (const target of [targetThumbnail, targetImage]) {
         target?.scrollIntoView({ behavior: 'instant' });
@@ -70,7 +74,7 @@ export class ZoomDialog extends Component {
     /** @type {HTMLElement | null} */
     const sourceImage = event.target instanceof Element ? event.target.closest('li,slideshow-slide') : null;
 
-    if (!supportsViewTransitions() || isLowPowerDevice() || !sourceImage || !targetImage) return open();
+    if (!supportsViewTransitions() || prefersReducedMotion() || isLowPowerDevice() || !sourceImage) { open(); this.selectThumbnail(index,{behavior:'instant'}); return; }
 
     const itemTransitionName = `gallery-item-open`;
     sourceImage.style.setProperty('view-transition-name', itemTransitionName);
@@ -103,23 +107,17 @@ export class ZoomDialog extends Component {
     if (!image || !(image instanceof HTMLImageElement)) return false;
 
     const highResolutionUrl = image.getAttribute('data_max_resolution');
-    if (!highResolutionUrl || this.#highResImagesLoaded.has(highResolutionUrl)) return false;
-
-    preloadImage(highResolutionUrl);
-
-    const newImage = new Image();
-    newImage.className = image.className;
-    newImage.alt = image.alt;
-    newImage.setAttribute('data_max_resolution', highResolutionUrl);
-    newImage.setAttribute('ref', 'image');
-
-    // When the high-resolution image loads, replace the existing image
-    newImage.onload = () => {
-      image.replaceWith(newImage);
-      this.#highResImagesLoaded.add(highResolutionUrl);
+    if (!highResolutionUrl || this.#highResImagesLoaded.has(image) || this.#highResImagesPending.has(image)) return false;
+    this.#highResImagesPending.add(image);
+    const preloader = new Image();
+    preloader.onload = () => {
+      this.#highResImagesPending.delete(image);
+      if (!image.isConnected || image.getAttribute('data_max_resolution') !== highResolutionUrl) return;
+      image.removeAttribute('srcset'); image.removeAttribute('sizes'); image.src = highResolutionUrl;
+      this.#highResImagesLoaded.add(image);
     };
-
-    newImage.src = highResolutionUrl;
+    preloader.onerror = () => this.#highResImagesPending.delete(image);
+    preloader.src = highResolutionUrl;
   }
 
   /**
@@ -133,7 +131,7 @@ export class ZoomDialog extends Component {
     const activeIndex = media.indexOf(mostVisibleElement);
     const targetThumbnail = thumbnails.children[activeIndex];
 
-    if (!targetThumbnail || !(targetThumbnail instanceof HTMLElement)) return;
+    if (!mostVisibleElement || activeIndex < 0) return;
 
     Array.from(thumbnails.querySelectorAll('button')).forEach((button, i) => {
       button.setAttribute('aria-selected', `${i === activeIndex}`);
@@ -149,7 +147,7 @@ export class ZoomDialog extends Component {
   async close() {
     const { dialog, media } = this.refs;
 
-    if (!supportsViewTransitions() || isLowPowerDevice()) return this.closeDialog();
+    if (!supportsViewTransitions() || prefersReducedMotion() || isLowPowerDevice()) return this.closeDialog();
 
     // Find the most visible image using IntersectionObserver
     const mostVisibleElement = await getMostVisibleElement(media);
@@ -233,21 +231,16 @@ export class ZoomDialog extends Component {
    * @param {ScrollBehavior} options.behavior - The behavior of the scroll.
    */
   async selectThumbnail(index, options = { behavior: 'smooth' }) {
-    if (!this.refs.thumbnails || !this.refs.thumbnails.children.length) return;
-
-    // Guard if invalid
-    if (isNaN(index) || index < 0 || index >= this.refs.thumbnails.children.length) return;
+    if (!this.refs.thumbnails || !Number.isInteger(index) || index < 0 || index >= this.refs.media.length) return;
 
     const { media, thumbnails } = this.refs;
     const targetThumbnail = thumbnails.children[index];
-
-    if (!targetThumbnail || !(targetThumbnail instanceof HTMLElement)) return;
 
     Array.from(thumbnails.querySelectorAll('button')).forEach((button, i) => {
       button.setAttribute('aria-selected', `${i === index}`);
     });
 
-    scrollIntoView(targetThumbnail, {
+    if (targetThumbnail instanceof HTMLElement) scrollIntoView(targetThumbnail, {
       ancestor: thumbnails,
       behavior: options.behavior,
       block: 'center',

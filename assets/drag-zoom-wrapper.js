@@ -1,10 +1,12 @@
+import { pointFromCenter } from './lavishta-shopping-model.js';
 import { DialogCloseEvent } from '@theme/dialog';
 import { clamp, preventDefault, isMobileBreakpoint } from '@theme/utilities';
 import { Component } from '@theme/component';
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 5;
-const DEFAULT_ZOOM = 1.5;
+const DEFAULT_ZOOM = 1;
+const DOUBLE_TAP_ZOOM = 2;
 const DOUBLE_TAP_DELAY = 300;
 const DOUBLE_TAP_DISTANCE = 50;
 const DRAG_THRESHOLD = 10;
@@ -55,6 +57,8 @@ export class DragZoomWrapper extends Component {
     super.connectedCallback();
     if (!this.#image) return;
 
+    if (this.#controller.signal.aborted) this.#controller = new AbortController();
+    this.#initialized = false;
     this.#initResizeListener();
     window.addEventListener(DialogCloseEvent.eventName, this.#resetZoom);
 
@@ -77,6 +81,7 @@ export class DragZoomWrapper extends Component {
     this.addEventListener('touchstart', this.#handleTouchStart, options);
     this.addEventListener('touchmove', this.#handleTouchMove, options);
     this.addEventListener('touchend', this.#handleTouchEnd, options);
+    this.addEventListener('touchcancel', this.#handleTouchEnd, options);
 
     // Initialize transform immediately
     this.#updateTransform();
@@ -191,10 +196,7 @@ export class DragZoomWrapper extends Component {
    * @param {Touch} touch - The touch where the double-tap occurred
    */
   #handleDoubleTapFromTouch(touch) {
-    const containerCenter = {
-      x: this.clientWidth / 2,
-      y: this.clientHeight / 2,
-    };
+    const distanceFromCenter = pointFromCenter(touch.clientX,touch.clientY,this.getBoundingClientRect());
 
     let targetZoom;
 
@@ -209,7 +211,7 @@ export class DragZoomWrapper extends Component {
 
       if (Math.abs(this.#scale - MIN_ZOOM) < tolerance) {
         // Currently at 1x, go to 1.5x
-        targetZoom = DEFAULT_ZOOM;
+        targetZoom = DOUBLE_TAP_ZOOM;
       } else {
         // Currently at 1.5x or any other level, go to 1x
         targetZoom = MIN_ZOOM;
@@ -222,10 +224,7 @@ export class DragZoomWrapper extends Component {
       this.#scale = Math.min(MAX_ZOOM, targetZoom);
 
       // Calculate the distance from tap point to container center
-      const distanceFromCenter = {
-        x: touch.clientX - containerCenter.x,
-        y: touch.clientY - containerCenter.y,
-      };
+
 
       // Adjust translation to center zoom on the tap point
       const scaleDelta = this.#scale / oldScale - 1.0;
@@ -278,6 +277,7 @@ export class DragZoomWrapper extends Component {
     const oldScale = this.#scale;
 
     // Calculate and apply new scale
+    if (this.#initialDistance <= 0) return;
     const newScale = (currentDistance / this.#initialDistance) * this.#startScale;
     this.#scale = clamp(newScale, MIN_ZOOM, MAX_ZOOM);
 
@@ -285,11 +285,7 @@ export class DragZoomWrapper extends Component {
     this.#hasManualZoom = true;
 
     // Adjust translation to keep the pinch midpoint stationary
-    const containerCenterX = this.clientWidth / 2;
-    const containerCenterY = this.clientHeight / 2;
-
-    const distanceFromCenterX = midX - containerCenterX;
-    const distanceFromCenterY = midY - containerCenterY;
+    const {x:distanceFromCenterX,y:distanceFromCenterY} = pointFromCenter(midX,midY,this.getBoundingClientRect());
 
     // Calculate how the image position needs to change to keep the midpoint stationary
     const scaleDelta = this.#scale / oldScale - 1.0;
@@ -332,11 +328,14 @@ export class DragZoomWrapper extends Component {
    * @param {TouchEvent} event
    */
   #handleTouchEnd = (event) => {
-    if (event.touches.length === 0) {
+    if (event.type === 'touchcancel' || event.touches.length === 0) {
       this.#isDragging = false;
       this.#requestUpdateTransform();
 
       this.#hasDraggedBeyondThreshold = false;
+      this.#initialDistance = 0;
+    } else if (event.touches.length === 1) {
+      this.#startDragGestureFromTouch(event.touches[0]);
     }
   };
 
@@ -462,6 +461,8 @@ export class DragZoomWrapper extends Component {
     this.#isDragging = false;
     this.#lastTapTime = 0;
     this.#lastTapPosition = null;
+    this.#hasManualZoom = false;
+    this.#initialDistance = 0;
     this.#hasDraggedBeyondThreshold = false;
 
     // Update CSS properties to reflect reset state

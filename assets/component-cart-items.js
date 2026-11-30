@@ -1,3 +1,4 @@
+import { undoLine } from './lavishta-shopping-model.js';
 import { Component } from '@theme/component';
 import {
   fetchConfig,
@@ -250,50 +251,23 @@ export class CartItemsComponent extends createViewEventElement(Component) {
    * Handles the line item removal.
    * @param {number} line - The line item index.
    */
-  onLineItemRemove(line) {
-    this.updateQuantity({
-      line,
-      quantity: 0,
-      action: 'clear',
-    });
-
-    const cartItemRowToRemove = this.refs.cartItemRows[line - 1];
-
-    if (!cartItemRowToRemove) return;
-
-    const rowsToRemove = [
-      cartItemRowToRemove,
-      // Get all nested lines of the row to remove
-      ...this.refs.cartItemRows.filter((row) => row.dataset.parentKey === cartItemRowToRemove.dataset.key),
-    ];
-
-    // If the cart item row is the last row, optimistically trigger the cart empty state
-    const isEmptyCart = rowsToRemove.length == this.refs.cartItemRows.length;
-
-    const template = document.getElementById('empty-cart-template');
-    if (isEmptyCart && template instanceof HTMLTemplateElement) {
-      const clone = document.importNode(template.content, true);
-
-      startViewTransition(() => {
-        document.getElementById('cart-drawer-heading')?.remove();
-        this.replaceChildren(clone);
-      }, [this.isDrawer ? 'empty-cart-drawer' : 'empty-cart-page']);
-
-      return;
+  async onLineItemRemove(line) {
+    const row = this.refs.cartItemRows?.[line - 1];
+    if (!row || row.hasAttribute('aria-busy')) return;
+    const key = row.dataset.key;
+    const sectionId = this.sectionId;
+    const hasChildren = this.refs.cartItemRows.some(item=>item.dataset.parentKey===key);
+    const undo = undoLine(row,hasChildren);
+    const restoreFocus = row.contains(document.activeElement);
+    row.setAttribute('aria-busy','true');
+    const result = await this.updateQuantity({line,quantity:0,action:'clear'});
+    row.removeAttribute('aria-busy');
+    if (!result || !Array.isArray(result.items) || result.items.some(item=>item.key===key)) return;
+    if (restoreFocus && (document.activeElement===document.body || !document.activeElement?.isConnected)) {
+      const replacement = [...document.querySelectorAll('cart-items-component')].find(node=>node.dataset.sectionId===sectionId);
+      (replacement?.querySelector('.cart-items__remove:not([disabled]), .cart-items__empty-button') || replacement?.querySelector('button, a'))?.focus({preventScroll:true});
     }
-
-    // Add class to the row to trigger the animation
-    rowsToRemove.forEach((row) => {
-      const remove = () => row.remove();
-
-      if (prefersReducedMotion()) return remove();
-
-      row.style.setProperty('--row-height', `${row.clientHeight}px`);
-      row.classList.add('removing');
-
-      // Remove the row after the animation ends
-      onAnimationEnd(row, remove);
-    });
+    if (undo) document.dispatchEvent(new CustomEvent('lv:cart-removed',{detail:{...undo,sectionId}}));
   }
 
   /**
@@ -332,8 +306,9 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         sectionRenderer.abortRender(sectionId);
       }
 
+      const lineId = this.refs.cartItemRows[line - 1]?.dataset.key ?? '';
       const body = JSON.stringify({
-        line: line,
+        ...(lineId ? { id: lineId } : { line }),
         quantity: quantity,
         sections: Array.from(sectionsToUpdate).join(','),
         sections_url: window.location.pathname,
@@ -341,7 +316,6 @@ export class CartItemsComponent extends createViewEventElement(Component) {
 
       cartTotal?.shimmer();
 
-      const lineId = this.refs.cartItemRows[line - 1]?.dataset.key ?? '';
       this.dispatchEvent(
         new CartLinesUpdateEvent({
           action: config.action === 'change' && quantity > 0 ? 'update' : 'remove',
@@ -357,10 +331,10 @@ export class CartItemsComponent extends createViewEventElement(Component) {
 
       resetShimmer(this);
 
-      if (parsedResponseText.errors) {
-        this.#handleCartError(line, parsedResponseText);
+      if (parsedResponseText.errors || !response.ok) {
+        this.#handleCartError(line, {errors:parsedResponseText.errors || parsedResponseText.description || parsedResponseText.message || 'Could not update cart'});
         rejected = true;
-        deferredUpdatePromise.reject(new Error(parsedResponseText.errors));
+        deferredUpdatePromise.reject(new Error(parsedResponseText.errors || 'Could not update cart'));
         return;
       }
 
@@ -387,7 +361,7 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         // While Check out waits, a failed edit keeps the typed quantity, so the resumed form post carries it.
         const failedEdit = !response.ok && quantity > 0;
         await this.#refreshCartSection({ shouldRender: () => !failedEdit || !CartItemsComponent.#checkoutHolds });
-        return;
+        return parsedResponseText;
       }
 
       const newSectionHTML = new DOMParser().parseFromString(sectionHTML, 'text/html');
@@ -413,9 +387,12 @@ export class CartItemsComponent extends createViewEventElement(Component) {
       });
 
       this.#updateCartQuantitySelectorButtonStates();
+      return parsedResponseText;
     } catch (error) {
+      rejected = true;
       console.error(error);
       deferredUpdatePromise.reject(error);
+      await this.#refreshCartSection();
 
       this.dispatchEvent(
         new CartErrorEvent({

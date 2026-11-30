@@ -32,7 +32,14 @@
   {% liquid
     assign high_res_url = media.preview_image | image_url: width: 3840
     assign fetch_priority = 'auto'
-    if is_main_product_media
+    if loading == blank
+      if is_main_product_media
+        assign loading = 'eager'
+      else
+        assign loading = 'lazy'
+      endif
+    endif
+    if is_main_product_media and loading != 'lazy'
       assign fetch_priority = 'high'
     endif
     assign focal_point_style = '--focal-point: ' | append: media.presentation.focal_point | append: ';'

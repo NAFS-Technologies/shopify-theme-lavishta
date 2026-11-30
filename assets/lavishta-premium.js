@@ -74,9 +74,16 @@ if (document.querySelector('lv-search-history')) {
   }
 }
 // Native swipe rails remain scrollable; controls are optional enhancements for mouse/keyboard users.
-const enhancedRails = new WeakMap();
+const enhancedRails = new Map();
+const railViewport = window.matchMedia('(min-width: 750px)');
+function releaseRail(rail) {
+  const entry=enhancedRails.get(rail);
+  if (!entry) return;
+  entry.controller.abort();entry.resize?.disconnect();entry.controls?.remove();enhancedRails.delete(rail);
+}
 function enhanceRails(root = document) {
-  if (document.body.dataset.lvRailNavigation !== 'true') return;
+  if (!railViewport.matches || document.body.dataset.lvRailNavigation !== 'true') return;
+  for (const rail of enhancedRails.keys()) if (!rail.isConnected) releaseRail(rail);
   root.querySelectorAll('.lv-product-rail,.lv-brands__rail,.lv-categories__rail,.lv-video-rail').forEach(rail => {
     if(enhancedRails.has(rail) || rail.closest('[data-lv-tab-panel][hidden]'))return;
     const controller = new AbortController();
@@ -101,14 +108,13 @@ function enhanceRails(root = document) {
   });
 }
 enhanceRails();
+railViewport.addEventListener('change',()=>{if(railViewport.matches)enhanceRails();else for(const rail of enhancedRails.keys())releaseRail(rail);});
 document.addEventListener('shopify:section:load',e=>enhanceRails(e.target));
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-lv-tab]'))queueMicrotask(()=>enhanceRails());});
 
 document.addEventListener('shopify:section:unload',e=>{
   e.target.querySelectorAll('.lv-product-rail,.lv-brands__rail,.lv-categories__rail,.lv-video-rail').forEach(rail=>{
-    const entry=enhancedRails.get(rail);
-    if(!entry)return;
-    entry.controller.abort();entry.resize?.disconnect();entry.controls?.remove();enhancedRails.delete(rail);
+    releaseRail(rail);
   });
 });
 

@@ -207,19 +207,18 @@ class StickyAddToCartComponent extends Component {
    * Handles product select events (variant selected and updated)
    * @param {ProductSelectEvent} event - The product select event
    */
+  #lvVariantRevision = 0;
+
   #handleProductSelect = (event) => {
     if (!(event.target instanceof Element) || event.target.closest('product-card')) return;
 
-    // Update variant ID from the event detail (variant:selected part)
-    const { optionValueId } = event.detail ?? {};
-    if (optionValueId) {
-      this.dataset.currentVariantId = optionValueId;
-    }
+    const revision = ++this.#lvVariantRevision;
+    // The option value ID is not a Shopify variant ID. Await server confirmation.
 
     // Wait for the promise to resolve with variant update data
     event.promise
       .then(({ detail }) => {
-        if (!detail?.html) return;
+        if (revision !== this.#lvVariantRevision || !this.isConnected || !detail?.html) return;
 
         const { html, productId, resource: variant } = detail;
 
@@ -261,7 +260,7 @@ class StickyAddToCartComponent extends Component {
         this.#updateButtonText();
       })
       .catch((error) => {
-        if (error?.name !== 'AbortError') console.warn('[sticky-add-to-cart] Event promise rejected:', error);
+        if (revision === this.#lvVariantRevision && error?.name !== 'AbortError') { this.dataset.variantAvailable = 'false'; this.dataset.currentVariantId = ''; }
       });
   };
 

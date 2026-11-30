@@ -786,7 +786,7 @@ class ProductFormComponent extends Component {
 
     try {
       const { detail } = await event.promise;
-      if (!detail?.html) return;
+      if (generation !== this.#variantChangeGeneration || !this.isConnected || !detail?.html) return;
 
       const { html, newProduct, productId, resource } = detail;
 
@@ -923,6 +923,14 @@ class ProductFormComponent extends Component {
 
       // Fetch and update cart quantity for the new variant
       this.#refreshCart().then((cart) => this.#updateCartQuantity(cart));
+    } catch (error) {
+      // Never submit the previous variant after a failed selection.
+      if (generation === this.#variantChangeGeneration && error?.name !== 'AbortError') {
+        if (this.refs.variantId) this.refs.variantId.value = '';
+        this.refs.addToCartButtonContainer?.disable();
+        this.refs.acceleratedCheckoutButtonContainer?.setAttribute('hidden','true');
+        this.#addToCartQueue = [];
+      }
     } finally {
       // Only clear the flag if no newer variant selection has started
       if (generation === this.#variantChangeGeneration) {

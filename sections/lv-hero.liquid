@@ -1,3 +1,4 @@
+{% unless request.design_mode %}<script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>{% endunless %}
 <lv-hero
   class="lv-hero lv-hero--{{ section.settings.layout | default: 'split' }}{% if section.settings.campaign_artwork %} lv-hero--artwork{% endif %}"
   data-autoplay="{{ section.settings.autoplay }}"

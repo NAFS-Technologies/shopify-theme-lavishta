@@ -1,3 +1,4 @@
+{% unless request.design_mode %}<script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>{% endunless %}
 <lv-product-tabs class="lv-container lv-section lv-product-tabs" style="--lv-tab-desktop:{{ section.settings.desktop_cards | default: 5 }};--lv-tab-mobile:{{ section.settings.mobile_cards | default: '2.25' }};">
   <div class="lv-section-heading">
     <div>{% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}<h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.body != blank %}<p class="lv-section-description">{{ section.settings.body | escape }}</p>{% endif %}</div>
