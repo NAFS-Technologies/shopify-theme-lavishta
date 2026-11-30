@@ -1,282 +1,425 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
-    "hero_jVaWmY": {
-      "type": "hero",
+    "hero": {
+      "type": "lv-hero",
+      "settings": {
+        "accessible_name": "Discover Lavishta beauty",
+        "autoplay": true,
+        "interval": 7
+      },
       "blocks": {
-        "text_YLPk4p": {
-          "type": "text",
-          "name": "t:names.heading",
+        "slide_1": {
+          "type": "slide",
           "settings": {
-            "text": "<p>Browse our latest products</p>",
-            "width": "fit-content",
-            "max_width": "normal",
-            "alignment": "left",
-            "type_preset": "h2",
-            "font": "var(--font-body--family)",
-            "font_size": "1rem",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "text_color": "{{ settings.color_palette.background }}",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
+            "eyebrow": "YOUR BEAUTY DESTINATION",
+            "heading": "The beauty you love.\nAll in one place.",
+            "body": "Discover skincare, makeup and everyday favorites from the brands you love.",
+            "button_label": "Explore beauty",
+            "product_offset": 0,
+            "tone": "rose",
+            "secondary_label": "Find your skincare",
+            "secondary_link": "/search?type=product&q=skincare"
+          }
         },
-        "button_H9gpTf": {
-          "type": "button",
-          "name": "t:names.button",
+        "slide_2": {
+          "type": "slide",
           "settings": {
-            "label": "Shop all",
-            "link": "shopify://collections/all",
-            "open_in_new_tab": false,
-            "style_class": "button-custom",
-            "custom_button_background": "rgba(0, 0, 0, 0)",
-            "custom_button_text": "{{ settings.color_palette.background }}",
-            "custom_button_border": "{{ settings.color_palette.background }}",
-            "width": "fit-content",
-            "custom_width": 100,
-            "width_mobile": "fit-content",
-            "custom_width_mobile": 100
-          },
-          "blocks": {}
+            "eyebrow": "THE DAILY LINEUP",
+            "heading": "Good skincare.\nGreat everyday rituals.",
+            "body": "Find cleansers, serums and moisturizers to make your routine your own.",
+            "button_label": "Discover skincare",
+            "product_offset": 3,
+            "tone": "lilac",
+            "link": "/search?type=product&q=skincare"
+          }
+        },
+        "slide_3": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "YOUR MAKEUP MOOD",
+            "heading": "A little color.\nA lot of you.",
+            "body": "Find your next lip color, everyday base and finishing touch.",
+            "button_label": "Explore makeup",
+            "product_offset": 6,
+            "tone": "peach",
+            "link": "/search?type=product&q=makeup"
+          }
+        },
+        "slide_4": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "NEW TO YOUR BEAUTY SHELF",
+            "heading": "Make room for\nyour next favorite.",
+            "body": "Explore new finds and revisit the beauty essentials you come back for.",
+            "button_label": "Explore new arrivals",
+            "product_offset": 9,
+            "tone": "white",
+            "link": "/collections/all?sort_by=created-descending"
+          }
         }
       },
       "block_order": [
-        "text_YLPk4p",
-        "button_H9gpTf"
-      ],
-      "name": "t:names.hero",
-      "settings": {
-        "media_type_1": "image",
-        "media_type_2": "image",
-        "link": "",
-        "open_in_new_tab": false,
-        "content_direction": "column",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "space-between",
-        "vertical_alignment": "flex-end",
-        "align_baseline": true,
-        "horizontal_alignment_flex_direction_column": "center",
-        "vertical_alignment_flex_direction_column": "flex-end",
-        "gap": 24,
-        "section_width": "page-width",
-        "section_height": "medium",
-        "section_height_custom": 50,
-        "toggle_overlay": true,
-        "overlay_color": "#12121266",
-        "overlay_style": "solid",
-        "gradient_direction": "to bottom",
-        "blurred_reflection": false,
-        "reflection_opacity": 75,
-        "padding-block-start": 100,
-        "padding-block-end": 72
-      }
+        "slide_1",
+        "slide_2",
+        "slide_3",
+        "slide_4"
+      ]
     },
-    "product_list_fa6P9H": {
-      "type": "product-list",
+    "services": {
+      "type": "lv-trust",
+      "settings": {},
       "blocks": {
-        "static-header": {
-          "type": "_product-list-content",
-          "name": "t:names.header",
-          "static": true,
+        "benefit_1": {
+          "type": "benefit",
           "settings": {
-            "content_direction": "row",
-            "vertical_on_mobile": false,
-            "horizontal_alignment": "space-between",
-            "vertical_alignment": "flex-end",
-            "align_baseline": true,
-            "horizontal_alignment_flex_direction_column": "flex-start",
-            "vertical_alignment_flex_direction_column": "center",
-            "gap": 12,
-            "width": "fill",
-            "custom_width": 100,
-            "width_mobile": "fill",
-            "custom_width_mobile": 100,
-            "height": "fit",
-            "custom_height": 100,
-            "background_media": "none",
-            "video_position": "cover",
-            "background_image_position": "cover",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "product_list_text_YFtzcL": {
-              "type": "_product-list-text",
-              "name": "t:names.collection_title",
-              "settings": {
-                "text": "<h3>{{ closest.collection.title }}</h3>",
-                "width": "fit-content",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "h4",
-                "font": "var(--font-body--family)",
-                "font_size": "",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_list_button_MWeP9V": {
-              "type": "_product-list-button",
-              "name": "t:names.product_list_button",
-              "settings": {
-                "label": "View all",
-                "open_in_new_tab": false,
-                "style_class": "button-unstyled",
-                "width": "fit-content",
-                "custom_width": 100,
-                "width_mobile": "fit-content",
-                "custom_width_mobile": 100
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "product_list_text_YFtzcL",
-            "product_list_button_MWeP9V"
-          ]
+            "heading": "Beauty in one place",
+            "body": "Skincare, makeup and more",
+            "icon": "bag"
+          }
         },
-        "static-product-card": {
-          "type": "_product-card",
-          "name": "t:names.product_card",
-          "static": true,
+        "benefit_2": {
+          "type": "benefit",
           "settings": {
-            "product_card_gap": 4,
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "product_card_gallery_677WP3": {
-              "type": "_product-card-gallery",
-              "name": "t:names.product_card_media",
-              "settings": {
-                "image_ratio": "adapt",
-                "border": "none",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_title_YXxMTj": {
-              "type": "product-title",
-              "name": "t:names.product_title",
-              "settings": {
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "paragraph",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 4,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "price_JQzVV4": {
-              "type": "price",
-              "name": "t:names.product_price",
-              "settings": {
-                "show_sale_price_first": true,
-                "show_installments": false,
-                "show_tax_info": false,
-                "type_preset": "h6",
-                "width": "100%",
-                "alignment": "left",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "product_card_gallery_677WP3",
-            "product_title_YXxMTj",
-            "price_JQzVV4"
-          ]
+            "heading": "Discover your routine",
+            "body": "Explore by ingredient and concern",
+            "icon": "discovery"
+          }
+        },
+        "benefit_3": {
+          "type": "benefit",
+          "settings": {
+            "heading": "Keep your favorites close",
+            "body": "Save your beauty wishlist",
+            "icon": "heart"
+          }
         }
       },
-      "name": "t:names.featured_collection",
+      "block_order": [
+        "benefit_1",
+        "benefit_2",
+        "benefit_3"
+      ]
+    },
+    "categories": {
+      "type": "lv-categories",
       "settings": {
-        "collection": "all",
-        "layout_type": "grid",
-        "carousel_on_mobile": false,
-        "max_products": 8,
-        "columns": 4,
-        "mobile_columns": "2",
-        "mobile_card_size": "60cqw",
-        "columns_gap": 8,
-        "rows_gap": 24,
-        "icons_style": "arrow",
-        "icons_shape": "none",
-        "section_width": "page-width",
-        "horizontal_alignment": "flex-start",
-        "gap": 28,
-        "padding-block-start": 48,
-        "padding-block-end": 48
+        "heading": "What are you looking for?",
+        "link_label": "Shop all beauty"
+      },
+      "blocks": {
+        "category_1": {
+          "type": "category",
+          "settings": {
+            "label": "Skincare",
+            "icon": "skincare",
+            "tone": "rose"
+          }
+        },
+        "category_2": {
+          "type": "category",
+          "settings": {
+            "label": "Sunscreen",
+            "icon": "sun",
+            "tone": "peach"
+          }
+        },
+        "category_3": {
+          "type": "category",
+          "settings": {
+            "label": "Makeup",
+            "icon": "lipstick",
+            "tone": "lilac"
+          }
+        },
+        "category_4": {
+          "type": "category",
+          "settings": {
+            "label": "Haircare",
+            "icon": "hair",
+            "tone": "mint"
+          }
+        },
+        "category_5": {
+          "type": "category",
+          "settings": {
+            "label": "Body care",
+            "icon": "body",
+            "tone": "peach"
+          }
+        },
+        "category_6": {
+          "type": "category",
+          "settings": {
+            "label": "Eye care",
+            "icon": "eyes",
+            "tone": "rose"
+          }
+        },
+        "category_7": {
+          "type": "category",
+          "settings": {
+            "label": "Beauty tools",
+            "icon": "tools",
+            "tone": "mint"
+          }
+        },
+        "category_8": {
+          "type": "category",
+          "settings": {
+            "label": "Fragrance",
+            "icon": "fragrance",
+            "tone": "lilac"
+          }
+        }
+      },
+      "block_order": [
+        "category_1",
+        "category_2",
+        "category_3",
+        "category_4",
+        "category_5",
+        "category_6",
+        "category_7",
+        "category_8"
+      ]
+    },
+    "discover": {
+      "type": "lv-product-tabs",
+      "settings": {
+        "eyebrow": "FIND YOUR NEXT FAVORITE",
+        "heading": "Beauty worth a closer look",
+        "product_limit": 8,
+        "empty_heading": "Your next beauty favorite is on the way.",
+        "empty_text": "Check back as we add more beauty discoveries."
+      },
+      "blocks": {
+        "collection_1": {
+          "type": "collection",
+          "settings": {
+            "label": "Discover beauty",
+            "link_label": "Explore the collection"
+          }
+        },
+        "collection_2": {
+          "type": "collection",
+          "settings": {
+            "label": "Skincare",
+            "link_label": "Explore the collection"
+          }
+        },
+        "collection_3": {
+          "type": "collection",
+          "settings": {
+            "label": "Makeup",
+            "link_label": "Explore the collection"
+          }
+        },
+        "collection_4": {
+          "type": "collection",
+          "settings": {
+            "label": "Hair & body",
+            "link_label": "Explore the collection"
+          }
+        }
+      },
+      "block_order": [
+        "collection_1",
+        "collection_2",
+        "collection_3",
+        "collection_4"
+      ]
+    },
+    "brands": {
+      "type": "lv-brands",
+      "settings": {
+        "heading": "The brands you come back for",
+        "link_label": "Explore all brands"
+      },
+      "blocks": {
+        "brand_1": {
+          "type": "brand",
+          "settings": {
+            "label": "COSRX",
+            "style": "sans"
+          }
+        },
+        "brand_2": {
+          "type": "brand",
+          "settings": {
+            "label": "Beauty of Joseon",
+            "style": "serif"
+          }
+        },
+        "brand_3": {
+          "type": "brand",
+          "settings": {
+            "label": "ANUA",
+            "style": "light"
+          }
+        },
+        "brand_4": {
+          "type": "brand",
+          "settings": {
+            "label": "SKIN1004",
+            "style": "sans"
+          }
+        },
+        "brand_5": {
+          "type": "brand",
+          "settings": {
+            "label": "AXIS-Y",
+            "style": "sans"
+          }
+        },
+        "brand_6": {
+          "type": "brand",
+          "settings": {
+            "label": "I'm From",
+            "style": "serif"
+          }
+        }
+      },
+      "block_order": [
+        "brand_1",
+        "brand_2",
+        "brand_3",
+        "brand_4",
+        "brand_5",
+        "brand_6"
+      ]
+    },
+    "concerns": {
+      "type": "lv-concerns",
+      "settings": {
+        "eyebrow": "BEAUTY, YOUR WAY",
+        "heading": "Start with what your skin needs.",
+        "body": "Explore by concern and find a place to begin your routine.",
+        "link_label": "Explore skincare",
+        "soft_background": true,
+        "link": "/search?type=product&q=skincare"
+      },
+      "blocks": {
+        "concern_1": {
+          "type": "concern",
+          "settings": {
+            "label": "Hydration",
+            "caption": "Moisture-loving essentials",
+            "tone": "lilac",
+            "icon": "hydration",
+            "search_term": "hyaluronic"
+          }
+        },
+        "concern_2": {
+          "type": "concern",
+          "settings": {
+            "label": "Barrier care",
+            "caption": "Keep your routine gentle",
+            "tone": "rose",
+            "icon": "barrier",
+            "search_term": "ceramide"
+          }
+        },
+        "concern_3": {
+          "type": "concern",
+          "settings": {
+            "label": "A little glow",
+            "caption": "Explore brightening skincare",
+            "tone": "peach",
+            "icon": "glow",
+            "search_term": "niacinamide"
+          }
+        },
+        "concern_4": {
+          "type": "concern",
+          "settings": {
+            "label": "Calm & comfort",
+            "caption": "A softer approach to skincare",
+            "tone": "mint",
+            "icon": "calm",
+            "search_term": "centella"
+          }
+        }
+      },
+      "block_order": [
+        "concern_1",
+        "concern_2",
+        "concern_3",
+        "concern_4"
+      ]
+    },
+    "campaign": {
+      "type": "lv-campaign",
+      "settings": {
+        "eyebrow": "YOUR EVERYDAY ESSENTIAL",
+        "heading": "A good day starts\nwith SPF.",
+        "body": "Find a sunscreen that fits your routine, from lightweight formulas to everyday favorites.",
+        "button_label": "Explore sunscreens",
+        "search_term": "sunscreen",
+        "tone": "peach"
+      }
+    },
+    "routine": {
+      "type": "lv-routine",
+      "blocks": {
+        "cleanse": {
+          "type": "step",
+          "settings": {
+            "heading": "Cleanse",
+            "description": "Find a cleanser you enjoy using.",
+            "search_term": "cleanser"
+          }
+        },
+        "hydrate": {
+          "type": "step",
+          "settings": {
+            "heading": "Hydrate",
+            "description": "Explore toners and essences.",
+            "search_term": "toner"
+          }
+        },
+        "moisturise": {
+          "type": "step",
+          "settings": {
+            "heading": "Moisturise",
+            "description": "Choose your daily moisturiser.",
+            "search_term": "moisturizer"
+          }
+        },
+        "protect": {
+          "type": "step",
+          "settings": {
+            "heading": "Protect",
+            "description": "Finish your daytime routine with sunscreen.",
+            "search_term": "sunscreen"
+          }
+        }
+      },
+      "block_order": [
+        "cleanse",
+        "hydrate",
+        "moisturise",
+        "protect"
+      ],
+      "settings": {}
+    },
+    "recent": {
+      "type": "lv-saved-products",
+      "settings": {
+        "mode": "recent",
+        "hide_empty": true,
+        "limit": 5
       }
     }
   },
   "order": [
-    "hero_jVaWmY",
-    "product_list_fa6P9H"
+    "hero",
+    "services",
+    "categories",
+    "discover",
+    "brands",
+    "concerns",
+    "campaign",
+    "routine",
+    "recent"
   ]
 }

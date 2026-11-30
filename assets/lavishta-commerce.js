@@ -1,0 +1,514 @@
+import { createSavedLists, LIST_LIMITS, STORAGE_PREFIX, validHandle, prepareCartLines } from './lavishta-commerce-model.js';
+import { lockScroll, unlockScroll } from '@theme/utilities';
+
+const config = document.querySelector('[data-lv-commerce-config]')?.dataset || {};
+const root = `${config.root || window.Shopify?.routes?.root || '/'}`.replace(/\/?$/, '/');
+let storage;
+try { storage = window.localStorage; } catch { /* Private browsing can disable storage. */ }
+const saved = createSavedLists(storage);
+const cardCache = new Map();
+const previousFocus = new WeakMap();
+let noticeTimer;
+let suggestionsTimer;
+let suggestionsController;
+let cloneSequence = 0;
+const enabled = (kind) => config[kind] !== 'false';
+
+function announce(message) {
+  const notice = document.querySelector('[data-lv-notice]');
+  if (!notice) return;
+  clearTimeout(noticeTimer);
+  notice.textContent = message;
+  notice.dataset.visible = 'true';
+  noticeTimer = setTimeout(() => { delete notice.dataset.visible; }, 6000);
+}
+
+function refreshControls(scope = document) {
+  for (const [kind, attribute] of [['wishlist', 'data-lv-save'], ['compare', 'data-lv-compare']]) {
+    const handles = saved.read(kind);
+    scope.querySelectorAll(`[${attribute}]`).forEach((button) => {
+      const active = handles.includes(button.getAttribute(attribute));
+      button.setAttribute('aria-pressed', String(active));
+      button.classList.toggle('is-saved', active);
+      if (!button.dataset.lvOriginalLabel) button.dataset.lvOriginalLabel = button.getAttribute('aria-label') || '';
+      const original = button.dataset.lvOriginalLabel;
+      if (kind === 'wishlist' && original.startsWith('Save ')) {
+        button.setAttribute('aria-label', active ? original.replace(/^Save /, 'Remove ').replace(/ to wishlist$/, ' from wishlist') : original);
+      }
+    });
+    document.querySelectorAll(`[data-lv-count="${kind}"]`).forEach((counter) => {
+      counter.textContent = String(handles.length);
+      counter.hidden = handles.length === 0;
+    });
+  }
+}
+
+function refreshLists(kind) {
+  refreshControls();
+  document.querySelectorAll('lv-saved-products').forEach((element) => {
+    if ((!kind || element.dataset.mode === kind) && !element.closest('dialog:not([open])')) element.render();
+  });
+}
+
+async function fetchProduct(handle, signal) {
+  if (!validHandle(handle)) throw new Error('This product is no longer available.');
+  if (cardCache.has(handle)) {
+    const fragment = cardCache.get(handle);
+    reconcileCanonicalHandle(handle, fragment.dataset.handle);
+    return fragment;
+  }
+  const url = new URL(`${root}products/${encodeURIComponent(handle)}`, location.origin);
+  url.searchParams.set('section_id', 'lv-product-fragment');
+  const response = await fetch(url, { signal, credentials: 'same-origin', headers: { Accept: 'text/html' } });
+  if (!response.ok) throw new Error(response.status === 404 ? 'This product is no longer available.' : 'Could not load this product.');
+  if (response.url && new URL(response.url).origin !== location.origin) throw new Error('This product is not available in this storefront.');
+  const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+  const fragment = html.querySelector('[data-lv-product-fragment]');
+  if (!fragment || !validHandle(fragment.dataset.handle)) throw new Error('This product is no longer available.');
+  // Shopify can redirect translated or renamed handles. Its rendered product is canonical.
+  reconcileCanonicalHandle(handle, fragment.dataset.handle);
+  cardCache.set(handle, fragment);
+  cardCache.set(fragment.dataset.handle, fragment);
+  return fragment;
+}
+
+function reconcileCanonicalHandle(previous, canonical) {
+  if (previous === canonical) return;
+  for (const kind of Object.keys(LIST_LIMITS)) {
+    const handles = saved.read(kind);
+    if (handles.includes(previous)) saved.write(kind, handles.map((handle) => handle === previous ? canonical : handle));
+  }
+}
+
+async function mapLimited(items, worker, limit = 4) {
+  const results = new Array(items.length);
+  let cursor = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (cursor < items.length) {
+      const index = cursor++;
+      try { results[index] = { value: await worker(items[index]) }; }
+      catch (error) { results[index] = { error }; }
+    }
+  }));
+  return results;
+}
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+/** Section HTML can appear in the page and a saved-products dialog simultaneously. */
+function uniqueClone(node) {
+  const clone = node.cloneNode(true);
+  const prefix = `lv-saved-${++cloneSequence}-`;
+  const ids = new Map();
+  clone.querySelectorAll('[id]').forEach((child) => {
+    const original = child.id;
+    child.id = prefix + original;
+    ids.set(original, child.id);
+  });
+  clone.querySelectorAll('[for], [aria-labelledby], [aria-describedby], [aria-controls], [form]').forEach((child) => {
+    for (const attribute of ['for', 'aria-labelledby', 'aria-describedby', 'aria-controls', 'form']) {
+      if (!child.hasAttribute(attribute)) continue;
+      child.setAttribute(attribute, child.getAttribute(attribute).split(/\s+/).map((id) => ids.get(id) || id).join(' '));
+    }
+  });
+  return clone;
+}
+
+class SavedProducts extends HTMLElement {
+  controller;
+  revision = 0;
+
+  connectedCallback() {
+    if (!this.closest('dialog:not([open])')) this.render();
+  }
+
+  disconnectedCallback() { this.controller?.abort(); }
+
+  async render() {
+    const revision = ++this.revision;
+    this.controller?.abort();
+    this.controller = new AbortController();
+    const mode = this.dataset.mode || 'wishlist';
+    const limit = mode === 'wishlist' ? LIST_LIMITS.wishlist : Math.min(Number(this.dataset.limit) || LIST_LIMITS[mode], LIST_LIMITS[mode]);
+    const handles = enabled(mode) ? saved.read(mode).filter((handle) => mode !== 'recent' || handle !== config.product).slice(0, limit) : [];
+    const status = this.querySelector('[data-lv-list-status]');
+    const content = this.querySelector('[data-lv-list-content]');
+    const empty = this.querySelector('[data-lv-list-empty]');
+    if (!content || !status || !empty) return;
+    const section = this.closest('[data-lv-saved-section]');
+    if (section && this.hasAttribute('data-hide-empty')) section.hidden = handles.length === 0;
+    this.hidden = !enabled(mode);
+    if (!handles.length) {
+      content.replaceChildren();
+      status.textContent = '';
+      empty.hidden = false;
+      this.removeAttribute('aria-busy');
+      return;
+    }
+    empty.hidden = true;
+    this.setAttribute('aria-busy', 'true');
+    status.textContent = 'Loading your products…';
+    const signal = this.controller.signal;
+    const results = await mapLimited(handles, (handle) => fetchProduct(handle, signal));
+    if (revision !== this.revision || !this.isConnected) return;
+    content.replaceChildren();
+    const loaded = [...new Map(results.flatMap((result) => result.value ? [[result.value.dataset.handle, result.value]] : [])).values()];
+    if (mode === 'compare' && loaded.length) content.append(this.comparison(loaded));
+    if (mode !== 'compare') {
+      const renderedHandles = new Set();
+      results.forEach((result, index) => {
+        if (result.value) {
+          const canonical = result.value.dataset.handle;
+          if (renderedHandles.has(canonical) || (mode === 'recent' && canonical === config.product)) return;
+          renderedHandles.add(canonical);
+          const card = result.value.querySelector('[data-lv-product-card]');
+          if (card) content.append(...uniqueClone(card).childNodes);
+        } else if (result.error?.name !== 'AbortError') {
+          content.append(this.failure(handles[index], mode, result.error.message));
+        }
+      });
+    } else {
+      results.forEach((result, index) => {
+        if (result.error && result.error.name !== 'AbortError') content.append(this.failure(handles[index], mode, result.error.message));
+      });
+    }
+    const failures = results.some((result) => result.error);
+    if (!content.children.length && !failures) {
+      empty.hidden = false;
+      if (section && this.hasAttribute('data-hide-empty')) section.hidden = true;
+    }
+    status.textContent = failures ? 'Some products could not be loaded. Your saved list is still here.' : '';
+    if (failures) {
+      const retry = element('button', 'lv-text-button', 'Try again');
+      retry.type = 'button';
+      retry.addEventListener('click', () => this.render(), { once: true });
+      status.append(' ', retry);
+    }
+    this.removeAttribute('aria-busy');
+    refreshControls(this);
+  }
+
+  failure(handle, mode, message) {
+    const card = element('div', 'lv-saved-unavailable');
+    card.append(element('p', '', handle.replace(/-/g, ' ')), element('p', 'lv-list-note', message));
+    if (mode === 'wishlist' || mode === 'compare') {
+      const remove = element('button', 'lv-text-button', 'Remove from list');
+      remove.type = 'button';
+      remove.setAttribute(mode === 'wishlist' ? 'data-lv-save' : 'data-lv-compare', handle);
+      remove.setAttribute('aria-pressed', 'true');
+      card.append(remove);
+    }
+    return card;
+  }
+
+  comparison(products) {
+    const table = element('table', 'lv-comparison-table');
+    table.append(element('caption', 'visually-hidden', 'Compare selected beauty products'));
+    const data = products.map((product) => product.querySelector('template[data-lv-comparison]')?.content);
+    const head = document.createElement('thead');
+    const headerRow = document.createElement('tr');
+    const label = element('th', '', 'Product');
+    label.scope = 'col';
+    headerRow.append(label);
+    data.forEach((product) => {
+      const cell = document.createElement('th');
+      cell.scope = 'col';
+      const heading = product?.querySelector('[data-lv-product-heading]');
+      if (heading) cell.append(heading.cloneNode(true));
+      headerRow.append(cell);
+    });
+    head.append(headerRow);
+    table.append(head);
+    const body = document.createElement('tbody');
+    for (const field of ['Brand', 'Price', 'Category', 'Skin types', 'Concerns', 'Key ingredients', 'Texture', 'Size', 'Availability']) {
+      const row = document.createElement('tr');
+      const name = element('th', '', field);
+      name.scope = 'row';
+      row.append(name);
+      data.forEach((product) => row.append(element('td', '', product?.querySelector(`[data-lv-field="${field}"]`)?.textContent || 'Not specified')));
+      body.append(row);
+    }
+    table.append(body);
+    return table;
+  }
+}
+
+function closeCommerceDialogs() {
+  document.querySelectorAll('dialog.lv-commerce-dialog[open]').forEach((dialog) => dialog.close());
+}
+
+/** One mutation only. A failed response is never retried automatically. */
+async function addItems(items, source) {
+  if (window.Shopify?.actions?.updateCart) {
+    const result = await window.Shopify.actions.updateCart({
+      lines: items.map((item) => ({
+        merchandiseId: String(item.id), quantity: item.quantity,
+        ...(item.properties ? { attributes: Object.entries(item.properties).map(([key, value]) => ({ key, value: String(value) })) } : {}),
+        ...(item.selling_plan ? { sellingPlanId: String(item.selling_plan) } : {}),
+      })),
+    }, { event: { context: 'product', detail: { source: 'lavishta-commerce' } } });
+    if (result.userErrors?.length) throw new Error(result.userErrors.map((error) => error.message).join(' '));
+  } else {
+    // Use the same standard events and section response contract as Horizon's product form.
+    const { CartLinesUpdateEvent, CartErrorEvent } = await import('@shopify/events');
+    const deferred = CartLinesUpdateEvent.createPromise();
+    deferred.promise.catch(() => {});
+    const sectionIds = [...new Set([...document.querySelectorAll('cart-items-component[data-section-id]')].map((node) => node.dataset.sectionId))].slice(0, 5);
+    source.dispatchEvent(new CartLinesUpdateEvent({
+      action: 'add', context: 'product', lines: items.map((item) => ({ merchandiseId: String(item.id), quantity: item.quantity })), promise: deferred.promise,
+    }));
+    let mutationSucceeded = false;
+    try {
+      const response = await fetch(config.add || `${root}cart/add.js`, {
+        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ items, sections: sectionIds, sections_url: location.pathname }),
+      });
+      const result = await response.json();
+      if (!response.ok || result.status) throw new Error(result.description || result.message || 'This item could not be added to your bag.');
+      mutationSucceeded = true;
+      const cartResponse = await fetch(`${root}cart.js`, { credentials: 'same-origin', cache: 'no-store' });
+      if (!cartResponse.ok) throw new Error('Your bag needs to refresh.');
+      const cart = await cartResponse.json();
+      deferred.resolve({ cart: CartLinesUpdateEvent.createCartFromAjaxResponse(cart), detail: { items: cart.items, sections: result.sections, source: 'lavishta-commerce', didError: false } });
+    } catch (error) {
+      deferred.reject(error);
+      if (mutationSucceeded) {
+        // An add succeeded but the subsequent refresh failed. Navigate; never offer a duplicate retry.
+        location.assign(config.cart || `${root}cart`);
+        return;
+      }
+      source.dispatchEvent(new CartErrorEvent({ error: error.message || 'Could not update your bag.', code: 'INVALID' }));
+      throw error;
+    }
+  }
+  closeCommerceDialogs();
+  announce('Added to your bag.');
+  // Cart presentation errors do not turn a successful add into a failed add.
+  try {
+    if (window.Shopify?.actions?.openCart) await window.Shopify.actions.openCart();
+    else if (document.querySelector('theme-drawer#cart-drawer')?.open) document.querySelector('theme-drawer#cart-drawer').open();
+    else location.assign(config.cart || `${root}cart`);
+  } catch { location.assign(config.cart || `${root}cart`); }
+}
+
+class BeautyBundle extends HTMLElement {
+  controller;
+
+  connectedCallback() {
+    this.controller?.abort();
+    this.controller = new AbortController();
+    this.querySelectorAll('[data-lv-bundle-add]').forEach((button) => { button.hidden = false; });
+    this.addEventListener('change', () => this.update(), { signal: this.controller.signal });
+    this.addEventListener('click', (event) => {
+      if (event.target.closest('[data-lv-bundle-add]')) this.add();
+    }, { signal: this.controller.signal });
+    this.update();
+  }
+
+  disconnectedCallback() { this.controller?.abort(); }
+
+  update() {
+    let count = 0;
+    this.querySelectorAll('[data-lv-bundle-row]').forEach((row) => {
+      const selected = row.querySelector('[data-lv-include]')?.checked;
+      const variant = row.querySelector('[data-lv-variant]');
+      const option = variant?.selectedOptions[0];
+      const quantity = row.querySelector('[data-lv-quantity]');
+      if (option && quantity) {
+        const min = option.dataset.min || '1';
+        const increment = option.dataset.increment || '1';
+        const max = option.dataset.max || '';
+        if (quantity.dataset.variant !== option.value) {
+          quantity.value = min;
+          quantity.dataset.variant = option.value;
+        }
+        quantity.min = min;
+        quantity.step = increment;
+        if (max) quantity.max = max;
+        else quantity.removeAttribute('max');
+      }
+      row.classList.toggle('is-selected', Boolean(selected));
+      if (selected && option && !option.disabled) count++;
+    });
+    const button = this.querySelector('[data-lv-bundle-add]');
+    if (button && !this.hasAttribute('aria-busy')) {
+      button.disabled = count === 0;
+      button.textContent = count ? `Add ${count} ${count === 1 ? 'pick' : 'picks'} to bag` : 'Choose your products';
+    }
+  }
+
+  async add() {
+    if (this.hasAttribute('aria-busy')) return;
+    const button = this.querySelector('[data-lv-bundle-add]');
+    const error = this.querySelector('[data-lv-bundle-error]');
+    if (!button || !error) return;
+    error.hidden = true;
+    this.setAttribute('aria-busy', 'true');
+    button.disabled = true;
+    button.textContent = 'Adding your picks…';
+    try {
+      const selections = [...this.querySelectorAll('[data-lv-bundle-row]')].filter((row) => row.querySelector('[data-lv-include]')?.checked).map((row) => {
+        const variant = row.querySelector('[data-lv-variant]')?.selectedOptions[0];
+        const quantity = row.querySelector('[data-lv-quantity]');
+        return { id: variant?.value, quantity: quantity?.value, available: !variant?.disabled, min: variant?.dataset.min, max: variant?.dataset.max, increment: variant?.dataset.increment, title: row.dataset.productTitle };
+      });
+      const response = await fetch(`${root}cart.js`, { cache: 'no-store', credentials: 'same-origin' });
+      if (!response.ok) throw new Error('Could not check your bag. Please try again.');
+      const cart = await response.json();
+      const items = prepareCartLines(selections, cart.items);
+      await addItems(items, this);
+    } catch (failure) {
+      error.textContent = failure.message || 'Could not add your picks. Please try again.';
+      error.hidden = false;
+      error.focus();
+    } finally {
+      this.removeAttribute('aria-busy');
+      this.update();
+    }
+  }
+}
+
+document.addEventListener('click', (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  const saveButton = target?.closest('[data-lv-save], [data-lv-compare]');
+  if (saveButton) {
+    event.preventDefault();
+    event.stopPropagation();
+    const kind = saveButton.hasAttribute('data-lv-save') ? 'wishlist' : 'compare';
+    if (!enabled(kind)) return;
+    const handle = saveButton.getAttribute(kind === 'wishlist' ? 'data-lv-save' : 'data-lv-compare');
+    const result = saved.toggle(kind, handle);
+    if (!result.changed) {
+      if (result.reason === 'limit') announce(`You can ${kind === 'wishlist' ? 'save' : 'compare'} up to ${LIST_LIMITS[kind]} products. Remove a product to make room.`);
+      return;
+    }
+    refreshLists(kind);
+    announce(`${result.added ? 'Added to' : 'Removed from'} ${kind === 'wishlist' ? 'your wishlist' : 'comparison'}.${saved.persistent ? '' : ' Saved for this visit; browser storage is unavailable.'}`);
+    return;
+  }
+  const opener = target?.closest('[data-lv-open]');
+  if (opener) {
+    const kind = opener.dataset.lvOpen;
+    const dialog = document.getElementById(`lv-${kind}-dialog`);
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+    event.preventDefault();
+    previousFocus.set(dialog, opener);
+    if (!dialog.open) {
+      lockScroll(dialog);
+      try { dialog.showModal(); }
+      catch { unlockScroll(dialog); return; }
+    }
+    dialog.querySelector('lv-saved-products')?.render();
+  }
+  if (target?.closest('[data-lv-close]')) target.closest('dialog')?.close();
+  if (target?.matches('dialog.lv-commerce-dialog')) {
+    const rect = target.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) target.close();
+  }
+});
+
+document.addEventListener('submit', async (event) => {
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement) || !form.matches('[data-lv-product-form]') || form.closest('product-form-component')) return;
+  event.preventDefault();
+  if (form.hasAttribute('aria-busy') || !form.reportValidity()) return;
+  const button = form.querySelector('[type="submit"]');
+  const error = form.querySelector('[data-lv-form-error]');
+  const originalText = button?.textContent;
+  form.setAttribute('aria-busy', 'true');
+  if (button) { button.disabled = true; button.textContent = 'Adding…'; }
+  if (error) error.hidden = true;
+  try {
+    const data = new FormData(form);
+    const id = String(data.get('id') || '');
+    const quantity = Number(data.get('quantity') || 1);
+    if (!/^\d+$/.test(id) || !Number.isSafeInteger(quantity) || quantity < 1) throw new Error('Choose a product option before adding to bag.');
+    const item = { id, quantity };
+    if (data.get('selling_plan')) item.selling_plan = data.get('selling_plan');
+    for (const [key, value] of data) {
+      const match = key.match(/^properties\[(.+)\]$/);
+      if (match && typeof value === 'string') { item.properties ||= {}; item.properties[match[1]] = value; }
+    }
+    await addItems([item], form);
+  } catch (failure) {
+    const message = failure.message || 'Could not add this product. Please try again.';
+    if (error) { error.textContent = message; error.hidden = false; }
+    announce(message);
+  } finally {
+    form.removeAttribute('aria-busy');
+    if (button) { button.disabled = false; button.textContent = originalText; }
+  }
+});
+
+document.querySelectorAll('dialog.lv-commerce-dialog').forEach((dialog) => {
+  dialog.addEventListener('close', () => {
+    // An unrelated drawer can keep its own scroll lock after this owner closes.
+    if (dialog.open) return;
+    unlockScroll(dialog);
+    const trigger = previousFocus.get(dialog);
+    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+  });
+});
+
+window.addEventListener('storage', (event) => {
+  if (!event.key || event.key.startsWith(STORAGE_PREFIX)) refreshLists();
+});
+window.addEventListener('pageshow', () => refreshLists());
+document.addEventListener('shopify:section:load', (event) => refreshControls(event.target));
+document.addEventListener('shopify:section:reorder', () => refreshControls());
+// Native filtering, pagination and variant rendering can insert fresh card controls.
+for (const name of ['shopify:collection:update', 'shopify:search:update', 'shopify:product:select']) {
+  document.addEventListener(name, (event) => {
+    if (event.promise) event.promise.then(() => refreshControls()).catch(() => {});
+    else refreshControls();
+  });
+}
+const mainContent = document.getElementById('MainContent');
+if (mainContent) {
+  let refreshQueued = false;
+  new MutationObserver((changes) => {
+    if (refreshQueued) return;
+    for (const change of changes) {
+      for (const node of change.addedNodes) {
+        if (node instanceof Element && (node.matches('[data-lv-save], [data-lv-compare]') || node.querySelector('[data-lv-save], [data-lv-compare]'))) {
+          refreshQueued = true;
+          queueMicrotask(() => { refreshQueued = false; refreshControls(mainContent); });
+          return;
+        }
+      }
+    }
+  }).observe(mainContent, { childList: true, subtree: true });
+}
+document.addEventListener('shopify:cart:lines-update', (event) => {
+  event.promise?.then(() => {
+    clearTimeout(suggestionsTimer);
+    suggestionsTimer = setTimeout(async () => {
+      suggestionsController?.abort();
+      suggestionsController = new AbortController();
+      const suggestions = document.querySelectorAll('[data-lv-cart-recommendations]');
+      await Promise.allSettled([...suggestions].map(async (section) => {
+        const id = section.dataset.lvCartRecommendations;
+        const url = new URL(location.pathname, location.origin);
+        url.searchParams.set('section_id', id);
+        const response = await fetch(url, { signal: suggestionsController.signal, credentials: 'same-origin', cache: 'no-store' });
+        if (!response.ok) return;
+        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const replacement = html.querySelector('[data-lv-cart-recommendations]');
+        if (!section.isConnected) return;
+        if (replacement) { section.replaceWith(replacement); refreshControls(replacement); }
+        else section.hidden = true;
+      }));
+    }, 180);
+  }).catch(() => {});
+});
+
+if (enabled('recent') && validHandle(config.product)) saved.record(config.product);
+if (!customElements.get('lv-saved-products')) customElements.define('lv-saved-products', SavedProducts);
+if (!customElements.get('lv-beauty-bundle')) customElements.define('lv-beauty-bundle', BeautyBundle);
+document.documentElement.classList.add('lv-commerce-ready');
+refreshControls();

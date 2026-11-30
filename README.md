@@ -1,92 +1,98 @@
-# Horizon
+# Lavishta Shopify Theme
 
-[Getting started](#getting-started) |
-[Staying up to date with Horizon changes](#staying-up-to-date-with-horizon-changes) |
-[Developer tools](#developer-tools) |
-[Contributing](#contributing) |
-[License](#license)
+A custom, product-led beauty storefront for **Lavishta**, built by NAFS Technologies on the repository's existing **Shopify Horizon 4.5.0** foundation.
 
-Horizon is the flagship of a new generation of first party Shopify themes. It incorporates the latest Liquid Storefronts features, including [theme blocks](https://shopify.dev/docs/storefronts/themes/architecture/blocks/theme-blocks/quick-start?framework=liquid).
+This is a native Shopify Liquid theme. Shopify hosts the storefront, catalog, cart and checkout. Theme functionality does not require a separate application server.
 
-- **Web-native in its purest form:** Themes run on the [evergreen web](https://www.w3.org/2001/tag/doc/evergreen-web/). We leverage the latest web browsers to their fullest, while maintaining support for the older ones through progressive enhancement—not polyfills.
-- **Lean, fast, and reliable:** Functionality and design defaults to "no" until it meets this requirement. Code ships on quality. Themes must be built with purpose. They shouldn't support each and every feature in Shopify.
-- **Server-rendered:** HTML must be rendered by Shopify servers using Liquid. Business logic and platform primitives such as translations and money formatting don't belong on the client. Async and on-demand rendering of parts of the page is OK, but we do it sparingly as a progressive enhancement.
-- **Functional, not pixel-perfect:** The Web doesn't require each page to be rendered pixel-perfect by each browser engine. Using semantic markup, progressive enhancement, and clever design, we ensure that themes remain functional regardless of the browser.
+## Storefront
 
-## Getting started
+- Lavishta pink, white and dark text, consistent typography, spacing, controls and responsive layouts.
+- Four-slide hero with merchant image pickers, mobile imagery, native swipe scrolling, keyboard navigation, pause, reduced motion and an original campaign image.
+- Eight-category discovery rail, collection tabs, actual vendor brands, concerns/ingredients, campaign and service sections.
+- Native Horizon predictive search, filtering, sorting, variants, zoom, cart drawer, notes, discount entry and checkout.
+- Custom mega menu and mobile category dialog; usable catalog searches and vendor links before a merchant menu is selected.
+- Mobile bottom navigation and sticky product purchase controls with reserved space to prevent overlap.
+- Native newsletter signup, real policy links and enabled payment icons.
 
-We recommend using the Skeleton Theme as a starting point for a theme development project. [Learn more on Shopify.dev](https://shopify.dev/themes/getting-started/create).
+## Shopping features
 
-To create a new theme project based on Horizon:
+| Feature | Behavior |
+| --- | --- |
+| Wishlist | Up to 40 products stored on this browser; global dialog and optional page. |
+| Comparison | Up to four real products, including prices, availability and populated beauty data. |
+| Recently viewed | Up to 12 stored product handles; configurable visible count; excludes the current product. |
+| Quick add | Single/default-variant products add through Shopify; products with choices open their detail page. Horizon quick shop remains enabled on native cards. |
+| Curated sets | Merchant products or `lavishta.related_products`, explicit variants/quantities, combined cart addition. |
+| Routine builder | Configurable steps, up to three product choices per step, skip controls and combined cart addition. Unconfigured steps use category searches. |
+| Cart suggestions | Available products excluding items already in the bag, separated from cart contents. |
+| Shipping progress | Currency-specific discounted merchandise value excluding gift cards. Initially disabled pending the actual shipping rule. |
+| Campaign popup | Optional, once per browser session, with optional real expiry/countdown. Initially disabled. |
+
+Saved lists degrade to session-only behavior when browser storage is blocked. Product fragments and prices are rendered by Shopify in the active storefront context. Add requests are not automatically retried after an ambiguous or successful mutation.
+
+## Beauty product pages
+
+The product template preserves Horizon's native gallery, product form, variants, pricing and recommendations, adding left desktop thumbnails, mobile controls, linked vendor, concise beauty facts, save/compare, accessible product disclosures, curated pairings and recently viewed products.
+
+See [BEAUTY-DATA.md](docs/BEAUTY-DATA.md) for the exact metafield keys/types. Empty fields stay hidden. The theme does not infer skin suitability, ingredient compatibility, authenticity, ratings or inventory claims.
+
+## Installation
+
+1. Connect `main` to an **unpublished** Shopify theme or upload the ZIP produced by `npm run package`.
+2. In **Lavishta storefront** settings, add the final logo, choose navigation and select real offers/brands/store resources.
+3. Choose collections for product tabs, categories, campaigns and cart suggestions; choose products for routines and curated sets. Default sections are already placed.
+4. Create optional Shopify pages and assign the supplied templates. Templates cannot create Admin resources themselves.
+5. Configure metafields and Search & Discovery, populate the real catalog, then complete [STORE-SETUP.md](docs/STORE-SETUP.md).
+6. Preview real products and place a test order before publishing.
+
+Optional templates: `page.brands`, `page.routine`, `page.ingredients`, `page.store`, `page.faq`, `page.about`, `page.wishlist`, `page.compare`. Native contact, collection, search, cart, blog, article, gift-card and password templates remain available.
+
+No store domain, credentials or live theme ID are embedded. Repository implementation alone does **not** establish that a Shopify theme is connected, uploaded or published.
+
+## Development
+
+Use Node.js 24 (minimum 22.12), npm and Python 3 for ZIP packaging.
 
 ```sh
-git clone https://github.com/Shopify/horizon.git
+npm ci
+npm run check
+npm run dev -- --store your-store.myshopify.com
+npm run package
 ```
 
-Install the [Shopify CLI](https://shopify.dev/docs/storefronts/themes/tools/cli) to connect your local project to a Shopify store. Learn about the [theme developer tools](https://shopify.dev/docs/storefronts/themes/tools) available, and the suggested [developer tools](#developer-tools) below.
+Checks validate JSON, section/block references, seeded setting values, custom JS syntax, meaningful component behavior and Shopify Theme Check. The GitHub workflow runs the same checks without publishing a theme.
 
-Please note that the `main` branch may include code for features not yet released. You may encounter Liquid API properties that are not publicly documented, but will be when the feature is officially rolled out.
+See [VALIDATION.md](docs/VALIDATION.md) for the verification record, inherited Horizon warnings and the remaining Shopify/browser verification boundary.
 
-### Shopify Theme Store development
+Packaging produces `dist/Lavishta-1.0.0.zip`, containing theme files and the retained Horizon license. Dependencies, tests, docs, preview fixtures and secrets are excluded.
 
-If you're building a theme for the Shopify Theme Store, then do not use Horizon as a starting point. Themes based on, derived from, or incorporating Horizon are not eligible for submission to to the Shopify Theme Store. Use the [Skeleton Theme](https://github.com/Shopify/skeleton-theme) instead.
+`npm run preview:fixtures` creates ignored local visual fixtures. Serve the repository root (for example, `python3 -m http.server 8765`) and open `/preview/index.html`. They use actual Lavishta sections where possible but are **not** Shopify rendering, live catalog data, checkout or a Shopify theme preview. Use `shopify theme dev` against the intended store for platform verification.
 
-## Staying up to date with Horizon changes
+## Architecture
 
-Say you're building a new theme off Horizon but you still want to be able to pull in the latest changes, you can add a remote `upstream` pointing to this Horizon repository.
+- `assets/lavishta.css` and `.js`: shared presentation, navigation and campaigns.
+- `assets/lavishta-home.*`: homepage merchandising, carousel and collection tabs.
+- `assets/lavishta-commerce*`: saved products, comparison, recents, sets and cart integration.
+- `assets/lavishta-beauty.*`: beauty details, brand discovery and supporting pages.
+- `sections/lv-*`, `snippets/lv-*`, `blocks/lv-*`: merchant components and supporting partials.
+- JSON templates and settings: visible default page composition.
 
-1. Navigate to your local theme folder.
-2. Verify the list of remotes and validate that you have both an `origin` and `upstream`:
+Horizon owns native product forms, filters, galleries, predictive search and the main cart. Custom features integrate with its standard cart events and scroll ownership. Review upstream updates as ordinary changes; do not reset customized settings/templates to upstream defaults.
 
-```sh
-git remote -v
-```
+### Localization
 
-3. If you don't see an `upstream`, you can add one that points to Shopify's Horizon repository:
+Horizon’s existing native translations are retained. New Lavishta navigation, footer and campaign labels are available in English and Bengali, with English fallback labels in other runtime locales. Merchant section copy remains editable in the theme editor. Broader custom feature copy is currently English and requires further localization.
 
-```sh
-git remote add upstream https://github.com/Shopify/horizon.git
-```
+## Platform and app boundaries
 
-4. Pull in the latest Horizon changes into your repository:
+Checkout, customer accounts, payment methods, shipping rates and discounts remain Shopify-managed. Back-in-stock messages, verified reviews, loyalty, cross-device wishlists and pre-order deposits require an appropriate app/integration. Product app blocks remain available; actual rating metafields can be shown without manufacturing reviews.
 
-```sh
-git fetch upstream
-git pull upstream main
-```
+Volume discounts, gifts with purchase and automatic bundle discounts must be configured/enforced by Shopify or an appropriate app. Curated sets group additions; they do not create a Shopify bundle product or grant a discount.
 
-## Developer tools
+WooCommerce migration remains a separate operation. This repository contains no imported customer or order data.
 
-There are a number of really useful tools that the Shopify Themes team uses during development. Horizon is already set up to work with these tools.
+## Foundation and assets
 
-### Shopify CLI
+Baseline: `c531fd5` (repository main before customization), Horizon 4.5.0. The original [license](LICENSE.md) is retained. This derivative is for Lavishta's own Shopify store under a merchant services engagement, not a marketplace theme product.
 
-[Shopify CLI](https://shopify.dev/docs/storefronts/themes/tools/cli) helps you build Shopify themes faster and is used to automate and enhance your local development workflow. It comes bundled with a suite of commands for developing Shopify themes—everything from working with themes on a Shopify store (e.g. creating, publishing, deleting themes) or launching a development server for local theme development.
-
-You can follow this [quick start guide for theme developers](https://shopify.dev/docs/themes/tools/cli) to get started.
-
-### Theme Check
-
-We recommend using [Theme Check](https://github.com/shopify/theme-check) as a way to validate and lint your Shopify themes.
-
-We've added Theme Check to Horizon's [list of VS Code extensions](/.vscode/extensions.json) so if you're using Visual Studio Code as your code editor of choice, you'll be prompted to install the [Theme Check VS Code](https://marketplace.visualstudio.com/items?itemName=Shopify.theme-check-vscode) extension upon opening VS Code after you've forked and cloned Horizon.
-
-You can also run it from a terminal with the following Shopify CLI command:
-
-```bash
-shopify theme check
-```
-
-You can follow the [theme check documentation](https://shopify.dev/docs/storefronts/themes/tools/theme-check) for more details.
-
-#### Shopify/theme-check-action
-
-Horizon runs [Theme Check](#Theme-Check) on every commit via [Shopify/theme-check-action](https://github.com/Shopify/theme-check-action).
-
-## Contributing
-
-We are not accepting contributions to Horizon at this time.
-
-## License
-
-Copyright (c) 2025-present Shopify Inc. See [LICENSE](/LICENSE.md) for further details.
+See [ASSETS.md](docs/ASSETS.md) for the bundled original decorative image and generation prompt. Product photography comes from the merchant's catalog.

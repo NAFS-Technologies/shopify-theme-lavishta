@@ -1,0 +1,18 @@
+{% doc %}
+  Browser-local wishlist and comparison buttons. Neither control changes the cart.
+  @param {product} product - Product to save or compare.
+{% enddoc %}
+{%- if product != blank -%}
+  <div class="lv-product-actions" aria-label="Save or compare {{ product.title | escape }}">
+    {%- if settings.lv_wishlist -%}
+      <button class="lv-icon-button lv-save-button" type="button" data-lv-save="{{ product.handle | escape }}" aria-pressed="false" aria-label="Save {{ product.title | escape }} to wishlist" title="Save to wishlist">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+      </button>
+    {%- endif -%}
+    {%- if settings.lv_compare -%}
+      <button class="lv-icon-button lv-compare-button" type="button" data-lv-compare="{{ product.handle | escape }}" aria-pressed="false" aria-label="Compare {{ product.title | escape }}" title="Compare product">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 5H3v15h5zM21 3h-5v17h5zM12 2v20"/></svg>
+      </button>
+    {%- endif -%}
+  </div>
+{%- endif -%}

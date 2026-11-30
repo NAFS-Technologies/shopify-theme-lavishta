@@ -370,5 +370,53 @@
       "success_moderated": "コメントを投稿しました。承認待ちです",
       "success": "コメントを投稿しました"
     }
+  },
+  "lavishta": {
+    "navigation": {
+      "main": "Main navigation",
+      "explore": "Explore",
+      "category": "Shop by category",
+      "discover": "Discover",
+      "bestsellers": "Bestsellers",
+      "new": "New arrivals",
+      "minis": "Minis & travel",
+      "find_favourites": "Find your everyday favourites.",
+      "shop_all": "Shop all beauty",
+      "kbeauty": "K-beauty",
+      "brands": "Brands",
+      "all_brands": "All brands, A–Z",
+      "offers": "Offers",
+      "open_menu": "Open menu",
+      "search": "Search",
+      "search_placeholder": "Products, brands, ingredients…",
+      "account": "My account",
+      "visit": "Visit the Experience Zone",
+      "quick": "Quick navigation",
+      "home": "Home",
+      "shop": "Shop",
+      "saved": "Saved",
+      "bag": "Bag"
+    },
+    "actions": {
+      "close": "Close"
+    },
+    "footer": {
+      "email": "Email address",
+      "subscribe": "Join the list",
+      "subscribed": "You are on the list. Watch your inbox for beauty updates.",
+      "privacy": "How we use your information",
+      "discover": "Discover",
+      "help": "Here to help",
+      "delivery": "Delivery information",
+      "returns": "Returns & refunds",
+      "payments": "Accepted payment methods"
+    },
+    "promotion": {
+      "ends": "Time until campaign ends",
+      "days": "Days",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "seconds": "Seconds"
+    }
   }
 }

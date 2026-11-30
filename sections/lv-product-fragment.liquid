@@ -1,0 +1,27 @@
+{%- comment -%}Internal section-rendering endpoint. No preset; not a merchant-facing page section.{%- endcomment -%}
+{%- if product != blank -%}
+  <div data-lv-product-fragment data-handle="{{ product.handle | escape }}">
+    <div data-lv-product-card>{% render 'lv-product-card', product: product %}</div>
+    <template data-lv-comparison>
+      <div data-lv-product-heading>
+        <a href="{{ product.url }}" class="lv-comparison-product">
+          {%- if product.featured_image -%}{{ product.featured_image | image_url: width: 360 | image_tag: loading: 'lazy', widths: '180, 360', sizes: '180px', class: 'lv-comparison-product__image' }}{%- endif -%}
+          <span>{{ product.title | escape }}</span>
+        </a>
+        <button type="button" class="lv-text-button" data-lv-compare="{{ product.handle | escape }}" aria-pressed="true" aria-label="Remove {{ product.title | escape }} from comparison">Remove</button>
+      </div>
+      <span data-lv-field="Brand">{{ product.vendor | default: 'Not specified' | escape }}</span>
+      <span data-lv-field="Price">{% if product.price_varies %}From {% endif %}{{ product.price | money }}</span>
+      <span data-lv-field="Category">{{ product.type | default: 'Not specified' | escape }}</span>
+      <span data-lv-field="Skin types">{{ product.metafields.lavishta.skin_types.value | join: ', ' | default: 'Not specified' | escape }}</span>
+      <span data-lv-field="Concerns">{{ product.metafields.lavishta.concerns.value | join: ', ' | default: 'Not specified' | escape }}</span>
+      <span data-lv-field="Key ingredients">{{ product.metafields.lavishta.key_ingredients.value | join: ', ' | default: 'Not specified' | escape }}</span>
+      <span data-lv-field="Texture">{{ product.metafields.lavishta.texture.value | default: 'Not specified' | escape }}</span>
+      <span data-lv-field="Size">{{ product.metafields.lavishta.volume.value | default: 'See product options' | escape }}</span>
+      <span data-lv-field="Availability">{% if product.available %}Available{% else %}Sold out{% endif %}</span>
+    </template>
+  </div>
+{%- endif -%}
+{% schema %}
+{"name":"Lavishta product fragment","settings":[]}
+{% endschema %}

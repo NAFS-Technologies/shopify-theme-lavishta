@@ -1,0 +1,26 @@
+{
+  "sections": {
+    "main": {
+      "type": "lv-store",
+      "settings": {
+        "heading": "Beauty, in person.",
+        "intro": "<p>Discover Lavishta at our Experience Zone in Gulshan, Dhaka.</p>"
+      },
+      "blocks": {
+        "location_1": {
+          "type": "location",
+          "settings": {
+            "name": "Gulshan Experience Zone",
+            "area": "Gulshan, Dhaka"
+          }
+        }
+      },
+      "block_order": [
+        "location_1"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

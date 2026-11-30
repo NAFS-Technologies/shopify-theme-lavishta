@@ -1,0 +1,57 @@
+{%- doc -%}
+  A compact Lavishta product card. Product prices and availability come from Shopify.
+  @param {product} product - Product to display.
+  @param {number} [index] - Position in the parent list.
+{%- enddoc -%}
+{%- if product != blank -%}
+  {%- liquid
+    assign chosen_variant = product.selected_or_first_available_variant
+    assign card_form_id = 'lv-card-' | append: section.id | append: '-' | append: product.id | append: '-' | append: index
+    assign card_image_alt = product.featured_image.alt | default: product.title
+    assign discounted = false
+    if product.compare_at_price > product.price
+      assign discounted = true
+    endif
+  -%}
+  <article class="lv-card" data-product-handle="{{ product.handle | escape }}">
+    <div class="lv-card__media">
+      <a href="{{ product.url }}" class="lv-card__image-link" tabindex="-1" aria-hidden="true">
+        {%- if product.featured_image -%}
+          {{ product.featured_image | image_url: width: 720 | image_tag: class: 'lv-card__image', widths: '180, 280, 360, 480, 720', sizes: '(min-width: 1200px) 240px, (min-width: 750px) 25vw, 46vw', loading: 'lazy', alt: card_image_alt }}
+          {%- if product.images[1] != blank -%}
+            {{ product.images[1] | image_url: width: 480 | image_tag: class: 'lv-card__image lv-card__image--hover', widths: '180, 280, 360, 480', sizes: '(min-width: 1200px) 240px, (min-width: 750px) 25vw, 46vw', loading: 'lazy', alt: '' }}
+          {%- endif -%}
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag: 'lv-card__placeholder' }}
+        {%- endif -%}
+      </a>
+      {%- unless product.available -%}
+        <span class="lv-card__badge lv-card__badge--unavailable">Sold out</span>
+      {%- elsif discounted -%}
+        <span class="lv-card__badge">Sale</span>
+      {%- endunless -%}
+      <div class="lv-card__save">{% render 'lv-product-actions', product: product %}</div>
+    </div>
+    <div class="lv-card__details">
+      {%- if product.vendor != blank -%}<p class="lv-card__vendor">{{ product.vendor | escape }}</p>{%- endif -%}
+      <h3 class="lv-card__title"><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+      <div class="lv-card__price">
+        <span>{% if product.price_varies %}From {% endif %}{{ product.price | money }}</span>
+        {%- if discounted -%}<s><span class="visually-hidden">Regular price </span>{{ product.compare_at_price | money }}</s>{%- endif -%}
+      </div>
+      {%- if chosen_variant.unit_price_measurement -%}
+        <small class="lv-card__unit-price">{{ chosen_variant.unit_price | money }} / {% if chosen_variant.unit_price_measurement.reference_value != 1 %}{{ chosen_variant.unit_price_measurement.reference_value }}{% endif %}{{ chosen_variant.unit_price_measurement.reference_unit }}</small>
+      {%- endif -%}
+      {%- if product.available and product.has_only_default_variant and product.requires_selling_plan == false -%}
+        {% form 'product', product, id: card_form_id, data-lv-product-form: '', class: 'lv-card__form' %}
+          <input type="hidden" name="id" value="{{ chosen_variant.id }}">
+          <input type="hidden" name="quantity" value="{{ chosen_variant.quantity_rule.min | default: 1 }}">
+          <button type="submit" name="add" class="lv-card__add" aria-label="Add {{ product.title | escape }} to bag">Add to bag <span aria-hidden="true">+</span></button>
+          <p data-lv-form-error class="lv-card__error" role="alert" hidden></p>
+        {% endform %}
+      {%- else -%}
+        <a class="lv-card__add" href="{{ product.url }}">{% if product.available %}Choose options{% else %}View product{% endif %}<span aria-hidden="true">+</span></a>
+      {%- endif -%}
+    </div>
+  </article>
+{%- endif -%}

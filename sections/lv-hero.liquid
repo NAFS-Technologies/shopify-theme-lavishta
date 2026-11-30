@@ -1,0 +1,132 @@
+<lv-hero
+  class="lv-hero"
+  data-autoplay="{{ section.settings.autoplay }}"
+  data-interval="{{ section.settings.interval | times: 1000 }}"
+  aria-roledescription="carousel"
+  aria-label="{{ section.settings.accessible_name | escape }}"
+  role="region"
+>
+  <div class="lv-hero__track" id="lv-hero-track-{{ section.id }}" data-lv-hero-track>
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign featured_collection = block.settings.collection
+        assign slide_products = featured_collection.products
+        if slide_products == blank
+          assign slide_products = collections.all.products
+        endif
+        assign target = block.settings.link | default: featured_collection.url | default: routes.all_products_collection_url
+        assign hero_image = block.settings.image
+        if hero_image == blank and featured_collection.image != blank
+          assign hero_image = featured_collection.image
+        endif
+        assign hero_alt = hero_image.alt | default: block.settings.heading
+        assign product_offset = 0
+        if slide_products.size > 0
+          assign product_offset = block.settings.product_offset | modulo: slide_products.size
+        endif
+        assign loading = 'lazy'
+        assign fetch_priority = 'auto'
+        if forloop.first
+          assign loading = 'eager'
+          assign fetch_priority = 'high'
+        endif
+      -%}
+      <div
+        class="lv-hero__slide lv-hero__slide--{{ block.settings.tone }}"
+        data-lv-hero-slide
+        role="group"
+        aria-roledescription="slide"
+        aria-label="{{ forloop.index }} of {{ section.blocks.size }}"
+        {{ block.shopify_attributes }}
+      >
+        <div class="lv-container lv-hero__inner">
+          <div class="lv-hero__copy">
+            {% if block.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
+            {% if forloop.first %}<h1 class="lv-hero__title">{{ block.settings.heading | escape | newline_to_br }}</h1>{% else %}<h2 class="lv-hero__title">{{ block.settings.heading | escape | newline_to_br }}</h2>{% endif %}
+            {% if block.settings.body != blank %}<p class="lv-hero__body">{{ block.settings.body | escape }}</p>{% endif %}
+            <div class="lv-hero__buttons">
+              <a class="lv-button" href="{{ target }}">{{ block.settings.button_label | escape }}</a>
+              {% if block.settings.secondary_label != blank %}<a class="lv-hero__secondary" href="{{ block.settings.secondary_link | default: routes.all_products_collection_url }}">{{ block.settings.secondary_label | escape }}</a>{% endif %}
+            </div>
+            {% if block.settings.caption != blank %}<p class="lv-hero__caption">{{ block.settings.caption | escape }}</p>{% endif %}
+          </div>
+          <div class="lv-hero__visual{% if hero_image != blank or forloop.first %} lv-hero__visual--photograph{% endif %}">
+            {%- if hero_image != blank -%}
+              <picture>
+                {% if block.settings.mobile_image != blank %}<source media="(max-width: 749px)" srcset="{{ block.settings.mobile_image | image_url: width: 900 }}">{% endif %}
+                {{ hero_image | image_url: width: 1600 | image_tag: widths: '480, 720, 960, 1200, 1600', sizes: '(min-width: 750px) 55vw, 100vw', loading: loading, fetchpriority: fetch_priority, class: 'lv-hero__image', alt: hero_alt }}
+              </picture>
+            {%- elsif forloop.first -%}
+              <img src="{{ 'lavishta-hero.webp' | asset_url }}" class="lv-hero__image" width="1536" height="1024" loading="eager" fetchpriority="high" alt="">
+            {%- elsif slide_products.size > 0 -%}
+              <div class="lv-hero__product-stage">
+                {%- for hero_product in slide_products limit: 3 offset: product_offset -%}
+                  {%- if hero_product.featured_image -%}
+                    <a class="lv-hero__product lv-hero__product--{{ forloop.index }}" href="{{ hero_product.url }}" aria-label="{{ hero_product.title | escape }}">
+                      {{ hero_product.featured_image | image_url: width: 640 | image_tag: widths: '240, 360, 480, 640', sizes: '(min-width: 750px) 18vw, 36vw', loading: loading, alt: hero_product.title }}
+                    </a>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            {%- else -%}
+              <div class="lv-hero__illustration" aria-hidden="true">
+                <div class="lv-bottle lv-bottle--tall"><span>lavishta</span><i>Everyday beauty</i></div>
+                <div class="lv-bottle lv-bottle--dropper"><span>lavishta</span><i>Your next favorite</i></div>
+                <div class="lv-bottle lv-bottle--jar"><span>lavishta</span></div>
+                <span class="lv-hero__illustration-note">A world of beauty</span>
+              </div>
+            {%- endif -%}
+            {% if block.settings.visual_label != blank %}<span class="lv-hero__visual-label">{{ block.settings.visual_label | escape }}</span>{% endif %}
+          </div>
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+  {%- if section.blocks.size > 1 -%}
+    <div class="lv-container lv-hero__controls" data-lv-hero-controls hidden>
+      <div class="lv-hero__dots" aria-label="Choose a slide">
+        {%- for block in section.blocks -%}<button type="button" data-lv-hero-go="{{ forloop.index0 }}" aria-label="Show slide {{ forloop.index }}: {{ block.settings.heading | strip_newlines | escape }}" aria-controls="lv-hero-track-{{ section.id }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"><span></span></button>{%- endfor -%}
+      </div>
+      <div class="lv-hero__navigation">
+        {% if section.settings.autoplay %}<button type="button" class="lv-icon-button lv-hero__pause" data-lv-hero-pause aria-label="Pause slideshow" aria-pressed="false"><span data-lv-pause-icon aria-hidden="true">Ⅱ</span></button>{% endif %}
+        <button type="button" class="lv-icon-button" data-lv-hero-previous aria-label="Previous slide" aria-controls="lv-hero-track-{{ section.id }}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 6-6 6 6 6" stroke="currentColor" stroke-width="1.5"/></svg></button>
+        <button type="button" class="lv-icon-button" data-lv-hero-next aria-label="Next slide" aria-controls="lv-hero-track-{{ section.id }}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m10 6 6 6-6 6" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      </div>
+    </div>
+  {%- endif -%}
+</lv-hero>
+{% schema %}
+{
+  "name": "Lavishta hero carousel",
+  "tag": "section",
+  "class": "lv-hero-section",
+  "max_blocks": 8,
+  "settings": [
+    {"type":"text","id":"accessible_name","label":"Accessible carousel name","default":"Discover Lavishta beauty"},
+    {"type":"checkbox","id":"autoplay","label":"Auto rotate slides","default":true},
+    {"type":"range","id":"interval","label":"Seconds between slides","min":4,"max":12,"step":1,"default":7}
+  ],
+  "blocks":[{"type":"slide","name":"Campaign slide","settings":[
+    {"type":"text","id":"eyebrow","label":"Eyebrow","default":"YOUR BEAUTY DESTINATION"},
+    {"type":"textarea","id":"heading","label":"Heading","default":"The beauty you love.\nAll in one place."},
+    {"type":"textarea","id":"body","label":"Description","default":"Discover skincare, makeup and everyday favorites from the brands you love."},
+    {"type":"text","id":"button_label","label":"Button label","default":"Explore beauty"},
+    {"type":"url","id":"link","label":"Button link"},
+    {"type":"text","id":"secondary_label","label":"Secondary link label"},
+    {"type":"url","id":"secondary_link","label":"Secondary link"},
+    {"type":"text","id":"caption","label":"Small supporting text"},
+    {"type":"image_picker","id":"image","label":"Desktop campaign image"},
+    {"type":"image_picker","id":"mobile_image","label":"Mobile campaign image"},
+    {"type":"collection","id":"collection","label":"Featured collection","info":"Used for the link and product imagery when no campaign image is selected."},
+    {"type":"range","id":"product_offset","label":"Skip this many products in fallback imagery","min":0,"max":12,"step":1,"default":0},
+    {"type":"text","id":"visual_label","label":"Image caption"},
+    {"type":"select","id":"tone","label":"Background color","options":[{"value":"rose","label":"Soft rose"},{"value":"lilac","label":"Soft lilac"},{"value":"peach","label":"Soft peach"},{"value":"white","label":"White"}],"default":"rose"}
+  ]}],
+  "presets":[{"name":"Lavishta hero carousel","blocks":[
+    {"type":"slide","settings":{"eyebrow":"YOUR BEAUTY DESTINATION","heading":"The beauty you love.\nAll in one place.","button_label":"Explore beauty","tone":"rose"}},
+    {"type":"slide","settings":{"eyebrow":"THE DAILY LINEUP","heading":"Good skincare.\nGreat everyday rituals.","body":"Find cleansers, serums and moisturizers to make your routine your own.","button_label":"Discover skincare","tone":"lilac","product_offset":3}},
+    {"type":"slide","settings":{"eyebrow":"YOUR MAKEUP MOOD","heading":"A little color.\nA lot of you.","body":"Find your next lip color, everyday base and finishing touch.","button_label":"Explore makeup","tone":"peach","product_offset":6}},
+    {"type":"slide","settings":{"eyebrow":"KEEP EXPLORING","heading":"Make room for\nyour next favorite.","body":"Explore new finds and revisit the beauty essentials you come back for.","button_label":"Shop the collection","tone":"white","product_offset":9}}
+  ]}]
+}
+{% endschema %}

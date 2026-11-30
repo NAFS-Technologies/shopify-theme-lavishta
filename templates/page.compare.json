@@ -1,0 +1,4 @@
+{
+  "sections": {"main": {"type": "lv-saved-products", "settings": {"mode": "compare", "eyebrow": "Find your fit", "heading": "Compare your picks", "hide_empty": false, "empty_heading": "Make room for the right one.", "empty_text": "Select Compare on products you’d like to see side by side."}}},
+  "order": ["main"]
+}

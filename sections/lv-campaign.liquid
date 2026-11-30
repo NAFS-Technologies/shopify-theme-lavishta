@@ -1,0 +1,36 @@
+{% liquid
+  assign campaign_image = section.settings.image | default: section.settings.collection.image
+  assign campaign_product = section.settings.product | default: section.settings.collection.products.first
+  assign campaign_url = section.settings.link | default: section.settings.collection.url | default: routes.all_products_collection_url
+  assign fallback_query = section.settings.search_term | url_encode
+  if section.settings.link == blank and section.settings.collection == blank and section.settings.search_term != blank
+    assign campaign_url = routes.search_url | append: '?type=product&q=' | append: fallback_query
+  endif
+%}
+<div class="lv-container lv-section lv-campaign-wrap">
+  <div class="lv-campaign lv-campaign--{{ section.settings.tone }}">
+    <div class="lv-campaign__visual">
+      {% if campaign_image != blank %}
+        {{ campaign_image | image_url: width: 1200 | image_tag: class: 'lv-campaign__image', widths: '360, 600, 900, 1200', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy', alt: campaign_image.alt }}
+      {% elsif campaign_product.featured_image != blank %}
+        {{ campaign_product.featured_image | image_url: width: 900 | image_tag: class: 'lv-campaign__image lv-campaign__image--product', widths: '360, 600, 900', sizes: '(min-width: 750px) 40vw, 80vw', loading: 'lazy', alt: campaign_product.title }}
+      {% else %}
+        <div class="lv-campaign__art" aria-hidden="true"><span class="lv-campaign__sun"></span><span class="lv-campaign__tube"><b>lavishta</b><i>Everyday<br>essentials</i></span><span class="lv-campaign__art-label">MAKE IT A DAILY THING</span></div>
+      {% endif %}
+    </div>
+    <div class="lv-campaign__copy">
+      {% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+      <h2 class="lv-campaign__heading">{{ section.settings.heading | escape | newline_to_br }}</h2>
+      {% if section.settings.body != blank %}<p>{{ section.settings.body | escape }}</p>{% endif %}
+      <a href="{{ campaign_url }}" class="lv-button">{{ section.settings.button_label | escape }}</a>
+      {% if section.settings.caption != blank %}<small>{{ section.settings.caption | escape }}</small>{% endif %}
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name":"Lavishta campaign","tag":"section",
+  "settings":[{"type":"text","id":"eyebrow","label":"Eyebrow","default":"YOUR EVERYDAY ESSENTIAL"},{"type":"textarea","id":"heading","label":"Heading","default":"A good day starts\nwith SPF."},{"type":"textarea","id":"body","label":"Description","default":"Find a sunscreen that fits your routine, from lightweight formulas to everyday favorites."},{"type":"text","id":"button_label","label":"Button label","default":"Explore sunscreens"},{"type":"url","id":"link","label":"Button link"},{"type":"text","id":"search_term","label":"Fallback search term","default":"sunscreen"},{"type":"collection","id":"collection","label":"Featured collection"},{"type":"product","id":"product","label":"Featured product image"},{"type":"image_picker","id":"image","label":"Campaign image"},{"type":"text","id":"caption","label":"Supporting text"},{"type":"select","id":"tone","label":"Color","default":"peach","options":[{"value":"peach","label":"Peach"},{"value":"rose","label":"Rose"},{"value":"lilac","label":"Lilac"}]}],
+  "presets":[{"name":"Lavishta campaign"}]
+}
+{% endschema %}

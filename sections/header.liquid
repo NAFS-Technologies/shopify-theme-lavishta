@@ -83,15 +83,25 @@
   endcapture
 
   capture menu
-    content_for 'block', type: '_header-menu', id: 'header-menu'
+    if settings.lv_custom_navigation
+      render 'lv-navigation', mode: 'desktop'
+    else
+      content_for 'block', type: '_header-menu', id: 'header-menu'
+    endif
   endcapture
 
   capture drawer_menu
-    content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'mobile'
+    if settings.lv_custom_navigation
+      render 'lv-navigation', mode: 'mobile'
+    else
+      content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'mobile'
+    endif
   endcapture
 
   capture navigation_bar
-    content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'navigation_bar', transparent: transparent
+    unless settings.lv_custom_navigation
+      content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'navigation_bar', transparent: transparent
+    endunless
   endcapture
 
   assign has_navigation_bar = false
@@ -340,6 +350,7 @@
   class="{{ class }}"
   data-theme-color="rgb({{ section.settings.background_color_top.rgb | default: settings.page_background_color.rgb }})"
   data-bubble-style="{{ section.settings.bubble_style }}"
+  {% if settings.lv_custom_navigation %}data-lv-navigation{% endif %}
   {% if transparent %}
     transparent="{{ transparent }}"
   {% endif %}
@@ -398,9 +409,7 @@
   <div
     class="header__underlay header__underlay-open"
   ></div>
-  {%- if request.page_type == 'index' -%}
-    <h1 class="visually-hidden">{{ shop.name }}</h1>
-  {%- endif -%}
+  {% comment %}The homepage content owns its heading, independently of the navigation style.{% endcomment %}
   {% for row in rows %}
     {% liquid
       assign background = 'background_color_' | append: row

@@ -1,0 +1,38 @@
+{%- liquid
+  assign recommendation_collection = section.settings.collection | default: settings.lv_cart_upsell_collection
+  if recommendation_collection == blank
+    assign recommendation_collection = collections.all
+  endif
+  assign cart_product_ids = cart.items | map: 'product_id'
+  assign displayed = 0
+-%}
+{%- capture recommendation_cards -%}
+  {%- for recommended_product in recommendation_collection.products limit: 50 -%}
+    {%- unless cart_product_ids contains recommended_product.id -%}
+      {%- if recommended_product.available and displayed < section.settings.limit -%}
+        {%- assign displayed = displayed | plus: 1 -%}
+        {% render 'lv-product-card', product: recommended_product %}
+      {%- endif -%}
+    {%- endunless -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if displayed > 0 or request.design_mode -%}
+  <div class="lv-container lv-section lv-cart-recommendations" data-lv-cart-recommendations="{{ section.id }}">
+    <header class="lv-section-heading"><div><p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p><h2 class="lv-heading">{{ section.settings.heading | escape }}</h2></div></header>
+    <p class="lv-list-note">{{ section.settings.description | escape }}</p>
+    {%- if displayed > 0 -%}<div class="lv-saved-grid">{{ recommendation_cards }}</div>{%- elsif request.design_mode -%}<div class="lv-saved-empty"><p>Choose a collection with available products to show suggestions here.</p></div>{%- endif -%}
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name":"Lavishta bag suggestions","tag":"section",
+  "settings":[
+    {"type":"text","id":"eyebrow","label":"Eyebrow","default":"A little more to love"},
+    {"type":"text","id":"heading","label":"Heading","default":"Complete your beauty edit"},
+    {"type":"text","id":"description","label":"Description","default":"Optional picks to explore. These are not in your bag yet."},
+    {"type":"collection","id":"collection","label":"Suggested collection","info":"Falls back to the global bag suggestions collection, then the catalog. Products already in the bag and sold-out products are excluded."},
+    {"type":"range","id":"limit","label":"Products","min":2,"max":8,"step":1,"default":4}
+  ],
+  "presets":[{"name":"Lavishta bag suggestions"}]
+}
+{% endschema %}

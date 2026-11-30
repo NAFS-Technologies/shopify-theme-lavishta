@@ -1,0 +1,37 @@
+{
+  "sections": {
+    "main": {
+      "type": "lv-about",
+      "settings": {
+        "eyebrow": "Lavishta, since 2018",
+        "heading": "Beauty that feels like you.",
+        "story": "<p>Lavishta is a multi-brand beauty destination in Bangladesh. Since 2018, we have brought skincare, makeup, and everyday beauty together in one place.</p><p>Discover online or visit our Experience Zone in Gulshan, Dhaka. Whether you know exactly what you need or are exploring something new, make room for beauty your way.</p>"
+      },
+      "blocks": {
+        "path_1": {
+          "type": "path",
+          "settings": {
+            "heading": "Your beauty, your choice",
+            "text": "Explore skincare, makeup, and beauty essentials across the brands you love.",
+            "label": "Find your favourites"
+          }
+        },
+        "path_2": {
+          "type": "path",
+          "settings": {
+            "heading": "Details that help",
+            "text": "Compare product sizes, explore ingredient information, and choose the formula or shade that belongs in your routine.",
+            "label": "Explore the collection"
+          }
+        }
+      },
+      "block_order": [
+        "path_1",
+        "path_2"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -1,0 +1,191 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { JSDOM } from 'jsdom';
+
+const commercePath = new URL('../assets/lavishta-commerce.js', import.meta.url);
+const modelURL = new URL('../assets/lavishta-commerce-model.js', import.meta.url).href;
+let caseNumber = 0;
+const tick = () => new Promise((resolve) => setImmediate(resolve));
+
+async function mount(markup = '', options = {}) {
+  const dom = new JSDOM(`<!doctype html><html><body><div data-lv-commerce-config data-root="/bn/" data-cart="/bn/cart" data-add="/bn/cart/add.js" data-wishlist="true" data-compare="true" data-recent="true"></div><main id="MainContent">${markup}</main><div data-lv-notice></div></body></html>`, { url: 'https://lavishta.test/bn/' });
+  const originals = new Map();
+  const install = (key, value) => {
+    originals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
+    Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
+  };
+  for (const key of ['window', 'document', 'location', 'HTMLElement', 'HTMLFormElement', 'Element', 'Node', 'Event', 'CustomEvent', 'MutationObserver', 'DOMParser', 'FormData', 'customElements', 'AbortController']) {
+    install(key, key === 'window' ? dom.window : dom.window[key]);
+  }
+  install('__lvLocks', new Set());
+  install('fetch', options.fetch || (async () => { throw new Error('Unexpected fetch'); }));
+  const timers = [];
+  const nativeTimeout = globalThis.setTimeout;
+  install('setTimeout', (...args) => { const id = nativeTimeout(...args); timers.push(id); return id; });
+  dom.window.Shopify = { actions: options.actions || { updateCart: async () => ({ cart: {} }), openCart: async () => {} } };
+  if (options.storage) for (const [key, value] of Object.entries(options.storage)) dom.window.localStorage.setItem(key, value);
+  dom.window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  dom.window.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new dom.window.Event('close')); };
+  let source = await readFile(commercePath, 'utf8');
+  source = source.replace("'./lavishta-commerce-model.js'", JSON.stringify(modelURL));
+  // Keep the actual runtime and model. Only Horizon's shared scroll owner dependency is isolated.
+  const utilityURL = `data:text/javascript,${encodeURIComponent('export const lockScroll = owner => globalThis.__lvLocks.add(owner); export const unlockScroll = owner => globalThis.__lvLocks.delete(owner);')}`;
+  source = source.replace("'@theme/utilities'", JSON.stringify(utilityURL));
+  await import(`data:text/javascript;base64,${Buffer.from(`${source}\n// runtime case ${++caseNumber}`).toString('base64')}`);
+  await tick();
+  return {
+    window: dom.window,
+    document: dom.window.document,
+    async dispose() {
+      await tick();
+      for (const timer of timers) clearTimeout(timer);
+      dom.window.close();
+      for (const [key, descriptor] of originals) {
+        if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+        else delete globalThis[key];
+      }
+    },
+  };
+}
+
+const productForm = '<form data-lv-product-form><input name="id" value="42"><input name="quantity" value="2"><button type="submit">Add to bag</button><p data-lv-form-error hidden></p></form>';
+
+test('a double submit produces exactly one native cart addition and one drawer open', async () => {
+  const calls = [];
+  let resolveAdd;
+  let opens = 0;
+  const page = await mount(productForm, { actions: {
+    updateCart: (payload, options) => { calls.push({ payload, options }); return new Promise((resolve) => { resolveAdd = resolve; }); },
+    openCart: async () => { opens++; },
+  } });
+  try {
+    const form = page.document.querySelector('form');
+    form.dispatchEvent(new page.window.Event('submit', { bubbles: true, cancelable: true }));
+    form.dispatchEvent(new page.window.Event('submit', { bubbles: true, cancelable: true }));
+    assert.equal(calls.length, 1);
+    assert.deepEqual(calls[0].payload.lines, [{ merchandiseId: '42', quantity: 2 }]);
+    assert.equal(calls[0].options.event.context, 'product');
+    assert.equal(form.querySelector('button').disabled, true);
+    resolveAdd({ cart: {} });
+    await tick();
+    assert.equal(opens, 1);
+    assert.equal(form.hasAttribute('aria-busy'), false);
+    assert.equal(form.querySelector('button').disabled, false);
+  } finally { await page.dispose(); }
+});
+
+test('rejected additions display the server error, recover controls and never retry automatically', async () => {
+  let calls = 0;
+  let opens = 0;
+  const page = await mount(productForm, { actions: {
+    updateCart: async () => { calls++; return { userErrors: [{ message: 'Only one is available.' }] }; },
+    openCart: async () => { opens++; },
+  } });
+  try {
+    const form = page.document.querySelector('form');
+    form.dispatchEvent(new page.window.Event('submit', { bubbles: true, cancelable: true }));
+    await tick();
+    assert.equal(calls, 1);
+    assert.equal(opens, 0);
+    assert.equal(form.querySelector('[data-lv-form-error]').textContent, 'Only one is available.');
+    assert.equal(form.querySelector('[data-lv-form-error]').hidden, false);
+    assert.equal(form.querySelector('button').disabled, false);
+    assert.equal(form.querySelector('button').textContent, 'Add to bag');
+  } finally { await page.dispose(); }
+});
+
+test('a bundle validates the existing bag before issuing a single combined addition', async () => {
+  const calls = [];
+  const fetches = [];
+  const markup = `<lv-beauty-bundle><fieldset data-lv-bundle-row data-product-title="Serum"><input type="checkbox" data-lv-include checked><select data-lv-variant><option value="42" data-min="2" data-increment="2" data-max="4">Serum</option></select><input data-lv-quantity value="2"></fieldset><button data-lv-bundle-add hidden>Add</button><p data-lv-bundle-error hidden tabindex="-1"></p></lv-beauty-bundle>`;
+  let existingQuantity = 4;
+  const page = await mount(markup, {
+    actions: { updateCart: async (payload) => { calls.push(payload); return { cart: {} }; }, openCart: async () => {} },
+    fetch: async (url) => { fetches.push(url); return { ok: true, json: async () => ({ items: [{ variant_id: 42, quantity: existingQuantity }] }) }; },
+  });
+  try {
+    const bundle = page.document.querySelector('lv-beauty-bundle');
+    const button = bundle.querySelector('button');
+    assert.equal(button.hidden, false);
+    button.click();
+    await tick();
+    assert.equal(calls.length, 0);
+    assert.match(bundle.querySelector('[data-lv-bundle-error]').textContent, /up to 4/);
+    assert.equal(button.disabled, false);
+    existingQuantity = 2;
+    button.click();
+    await tick();
+    assert.equal(calls.length, 1);
+    assert.deepEqual(calls[0].lines, [{ merchandiseId: '42', quantity: 2 }]);
+    assert.deepEqual(fetches, ['/bn/cart.js', '/bn/cart.js']);
+  } finally { await page.dispose(); }
+});
+
+test('newly morphed product cards receive saved state without another click', async () => {
+  const page = await mount('', { storage: { 'lavishta:v1:wishlist': '["serum"]' } });
+  try {
+    const card = page.document.createElement('article');
+    card.innerHTML = '<button data-lv-save="serum" aria-pressed="false" aria-label="Save Serum to wishlist">Save</button>';
+    page.document.querySelector('main').append(card);
+    await tick();
+    assert.equal(card.querySelector('button').getAttribute('aria-pressed'), 'true');
+    assert.equal(card.querySelector('button').getAttribute('aria-label'), 'Remove Serum from wishlist');
+  } finally { await page.dispose(); }
+});
+
+test('wishlist dialogs balance scroll ownership and restore trigger focus', async () => {
+  const page = await mount('<button data-lv-open="wishlist">Wishlist</button><dialog id="lv-wishlist-dialog" class="lv-commerce-dialog"><button data-lv-close>Close</button></dialog>');
+  try {
+    const opener = page.document.querySelector('[data-lv-open]');
+    const dialog = page.document.querySelector('dialog');
+    const unrelated = page.document.createElement('div');
+    globalThis.__lvLocks.add(unrelated);
+    opener.click();
+    assert.equal(dialog.open, true);
+    assert.equal(globalThis.__lvLocks.has(dialog), true);
+    dialog.querySelector('button').click();
+    assert.equal(dialog.open, false);
+    assert.equal(globalThis.__lvLocks.has(dialog), false);
+    assert.equal(globalThis.__lvLocks.has(unrelated), true);
+    assert.equal(page.document.activeElement, opener);
+  } finally { await page.dispose(); }
+});
+
+test('saved fragment forms have distinct IDs across wishlist and recent sections', async () => {
+  const widget = (mode) => `<lv-saved-products data-mode="${mode}"><p data-lv-list-status></p><div data-lv-list-content></div><div data-lv-list-empty hidden></div></lv-saved-products>`;
+  const fragment = '<div data-lv-product-fragment data-handle="serum"><div data-lv-product-card><article><form id="lv-card-42" data-lv-product-form><label for="qty-42">Quantity</label><input id="qty-42" name="quantity" value="1"><button form="lv-card-42">Add</button></form></article></div></div>';
+  const page = await mount(widget('wishlist') + widget('recent'), {
+    storage: { 'lavishta:v1:wishlist': '["serum"]', 'lavishta:v1:recent': '["serum"]' },
+    fetch: async () => ({ ok: true, text: async () => fragment }),
+  });
+  try {
+    await tick();
+    const forms = [...page.document.querySelectorAll('form')];
+    assert.equal(forms.length, 2);
+    assert.notEqual(forms[0].id, forms[1].id);
+    for (const form of forms) {
+      assert.equal(form.querySelector('button').getAttribute('form'), form.id);
+      assert.equal(form.querySelector('label').htmlFor, form.querySelector('input').id);
+    }
+  } finally { await page.dispose(); }
+});
+
+test('localized product redirects keep saved products and canonical button state', async () => {
+  const urls = [];
+  const fragment = '<div data-lv-product-fragment data-handle="localized-serum"><div data-lv-product-card><article><a href="/bn/products/localized-serum">Serum</a><button data-lv-save="localized-serum" aria-pressed="false">Save</button></article></div></div>';
+  const page = await mount('<lv-saved-products data-mode="wishlist"><p data-lv-list-status></p><div data-lv-list-content></div><div data-lv-list-empty hidden></div></lv-saved-products>', {
+    storage: { 'lavishta:v1:wishlist': '["original-serum"]' },
+    fetch: async (url) => { urls.push(String(url)); return { ok: true, url: 'https://lavishta.test/bn/products/localized-serum?section_id=lv-product-fragment', text: async () => fragment }; },
+  });
+  try {
+    await tick();
+    assert.match(urls[0], /^https:\/\/lavishta\.test\/bn\/products\/original-serum\?section_id=lv-product-fragment$/);
+    assert.equal(page.document.querySelector('[data-lv-save]').getAttribute('aria-pressed'), 'true');
+    assert.equal(page.document.querySelector('article a').pathname, '/bn/products/localized-serum');
+    assert.deepEqual(JSON.parse(page.window.localStorage.getItem('lavishta:v1:wishlist')), ['localized-serum']);
+    page.document.querySelector('[data-lv-save]').click();
+    await tick();
+    assert.deepEqual(JSON.parse(page.window.localStorage.getItem('lavishta:v1:wishlist')), []);
+  } finally { await page.dispose(); }
+});

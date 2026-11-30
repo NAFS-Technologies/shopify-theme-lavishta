@@ -1,11 +1,175 @@
 [
   {
     "name": "theme_info",
-    "theme_name": "Horizon",
-    "theme_version": "4.5.0",
-    "theme_author": "Shopify",
-    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
-    "theme_support_url": "https://support.shopify.com/"
+    "theme_name": "Lavishta",
+    "theme_version": "1.0.0",
+    "theme_author": "NAFS Technologies",
+    "theme_documentation_url": "https://github.com/NAFS-Technologies/shopify-theme-lavishta#readme",
+    "theme_support_url": "https://github.com/NAFS-Technologies/shopify-theme-lavishta/issues"
+  },
+  {
+    "name": "Lavishta storefront",
+    "settings": [
+      {
+        "type": "text",
+        "id": "lv_wordmark",
+        "label": "Text logo fallback",
+        "default": "Lavishta"
+      },
+      {
+        "type": "color",
+        "id": "lv_accent",
+        "label": "Lavishta accent",
+        "default": "#D90063"
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_custom_navigation",
+        "label": "Use Lavishta mega menu",
+        "default": true
+      },
+      {
+        "type": "link_list",
+        "id": "lv_menu",
+        "label": "Main navigation",
+        "info": "Choose a menu with nested links. Until selected, the theme shows working product-search categories and your actual vendors."
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_mobile_navigation",
+        "label": "Mobile bottom navigation",
+        "default": true
+      },
+      {
+        "type": "page",
+        "id": "lv_brands_page",
+        "label": "Brand directory page"
+      },
+      {
+        "type": "page",
+        "id": "lv_store_page",
+        "label": "Store information page"
+      },
+      {
+        "type": "collection",
+        "id": "lv_sale_collection",
+        "label": "Offers collection",
+        "info": "The Offers link appears only when a real collection is selected."
+      }
+    ]
+  },
+  {
+    "name": "Lavishta boosters",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "lv_wishlist",
+        "label": "Wishlist on this browser",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_compare",
+        "label": "Product comparison",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_recently_viewed",
+        "label": "Recently viewed products",
+        "default": true
+      },
+      {
+        "type": "paragraph",
+        "content": "Saved products stay in the shopper’s browser. Reviews, loyalty and back-in-stock notifications require their own app or service."
+      },
+      {
+        "type": "header",
+        "content": "Cart offers"
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_free_shipping_enabled",
+        "label": "Show free shipping progress",
+        "default": false
+      },
+      {
+        "type": "number",
+        "id": "lv_free_shipping_threshold",
+        "label": "Free shipping threshold (major currency units)",
+        "default": 3000,
+        "info": "Display only. Configure the matching shipping rule in Shopify before enabling."
+      },
+      {
+        "type": "text",
+        "id": "lv_free_shipping_currency",
+        "label": "Applicable currency code",
+        "default": "BDT",
+        "info": "Hidden when the shopper’s cart currency does not match."
+      },
+      {
+        "type": "collection",
+        "id": "lv_cart_upsell_collection",
+        "label": "Cart recommendations collection"
+      }
+    ]
+  },
+  {
+    "name": "Lavishta promotions",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "lv_promo_enabled",
+        "label": "Enable campaign popup",
+        "default": false
+      },
+      {
+        "type": "text",
+        "id": "lv_promo_id",
+        "label": "Campaign identifier",
+        "default": "welcome",
+        "info": "Change for a new campaign. A campaign is shown once per browser session."
+      },
+      {
+        "type": "text",
+        "id": "lv_promo_title",
+        "label": "Headline",
+        "default": "Your next beauty discovery"
+      },
+      {
+        "type": "textarea",
+        "id": "lv_promo_text",
+        "label": "Description",
+        "default": "Explore the latest arrivals from the brands you love."
+      },
+      {
+        "type": "url",
+        "id": "lv_promo_link",
+        "label": "Campaign destination"
+      },
+      {
+        "type": "text",
+        "id": "lv_promo_button",
+        "label": "Button label",
+        "default": "Explore the collection"
+      },
+      {
+        "type": "range",
+        "id": "lv_promo_delay",
+        "label": "Delay before showing",
+        "min": 10,
+        "max": 60,
+        "step": 5,
+        "unit": "s",
+        "default": 20
+      },
+      {
+        "type": "text",
+        "id": "lv_promo_end",
+        "label": "Real campaign end time",
+        "info": "Optional ISO 8601 with timezone, e.g. 2027-01-31T23:59:00+06:00. Invalid or past dates prevent automatic display. No recurring reset."
+      }
+    ]
   },
   {
     "name": "t:names.logo_and_favicon",

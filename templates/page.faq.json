@@ -1,0 +1,51 @@
+{
+  "sections": {
+    "main": {
+      "type": "lv-faq",
+      "settings": {
+        "heading": "A little help.",
+        "intro": "Find your way around Lavishta and get more from your beauty shopping.",
+        "open_first": true
+      },
+      "blocks": {
+        "question_1": {
+          "type": "question",
+          "settings": {
+            "question": "How do I find a specific product?",
+            "answer": "<p>Open search and enter the brand or product name. On collection pages, use the available filters to narrow your results.</p>"
+          }
+        },
+        "question_2": {
+          "type": "question",
+          "settings": {
+            "question": "How do I choose a size or shade?",
+            "answer": "<p>Open the product page, choose the available size or shade, and check the selected variant before adding it to your bag. Product images and price update for the selected variant when that information is available.</p>"
+          }
+        },
+        "question_3": {
+          "type": "question",
+          "settings": {
+            "question": "Where can I find ingredients and directions?",
+            "answer": "<p>Open The details on the product page to see the ingredient list and instructions supplied for that product. Always refer to the product packaging for the current information.</p>"
+          }
+        },
+        "question_4": {
+          "type": "question",
+          "settings": {
+            "question": "Where do I check delivery and returns?",
+            "answer": "<p>Use the store policy links on this page or in the footer. Available delivery options and final charges are shown at checkout before you place an order.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "question_1",
+        "question_2",
+        "question_3",
+        "question_4"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

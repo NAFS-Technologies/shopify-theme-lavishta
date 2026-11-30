@@ -1,0 +1,46 @@
+<lv-product-tabs class="lv-container lv-section lv-product-tabs">
+  <div class="lv-section-heading">
+    <div>{% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}<h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.body != blank %}<p class="lv-section-description">{{ section.settings.body | escape }}</p>{% endif %}</div>
+  </div>
+  <div class="lv-tabs" data-lv-tabs role="tablist" aria-label="{{ section.settings.heading | escape }}" hidden>
+    {% for block in section.blocks %}
+      {% if block.settings.collection != blank or forloop.first or request.design_mode %}
+        <button class="lv-tab" type="button" role="tab" id="lv-tab-{{ section.id }}-{{ block.id }}" aria-controls="lv-panel-{{ section.id }}-{{ block.id }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}" data-lv-tab="{{ block.id }}">{{ block.settings.label | default: block.settings.collection.title | escape }}</button>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% for block in section.blocks %}
+    {% if block.settings.collection != blank or forloop.first or request.design_mode %}
+      {% liquid
+        assign products = block.settings.collection.products
+        if products == blank and forloop.first and block.settings.collection == blank
+          assign products = collections.all.products
+        endif
+        assign product_url = block.settings.collection.url | default: routes.all_products_collection_url
+      %}
+      <div id="lv-panel-{{ section.id }}-{{ block.id }}" class="lv-tab-panel" data-lv-tab-panel="{{ block.id }}" role="tabpanel" aria-labelledby="lv-tab-{{ section.id }}-{{ block.id }}" tabindex="0" {{ block.shopify_attributes }}>
+        <h3 class="lv-tab-panel__fallback-title">{{ block.settings.label | escape }}</h3>
+        {% if products.size > 0 %}
+          <div class="lv-product-rail">
+            {% for product in products limit: section.settings.product_limit %}{% assign card_index = block.id | append: '-' | append: forloop.index %}{% render 'lv-product-card', product: product, index: card_index %}{% endfor %}
+          </div>
+          <div class="lv-product-tabs__footer"><a href="{{ product_url }}" class="lv-text-link">{{ block.settings.link_label | default: 'Explore the collection' | escape }}</a><span class="lv-product-tabs__hint">Swipe to discover more</span></div>
+        {% else %}
+          <div class="lv-catalog-empty">
+            <p class="lv-catalog-empty__title">{{ section.settings.empty_heading | escape }}</p>
+            {% if request.design_mode %}<p>Select a collection for this tab, or publish products to the Online Store sales channel to display your catalog.</p>{% else %}<p>{{ section.settings.empty_text | escape }}</p>{% endif %}
+            <a href="{{ routes.all_products_collection_url }}" class="lv-text-link">Explore the catalog</a>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% endfor %}
+</lv-product-tabs>
+{% schema %}
+{
+  "name":"Lavishta product tabs","tag":"section","max_blocks":6,
+  "settings":[{"type":"text","id":"eyebrow","label":"Eyebrow","default":"FIND YOUR NEXT FAVORITE"},{"type":"text","id":"heading","label":"Heading","default":"Beauty worth a closer look"},{"type":"textarea","id":"body","label":"Description"},{"type":"range","id":"product_limit","label":"Products per tab","min":4,"max":12,"step":1,"default":8},{"type":"text","id":"empty_heading","label":"Empty catalog heading","default":"Your next beauty favorite is on the way."},{"type":"text","id":"empty_text","label":"Empty catalog description","default":"Check back as we add more beauty discoveries."}],
+  "blocks":[{"type":"collection","name":"Collection tab","settings":[{"type":"text","id":"label","label":"Tab label","default":"Discover beauty"},{"type":"collection","id":"collection","label":"Collection"},{"type":"text","id":"link_label","label":"Collection link label","default":"Explore the collection"}]}],
+  "presets":[{"name":"Lavishta product tabs","blocks":[{"type":"collection","settings":{"label":"Discover beauty"}},{"type":"collection","settings":{"label":"Skincare"}},{"type":"collection","settings":{"label":"Makeup"}},{"type":"collection","settings":{"label":"Hair & body"}}]}]
+}
+{% endschema %}

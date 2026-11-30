@@ -1,0 +1,113 @@
+{% liquid
+  assign beauty = product.metafields.lavishta
+  assign has_details = false
+  if section.settings.show_description and product.description != blank
+    assign has_details = true
+  elsif beauty.benefits.value != blank or beauty.how_to_use.value != blank or beauty.ingredients.value != blank or beauty.routine_step.value != blank or beauty.origin.value != blank or beauty.texture.value != blank or beauty.volume.value != blank or section.blocks.size > 0
+    assign has_details = true
+  endif
+  assign related_products = beauty.related_products.value | reject: 'id', product.id
+%}
+{% if has_details %}
+  <section class="lv-section lv-beauty-details" aria-labelledby="BeautyDetails-{{ section.id }}">
+    <div class="lv-container lv-beauty-details__layout">
+      <div class="lv-beauty-details__intro">
+        <p class="lv-eyebrow">Know your beauty</p>
+        <h2 class="lv-heading" id="BeautyDetails-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+        {% if beauty.key_ingredients.value != blank %}
+          <p class="lv-beauty-details__label">Key ingredients</p>
+          <ul class="lv-beauty-tags" role="list">
+            {% for ingredient in beauty.key_ingredients.value %}<li>{{ ingredient | escape }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+      <div class="lv-beauty-details__accordions">
+        {% if section.settings.show_description and product.description != blank %}
+          <details class="lv-detail" open>
+            <summary>About this product<span aria-hidden="true">+</span></summary>
+            <div class="lv-detail__content rte">{{ product.description }}</div>
+          </details>
+        {% endif %}
+        {% if beauty.benefits.value != blank %}
+          <details class="lv-detail">
+            <summary>What it does<span aria-hidden="true">+</span></summary>
+            <div class="lv-detail__content"><ul>{% for benefit in beauty.benefits.value %}<li>{{ benefit | escape }}</li>{% endfor %}</ul></div>
+          </details>
+        {% endif %}
+        {% if beauty.how_to_use.value != blank %}
+          <details class="lv-detail">
+            <summary>How to use<span aria-hidden="true">+</span></summary>
+            <div class="lv-detail__content rte">{{ beauty.how_to_use | metafield_tag }}</div>
+          </details>
+        {% endif %}
+        {% if beauty.ingredients.value != blank %}
+          <details class="lv-detail">
+            <summary>Full ingredient list<span aria-hidden="true">+</span></summary>
+            <div class="lv-detail__content">
+              <p>{{ beauty.ingredients.value | escape | newline_to_br }}</p>
+              {% if section.settings.ingredient_note != blank %}<p class="lv-beauty-details__note">{{ section.settings.ingredient_note | escape }}</p>{% endif %}
+            </div>
+          </details>
+        {% endif %}
+        {% if beauty.routine_step.value != blank or beauty.texture.value != blank or beauty.origin.value != blank or beauty.volume.value != blank %}
+          <details class="lv-detail">
+            <summary>The finer details<span aria-hidden="true">+</span></summary>
+            <div class="lv-detail__content">
+              <dl class="lv-beauty-specs">
+                {% if beauty.routine_step.value != blank %}<div><dt>Routine step</dt><dd>{{ beauty.routine_step.value | escape }}</dd></div>{% endif %}
+                {% if beauty.texture.value != blank %}<div><dt>Texture</dt><dd>{{ beauty.texture.value | escape }}</dd></div>{% endif %}
+                {% if beauty.volume.value != blank %}<div><dt>Size</dt><dd>{{ beauty.volume.value | escape }}</dd></div>{% endif %}
+                {% if beauty.origin.value != blank %}<div><dt>Country of origin</dt><dd>{{ beauty.origin.value | escape }}</dd></div>{% endif %}
+              </dl>
+            </div>
+          </details>
+        {% endif %}
+        {% for block in section.blocks %}
+          {% case block.type %}
+            {% when 'detail' %}
+              {% if block.settings.content != blank %}
+                <details class="lv-detail" {{ block.shopify_attributes }}>
+                  <summary>{{ block.settings.heading | escape }}<span aria-hidden="true">+</span></summary>
+                  <div class="lv-detail__content rte">{{ block.settings.content }}</div>
+                </details>
+              {% endif %}
+            {% when '@app' %}{% render block %}
+          {% endcase %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+{% if section.settings.show_pairings and related_products.size > 0 %}
+  <section class="lv-section lv-beauty-pairings" aria-labelledby="BeautyPairings-{{ section.id }}">
+    <div class="lv-container">
+      <div class="lv-beauty-pairings__heading"><h2 class="lv-heading" id="BeautyPairings-{{ section.id }}">Pairs well with</h2></div>
+      <div class="lv-beauty-pairings__grid">
+        {% for related_product in related_products limit: 6 %}
+          {% render 'lv-product-card', product: related_product, index: forloop.index %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Lavishta beauty details",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "The details" },
+    { "type": "checkbox", "id": "show_description", "label": "Show product description", "default": true },
+    { "type": "checkbox", "id": "show_pairings", "label": "Show curated product pairings", "default": true },
+    { "type": "text", "id": "ingredient_note", "label": "Ingredient note", "default": "Refer to the ingredient list on your product packaging for the most current information." }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    { "type": "detail", "name": "Additional detail", "settings": [
+      { "type": "text", "id": "heading", "label": "Heading", "default": "Good to know" },
+      { "type": "richtext", "id": "content", "label": "Content" }
+    ] }
+  ],
+  "presets": [{ "name": "Lavishta beauty details" }]
+}
+{% endschema %}
