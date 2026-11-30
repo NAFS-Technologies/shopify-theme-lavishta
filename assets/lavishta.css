@@ -1469,3 +1469,14 @@ html:not(.shopify-design-mode) .lv-theme product-recommendations:has([data-has-r
 .lv-theme .lv-store-teaser__image{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
 .lv-theme .lv-store-teaser__copy{max-width:560px}.lv-theme .lv-store-teaser__copy p{margin:12px 0 20px;color:var(--lv-muted)}
 @media(max-width:749px){.lv-theme .lv-card-native-cta[data-mobile-enabled="false"]{display:none}.lv-theme .lv-store-teaser__inner:has(img){grid-template-columns:1fr}.lv-theme .lv-store-teaser__inner{padding:24px 0;gap:16px}}
+
+/* Guided discovery: focused choices, preserved form state and optional full overview. */
+.lv-routine-flow{display:block}
+.lv-theme .lv-steps-nav{border-top:1px solid var(--lv-line);margin:22px 0 16px;padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lv-theme .lv-steps-nav[hidden],.lv-theme [data-lv-step][hidden],.lv-theme .lv-finder-field[hidden]{display:none!important}
+.lv-theme .lv-steps-progress{margin:0;color:var(--lv-muted);font-size:13px;font-weight:600}
+.lv-theme .lv-steps-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lv-theme .lv-steps-buttons button{min-height:44px}
+.lv-theme .lv-steps-buttons .lv-text-button{padding:8px 12px}.lv-theme .lv-finder[data-lv-guided] .lv-finder__fields{grid-template-columns:minmax(0,1fr)}
+.lv-theme .lv-finder[data-lv-guided] .lv-finder__fields select,.lv-theme .lv-finder[data-lv-guided] .lv-finder__fields input{max-width:480px}
+.lv-theme .lv-routine-flow .lv-bundle-footer{margin-top:16px}
+@media(max-width:749px){.lv-theme .lv-steps-nav{align-items:flex-start;gap:10px}.lv-theme .lv-steps-buttons{width:100%}.lv-theme .lv-steps-buttons .lv-text-button{flex:1}}

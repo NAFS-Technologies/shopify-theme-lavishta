@@ -63,6 +63,47 @@ class SearchShortcuts extends HTMLElement {
   update() { this.hidden = Boolean(this.input?.value.trim()); }
 }
 
+
+// Progressive disclosure retains every selection in the original form / bundle.
+// The final purchase or search is always handled by the existing Shopify flow.
+function guideSteps(root, panels, signal, { onChange = () => {}, reset = null } = {}) {
+  const nav = root.querySelector('[data-lv-steps-nav]');
+  if (!nav || panels.length < 2) return;
+  const back = nav.querySelector('[data-lv-step-back]');
+  const next = nav.querySelector('[data-lv-step-next]');
+  const all = nav.querySelector('[data-lv-step-all]');
+  const status = nav.querySelector('[data-lv-steps-progress]');
+  const bn = document.documentElement.lang.startsWith('bn');
+  let current = 0, expanded = false;
+  const show = () => {
+    panels.forEach((panel, index) => { panel.hidden = !expanded && index !== current; });
+    back.disabled = expanded || current === 0;
+    next.disabled = expanded || current === panels.length - 1;
+    all.setAttribute('aria-pressed', String(expanded));
+    all.textContent = expanded ? (bn ? 'একটি ধাপ দেখুন' : 'One step at a time') : (bn ? 'সব ধাপ দেখুন' : 'View all steps');
+    status.textContent = expanded ? (bn ? 'সব ধাপ' : 'All steps') : (bn ? 'ধাপ ' : 'Step ') + (current + 1) + ' / ' + panels.length;
+    onChange(expanded ? null : panels[current]);
+  };
+  const move = delta => {
+    current = Math.max(0, Math.min(panels.length - 1, current + delta)); show();
+    const heading = panels[current].querySelector('h3, select, input, a');
+    if (heading) { if (heading.tagName === 'H3') heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+  };
+  back.addEventListener('click', () => move(-1), { signal });
+  next.addEventListener('click', () => move(1), { signal });
+  all.addEventListener('click', () => { expanded = !expanded; show(); }, { signal });
+  reset?.addEventListener('reset', () => queueMicrotask(() => { current = 0; expanded = false; show(); }), { signal });
+  signal.addEventListener('abort', () => { panels.forEach(panel => { panel.hidden = false; }); nav.hidden = true; onChange(null); }, { once: true });
+  nav.hidden = false; show();
+}
+class RoutineFlow extends HTMLElement {
+  connectedCallback() {
+    this.controller?.abort(); this.controller = new AbortController();
+    if (!this.hasAttribute('data-lv-editor')) guideSteps(this, [...this.querySelectorAll('[data-lv-step]')], this.controller.signal);
+  }
+  disconnectedCallback() { this.controller?.abort(); }
+}
+
 class DiscoveryFinder extends HTMLElement {
   connectedCallback() {
     this.controller?.abort();
@@ -122,6 +163,10 @@ class DiscoveryFinder extends HTMLElement {
     shortcuts.forEach(button => button.addEventListener('click', () => { if (budget) { budget.value = button.dataset.lvBudget; updateBudget(); } }, { signal }));
     budget?.addEventListener('input', updateBudget, { signal });
     form.addEventListener('reset', () => queueMicrotask(updateBudget), { signal });
+    if (this.hasAttribute('data-lv-guided')) {
+      const budgets = form.querySelector('.lv-finder__budgets');
+      guideSteps(form, [...form.querySelectorAll('.lv-finder__fields > .lv-finder-field')], signal, { reset: form, onChange: panel => { if (budgets) budgets.hidden = Boolean(panel && !panel.contains(budget)); } });
+    }
   }
 }
 
@@ -226,6 +271,6 @@ class ScheduledPromotions extends HTMLElement {
     this.hidden = active === 0 && !designMode;
   }
 }
-for (const [name, ctor] of [['lv-scheduled-promotions',ScheduledPromotions],['lv-campaign-bar',CampaignBar],['lv-facet-search',FacetSearch],['lv-search-shortcuts',SearchShortcuts],['lv-discovery-finder',DiscoveryFinder],['lv-campaign-shortcut',CampaignShortcut]]) {
+for (const [name, ctor] of [['lv-routine-flow',RoutineFlow],['lv-scheduled-promotions',ScheduledPromotions],['lv-campaign-bar',CampaignBar],['lv-facet-search',FacetSearch],['lv-search-shortcuts',SearchShortcuts],['lv-discovery-finder',DiscoveryFinder],['lv-campaign-shortcut',CampaignShortcut]]) {
   if (!customElements.get(name)) customElements.define(name, ctor);
 }

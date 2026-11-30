@@ -56,7 +56,7 @@
   endif
 %}
 {% if source != blank or request.design_mode or section.settings.show_unconfigured %}
-  <lv-discovery-finder class="lv-container lv-section lv-finder"{% if load_filters %} data-lv-load-filters data-mode="{{ section.settings.mode }}" data-show-brand="{{ section.settings.show_brand }}" data-show-budget="{{ section.settings.show_budget }}"{% endif %}>
+  <lv-discovery-finder class="lv-container lv-section lv-finder" {% if mode != 'budget' and section.settings.guided_steps and request.design_mode == false %}data-lv-guided{% endif %}{% if load_filters %} data-lv-load-filters data-mode="{{ section.settings.mode }}" data-show-brand="{{ section.settings.show_brand }}" data-show-budget="{{ section.settings.show_budget }}"{% endif %}>
     <div class="lv-finder__heading"><div><h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div>{% if source != blank %}<a class="lv-text-link" href="{{ source.url }}">{{ 'actions.view_all' | t }}</a>{% endif %}</div>
     {% if source != blank %}
       {% if has_controls or load_filters %}
@@ -84,6 +84,7 @@
               </div>
             {% endif %}
           {% endif %}
+          <div class="lv-steps-nav" data-lv-steps-nav hidden><p class="lv-steps-progress" data-lv-steps-progress role="status"></p><div class="lv-steps-buttons"><button type="button" class="lv-button lv-button--secondary" data-lv-step-back>{% if request.locale.iso_code == 'bn' %}আগের ধাপ{% else %}Back{% endif %}</button><button type="button" class="lv-button" data-lv-step-next>{% if request.locale.iso_code == 'bn' %}পরের ধাপ{% else %}Next{% endif %}</button><button type="button" class="lv-text-button" data-lv-step-all aria-pressed="false">{% if request.locale.iso_code == 'bn' %}সব ধাপ দেখুন{% else %}View all steps{% endif %}</button></div></div>
           <div class="lv-finder__actions"><button class="lv-button" type="submit">{% if request.locale.iso_code == 'bn' %}পণ্য দেখুন{% else %}Find products{% endif %}</button><button class="lv-text-button" type="reset">{{ 'actions.reset' | t }}</button></div>
           {% if mode == 'shade' %}<p class="lv-finder__note">{% if request.locale.iso_code == 'bn' %}এই সংগ্রহের আসল শেড অপশন দেখুন। এটি স্কিন-টোন ম্যাচিং সেবা নয়।{% else %}Browse actual shade options in this collection. Colors may vary by screen; this is not a skin-tone matching service.{% endif %}</p>{% else %}<p class="lv-finder__note">{% if request.locale.iso_code == 'bn' %}ফিল্টারগুলি পণ্যের তথ্যের উপর নির্ভরশীল। কেনার আগে পণ্যের বিস্তারিত পড়ুন।{% else %}Results use the store’s product filters, not a skin diagnosis. Check product details before purchasing.{% endif %}</p>{% endif %}
         </form>
@@ -148,6 +149,12 @@
       "id": "show_unconfigured",
       "label": "Show browse link on an unconfigured dedicated page",
       "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "guided_steps",
+      "label": "Guide shoppers one preference at a time",
+      "default": true
     },
     {
       "type": "checkbox",

@@ -288,4 +288,6 @@ await fs.writeFile(path.join(output, 'README.txt'), `LOCAL VISUAL QA ONLY\n\nSer
 console.log(`Rendered local QA pages to ${output}. Serve the repository root; start at /preview/index.html.`);
 
 // Catalog history harness: real browser navigation, synthetic listing cards, no live Shopify.
+const routineFixture = await renderSection('qa-routine', { type: 'lv-routine', settings: { heading: 'QA guided routine' }, blocks: { step1: { type:'step', settings: { heading:'Cleanse', products: [products[0].handle] } }, step2: { type:'step', settings: { heading:'Hydrate', products: [products[1].handle] } } }, block_order:['step1','step2'] }, base);
+await savePage('routine-flow.html', routineFixture, base, 'Guided routine fixture');
 await savePage('catalog-return.html','<section class="lv-container lv-section"><h1>QA catalog history</h1><results-list><div style="height:650px"></div><div data-product-id="9001" data-page="4" style="min-height:180px"><a class="lv-button" href="/products/qa-history-product">Open QA product</a></div><div style="height:900px"></div></results-list></section>',{...base,template:{name:'collection'}},'Catalog history fixture');

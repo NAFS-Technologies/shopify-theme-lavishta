@@ -220,6 +220,23 @@ try{
   await page.locator('[data-lv-faq-clear]').click();
   assert.ok(await page.locator('[data-lv-faq-question]:visible').count()>0);
  });
+ await interaction('comparison mode discloses card actions without losing wishlist',async()=>{
+  await open('index',1440); const card = page.locator('.lv-card:visible').first();
+  assert.equal(await card.locator('.lv-card-compare').isVisible(),false);
+  assert.equal(await card.locator('[data-lv-save]').isVisible(),true);
+  await page.evaluate(()=>{const b=document.createElement('button');b.dataset.lvCompareMode='';b.textContent='Compare';b.setAttribute('aria-pressed','false');document.querySelector('main').prepend(b)});
+  const mode=page.locator('[data-lv-compare-mode]').first(); await mode.click();
+  assert.equal(await mode.getAttribute('aria-pressed'),'true'); assert.equal(await card.locator('.lv-card-compare').isVisible(),true);
+  await mode.click(); assert.equal(await card.locator('.lv-card-compare').isVisible(),false);
+ });
+ await interaction('guided routine supports back, next and full overview',async()=>{
+  await open('routine-flow',390); const flow=page.locator('lv-routine-flow');
+  await flow.locator('[data-lv-steps-nav]').waitFor();
+  assert.equal(await flow.locator('[data-lv-step]:visible').count(),1);
+  await flow.locator('[data-lv-step-next]').click();assert.equal(await flow.locator('[data-lv-step]').nth(1).isVisible(),true);
+  await flow.locator('[data-lv-step-back]').click();assert.equal(await flow.locator('[data-lv-step]').first().isVisible(),true);
+  await flow.locator('[data-lv-step-all]').click();assert.equal(await flow.locator('[data-lv-step]:visible').count(),2);
+ });
  await interaction('brand directory uses actual fixture vendor names',async()=>{
   await open('brands',1440);
   await page.locator('[data-lv-brand-search]').fill('QA Atelier');
