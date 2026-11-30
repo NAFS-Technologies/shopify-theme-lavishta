@@ -7,10 +7,14 @@
   @param {boolean} [current]
 {% enddoc %}
 {% capture row_content %}
-  {% if settings.lv_drawer_images != false and link.type == 'collection_link' and link.object.image != blank %}
-    {{ link.object.image | image_url: width: 96 | image_tag: widths: '48, 96', sizes: '48px', loading: 'lazy', class: 'lv-sm-thumb', alt: '' }}
-  {% endif %}
-  <span>{{ title | escape }}</span>
+  {% liquid
+    assign menu_art = blank
+    if settings.lv_drawer_images != false and link.type == 'collection_link'
+      assign menu_art = link.object.image | default: link.object.products.first.featured_image
+    endif
+  %}
+  {% if menu_art != blank %}<span class="lv-page-nav-art">{{ menu_art | image_url: width: 240 | image_tag: widths: '96, 144, 240', sizes: '96px', loading: 'lazy', class: 'lv-sm-thumb', alt: '' }}</span>{% endif %}
+  <span class="lv-page-nav-label">{{ title | escape }}</span>
   {% if panel != blank %}{% render 'lv-icon', name: 'chevron' %}{% endif %}
 {% endcapture %}
 <li class="lv-sm-row">

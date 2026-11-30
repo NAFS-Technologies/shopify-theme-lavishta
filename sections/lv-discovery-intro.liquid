@@ -1,6 +1,6 @@
-<section class="lv-container lv-section lv-discovery-intro lv-retail-intro">
+<section class="lv-container lv-section lv-discovery-intro lv-retail-intro lv-page-discovery-head">
   <div class="lv-discovery-intro__content">
-    <h1 class="lv-heading">{{ page.title | default: section.settings.heading | escape }}</h1>
+    <p class="lv-page-kicker">{% if request.locale.iso_code == 'bn' %}বিউটি আবিষ্কার{% else %}Beauty discovery{% endif %}</p><h1 class="lv-heading">{{ page.title | default: section.settings.heading | escape }}</h1>
     {% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}
     {% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}
   </div>
