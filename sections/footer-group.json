@@ -14,10 +14,10 @@
     "footer": {
       "type": "lv-footer",
       "settings": {
-        "newsletter": false,
-        "newsletter_heading": "Good beauty. In your inbox.",
-        "newsletter_text": "New arrivals, beauty finds and offers worth opening.",
-        "description": "The beauty brands you love, and the discoveries you will come back for. Skincare, makeup and everyday essentials, all in one place.",
+        "newsletter": true,
+        "newsletter_heading": "Beauty updates",
+        "newsletter_text": "",
+        "description": "Skincare, makeup and beauty essentials.",
         "store_heading": "Visit Lavishta",
         "store_text": "Experience Zone\nGulshan, Dhaka",
         "show_payment_icons": true,
@@ -30,7 +30,8 @@
       "settings": {
         "heading": "Good beauty. In your inbox.",
         "description": "New arrivals, beauty finds and offers worth opening."
-      }
+      },
+      "disabled": true
     }
   },
   "order": [

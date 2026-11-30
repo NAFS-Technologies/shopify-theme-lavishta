@@ -1,0 +1,5 @@
+{% assign title_product = closest.product | default: product %}
+{% if title_product != blank %}<h1 class="lv-pdp-title" {{ block.shopify_attributes }}>{% render 'lv-display-title', product: title_product %}</h1>{% endif %}
+{% schema %}
+{"name":"Lavishta product title","tag":null,"settings":[],"presets":[{"name":"Lavishta product title"}]}
+{% endschema %}

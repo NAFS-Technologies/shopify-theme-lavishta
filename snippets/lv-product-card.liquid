@@ -7,7 +7,7 @@
   {%- liquid
     assign chosen_variant = product.selected_or_first_available_variant
     assign direct_add = false
-    if product.available and product.has_only_default_variant and product.requires_selling_plan == false and product.gift_card? == false and product.selling_plan_groups.size == 0
+    if product.available and chosen_variant.available and product.variants_count == 1 and product.requires_selling_plan == false and product.gift_card? == false and product.selling_plan_groups.size == 0
       assign direct_add = true
     endif
     assign card_form_id = 'lv-card-' | append: section.id | append: '-' | append: product.id | append: '-' | append: index
@@ -38,20 +38,20 @@
       </a>
       {% render 'lv-card-badge', product: product, class_name: 'lv-card__badge', sold_class: 'lv-card__badge--unavailable' %}
       {% if settings.lv_wishlist or settings.lv_compare %}{% render 'lv-product-actions', product: product, mode: 'card' %}{% endif %}
-      {% if settings.lv_quick_view and direct_add %}<a class="lv-card__preview lv-js-only" data-lv-quick-view="{{ product.handle | escape }}" href="{{ product.url }}" aria-haspopup="dialog" aria-label="{{ 'lavishta.shopping.quick_view_product' | t: title: product.title | escape }}">{{ 'lavishta.shopping.quick_view' | t }}</a>{% endif %}
+      {% if settings.lv_quick_view and settings.lv_card_hover_preview and direct_add %}<a class="lv-card__preview lv-js-only" data-lv-quick-view="{{ product.handle | escape }}" href="{{ product.url }}" aria-haspopup="dialog" aria-label="{{ 'lavishta.shopping.quick_view_product' | t: title: product.title | escape }}">{{ 'lavishta.shopping.quick_view' | t }}</a>{% endif %}
     </div>
     <div class="lv-card__details">
       {% render 'lv-card-vendor', product: product %}
       <h3 class="lv-card__title"><a href="{{ product.url }}">{% render 'lv-display-title', product: product %}</a></h3>
-      {% if product.metafields.lavishta.display_title.value != blank and product.metafields.lavishta.volume.value != blank %}<p class="lv-card__volume">{{ product.metafields.lavishta.volume.value | escape }}</p>{% endif %}
+      {% if product.metafields.lavishta.display_title.value != blank and product.metafields.lavishta.volume.value != blank %}<p class="lv-card__volume">{{ product.metafields.lavishta.volume.value | escape }}</p>{% elsif direct_add and product.has_only_default_variant == false %}{% unless product.title contains chosen_variant.title %}<p class="lv-card__volume">{{ chosen_variant.title | escape }}</p>{% endunless %}{% endif %}
       {% render 'lv-card-rating', product: product %}
       {% render 'lv-product-promo-label', product: product %}
       <div class="lv-card__price">
-        <span>{% if product.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}{{ product.price | money }}</span>
-        {%- if discounted -%}<s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{{ product.compare_at_price | money }}</s>{%- endif -%}
+        <span>{% if product.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}{% render 'lv-money', amount: product.price %}</span>
+        {%- if discounted -%}<s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: product.compare_at_price %}</s>{%- endif -%}
       </div>
       {%- if chosen_variant.unit_price_measurement -%}
-        <small class="lv-card__unit-price">{{ chosen_variant.unit_price | money }} / {% if chosen_variant.unit_price_measurement.reference_value != 1 %}{{ chosen_variant.unit_price_measurement.reference_value }}{% endif %}{{ chosen_variant.unit_price_measurement.reference_unit }}</small>
+        <small class="lv-card__unit-price">{% render 'lv-money', amount: chosen_variant.unit_price %} / {% if chosen_variant.unit_price_measurement.reference_value != 1 %}{{ chosen_variant.unit_price_measurement.reference_value }}{% endif %}{{ chosen_variant.unit_price_measurement.reference_unit }}</small>
       {%- endif -%}
       {%- if direct_add -%}
         {% form 'product', product, id: card_form_id, data-lv-product-form: '', class: 'lv-card__form' %}

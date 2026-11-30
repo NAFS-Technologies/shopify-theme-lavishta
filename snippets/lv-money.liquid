@@ -1,0 +1,10 @@
+{%- doc -%}
+  Preserve Shopify price and currency; omit zero decimals in BDT only.
+  @param {number} amount - Money in Shopify minor units.
+{%- enddoc -%}
+{%- assign currency = cart.currency.iso_code | default: localization.country.currency.iso_code -%}
+{%- if settings.lv_compact_bdt and currency == 'BDT' -%}
+  {{- amount | money_without_trailing_zeros -}}
+{%- else -%}
+  {{- amount | money -}}
+{%- endif -%}

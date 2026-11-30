@@ -1,4 +1,10 @@
 {% unless request.design_mode %}<script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>{% endunless %}
+{%- liquid
+  assign visible_slides = section.settings.visible_slides | default: 1 | at_most: section.blocks.size
+  if request.design_mode
+    assign visible_slides = section.blocks.size
+  endif
+-%}
 <lv-hero
   class="lv-hero lv-hero--{{ section.settings.layout | default: 'split' }}{% if section.settings.campaign_artwork %} lv-hero--artwork{% endif %}"
   data-autoplay="{{ section.settings.autoplay }}"
@@ -8,7 +14,7 @@
   role="region"
 >
   <div class="lv-hero__track" id="lv-hero-track-{{ section.id }}" data-lv-hero-track>
-    {%- for block in section.blocks -%}
+    {%- for block in section.blocks limit: visible_slides -%}
       {%- liquid
         assign featured_collection = block.settings.collection
         assign slide_products = featured_collection.products | where: 'available', true
@@ -35,27 +41,30 @@
         data-lv-hero-slide
         role="group"
         aria-roledescription="slide"
-        aria-label="{{ forloop.index }} of {{ section.blocks.size }}"
+        aria-label="{{ forloop.index }} of {{ visible_slides }}"
         {{ block.shopify_attributes }}
       >
-        <div class="lv-container lv-hero__inner">
+        <div class="lv-container lv-hero__inner"{% if section.settings.layout == 'banner' %} style="--lv-banner-ratio:{{ hero_image.aspect_ratio | default: mobile_art.aspect_ratio | default: 3 }};--lv-banner-mobile-ratio:{{ mobile_art.aspect_ratio | default: 1.6 }}"{% endif %}>
           <div class="lv-hero__copy">
             {% if section.settings.show_eyebrow and block.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
             {% if forloop.first %}<h1 class="lv-hero__title">{{ block.settings.heading | escape | newline_to_br }}</h1>{% else %}<h2 class="lv-hero__title">{{ block.settings.heading | escape | newline_to_br }}</h2>{% endif %}
-            {% if block.settings.body != blank %}<p class="lv-hero__body">{{ block.settings.body | escape }}</p>{% endif %}
+            {% if block.settings.body != blank and section.settings.layout != 'banner' %}<p class="lv-hero__body">{{ block.settings.body | escape }}</p>{% endif %}
             <div class="lv-hero__buttons">
               <a class="lv-button" href="{{ target }}">{{ block.settings.button_label | escape }}</a>
               {% if section.settings.show_secondary and block.settings.secondary_label != blank and block.settings.secondary_link != blank %}<a class="lv-hero__secondary" href="{{ block.settings.secondary_link | default: routes.all_products_collection_url }}">{{ block.settings.secondary_label | escape }}</a>{% endif %}
             </div>
-            {% if block.settings.caption != blank %}<p class="lv-hero__caption">{{ block.settings.caption | escape }}</p>{% endif %}
+            {% if block.settings.caption != blank and section.settings.layout != 'banner' %}<p class="lv-hero__caption">{{ block.settings.caption | escape }}</p>{% endif %}
           </div>
           <div class="lv-hero__visual{% if hero_image != blank or mobile_art != blank or slide_products == blank %} lv-hero__visual--photograph{% endif %}">
             {%- if hero_image != blank or mobile_art != blank -%}
               {% assign desktop_art = hero_image | default: mobile_art %}
+              {% assign hero_sizes = '(min-width: 750px) 55vw, 100vw' %}
+              {% if section.settings.layout == 'banner' %}{% assign hero_sizes = '(min-width: 1500px) 1400px, 100vw' %}{% endif %}
+              {% if section.settings.layout == 'banner' %}<a class="lv-hero__art-link" href="{{ target }}" tabindex="-1" aria-hidden="true">{% endif %}
               <picture>
                 {% if block.settings.mobile_image != blank %}<source media="(max-width: 749px)" srcset="{{ mobile_art | image_url: width: 480 }} 480w, {{ mobile_art | image_url: width: 720 }} 720w, {{ mobile_art | image_url: width: 900 }} 900w" sizes="100vw">{% endif %}
-                {{ desktop_art | image_url: width: 1600 | image_tag: widths: '480, 720, 960, 1200, 1600', sizes: '(min-width: 750px) 55vw, 100vw', loading: loading, fetchpriority: fetch_priority, class: 'lv-hero__image', alt: hero_alt }}
-              </picture>
+                {{ desktop_art | image_url: width: 1600 | image_tag: widths: '480, 720, 960, 1200, 1600', sizes: hero_sizes, loading: loading, fetchpriority: fetch_priority, class: 'lv-hero__image', alt: hero_alt }}
+              </picture>{% if section.settings.layout == 'banner' %}</a>{% endif %}
             {%- elsif slide_products.size > 0 -%}
               <div class="lv-hero__product-stage">
                 {%- for hero_product in slide_products limit: 3 offset: product_offset -%}
@@ -76,10 +85,10 @@
       </div>
     {%- endfor -%}
   </div>
-  {%- if section.blocks.size > 1 -%}
+  {%- if visible_slides > 1 -%}
     <div class="lv-container lv-hero__controls" data-lv-hero-controls hidden>
       <div class="lv-hero__dots" aria-label="{% if request.locale.iso_code == 'bn' %}স্লাইড নির্বাচন করুন{% else %}Choose a slide{% endif %}">
-        {%- for block in section.blocks -%}<button type="button" data-lv-hero-go="{{ forloop.index0 }}" aria-label="{% if request.locale.iso_code == 'bn' %}স্লাইড{% else %}Show slide{% endif %} {{ forloop.index }}: {{ block.settings.heading | strip_newlines | escape }}" aria-controls="lv-hero-track-{{ section.id }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"><span></span></button>{%- endfor -%}
+        {%- for block in section.blocks limit: visible_slides -%}<button type="button" data-lv-hero-go="{{ forloop.index0 }}" aria-label="{% if request.locale.iso_code == 'bn' %}স্লাইড{% else %}Show slide{% endif %} {{ forloop.index }}: {{ block.settings.heading | strip_newlines | escape }}" aria-controls="lv-hero-track-{{ section.id }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"><span></span></button>{%- endfor -%}
       </div>
       <div class="lv-hero__navigation">
         {% if section.settings.autoplay %}<button type="button" class="lv-icon-button lv-hero__pause" data-lv-hero-pause aria-label="{{ 'accessibility.slideshow_pause' | t }}" data-play-label="{{ 'accessibility.slideshow_play' | t | escape }}" data-pause-label="{{ 'accessibility.slideshow_pause' | t | escape }}" aria-pressed="false"><span data-lv-pause-icon aria-hidden="true">Ⅱ</span></button>{% endif %}
@@ -99,7 +108,8 @@
     {"type":"checkbox","id":"show_eyebrow","label":"Show small campaign eyebrow","default":false},
     {"type":"checkbox","id":"show_secondary","label":"Show secondary CTA","default":false},
     {"type":"checkbox","id":"campaign_artwork","label":"Use edge-to-edge image within campaign panel","default":true},
-    {"type":"select","id":"layout","label":"Banner layout","default":"split","options":[{"value":"split","label":"Copy and image"},{"value":"image-first","label":"Image first on mobile"}]},
+    {"type":"select","id":"layout","label":"Banner layout","default":"split","options":[{"value":"split","label":"Copy and image"},{"value":"image-first","label":"Image first on mobile"},{"value":"banner","label":"Full-width artwork with compact caption"}]},
+    {"type":"range","id":"visible_slides","label":"Published campaign slides","min":1,"max":8,"step":1,"default":1,"info":"Only the first selected slides are shown outside the editor. Use campaign-ready desktop and mobile artwork."},
     {"type":"text","id":"accessible_name","label":"Accessible carousel name","default":"Discover Lavishta beauty"},
     {"type":"checkbox","id":"autoplay","label":"Auto rotate slides","default":true},
     {"type":"range","id":"interval","label":"Seconds between slides","min":4,"max":12,"step":1,"default":7}

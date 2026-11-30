@@ -72,6 +72,7 @@ engine.registerFilter('inline_asset_content', (name) => {
   try { return readFileSync(path.join(root, 'assets', name), 'utf8'); } catch { return ''; }
 });
 engine.registerFilter('money', (value) => `৳${(Number(value || 0) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}`);
+engine.registerFilter('money_without_trailing_zeros', (value) => `৳${(Number(value || 0) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}`);
 engine.registerFilter('money_with_currency', (value) => `৳${(Number(value || 0) / 100).toLocaleString('en-US')} BDT`);
 engine.registerFilter('url_for_vendor', (value) => `/collections/vendors?q=${encodeURIComponent(value)}`);
 engine.registerFilter('link_to_vendor', (value) => `<a href="/collections/vendors?q=${encodeURIComponent(value)}">${escape(value)}</a>`);
@@ -227,14 +228,20 @@ async function renderTemplate(name, context) {
 const headerGroup = await json('sections/header-group.json');
 const footerGroup = await json('sections/footer-group.json');
 async function makeHeader(context) {
-  const id = headerGroup.order[0];
-  const section = await normalizeSection(id, headerGroup.sections[id], context);
-  const html = await renderFixture('header', { ...context, section });
-  return `<div id="header-group"><div class="shopify-section header-section">${html}</div></div>`;
+  let html='';
+  for (const id of headerGroup.order) {
+    const data=headerGroup.sections[id];
+    if (!data || data.disabled) continue;
+    if (data.type==='header') {
+      const section=await normalizeSection(id,data,context);
+      html+=`<div class="shopify-section header-section">${await renderFixture('header',{...context,section})}</div>`;
+    } else if (data.type.startsWith('lv-')) html+=await renderSection(id,data,context);
+  }
+  return `<div id="header-group">${html}</div>`;
 }
 async function makeFooter(context) {
   let html = '';
-  for (const id of footerGroup.order) html += await renderSection(id, footerGroup.sections[id], context);
+  for (const id of footerGroup.order) if (!footerGroup.sections[id]?.disabled) html += await renderSection(id, footerGroup.sections[id], context);
   return `<footer>${html}</footer>`;
 }
 const variables = await renderFixture('theme-styles-variables', base);
@@ -257,13 +264,19 @@ async function savePage(filename, body, context, label) {
   await fs.writeFile(path.join(output, filename), document);
 }
 
-await savePage('index.html', await renderTemplate('templates/index.json', base), base, 'Catalog layout');
+await savePage('index.html', await renderTemplate('templates/index.json', base), base, 'Default V3 catalog layout');
+// The real default has one banner. A separate opt-in fixture retains coverage of the carousel.
+const homeTemplate=await json('templates/index.json');
+const carouselData=structuredClone(homeTemplate.sections.hero);
+carouselData.settings.visible_slides=carouselData.block_order.length;
+await savePage('carousel.html', await renderSection('qa-carousel',carouselData,base),base,'Optional multi-slide campaign fixture');
 const emptyCollection={...collections.all,products:[],products_count:0};
 const empty = { ...base, settings:{...settings,lv_sale_collection:emptyCollection,lv_cart_upsell_collection:emptyCollection}, collections:{all:emptyCollection}, shop:{...shop,vendors:[]} };
 await savePage('empty.html', await renderTemplate('templates/index.json', empty), empty, 'Empty catalog');
 const productContext = { ...base, product: products[0], closest: { product: products[0] }, template: { name: 'product' }, request: { ...base.request, page_type: 'product' } };
-const summary = await renderFixture('lv-beauty-summary', { ...productContext, block: { id: 'qa-beauty-facts', settings: { show_skin_types: true, show_concerns: true, show_ingredients: true, show_saved_actions: true } } });
-const productShell = `<div class="lv-container qa-product-shell"><img src="${products[0].featured_image.src}" alt="QA fixture product"><div><p class="lv-product-brand">${escape(products[0].vendor)}</p><h1>${escape(products[0].title)}</h1><p class="qa-product-price">৳1,200 <small>QA price</small></p>${summary}<div class="qa-product-actions"><button class="lv-button" type="button" onclick="alert('QA visual shell: purchase controls require a connected Shopify preview.')">Add to bag</button></div><p class="qa-note">QA shell for media and native purchase controls. Beauty sections below are rendered from the actual Liquid files.</p></div></div>`;
+const summary = await renderFixture('lv-beauty-summary', { ...productContext, block: { id: 'qa-beauty-facts', settings: { show_skin_types: false, show_concerns: false, show_ingredients: false, show_saved_actions: true, show_format: false } } });
+const pdpTitle=await renderFixture('lv-pdp-title',{...productContext,block:{id:'qa-title',settings:{}}});
+const productShell = `<div class="lv-container qa-product-shell"><img src="${products[0].featured_image.src}" alt="QA fixture product"><div><p class="lv-product-brand">${escape(products[0].vendor)}</p>${pdpTitle}<p class="qa-product-price">৳1,200 <small>QA price</small></p><div class="qa-product-actions"><button class="lv-button" type="button" onclick="alert('QA visual shell: purchase controls require a connected Shopify preview.')">Add to bag</button></div>${summary}<p class="qa-note">QA shell for media and native purchase controls. Beauty sections below are rendered from the actual Liquid files.</p></div></div>`;
 const productBody = productShell + await renderSection('beauty-details', { type: 'lv-beauty-details', settings: {} }, productContext) + await renderSection('beauty-bundle', { type: 'lv-bundle', settings: {} }, productContext);
 await savePage('product-fixture.html', productBody, productContext, 'Product details and curated set');
 // Static, clearly labelled QA versions of the actual fragment section allow
