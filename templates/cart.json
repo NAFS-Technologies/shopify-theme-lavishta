@@ -236,7 +236,8 @@
         "gap": 28,
         "padding-block-start": 48,
         "padding-block-end": 48
-      }
+      },
+      "disabled": true
     },
     "lv_suggestions": {
       "type": "lv-cart-recommendations",
@@ -245,11 +246,18 @@
         "description": "Optional suggestions. These products are not in your bag.",
         "limit": 4
       }
+    },
+    "lv_samples": {
+      "type": "lv-sample-picker",
+      "settings": {
+        "enabled": false
+      }
     }
   },
   "order": [
     "cart-section",
     "product_list_NNFgcy",
+    "lv_samples",
     "lv_suggestions"
   ]
 }

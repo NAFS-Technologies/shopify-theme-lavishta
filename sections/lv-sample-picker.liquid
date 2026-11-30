@@ -1,0 +1,35 @@
+{% liquid
+  assign samples = section.settings.products
+  assign sample_ids = samples | map: 'id'
+  assign existing_sample = false
+  for line in cart.items
+    if sample_ids contains line.product_id
+      assign existing_sample = true
+    endif
+  endfor
+  assign show_picker = false
+  if section.settings.enabled and cart.item_count > 0 and samples != blank and existing_sample == false
+    assign show_picker = true
+  endif
+%}
+<div class="lv-container lv-section lv-sample-picker" data-lv-cart-samples="{{ section.id }}" {% if show_picker == false and request.design_mode == false %}hidden{% endif %}>
+  {% if show_picker or request.design_mode %}
+    <div class="lv-section-heading"><div><h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div></div>
+    {% if show_picker %}
+      <lv-beauty-bundle data-min-picks="1" data-max-picks="1" data-lv-sample-products="{{ sample_ids | join: ',' | escape }}" data-currency="{{ cart.currency.iso_code | escape }}">
+        {% assign group_name = 'lv-samples-' | append: section.id %}
+        <div class="lv-bundle-grid">
+          {% for sample_product in samples limit: 4 %}
+            {% assign item_id = group_name | append: '-' | append: forloop.index %}
+            {% render 'lv-bundle-item', product: sample_product, item_id: item_id, group_name: group_name, sample: true %}
+          {% endfor %}
+        </div>
+        <div class="lv-bundle-footer"><div><p>{% if request.locale.iso_code == 'bn' %}ঐচ্ছিক স্যাম্পল। বর্তমান মূল্য প্রযোজ্য; যোগ্যতা ও ফ্রি স্যাম্পলের ছাড় Shopify ব্যাগে নিশ্চিত করবে।{% else %}Optional sample. Current product prices apply; eligibility and any free-sample discount are confirmed by Shopify in the bag.{% endif %}</p>{% render 'lv-bundle-total' %}</div><button type="button" class="lv-button" data-lv-bundle-add hidden>{% if request.locale.iso_code == 'bn' %}স্যাম্পল বেছে নিন{% else %}Choose a sample{% endif %}</button></div>
+        <p class="lv-commerce-error" data-lv-bundle-error role="alert" tabindex="-1" hidden></p>
+      </lv-beauty-bundle>
+    {% elsif request.design_mode %}<p class="lv-editor-note">Configure real sample products and a Shopify discount/limit rule or app before enabling. The picker does not create a free price or enforce a store-wide sample limit.</p>{% endif %}
+  {% endif %}
+</div>
+{% schema %}
+{"name":"Lavishta sample picker","tag":"section","enabled_on":{"templates":["cart"]},"settings":[{"type":"checkbox","id":"enabled","label":"Show configured sample choices","default":false},{"type":"text","id":"heading","label":"Heading","default":"Choose a sample"},{"type":"textarea","id":"description","label":"Approved sample offer terms"},{"type":"product_list","id":"products","label":"Eligible sample products","limit":4}],"presets":[{"name":"Lavishta sample picker"}]}
+{% endschema %}

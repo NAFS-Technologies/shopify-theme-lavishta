@@ -1,6 +1,6 @@
 import { createSavedLists, LIST_LIMITS, STORAGE_PREFIX, validHandle, prepareCartLines } from './lavishta-commerce-model.js';
 import { lockScroll, unlockScroll } from '@theme/utilities';
-import { hasComparisonDifference } from './lavishta-premium-model.js';
+import { hasComparisonDifference, selectedSubtotal } from './lavishta-premium-model.js';
 
 const config = document.querySelector('[data-lv-commerce-config]')?.dataset || {};
 const copy = (en, bn) => config.locale === 'bn' ? bn : en;
@@ -316,6 +316,7 @@ async function addItems(items, source) {
   announce((config.copyAdded || 'Added to your bag.'));
   // Cart presentation errors do not turn a successful add into a failed add.
   try {
+    if (location.pathname === new URL(config.cart || `${root}cart`,location.origin).pathname) return;
     if (window.Shopify?.actions?.openCart) await window.Shopify.actions.openCart();
     else if (document.querySelector('theme-drawer#cart-drawer')?.open) document.querySelector('theme-drawer#cart-drawer').open();
     else location.assign(config.cart || `${root}cart`);
@@ -330,6 +331,7 @@ class BeautyBundle extends HTMLElement {
     this.controller = new AbortController();
     this.querySelectorAll('[data-lv-bundle-add]').forEach((button) => { button.hidden = false; });
     this.addEventListener('change', () => this.update(), { signal: this.controller.signal });
+    this.addEventListener('input', event => { if (event.target.matches('[data-lv-quantity]')) this.update(); }, { signal: this.controller.signal });
     this.addEventListener('click', (event) => {
       if (event.target.closest('[data-lv-bundle-add]')) this.add();
     }, { signal: this.controller.signal });
@@ -340,6 +342,8 @@ class BeautyBundle extends HTMLElement {
 
   update() {
     let count = 0;
+    let invalid = false;
+    const lines = [];
     this.querySelectorAll('[data-lv-bundle-row]').forEach((row) => {
       const selected = row.querySelector('[data-lv-include]')?.checked;
       const variant = row.querySelector('[data-lv-variant]');
@@ -359,12 +363,28 @@ class BeautyBundle extends HTMLElement {
         else quantity.removeAttribute('max');
       }
       row.classList.toggle('is-selected', Boolean(selected));
-      if (selected && option && !option.disabled) count++;
+      if (selected && option && !option.disabled) {
+        count++;
+        if (!quantity || !quantity.checkValidity()) invalid = true;
+        lines.push({price:option.dataset.price,quantity:quantity?.value});
+      } else if (selected) invalid = true;
     });
     const button = this.querySelector('[data-lv-bundle-add]');
+    const min = Number(this.dataset.minPicks) || 1;
+    const max = Number(this.dataset.maxPicks) || Infinity;
+    const subtotal = this.querySelector('[data-lv-bundle-subtotal]');
+    if (subtotal) {
+      const value = selectedSubtotal(lines);
+      try {
+        subtotal.hidden = !count || invalid || value === null;
+        if (!subtotal.hidden) subtotal.querySelector('strong').textContent = new Intl.NumberFormat(config.locale === 'bn' ? 'bn-BD' : 'en-BD',{style:'currency',currency:this.dataset.currency || config.currency}).format(value/100);
+      } catch { subtotal.hidden = true; }
+    }
+    const hint = this.querySelector('[data-lv-bundle-hint]');
+    if (hint) hint.textContent = count < min ? copy(`Choose at least ${min} product(s).`,`কমপক্ষে ${min}টি পণ্য বেছে নিন।`) : count > max ? copy(`Choose no more than ${max} products.`,`সর্বোচ্চ ${max}টি পণ্য বেছে নিন।`) : invalid ? copy('Check your quantities.','পরিমাণ যাচাই করুন।') : '';
     if (button && !this.hasAttribute('aria-busy')) {
-      button.disabled = count === 0;
-      button.textContent = count ? `Add ${count} ${count === 1 ? 'pick' : 'picks'} to bag` : 'Choose your products';
+      button.disabled = count < min || count > max || invalid;
+      button.textContent = count ? copy(`Add ${count} ${count === 1 ? 'pick' : 'picks'} to bag`,`${count}টি পণ্য ব্যাগে যোগ করুন`) : copy('Choose your products','পণ্য বেছে নিন');
     }
   }
 
@@ -373,6 +393,8 @@ class BeautyBundle extends HTMLElement {
     const button = this.querySelector('[data-lv-bundle-add]');
     const error = this.querySelector('[data-lv-bundle-error]');
     if (!button || !error) return;
+    this.update();
+    if (button.disabled) return;
     error.hidden = true;
     this.setAttribute('aria-busy', 'true');
     button.disabled = true;
@@ -383,9 +405,16 @@ class BeautyBundle extends HTMLElement {
         const quantity = row.querySelector('[data-lv-quantity]');
         return { id: variant?.value, quantity: quantity?.value, available: !variant?.disabled, min: variant?.dataset.min, max: variant?.dataset.max, increment: variant?.dataset.increment, title: row.dataset.productTitle };
       });
+      if (selections.length < (Number(this.dataset.minPicks) || 1) || selections.length > (Number(this.dataset.maxPicks) || Infinity)) throw new Error(copy('Choose the required number of products.','প্রয়োজনীয় সংখ্যক পণ্য বেছে নিন।'));
+      if (this.hasAttribute('data-lv-sample-products') && (selections.length !== 1 || Number(selections[0].quantity) !== 1)) throw new Error(copy('Choose one sample.','একটি স্যাম্পল বেছে নিন।'));
       const response = await fetch(`${root}cart.js`, { cache: 'no-store', credentials: 'same-origin' });
       if (!response.ok) throw new Error('Could not check your bag. Please try again.');
       const cart = await response.json();
+      if (this.hasAttribute('data-lv-sample-products')) {
+        const samples = new Set(this.dataset.lvSampleProducts.split(','));
+        if (cart.items.some(line => samples.has(String(line.product_id)))) throw new Error(copy('A sample is already in your bag.','আপনার ব্যাগে ইতিমধ্যে একটি স্যাম্পল আছে।'));
+        if (!cart.items.length) throw new Error(copy('Add your shopping products first.','প্রথমে কেনাকাটার পণ্য যোগ করুন।'));
+      }
       const items = prepareCartLines(selections, cart.items);
       await addItems(items, this);
     } catch (failure) {
@@ -603,15 +632,15 @@ document.addEventListener('shopify:cart:lines-update', (event) => {
     suggestionsTimer = setTimeout(async () => {
       suggestionsController?.abort();
       suggestionsController = new AbortController();
-      const suggestions = document.querySelectorAll('[data-lv-cart-recommendations]');
+      const suggestions = document.querySelectorAll('[data-lv-cart-recommendations], [data-lv-cart-samples]');
       await Promise.allSettled([...suggestions].map(async (section) => {
-        const id = section.dataset.lvCartRecommendations;
+        const id = section.dataset.lvCartRecommendations || section.dataset.lvCartSamples;
         const url = new URL(location.pathname, location.origin);
         url.searchParams.set('section_id', id);
         const response = await fetch(url, { signal: suggestionsController.signal, credentials: 'same-origin', cache: 'no-store' });
         if (!response.ok) return;
         const html = new DOMParser().parseFromString(await response.text(), 'text/html');
-        const replacement = html.querySelector('[data-lv-cart-recommendations]');
+        const replacement = html.querySelector(section.hasAttribute('data-lv-cart-samples') ? '[data-lv-cart-samples]' : '[data-lv-cart-recommendations]');
         if (!section.isConnected) return;
         if (replacement) { section.replaceWith(replacement); refreshControls(replacement); }
         else section.hidden = true;

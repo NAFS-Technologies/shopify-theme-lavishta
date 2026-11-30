@@ -19,12 +19,12 @@
   <div class="lv-shipping-goal">
     <p>
       {%- if remaining > 0 -%}
-        Add <strong>{{ remaining | money }}</strong> to reach the free shipping threshold.
+        {% if request.locale.iso_code == 'bn' %}ফ্রি ডেলিভারির ন্যূনতম মূল্য পূরণ করতে আরও <strong>{{ remaining | money }}</strong> যোগ করুন।{% else %}Add <strong>{{ remaining | money }}</strong> to reach the free shipping threshold.{% endif %}
       {%- else -%}
-        <strong>You’ve reached the free shipping threshold.</strong>
+        <strong>{% if request.locale.iso_code == 'bn' %}ফ্রি ডেলিভারির ন্যূনতম মূল্য পূরণ হয়েছে।{% else %}You’ve reached the free shipping threshold.{% endif %}</strong>
       {%- endif -%}
     </p>
-    <progress value="{{ progress }}" max="100" aria-label="Progress towards free shipping">{{ progress | round }}%</progress>
-    <small>Eligible destinations only. Final shipping is confirmed at checkout.</small>
+    <progress value="{{ progress }}" max="100" aria-label="{% if request.locale.iso_code == 'bn' %}ফ্রি ডেলিভারির অগ্রগতি{% else %}Progress towards free shipping{% endif %}">{{ progress | round }}%</progress>
+    <small>{% if request.locale.iso_code == 'bn' %}শুধু প্রযোজ্য গন্তব্যের জন্য। চেকআউটে ডেলিভারি নিশ্চিত হবে।{% else %}Eligible destinations only. Final shipping is confirmed at checkout.{% endif %}</small>
   </div>
 {%- endif -%}

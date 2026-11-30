@@ -1,0 +1,7 @@
+# Phase 4 — cart and conversion
+
+Native cart, quantity, discounts, checkout and payment behavior remain authoritative. Updated cart layout, separated suggestions from purchased lines, actual subtotal/discount and shipping progress presentation. Disabled the inherited generic All-products cart rail in the default template (its settings remain intact and can be re-enabled). The configured Lavishta recommendations rail remains; it no longer guesses recommendations from the entire catalog when unconfigured. Dynamic sections remain available for refresh after cart changes.
+
+Curated sets now support up to eight merchant-selected products, min/max product choices, pre-discount subtotal and actual variant quantity validation. Add the page.beauty-sets template or preset if desired. Complex purchase types go to the product page. A single native cart mutation adds the selected standard variants; actual discounts require Shopify rules or an approved bundle app. The count limit is UX only, not checkout enforcement.
+
+The sample picker is seeded on the cart template, disabled by default. Select real sample products, verify inventory and configure discount and checkout enforcement before enabling. It allows a single selection and checks the fresh cart for other configured sample products; it never sets prices or claims all samples are free. Admin must enforce eligibility, maximum quantity, discount stacking, shipping and order-level limits through Shopify or the chosen integration.

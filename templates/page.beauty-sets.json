@@ -1,0 +1,22 @@
+{
+  "sections": {
+    "intro": {
+      "type": "lv-discovery-intro",
+      "settings": {
+        "heading": "Build your beauty set"
+      }
+    },
+    "set": {
+      "type": "lv-bundle",
+      "settings": {
+        "heading": "Mix and match",
+        "min_picks": 2,
+        "max_picks": 4
+      }
+    }
+  },
+  "order": [
+    "intro",
+    "set"
+  ]
+}

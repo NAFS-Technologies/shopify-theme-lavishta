@@ -3,11 +3,12 @@
   @param {product} product - A merchant-selected product.
   @param {string} item_id - Unique prefix for control IDs.
   @param {string} [group_name] - Radio group name for a routine step.
+  @param {boolean} [sample] - Restrict to one sample unit.
 {% enddoc %}
 {%- liquid
   assign chosen_variant = product.selected_or_first_available_variant
   assign purchasable = product.available
-  if product.requires_selling_plan
+  if product.requires_selling_plan or product.selling_plan_groups.size > 0 or product.gift_card? or product.variants_count > 100
     assign purchasable = false
   endif
 -%}
@@ -23,22 +24,24 @@
     </a>
     <label class="lv-bundle-item__select" for="{{ item_id }}-include">
       <input type="{% if group_name != blank %}radio{% else %}checkbox{% endif %}"{% if group_name != blank %} name="{{ group_name }}"{% endif %} id="{{ item_id }}-include" data-lv-include{% unless purchasable %} disabled{% endunless %}>
-      <span class="visually-hidden">Select {{ product.title | escape }}</span>
+      <span class="visually-hidden">{% if request.locale.iso_code == 'bn' %}নির্বাচন করুন{% else %}Select{% endif %} {{ product.title | escape }}</span>
     </label>
   </div>
   <p class="lv-bundle-item__vendor">{{ product.vendor | escape }}</p>
   <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
   {%- if purchasable -%}
-    <label class="lv-bundle-item__label" for="{{ item_id }}-variant">{% if product.has_only_default_variant %}Product{% else %}Option{% endif %}</label>
+    <label class="lv-bundle-item__label" for="{{ item_id }}-variant">{% if product.has_only_default_variant %}{{ 'lavishta.shopping.product' | t }}{% else %}{{ 'lavishta.shopping.choose_options' | t }}{% endif %}</label>
     <select id="{{ item_id }}-variant" data-lv-variant>
       {%- for variant in product.variants -%}
-        <option value="{{ variant.id }}"{% if variant.id == chosen_variant.id %} selected{% endif %}{% unless variant.available %} disabled{% endunless %} data-min="{{ variant.quantity_rule.min | default: 1 }}" data-increment="{{ variant.quantity_rule.increment | default: 1 }}" data-max="{{ variant.quantity_rule.max }}">
-          {% if product.has_only_default_variant %}{{ product.metafields.lavishta.volume.value | default: 'Standard' | escape }}{% else %}{{ variant.title | escape }}{% endif %} · {{ variant.price | money | strip_html }}{% unless variant.available %} · Sold out{% endunless %}
+        {% assign variant_available = variant.available %}
+        {% if sample %}{% if variant.quantity_rule.min > 1 or variant.quantity_rule.increment > 1 %}{% assign variant_available = false %}{% endif %}{% endif %}
+        <option value="{{ variant.id }}"{% if variant.id == chosen_variant.id %} selected{% endif %}{% unless variant_available %} disabled{% endunless %} data-price="{{ variant.price }}" data-min="{{ variant.quantity_rule.min | default: 1 }}" data-increment="{{ variant.quantity_rule.increment | default: 1 }}" data-max="{% if sample %}1{% else %}{{ variant.quantity_rule.max }}{% endif %}">
+          {% if product.has_only_default_variant %}{% assign standard = 'lavishta.shopping.standard' | t %}{{ product.metafields.lavishta.volume.value | default: standard | escape }}{% else %}{{ variant.title | escape }}{% endif %} · {{ variant.price | money | strip_html }}{% unless variant_available %} · {{ 'lavishta.shopping.sold_out' | t }}{% endunless %}
         </option>
       {%- endfor -%}
     </select>
-    <div class="lv-bundle-item__quantity"><label for="{{ item_id }}-quantity">Quantity</label><input type="number" id="{{ item_id }}-quantity" data-lv-quantity min="{{ chosen_variant.quantity_rule.min | default: 1 }}" step="{{ chosen_variant.quantity_rule.increment | default: 1 }}"{% if chosen_variant.quantity_rule.max != blank %} max="{{ chosen_variant.quantity_rule.max }}"{% endif %} value="{{ chosen_variant.quantity_rule.min | default: 1 }}" inputmode="numeric"></div>
+    <div class="lv-bundle-item__quantity"><label for="{{ item_id }}-quantity">{{ 'lavishta.shopping.quantity' | t }}</label><input type="number" {% if sample %}readonly{% endif %} id="{{ item_id }}-quantity" data-lv-quantity min="{{ chosen_variant.quantity_rule.min | default: 1 }}" step="{{ chosen_variant.quantity_rule.increment | default: 1 }}"{% if chosen_variant.quantity_rule.max != blank %} max="{{ chosen_variant.quantity_rule.max }}"{% endif %} value="{{ chosen_variant.quantity_rule.min | default: 1 }}" inputmode="numeric"></div>
   {%- else -%}
-    <p class="lv-list-note">{% if product.requires_selling_plan %}<a href="{{ product.url }}">Choose a purchase plan on the product page</a>{% else %}Currently sold out{% endif %}</p>
+    <p class="lv-list-note">{% if product.available %}<a href="{{ product.url }}">{{ 'lavishta.shopping.purchase_options' | t }}</a>{% else %}{{ 'lavishta.shopping.sold_out_note' | t }}{% endif %}</p>
   {%- endif -%}
 </fieldset>
