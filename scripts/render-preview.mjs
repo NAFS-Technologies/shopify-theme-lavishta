@@ -63,6 +63,8 @@ engine.registerFilter('image_url', (image) => typeof image === 'string' ? image 
 engine.registerFilter('image_tag', (url, ...args) => {
   const options = keywords(args);
   delete options.widths;
+  // Shopify image_tag supplies the media alt when not overridden; fixture assets have explicit labels.
+  if (!Object.hasOwn(options,'alt')) options.alt = 'QA fixture image';
   return `<img src="${escape(url)}" width="640" height="640" ${Object.entries(options).map(([key, value]) => `${key}="${escape(value)}"`).join(' ')}>`;
 });
 engine.registerFilter('inline_asset_content', (name) => {

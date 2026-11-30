@@ -92,3 +92,9 @@ lv-saved-products[hidden], [data-lv-saved-section][hidden] { display: none; }
   .lv-routine__label { display: inline-block; }
 }
 @media (prefers-reduced-motion: reduce) { .lv-commerce-notice, .lv-bundle-item { transition: none; } }
+
+lv-beauty-bundle,.lv-bundle-grid,.lv-routine__choices {min-inline-size:0;max-inline-size:100%;}
+.lv-bundle-item select,.lv-bundle-item__quantity input {min-inline-size:0;max-inline-size:100%;}
+.lv-bundle-item__quantity {flex-wrap:wrap;}
+.lv-bundle-footer > * {min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;}
+.lv-bundle-grid:focus-visible {outline:2px solid var(--lv-accent);outline-offset:3px;}

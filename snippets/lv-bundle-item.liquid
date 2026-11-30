@@ -17,7 +17,7 @@
   <div class="lv-bundle-item__media">
     <a href="{{ product.url }}" tabindex="-1" aria-hidden="true">
       {%- if product.featured_image -%}
-        {{ product.featured_image | image_url: width: 480 | image_tag: loading: 'lazy', widths: '160, 240, 480', sizes: '(min-width: 990px) 240px, 160px', class: 'lv-bundle-item__image' }}
+        {{ product.featured_image | image_url: width: 480 | image_tag: loading: 'lazy', widths: '160, 240, 480', sizes: '(min-width: 990px) 240px, 160px', class: 'lv-bundle-item__image', alt: '' }}
       {%- else -%}
         {{ 'product-1' | placeholder_svg_tag: 'lv-bundle-item__image lv-placeholder' }}
       {%- endif -%}

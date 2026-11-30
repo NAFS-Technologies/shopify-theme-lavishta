@@ -36,7 +36,7 @@ try{
  }
  async function record(name,width){
   await open(name,width,width<750?844:900);
-  const dimensions=await page.evaluate(()=>({viewport:window.innerWidth,documentWidth:document.documentElement.scrollWidth,overflowElements:document.documentElement.scrollWidth>window.innerWidth+2?[...document.querySelectorAll('main, main *')].filter(el=>{const r=el.getBoundingClientRect();return r.width&&r.right>window.innerWidth+2&&!el.closest('[hidden]')}).slice(0,15).map(el=>({tag:el.tagName,classes:typeof el.className==='string'?el.className:'',right:Math.round(el.getBoundingClientRect().right)})):[]}));
+  const dimensions=await page.evaluate(()=>({viewport:window.innerWidth,documentWidth:document.documentElement.scrollWidth,overflowElements:document.documentElement.scrollWidth>window.innerWidth+2?[...document.querySelectorAll('main, main *')].filter(el=>{const r=el.getBoundingClientRect();if(!r.width||r.right<=window.innerWidth+2||el.closest('[hidden]'))return false; for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){if(/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX)&&p.getBoundingClientRect().right<=window.innerWidth+2)return false;}return true}).slice(0,15).map(el=>({tag:el.tagName,classes:typeof el.className==='string'?el.className:'',parent:typeof el.parentElement?.className==='string'?el.parentElement.className:'',right:Math.round(el.getBoundingClientRect().right)})):[]}));
   const missingNames=await page.evaluate(()=>[...document.querySelectorAll('main button')].filter(el=>el.getClientRects().length&&!el.disabled&&!el.closest('[hidden]')&&!el.textContent.trim()&&!el.getAttribute('aria-label')&&!el.getAttribute('aria-labelledby')&&!el.title).length);
   await page.addScriptTag({path:axePath});
   const accessibility=await page.evaluate(async()=>{const result=await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))});
@@ -115,5 +115,5 @@ try{
  await context.close();
 }catch(error){report.failures.push(error.stack||error.message)}
 finally{await browser?.close();await new Promise(resolve=>server.close(resolve));await fs.writeFile(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n')}
-console.log(JSON.stringify({pages:report.pages.length,interactions:report.interactions,accessibilityFindings:report.pages.reduce((n,p)=>n+p.accessibility.length,0),accessibilityRules:[...new Set(report.pages.flatMap(p=>p.accessibility.map(v=>v.id)))],failures:report.failures},null,2));
+console.log(JSON.stringify({pages:report.pages.length,interactions:report.interactions,accessibilityFindings:report.pages.reduce((n,p)=>n+p.accessibility.length,0),accessibilityRules:[...new Set(report.pages.flatMap(p=>p.accessibility.map(v=>v.id)))],accessibilityExamples:[...new Map(report.pages.flatMap(p=>p.accessibility.map(v=>[v.id+JSON.stringify(v.nodes),{page:p.name,id:v.id,nodes:v.nodes}]))).values()].slice(0,12),failures:report.failures},null,2));
 assert.equal(report.failures.length,0,'Browser fixture regressions; see preview/browser-report/report.json');

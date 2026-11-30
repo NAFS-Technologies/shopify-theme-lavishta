@@ -186,3 +186,7 @@ lv-brand-directory { display: block; }
 .lv-beauty-save {flex-wrap:wrap;}
 .lv-beauty-specs > div {grid-template-columns:minmax(0, 1fr) minmax(0, 2fr);}
 @media (max-width:749px) {.lv-beauty-details__layout {grid-template-columns:minmax(0,1fr);}}
+
+.lv-beauty-pairings__grid {min-inline-size:0;max-inline-size:100%;}
+.lv-beauty-details__accordions,.lv-beauty-summary-wrapper,.lv-beauty-summary {min-inline-size:0;max-inline-size:100%;}
+.lv-beauty-pairings__grid:focus-visible {outline:2px solid var(--lv-accent);outline-offset:3px;}

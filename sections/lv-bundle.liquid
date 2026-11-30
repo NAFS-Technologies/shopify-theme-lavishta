@@ -10,7 +10,7 @@
     <p class="lv-list-note">{{ section.settings.description | escape }}</p>
     {%- if bundle_products != blank -%}
       <lv-beauty-bundle data-min-picks="{{ section.settings.min_picks | default: 1 }}" data-max-picks="{{ section.settings.max_picks | default: 0 }}" data-currency="{{ cart.currency.iso_code | escape }}">
-        <div class="lv-bundle-grid">
+        <div class="lv-bundle-grid" tabindex="0" role="region" aria-label="{{ section.settings.heading | escape }}">
           {%- for bundle_product in bundle_products limit: 8 -%}
             {% capture item_id %}lv-bundle-{{ section.id }}-{{ forloop.index }}{% endcapture %}
             {% render 'lv-bundle-item', product: bundle_product, item_id: item_id %}
