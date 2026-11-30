@@ -2417,6 +2417,12 @@
         "id": "lv_product_promo_label",
         "label": "Show configured product promotional labels",
         "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_shade_images",
+        "label": "Show actual shade variant thumbnails",
+        "default": true
       }
     ]
   },

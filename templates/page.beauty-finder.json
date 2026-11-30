@@ -1,0 +1,24 @@
+{
+  "sections": {
+    "intro": {
+      "type": "lv-discovery-intro",
+      "settings": {
+        "heading": "Find your beauty favourites",
+        "description": "Explore the store by the product information that matters to you."
+      }
+    },
+    "finder": {
+      "type": "lv-finder",
+      "settings": {
+        "heading": "Find your favourites",
+        "mode": "beauty",
+        "require_collection": false,
+        "show_unconfigured": true
+      }
+    }
+  },
+  "order": [
+    "intro",
+    "finder"
+  ]
+}

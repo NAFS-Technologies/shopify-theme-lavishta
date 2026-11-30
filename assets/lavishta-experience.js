@@ -1,4 +1,5 @@
 import { facetMatches, buildDiscoveryURL } from './lavishta-experience-model.js';
+import { campaignActive } from './lavishta-refinement-model.js';
 
 class FacetSearch extends HTMLElement {
   connectedCallback() {
@@ -75,7 +76,13 @@ class DiscoveryFinder extends HTMLElement {
         location.assign(url);
       } catch { /* The native GET form is the fallback. */ }
     }, { signal });
-    this.form.addEventListener('reset', () => this.querySelector('select')?.focus(), { signal });
+    this.budget = this.form.querySelector('[data-lv-budget-input]');
+    this.shortcuts = [...this.form.querySelectorAll('[data-lv-budget]')];
+    this.form.querySelector('.lv-finder__budgets')?.removeAttribute('hidden');
+    const updateBudget = () => this.shortcuts.forEach(button => button.setAttribute('aria-pressed', String(this.budget?.value === button.dataset.lvBudget)));
+    this.shortcuts.forEach(button => button.addEventListener('click', () => { if (this.budget) { this.budget.value = button.dataset.lvBudget; updateBudget(); } }, { signal }));
+    this.budget?.addEventListener('input', updateBudget, { signal });
+    this.form.addEventListener('reset', () => queueMicrotask(updateBudget), { signal });
   }
   disconnectedCallback() { this.controller?.abort(); }
 }
@@ -94,6 +101,67 @@ class CampaignShortcut extends HTMLElement {
   }
   disconnectedCallback() { this.controller?.abort(); }
 }
-for (const [name, ctor] of [['lv-facet-search',FacetSearch],['lv-search-shortcuts',SearchShortcuts],['lv-discovery-finder',DiscoveryFinder],['lv-campaign-shortcut',CampaignShortcut]]) {
+class CampaignBar extends HTMLElement {
+  connectedCallback() {
+    this.controller?.abort();
+    clearTimeout(this.rotation);
+    clearInterval(this.poll);
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+    this.messages = [...this.querySelectorAll('[data-lv-bar-message]')];
+    this.previous = this.querySelector('[data-lv-bar-prev]');
+    this.next = this.querySelector('[data-lv-bar-next]');
+    this.pause = this.querySelector('[data-lv-bar-pause]');
+    this.current = null;
+    this.paused = false;
+    this.hovered = false;
+    this.focused = false;
+    this.motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.previous?.addEventListener('click', () => this.move(-1), { signal });
+    this.next?.addEventListener('click', () => this.move(1), { signal });
+    this.pause?.addEventListener('click', () => { this.paused = !this.paused; this.refresh(); }, { signal });
+    this.addEventListener('pointerenter', () => { this.hovered = true; this.schedule(); }, { signal });
+    this.addEventListener('pointerleave', () => { this.hovered = false; this.schedule(); }, { signal });
+    this.addEventListener('focusin', () => { this.focused = true; this.schedule(); }, { signal });
+    this.addEventListener('focusout', event => { if (!this.contains(event.relatedTarget)) { this.focused = false; this.schedule(); } }, { signal });
+    document.addEventListener('visibilitychange', () => this.refresh(), { signal });
+    this.motion.addEventListener('change', () => this.refresh(), { signal });
+    this.poll = setInterval(() => this.refresh(false), 1000);
+    this.refresh();
+  }
+  disconnectedCallback() { this.controller?.abort(); clearTimeout(this.rotation); clearInterval(this.poll); }
+  eligible() { return this.messages.filter(message => campaignActive(message.dataset.start, message.dataset.end, Date.now())); }
+  refresh(reschedule = true) {
+    const available = this.eligible();
+    const changed = !available.includes(this.current);
+    if (changed) this.current = available[0] || null;
+    this.messages.forEach(message => { message.hidden = message !== this.current; });
+    this.hidden = !this.current && !window.Shopify?.designMode;
+    const editor = this.querySelector('[data-lv-bar-editor]');
+    if (editor) editor.hidden = Boolean(this.current);
+    const multiple = available.length > 1;
+    if (this.previous) this.previous.hidden = !multiple;
+    if (this.next) this.next.hidden = !multiple;
+    if (this.pause) {
+      this.pause.hidden = !multiple || this.dataset.autoplay !== 'true' || this.motion.matches;
+      this.pause.setAttribute('aria-pressed', String(this.paused));
+      this.pause.setAttribute('aria-label', this.paused ? this.pause.dataset.playLabel : this.pause.dataset.pauseLabel);
+      this.pause.querySelector('span').textContent = this.paused ? '▷' : 'Ⅱ';
+    }
+    if (reschedule || changed) this.schedule();
+  }
+  move(delta) {
+    const available = this.eligible();
+    if (!available.length) { this.refresh(); return; }
+    this.current = available[(Math.max(0, available.indexOf(this.current)) + delta + available.length) % available.length];
+    this.refresh();
+  }
+  schedule() {
+    clearTimeout(this.rotation);
+    if (this.dataset.autoplay !== 'true' || this.paused || this.hovered || this.focused || this.motion.matches || document.hidden || window.Shopify?.designMode || this.eligible().length < 2) return;
+    this.rotation = setTimeout(() => this.move(1), Math.max(5000, Number(this.dataset.interval) || 8000));
+  }
+}
+for (const [name, ctor] of [['lv-campaign-bar',CampaignBar],['lv-facet-search',FacetSearch],['lv-search-shortcuts',SearchShortcuts],['lv-discovery-finder',DiscoveryFinder],['lv-campaign-shortcut',CampaignShortcut]]) {
   if (!customElements.get(name)) customElements.define(name, ctor);
 }

@@ -17,3 +17,13 @@ Confirm whether the connected theme is published before applying the update. No 
 
 ## Admin configuration
 All new toggles are under Lavishta browsing and Lavishta campaign shortcuts. Select an optional search shortcut menu. Floating shortcut is disabled by default. Product labels are disabled by default; do not add claims or activate campaigns without merchant-approved terms. Native Search & Discovery values and the actual catalog remain the source of truth.
+
+## Beauty discovery and product journeys
+- New page templates: beauty-finder, budget, gifts, minis, rankings and ingredient-detail; optional collection.ingredient template.
+- Beauty and budget finders use only the actual native filters returned for a selected collection. When filters are absent, they link to the actual collection rather than fabricate matches. Gift and minis finders require a selected curated collection. The gift edits are merchant-configured collection links by occasion/recipient.
+- Ingredient directory blocks now accept a dedicated ingredient guide page. Author product information and collection mappings in Admin; no treatment or suitability claims are inferred.
+- Rankings use selected collections in their real order; configure genuine ranking/best-selling collections. No fake sales counts.
+- Product pages have a more-from-brand rail (exact vendor match, current product and unavailable products excluded) and Shopify native complementary recommendations. A product-level optional collection reference metafield `lavishta.brand_collection` can link the brand collection. Otherwise the theme looks for a collection with the vendor handle, with a native vendor link fallback.
+- Shade buttons use actual variant images only for Shade/Color/Colour options, preserving native radio/variant behavior. Quick view has optional single-option shade thumbnails; products with large or complex variant structures retain native product-page selection.
+- New announcement carousel preset in header group, with approved copy, optional actual start/end time, manual controls, opt-in rotation, pause, reduced motion and focus protection. Existing header group is unchanged.
+- Admin must create page records and assign templates, configure selected gift/mini/brand/ranking collections and fill relevant resources. Do not create false deals or claims. Existing Shopify-synchronized data and homepage composition are retained.

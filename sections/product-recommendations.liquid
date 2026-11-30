@@ -83,7 +83,7 @@
           endfor
         elsif recommendations.performed and recommendations.products_count == 0
           # No recommendations found, pull from catalog
-          if section.settings.recommendation_type == 'related'
+          if section.settings.recommendation_type == 'related' and request.page_type != 'product'
             assign products = collections.all.products | reject: 'id', section.settings.product.id
           elsif section.settings.recommendation_type == 'complementary'
             # Do not recommend the All collection as complementary products

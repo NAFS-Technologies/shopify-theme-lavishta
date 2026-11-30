@@ -1,0 +1,177 @@
+{% liquid
+  assign source = section.settings.collection
+  if source == blank and section.settings.require_collection == false
+    assign source = collection | default: collections.all
+  endif
+  assign currency = cart.currency.iso_code | default: localization.country.currency.iso_code
+  assign price_filter = blank
+  assign usable_count = 0
+%}
+{% capture finder_filters %}
+  {% for filter in source.filters %}
+    {% if filter.type == 'price_range' %}
+      {% assign price_filter = filter %}
+    {% elsif filter.type == 'list' and filter.values.size > 0 and section.settings.mode != 'budget' %}
+      {% assign show_filter = false %}
+      {% if filter.param_name == 'filter.p.product_type' or filter.param_name == 'filter.p.m.lavishta.routine_step' %}
+        {% assign show_filter = true %}
+      {% elsif section.settings.mode == 'beauty' and filter.param_name contains 'filter.p.m.lavishta.' %}
+        {% case filter.param_name %}
+          {% when 'filter.p.m.lavishta.skin_types', 'filter.p.m.lavishta.concerns', 'filter.p.m.lavishta.key_ingredients' %}{% assign show_filter = true %}
+        {% endcase %}
+      {% elsif section.settings.show_brand and filter.param_name == 'filter.p.vendor' %}
+        {% assign show_filter = true %}
+      {% endif %}
+      {% if show_filter %}
+        {% assign usable_count = usable_count | plus: 1 %}
+        <label class="lv-finder-field">
+          <span>{{ filter.label | escape }}</span>
+          <select name="{{ filter.param_name | escape }}">
+            <option value="">{% if request.locale.iso_code == 'bn' %}সব{% else %}Any{% endif %}</option>
+            {% for value in filter.values %}
+              {% if value.count > 0 or value.active %}<option value="{{ value.value | escape }}"{% if value.active %} selected{% endif %}>{{ value.label | escape }} ({{ value.count }})</option>{% endif %}
+            {% endfor %}
+          </select>
+        </label>
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% if source != blank or request.design_mode or section.settings.show_unconfigured %}
+  <lv-discovery-finder class="lv-container lv-section lv-finder">
+    <div class="lv-finder__heading"><div><h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div>{% if source != blank %}<a class="lv-text-link" href="{{ source.url }}">{{ 'actions.view_all' | t }}</a>{% endif %}</div>
+    {% if source != blank %}
+      {% if usable_count > 0 or price_filter != blank and section.settings.show_budget %}
+        <form action="{{ source.url }}" method="get" class="lv-finder__form">
+          <div class="lv-finder__fields">
+            {{ finder_filters }}
+            {% if price_filter != blank and section.settings.show_budget %}
+              <label class="lv-finder-field">
+                <span>{% if request.locale.iso_code == 'bn' %}সর্বোচ্চ বাজেট{% else %}Maximum budget{% endif %} ({{ currency | escape }})</span>
+                <input type="number" name="{{ price_filter.max_value.param_name | escape }}" data-lv-budget-input min="0" max="{{ price_filter.range_max | divided_by: 100.0 }}" step="any" inputmode="decimal" placeholder="{% if request.locale.iso_code == 'bn' %}যেকোনো মূল্য{% else %}Any price{% endif %}">
+              </label>
+            {% endif %}
+          </div>
+          {% if price_filter != blank and section.settings.show_budget and currency == section.settings.budget_currency %}
+            {% assign budget_values = section.settings.budget_values | split: ',' %}
+            {% assign range_max = price_filter.range_max | divided_by: 100.0 %}
+            <div class="lv-finder__budgets" aria-label="{% if request.locale.iso_code == 'bn' %}বাজেট বাছাই করুন{% else %}Budget shortcuts{% endif %}" hidden>
+              {% for raw_budget in budget_values limit: 8 %}
+                {% assign budget = raw_budget | strip | plus: 0 %}
+                {% if budget > 0 and budget <= range_max %}<button type="button" data-lv-budget="{{ budget }}" aria-pressed="false">{% if request.locale.iso_code == 'bn' %}পর্যন্ত{% else %}Under{% endif %} {{ budget | times: 100 | money }}</button>{% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+          <div class="lv-finder__actions"><button class="lv-button" type="submit">{% if request.locale.iso_code == 'bn' %}পণ্য দেখুন{% else %}Find products{% endif %}</button><button class="lv-text-button" type="reset">{{ 'actions.reset' | t }}</button></div>
+          <p class="lv-finder__note">{% if request.locale.iso_code == 'bn' %}ফিল্টারগুলি পণ্যের তথ্যের উপর নির্ভরশীল। কেনার আগে পণ্যের বিস্তারিত পড়ুন।{% else %}Results use the store’s product filters, not a skin diagnosis. Check product details before purchasing.{% endif %}</p>
+        </form>
+      {% else %}
+        <a class="lv-button" href="{{ source.url }}">{% if request.locale.iso_code == 'bn' %}সংগ্রহ দেখুন{% else %}Browse collection{% endif %}</a>
+        {% if request.design_mode %}<p class="lv-editor-note">No supported filters are available on this collection. Enable Search &amp; Discovery filters and populate the corresponding metafields. Shopify limits filters on large collections.</p>{% endif %}
+      {% endif %}
+    {% elsif request.design_mode %}<p class="lv-editor-note">Select the real collection this finder should search.</p>
+    {% else %}<a class="lv-button" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a>{% endif %}
+  </lv-discovery-finder>
+{% endif %}
+{% schema %}
+{
+  "name": "Lavishta product finder",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Find your beauty favourites"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Source collection"
+    },
+    {
+      "type": "select",
+      "id": "mode",
+      "label": "Finder type",
+      "default": "beauty",
+      "options": [
+        {
+          "value": "beauty",
+          "label": "Beauty preferences"
+        },
+        {
+          "value": "gifts",
+          "label": "Gift selection"
+        },
+        {
+          "value": "budget",
+          "label": "Budget only"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "require_collection",
+      "label": "Require an explicitly selected collection",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_unconfigured",
+      "label": "Show browse link on an unconfigured dedicated page",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_brand",
+      "label": "Include the available brand filter",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_budget",
+      "label": "Include native maximum price filter",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "budget_currency",
+      "label": "Budget shortcut currency (ISO)",
+      "default": "BDT"
+    },
+    {
+      "type": "text",
+      "id": "budget_values",
+      "label": "Budget shortcuts in major currency units (comma-separated)",
+      "default": "500,1000,1500,2000,3000"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lavishta beauty finder",
+      "settings": {
+        "mode": "beauty"
+      }
+    },
+    {
+      "name": "Lavishta gift finder",
+      "settings": {
+        "mode": "gifts",
+        "heading": "Find a gift"
+      }
+    },
+    {
+      "name": "Lavishta shop by budget",
+      "settings": {
+        "mode": "budget",
+        "heading": "Beauty within your budget"
+      }
+    }
+  ]
+}
+{% endschema %}

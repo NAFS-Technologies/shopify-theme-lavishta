@@ -57,6 +57,13 @@
         {%- liquid
           assign swatch_count = product_option.values | map: 'swatch' | compact | size
           assign variant_style = block_settings.variant_style
+          assign lv_option_name = product_option.name | downcase | strip
+          assign lv_visual_shade = false
+          if settings.lv_shade_images and swatch_count == 0 and block_settings.variant_style == 'buttons'
+            if lv_option_name == 'shade' or lv_option_name == 'color' or lv_option_name == 'colour'
+              assign lv_visual_shade = true
+            endif
+          endif
 
           if swatch_count > 0 and block_settings.show_swatches
             if block_settings.variant_style == 'dropdown'
@@ -103,8 +110,10 @@
               {% if product_option_value.size > longest_value and option_id_attribute %}
                 {% assign longest_value = product_option_value.size %}
               {% endif %}
+              {% assign lv_shade_image = blank %}
+              {% if lv_visual_shade %}{% assign lv_shade_image = product_option_value.variant.featured_media.preview_image %}{% endif %}
               <label
-                class="variant-option__button-label{% if variant_style == 'swatch' %} variant-option__button-label--has-swatch{% endif %}"
+                class="variant-option__button-label{% if variant_style == 'swatch' %} variant-option__button-label--has-swatch{% endif %}{% if lv_shade_image != blank %} lv-shade-choice{% endif %}"
               >
                 <input
                   type="radio"
@@ -155,6 +164,7 @@
                       data-key="variant-option-pill"
                     ></span>
                   {% endif %}
+                  {% if lv_shade_image != blank %}{{ lv_shade_image | image_url: width: 96 | image_tag: loading: 'lazy', widths: '48, 96', sizes: '48px', alt: '', class: 'lv-shade-image' }}{% endif %}
                   <span
                     class="variant-option__button-label__text"
                     data-key="variant-option-text"
