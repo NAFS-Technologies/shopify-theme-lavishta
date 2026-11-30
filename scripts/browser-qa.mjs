@@ -66,7 +66,7 @@ try{
  }
  for(const width of [360,390,768,1440,1920])await record('index',width);
  for(const name of ['empty','product-fixture','brands','faq','ingredients','store','about','offers','cart'])for(const width of [390,1440])await record(name,width);
- for(const name of ['index','product-fixture','cart'])for(const width of [360,430])await record(name,width);
+ for(const name of ['index','product-fixture','cart'])for(const width of [320,360,430,480])await record(name,width);
  async function interaction(name,fn){try{await fn();report.interactions.push({name,passed:true})}catch(error){report.interactions.push({name,passed:false,message:error.message});report.failures.push(name+': '+error.message)}}
  await interaction('hero next/previous and reduced motion',async()=>{
   await open('index',390,844);
@@ -138,6 +138,42 @@ try{
   await page.evaluate(()=>{document.querySelector('sticky-add-to-cart .sticky-add-to-cart__bar').dataset.stuck='false';});
   assert.equal(await bar.isVisible(),true);
   await page.evaluate(()=>document.querySelector('sticky-add-to-cart')?.remove());
+ });
+ await interaction('catalog anchor preserves actual product page, filter and sort',async()=>{
+  await open('index',390,844);
+  const result=await page.evaluate(async()=>{
+    const m=await import('/assets/lavishta-shopping-model.js');
+    const current=location.origin+'/collections/all?filter.p.vendor=QA&sort_by=price-ascending&page=2';
+    const next=m.catalogReturn(current,'9001',4,130);
+    return {url:next.url,valid:m.canRestoreAnchor(next.anchor,current),invalid:m.canRestoreAnchor(next.anchor,current.replace('vendor=QA','vendor=Other'))};
+  });
+  assert.match(result.url,/page=4/);assert.match(result.url,/sort_by=price-ascending/);
+  assert.equal(result.valid,true);assert.equal(result.invalid,false);
+ });
+ await interaction('confirmed plain cart removal can be undone once through the native action',async()=>{
+  await open('cart',390,844);
+  await page.evaluate(()=>{
+    const host=document.createElement('cart-items-component');host.dataset.sectionId='qa-cart-undo';document.querySelector('main').append(host);
+    window.__qaUndoCalls=[];
+    window.Shopify.actions={updateCart:async args=>{window.__qaUndoCalls.push(args);return {userErrors:[]}},openCart:async()=>{}};
+    document.dispatchEvent(new CustomEvent('lv:cart-removed',{detail:{id:'900100',quantity:2,sectionId:'qa-cart-undo'}}));
+  });
+  const button=page.locator('.lv-cart-undo button').first();
+  await button.click();
+  await page.waitForFunction(()=>window.__qaUndoCalls.length===1);
+  const calls=await page.evaluate(()=>window.__qaUndoCalls);
+  assert.equal(calls[0].lines[0].merchandiseId,'900100');assert.equal(calls[0].lines[0].quantity,2);
+  await page.waitForFunction(()=>!document.querySelector('.lv-cart-undo'));
+ });
+ await interaction('mobile quick view is reachable and closes back to the shopping rail',async()=>{
+  await open('index',390,844);
+  await page.locator('.lv-card [data-lv-quick-view]:visible').first().click({timeout:10000});
+  const dialog=page.locator('#lv-quick-view-dialog');
+  await dialog.locator('.lv-quick-view-content').waitFor();
+  assert.equal(await dialog.evaluate(el=>el.open),true);
+  assert.ok(await dialog.evaluate(el=>el.getBoundingClientRect().width>=window.innerWidth-2));
+  await dialog.locator('[data-lv-close]').click();
+  await page.waitForFunction(()=>!document.querySelector('#lv-quick-view-dialog')?.open);
  });
  await interaction('mobile footer expand and desktop open',async()=>{
   await open('index',390,844);

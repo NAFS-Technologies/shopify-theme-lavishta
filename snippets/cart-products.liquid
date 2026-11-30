@@ -153,6 +153,10 @@
                 ref="cartItemRows[]"
                 data-parent-key="{{ item.parent_relationship.parent.key }}"
                 data-key="{{ item.key }}"
+                {% if item.properties.size == 0 and item.selling_plan_allocation == null and item.item_components.size == 0 and item.parent_relationship.parent == null and item.product.gift_card? == false %}
+                  data-lv-undo-variant="{{ item.variant_id }}"
+                  data-lv-undo-quantity="{{ item.quantity }}"
+                {% endif %}
               >
                 <td
                   class="cart-items__media"
