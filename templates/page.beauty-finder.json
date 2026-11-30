@@ -12,8 +12,7 @@
     "intro": {
       "type": "lv-discovery-intro",
       "settings": {
-        "heading": "Find your beauty favourites",
-        "description": "Explore the store by the product information that matters to you."
+        "heading": "Find your beauty favourites"
       }
     },
     "finder": {
@@ -22,7 +21,10 @@
         "heading": "Find your favourites",
         "mode": "beauty",
         "require_collection": false,
-        "show_unconfigured": true
+        "show_unconfigured": true,
+        "collection": "lavishta-skincare",
+        "budget_currency": "BDT",
+        "budget_values": "1500,2000,2500,3000"
       }
     }
   },

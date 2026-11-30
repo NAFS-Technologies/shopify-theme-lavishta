@@ -18,21 +18,27 @@
     "edits": {
       "type": "lv-curated-edits",
       "settings": {
-        "heading": "Shop by occasion"
+        "heading": "Gift ideas"
       },
       "blocks": {
         "recipient": {
           "type": "edit",
           "settings": {
             "title": "For a skincare lover",
-            "category": "Recipient"
+            "category": "Recipient",
+            "collection": "lavishta-skincare",
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
+            "description": "Cleansers, toner and other skincare favourites."
           }
         },
         "birthday": {
           "type": "edit",
           "settings": {
             "title": "Birthday gifts",
-            "category": "Occasion"
+            "category": "Occasion",
+            "collection": "lavishta-gift-picks",
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
+            "description": "A curated mix of makeup, fragrance and hair care."
           }
         },
         "thanks": {
@@ -55,7 +61,10 @@
         "heading": "Find a gift within your budget",
         "mode": "gifts",
         "require_collection": true,
-        "show_unconfigured": true
+        "show_unconfigured": true,
+        "collection": "lavishta-gift-picks",
+        "budget_currency": "BDT",
+        "budget_values": "1500,2000,2500,3000"
       }
     }
   },

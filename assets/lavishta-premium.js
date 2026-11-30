@@ -74,28 +74,40 @@ if (document.querySelector('lv-search-history')) {
   }
 }
 // Native swipe rails remain scrollable; controls are optional enhancements for mouse/keyboard users.
-const enhancedRails = new WeakSet();
+const enhancedRails = new WeakMap();
 function enhanceRails(root = document) {
   if (document.body.dataset.lvRailNavigation !== 'true') return;
   root.querySelectorAll('.lv-product-rail,.lv-brands__rail,.lv-categories__rail,.lv-video-rail').forEach(rail => {
     if(enhancedRails.has(rail) || rail.closest('[data-lv-tab-panel][hidden]'))return;
-    enhancedRails.add(rail);
+    const controller = new AbortController();
+    const {signal} = controller;
+    const cleanup = {controller,resize:null,controls:null};
+    enhancedRails.set(rail,cleanup);
     const controls=document.createElement('div');
     controls.className='lv-rail-controls';
+    cleanup.controls=controls;
     const bn=document.documentElement.lang==='bn';
     const prev=document.createElement('button'), next=document.createElement('button');
     for(const [button,label,mark,delta] of [[prev,bn?'আগের পণ্য':'Previous items','‹',-1],[next,bn?'পরের পণ্য':'Next items','›',1]]) {
       button.type='button';button.setAttribute('aria-label',label);button.textContent=mark;
-      button.addEventListener('click',()=>rail.scrollBy({left:delta*rail.clientWidth*.8*(getComputedStyle(rail).direction==='rtl'?-1:1),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+      button.addEventListener('click',()=>rail.scrollBy({left:delta*rail.clientWidth*.8*(getComputedStyle(rail).direction==='rtl'?-1:1),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),{signal});
     }
     controls.append(prev,next);rail.before(controls);
     const update=()=>{const max=rail.scrollWidth-rail.clientWidth;const pos=Math.abs(rail.scrollLeft);controls.hidden=max<4;prev.disabled=pos<3;next.disabled=max-pos<3;};
-    rail.addEventListener('scroll',update,{passive:true});
+    rail.addEventListener('scroll',update,{passive:true,signal});
     // A shared resize listener is not needed: ResizeObserver is tied to the actual rail.
-    if ('ResizeObserver' in window) { const resize=new ResizeObserver(update);resize.observe(rail); }
+    if ('ResizeObserver' in window) { cleanup.resize=new ResizeObserver(update);cleanup.resize.observe(rail); }
     update();
   });
 }
 enhanceRails();
 document.addEventListener('shopify:section:load',e=>enhanceRails(e.target));
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-lv-tab]'))queueMicrotask(()=>enhanceRails());});
+
+document.addEventListener('shopify:section:unload',e=>{
+  e.target.querySelectorAll('.lv-product-rail,.lv-brands__rail,.lv-categories__rail,.lv-video-rail').forEach(rail=>{
+    const entry=enhancedRails.get(rail);
+    if(!entry)return;
+    entry.controller.abort();entry.resize?.disconnect();entry.controls?.remove();enhancedRails.delete(rail);
+  });
+});

@@ -118,7 +118,10 @@
         "heading": "Discover products for your routine",
         "mode": "beauty",
         "require_collection": true,
-        "show_unconfigured": false
+        "show_unconfigured": false,
+        "collection": "lavishta-skincare",
+        "budget_currency": "BDT",
+        "budget_values": "1500,2000,2500,3000"
       }
     }
   },

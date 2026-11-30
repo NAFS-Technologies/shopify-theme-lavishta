@@ -21,7 +21,8 @@
           "settings": {
             "name": "Niacinamide",
             "collection": "niacinamide",
-            "image": "shopify://shop_images/6e758c3a-Retinol-Retinal-2000-Nad-Serum-30ml-30ml.webp"
+            "image": "shopify://shop_images/6e758c3a-Retinol-Retinal-2000-Nad-Serum-30ml-30ml.webp",
+            "detail_page": "ingredient-niacinamide"
           }
         },
         "ingredient_2": {
@@ -29,7 +30,8 @@
           "settings": {
             "name": "Centella",
             "collection": "centella",
-            "image": "shopify://shop_images/8094143b-No.5-Vitamin-Glutathione-Dark-Spot-Laser-50ml-50ml.jpg"
+            "image": "shopify://shop_images/8094143b-No.5-Vitamin-Glutathione-Dark-Spot-Laser-50ml-50ml.jpg",
+            "detail_page": "ingredient-centella"
           }
         },
         "ingredient_3": {
@@ -37,7 +39,8 @@
           "settings": {
             "name": "Ceramides",
             "collection": "ceramides",
-            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
+            "detail_page": "ingredient-ceramides"
           }
         },
         "ingredient_4": {
@@ -45,7 +48,8 @@
           "settings": {
             "name": "Hyaluronic acid",
             "collection": "hyaluronic-acid",
-            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
+            "detail_page": "ingredient-hyaluronic-acid"
           }
         },
         "ingredient_5": {
@@ -53,7 +57,8 @@
           "settings": {
             "name": "Vitamin C",
             "collection": "vitamin-c",
-            "image": "shopify://shop_images/8094143b-No.5-Vitamin-Glutathione-Dark-Spot-Laser-50ml-50ml.jpg"
+            "image": "shopify://shop_images/8094143b-No.5-Vitamin-Glutathione-Dark-Spot-Laser-50ml-50ml.jpg",
+            "detail_page": "ingredient-vitamin-c"
           }
         },
         "ingredient_6": {
@@ -61,7 +66,8 @@
           "settings": {
             "name": "Retinol",
             "collection": "retinol",
-            "image": "shopify://shop_images/6e758c3a-Retinol-Retinal-2000-Nad-Serum-30ml-30ml.webp"
+            "image": "shopify://shop_images/6e758c3a-Retinol-Retinal-2000-Nad-Serum-30ml-30ml.webp",
+            "detail_page": "ingredient-retinol"
           }
         }
       },

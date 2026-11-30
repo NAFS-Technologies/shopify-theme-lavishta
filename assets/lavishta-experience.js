@@ -53,6 +53,7 @@ class SearchShortcuts extends HTMLElement {
     this.input = this.closest('form')?.querySelector('input[type="search"]');
     if (!this.input) return;
     this.input.addEventListener('input', () => this.update(), { signal: this.controller.signal });
+    this.input.addEventListener('lv:search-reset', () => this.update(), { signal: this.controller.signal });
     this.closest('dialog')?.addEventListener('close', () => this.update(), { signal: this.controller.signal });
     this.observer = new MutationObserver(() => this.update());
     this.observer.observe(this.closest('form'), { childList: true, subtree: true });
@@ -67,24 +68,73 @@ class DiscoveryFinder extends HTMLElement {
     this.controller?.abort();
     this.controller = new AbortController();
     const { signal } = this.controller;
-    this.form = this.querySelector('form');
-    if (!this.form) return;
-    this.form.addEventListener('submit', event => {
+    const form = this.querySelector('form');
+    if (!form) return;
+    if (form.hidden && this.hasAttribute('data-lv-load-filters')) {
+      this.loadFilters(form, signal);
+    } else {
+      this.bindForm(form, signal);
+    }
+  }
+  disconnectedCallback() { this.controller?.abort(); }
+  async loadFilters(form, signal) {
+    try {
+      const url = new URL(form.action, location.origin);
+      if (url.origin !== location.origin) return;
+      url.searchParams.set('section_id', 'lv-finder');
+      const response = await fetch(url, { signal });
+      if (!response.ok) return;
+      const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+      if (signal.aborted) return;
+
+      const names = new Set();
+      if (this.dataset.mode !== 'budget') {
+        names.add('filter.p.product_type');
+        names.add('filter.p.m.lavishta.routine_step');
+        if (this.dataset.showBrand === 'true') names.add('filter.p.vendor');
+      }
+      if (this.dataset.mode === 'beauty') {
+        names.add('filter.p.m.lavishta.skin_types');
+        names.add('filter.p.m.lavishta.concerns');
+        names.add('filter.p.m.lavishta.key_ingredients');
+      }
+
+      const fields = [...html.querySelectorAll('.lv-finder__fields select')]
+        .filter(select => names.has(select.name))
+        .map(select => select.closest('label'));
+      const budget = this.dataset.showBudget === 'true' ? html.querySelector('[data-lv-budget-input]') : null;
+      if (budget) fields.push(budget.closest('label'));
+      if (!fields.length) return;
+
+      form.querySelector('.lv-finder__fields').replaceChildren(...fields);
+      const max = budget ? Number(budget.max) : 0;
+      form.querySelectorAll('[data-lv-budget]').forEach(button => {
+        if (Number(button.dataset.lvBudget) > max) button.remove();
+      });
+      if (!form.querySelector('[data-lv-budget]')) form.querySelector('.lv-finder__budgets')?.remove();
+
+      form.hidden = false;
+      const fallback = this.querySelector('[data-lv-finder-fallback]');
+      if (fallback !== document.activeElement) fallback?.remove();
+      this.bindForm(form, signal);
+    } catch { /* Keep the collection link available when filters cannot load. */ }
+  }
+  bindForm(form, signal) {
+    form.addEventListener('submit', event => {
       try {
-        const url = buildDiscoveryURL(this.form.action, new FormData(this.form), location.origin);
+        const url = buildDiscoveryURL(form.action, new FormData(form), location.origin);
         event.preventDefault();
         location.assign(url);
       } catch { /* The native GET form is the fallback. */ }
     }, { signal });
-    this.budget = this.form.querySelector('[data-lv-budget-input]');
-    this.shortcuts = [...this.form.querySelectorAll('[data-lv-budget]')];
-    this.form.querySelector('.lv-finder__budgets')?.removeAttribute('hidden');
-    const updateBudget = () => this.shortcuts.forEach(button => button.setAttribute('aria-pressed', String(this.budget?.value === button.dataset.lvBudget)));
-    this.shortcuts.forEach(button => button.addEventListener('click', () => { if (this.budget) { this.budget.value = button.dataset.lvBudget; updateBudget(); } }, { signal }));
-    this.budget?.addEventListener('input', updateBudget, { signal });
-    this.form.addEventListener('reset', () => queueMicrotask(updateBudget), { signal });
+    const budget = form.querySelector('[data-lv-budget-input]');
+    const shortcuts = [...form.querySelectorAll('[data-lv-budget]')];
+    form.querySelector('.lv-finder__budgets')?.removeAttribute('hidden');
+    const updateBudget = () => shortcuts.forEach(button => button.setAttribute('aria-pressed', String(budget?.value === button.dataset.lvBudget)));
+    shortcuts.forEach(button => button.addEventListener('click', () => { if (budget) { budget.value = button.dataset.lvBudget; updateBudget(); } }, { signal }));
+    budget?.addEventListener('input', updateBudget, { signal });
+    form.addEventListener('reset', () => queueMicrotask(updateBudget), { signal });
   }
-  disconnectedCallback() { this.controller?.abort(); }
 }
 
 class CampaignShortcut extends HTMLElement {

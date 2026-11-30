@@ -18,25 +18,28 @@
     "rankings": {
       "type": "lv-rankings",
       "settings": {
-        "heading": "Explore top picks"
+        "heading": "Lavishta’s top picks"
       },
       "blocks": {
         "skin": {
           "type": "ranking",
           "settings": {
-            "title": "Skincare"
+            "title": "Skincare",
+            "collection": "lavishta-ranked-skincare"
           }
         },
         "makeup": {
           "type": "ranking",
           "settings": {
-            "title": "Makeup"
+            "title": "Makeup",
+            "collection": "lavishta-ranked-makeup"
           }
         },
         "hair": {
           "type": "ranking",
           "settings": {
-            "title": "Hair care"
+            "title": "Hair & body",
+            "collection": "lavishta-ranked-hair-body"
           }
         }
       },

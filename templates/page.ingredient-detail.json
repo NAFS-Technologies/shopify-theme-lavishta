@@ -18,7 +18,8 @@
     "products": {
       "type": "lv-merch-rail",
       "settings": {
-        "heading": "Explore products with this ingredient"
+        "heading": "Explore products with this ingredient",
+        "collection": "{{ page.metafields.lavishta.ingredient_collection.value }}"
       }
     }
   },

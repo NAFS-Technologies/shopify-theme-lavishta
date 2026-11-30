@@ -435,7 +435,7 @@ class PredictiveSearchComponent extends Component {
 
     this.#currentIndex = -1;
     searchInput.value = '';
-    this.dispatchEvent(new CustomEvent('lv:search-reset', { bubbles: true }));
+    searchInput.dispatchEvent(new CustomEvent('lv:search-reset', { bubbles: true }));
     predictiveSearchResults.removeAttribute('aria-busy');
     this.#hideResetButton();
 

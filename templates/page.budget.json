@@ -21,7 +21,10 @@
         "heading": "Set your maximum budget",
         "mode": "budget",
         "require_collection": false,
-        "show_unconfigured": true
+        "show_unconfigured": true,
+        "collection": "lavishta-pilot",
+        "budget_currency": "BDT",
+        "budget_values": "1500,2000,2500,3000"
       }
     }
   },
