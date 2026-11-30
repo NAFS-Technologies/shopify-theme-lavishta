@@ -23,10 +23,12 @@
             "secondary_label": "Find your skincare",
             "secondary_link": "/search?type=product&q=skincare",
             "caption": "",
-            "collection": "",
+            "collection": "lavishta-pilot",
             "product_offset": 0,
             "visual_label": "",
-            "tone": "rose"
+            "tone": "rose",
+            "image": "shopify://shop_images/lavishta-homepage-hero.jpg",
+            "mobile_image": "shopify://shop_images/lavishta-hero-mobile.webp"
           }
         },
         "slide_2": {
@@ -36,14 +38,15 @@
             "heading": "Good skincare.\nGreat everyday rituals.",
             "body": "Find cleansers, serums and moisturizers to make your routine your own.",
             "button_label": "Discover skincare",
-            "link": "/search?type=product&q=skincare",
+            "link": "",
             "secondary_label": "",
             "secondary_link": "",
             "caption": "",
-            "collection": "",
+            "collection": "lavishta-skincare",
             "product_offset": 3,
             "visual_label": "",
-            "tone": "lilac"
+            "tone": "lilac",
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
           }
         },
         "slide_3": {
@@ -53,31 +56,33 @@
             "heading": "A little color.\nA lot of you.",
             "body": "Find your next lip color, everyday base and finishing touch.",
             "button_label": "Explore makeup",
-            "link": "/search?type=product&q=makeup",
+            "link": "",
             "secondary_label": "",
             "secondary_link": "",
             "caption": "",
-            "collection": "",
+            "collection": "lavishta-makeup",
             "product_offset": 6,
             "visual_label": "",
-            "tone": "peach"
+            "tone": "peach",
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg"
           }
         },
         "slide_4": {
           "type": "slide",
           "settings": {
-            "eyebrow": "NEW TO YOUR BEAUTY SHELF",
+            "eyebrow": "HAIR & BODY",
             "heading": "Make room for\nyour next favorite.",
-            "body": "Explore new finds and revisit the beauty essentials you come back for.",
-            "button_label": "Explore new arrivals",
-            "link": "/collections/all?sort_by=created-descending",
-            "secondary_label": "",
-            "secondary_link": "",
+            "body": "Explore hair care, body care and fragrance picks from Lavishta.",
+            "button_label": "Shop hair and body",
+            "link": "",
+            "secondary_label": "Explore new arrivals",
+            "secondary_link": "/collections/all?sort_by=created-descending",
             "caption": "",
-            "collection": "",
+            "collection": "lavishta-hair-body",
             "product_offset": 9,
             "visual_label": "",
-            "tone": "white"
+            "tone": "white",
+            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg"
           }
         }
       },
@@ -90,7 +95,8 @@
       "settings": {
         "accessible_name": "Discover Lavishta beauty",
         "autoplay": true,
-        "interval": 7
+        "interval": 7,
+        "layout": "split"
       }
     },
     "services": {
@@ -135,11 +141,12 @@
           "type": "category",
           "settings": {
             "label": "Skincare",
-            "collection": "",
+            "collection": "lavishta-skincare",
             "link": "",
             "search_term": "",
             "icon": "skincare",
-            "tone": "rose"
+            "tone": "rose",
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
           }
         },
         "category_2": {
@@ -148,20 +155,22 @@
             "label": "Sunscreen",
             "collection": "",
             "link": "",
-            "search_term": "",
+            "search_term": "sunscreen",
             "icon": "sun",
-            "tone": "peach"
+            "tone": "peach",
+            "image": "shopify://shop_images/c36e4f57-Birch-Juice-Mild-up-Sunscreen-50ml-50ml.webp"
           }
         },
         "category_3": {
           "type": "category",
           "settings": {
             "label": "Makeup",
-            "collection": "",
+            "collection": "lavishta-makeup",
             "link": "",
             "search_term": "",
             "icon": "lipstick",
-            "tone": "lilac"
+            "tone": "lilac",
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg"
           }
         },
         "category_4": {
@@ -170,9 +179,10 @@
             "label": "Haircare",
             "collection": "",
             "link": "",
-            "search_term": "",
+            "search_term": "conditioner",
             "icon": "hair",
-            "tone": "mint"
+            "tone": "mint",
+            "image": "shopify://shop_images/ae9e18c2-Moisturize-And-Mend-Leave-in-Conditioner-30ml-30ml.png"
           }
         },
         "category_5": {
@@ -181,9 +191,10 @@
             "label": "Body care",
             "collection": "",
             "link": "",
-            "search_term": "",
+            "search_term": "body lotion",
             "icon": "body",
-            "tone": "peach"
+            "tone": "peach",
+            "image": "shopify://shop_images/04a15be9-Daily-Nourish-Lotion-with-12-Lactic-Acid-AHA-225g-225g.jpg"
           }
         },
         "category_6": {
@@ -192,7 +203,7 @@
             "label": "Eye care",
             "collection": "",
             "link": "",
-            "search_term": "",
+            "search_term": "eye serum",
             "icon": "eyes",
             "tone": "rose"
           }
@@ -203,7 +214,7 @@
             "label": "Beauty tools",
             "collection": "",
             "link": "",
-            "search_term": "",
+            "search_term": "makeup brush",
             "icon": "tools",
             "tone": "mint"
           }
@@ -214,9 +225,10 @@
             "label": "Fragrance",
             "collection": "",
             "link": "",
-            "search_term": "",
+            "search_term": "perfume mist",
             "icon": "fragrance",
-            "tone": "lilac"
+            "tone": "lilac",
+            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg"
           }
         }
       },
@@ -234,7 +246,8 @@
         "eyebrow": "",
         "heading": "What are you looking for?",
         "link_label": "Shop all beauty",
-        "link": ""
+        "link": "",
+        "use_collection_product_image": true
       }
     },
     "discover": {
@@ -298,7 +311,7 @@
           "settings": {
             "label": "COSRX",
             "collection": "",
-            "link": "",
+            "link": "/collections/vendors?q=Cosrx",
             "caption": "",
             "style": "sans"
           }
@@ -308,7 +321,7 @@
           "settings": {
             "label": "Beauty of Joseon",
             "collection": "",
-            "link": "",
+            "link": "/collections/vendors?q=Beauty+of+Joseon",
             "caption": "",
             "style": "serif"
           }
@@ -318,7 +331,7 @@
           "settings": {
             "label": "ANUA",
             "collection": "",
-            "link": "",
+            "link": "/collections/vendors?q=Anua",
             "caption": "",
             "style": "light"
           }
@@ -328,7 +341,7 @@
           "settings": {
             "label": "SKIN1004",
             "collection": "",
-            "link": "",
+            "link": "/collections/vendors?q=SKIN1004",
             "caption": "",
             "style": "sans"
           }
@@ -338,7 +351,7 @@
           "settings": {
             "label": "AXIS-Y",
             "collection": "",
-            "link": "",
+            "link": "/collections/vendors?q=AXIS-Y",
             "caption": "",
             "style": "sans"
           }
@@ -348,7 +361,7 @@
           "settings": {
             "label": "I'm From",
             "collection": "",
-            "link": "",
+            "link": "/collections/vendors?q=I%27m+From",
             "caption": "",
             "style": "serif"
           }

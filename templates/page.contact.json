@@ -141,7 +141,11 @@
     "lv_contact_links": {
       "type": "lv-support-links",
       "settings": {
-        "heading": "Find help quickly"
+        "heading": "Find help quickly",
+        "faq_page": "faq",
+        "show_account": true,
+        "show_policies": true,
+        "show_store": true
       }
     }
   },

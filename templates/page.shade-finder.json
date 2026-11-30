@@ -12,8 +12,7 @@
     "intro": {
       "type": "lv-discovery-intro",
       "settings": {
-        "heading": "Find your shade",
-        "description": "Explore the actual shade options in your favourite makeup products."
+        "heading": "Find your shade"
       }
     },
     "finder": {
@@ -22,7 +21,10 @@
         "mode": "shade",
         "heading": "Choose your shade",
         "require_collection": true,
-        "show_unconfigured": true
+        "show_unconfigured": true,
+        "collection": "lavishta-shade-edit",
+        "show_brand": false,
+        "show_budget": false
       }
     }
   },

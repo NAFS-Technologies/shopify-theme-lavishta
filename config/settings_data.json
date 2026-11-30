@@ -143,7 +143,25 @@
       "color1": "#D90063",
       "color2": "#FFF3F7",
       "color3": "#E9E3E6"
-    }
+    },
+    "lv_compact_header": true,
+    "lv_footer_collapse": true,
+    "lv_recent_search": true,
+    "lv_card_sale_percent": true,
+    "lv_rail_navigation": true,
+    "lv_compare_differences": true,
+    "lv_drawer_menu": "lavishta-side-menu",
+    "lv_drawer_shortcuts": "lavishta-quick-shop",
+    "lv_drawer_brands": "lavishta-featured-brands",
+    "lv_drawer_concerns": "lavishta-concerns",
+    "lv_drawer_images": true,
+    "lv_drawer_campaign_image": "shopify://shop_images/lavishta-homepage-hero.jpg",
+    "lv_drawer_campaign_link": "/pages/campaigns",
+    "lv_drawer_campaign_label": "Explore beauty edits",
+    "lv_drawer_routine_link": "/pages/routine",
+    "lv_drawer_recent": true,
+    "lv_drawer_motion": true,
+    "lv_drawer_swipe": true
   },
   "presets": {
     "Lavishta": {

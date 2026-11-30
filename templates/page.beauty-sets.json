@@ -20,7 +20,15 @@
       "settings": {
         "heading": "Mix and match",
         "min_picks": 2,
-        "max_picks": 4
+        "max_picks": 4,
+        "products": [
+          "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml",
+          "byoma-hydrating-milky-toner-150ml",
+          "round-lab-birch-juice-mild-up-sunscreen-50ml",
+          "sheglam-mauve-mood-palette",
+          "kitsch-pistachio-latte-hair-body-perfume-mist-50ml",
+          "olaplex-moisturize-and-mend-leave-in-conditioner-30ml"
+        ]
       }
     }
   },
