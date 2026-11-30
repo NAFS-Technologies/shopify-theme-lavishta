@@ -11,9 +11,6 @@
           assign category_product = block.settings.collection.products | where: 'available', true | first
           assign category_image = category_product.featured_image
         endif
-        if section.settings.image_style == 'icons'
-          assign category_image = blank
-        endif
         assign query = block.settings.search_term | default: block.settings.label | url_encode
         assign fallback_url = routes.search_url | append: '?type=product&q=' | append: query
         assign category_url = block.settings.link | default: block.settings.collection.url | default: fallback_url
@@ -21,7 +18,7 @@
       <li {{ block.shopify_attributes }}>
         <a href="{{ category_url }}" class="lv-category">
           <span class="lv-category__image lv-category__image--{{ block.settings.tone }}">
-            {% if category_image != blank %}
+            {% if section.settings.image_style != 'icons' and category_image != blank %}
               {{ category_image | image_url: width: 360 | image_tag: widths: '120, 180, 240, 360', sizes: '(min-width: 750px) 11vw, 28vw', loading: 'lazy', alt: '' }}
             {% else %}
               <svg viewBox="0 0 80 80" fill="none" aria-hidden="true">

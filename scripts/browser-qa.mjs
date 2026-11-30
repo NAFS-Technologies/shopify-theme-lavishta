@@ -74,13 +74,13 @@ try{
   assert.equal(await hero.locator('[data-lv-hero-slide]').count(),1);
   assert.equal(await hero.locator('[data-lv-hero-controls]').count(),0);
   assert.ok(await hero.getAttribute('class').then(c=>c.includes('lv-hero--banner')));
-  assert.equal(await page.locator('main lv-product-tabs').count(),0);
-  assert.equal(await page.locator('main .lv-card__preview').count(),0);
+  assert.equal(await page.locator('main lv-product-tabs').count(),0,"No default homepage product tabs");
+  assert.equal(await page.locator('main .lv-card__preview').count(),0,"No default card hover previews");
   assert.ok(await page.locator('main .lv-card').count()>0);
-  assert.equal(await page.locator('main .lv-category__image img').count(),0);
+  assert.equal(await page.locator('main .lv-category__image img').count(),0,"Icon categories must not render packshot images");
   assert.equal(await page.locator('.lv-mobile-bar > :is(a,button)').count(),4);
-  assert.equal(await page.locator('header-actions [data-lv-open="compare"]').count(),0);
-  assert.equal(await page.locator('.lv-campaign-bar button:visible').count(),0);
+  assert.equal(await page.locator('header-actions [data-lv-open="compare"]').count(),0,"No permanent header compare action");
+  assert.equal(await page.locator('.lv-campaign-bar button:visible').count(),0,"Single announcement has no carousel controls");
   const geometry=await hero.evaluate(el=>{const art=el.querySelector('.lv-hero__visual').getBoundingClientRect(),copy=el.querySelector('.lv-hero__copy').getBoundingClientRect();return {artTop:art.top,artBottom:art.bottom,copyTop:copy.top,copyHeight:copy.height};});
   assert.ok(geometry.artBottom<=geometry.copyTop+2);
   assert.ok(geometry.copyHeight<104,'Banner caption must remain compact');
