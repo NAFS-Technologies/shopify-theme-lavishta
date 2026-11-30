@@ -10,6 +10,8 @@
   {
     "name": "Lavishta storefront",
     "settings": [
+      {"type":"checkbox","id":"lv_section_motion","label":"Subtle section entrance motion","default":true},
+      {"type":"select","id":"lv_section_spacing","label":"Section spacing","default":"balanced","options":[{"value":"compact","label":"Compact"},{"value":"balanced","label":"Balanced"},{"value":"generous","label":"Generous"}]},
       {"type":"page","id":"lv_offers_page","label":"Offers landing page"},
       {"type":"image_picker","id":"lv_menu_feature_image","label":"Mega menu campaign image"},
       {"type":"url","id":"lv_menu_feature_link","label":"Mega menu campaign link"},
@@ -122,6 +124,9 @@
   {
     "name": "Lavishta promotions",
     "settings": [
+      {"type":"text","id":"lv_promo_start","label":"Real campaign start time","info":"Optional ISO 8601 with timezone. Invalid dates prevent automatic display."},
+      {"type":"select","id":"lv_promo_frequency","label":"Show campaign frequency","default":"session","options":[{"value":"session","label":"Once per browser session"},{"value":"day","label":"Once per 24 hours"}]},
+      {"type":"image_picker","id":"lv_promo_image","label":"Campaign image"},
       {
         "type": "checkbox",
         "id": "lv_promo_enabled",
@@ -133,7 +138,7 @@
         "id": "lv_promo_id",
         "label": "Campaign identifier",
         "default": "welcome",
-        "info": "Change for a new campaign. A campaign is shown once per browser session."
+        "info": "Change for a new campaign. The selected frequency applies to this identifier."
       },
       {
         "type": "text",

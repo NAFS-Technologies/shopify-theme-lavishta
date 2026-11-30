@@ -42,7 +42,7 @@
     {{ content_for_header }}
   </head>
 
-  <body class="lv-theme{% if settings.lv_mobile_navigation %} lv-has-mobile-bar{% endif %} page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
+  <body data-lv-motion="{{ settings.lv_section_motion }}" data-lv-spacing="{{ settings.lv_section_spacing | default: 'balanced' }}" class="lv-theme{% if settings.lv_mobile_navigation %} lv-has-mobile-bar{% endif %} page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
 
     {% render 'chat-drawer' %}

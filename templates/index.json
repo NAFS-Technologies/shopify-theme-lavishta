@@ -409,6 +409,125 @@
         "hide_empty": true,
         "limit": 5
       }
+    },
+    "lv_offers_rail": {
+      "type": "lv-merch-rail",
+      "settings": {
+        "heading": "Shop the offers",
+        "use_sale": true
+      }
+    },
+    "lv_timed_campaign": {
+      "type": "lv-flash-sale",
+      "settings": {
+        "heading": "Limited-time offers"
+      }
+    },
+    "lv_ingredient_links": {
+      "type": "lv-discovery-links",
+      "settings": {
+        "heading": "Shop by ingredient",
+        "columns": 6
+      },
+      "blocks": {
+        "centella": {
+          "type": "link",
+          "settings": {
+            "title": "Centella"
+          }
+        },
+        "niacinamide": {
+          "type": "link",
+          "settings": {
+            "title": "Niacinamide"
+          }
+        },
+        "vitamin_c": {
+          "type": "link",
+          "settings": {
+            "title": "Vitamin C"
+          }
+        },
+        "ceramides": {
+          "type": "link",
+          "settings": {
+            "title": "Ceramides"
+          }
+        },
+        "hyaluronic": {
+          "type": "link",
+          "settings": {
+            "title": "Hyaluronic acid"
+          }
+        },
+        "retinol": {
+          "type": "link",
+          "settings": {
+            "title": "Retinol"
+          }
+        }
+      },
+      "block_order": [
+        "centella",
+        "niacinamide",
+        "vitamin_c",
+        "ceramides",
+        "hyaluronic",
+        "retinol"
+      ]
+    },
+    "lv_shoppable_edit": {
+      "type": "lv-shoppable-image",
+      "settings": {
+        "heading": "Shop the edit"
+      },
+      "blocks": {
+        "first": {
+          "type": "hotspot",
+          "settings": {
+            "x": 25,
+            "y": 50
+          }
+        },
+        "second": {
+          "type": "hotspot",
+          "settings": {
+            "x": 75,
+            "y": 50
+          }
+        }
+      },
+      "block_order": [
+        "first",
+        "second"
+      ]
+    },
+    "lv_video_edit": {
+      "type": "lv-shoppable-video",
+      "settings": {
+        "heading": "Beauty in action"
+      },
+      "blocks": {
+        "first": {
+          "type": "video",
+          "settings": {}
+        },
+        "second": {
+          "type": "video",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "first",
+        "second"
+      ]
+    },
+    "lv_guides": {
+      "type": "lv-beauty-guides",
+      "settings": {
+        "heading": "Beauty guides",
+        "limit": 3
+      }
     }
   },
   "order": [
@@ -420,6 +539,12 @@
     "concerns",
     "campaign",
     "routine",
+    "lv_offers_rail",
+    "lv_timed_campaign",
+    "lv_ingredient_links",
+    "lv_shoppable_edit",
+    "lv_video_edit",
+    "lv_guides",
     "recent"
   ]
 }

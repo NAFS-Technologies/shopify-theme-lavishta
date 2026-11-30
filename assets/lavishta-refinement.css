@@ -102,3 +102,12 @@
 .lv-offer-terms>img{max-width:45%;height:auto;border-radius:var(--lv-radius)}
 .lv-offer-terms .rte{margin-block:16px}
 @media(max-width:749px){.lv-hotspot-layout{grid-template-columns:1fr;gap:12px}.lv-guide-rail{grid-auto-columns:calc((100% - 3px)/1.25);gap:12px}.lv-offer-terms{flex-direction:column;align-items:stretch;gap:16px}.lv-offer-terms>img{max-width:100%}}
+
+/* Motion never hides or removes focusable content, and is optional in theme settings. */
+.lv-theme[data-lv-spacing="compact"] .lv-section{padding-block:clamp(24px,3.5vw,48px)}
+.lv-theme[data-lv-spacing="generous"] .lv-section{padding-block:clamp(48px,6vw,88px)}
+@media(prefers-reduced-motion:no-preference){.lv-entering{animation:lv-section-enter 320ms var(--lv-ease) both}@keyframes lv-section-enter{from{transform:translateY(5px);opacity:.96}to{transform:translateY(0);opacity:1}}}
+.lv-theme .lv-promo{max-height:calc(100dvh - 32px);overflow-y:auto}
+.lv-promo-image{display:block;width:100%;height:auto;max-height:240px;object-fit:cover;border-radius:var(--lv-radius);margin:12px 0 20px}
+.lv-theme .lv-product-tabs .lv-product-rail{grid-auto-columns:calc((100% - 16px*(var(--lv-tab-desktop,5) - 1))/var(--lv-tab-desktop,5));gap:16px}
+@media(max-width:749px){.lv-theme .lv-product-tabs .lv-product-rail{grid-auto-columns:calc((100% - 12px*(var(--lv-tab-mobile,2.25) - 1))/var(--lv-tab-mobile,2.25));gap:12px}}

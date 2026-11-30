@@ -1,5 +1,6 @@
 /** Small progressive enhancements around Horizon's native storefront. */
 import { lockScroll, unlockScroll } from '@theme/utilities';
+import { campaignDeadline, campaignActive, campaignSeen, remainingUnits } from './lavishta-refinement-model.js';
 
 document.documentElement.classList.add('lv-js');
 
@@ -64,43 +65,55 @@ function initializeDialogs(root = document) {
     dialog.addEventListener('close', () => {
       unlockScroll(dialog);
       dialogTriggers.get(dialog)?.focus();
-      if (dialog.dataset.lvCampaign) { try { sessionStorage.setItem(`lv-campaign:${dialog.dataset.lvCampaign}`, 'seen'); } catch { /* No persistence in restricted browsers. */ } }
     });
   });
 }
 
 function initializeCampaigns(root = document) {
   root.querySelectorAll('[data-lv-campaign]').forEach((dialog) => {
-    if (dialog.dataset.lvCampaignReady || window.Shopify?.designMode) return;
+    if (dialog.dataset.lvCampaignReady || window.Shopify?.designMode || !dialog.dataset.lvCampaign) return;
     dialog.dataset.lvCampaignReady = 'true';
-    const endsAt = Date.parse(dialog.dataset.lvEndsAt);
-    if (dialog.dataset.lvEndsAt && (!Number.isFinite(endsAt) || endsAt <= Date.now())) return;
-    let seen = true;
-    try { seen = sessionStorage.getItem(`lv-campaign:${dialog.dataset.lvCampaign}`) === 'seen'; } catch { /* Skip automatic popups without frequency storage. */ }
-    if (!seen) setTimeout(() => {
+    const start = dialog.dataset.lvStartsAt;
+    const end = dialog.dataset.lvEndsAt;
+    const frequency = dialog.dataset.lvFrequency || 'session';
+    const key = `lv-campaign:${dialog.dataset.lvCampaign}`;
+    if (!campaignActive(start, end, Date.now())) return;
+    let storage;
+    try {
+      storage = frequency === 'day' ? localStorage : sessionStorage;
+      if (campaignSeen(storage.getItem(key), frequency, Date.now())) return;
+    } catch { return; }
+    setTimeout(() => {
       if (!dialog.isConnected || document.visibilityState !== 'visible' || document.querySelector('dialog[open], theme-drawer[open]')) return;
-      if (Number.isFinite(endsAt) && endsAt <= Date.now()) return;
-      try { sessionStorage.setItem(`lv-campaign:${dialog.dataset.lvCampaign}`, 'seen'); } catch { return; }
-      dialogTriggers.set(dialog, document.activeElement);
-      dialog.showModal();
-      lockScroll(dialog);
+      if (!campaignActive(start, end, Date.now())) return;
+      try {
+        if (campaignSeen(storage.getItem(key), frequency, Date.now())) return;
+        storage.setItem(key, frequency === 'day' ? String(Date.now()) : 'seen');
+        dialogTriggers.set(dialog, document.activeElement);
+        dialog.showModal();
+        lockScroll(dialog);
+      } catch { unlockScroll(dialog); }
     }, Math.max(10, Number(dialog.dataset.lvDelay) || 20) * 1000);
   });
 }
 
+let countdownTimer;
 function updateCountdowns() {
+  let active = false;
   document.querySelectorAll('[data-lv-countdown]').forEach((timer) => {
-    const endsAt = Date.parse(timer.dataset.lvCountdown);
-    if (!Number.isFinite(endsAt)) { timer.hidden = true; return; }
-    const remaining = Math.max(0, Math.floor((endsAt - Date.now()) / 1000));
-    if (remaining === 0) { timer.hidden = true; closeDialog(timer.closest('dialog')); return; }
-    const values = [Math.floor(remaining / 86400), Math.floor(remaining % 86400 / 3600), Math.floor(remaining % 3600 / 60), remaining % 60];
-    timer.querySelectorAll('[data-lv-time]').forEach((number, index) => { number.textContent = String(values[index]).padStart(2, '0'); });
+    const endsAt = campaignDeadline(timer.dataset.lvCountdown);
+    const remaining = remainingUnits(endsAt, Date.now());
+    if (!remaining) { timer.hidden = true; closeDialog(timer.closest('dialog')); return; }
+    active = true;
+    timer.hidden = false;
+    timer.querySelectorAll('[data-lv-time]').forEach((number, index) => { number.textContent = String(remaining[index]).padStart(2, '0'); });
   });
+  clearTimeout(countdownTimer);
+  if (active) countdownTimer = setTimeout(updateCountdowns, 1000);
 }
 
 initializeDialogs();
 initializeCampaigns();
 updateCountdowns();
-if (document.querySelector('[data-lv-countdown]')) setInterval(updateCountdowns, 1000);
+document.addEventListener('visibilitychange', updateCountdowns);
 document.addEventListener('shopify:section:load', (event) => { initializeDialogs(event.target); initializeCampaigns(event.target); updateCountdowns(); });
