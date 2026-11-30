@@ -1,7 +1,7 @@
-<div class="lv-container lv-section lv-routine">
+<div class="lv-container lv-section lv-routine lv-retail-routine">
   {%- assign routine_section_key = section.id | split: '__' | last -%}
   {%- if template.suffix == 'routine' and routine_section_key == 'main' -%}
-    <h1 class="visually-hidden">{{ page.title | escape }}</h1>
+    <h1 class="lv-heading lv-retail-routine-title">{{ page.title | escape }}</h1>
   {%- endif -%}
   <header class="lv-section-heading">
     <div>

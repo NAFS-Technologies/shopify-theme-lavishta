@@ -1,15 +1,17 @@
 <section class="lv-section lv-about" aria-labelledby="AboutTitle-{{ section.id }}">
   <div class="lv-container">
-    <div class="lv-about__hero">
+    <header class="lv-about__hero lv-retail-about-title">
       <div>
         <p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>
         <h1 class="lv-heading" id="AboutTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
       </div>
-      <div class="lv-about__story rte">{{ section.settings.story }}</div>
-    </div>
+    </header>
+    <div class="lv-retail-about-content">
     {% if section.settings.image != blank %}
       <div class="lv-about__image">{{ section.settings.image | image_url: width: 2000 | image_tag: widths: '600, 900, 1200, 1600, 2000', sizes: '100vw', loading: 'eager' }}</div>
     {% endif %}
+      <div class="lv-about__story rte">{{ section.settings.story }}</div>
+    </div>
     <div class="lv-about__paths">
       {% for block in section.blocks %}
         {% assign path_url = block.settings.link | default: routes.all_products_collection_url %}

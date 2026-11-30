@@ -19,7 +19,7 @@
       "type": "lv-finder",
       "settings": {
         "mode": "shade",
-        "heading": "Choose your shade",
+        "heading": "Choose your preferences",
         "require_collection": true,
         "show_unconfigured": true,
         "collection": "lavishta-shade-edit",

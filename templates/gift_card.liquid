@@ -8,6 +8,7 @@
   <head>
     {%- render 'stylesheets' -%}
     {{ 'template-giftcard.css' | asset_url | stylesheet_tag }}
+    {{ 'lavishta-retail.css' | asset_url | stylesheet_tag }}
 
     <script type="importmap">
       {
@@ -112,7 +113,7 @@
     {%- render 'color-palette' -%}
   </head>
 
-  <body class="gift-card">
+  <body class="gift-card lv-retail lv-retail-gift-card">
     <header>
       <div class="gift-card__text-wrapper">
         <h1>{{ shop.name }}</h1>

@@ -5,7 +5,7 @@
       <h1 class="lv-heading" id="IngredientsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
       <p>{{ section.settings.intro | escape }}</p>
     </div>
-    <div class="lv-ingredient-grid">
+    <div class="lv-ingredient-grid lv-retail-ingredient-list">
       {% for block in section.blocks %}
         {% liquid
           assign ingredient_query = block.settings.query | default: block.settings.name | url_encode
@@ -14,7 +14,7 @@
             assign ingredient_url = routes.search_url | append: '?type=product&q=' | append: ingredient_query
           endif
         %}
-        <article class="lv-ingredient" {{ block.shopify_attributes }}>
+        <article class="lv-ingredient lv-retail-ingredient" {{ block.shopify_attributes }}>
           {% if block.settings.image != blank %}
             <div class="lv-ingredient__image">{{ block.settings.image | image_url: width: 700 | image_tag: widths: '350, 500, 700', sizes: '(min-width: 990px) 33vw, 100vw', loading: 'lazy' }}</div>
           {% endif %}
