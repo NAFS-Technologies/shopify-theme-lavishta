@@ -17,8 +17,12 @@
   assign has_badges = false
   assign badge_position = null
   if product != blank
-    if product.available == false or product.compare_at_price > product.price
+    if product.available == false
       assign has_badges = true
+    elsif product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price
+      assign has_badges = true
+    endif
+    if has_badges
       assign badge_position = settings.badge_position
     endif
   endif

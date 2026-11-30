@@ -2,14 +2,19 @@
 <div class="lv-container lv-section lv-brands" id="{% if brand_section_key == 'brands' %}lv-brands{% else %}lv-brands-{{ section.id }}{% endif %}">
   <div class="lv-section-heading">
     <div>{% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}<h2 class="lv-heading">{{ section.settings.heading | escape }}</h2></div>
-    {% if section.settings.link != blank %}<a class="lv-text-link" href="{{ section.settings.link }}">{{ section.settings.link_label | escape }}</a>{% endif %}
+    {% assign brand_directory = section.settings.link | default: settings.lv_brands_page.url %}
+    {% if brand_directory != blank %}<a class="lv-text-link" href="{{ brand_directory }}">{{ section.settings.link_label | escape }}</a>{% endif %}
   </div>
   <ul class="lv-brands__rail" role="list">
     {% for block in section.blocks %}
       {% liquid
         assign query = block.settings.label | url_encode
         assign search_url = routes.search_url | append: '?type=product&q=' | append: query
-        assign brand_url = block.settings.link | default: block.settings.collection.url | default: search_url
+        assign brand_url = block.settings.link | default: block.settings.collection.url
+        if brand_url == blank and shop.vendors contains block.settings.label
+          assign brand_url = block.settings.label | url_for_vendor
+        endif
+        assign brand_url = brand_url | default: search_url
       %}
       <li {{ block.shopify_attributes }}><a class="lv-brand" href="{{ brand_url }}">
         {% if block.settings.logo != blank %}{{ block.settings.logo | image_url: width: 400 | image_tag: widths: '180, 240, 400', sizes: '(min-width: 750px) 170px, 140px', loading: 'lazy', alt: block.settings.label }}{% else %}<span class="lv-brand__name lv-brand__name--{{ block.settings.style }}">{{ block.settings.label | escape }}</span>{% endif %}

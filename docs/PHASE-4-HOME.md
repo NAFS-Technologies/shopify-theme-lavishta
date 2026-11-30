@@ -1,0 +1,7 @@
+# Phase 4 — homepage and product card release
+
+Preserve actual merchant section selections, order and approved copy. Theme changes share an accurate badge contract across native and Lavishta cards; sale percentages display only when the product price and compare-at price do not vary and the compare-at is greater. No fictitious price or inventory claims.
+
+Hero artwork uses an explicitly selected matching collection, actual available products from that collection or merchant image (including mobile-only art). Unconfigured slides retain neutral existing artwork; select four distinct relevant approved campaign images in Admin. Campaign sections with missing imagery use a compact text layout rather than an invented packshot. Category images can fall back to a real selected collection product photo. Brand links prefer explicit link/collection, then exact vendor, then catalog search. Optional rail-level availability ordering does not change global collection ordering and is off by default. The existing Shopify native product card, gallery, quick add, tracking and editor blocks remain authoritative.
+
+Browser QA: test 320–1920px, card action widths, all sale badge states, one- and multi-variant cards, empty and populated collections, four hero slides, reduced motion, merchant editor rerendering and exact brand/collection destinations. No Shopify Admin content modifications are required by this code.

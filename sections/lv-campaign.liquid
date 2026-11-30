@@ -8,16 +8,16 @@
   endif
 %}
 <div class="lv-container lv-section lv-campaign-wrap">
-  <div class="lv-campaign lv-campaign--{{ section.settings.tone }}">
-    <div class="lv-campaign__visual">
+  <div class="lv-campaign lv-campaign--{{ section.settings.tone }}{% if campaign_image == blank and campaign_product.featured_image == blank %} lv-campaign--text-only{% endif %}">
+    {% if campaign_image != blank or campaign_product.featured_image != blank or request.design_mode %}<div class="lv-campaign__visual">
       {% if campaign_image != blank %}
         {{ campaign_image | image_url: width: 1200 | image_tag: class: 'lv-campaign__image', widths: '360, 600, 900, 1200', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy', alt: campaign_image.alt }}
       {% elsif campaign_product.featured_image != blank %}
         {{ campaign_product.featured_image | image_url: width: 900 | image_tag: class: 'lv-campaign__image lv-campaign__image--product', widths: '360, 600, 900', sizes: '(min-width: 750px) 40vw, 80vw', loading: 'lazy', alt: campaign_product.title }}
       {% else %}
-        <div class="lv-campaign__art" aria-hidden="true"><span class="lv-campaign__sun"></span><span class="lv-campaign__tube"><b>lavishta</b><i>Everyday<br>essentials</i></span><span class="lv-campaign__art-label">MAKE IT A DAILY THING</span></div>
+        <div class="lv-editor-note">Select an approved campaign image or a real product photograph.</div>
       {% endif %}
-    </div>
+    </div>{% endif %}
     <div class="lv-campaign__copy">
       {% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
       <h2 class="lv-campaign__heading">{{ section.settings.heading | escape | newline_to_br }}</h2>

@@ -21,15 +21,20 @@
       <div id="lv-panel-{{ section.id }}-{{ block.id }}" class="lv-tab-panel" data-lv-tab-panel="{{ block.id }}" role="tabpanel" aria-labelledby="lv-tab-{{ section.id }}-{{ block.id }}" tabindex="0" {{ block.shopify_attributes }}>
         <h3 class="lv-tab-panel__fallback-title">{{ block.settings.label | escape }}</h3>
         {% if products.size > 0 %}
+          {% if section.settings.available_first %}
+            {% assign available_products = products | where: 'available', true %}
+            {% assign unavailable_products = products | where: 'available', false %}
+            {% assign products = available_products | concat: unavailable_products %}
+          {% endif %}
           <div class="lv-product-rail">
             {% for product in products limit: section.settings.product_limit %}{% assign card_index = block.id | append: '-' | append: forloop.index %}{% render 'lv-product-card', product: product, index: card_index %}{% endfor %}
           </div>
-          <div class="lv-product-tabs__footer"><a href="{{ product_url }}" class="lv-text-link">{{ block.settings.link_label | default: 'Explore the collection' | escape }}</a><span class="lv-product-tabs__hint">Swipe to discover more</span></div>
+          <div class="lv-product-tabs__footer"><a href="{{ product_url }}" class="lv-text-link">{{ block.settings.link_label | default: 'Explore the collection' | escape }}</a><span class="lv-product-tabs__hint">{% if request.locale.iso_code == 'bn' %}আরও পণ্য দেখতে সোয়াইপ করুন{% else %}Swipe to discover more{% endif %}</span></div>
         {% else %}
           <div class="lv-catalog-empty">
             <p class="lv-catalog-empty__title">{{ section.settings.empty_heading | escape }}</p>
             {% if request.design_mode %}<p>Select a collection for this tab, or publish products to the Online Store sales channel to display your catalog.</p>{% else %}<p>{{ section.settings.empty_text | escape }}</p>{% endif %}
-            <a href="{{ routes.all_products_collection_url }}" class="lv-text-link">Explore the catalog</a>
+            <a href="{{ routes.all_products_collection_url }}" class="lv-text-link">{{ 'lavishta.navigation.shop_all' | t }}</a>
           </div>
         {% endif %}
       </div>
@@ -39,7 +44,7 @@
 {% schema %}
 {
   "name":"Lavishta product tabs","tag":"section","max_blocks":6,
-  "settings":[{"type":"text","id":"eyebrow","label":"Eyebrow","default":"FIND YOUR NEXT FAVORITE"},{"type":"text","id":"heading","label":"Heading","default":"Beauty worth a closer look"},{"type":"textarea","id":"body","label":"Description"},{"type":"range","id":"desktop_cards","label":"Desktop visible cards","min":3,"max":6,"step":1,"default":5},{"type":"select","id":"mobile_cards","label":"Mobile visible cards","default":"2.25","options":[{"value":"1.25","label":"1¼"},{"value":"2.25","label":"2¼"},{"value":"3.25","label":"3¼"}]},{"type":"range","id":"product_limit","label":"Products per tab","min":4,"max":12,"step":1,"default":8},{"type":"text","id":"empty_heading","label":"Empty catalog heading","default":"Your next beauty favorite is on the way."},{"type":"text","id":"empty_text","label":"Empty catalog description","default":"Check back as we add more beauty discoveries."}],
+  "settings":[{"type":"text","id":"eyebrow","label":"Eyebrow","default":"FIND YOUR NEXT FAVORITE"},{"type":"text","id":"heading","label":"Heading","default":"Beauty worth a closer look"},{"type":"textarea","id":"body","label":"Description"},{"type":"range","id":"desktop_cards","label":"Desktop visible cards","min":3,"max":6,"step":1,"default":5},{"type":"select","id":"mobile_cards","label":"Mobile visible cards","default":"2.25","options":[{"value":"1.25","label":"1¼"},{"value":"2.25","label":"2¼"},{"value":"3.25","label":"3¼"}]},{"type":"checkbox","id":"available_first","label":"Show available products first in this rail","default":false,"info":"Reorders only this section’s retrieved products, not collection pagination or store-wide rankings."},{"type":"range","id":"product_limit","label":"Products per tab","min":4,"max":12,"step":1,"default":8},{"type":"text","id":"empty_heading","label":"Empty catalog heading","default":"Your next beauty favorite is on the way."},{"type":"text","id":"empty_text","label":"Empty catalog description","default":"Check back as we add more beauty discoveries."}],
   "blocks":[{"type":"collection","name":"Collection tab","settings":[{"type":"text","id":"label","label":"Tab label","default":"Discover beauty"},{"type":"collection","id":"collection","label":"Collection"},{"type":"text","id":"link_label","label":"Collection link label","default":"Explore the collection"}]}],
   "presets":[{"name":"Lavishta product tabs","blocks":[{"type":"collection","settings":{"label":"Discover beauty"}},{"type":"collection","settings":{"label":"Skincare"}},{"type":"collection","settings":{"label":"Makeup"}},{"type":"collection","settings":{"label":"Hair & body"}}]}]
 }

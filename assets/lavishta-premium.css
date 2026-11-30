@@ -138,3 +138,34 @@
   .lv-theme .lv-footer-bottom{gap:12px}
 }
 @media(prefers-reduced-motion:reduce){.lv-theme .lv-nav-disclosure>summary svg,.lv-footer-group summary svg,.lv-theme .lv-button,.lv-theme .lv-icon-button{transition:none!important}.lv-theme .search-modal__content .predictive-search-form__content[aria-busy="true"]::before{animation:none}}
+
+/* Shared card rhythm and actual media. No generic product-shaped campaign placeholders. */
+.lv-theme .lv-campaign--text-only:not(:has(.lv-campaign__visual)){grid-template-columns:1fr;min-height:0}
+.lv-theme .lv-campaign--text-only:not(:has(.lv-campaign__visual)) .lv-campaign__copy{padding:clamp(24px,4vw,52px);max-width:760px}
+.lv-theme .lv-campaign__heading{font-weight:650;font-size:clamp(1.8rem,3vw,3.25rem);line-height:1.12}
+.lv-theme .lv-categories__rail li{min-width:0}
+.lv-theme .lv-category__image img{object-fit:contain;background:rgba(255,255,255,.65)}
+.lv-theme .lv-brand img{max-height:60px;max-width:90%;object-fit:contain}
+.lv-theme .lv-brand__caption{font-size:.7rem}
+.lv-theme .lv-card__details{min-width:0}
+.lv-theme .lv-card__title a{overflow-wrap:anywhere}
+.lv-theme .lv-card__add{margin-top:auto;justify-content:center;gap:8px}
+.lv-theme .lv-native-card-actions .lv-product-actions{flex-wrap:wrap}
+.lv-theme .lv-card__actions{padding-block:2px}
+.lv-theme .lv-card--sold-out .lv-card__media{background:#f5f4f5}
+.lv-theme .lv-card--sold-out .lv-card__add{color:var(--lv-muted)}
+.lv-theme .product-card .card-gallery{border-radius:4px;overflow:hidden;background:#f7f6f7}
+.lv-theme .lv-card__badge,.lv-theme .product-badges__badge{border-radius:3px}
+.lv-theme .lv-rail-controls{margin-block:-8px 8px}
+.lv-theme .lv-tabs{margin-block:0 18px;gap:22px}
+.lv-theme .lv-product-tabs__footer{padding-top:8px}
+@media(max-width:749px){
+ .lv-hero--image-first .lv-hero__inner{display:flex;flex-direction:column}
+ .lv-hero--image-first .lv-hero__visual{order:-1;width:100%;margin:0;height:230px}
+ .lv-hero--image-first .lv-hero__copy{padding-block:18px 64px}
+ .lv-theme .lv-hero--image-first .lv-hero__controls{bottom:5px}
+ .lv-theme .lv-card__details{gap:4px}
+ .lv-theme .lv-card__add{min-height:44px}
+ .lv-theme .lv-native-card-actions .lv-icon-button{min-width:36px;width:36px;height:40px;min-height:40px;padding:8px}
+ .lv-theme .lv-card__title{min-height:2.9em}
+}

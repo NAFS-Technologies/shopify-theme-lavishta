@@ -12,24 +12,24 @@
     if product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price
       assign discounted = true
     endif
+    assign show_hover = false
+    if settings.show_second_image_on_hover and product.images[1] != blank
+      assign show_hover = true
+    endif
   -%}
-  <article class="lv-card" data-product-handle="{{ product.handle | escape }}">
+  <article class="lv-card{% unless product.available %} lv-card--sold-out{% endunless %}" data-product-handle="{{ product.handle | escape }}">
     <div class="lv-card__media">
       <a href="{{ product.url }}" class="lv-card__image-link" tabindex="-1" aria-hidden="true">
         {%- if product.featured_image -%}
           {{ product.featured_image | image_url: width: 720 | image_tag: class: 'lv-card__image', widths: '180, 280, 360, 480, 720', sizes: '(min-width: 1200px) 240px, (min-width: 750px) 25vw, 46vw', loading: 'lazy', alt: card_image_alt }}
-          {%- if product.images[1] != blank -%}
+          {%- if show_hover -%}
             {{ product.images[1] | image_url: width: 480 | image_tag: class: 'lv-card__image lv-card__image--hover', widths: '180, 280, 360, 480', sizes: '(min-width: 1200px) 240px, (min-width: 750px) 25vw, 46vw', loading: 'lazy', alt: '' }}
           {%- endif -%}
         {%- else -%}
           {{ 'product-1' | placeholder_svg_tag: 'lv-card__placeholder' }}
         {%- endif -%}
       </a>
-      {%- unless product.available -%}
-        <span class="lv-card__badge lv-card__badge--unavailable">{{ 'lavishta.shopping.sold_out' | t }}</span>
-      {%- elsif discounted -%}
-        {% assign saving = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | floor %}<span class="lv-card__badge">{% if settings.lv_card_sale_percent and saving > 0 %}−{{ saving }}%{% else %}{{ 'lavishta.shopping.sale' | t }}{% endif %}</span>
-      {%- endunless -%}
+      {% render 'lv-card-badge', product: product, class_name: 'lv-card__badge', sold_class: 'lv-card__badge--unavailable' %}
     </div>
     <div class="lv-card__details">
       {% render 'lv-card-vendor', product: product %}
