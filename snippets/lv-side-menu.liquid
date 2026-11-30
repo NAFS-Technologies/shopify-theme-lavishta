@@ -136,6 +136,7 @@
     {% if settings.lv_drawer_concerns.links.size > 0 %}{% render 'lv-side-menu-links', menu: settings.lv_drawer_concerns, prefix: 'lv-sm-concern', mode: 'panels' %}{% endif %}
   </nav>
   <footer class="lv-sm-footer">
+    {% if localization.available_languages.size > 1 or settings.lv_rewards_url != blank or settings.lv_account_reorder_url != blank or settings.lv_account_wishlist_url != blank %}<details class="lv-sm-extra"><summary>{% if bn %}ভাষা ও আরও{% else %}Language &amp; more{% endif %}</summary>
     {% render 'lv-account-discovery' %}
     {% if localization.available_languages.size > 1 %}
       {% form 'localization', id: 'LavishtaMenuLocalization', class: 'lv-menu-localization' %}
@@ -150,6 +151,7 @@
         </div>
       {% endform %}
     {% endif %}
+    </details>{% endif %}
     <div class="lv-sm-utilities">
       {% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">{% render 'lv-icon', name: 'account' %}<span>{{ 'lavishta.navigation.account' | t }}</span></a>{% endif %}
       {% if settings.lv_wishlist %}<button type="button" data-lv-open="wishlist" aria-controls="lv-wishlist-dialog" aria-haspopup="dialog">{% render 'lv-icon', name: 'heart' %}<span>{{ 'lavishta.navigation.saved' | t }} <span data-lv-count="wishlist" hidden></span></span></button>{% endif %}

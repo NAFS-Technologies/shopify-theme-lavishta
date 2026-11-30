@@ -43,8 +43,11 @@
 {% endif %}
 {% if block.settings.show_saved_actions %}
   <div class="lv-beauty-save">
-    {% render 'lv-product-actions', product: beauty_product %}
+    {% render 'lv-product-actions', product: beauty_product, mode: 'detail' %}
   </div>
+{% endif %}
+{% if request.page_type == 'product' %}
+  {% if shop.shipping_policy != blank or shop.refund_policy != blank %}<div class="lv-pdp-support">{% if shop.shipping_policy != blank %}<a href="{{ shop.shipping_policy.url }}">{{ 'lavishta.footer.delivery' | t }}</a>{% endif %}{% if shop.refund_policy != blank %}<a href="{{ shop.refund_policy.url }}">{{ 'lavishta.footer.returns' | t }}</a>{% endif %}</div>{% endif %}
 {% endif %}
 </div>
 

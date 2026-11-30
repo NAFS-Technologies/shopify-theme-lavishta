@@ -225,7 +225,7 @@ class CampaignBar extends HTMLElement {
     this.hidden = !this.current && !window.Shopify?.designMode;
     const editor = this.querySelector('[data-lv-bar-editor]');
     if (editor) editor.hidden = Boolean(this.current);
-    const multiple = available.length > 1;
+    const multiple = available.length > 1 && this.dataset.singleMessage !== 'true';
     if (this.previous) this.previous.hidden = !multiple;
     if (this.next) this.next.hidden = !multiple;
     if (this.pause) {
@@ -239,6 +239,7 @@ class CampaignBar extends HTMLElement {
     if (reschedule || changed) this.schedule();
   }
   move(delta) {
+    if (this.dataset.singleMessage === 'true') return;
     const available = this.eligible();
     if (!available.length) { this.refresh(); return; }
     this.current = available[(Math.max(0, available.indexOf(this.current)) + delta + available.length) % available.length];
@@ -246,7 +247,7 @@ class CampaignBar extends HTMLElement {
   }
   schedule() {
     clearTimeout(this.rotation);
-    if (this.dataset.autoplay !== 'true' || this.paused || this.hovered || this.focused || this.motion.matches || document.hidden || window.Shopify?.designMode || this.eligible().length < 2) return;
+    if (this.dataset.singleMessage === 'true' || this.dataset.autoplay !== 'true' || this.paused || this.hovered || this.focused || this.motion.matches || document.hidden || window.Shopify?.designMode || this.eligible().length < 2) return;
     this.rotation = setTimeout(() => this.move(1), Math.max(5000, Number(this.dataset.interval) || 8000));
   }
 }

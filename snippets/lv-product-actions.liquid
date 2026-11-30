@@ -2,19 +2,19 @@
   Browser-local wishlist and comparison buttons. Neither control changes the cart.
   @param {product} product - Product to save or compare.
   @param {boolean} [quick_view] - Display a product preview link.
-  @param {string} [mode] - "card" for image-overlay controls; otherwise full secondary actions.
+  @param {string} [mode] - "card" for overlay controls, "detail" for labelled secondary PDP actions.
 {% enddoc %}
 {%- if product != blank -%}
-  <div class="lv-product-actions{% if mode == 'card' %} lv-card-tools{% endif %}" aria-label="{{ 'lavishta.shopping.save_or_compare' | t: title: product.title | escape }}">
+  <div class="lv-product-actions{% if mode == 'card' %} lv-card-tools{% elsif mode == 'detail' %} lv-detail-actions{% endif %}" aria-label="{{ 'lavishta.shopping.save_or_compare' | t: title: product.title | escape }}">
     {% if quick_view and settings.lv_quick_view and mode != 'card' %}<a class="lv-icon-button lv-native-quick lv-js-only" href="{{ product.url }}" data-lv-quick-view="{{ product.handle | escape }}" aria-haspopup="dialog" aria-label="{{ 'lavishta.shopping.quick_view_product' | t: title: product.title | escape }}" title="{{ 'lavishta.shopping.quick_view' | t | escape }}">{% render 'lv-icon', name: 'search' %}</a>{% endif %}
     {%- if settings.lv_wishlist -%}
       <button class="lv-icon-button lv-save-button" type="button" data-lv-save="{{ product.handle | escape }}" aria-pressed="false" aria-label="{{ 'lavishta.shopping.save_product' | t: title: product.title | escape }}" data-lv-remove-label="{{ 'lavishta.shopping.remove_product' | t: title: product.title | escape }}" title="{{ 'lavishta.shopping.save_to_wishlist' | t | escape }}">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>{% if mode == 'detail' %}<span>{{ 'lavishta.navigation.saved' | t }}</span>{% endif %}
       </button>
     {%- endif -%}
     {%- if settings.lv_compare -%}
       <button class="lv-icon-button lv-compare-button{% if mode == 'card' %} lv-card-compare{% endif %}" type="button" data-lv-compare="{{ product.handle | escape }}" aria-pressed="false" aria-label="{{ 'lavishta.shopping.compare_product' | t: title: product.title | escape }}" title="{{ 'lavishta.shopping.compare' | t | escape }}">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 5H3v15h5zM21 3h-5v17h5zM12 2v20"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 5H3v15h5zM21 3h-5v17h5zM12 2v20"/></svg>{% if mode == 'detail' %}<span>{{ 'lavishta.shopping.compare' | t }}</span>{% endif %}
       </button>
     {%- endif -%}
   </div>

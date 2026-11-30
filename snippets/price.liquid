@@ -33,7 +33,7 @@
   # For product cards (collection/search pages), calculate min/max across all variants
   # For product pages, only use the selected variant's pricing
   assign is_product_card = false
-  if template.name != 'product'
+  if template.name != 'product' or product_resource.id != product.id
     assign is_product_card = true
   endif
 
@@ -67,10 +67,18 @@
     assign price_min = price_min | money_with_currency
     assign price_max = price_max | money_with_currency
   else
-    assign price = price | money
-    assign compare_at_price = compare_at_price | money
-    assign price_min = price_min | money
-    assign price_max = price_max | money
+    capture price
+      render 'lv-money', amount: price
+    endcapture
+    capture compare_at_price
+      render 'lv-money', amount: compare_at_price
+    endcapture
+    capture price_min
+      render 'lv-money', amount: price_min
+    endcapture
+    capture price_max
+      render 'lv-money', amount: price_max
+    endcapture
   endif
 -%}
 
@@ -120,7 +128,9 @@
       if use_currency
         assign unit_price = selected_variant.unit_price | money_with_currency
       else
-        assign unit_price = selected_variant.unit_price | money
+        capture unit_price
+          render 'lv-money', amount: selected_variant.unit_price
+        endcapture
       endif
     -%}
     {% render 'unit-price', price: unit_price, measurement: selected_variant.unit_price_measurement %}
