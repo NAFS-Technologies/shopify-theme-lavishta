@@ -329,6 +329,43 @@ async function addItems(items, source) {
   } catch { location.assign(config.cart || `${root}cart`); }
 }
 
+// Restore only eligible, server-confirmed removals. No timer or automatic
+// retry of an uncertain add. Prices and discounts are recalculated by Shopify.
+let activeUndo;
+function clearUndo() { activeUndo?.remove(); activeUndo=undefined; }
+document.addEventListener('shopify:cart:lines-update',()=>clearUndo());
+document.addEventListener('lv:cart-removed',event=>{
+  const {id,quantity,sectionId}=event.detail||{};
+  if (!/^\d+$/.test(String(id)) || !Number.isSafeInteger(quantity) || quantity<1) return;
+  clearUndo();
+  const currentHost=()=>[...document.querySelectorAll('cart-items-component')].find(node=>node.dataset.sectionId===sectionId && node.getClientRects().length);
+  const host=currentHost();
+  if (!host) return;
+  const box=element('div','lv-cart-undo');
+  const status=element('p','',copy('Item removed from your bag.','পণ্যটি ব্যাগ থেকে সরানো হয়েছে।'));
+  status.setAttribute('role','status');
+  const undo=element('button','lv-text-button',copy('Undo','ফিরিয়ে আনুন'));undo.type='button';
+  const dismiss=element('button','lv-text-button',copy('Dismiss','বন্ধ করুন'));dismiss.type='button';
+  dismiss.addEventListener('click',clearUndo);
+  undo.addEventListener('click',async()=>{
+    if (undo.disabled) return;
+    undo.disabled=true;
+    try { await addItems([{id:String(id),quantity}],host); clearUndo(); }
+    catch (error) {
+      clearUndo();
+      const message=element('div','lv-cart-undo');
+      const note=element('p','',copy('Could not restore this item. Review your bag before trying again.','পণ্যটি ফিরিয়ে আনা যায়নি। আবার চেষ্টা করার আগে ব্যাগটি দেখুন।'));
+      note.setAttribute('role','alert');
+      const link=element('a','lv-text-link',copy('Refresh bag','ব্যাগ রিফ্রেশ করুন'));link.href=config.cart||root+'cart';
+      message.append(note,link);
+      const current=currentHost();
+      if(current){(current.querySelector('.cart-items__wrapper')||current).prepend(message);activeUndo=message;}
+      else announce(note.textContent);
+    }
+  });
+  box.append(status,undo,dismiss);(host.querySelector('.cart-items__wrapper')||host).prepend(box);activeUndo=box;
+});
+
 class BeautyBundle extends HTMLElement {
   controller;
 

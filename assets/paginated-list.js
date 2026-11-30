@@ -25,14 +25,10 @@ export default class PaginatedList extends Component {
   /** @type {IntersectionObserver | undefined} */
   infinityScrollObserver;
 
-  /** @type {((value: void) => void) | null} */
-  #resolveNextPagePromise = null;
-
-  /** @type {((value: void) => void) | null} */
-  #resolvePreviousPagePromise = null;
-
   /** @type {PaginatedListAspectRatioHelper} */
   #aspectRatioHelper;
+  #catalogGeneration = 0;
+  #rendering = new Map();
 
   connectedCallback() {
     super.connectedCallback();
@@ -127,25 +123,9 @@ export default class PaginatedList extends Component {
   async #fetchPage(type) {
     const page = this.#getPage(type);
 
-    // Always resolve the promise, even if we can't fetch the page
-    const resolvePromise = () => {
-      if (type === 'next') {
-        this.#resolveNextPagePromise?.();
-        this.#resolveNextPagePromise = null;
-      } else {
-        this.#resolvePreviousPagePromise?.();
-        this.#resolvePreviousPagePromise = null;
-      }
-    };
-
-    if (!page || !this.#shouldUsePage(page)) {
-      // Resolve the promise even if we can't fetch
-      resolvePromise();
-      return;
-    }
-
-    await this.#fetchSpecificPage(page.page, page.url);
-    resolvePromise();
+    if (!page || !this.#shouldUsePage(page)) return;
+    try { await this.#fetchSpecificPage(page.page, page.url); }
+    catch (error) { if (error?.name !== 'AbortError') console.warn('[catalog] Page fetch failed:', error); }
   }
 
   /**
@@ -163,95 +143,100 @@ export default class PaginatedList extends Component {
     }
 
     if (!this.#shouldUsePage(pageInfo)) return;
+    const generation = this.#catalogGeneration;
     const pageContent = await sectionRenderer.getSectionHTML(this.sectionId, true, pageInfo.url);
-    this.pages.set(pageNumber, pageContent);
+    if (this.isConnected && generation === this.#catalogGeneration) this.pages.set(pageNumber, pageContent);
   }
 
   async #renderNextPage() {
-    const { grid } = this.refs;
+    const generation = this.#catalogGeneration;
+    if (this.#rendering.get('next') === generation) return;
+    this.#rendering.set('next',generation);
+    try {
+      const { grid } = this.refs;
 
-    if (!grid) return;
+      if (!grid) return;
 
-    const nextPage = this.#getPage('next');
+      const nextPage = this.#getPage('next');
 
-    if (!nextPage || !this.#shouldUsePage(nextPage)) return;
-    let nextPageItemElements = this.#getGridForPage(nextPage.page);
+      if (!nextPage || !this.#shouldUsePage(nextPage)) return;
+      let nextPageItemElements = this.#getGridForPage(nextPage.page);
 
-    if (!nextPageItemElements) {
-      const promise = new Promise((res) => {
-        this.#resolveNextPagePromise = res;
+      if (!nextPageItemElements) {
+        await this.#fetchPage('next');
+        if (generation !== this.#catalogGeneration) return;
+        nextPageItemElements = this.#getGridForPage(nextPage.page);
+        if (!nextPageItemElements) return;
+      }
+
+      if (generation !== this.#catalogGeneration || !this.isConnected || this.refs.grid !== grid) return;
+      grid.append(...nextPageItemElements);
+
+      this.#aspectRatioHelper?.processNewElements();
+
+      await yieldToMainThread();
+
+      if (generation !== this.#catalogGeneration || !this.isConnected) return;
+      // Mobile catalog browsing is one history entry, not one entry per appended page.
+      if (!this.matches('results-list') || !window.matchMedia('(max-width: 749px)').matches) history.pushState('', '', nextPage.url.toString());
+
+      requestIdleCallback(() => {
+        this.#fetchPage('next');
       });
-
-      // Trigger the fetch for this page
-      this.#fetchPage('next');
-
-      await promise;
-      nextPageItemElements = this.#getGridForPage(nextPage.page);
-      if (!nextPageItemElements) return;
-    }
-
-    grid.append(...nextPageItemElements);
-
-    this.#aspectRatioHelper.processNewElements();
-
-    await yieldToMainThread();
-
-    history.pushState('', '', nextPage.url.toString());
-
-    requestIdleCallback(() => {
-      this.#fetchPage('next');
-    });
+    } finally { if (this.#rendering.get('next')===generation) this.#rendering.delete('next'); }
   }
 
   async #renderPreviousPage() {
-    const { grid } = this.refs;
+    const generation = this.#catalogGeneration;
+    if (this.#rendering.get('previous') === generation) return;
+    this.#rendering.set('previous',generation);
+    try {
+      const { grid } = this.refs;
 
-    if (!grid) return;
+      if (!grid) return;
 
-    const previousPage = this.#getPage('previous');
-    if (!previousPage || !this.#shouldUsePage(previousPage)) return;
+      const previousPage = this.#getPage('previous');
+      if (!previousPage || !this.#shouldUsePage(previousPage)) return;
 
-    let previousPageItemElements = this.#getGridForPage(previousPage.page);
-    if (!previousPageItemElements) {
-      const promise = new Promise((res) => {
-        this.#resolvePreviousPagePromise = res;
+      let previousPageItemElements = this.#getGridForPage(previousPage.page);
+      if (!previousPageItemElements) {
+        await this.#fetchPage('previous');
+        if (generation !== this.#catalogGeneration) return;
+        previousPageItemElements = this.#getGridForPage(previousPage.page);
+        if (!previousPageItemElements) return;
+      }
+
+      if (generation !== this.#catalogGeneration || !this.isConnected || this.refs.grid !== grid) return;
+      // Store the current scroll position and height of the first element
+      const currentScrollTop = getScrollTop();
+      const firstElement = grid.firstElementChild;
+      const oldHeight = firstElement ? firstElement.getBoundingClientRect().top + currentScrollTop : 0;
+
+      // Prepend the new elements
+      grid.prepend(...previousPageItemElements);
+
+      this.#aspectRatioHelper?.processNewElements();
+
+      // Calculate and adjust scroll position to maintain the same view
+      if (firstElement) {
+        const newHeight = firstElement.getBoundingClientRect().top + getScrollTop();
+        const heightDiff = newHeight - oldHeight;
+        scrollTo({
+          top: currentScrollTop + heightDiff,
+          behavior: 'instant',
+        });
+      }
+
+      await yieldToMainThread();
+
+      if (generation !== this.#catalogGeneration || !this.isConnected) return;
+      // Mobile catalog browsing is one history entry, not one entry per appended page.
+      if (!this.matches('results-list') || !window.matchMedia('(max-width: 749px)').matches) history.pushState('', '', previousPage.url.toString());
+
+      requestIdleCallback(() => {
+        this.#fetchPage('previous');
       });
-
-      // Trigger the fetch for this page
-      this.#fetchPage('previous');
-
-      await promise;
-      previousPageItemElements = this.#getGridForPage(previousPage.page);
-      if (!previousPageItemElements) return;
-    }
-
-    // Store the current scroll position and height of the first element
-    const currentScrollTop = getScrollTop();
-    const firstElement = grid.firstElementChild;
-    const oldHeight = firstElement ? firstElement.getBoundingClientRect().top + currentScrollTop : 0;
-
-    // Prepend the new elements
-    grid.prepend(...previousPageItemElements);
-
-    this.#aspectRatioHelper.processNewElements();
-
-    // Calculate and adjust scroll position to maintain the same view
-    if (firstElement) {
-      const newHeight = firstElement.getBoundingClientRect().top + getScrollTop();
-      const heightDiff = newHeight - oldHeight;
-      scrollTo({
-        top: currentScrollTop + heightDiff,
-        behavior: 'instant',
-      });
-    }
-
-    await yieldToMainThread();
-
-    history.pushState('', '', previousPage.url.toString());
-
-    requestIdleCallback(() => {
-      this.#fetchPage('previous');
-    });
+    } finally { if (this.#rendering.get('previous')===generation) this.#rendering.delete('previous'); }
   }
 
   /**
@@ -312,55 +297,17 @@ export default class PaginatedList extends Component {
   #handleFilterUpdate = (event) => {
     const eventSection = /** @type {Element | null} */ (event.target)?.closest('[id^="shopify-section-"]');
     if (eventSection && eventSection.id !== `shopify-section-${this.sectionId}`) return;
+    this.#catalogGeneration++;
     this.pages.clear();
 
-    // Resolve any pending promises to unblock waiting renders
-    this.#resolveNextPagePromise?.();
-    this.#resolvePreviousPagePromise?.();
-
-    this.#resolveNextPagePromise = null;
-    this.#resolvePreviousPagePromise = null;
-
-    // Store the current lastPage value to detect when it changes
-    const currentLastPage = this.refs.grid?.dataset.lastPage;
-
-    // We need to wait for the DOM to be updated with the new filtered content
-    // Using mutation observer to detect when the grid actually updates
-    const observer = new MutationObserver(() => {
-      // Check if data-last-page changed
-      const newLastPage = this.refs.grid?.dataset.lastPage;
-
-      if (newLastPage !== currentLastPage) {
-        observer.disconnect();
-
-        // Check if component is still connected
-        if (!this.isConnected) {
-          return;
-        }
-
-        // Now the DOM has been updated with the new filtered content
-        this.#observeViewMore();
-
-        // Fetch the next page
-        this.#fetchPage('next');
-      }
-    });
-
-    // Observe the grid for changes
-    const { grid } = this.refs;
-    if (grid) {
-      observer.observe(grid, {
-        attributes: true,
-        attributeFilter: ['data-last-page'],
-        childList: true, // Also watch for child changes in case the whole grid is replaced
-      });
-
-      // Set a timeout as a fallback in case the mutation never fires
-      setTimeout(() => {
-        if (observer) {
-          observer.disconnect();
-        }
-      }, 3000);
-    }
+    // Wait for the section render even if the filtered page count does not change.
+    const generation = this.#catalogGeneration;
+    Promise.resolve(event.promise).then(() => {
+      if (!this.isConnected || generation !== this.#catalogGeneration) return;
+      this.infinityScrollObserver?.disconnect();
+      this.#observeViewMore();
+      this.#fetchPage('next');
+      this.#fetchPage('previous');
+    }).catch(() => {});
   };
 }

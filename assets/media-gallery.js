@@ -1,3 +1,4 @@
+import { sameMediaOrder } from './lavishta-shopping-model.js';
 import { Component } from '@theme/component';
 import { ThemeEvents, ZoomMediaSelectedEvent } from '@theme/events';
 import { StandardEvents, ProductSelectEvent } from '@shopify/events';
@@ -16,6 +17,7 @@ export class MediaGallery extends Component {
   connectedCallback() {
     super.connectedCallback();
 
+    this.#controller = new AbortController();
     const { signal } = this.#controller;
     const target = this.closest('.shopify-section, dialog');
 
@@ -26,6 +28,7 @@ export class MediaGallery extends Component {
   }
 
   #controller = new AbortController();
+  #lvRevision = 0;
 
   disconnectedCallback() {
     super.disconnectedCallback();
@@ -41,15 +44,18 @@ export class MediaGallery extends Component {
   #handleProductSelect = (event) => {
     if (!(event.target instanceof Element) || event.target.closest('product-card')) return;
 
+    const revision = ++this.#lvRevision;
     event.promise
       .then(({ detail }) => {
-        if (!detail?.html) return;
+        if (revision !== this.#lvRevision || !this.isConnected || !detail?.html) return;
 
         const { html } = detail;
         const newMediaGallery = html.querySelector('media-gallery');
         if (!newMediaGallery) return;
 
-        this.replaceWith(newMediaGallery);
+        const ids = gallery => [...gallery.querySelectorAll('slideshow-slide .product-media[data-media-id]')].map(node=>node.dataset.mediaId);
+        if (!detail.newProduct && this.dataset.presentation === newMediaGallery.dataset.presentation && sameMediaOrder(ids(this),ids(newMediaGallery))) return;
+        this.replaceWith(newMediaGallery.cloneNode(true));
       })
       .catch((error) => {
         if (error?.name !== 'AbortError') console.warn('[media-gallery] Event promise rejected:', error);

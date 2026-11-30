@@ -87,31 +87,18 @@ export default class VariantPicker extends Component {
       : undefined;
 
     const { optionValueId = '', variantId = '', connectedProductUrl = '' } = selectedOption.dataset;
-    this.fetchUpdatedSection(this.buildRequestUrl(selectedOption), {
+    const requestUrl = this.buildRequestUrl(selectedOption);
+    const url = new URL(window.location.href);
+    if (isOnProductPage) {
+      if (variantId) url.searchParams.set('variant', variantId);
+      else url.searchParams.delete('variant');
+      if (loadsNewProduct) url.pathname = newUrl;
+    }
+    this.fetchUpdatedSection(requestUrl, {
       morphElementSelector,
       detail: { optionValueId, variantId, connectedProductUrl },
+      productPageURL: isOnProductPage ? url.href : undefined,
     });
-
-    const url = new URL(window.location.href);
-
-    if (isOnProductPage) {
-      if (variantId) {
-        url.searchParams.set('variant', variantId);
-      } else {
-        url.searchParams.delete('variant');
-      }
-    }
-
-    // Change the path if the option is connected to another product via combined listing.
-    if (loadsNewProduct) {
-      url.pathname = newUrl;
-    }
-
-    if (url.href !== window.location.href) {
-      yieldToMainThread().then(() => {
-        history.replaceState({}, '', url.toString());
-      });
-    }
   }
 
   /**
@@ -309,13 +296,17 @@ export default class VariantPicker extends Component {
    * @param {string} [options.morphElementSelector] - The selector of the element to be morphed. By default, only the variant picker is morphed.
    * @param {{ optionValueId?: string, variantId?: string, connectedProductUrl?: string }} [options.detail] - Synchronous product select event detail.
    */
-  fetchUpdatedSection(requestUrl, { morphElementSelector, detail = {} } = {}) {
+  fetchUpdatedSection(requestUrl, { morphElementSelector, detail = {}, productPageURL } = {}) {
     const { optionValueId = '', variantId, connectedProductUrl = '' } = detail;
     // We use this to abort the previous fetch request if it's still pending.
     this.#abortController?.abort();
     this.#abortController = new AbortController();
+    const controller = this.#abortController;
+    this.setAttribute('aria-busy', 'true');
+    this.querySelector('[data-lv-variant-retry]')?.remove();
 
     const deferredEventPromise = ProductSelectEvent.createPromise();
+    deferredEventPromise.promise.catch(() => {});
     const selectedOptions = this.getAllSelectedOptions();
 
     this.dispatchEvent(
@@ -335,9 +326,10 @@ export default class VariantPicker extends Component {
       })
     );
 
-    fetch(requestUrl, { signal: this.#abortController.signal })
-      .then((response) => response.text())
+    return fetch(requestUrl, { signal: controller.signal })
+      .then((response) => { if (!response.ok) throw new Error('Variant request failed'); return response.text(); })
       .then((responseText) => {
+        if (controller.signal.aborted || controller !== this.#abortController || !this.isConnected) throw new DOMException('Superseded variant request','AbortError');
         this.#pendingRequestUrl = undefined;
         const html = new DOMParser().parseFromString(responseText, 'text/html');
         // Defer is only useful for the initial rendering of the page. Remove it here.
@@ -345,6 +337,9 @@ export default class VariantPicker extends Component {
 
         const variantPickerJsonScript = html.querySelector(`variant-picker script[type="application/json"]`);
         const textContent = variantPickerJsonScript?.textContent;
+        if (!variantPickerJsonScript) throw new Error('Variant response missing picker data');
+        if (textContent) JSON.parse(textContent);
+        if (productPageURL && productPageURL !== window.location.href) history.replaceState(history.state, '', productPageURL);
 
         if (!textContent) {
           deferredEventPromise.resolve({
@@ -420,11 +415,21 @@ export default class VariantPicker extends Component {
       })
       .catch((error) => {
         deferredEventPromise.reject(error);
-        if (error.name === 'AbortError') {
-          console.warn('Fetch aborted by user');
-        } else {
-          console.error(error);
-        }
+        if (controller !== this.#abortController || controller.signal.aborted || error.name === 'AbortError' || !this.isConnected) return;
+        this.#pendingRequestUrl = undefined;
+        const panel = document.createElement('div');
+        panel.className = 'lv-variant-retry';
+        panel.dataset.lvVariantRetry = '';
+        const message = document.createElement('p');
+        message.setAttribute('role','alert');
+        message.textContent = this.dataset.lvVariantError || 'Could not update the selected option. Please try again.';
+        const retry = document.createElement('button');
+        retry.type = 'button'; retry.className = 'lv-text-button';
+        retry.textContent = this.dataset.lvVariantRetryLabel || 'Try again';
+        retry.addEventListener('click', () => this.fetchUpdatedSection(requestUrl,{morphElementSelector, detail, productPageURL}), {once:true});
+        panel.append(message,retry); this.append(panel);
+      }).finally(() => {
+        if (controller === this.#abortController) this.removeAttribute('aria-busy');
       });
   }
 
