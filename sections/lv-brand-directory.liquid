@@ -7,6 +7,18 @@
       <h1 class="lv-heading" id="BrandsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
       <p>{{ section.settings.intro | escape }}</p>
     </div>
+    <lv-brand-directory data-count-singular="{% if request.locale.iso_code == 'bn' %}__COUNT__টি ব্র্যান্ড{% else %}__COUNT__ brand{% endif %}" data-count-plural="{% if request.locale.iso_code == 'bn' %}__COUNT__টি ব্র্যান্ড{% else %}__COUNT__ brands{% endif %}">
+      <div class="lv-brand-tools" data-lv-brand-controls hidden>
+        <label class="lv-brand-search" for="BrandSearch-{{ section.id }}">
+          <span>{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড খুঁজুন{% else %}Find a brand{% endif %}</span>
+          <input id="BrandSearch-{{ section.id }}" type="search" placeholder="{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড সার্চ করুন{% else %}Search brands{% endif %}" autocomplete="off" data-lv-brand-search aria-controls="BrandList-{{ section.id }}">
+        </label>
+        <div class="lv-brand-alphabet" role="group" aria-label="{% if request.locale.iso_code == 'bn' %}প্রথম অক্ষর অনুযায়ী ব্র্যান্ড{% else %}Filter brands by first letter{% endif %}">
+          <button type="button" aria-pressed="true" data-lv-brand-letter="all">{% if request.locale.iso_code == 'bn' %}সব{% else %}All{% endif %}</button>
+          {% assign alphabet = 'A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#' | split: ',' %}
+          {% for letter in alphabet %}<button type="button" aria-pressed="false" data-lv-brand-letter="{{ letter }}">{{ letter }}</button>{% endfor %}
+        </div>
+      </div>
     {% if section.blocks.size > 0 %}
       <div class="lv-featured-brands">
         {% for block in section.blocks %}
@@ -29,18 +41,6 @@
         {% endfor %}
       </div>
     {% endif %}
-    <lv-brand-directory data-count-singular="{% if request.locale.iso_code == 'bn' %}__COUNT__টি ব্র্যান্ড{% else %}__COUNT__ brand{% endif %}" data-count-plural="{% if request.locale.iso_code == 'bn' %}__COUNT__টি ব্র্যান্ড{% else %}__COUNT__ brands{% endif %}">
-      <div class="lv-brand-tools" data-lv-brand-controls hidden>
-        <label class="lv-brand-search" for="BrandSearch-{{ section.id }}">
-          <span>{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড খুঁজুন{% else %}Find a brand{% endif %}</span>
-          <input id="BrandSearch-{{ section.id }}" type="search" placeholder="{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড সার্চ করুন{% else %}Search brands{% endif %}" autocomplete="off" data-lv-brand-search aria-controls="BrandList-{{ section.id }}">
-        </label>
-        <div class="lv-brand-alphabet" role="group" aria-label="{% if request.locale.iso_code == 'bn' %}প্রথম অক্ষর অনুযায়ী ব্র্যান্ড{% else %}Filter brands by first letter{% endif %}">
-          <button type="button" aria-pressed="true" data-lv-brand-letter="all">{% if request.locale.iso_code == 'bn' %}সব{% else %}All{% endif %}</button>
-          {% assign alphabet = 'A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#' | split: ',' %}
-          {% for letter in alphabet %}<button type="button" aria-pressed="false" data-lv-brand-letter="{{ letter }}">{{ letter }}</button>{% endfor %}
-        </div>
-      </div>
       <p class="lv-brand-count" role="status" aria-live="polite" aria-atomic="true" data-lv-brand-count>{{ brands.size }} {% if request.locale.iso_code == 'bn' %}টি ব্র্যান্ড{% else %}brands{% endif %}</p>
       <ul id="BrandList-{{ section.id }}" class="lv-brand-list" role="list">
         {% for brand in brands %}

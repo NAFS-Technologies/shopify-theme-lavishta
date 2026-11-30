@@ -3,9 +3,9 @@
     "main": {
       "type": "lv-faq",
       "settings": {
-        "heading": "A little help.",
-        "intro": "Find your way around Lavishta and get more from your beauty shopping.",
-        "open_first": true
+        "heading": "Help & FAQs",
+        "intro": "Find answers to your questions.",
+        "open_first": false
       },
       "blocks": {
         "question_1": {

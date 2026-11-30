@@ -24,6 +24,7 @@
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
     {{ 'lavishta.css' | asset_url | stylesheet_tag }}
+    {{ 'lavishta-retail.css' | asset_url | stylesheet_tag }}
     {% style %}:root { --lv-accent: {{ settings.lv_accent | default: '#D90063' }}; }{% endstyle %}
     <script src="{{ 'lavishta.js' | asset_url }}" type="module"></script>
     {% if request.design_mode %}<script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>{% endif %}
@@ -43,7 +44,7 @@
     {{ content_for_header }}
   </head>
 
-  <body data-lv-rail-navigation="{{ settings.lv_rail_navigation }}" data-lv-motion="{{ settings.lv_section_motion }}" data-lv-spacing="{{ settings.lv_section_spacing | default: 'balanced' }}" class="lv-theme{% if settings.lv_mobile_navigation %} lv-has-mobile-bar{% endif %} page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
+  <body data-lv-rail-navigation="{{ settings.lv_rail_navigation }}" data-lv-motion="{{ settings.lv_section_motion }}" data-lv-spacing="{{ settings.lv_section_spacing | default: 'balanced' }}" data-lv-page="{{ request.page_type }}" class="lv-theme lv-retail{% if settings.lv_mobile_navigation %} lv-has-mobile-bar{% endif %} page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
 
     {% render 'chat-drawer' %}
@@ -154,7 +155,7 @@
         data-product-transition="{{ settings.transition_to_main_product }}"
         data-template="{{ template }}"
       >
-        {% if settings.lv_breadcrumbs %}{% render 'lv-breadcrumbs' %}{% endif %}
+        {% if settings.lv_breadcrumbs and request.page_type != 'index' and request.page_type != 'cart' and request.page_type != 'search' %}{% render 'lv-breadcrumbs' %}{% endif %}
         {{ content_for_layout }}
       </main>
 

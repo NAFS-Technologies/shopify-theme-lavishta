@@ -26,7 +26,7 @@
     assign routine_label = 'আপনার স্কিনকেয়ার রুটিন তৈরি করুন'
   endif
 %}
-<dialog id="lv-menu-dialog" class="lv-menu-dialog lv-dialog lv-side-menu" aria-labelledby="lv-menu-title" data-lv-side-menu data-motion="{{ settings.lv_drawer_motion }}" data-swipe="{{ settings.lv_drawer_swipe }}">
+<dialog id="lv-menu-dialog" class="lv-menu-dialog lv-dialog lv-side-menu lv-retail-menu" aria-labelledby="lv-menu-title" data-lv-side-menu data-motion="{{ settings.lv_drawer_motion }}" data-swipe="{{ settings.lv_drawer_swipe }}">
   <header class="lv-sm-header">
     <div class="lv-sm-top">
       <button type="button" class="lv-icon-button lv-sm-back" data-lv-sm-back hidden aria-label="{{ back_label | escape }}">{% render 'lv-icon', name: 'chevron' %}</button>
@@ -44,6 +44,14 @@
   </header>
   <nav class="lv-sm-scroll" data-lv-sm-scroll aria-label="{{ 'lavishta.navigation.main' | t }}">
     <section id="lv-sm-shop" class="lv-sm-panel" data-lv-sm-panel role="tabpanel" aria-labelledby="lv-sm-tab-shop">
+      <div class="lv-sm-shortcuts">
+        {% if settings.lv_drawer_shortcuts.links.size > 0 %}
+          {% for link in settings.lv_drawer_shortcuts.links limit: 4 %}<a href="{{ link.url | escape }}">{{ link.title | escape }}</a>{% endfor %}
+        {% else %}
+          <a href="{{ routes.all_products_collection_url }}?sort_by=created-descending">{{ 'lavishta.navigation.new' | t }}</a>
+          <a href="{{ routes.all_products_collection_url }}?sort_by=best-selling">{{ 'lavishta.navigation.bestsellers' | t }}</a>
+        {% endif %}
+      </div>
       <ul class="lv-sm-list" role="list">
         {% if menu.links.size > 0 %}
           {% render 'lv-side-menu-links', menu: menu, prefix: 'lv-sm-cat', mode: 'rows' %}
@@ -57,14 +65,6 @@
           {% if sale_url != blank %}<li class="lv-sm-row lv-sm-offers"><a class="lv-sm-row__control" href="{{ sale_url | escape }}">{{ 'lavishta.navigation.offers' | t }}</a></li>{% endif %}
         {% endif %}
       </ul>
-      <div class="lv-sm-shortcuts">
-        {% if settings.lv_drawer_shortcuts.links.size > 0 %}
-          {% for link in settings.lv_drawer_shortcuts.links limit: 4 %}<a href="{{ link.url | escape }}">{{ link.title | escape }}</a>{% endfor %}
-        {% else %}
-          <a href="{{ routes.all_products_collection_url }}?sort_by=created-descending">{{ 'lavishta.navigation.new' | t }}</a>
-          <a href="{{ routes.all_products_collection_url }}?sort_by=best-selling">{{ 'lavishta.navigation.bestsellers' | t }}</a>
-        {% endif %}
-      </div>
       <a class="lv-sm-view-all" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }} <span aria-hidden="true">→</span></a>
       {% if campaign_url != blank %}
         <a class="lv-sm-campaign" href="{{ campaign_url | escape }}">

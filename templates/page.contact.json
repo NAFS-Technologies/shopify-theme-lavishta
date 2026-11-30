@@ -69,8 +69,8 @@
       ],
       "settings": {
         "content_direction": "column",
-        "gap": 32,
-        "padding-block-start": 40,
+        "gap": 16,
+        "padding-block-start": 24,
         "padding-block-end": 0
       }
     },
@@ -134,8 +134,8 @@
         "border_width": 1,
         "border_opacity": 100,
         "border_radius": 0,
-        "padding-block-start": 32,
-        "padding-block-end": 84
+        "padding-block-start": 20,
+        "padding-block-end": 40
       }
     },
     "lv_contact_links": {
@@ -151,7 +151,7 @@
   },
   "order": [
     "main",
-    "lv_contact_links",
-    "form"
+    "form",
+    "lv_contact_links"
   ]
 }

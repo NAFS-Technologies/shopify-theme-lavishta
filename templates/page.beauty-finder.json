@@ -18,7 +18,7 @@
     "finder": {
       "type": "lv-finder",
       "settings": {
-        "heading": "Find your favourites",
+        "heading": "Choose your preferences",
         "mode": "beauty",
         "require_collection": true,
         "show_unconfigured": true,

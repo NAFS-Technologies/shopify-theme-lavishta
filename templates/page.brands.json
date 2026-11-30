@@ -12,8 +12,8 @@
     "main": {
       "type": "lv-brand-directory",
       "settings": {
-        "heading": "Your brands. All here.",
-        "intro": "From everyday favourites to your next discovery. Explore the brands in our beauty collection."
+        "heading": "Brands",
+        "intro": "Find a brand or browse the full directory."
       },
       "blocks": {
         "purito": {

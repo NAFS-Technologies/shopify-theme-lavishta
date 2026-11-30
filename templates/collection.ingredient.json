@@ -93,7 +93,8 @@
         "border_radius": 0,
         "padding-block-start": 32,
         "padding-block-end": 24
-      }
+      },
+      "disabled": true
     },
     "main": {
       "type": "main-collection",
@@ -220,8 +221,8 @@
         "mobile_product_card_size": "small",
         "product_grid_width": "centered",
         "full_width_on_mobile": true,
-        "columns_gap_horizontal": 24,
-        "columns_gap_vertical": 32,
+        "columns_gap_horizontal": 12,
+        "columns_gap_vertical": 24,
         "padding-inline-start": 0,
         "padding-inline-end": 0,
         "padding-block-start": 0,
@@ -237,13 +238,21 @@
     },
     "lv_collection_campaign": {
       "type": "lv-collection-campaign",
-      "settings": {}
+      "settings": {},
+      "disabled": true
+    },
+    "lv_catalog_heading": {
+      "type": "lv-catalog-heading",
+      "settings": {
+        "open_description": false
+      }
     }
   },
   "order": [
+    "lv_catalog_heading",
+    "main",
     "section",
     "spotlight",
-    "lv_collection_campaign",
-    "main"
+    "lv_collection_campaign"
   ]
 }

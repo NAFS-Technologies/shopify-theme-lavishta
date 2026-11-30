@@ -1,4 +1,4 @@
-<div class="lv-container lv-section lv-categories">
+<nav class="lv-container lv-section lv-categories lv-retail-categories" aria-label="{{ section.settings.heading | escape }}">
   <div class="lv-section-heading">
     <div>{% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}<h2 class="lv-heading">{{ section.settings.heading | escape }}</h2></div>
     <a class="lv-text-link" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.link_label | escape }}</a>
@@ -40,7 +40,7 @@
       </li>
     {% endfor %}
   </ul>
-</div>
+</nav>
 {% schema %}
 {
   "name":"Lavishta categories","tag":"section","max_blocks":12,

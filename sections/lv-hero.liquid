@@ -45,16 +45,6 @@
         {{ block.shopify_attributes }}
       >
         <div class="lv-container lv-hero__inner"{% if section.settings.layout == 'banner' %} style="--lv-banner-ratio:{{ hero_image.aspect_ratio | default: mobile_art.aspect_ratio | default: 3 }};--lv-banner-mobile-ratio:{{ mobile_art.aspect_ratio | default: 1.6 }}"{% endif %}>
-          <div class="lv-hero__copy">
-            {% if section.settings.show_eyebrow and block.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
-            {% if forloop.first %}<h1 class="lv-hero__title">{{ block.settings.heading | escape | newline_to_br }}</h1>{% else %}<h2 class="lv-hero__title">{{ block.settings.heading | escape | newline_to_br }}</h2>{% endif %}
-            {% if block.settings.body != blank and section.settings.layout != 'banner' %}<p class="lv-hero__body">{{ block.settings.body | escape }}</p>{% endif %}
-            <div class="lv-hero__buttons">
-              <a class="lv-button" href="{{ target }}">{{ block.settings.button_label | escape }}</a>
-              {% if section.settings.show_secondary and block.settings.secondary_label != blank and block.settings.secondary_link != blank %}<a class="lv-hero__secondary" href="{{ block.settings.secondary_link | default: routes.all_products_collection_url }}">{{ block.settings.secondary_label | escape }}</a>{% endif %}
-            </div>
-            {% if block.settings.caption != blank and section.settings.layout != 'banner' %}<p class="lv-hero__caption">{{ block.settings.caption | escape }}</p>{% endif %}
-          </div>
           <div class="lv-hero__visual{% if hero_image != blank or mobile_art != blank or slide_products == blank %} lv-hero__visual--photograph{% endif %}">
             {%- if hero_image != blank or mobile_art != blank -%}
               {% assign desktop_art = hero_image | default: mobile_art %}
@@ -80,6 +70,16 @@
               {% if request.design_mode %}<span class="lv-hero__visual-label">Choose campaign imagery or a matching collection</span>{% endif %}
             {%- endif -%}
             {% if block.settings.visual_label != blank %}<span class="lv-hero__visual-label">{{ block.settings.visual_label | escape }}</span>{% endif %}
+          </div>
+          <div class="lv-hero__copy lv-retail-hero-caption">
+            {% if section.settings.show_eyebrow and block.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
+            {% if forloop.first %}<h1 class="lv-hero__title">{{ block.settings.heading | escape | newline_to_br }}</h1>{% else %}<h2 class="lv-hero__title">{{ block.settings.heading | escape | newline_to_br }}</h2>{% endif %}
+            {% if block.settings.body != blank and section.settings.layout != 'banner' %}<p class="lv-hero__body">{{ block.settings.body | escape }}</p>{% endif %}
+            <div class="lv-hero__buttons lv-retail-hero-action">
+              <a class="lv-button" href="{{ target }}">{{ block.settings.button_label | escape }}</a>
+              {% if section.settings.show_secondary and block.settings.secondary_label != blank and block.settings.secondary_link != blank %}<a class="lv-hero__secondary" href="{{ block.settings.secondary_link | default: routes.all_products_collection_url }}">{{ block.settings.secondary_label | escape }}</a>{% endif %}
+            </div>
+            {% if block.settings.caption != blank and section.settings.layout != 'banner' %}<p class="lv-hero__caption">{{ block.settings.caption | escape }}</p>{% endif %}
           </div>
         </div>
       </div>

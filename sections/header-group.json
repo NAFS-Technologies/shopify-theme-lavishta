@@ -100,7 +100,8 @@
       "block_order": [
         "delivery",
         "campaigns"
-      ]
+      ],
+      "disabled": true
     }
   },
   "order": [

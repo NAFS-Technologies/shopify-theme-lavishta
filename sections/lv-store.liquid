@@ -1,15 +1,13 @@
 <section class="lv-section lv-store" aria-labelledby="StoreTitle-{{ section.id }}">
   <div class="lv-container">
-    <div class="lv-store__hero">
+    <header class="lv-store__hero lv-retail-store-title">
       <div class="lv-store__intro">
         <p class="lv-eyebrow">{% if request.locale.iso_code == 'bn' %}আমাদের সাথে দেখা করুন{% else %}Come say hello{% endif %}</p>
         <h1 class="lv-heading" id="StoreTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
         <div class="rte">{{ section.settings.intro }}</div>
       </div>
-      {% if section.settings.image != blank %}
-        <div class="lv-store__image">{{ section.settings.image | image_url: width: 1600 | image_tag: widths: '600, 900, 1200, 1600', sizes: '(min-width: 990px) 55vw, 100vw', loading: 'eager' }}</div>
-      {% endif %}
-    </div>
+    </header>
+    <div class="lv-retail-store-content">
     <div class="lv-store__locations">
       {% for block in section.blocks %}
         <article class="lv-store-location" {{ block.shopify_attributes }}>
@@ -35,6 +33,10 @@
           </div>
         </article>
       {% endfor %}
+    </div>
+      {% if section.settings.image != blank %}
+        <div class="lv-store__image">{{ section.settings.image | image_url: width: 1600 | image_tag: widths: '600, 900, 1200, 1600', sizes: '(min-width: 990px) 55vw, 100vw', loading: 'eager' }}</div>
+      {% endif %}
     </div>
     {% if page.content != blank %}<div class="lv-store__extra rte">{{ page.content }}</div>{% endif %}
   </div>

@@ -1,5 +1,5 @@
 {% assign brand_section_key = section.id | split: '__' | last %}
-<div class="lv-container lv-section lv-brands" id="{% if brand_section_key == 'brands' %}lv-brands{% else %}lv-brands-{{ section.id }}{% endif %}">
+<div class="lv-container lv-section lv-brands lv-retail-brands" id="{% if brand_section_key == 'brands' %}lv-brands{% else %}lv-brands-{{ section.id }}{% endif %}">
   <div class="lv-section-heading">
     <div>{% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}<h2 class="lv-heading">{{ section.settings.heading | escape }}</h2></div>
     {% assign brand_directory = section.settings.link | default: settings.lv_brands_page.url %}
