@@ -34,7 +34,9 @@ function refreshControls(scope = document) {
       button.classList.toggle('is-saved', active);
       if (!button.dataset.lvOriginalLabel) button.dataset.lvOriginalLabel = button.getAttribute('aria-label') || '';
       const original = button.dataset.lvOriginalLabel;
-      if (kind === 'wishlist' && original.startsWith('Save ')) {
+      if (kind === 'wishlist' && button.dataset.lvRemoveLabel) {
+        button.setAttribute('aria-label', active ? button.dataset.lvRemoveLabel : original);
+      } else if (kind === 'wishlist' && original.startsWith('Save ')) {
         button.setAttribute('aria-label', active ? original.replace(/^Save /, 'Remove ').replace(/ to wishlist$/, ' from wishlist') : original);
       }
     });
@@ -154,7 +156,7 @@ class SavedProducts extends HTMLElement {
     }
     empty.hidden = true;
     this.setAttribute('aria-busy', 'true');
-    status.textContent = 'Loading your products…';
+    status.textContent = (config.copyLoadingProducts || 'Loading your products…');
     const signal = this.controller.signal;
     const results = await mapLimited(handles, (handle) => fetchProduct(handle, signal));
     if (revision !== this.revision || !this.isConnected) return;
@@ -289,7 +291,7 @@ async function addItems(items, source) {
     }
   }
   closeCommerceDialogs();
-  announce('Added to your bag.');
+  announce((config.copyAdded || 'Added to your bag.'));
   // Cart presentation errors do not turn a successful add into a failed add.
   try {
     if (window.Shopify?.actions?.openCart) await window.Shopify.actions.openCart();
@@ -352,7 +354,7 @@ class BeautyBundle extends HTMLElement {
     error.hidden = true;
     this.setAttribute('aria-busy', 'true');
     button.disabled = true;
-    button.textContent = 'Adding your picks…';
+    button.textContent = (config.copyAddingPicks || 'Adding your picks…');
     try {
       const selections = [...this.querySelectorAll('[data-lv-bundle-row]')].filter((row) => row.querySelector('[data-lv-include]')?.checked).map((row) => {
         const variant = row.querySelector('[data-lv-variant]')?.selectedOptions[0];
@@ -383,7 +385,7 @@ async function openQuickView(trigger, dialog) {
   const status = dialog.querySelector('[data-lv-quick-status]');
   const body = dialog.querySelector('[data-lv-quick-body]');
   body.replaceChildren();
-  status.textContent = 'Loading product…';
+  status.textContent = (config.copyLoadPreview || 'Loading product…');
   if (!dialog.open) {
     try { dialog.showModal(); lockScroll(dialog); }
     catch { unlockScroll(dialog); location.assign(trigger.href); return; }
@@ -402,8 +404,8 @@ async function openQuickView(trigger, dialog) {
     syncQuickVariant(body);
   } catch (error) {
     if (error.name === 'AbortError' || revision !== quickRevision || !dialog.open) return;
-    status.textContent = 'Could not load product preview.';
-    const link = element('a', 'lv-text-link', 'Open product page');
+    status.textContent = (config.copyFailedPreview || 'Could not load product preview.');
+    const link = element('a', 'lv-text-link', (config.copyOpenProduct || 'Open product page'));
     link.href = trigger.href;
     body.replaceChildren(link);
   }
@@ -495,7 +497,7 @@ document.addEventListener('submit', async (event) => {
   const error = form.querySelector('[data-lv-form-error]');
   const originalText = button?.textContent;
   form.setAttribute('aria-busy', 'true');
-  if (button) { button.disabled = true; button.textContent = 'Adding…'; }
+  if (button) { button.disabled = true; button.textContent = (config.copyAdding || 'Adding…'); }
   if (error) error.hidden = true;
   try {
     const data = new FormData(form);
