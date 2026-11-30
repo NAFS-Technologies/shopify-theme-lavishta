@@ -1,0 +1,35 @@
+{% doc %}
+  Server-rendered quick view for standard purchases. Complex purchase types remain on the product page.
+  @param {product} product - Product to preview.
+{% enddoc %}
+<div class="lv-quick-view-content">
+  <div class="lv-quick-view-media">
+    {% assign variant = product.selected_or_first_available_variant %}
+    {% assign quick_image = variant.featured_image | default: product.featured_image %}
+    {% if quick_image %}{% assign quick_alt = quick_image.alt | default: product.title %}{{ quick_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '320, 480, 720, 900', sizes: '(min-width: 750px) 40vw, 90vw', class: 'lv-quick-image', alt: quick_alt }}{% endif %}
+  </div>
+  <div class="lv-quick-view-details">
+    {% assign variant = product.selected_or_first_available_variant %}
+    <p class="lv-card__vendor">{{ product.vendor | escape }}</p>
+    <h3>{{ product.title | escape }}</h3>
+    <p data-lv-quick-price class="lv-quick-price">{{ variant.price | money }}</p>
+    {% assign facts = product.metafields.lavishta.key_ingredients.value %}
+    {% if facts != blank %}<p>{{ facts | join: ' · ' | escape }}</p>{% endif %}
+    {% if product.available and product.requires_selling_plan == false and product.selling_plan_groups.size == 0 and product.gift_card? == false and product.variants_count <= 100 %}
+      {% assign form_id = 'lv-quick-' | append: product.id %}
+      {% form 'product', product, id: form_id, data-lv-product-form: '', class: 'lv-quick-form' %}
+        <label for="{{ form_id }}-variant">{% if product.has_only_default_variant %}Product{% else %}Choose option{% endif %}</label>
+        <select id="{{ form_id }}-variant" name="id" data-lv-quick-variant>
+          {% for item in product.variants %}
+            <option value="{{ item.id }}" {% if item.id == variant.id %}selected{% endif %} {% unless item.available %}disabled{% endunless %} data-price="{{ item.price | money | strip_html | escape }}"{% assign option_image = item.featured_image | default: product.featured_image %}{% if option_image != blank %} data-image="{{ option_image | image_url: width: 900 }}" data-image-alt="{{ option_image.alt | default: product.title | escape }}"{% endif %} data-min="{{ item.quantity_rule.min | default: 1 }}" data-step="{{ item.quantity_rule.increment | default: 1 }}" data-max="{{ item.quantity_rule.max }}">{% if product.has_only_default_variant %}{{ product.metafields.lavishta.volume.value | default: 'Standard' | escape }}{% else %}{{ item.title | escape }}{% endif %}{% unless item.available %} — Sold out{% endunless %}</option>
+          {% endfor %}
+        </select>
+        <label for="{{ form_id }}-quantity">Quantity</label>
+        <input type="number" id="{{ form_id }}-quantity" name="quantity" min="{{ variant.quantity_rule.min | default: 1 }}" step="{{ variant.quantity_rule.increment | default: 1 }}" {% if variant.quantity_rule.max != blank %}max="{{ variant.quantity_rule.max }}"{% endif %} value="{{ variant.quantity_rule.min | default: 1 }}" inputmode="numeric" required>
+        <button type="submit" class="lv-button">Add to bag</button>
+        <p data-lv-form-error role="alert" hidden></p>
+      {% endform %}
+    {% elsif product.available == false %}<p>Currently sold out.</p>{% else %}<p>Choose purchase options on the product page.</p>{% endif %}
+    <a class="lv-text-link" href="{{ product.url }}">View full product details</a>
+  </div>
+</div>

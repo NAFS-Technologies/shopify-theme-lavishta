@@ -27,11 +27,13 @@
     {{ 'lavishta-home.css' | asset_url | stylesheet_tag }}
     {{ 'lavishta-commerce.css' | asset_url | stylesheet_tag }}
     {{ 'lavishta-beauty.css' | asset_url | stylesheet_tag }}
+    {{ 'lavishta-refinement.css' | asset_url | stylesheet_tag }}
     {% style %}:root { --lv-accent: {{ settings.lv_accent | default: '#D90063' }}; }{% endstyle %}
     <script src="{{ 'lavishta.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-commerce.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-beauty.js' | asset_url }}" type="module"></script>
+    <script src="{{ 'lavishta-refinement.js' | asset_url }}" type="module"></script>
 
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}

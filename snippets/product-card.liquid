@@ -113,7 +113,7 @@
     "
   >
     {{ children }}
-    {% if product != blank %}{% render 'lv-product-actions', product: product %}{% endif %}
+    {% if product != blank %}{% render 'lv-product-actions', product: product, quick_view: true %}{% endif %}
   </div>
 </product-card>
 

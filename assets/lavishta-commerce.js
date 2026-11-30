@@ -12,6 +12,8 @@ let noticeTimer;
 let suggestionsTimer;
 let suggestionsController;
 let cloneSequence = 0;
+let quickController;
+let quickRevision = 0;
 const enabled = (kind) => config[kind] !== 'false';
 
 function announce(message) {
@@ -373,9 +375,81 @@ class BeautyBundle extends HTMLElement {
   }
 }
 
+async function openQuickView(trigger, dialog) {
+  const revision = ++quickRevision;
+  quickController?.abort();
+  quickController = new AbortController();
+  previousFocus.set(dialog, trigger);
+  const status = dialog.querySelector('[data-lv-quick-status]');
+  const body = dialog.querySelector('[data-lv-quick-body]');
+  body.replaceChildren();
+  status.textContent = 'Loading product…';
+  if (!dialog.open) {
+    try { dialog.showModal(); lockScroll(dialog); }
+    catch { unlockScroll(dialog); location.assign(trigger.href); return; }
+  }
+  dialog.querySelector('[data-lv-close]')?.focus();
+  try {
+    // Quick view must not reuse stale inventory/pricing from saved lists.
+    const handle = trigger.dataset.lvQuickView;
+    cardCache.delete(handle);
+    const fragment = await fetchProduct(handle, quickController.signal);
+    if (revision !== quickRevision || !dialog.open) return;
+    const content = fragment.querySelector('template[data-lv-quick-content]');
+    if (!content) throw new Error('Preview unavailable.');
+    body.replaceChildren(uniqueClone(content.content));
+    status.textContent = '';
+    syncQuickVariant(body);
+  } catch (error) {
+    if (error.name === 'AbortError' || revision !== quickRevision || !dialog.open) return;
+    status.textContent = 'Could not load product preview.';
+    const link = element('a', 'lv-text-link', 'Open product page');
+    link.href = trigger.href;
+    body.replaceChildren(link);
+  }
+}
+
+function syncQuickVariant(scope) {
+  const select = scope.querySelector('[data-lv-quick-variant]');
+  const option = select?.selectedOptions[0];
+  const quantity = scope.querySelector('input[name="quantity"]');
+  if (!option || !quantity) return;
+  quantity.min = option.dataset.min || '1';
+  quantity.step = option.dataset.step || '1';
+  if (option.dataset.max) quantity.max = option.dataset.max;
+  else quantity.removeAttribute('max');
+  quantity.value = quantity.min;
+  const price = scope.querySelector('[data-lv-quick-price]');
+  if (price) price.textContent = option.dataset.price;
+  const image = scope.querySelector('.lv-quick-image');
+  if (image && option.dataset.image) {
+    if (image.getAttribute('src') !== option.dataset.image) { image.removeAttribute('srcset'); image.src = option.dataset.image; }
+    image.alt = option.dataset.imageAlt || '';
+  }
+  const button = scope.querySelector('[type="submit"]');
+  if (button) button.disabled = option.disabled;
+}
+
+document.addEventListener('change', (event) => {
+  if (event.target instanceof Element && event.target.matches('[data-lv-quick-variant]')) {
+    const dialog = event.target.closest('#lv-quick-view-dialog');
+    if (dialog) syncQuickVariant(dialog);
+  }
+});
+
+// Capture before Horizon card navigation and product view-transition listeners.
+document.addEventListener('click', (event) => {
+  const trigger = event.target instanceof Element ? event.target.closest('[data-lv-quick-view]') : null;
+  const dialog = document.getElementById('lv-quick-view-dialog');
+  if (!trigger || !dialog || typeof dialog.showModal !== 'function' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  event.stopPropagation();
+  openQuickView(trigger, dialog);
+}, true);
+
 document.addEventListener('click', (event) => {
   const target = event.target instanceof Element ? event.target : null;
-  const saveButton = target?.closest('[data-lv-save], [data-lv-compare]');
+   const saveButton = target?.closest('[data-lv-save], [data-lv-compare]');
   if (saveButton) {
     event.preventDefault();
     event.stopPropagation();
@@ -449,6 +523,7 @@ document.querySelectorAll('dialog.lv-commerce-dialog').forEach((dialog) => {
   dialog.addEventListener('close', () => {
     // An unrelated drawer can keep its own scroll lock after this owner closes.
     if (dialog.open) return;
+    if (dialog.id === 'lv-quick-view-dialog') { quickRevision++; quickController?.abort(); }
     unlockScroll(dialog);
     const trigger = previousFocus.get(dialog);
     if (trigger?.isConnected) trigger.focus({ preventScroll: true });

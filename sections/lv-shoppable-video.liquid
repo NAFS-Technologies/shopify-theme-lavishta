@@ -1,0 +1,112 @@
+{% assign configured_count = 0 %}
+{% for block in section.blocks %}
+  {% if block.settings.video != blank and block.settings.product != blank %}{% assign configured_count = configured_count | plus: 1 %}{% endif %}
+{% endfor %}
+{% if configured_count > 0 or request.design_mode %}
+<section class="lv-container lv-section lv-video-section" aria-labelledby="lv-video-{{ section.id }}">
+  <div class="lv-section-heading"><h2 id="lv-video-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2></div>
+  <div class="lv-video-rail">
+    {% for block in section.blocks %}
+      {% assign featured_product = block.settings.product %}
+      {% if block.settings.video != blank and featured_product != blank or request.design_mode %}
+        <article class="lv-video-tile" {{ block.shopify_attributes }}>
+          {% if block.settings.video != blank %}
+            <video controls playsinline preload="none" class="lv-video-tile__video" {% if block.settings.video.preview_image != blank %}poster="{{ block.settings.video.preview_image | image_url: width: 600 }}"{% endif %} aria-label="{{ block.settings.title | default: featured_product.title | escape }}">
+              {% for source in block.settings.video.sources %}<source src="{{ source.url | escape }}" type="{{ source.mime_type | escape }}">{% endfor %}
+              {% if block.settings.captions != blank %}<track kind="captions" src="{{ block.settings.captions }}" srclang="{{ block.settings.language | escape }}" label="{{ block.settings.language | escape }}" default>{% endif %}
+            </video>
+          {% else %}<p class="lv-editor-note">Select a Shopify-hosted video.</p>{% endif %}
+          {% if block.settings.title != blank %}<h3>{{ block.settings.title | escape }}</h3>{% endif %}
+          {% if block.settings.transcript != blank %}<details class="lv-video-transcript"><summary>Transcript</summary><p>{{ block.settings.transcript | escape | newline_to_br }}</p></details>{% endif %}
+          {% if featured_product != blank %}<a class="lv-video-product" href="{{ featured_product.url }}">{% if featured_product.featured_image %}{{ featured_product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80, 160', sizes: '64px', alt: '' }}{% endif %}<span>{{ featured_product.title | escape }}<strong>{{ featured_product.price | money }}</strong></span></a>{% elsif request.design_mode %}<p class="lv-editor-note">Select a product to link.</p>{% endif %}
+        </article>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% schema %}
+{
+  "name": "Lavishta shoppable video",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Beauty in action"
+    }
+  ],
+  "max_blocks": 12,
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Product video",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Accessible video title"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Shopify-hosted video"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Linked product"
+        },
+        {
+          "type": "url",
+          "id": "captions",
+          "label": "WebVTT captions URL (same-origin or CORS-enabled)"
+        },
+        {
+          "type": "text",
+          "id": "language",
+          "label": "Caption language code",
+          "default": "en"
+        },
+        {
+          "type": "textarea",
+          "id": "transcript",
+          "label": "Transcript / visual description"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lavishta shoppable reels",
+      "settings": {},
+      "blocks": [
+        {
+          "type": "video"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "video"
+        }
+      ]
+    },
+    {
+      "name": "Lavishta beauty tutorials",
+      "settings": {
+        "heading": "Beauty tutorials"
+      },
+      "blocks": [
+        {
+          "type": "video"
+        },
+        {
+          "type": "video"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

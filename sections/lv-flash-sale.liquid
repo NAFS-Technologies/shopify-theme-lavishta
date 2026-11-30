@@ -1,0 +1,63 @@
+{% assign deal_collection = section.settings.collection | default: settings.lv_sale_collection %}
+{% assign deal_end = section.settings.ends_at | date: '%s' | plus: 0 %}
+{% assign current_epoch = 'now' | date: '%s' | plus: 0 %}
+{% if request.design_mode or deal_collection != blank and section.settings.ends_at != blank and deal_end > current_epoch %}
+  <section class="lv-container lv-section lv-flash-section" {% unless request.design_mode %}hidden{% endunless %} data-lv-deadline="{{ section.settings.ends_at | escape }}" aria-labelledby="lv-flash-{{ section.id }}">
+    <div class="lv-flash-header"><div><h2 id="lv-flash-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}</div>
+      <div class="lv-flash-timer" data-lv-deadline-clock aria-label="Campaign time remaining" hidden>
+        {% assign units = 'days,hours,minutes,seconds' | split: ',' %}{% for unit in units %}<span><b data-lv-deadline-unit>00</b><small>{% assign translation_key = 'lavishta.promotion.' | append: unit %}{{ translation_key | t }}</small></span>{% endfor %}
+      </div>
+      {% if deal_collection != blank %}<a class="lv-text-link" href="{{ deal_collection.url }}">View collection</a>{% endif %}
+    </div>
+    {% if deal_collection != blank %}<div class="lv-product-rail lv-merch-rail">{% for product in deal_collection.products limit: section.settings.product_limit %}{% render 'lv-product-card', product: product, index: forloop.index %}{% endfor %}</div>{% elsif request.design_mode %}<p class="lv-editor-note">Select an offer collection and an ISO 8601 expiry with timezone. Configure the actual discount in Shopify.</p>{% endif %}
+  </section>
+{% endif %}
+{% schema %}
+{
+  "name": "Lavishta timed campaign",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Limited-time offers"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Campaign collection"
+    },
+    {
+      "type": "text",
+      "id": "ends_at",
+      "label": "Expiry (ISO 8601 with timezone)",
+      "info": "Example: 2027-01-31T23:59:00+06:00. Display only: configure matching discounts in Shopify."
+    },
+    {
+      "type": "range",
+      "id": "product_limit",
+      "label": "Product limit",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lavishta flash sale",
+      "settings": {}
+    },
+    {
+      "name": "Lavishta countdown campaign",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

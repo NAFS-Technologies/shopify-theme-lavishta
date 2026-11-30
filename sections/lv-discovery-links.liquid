@@ -1,0 +1,182 @@
+{% assign configured_count = 0 %}
+{% for block in section.blocks %}
+  {% if block.settings.link != blank or block.settings.collection != blank %}{% assign configured_count = configured_count | plus: 1 %}{% endif %}
+{% endfor %}
+{% if configured_count > 0 or request.design_mode %}
+<section class="lv-container lv-section lv-discovery-links" aria-labelledby="lv-links-{{ section.id }}">
+  <div class="lv-section-heading"><div><h2 id="lv-links-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div></div>
+  <ul class="lv-discovery-links__rail" role="list" style="--lv-link-columns: {{ section.settings.columns }};">
+    {% for block in section.blocks %}
+      {% assign target = block.settings.link | default: block.settings.collection.url %}
+      {% assign art = block.settings.image | default: block.settings.collection.image %}
+      {% if target != blank or request.design_mode %}
+        <li {{ block.shopify_attributes }}>
+          {% if target != blank %}<a class="lv-discovery-link" href="{{ target }}">{% else %}<div class="lv-discovery-link">{% endif %}
+          {% if art != blank %}{{ art | image_url: width: 480 | image_tag: loading: 'lazy', widths: '160, 240, 360, 480', sizes: '(min-width: 990px) 160px, 35vw', class: 'lv-discovery-link__image', alt: '' }}{% endif %}
+          <span>{{ block.settings.title | default: block.settings.collection.title | escape }}</span>
+          {% if target != blank %}</a>{% else %}<small>Choose a collection or link.</small></div>{% endif %}
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% schema %}
+{
+  "name": "Lavishta discovery links",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Explore by category"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Desktop tiles",
+      "min": 3,
+      "max": 8,
+      "step": 1,
+      "default": 6
+    }
+  ],
+  "max_blocks": 12,
+  "blocks": [
+    {
+      "type": "link",
+      "name": "Discovery link",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Label"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Destination"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lavishta shop by skin type",
+      "settings": {
+        "heading": "Shop by skin type"
+      },
+      "blocks": [
+        {
+          "type": "link"
+        },
+        {
+          "type": "link"
+        },
+        {
+          "type": "link"
+        },
+        {
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "name": "Lavishta shop by ingredient",
+      "settings": {
+        "heading": "Shop by ingredient"
+      },
+      "blocks": [
+        {
+          "type": "link"
+        },
+        {
+          "type": "link"
+        },
+        {
+          "type": "link"
+        },
+        {
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "name": "Lavishta shop by country",
+      "settings": {
+        "heading": "Shop by country"
+      },
+      "blocks": [
+        {
+          "type": "link"
+        },
+        {
+          "type": "link"
+        },
+        {
+          "type": "link"
+        },
+        {
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "name": "Lavishta shop by concern",
+      "settings": {
+        "heading": "Shop by concern"
+      },
+      "blocks": [
+        {
+          "type": "link"
+        },
+        {
+          "type": "link"
+        },
+        {
+          "type": "link"
+        },
+        {
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "name": "Lavishta shop by category",
+      "settings": {
+        "heading": "Shop by category"
+      },
+      "blocks": [
+        {
+          "type": "link"
+        },
+        {
+          "type": "link"
+        },
+        {
+          "type": "link"
+        },
+        {
+          "type": "link"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
