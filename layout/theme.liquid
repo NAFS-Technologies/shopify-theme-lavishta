@@ -24,13 +24,6 @@
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
     {{ 'lavishta.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-home.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-commerce.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-beauty.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-refinement.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-experience.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-premium.css' | asset_url | stylesheet_tag }}
-    {% if settings.lv_custom_navigation or request.design_mode %}{{ 'lavishta-side-menu.css' | asset_url | stylesheet_tag }}{% endif %}
     {% style %}:root { --lv-accent: {{ settings.lv_accent | default: '#D90063' }}; }{% endstyle %}
     <script src="{{ 'lavishta.js' | asset_url }}" type="module"></script>
     {% if request.design_mode %}<script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>{% endif %}

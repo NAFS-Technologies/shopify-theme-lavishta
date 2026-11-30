@@ -39,7 +39,7 @@ test('cart quantity validation rejects missing and malformed data',()=>{
 test('mobile layout keeps native server links, real cart count and desktop-only secondary product imagery',async()=>{
   const shell=await readFile(new URL('../snippets/lv-navigation-shell.liquid',import.meta.url),'utf8');
   const card=await readFile(new URL('../snippets/lv-product-card.liquid',import.meta.url),'utf8');
-  const css=await readFile(new URL('../assets/lavishta-premium.css',import.meta.url),'utf8');
+  const css=await readFile(new URL('../assets/lavishta.css',import.meta.url),'utf8');
   assert.match(shell,/data-lv-cart-count/);assert.match(shell,/cart\.item_count/);
   assert.match(shell,/render 'lv-side-menu'/);assert.match(shell,/routes\.cart_url/);
   assert.match(card,/media="\(hover: hover\) and \(pointer: fine\)"/);
