@@ -137,10 +137,17 @@
         "padding-block-start": 32,
         "padding-block-end": 84
       }
+    },
+    "lv_contact_links": {
+      "type": "lv-support-links",
+      "settings": {
+        "heading": "Find help quickly"
+      }
     }
   },
   "order": [
     "main",
+    "lv_contact_links",
     "form"
   ]
 }

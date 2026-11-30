@@ -1,0 +1,7 @@
+{% if settings.lv_rewards_url != blank or settings.lv_account_reorder_url != blank or settings.lv_account_wishlist_url != blank %}
+  <ul class="lv-account-discovery" role="list">
+    {% if shop.customer_accounts_enabled and settings.lv_account_reorder_url != blank %}<li><a href="{{ settings.lv_account_reorder_url }}">{% if request.locale.iso_code == 'bn' %}আগের কেনাকাটা আবার করুন{% else %}Reorder previous purchases{% endif %}</a></li>{% endif %}
+    {% if settings.lv_rewards_url != blank %}<li><a href="{{ settings.lv_rewards_url }}">{% if request.locale.iso_code == 'bn' %}রিওয়ার্ডস{% else %}Rewards{% endif %}</a></li>{% endif %}
+    {% if settings.lv_account_wishlist_url != blank %}<li><a href="{{ settings.lv_account_wishlist_url }}">{% if request.locale.iso_code == 'bn' %}অ্যাকাউন্টের পছন্দের তালিকা{% else %}Account wishlist{% endif %}</a></li>{% endif %}
+  </ul>
+{% endif %}

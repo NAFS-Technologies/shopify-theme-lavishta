@@ -21,7 +21,7 @@
       {% endfor %}
     </div>
     {% if page.content != blank %}<div class="lv-about__extra rte">{{ page.content }}</div>{% endif %}
-    <div class="lv-about__signoff"><p>Find your everyday. Discover your next favourite.</p><a class="lv-button" href="{{ routes.all_products_collection_url }}">Explore Lavishta</a></div>
+    <div class="lv-about__signoff"><p>{% if request.locale.iso_code == 'bn' %}দৈনন্দিন প্রয়োজনের পণ্য ও নতুন পছন্দ খুঁজে নিন।{% else %}Find your everyday. Discover your next favourite.{% endif %}</p><a class="lv-button" href="{{ routes.all_products_collection_url }}">{% if request.locale.iso_code == 'bn' %}Lavishta ঘুরে দেখুন{% else %}Explore Lavishta{% endif %}</a></div>
   </div>
 </section>
 

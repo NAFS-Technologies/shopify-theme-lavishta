@@ -1,0 +1,64 @@
+{
+  "sections": {
+    "intro": {
+      "type": "lv-discovery-intro",
+      "settings": {
+        "heading": "Explore the campaign"
+      }
+    },
+    "campaigns": {
+      "type": "lv-promo-grid",
+      "settings": {
+        "heading": "Current offers"
+      },
+      "blocks": {
+        "first": {
+          "type": "tile",
+          "settings": {}
+        },
+        "second": {
+          "type": "tile",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "first",
+        "second"
+      ]
+    },
+    "products": {
+      "type": "lv-merch-rail",
+      "settings": {
+        "heading": "Shop the campaign"
+      }
+    },
+    "terms": {
+      "type": "lv-offer-terms",
+      "settings": {
+        "heading": "Offer terms"
+      }
+    },
+    "set": {
+      "type": "lv-bundle",
+      "settings": {
+        "heading": "Build your set",
+        "min_picks": 2,
+        "max_picks": 4
+      }
+    },
+    "apps": {
+      "type": "lv-app-integrations",
+      "settings": {
+        "scope": "always"
+      }
+    }
+  },
+  "order": [
+    "intro",
+    "campaigns",
+    "products",
+    "terms",
+    "set",
+    "apps"
+  ]
+}

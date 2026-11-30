@@ -23,6 +23,7 @@
   <dialog id="lv-wishlist-dialog" class="lv-commerce-dialog" aria-labelledby="lv-wishlist-title">
     <div class="lv-commerce-dialog__top"><div><p class="lv-eyebrow">{{ 'lavishta.shopping.wishlist_eyebrow' | t }}</p><h2 id="lv-wishlist-title">{{ 'lavishta.shopping.wishlist' | t }}</h2></div><button type="button" class="lv-icon-button" data-lv-close aria-label="{{ 'lavishta.actions.close' | t | escape }}">{{ 'icon-close.svg' | inline_asset_content }}</button></div>
     <p class="lv-commerce-dialog__intro">{{ 'lavishta.shopping.wishlist_intro' | t }}</p>
+    {% if settings.lv_account_wishlist_url != blank %}<a class="lv-text-link" href="{{ settings.lv_account_wishlist_url }}">{% if request.locale.iso_code == 'bn' %}অ্যাকাউন্টের পছন্দের তালিকা দেখুন{% else %}Open your account wishlist{% endif %}</a>{% endif %}
     <lv-saved-products data-mode="wishlist"><p data-lv-list-status role="status"></p><div data-lv-list-content class="lv-saved-grid"></div><div data-lv-list-empty class="lv-saved-empty" hidden><h3>{{ 'lavishta.shopping.wishlist_empty' | t }}</h3><p>{{ 'lavishta.shopping.wishlist_hint' | t }}</p><a class="lv-button" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.shopping.explore' | t }}</a></div></lv-saved-products>
   </dialog>
 {%- endif -%}
