@@ -153,6 +153,7 @@
     <div class="lv-sm-utilities">
       {% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">{% render 'lv-icon', name: 'account' %}<span>{{ 'lavishta.navigation.account' | t }}</span></a>{% endif %}
       {% if settings.lv_wishlist %}<button type="button" data-lv-open="wishlist" aria-controls="lv-wishlist-dialog" aria-haspopup="dialog">{% render 'lv-icon', name: 'heart' %}<span>{{ 'lavishta.navigation.saved' | t }} <span data-lv-count="wishlist" hidden></span></span></button>{% endif %}
+      {% if settings.lv_compare %}<button type="button" data-lv-open="compare" aria-controls="lv-compare-dialog" aria-haspopup="dialog">{% render 'lv-icon', name: 'compare' %}<span>{% if bn %}তুলনা{% else %}Compare{% endif %}</span></button>{% endif %}
       {% if settings.lv_store_page != blank %}<a href="{{ settings.lv_store_page.url }}">{% render 'lv-icon', name: 'pin' %}<span>{% if bn %}স্টোর{% else %}Visit us{% endif %}</span></a>{% endif %}
     </div>
   </footer>

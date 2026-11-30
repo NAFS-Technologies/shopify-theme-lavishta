@@ -11,6 +11,9 @@
           assign category_product = block.settings.collection.products | where: 'available', true | first
           assign category_image = category_product.featured_image
         endif
+        if section.settings.image_style == 'icons'
+          assign category_image = blank
+        endif
         assign query = block.settings.search_term | default: block.settings.label | url_encode
         assign fallback_url = routes.search_url | append: '?type=product&q=' | append: query
         assign category_url = block.settings.link | default: block.settings.collection.url | default: fallback_url
@@ -44,7 +47,7 @@
 {% schema %}
 {
   "name":"Lavishta categories","tag":"section","max_blocks":12,
-  "settings":[{"type":"text","id":"eyebrow","label":"Eyebrow"},{"type":"text","id":"heading","label":"Heading","default":"What are you looking for?"},{"type":"checkbox","id":"use_collection_product_image","label":"Use a real collection product photo when no category image is set","default":true},{"type":"text","id":"link_label","label":"Link label","default":"Shop all beauty"},{"type":"url","id":"link","label":"Link"}],
+  "settings":[{"type":"text","id":"eyebrow","label":"Eyebrow"},{"type":"text","id":"heading","label":"Heading","default":"What are you looking for?"},{"type":"select","id":"image_style","label":"Category visual style","options":[{"value":"icons","label":"Consistent line icons"},{"value":"photos","label":"Approved category photographs"}],"default":"icons"},{"type":"checkbox","id":"use_collection_product_image","label":"Use a real collection product photo when no category image is set","default":true},{"type":"text","id":"link_label","label":"Link label","default":"Shop all beauty"},{"type":"url","id":"link","label":"Link"}],
   "blocks":[{"type":"category","name":"Category","settings":[{"type":"text","id":"label","label":"Category name","default":"Skincare"},{"type":"collection","id":"collection","label":"Collection"},{"type":"image_picker","id":"image","label":"Category image"},{"type":"url","id":"link","label":"Custom link"},{"type":"text","id":"search_term","label":"Fallback search term"},{"type":"select","id":"icon","label":"Illustration when no image","default":"skincare","options":[{"value":"skincare","label":"Skincare"},{"value":"sun","label":"Suncare"},{"value":"lipstick","label":"Makeup"},{"value":"hair","label":"Hair"},{"value":"body","label":"Body"},{"value":"eyes","label":"Eyes"},{"value":"tools","label":"Tools"},{"value":"fragrance","label":"Fragrance"}]},{"type":"select","id":"tone","label":"Background","default":"rose","options":[{"value":"rose","label":"Rose"},{"value":"lilac","label":"Lilac"},{"value":"peach","label":"Peach"},{"value":"mint","label":"Mint"}]}]}],
   "presets":[{"name":"Lavishta categories","blocks":[{"type":"category","settings":{"label":"Skincare","icon":"skincare","tone":"rose"}},{"type":"category","settings":{"label":"Sunscreen","icon":"sun","tone":"peach"}},{"type":"category","settings":{"label":"Makeup","icon":"lipstick","tone":"lilac"}},{"type":"category","settings":{"label":"Haircare","icon":"hair","tone":"mint"}},{"type":"category","settings":{"label":"Body care","icon":"body","tone":"peach"}},{"type":"category","settings":{"label":"Eye care","icon":"eyes","tone":"rose"}},{"type":"category","settings":{"label":"Beauty tools","icon":"tools","tone":"mint"}},{"type":"category","settings":{"label":"Fragrance","icon":"fragrance","tone":"lilac"}}]}]
 }

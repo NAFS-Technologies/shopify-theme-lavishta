@@ -18,7 +18,7 @@
       %}
       <li {{ block.shopify_attributes }}><a class="lv-brand" href="{{ brand_url }}">
         {% if block.settings.logo != blank %}{{ block.settings.logo | image_url: width: 400 | image_tag: widths: '180, 240, 400', sizes: '(min-width: 750px) 170px, 140px', loading: 'lazy', alt: block.settings.label }}{% else %}<span class="lv-brand__name lv-brand__name--{{ block.settings.style }}">{{ block.settings.label | escape }}</span>{% endif %}
-        {% if block.settings.caption != blank %}<span class="lv-brand__caption">{{ block.settings.caption | escape }}</span>{% endif %}
+        {% if section.settings.show_captions and block.settings.caption != blank %}<span class="lv-brand__caption">{{ block.settings.caption | escape }}</span>{% endif %}
       </a></li>
     {% endfor %}
   </ul>
@@ -26,7 +26,7 @@
 {% schema %}
 {
   "name":"Lavishta brand rail","tag":"section","max_blocks":24,
-  "settings":[{"type":"text","id":"eyebrow","label":"Eyebrow"},{"type":"text","id":"heading","label":"Heading","default":"The brands you come back for"},{"type":"text","id":"link_label","label":"Link label","default":"Explore all brands"},{"type":"url","id":"link","label":"Brand directory link"}],
+  "settings":[{"type":"text","id":"eyebrow","label":"Eyebrow"},{"type":"text","id":"heading","label":"Heading","default":"The brands you come back for"},{"type":"checkbox","id":"show_captions","label":"Show brand captions","default":false},{"type":"text","id":"link_label","label":"Link label","default":"Explore all brands"},{"type":"url","id":"link","label":"Brand directory link"}],
   "blocks":[{"type":"brand","name":"Brand","settings":[{"type":"text","id":"label","label":"Brand name","default":"COSRX"},{"type":"image_picker","id":"logo","label":"Official brand logo"},{"type":"collection","id":"collection","label":"Brand collection"},{"type":"url","id":"link","label":"Custom link"},{"type":"text","id":"caption","label":"Supporting text"},{"type":"select","id":"style","label":"Text style when no logo","default":"sans","options":[{"value":"sans","label":"Sans serif"},{"value":"serif","label":"Serif"},{"value":"light","label":"Light"}]}]}],
   "presets":[{"name":"Lavishta brand rail","blocks":[{"type":"brand","settings":{"label":"COSRX","style":"sans"}},{"type":"brand","settings":{"label":"Beauty of Joseon","style":"serif"}},{"type":"brand","settings":{"label":"ANUA","style":"light"}},{"type":"brand","settings":{"label":"SKIN1004","style":"sans"}},{"type":"brand","settings":{"label":"AXIS-Y","style":"sans"}},{"type":"brand","settings":{"label":"I'm From","style":"serif"}}]}]
 }

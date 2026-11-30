@@ -64,11 +64,11 @@
   {{- block.shopify_attributes -}}
 >
   {% if settings.lv_wishlist %}
-    <button class="lv-icon-button lv-header-extra lv-js-only" type="button" data-lv-open="wishlist" aria-label="{{ 'lavishta.navigation.saved' | t }}" aria-haspopup="dialog">
+    <button class="lv-icon-button lv-header-extra lv-header-extra--wishlist lv-js-only" type="button" data-lv-open="wishlist" aria-label="{{ 'lavishta.navigation.saved' | t }}" aria-haspopup="dialog">
       {% render 'lv-icon', name: 'heart' %}<span data-lv-count="wishlist" aria-hidden="true"></span>
     </button>
   {% endif %}
-  {% if settings.lv_compare %}
+  {% if settings.lv_compare and settings.lv_header_compare %}
     <button class="lv-icon-button lv-header-extra lv-header-extra--compare lv-js-only" type="button" data-lv-open="compare" aria-label="Compare products" aria-haspopup="dialog">
       {% render 'lv-icon', name: 'compare' %}<span data-lv-count="compare" aria-hidden="true"></span>
     </button>

@@ -3,14 +3,28 @@
   assign beauty = beauty_product.metafields.lavishta
 %}
 <div class="lv-beauty-summary-wrapper" {{ block.shopify_attributes }}>
-{% if beauty.skin_types.value != blank or beauty.concerns.value != blank or beauty.key_ingredients.value != blank or beauty.volume.value != blank or beauty.texture.value != blank or request.design_mode %}
+{% liquid
+  assign has_facts = false
+  if block.settings.show_skin_types and beauty.skin_types.value != blank
+    assign has_facts = true
+  elsif block.settings.show_concerns and beauty.concerns.value != blank
+    assign has_facts = true
+  elsif block.settings.show_ingredients and beauty.key_ingredients.value != blank
+    assign has_facts = true
+  elsif block.settings.show_format
+    if beauty.volume.value != blank or beauty.texture.value != blank
+      assign has_facts = true
+    endif
+  endif
+%}
+{% if has_facts or request.design_mode %}
   <div class="lv-beauty-summary">
-    {% if beauty.volume.value != blank or beauty.texture.value != blank %}
+    {% if block.settings.show_format %}{% if beauty.volume.value != blank or beauty.texture.value != blank %}
       <p class="lv-beauty-summary__format">
         {% if beauty.volume.value != blank %}<span>{{ beauty.volume.value | escape }}</span>{% endif %}
         {% if beauty.texture.value != blank %}<span>{{ beauty.texture.value | escape }}</span>{% endif %}
       </p>
-    {% endif %}
+    {% endif %}{% endif %}
     <dl class="lv-beauty-summary__facts">
       {% if block.settings.show_skin_types and beauty.skin_types.value != blank %}
         <div><dt>{{ 'lavishta.shopping.skin_type' | t }}</dt><dd>{{ beauty.skin_types.value | join: ', ' | escape }}</dd></div>
@@ -40,6 +54,7 @@
   "tag": null,
   "settings": [
     { "type": "paragraph", "content": "Uses product metafields in the lavishta namespace. Empty fields are hidden automatically." },
+    { "type": "checkbox", "id": "show_format", "label": "Show size and texture", "default": true },
     { "type": "checkbox", "id": "show_skin_types", "label": "Show skin types", "default": true },
     { "type": "checkbox", "id": "show_concerns", "label": "Show concerns", "default": true },
     { "type": "checkbox", "id": "show_ingredients", "label": "Show key ingredients", "default": true },
