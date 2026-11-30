@@ -44,27 +44,29 @@
       {% render 'lv-card-vendor', product: product %}
       <h3 class="lv-card__title"><a href="{{ product.url }}">{% render 'lv-display-title', product: product %}</a></h3>
       {% if product.metafields.lavishta.display_title.value != blank and product.metafields.lavishta.volume.value != blank %}<p class="lv-card__volume">{{ product.metafields.lavishta.volume.value | escape }}</p>{% elsif direct_add and product.has_only_default_variant == false %}{% unless product.title contains chosen_variant.title %}<p class="lv-card__volume">{{ chosen_variant.title | escape }}</p>{% endunless %}{% endif %}
-      <div class="lv-card__price">
-        <span>{% if product.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}{% render 'lv-money', amount: product.price %}</span>
-        {%- if discounted -%}<s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: product.compare_at_price %}</s>{%- endif -%}
-      </div>
       {%- if chosen_variant.unit_price_measurement -%}
         <small class="lv-card__unit-price">{% render 'lv-money', amount: chosen_variant.unit_price %} / {% if chosen_variant.unit_price_measurement.reference_value != 1 %}{{ chosen_variant.unit_price_measurement.reference_value }}{% endif %}{{ chosen_variant.unit_price_measurement.reference_unit }}</small>
       {%- endif -%}
       {% render 'lv-card-rating', product: product %}
       {% render 'lv-product-promo-label', product: product %}
     </div>
+    <div class="lv-v6-price-row">
+      <div class="lv-card__price">
+        <span>{% if product.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}{% render 'lv-money', amount: product.price %}</span>
+        {%- if discounted -%}<s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: product.compare_at_price %}</s>{%- endif -%}
+      </div>
     <div class="lv-retail-card-action">
       {%- if direct_add -%}
         {% form 'product', product, id: card_form_id, data-lv-product-form: '', class: 'lv-card__form' %}
           <input type="hidden" name="id" value="{{ chosen_variant.id }}">
           <input type="hidden" name="quantity" value="{{ chosen_variant.quantity_rule.min | default: 1 }}">
-          <button type="submit" name="add" class="lv-card__add" aria-label="{{ 'lavishta.shopping.add_product' | t: title: product.title | escape }}">{{ 'lavishta.shopping.add_to_bag' | t }}</button>
+          <button type="submit" name="add" class="lv-card__add" aria-label="{{ 'lavishta.shopping.add_product' | t: title: product.title | escape }}">{% render 'lv-icon', name: 'plus' %}<span class="visually-hidden">{{ 'lavishta.shopping.add_to_bag' | t }}</span></button>
           <p data-lv-form-error class="lv-card__error" role="alert" hidden></p>
         {% endform %}
       {%- else -%}
-        <a class="lv-card__add" href="{{ product.url }}" {% if settings.lv_quick_view and product.available %}data-lv-quick-view="{{ product.handle | escape }}" aria-haspopup="dialog"{% endif %}>{% if product.available %}{{ 'lavishta.shopping.choose_options' | t }}{% else %}{{ 'lavishta.shopping.view_product' | t }}{% endif %}</a>
+        <a class="lv-card__add" href="{{ product.url }}" {% if settings.lv_quick_view and product.available %}data-lv-quick-view="{{ product.handle | escape }}" aria-haspopup="dialog"{% endif %} aria-label="{% if product.available %}{{ 'lavishta.shopping.choose_options' | t }}{% else %}{{ 'lavishta.shopping.view_product' | t }}{% endif %}: {{ product.title | escape }}">{% if product.available %}{% render 'lv-icon', name: 'plus' %}{% else %}{% render 'lv-icon', name: 'arrow' %}{% endif %}</a>
       {%- endif -%}
+    </div>
     </div>
   </article>
 {%- endif -%}

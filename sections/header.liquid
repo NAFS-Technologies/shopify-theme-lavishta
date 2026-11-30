@@ -498,6 +498,9 @@
     {% endif %}
   {% endfor %}
 
+  {% if section.settings.show_search and settings.lv_custom_navigation %}
+    <div class="lv-v6-mobile-search"><search-button><button class="lv-v6-search-field" type="button" on:click="#search-modal/showDialog" aria-haspopup="dialog" aria-label="{{ 'content.search_input_label' | t }}"><span>{{ 'lavishta.navigation.search_placeholder' | t }}</span><span class="lv-v6-search-icon">{% render 'lv-icon', name: 'search' %}</span></button></search-button></div>
+  {% endif %}
   {% if has_navigation_bar %}
     <div class="header__row header__navigation-bar-row">
       {{ navigation_bar }}

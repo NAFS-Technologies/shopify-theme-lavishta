@@ -3,7 +3,7 @@
   {% if block.settings.link != blank or block.settings.collection != blank %}{% assign configured_count = configured_count | plus: 1 %}{% endif %}
 {% endfor %}
 {% if configured_count > 0 or request.design_mode %}
-<section class="lv-container lv-section lv-discovery-links" aria-labelledby="lv-links-{{ section.id }}">
+<section class="lv-container lv-section lv-discovery-links lv-v6-department-panel" aria-labelledby="lv-links-{{ section.id }}">
   <div class="lv-section-heading"><div><h2 id="lv-links-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div></div>
   <ul class="lv-discovery-links__rail" role="list" style="--lv-link-columns: {{ section.settings.columns }};">
     {% for block in section.blocks %}

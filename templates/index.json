@@ -28,7 +28,8 @@
             "visual_label": "",
             "tone": "rose",
             "image": "shopify://shop_images/lavishta-homepage-hero.jpg",
-            "mobile_image": "shopify://shop_images/lavishta-hero-mobile.webp"
+            "mobile_image": "shopify://shop_images/lavishta-hero-mobile.webp",
+            "full_artwork": true
           }
         },
         "slide_2": {
@@ -96,11 +97,15 @@
         "accessible_name": "Discover Lavishta beauty",
         "autoplay": false,
         "interval": 7,
-        "layout": "banner",
-        "show_eyebrow": false,
+        "layout": "split",
+        "show_eyebrow": true,
         "show_secondary": false,
         "campaign_artwork": false,
-        "visible_slides": 1
+        "visible_slides": 3,
+        "show_side_campaign": true,
+        "side_heading": "More beauty. Better value.",
+        "side_label": "Explore offers",
+        "side_collection": "lavishta-current-offers"
       }
     },
     "services": {
@@ -137,7 +142,7 @@
         "benefit_3"
       ],
       "settings": {},
-      "disabled": true
+      "disabled": false
     },
     "categories": {
       "type": "lv-categories",
@@ -245,11 +250,11 @@
       ],
       "settings": {
         "eyebrow": "",
-        "heading": "Categories",
+        "heading": "Explore categories",
         "link_label": "Shop all",
         "link": "",
-        "use_collection_product_image": false,
-        "image_style": "icons"
+        "use_collection_product_image": true,
+        "image_style": "photos"
       }
     },
     "discover": {
@@ -296,7 +301,7 @@
       ],
       "settings": {
         "eyebrow": "",
-        "heading": "Shop by department",
+        "heading": "Explore skincare and makeup",
         "body": "",
         "desktop_cards": 5,
         "mobile_cards": "2.25",
@@ -304,7 +309,7 @@
         "empty_heading": "Your next beauty favorite is on the way.",
         "empty_text": "Check back as we add more beauty discoveries."
       },
-      "disabled": true
+      "disabled": false
     },
     "brands": {
       "type": "lv-brands",
@@ -457,18 +462,18 @@
     "campaign": {
       "type": "lv-campaign",
       "settings": {
-        "eyebrow": "YOUR EVERYDAY ESSENTIAL",
-        "heading": "A good day starts\nwith SPF.",
+        "eyebrow": "SUN CARE",
+        "heading": "Every day is a sunscreen day.",
         "body": "Find a sunscreen that fits your routine, from lightweight formulas to everyday favorites.",
-        "button_label": "Explore sunscreens",
+        "button_label": "Shop sunscreen",
         "link": "",
         "search_term": "sunscreen",
-        "collection": "",
+        "collection": "lavishta-sunscreen",
         "product": "",
         "caption": "",
         "tone": "peach"
       },
-      "disabled": true
+      "disabled": false
     },
     "routine": {
       "type": "lv-routine",
@@ -539,9 +544,9 @@
     "lv_offers_rail": {
       "type": "lv-merch-rail",
       "settings": {
-        "heading": "Shop the offers",
+        "heading": "Beauty offers",
         "description": "",
-        "collection": "",
+        "collection": "lavishta-current-offers",
         "use_sale": true,
         "use_current_collection": false,
         "ranked": false,
@@ -550,7 +555,7 @@
         "mobile_cards": "2.25",
         "link_label": "View all"
       },
-      "disabled": true
+      "disabled": false
     },
     "lv_timed_campaign": {
       "type": "lv-flash-sale",
@@ -634,7 +639,7 @@
         "description": "",
         "columns": 6
       },
-      "disabled": true
+      "disabled": false
     },
     "lv_shoppable_edit": {
       "type": "lv-shoppable-image",
@@ -726,7 +731,7 @@
     "lv_v2_bestsellers": {
       "type": "lv-merch-rail",
       "settings": {
-        "heading": "Shop beauty",
+        "heading": "Discover beauty",
         "desktop_cards": 5,
         "mobile_cards": "2.25",
         "product_limit": 8,
@@ -811,27 +816,84 @@
         "page": "store",
         "description": ""
       }
+    },
+    "lv_v6_edits": {
+      "type": "lv-promo-grid",
+      "settings": {
+        "heading": "Explore beauty edits",
+        "columns": 3
+      },
+      "blocks": {
+        "skin": {
+          "type": "tile",
+          "settings": {
+            "title": "Everyday skincare",
+            "collection": "lavishta-skincare",
+            "button": "Shop skincare",
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
+            "tone": "sage"
+          }
+        },
+        "makeup": {
+          "type": "tile",
+          "settings": {
+            "title": "Find your colour",
+            "collection": "lavishta-makeup",
+            "button": "Shop makeup",
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
+            "tone": "rose"
+          }
+        },
+        "hair": {
+          "type": "tile",
+          "settings": {
+            "title": "Hair & body",
+            "collection": "lavishta-hair-body",
+            "button": "Explore essentials",
+            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
+            "tone": "blue"
+          }
+        }
+      },
+      "block_order": [
+        "skin",
+        "makeup",
+        "hair"
+      ]
+    },
+    "lv_v6_makeup": {
+      "type": "lv-merch-rail",
+      "settings": {
+        "heading": "Makeup favourites",
+        "collection": "lavishta-makeup",
+        "desktop_cards": 5,
+        "mobile_cards": "2.25",
+        "product_limit": 8,
+        "link_label": "View all"
+      }
     }
   },
   "order": [
     "hero",
     "categories",
-    "lv_v2_bestsellers",
-    "lv_v2_new",
-    "brands",
-    "lv_v2_store",
-    "campaign",
-    "lv_video_edit",
+    "lv_offers_rail",
+    "lv_v6_edits",
     "discover",
+    "brands",
+    "campaign",
+    "lv_v6_makeup",
+    "lv_ingredient_links",
+    "lv_v2_new",
+    "lv_v2_bestsellers",
+    "lv_v2_store",
+    "services",
+    "lv_video_edit",
     "lv_timed_campaign",
     "concerns",
     "lv_v2_discovery",
     "lv_guides",
     "recent",
-    "services",
     "routine",
-    "lv_offers_rail",
-    "lv_ingredient_links",
     "lv_shoppable_edit"
   ]
 }
