@@ -93,3 +93,7 @@
 #lv-menu-dialog .lv-menu-localization-controls select{width:auto;max-width:100%;min-width:0;min-height:44px;padding:4px 6px;font-size:.85rem}
 #lv-menu-dialog .lv-menu-localization-controls button{min-height:44px;padding:5px 12px}
 @media(max-height:500px){#lv-menu-dialog .lv-sm-header{padding-top:4px}#lv-menu-dialog .lv-sm-top{margin-bottom:2px}#lv-menu-dialog .lv-sm-search{min-height:44px;margin-bottom:4px}#lv-menu-dialog .lv-sm-footer{max-height:30dvh}}
+
+/* Keep the desktop trigger compact at tablet widths without clipping the mega panel. */
+.lv-theme .lv-desktop-navigation{min-width:0;gap:8px}
+@media(min-width:750px) and (max-width:989px){.lv-theme .lv-desktop-navigation .lv-nav-list--desktop{gap:12px}}
