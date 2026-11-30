@@ -18,14 +18,14 @@
     class="
       section
       {% if section.settings.background_color != blank %}color-custom-{{ section.id }}{% endif %}
-      blog-posts lv-retail-journal
+      blog-posts lv-retail-journal lv-page-journal
       spacing-style
       size-style
     "
     data-testid="blog-posts"
     style="{% render 'spacing-style', settings: section.settings %}"
   >
-    {% content_for 'blocks' %}
+    <header class="lv-page-journal-head">{% content_for 'blocks' %}{% if blog.tags.size > 0 %}<nav class="lv-page-journal-tags" aria-label="{% if request.locale.iso_code == 'bn' %}বিষয়{% else %}Topics{% endif %}"><a href="{{ blog.url }}"{% if current_tags == blank %} aria-current="page"{% endif %}>{% if request.locale.iso_code == 'bn' %}সব{% else %}All{% endif %}</a>{% for tag in blog.tags limit: 12 %}{{ tag | link_to_tag: tag }}{% endfor %}</nav>{% endif %}</header>
 
     <div
       ref="grid"

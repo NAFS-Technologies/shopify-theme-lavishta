@@ -1,8 +1,9 @@
 <section class="lv-container lv-section lv-offers-heading lv-retail-offers lv-page-offers-head">
-  <h1 class="lv-heading">{{ page.title | default: section.settings.heading | escape }}</h1>
+  <div class="lv-page-offers-copy"><p class="lv-page-kicker">{% if request.locale.iso_code == 'bn' %}বর্তমান অফার{% else %}Current offers{% endif %}</p><h1 class="lv-heading">{{ page.title | default: section.settings.heading | escape }}</h1>
   {% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}
   {% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}
-  {% if settings.lv_sale_collection != blank %}<a class="lv-button" href="{{ settings.lv_sale_collection.url }}">Browse offers</a>{% endif %}
+  {% if settings.lv_sale_collection != blank %}<a class="lv-button" href="{{ settings.lv_sale_collection.url }}">{% if request.locale.iso_code == 'bn' %}অফার দেখুন{% else %}Browse offers{% endif %}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}</div>
+  {% if settings.lv_sale_collection.image != blank %}<div class="lv-page-offers-art">{{ settings.lv_sale_collection.image | image_url: width: 900 | image_tag: widths: '360, 600, 900', sizes: '(min-width: 750px) 35vw, 100vw', loading: 'eager', alt: '' }}</div>{% endif %}
 </section>
 {% schema %}
 {

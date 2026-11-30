@@ -7,7 +7,7 @@
 <div
   class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
 ></div>
-<div class="section page-width-content lv-retail-document{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}">
+<div class="section page-width-content lv-retail-document lv-page-document{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}">
   <div
     class="
       spacing-style
@@ -22,6 +22,7 @@
     "
   >
     {% content_for 'blocks' %}
+    {% if template.suffix == blank %}<nav class="lv-page-document-links" aria-label="{{ 'lavishta.footer.help' | t }}"><a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}{% render 'lv-icon', name: 'arrow' %}</a>{% if pages.contact != blank %}<a class="lv-text-link" href="{{ pages.contact.url }}">{% if request.locale.iso_code == 'bn' %}যোগাযোগ{% else %}Contact us{% endif %}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}</nav>{% endif %}
   </div>
 </div>
 

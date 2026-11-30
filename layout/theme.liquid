@@ -25,6 +25,7 @@
     {%- render 'color-palette' -%}
     {{ 'lavishta.css' | asset_url | stylesheet_tag }}
     {{ 'lavishta-retail.css' | asset_url | stylesheet_tag }}
+    {{ 'lavishta-page-experiences.css' | asset_url | stylesheet_tag }}
     {% style %}:root { --lv-accent: {{ settings.lv_accent | default: '#D90063' }}; }{% endstyle %}
     <script src="{{ 'lavishta.js' | asset_url }}" type="module"></script>
     {% if request.design_mode %}<script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>{% endif %}

@@ -72,7 +72,8 @@
         "gap": 16,
         "padding-block-start": 24,
         "padding-block-end": 0
-      }
+      },
+      "disabled": true
     },
     "form": {
       "type": "section",
@@ -136,7 +137,8 @@
         "border_radius": 0,
         "padding-block-start": 20,
         "padding-block-end": 40
-      }
+      },
+      "disabled": true
     },
     "lv_contact_links": {
       "type": "lv-support-links",
@@ -146,10 +148,18 @@
         "show_account": true,
         "show_policies": true,
         "show_store": true
+      },
+      "disabled": true
+    },
+    "lv_contact": {
+      "type": "lv-contact",
+      "settings": {
+        "submit_label": "Send message"
       }
     }
   },
   "order": [
+    "lv_contact",
     "main",
     "form",
     "lv_contact_links"
