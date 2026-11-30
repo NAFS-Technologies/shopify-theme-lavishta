@@ -109,7 +109,14 @@
     "lv_cart_upsell_collection": "lavishta-pilot",
     "lv_menu": "lavishta-main-menu",
     "lv_offers_page": "offers",
-    "lv_sale_collection": "lavishta-pilot"
+    "lv_sale_collection": "lavishta-pilot",
+    "lv_section_motion": true,
+    "lv_section_spacing": "balanced",
+    "lv_quick_view": true,
+    "lv_menu_feature_image": "shopify://shop_images/lavishta-homepage-hero.jpg",
+    "lv_menu_feature_link": "/collections/lavishta-pilot",
+    "lv_menu_feature_label": "Explore beauty",
+    "lv_promo_frequency": "day"
   },
   "presets": {
     "Lavishta": {

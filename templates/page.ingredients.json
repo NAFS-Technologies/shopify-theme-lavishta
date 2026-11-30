@@ -26,31 +26,36 @@
         "ingredient_2": {
           "type": "ingredient",
           "settings": {
-            "name": "Centella"
+            "name": "Centella",
+            "collection": "centella"
           }
         },
         "ingredient_3": {
           "type": "ingredient",
           "settings": {
-            "name": "Ceramides"
+            "name": "Ceramides",
+            "collection": "ceramides"
           }
         },
         "ingredient_4": {
           "type": "ingredient",
           "settings": {
-            "name": "Hyaluronic acid"
+            "name": "Hyaluronic acid",
+            "collection": "hyaluronic-acid"
           }
         },
         "ingredient_5": {
           "type": "ingredient",
           "settings": {
-            "name": "Vitamin C"
+            "name": "Vitamin C",
+            "collection": "vitamin-c"
           }
         },
         "ingredient_6": {
           "type": "ingredient",
           "settings": {
-            "name": "Retinol"
+            "name": "Retinol",
+            "collection": "retinol"
           }
         }
       },
