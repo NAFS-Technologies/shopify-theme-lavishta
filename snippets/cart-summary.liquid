@@ -7,7 +7,7 @@
 
 {% render 'text-component-shimmer-styles' %}
 {% render 'cart-typography-styles' %}
-{% render 'lv-shipping-goal' %}
+<div class="lv-page-bag-shipping">{% render 'lv-shipping-goal' %}</div>
 
 <div class="cart-totals">
   {% if settings.lv_cart_savings and cart.total_discount > 0 %}
@@ -271,7 +271,7 @@
   >
     <span class="button-text">
       {{ 'content.checkout' | t }}
-    </span>
+    </span>{% render 'lv-icon', name: 'arrow' %}
   </button>
 
   {% if additional_checkout_buttons and settings.show_accelerated_checkout_buttons %}

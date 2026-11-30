@@ -1,0 +1,20 @@
+{% doc %}
+  Dedicated bag layout. Native captured cart blocks retain all form and component references.
+  @param {string} title - Native cart title markup
+  @param {string} items - Native cart items markup
+  @param {string} [summary] - Native cart summary markup
+  @param {string} [extra] - Extra merchant blocks
+  @param {boolean} [empty] - Empty cart state
+{% enddoc %}
+<div class="cart-page lv-retail-cart lv-page-bag{% if empty %} cart-page--empty{% endif %}">
+  <header class="cart-page__title lv-page-bag-heading">
+    <div>{{ title }}</div>
+    {% unless empty %}<a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{% render 'lv-icon', name: 'left' %}{% if request.locale.iso_code == 'bn' %}কেনাকাটা চালিয়ে যান{% else %}Continue shopping{% endif %}</a>{% endunless %}
+  </header>
+  <div class="cart-page__items lv-page-bag-items">
+    {% unless empty %}<div class="lv-page-bag-caption"><span>{% if request.locale.iso_code == 'bn' %}আপনার পণ্য{% else %}Your items{% endif %}</span><span>{% if request.locale.iso_code == 'bn' %}পরিমাণ ও মূল্য{% else %}Quantity &amp; price{% endif %}</span></div>{% endunless %}
+    {{ items }}
+  </div>
+  {% unless empty %}<aside class="cart-page__summary lv-page-bag-summary" aria-label="{% if request.locale.iso_code == 'bn' %}অর্ডারের সারাংশ{% else %}Order summary{% endif %}"><h2>{% if request.locale.iso_code == 'bn' %}অর্ডারের সারাংশ{% else %}Order summary{% endif %}</h2>{{ summary }}</aside>{% endunless %}
+  {{ extra }}
+</div>
