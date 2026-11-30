@@ -10,7 +10,7 @@ This is a native Shopify Liquid theme. Shopify hosts the storefront, catalog, ca
 - Four-slide hero with merchant image pickers, mobile imagery, native swipe scrolling, keyboard navigation, pause, reduced motion and an original campaign image.
 - Eight-category discovery rail, collection tabs, actual vendor brands, concerns/ingredients, campaign and service sections.
 - Native Horizon predictive search, filtering, sorting, variants, zoom, cart drawer, notes, discount entry and checkout.
-- Custom mega menu and mobile category dialog; usable catalog searches and vendor links before a merchant menu is selected.
+- Custom desktop mega menu and immersive responsive side menu: three-level navigation, Shop / Brands / Concerns discovery, real vendor search, native predictive search and optional campaign imagery. See [SIDE-MENU.md](docs/SIDE-MENU.md).
 - Mobile bottom navigation and sticky product purchase controls with reserved space to prevent overlap.
 - Native newsletter signup, real policy links and enabled payment icons.
 

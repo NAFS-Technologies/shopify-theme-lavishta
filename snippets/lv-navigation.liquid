@@ -8,5 +8,5 @@
     <noscript><a class="lv-icon-button" href="{{ routes.all_products_collection_url }}" aria-label="{{ 'lavishta.navigation.shop_all' | t }}">{% render 'lv-icon', name: 'menu' %}</a></noscript>
   </div>
 {% else %}
-  <nav class="lv-desktop-navigation" ref="headerMenu" aria-label="{{ 'lavishta.navigation.main' | t }}">{% render 'lv-navigation-links', mode: 'desktop' %}</nav>
+  <nav class="lv-desktop-navigation" ref="headerMenu" aria-label="{{ 'lavishta.navigation.main' | t }}"><button type="button" class="lv-icon-button lv-js-only lv-side-desktop-trigger" data-lv-dialog="lv-menu-dialog" aria-controls="lv-menu-dialog" aria-haspopup="dialog" aria-label="{{ 'lavishta.navigation.open_menu' | t }}">{% render 'lv-icon', name: 'menu' %}</button>{% render 'lv-navigation-links', mode: 'desktop' %}</nav>
 {% endif %}
