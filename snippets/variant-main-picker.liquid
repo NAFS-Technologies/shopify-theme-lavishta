@@ -43,6 +43,8 @@
     data-product-title="{{ product_resource.title | escape }}"
     data-block-id="{{ block.id }}"
     data-product-url="{{ product_resource.url }}"
+    data-lv-variant-error="{% if request.locale.iso_code == 'bn' %}অপশন আপডেট করা যায়নি। আবার চেষ্টা করুন।{% else %}Could not update the selected option. Please try again.{% endif %}"
+    data-lv-variant-retry-label="{% if request.locale.iso_code == 'bn' %}আবার চেষ্টা করুন{% else %}Try again{% endif %}"
     ref="mainVariantPicker"
     {% if product.id == product_resource.id %}
       data-template-product-match="true"
