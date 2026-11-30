@@ -36,13 +36,13 @@ try{
  }
  async function record(name,width){
   await open(name,width,width<750?844:900);
-  const dimensions=await page.evaluate(()=>({viewport:window.innerWidth,documentWidth:document.documentElement.scrollWidth}));
+  const dimensions=await page.evaluate(()=>({viewport:window.innerWidth,documentWidth:document.documentElement.scrollWidth,overflowElements:document.documentElement.scrollWidth>window.innerWidth+2?[...document.querySelectorAll('main, main *')].filter(el=>{const r=el.getBoundingClientRect();return r.width&&r.right>window.innerWidth+2&&!el.closest('[hidden]')}).slice(0,15).map(el=>({tag:el.tagName,classes:typeof el.className==='string'?el.className:'',right:Math.round(el.getBoundingClientRect().right)})):[]}));
   const missingNames=await page.evaluate(()=>[...document.querySelectorAll('main button')].filter(el=>el.getClientRects().length&&!el.disabled&&!el.closest('[hidden]')&&!el.textContent.trim()&&!el.getAttribute('aria-label')&&!el.getAttribute('aria-labelledby')&&!el.title).length);
   await page.addScriptTag({path:axePath});
   const accessibility=await page.evaluate(async()=>{const result=await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))});
   await page.screenshot({path:path.join(output,name+'-'+width+'.png'),fullPage:true,animations:'disabled'});
   report.pages.push({name,width,...dimensions,missingNames,errors:[...errors],accessibility});
-  if(dimensions.documentWidth>dimensions.viewport+2)report.failures.push(name+' '+width+': document overflow '+(dimensions.documentWidth-dimensions.viewport)+'px');
+  if(dimensions.documentWidth>dimensions.viewport+2)report.failures.push(name+' '+width+': document overflow '+(dimensions.documentWidth-dimensions.viewport)+'px '+JSON.stringify(dimensions.overflowElements));
   if(missingNames)report.failures.push(name+' '+width+': '+missingNames+' unnamed visible controls');
   if(errors.length)report.failures.push(name+' '+width+': '+errors.join('; '));
  }
@@ -68,7 +68,9 @@ try{
  });
  await interaction('real local quick-view fragment and close',async()=>{
   await open('index',1440);
-  await page.locator('.lv-card [data-lv-quick-view]').first().click();
+  assert.ok(await page.locator('.lv-card').count()>0,'Populated home fixture must render product cards');
+  assert.ok(await page.locator('.lv-card [data-lv-quick-view]').count()>0,'Populated cards must expose quick view');
+  await page.locator('.lv-card [data-lv-quick-view]:visible').first().click({timeout:10000});
   const dialog=page.locator('#lv-quick-view-dialog');
   await dialog.locator('.lv-quick-view-content').waitFor();
   assert.equal(await dialog.evaluate(el=>el.open),true);
@@ -88,6 +90,7 @@ try{
   await open('brands',1440);
   await page.locator('[data-lv-brand-search]').fill('QA Atelier');
   assert.equal(await page.locator('[data-lv-brand-name]:visible').count(),1);
+  await page.locator('[data-lv-brand-search]').fill('no-such-brand-xyz');
   await page.locator('[data-lv-brand-reset]').click();
   assert.ok(await page.locator('[data-lv-brand-name]:visible').count()>1);
  });
@@ -112,5 +115,5 @@ try{
  await context.close();
 }catch(error){report.failures.push(error.stack||error.message)}
 finally{await browser?.close();await new Promise(resolve=>server.close(resolve));await fs.writeFile(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n')}
-console.log(JSON.stringify({pages:report.pages.length,interactions:report.interactions,accessibilityFindings:report.pages.reduce((n,p)=>n+p.accessibility.length,0),failures:report.failures},null,2));
+console.log(JSON.stringify({pages:report.pages.length,interactions:report.interactions,accessibilityFindings:report.pages.reduce((n,p)=>n+p.accessibility.length,0),accessibilityRules:[...new Set(report.pages.flatMap(p=>p.accessibility.map(v=>v.id)))],failures:report.failures},null,2));
 assert.equal(report.failures.length,0,'Browser fixture regressions; see preview/browser-report/report.json');
