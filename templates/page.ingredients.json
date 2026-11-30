@@ -20,42 +20,48 @@
           "type": "ingredient",
           "settings": {
             "name": "Niacinamide",
-            "collection": "niacinamide"
+            "collection": "niacinamide",
+            "image": "shopify://shop_images/6e758c3a-Retinol-Retinal-2000-Nad-Serum-30ml-30ml.webp"
           }
         },
         "ingredient_2": {
           "type": "ingredient",
           "settings": {
             "name": "Centella",
-            "collection": "centella"
+            "collection": "centella",
+            "image": "shopify://shop_images/8094143b-No.5-Vitamin-Glutathione-Dark-Spot-Laser-50ml-50ml.jpg"
           }
         },
         "ingredient_3": {
           "type": "ingredient",
           "settings": {
             "name": "Ceramides",
-            "collection": "ceramides"
+            "collection": "ceramides",
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
           }
         },
         "ingredient_4": {
           "type": "ingredient",
           "settings": {
             "name": "Hyaluronic acid",
-            "collection": "hyaluronic-acid"
+            "collection": "hyaluronic-acid",
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
           }
         },
         "ingredient_5": {
           "type": "ingredient",
           "settings": {
             "name": "Vitamin C",
-            "collection": "vitamin-c"
+            "collection": "vitamin-c",
+            "image": "shopify://shop_images/8094143b-No.5-Vitamin-Glutathione-Dark-Spot-Laser-50ml-50ml.jpg"
           }
         },
         "ingredient_6": {
           "type": "ingredient",
           "settings": {
             "name": "Retinol",
-            "collection": "retinol"
+            "collection": "retinol",
+            "image": "shopify://shop_images/6e758c3a-Retinol-Retinal-2000-Nad-Serum-30ml-30ml.webp"
           }
         }
       },

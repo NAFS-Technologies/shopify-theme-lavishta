@@ -1,5 +1,14 @@
 <div class="lv-container lv-section lv-routine">
-  <header class="lv-section-heading"><div><p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% if template.suffix == 'routine' %}<h1 class="lv-heading">{{ section.settings.heading | escape }}</h1>{% else %}<h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>{% endif %}</div></header>
+  {%- assign routine_section_key = section.id | split: '__' | last -%}
+  {%- if template.suffix == 'routine' and routine_section_key == 'main' -%}
+    <h1 class="visually-hidden">{{ page.title | escape }}</h1>
+  {%- endif -%}
+  <header class="lv-section-heading">
+    <div>
+      <p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      <h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>
+    </div>
+  </header>
   <div class="lv-routine__intro"><p>{{ section.settings.description | escape }}</p><span class="lv-routine__label">{{ section.settings.routine_label | escape }}</span></div>
   <lv-beauty-bundle>
     {%- assign routine_product_count = 0 -%}

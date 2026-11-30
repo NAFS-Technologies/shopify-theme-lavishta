@@ -20,21 +20,24 @@
           "type": "brand",
           "settings": {
             "brand": "Purito",
-            "collection": "purito"
+            "collection": "purito",
+            "image": "shopify://shop_images/6e758c3a-Retinol-Retinal-2000-Nad-Serum-30ml-30ml.webp"
           }
         },
         "numbuzin": {
           "type": "brand",
           "settings": {
             "brand": "Numbuzin",
-            "collection": "numbuzin"
+            "collection": "numbuzin",
+            "image": "shopify://shop_images/8094143b-No.5-Vitamin-Glutathione-Dark-Spot-Laser-50ml-50ml.jpg"
           }
         },
         "round_lab": {
           "type": "brand",
           "settings": {
             "brand": "Round Lab",
-            "collection": "round-lab"
+            "collection": "round-lab",
+            "image": "shopify://shop_images/c36e4f57-Birch-Juice-Mild-up-Sunscreen-50ml-50ml.webp"
           }
         }
       },

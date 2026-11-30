@@ -28,9 +28,43 @@
     "campaigns": {
       "type": "lv-promo-grid",
       "settings": {
-        "heading": "Current campaigns"
+        "heading": "Explore the edit",
+        "columns": 3
       },
-      "disabled": true
+      "blocks": {
+        "skincare": {
+          "type": "tile",
+          "settings": {
+            "title": "Skincare picks",
+            "collection": "lavishta-skincare",
+            "image": "shopify://shop_images/lavishta-homepage-hero.jpg",
+            "button": "Shop skincare"
+          }
+        },
+        "makeup": {
+          "type": "tile",
+          "settings": {
+            "title": "Makeup picks",
+            "collection": "lavishta-makeup",
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
+            "button": "Shop makeup"
+          }
+        },
+        "hairbody": {
+          "type": "tile",
+          "settings": {
+            "title": "Hair and body picks",
+            "collection": "lavishta-hair-body",
+            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
+            "button": "Shop hair and body"
+          }
+        }
+      },
+      "block_order": [
+        "skincare",
+        "makeup",
+        "hairbody"
+      ]
     }
   },
   "order": [

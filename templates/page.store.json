@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
@@ -11,7 +20,11 @@
           "type": "location",
           "settings": {
             "name": "Gulshan Experience Zone",
-            "area": "Gulshan, Dhaka"
+            "area": "Gulshan, Dhaka",
+            "address": "<p>House 37, Road 6, Block D, Niketan, Gulshan 1, Dhaka 1212</p>",
+            "phone": "+8801601212340",
+            "map_url": "https://www.google.com/maps/search/?api=1&query=Lavishta%2C+House+37%2C+Road+6%2C+Block+D%2C+Niketan%2C+Gulshan+1%2C+Dhaka+1212",
+            "contact_url": "/pages/contact"
           }
         }
       },

@@ -252,7 +252,7 @@
           "type": "collection",
           "settings": {
             "label": "Skincare",
-            "collection": "",
+            "collection": "lavishta-skincare",
             "link_label": "Explore the collection"
           }
         },
@@ -260,7 +260,7 @@
           "type": "collection",
           "settings": {
             "label": "Makeup",
-            "collection": "",
+            "collection": "lavishta-makeup",
             "link_label": "Explore the collection"
           }
         },
@@ -268,7 +268,7 @@
           "type": "collection",
           "settings": {
             "label": "Hair & body",
-            "collection": "",
+            "collection": "lavishta-hair-body",
             "link_label": "Explore the collection"
           }
         }
@@ -377,7 +377,7 @@
           "settings": {
             "label": "Hydration",
             "caption": "Moisture-loving essentials",
-            "collection": "",
+            "collection": "hyaluronic-acid",
             "link": "",
             "search_term": "hyaluronic",
             "tone": "lilac",
@@ -389,7 +389,7 @@
           "settings": {
             "label": "Barrier care",
             "caption": "Keep your routine gentle",
-            "collection": "",
+            "collection": "ceramides",
             "link": "",
             "search_term": "ceramide",
             "tone": "rose",
@@ -413,7 +413,7 @@
           "settings": {
             "label": "Calm & comfort",
             "caption": "A softer approach to skincare",
-            "collection": "",
+            "collection": "centella",
             "link": "",
             "search_term": "centella",
             "tone": "mint",
@@ -432,7 +432,7 @@
         "heading": "Start with what your skin needs.",
         "body": "Explore by concern and find a place to begin your routine.",
         "link_label": "Explore skincare",
-        "link": "/search?type=product&q=skincare",
+        "link": "/collections/lavishta-skincare",
         "soft_background": true
       }
     },
@@ -483,7 +483,9 @@
           "settings": {
             "heading": "Moisturise",
             "description": "Choose your daily moisturiser.",
-            "products": [],
+            "products": [
+              "numbuzin-no-5-vitamin-glutathione-dark-spot-laser-50ml"
+            ],
             "collection": "",
             "search_term": "moisturizer"
           }
@@ -547,7 +549,8 @@
           "settings": {
             "title": "Centella",
             "collection": "centella",
-            "link": ""
+            "link": "",
+            "image": "shopify://shop_images/8094143b-No.5-Vitamin-Glutathione-Dark-Spot-Laser-50ml-50ml.jpg"
           }
         },
         "niacinamide": {
@@ -555,7 +558,8 @@
           "settings": {
             "title": "Niacinamide",
             "collection": "niacinamide",
-            "link": ""
+            "link": "",
+            "image": "shopify://shop_images/6e758c3a-Retinol-Retinal-2000-Nad-Serum-30ml-30ml.webp"
           }
         },
         "vitamin_c": {
@@ -563,7 +567,8 @@
           "settings": {
             "title": "Vitamin C",
             "collection": "vitamin-c",
-            "link": ""
+            "link": "",
+            "image": "shopify://shop_images/8094143b-No.5-Vitamin-Glutathione-Dark-Spot-Laser-50ml-50ml.jpg"
           }
         },
         "ceramides": {
@@ -571,7 +576,8 @@
           "settings": {
             "title": "Ceramides",
             "collection": "ceramides",
-            "link": ""
+            "link": "",
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
           }
         },
         "hyaluronic": {
@@ -579,7 +585,8 @@
           "settings": {
             "title": "Hyaluronic acid",
             "collection": "hyaluronic-acid",
-            "link": ""
+            "link": "",
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
           }
         },
         "retinol": {
@@ -587,7 +594,8 @@
           "settings": {
             "title": "Retinol",
             "collection": "retinol",
-            "link": ""
+            "link": "",
+            "image": "shopify://shop_images/6e758c3a-Retinol-Retinal-2000-Nad-Serum-30ml-30ml.webp"
           }
         }
       },
@@ -611,9 +619,9 @@
         "first": {
           "type": "hotspot",
           "settings": {
-            "product": "",
-            "x": 25,
-            "y": 50
+            "product": "purito-retinol-retinal-2000-nad-serum-30ml",
+            "x": 72,
+            "y": 48
           }
         },
         "second": {
@@ -630,7 +638,8 @@
         "second"
       ],
       "settings": {
-        "heading": "Shop the edit"
+        "heading": "Shop the edit",
+        "image": "shopify://shop_images/6e758c3a-Retinol-Retinal-2000-Nad-Serum-30ml-30ml.webp"
       }
     },
     "lv_video_edit": {
@@ -639,23 +648,23 @@
         "first": {
           "type": "video",
           "settings": {
-            "title": "",
+            "title": "Numbuzin No. 2 Deep Clean Fresh Cream Cleanser",
             "video": "shopify://files/videos/lavishta-pilot-numbuzin-cleanser.mp4",
-            "product": "",
+            "product": "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml",
             "captions": "",
             "language": "en",
-            "transcript": ""
+            "transcript": "A product photo of Numbuzin No. 2 Deep Clean Fresh Cream Cleanser appears centered on screen. The clip is silent."
           }
         },
         "second": {
           "type": "video",
           "settings": {
-            "title": "",
+            "title": "BYOMA Hydrating Milky Toner",
             "video": "shopify://files/videos/lavishta-pilot-byoma-toner.mp4",
-            "product": "",
+            "product": "byoma-hydrating-milky-toner-150ml",
             "captions": "",
             "language": "en",
-            "transcript": ""
+            "transcript": "A product photo of BYOMA Hydrating Milky Toner appears centered on screen. The clip is silent."
           }
         }
       },
@@ -671,7 +680,7 @@
       "type": "lv-beauty-guides",
       "settings": {
         "heading": "Beauty guides",
-        "blog": "",
+        "blog": "news",
         "limit": 3
       }
     },
