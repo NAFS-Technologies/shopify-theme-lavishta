@@ -18,18 +18,18 @@
     {% if product.available and product.requires_selling_plan == false and product.selling_plan_groups.size == 0 and product.gift_card? == false and product.variants_count <= 100 %}
       {% assign form_id = 'lv-quick-' | append: product.id %}
       {% form 'product', product, id: form_id, data-lv-product-form: '', class: 'lv-quick-form' %}
-        <label for="{{ form_id }}-variant">{% if product.has_only_default_variant %}Product{% else %}Choose option{% endif %}</label>
+        <label for="{{ form_id }}-variant">{% if product.has_only_default_variant %}{{ 'lavishta.shopping.product' | t }}{% else %}{{ 'lavishta.shopping.choose_options' | t }}{% endif %}</label>
         <select id="{{ form_id }}-variant" name="id" data-lv-quick-variant>
           {% for item in product.variants %}
-            <option value="{{ item.id }}" {% if item.id == variant.id %}selected{% endif %} {% unless item.available %}disabled{% endunless %} data-price="{{ item.price | money | strip_html | escape }}"{% assign option_image = item.featured_image | default: product.featured_image %}{% if option_image != blank %} data-image="{{ option_image | image_url: width: 900 }}" data-image-alt="{{ option_image.alt | default: product.title | escape }}"{% endif %} data-min="{{ item.quantity_rule.min | default: 1 }}" data-step="{{ item.quantity_rule.increment | default: 1 }}" data-max="{{ item.quantity_rule.max }}">{% if product.has_only_default_variant %}{{ product.metafields.lavishta.volume.value | default: 'Standard' | escape }}{% else %}{{ item.title | escape }}{% endif %}{% unless item.available %} — Sold out{% endunless %}</option>
+            <option value="{{ item.id }}" {% if item.id == variant.id %}selected{% endif %} {% unless item.available %}disabled{% endunless %} data-price="{{ item.price | money | strip_html | escape }}"{% assign option_image = item.featured_image | default: product.featured_image %}{% if option_image != blank %} data-image="{{ option_image | image_url: width: 900 }}" data-image-alt="{{ option_image.alt | default: product.title | escape }}"{% endif %} data-min="{{ item.quantity_rule.min | default: 1 }}" data-step="{{ item.quantity_rule.increment | default: 1 }}" data-max="{{ item.quantity_rule.max }}">{% if product.has_only_default_variant %}{% assign standard_label = 'lavishta.shopping.standard' | t %}{{ product.metafields.lavishta.volume.value | default: standard_label | escape }}{% else %}{{ item.title | escape }}{% endif %}{% unless item.available %} — {{ 'lavishta.shopping.sold_out' | t }}{% endunless %}</option>
           {% endfor %}
         </select>
-        <label for="{{ form_id }}-quantity">Quantity</label>
+        <label for="{{ form_id }}-quantity">{{ 'lavishta.shopping.quantity' | t }}</label>
         <input type="number" id="{{ form_id }}-quantity" name="quantity" min="{{ variant.quantity_rule.min | default: 1 }}" step="{{ variant.quantity_rule.increment | default: 1 }}" {% if variant.quantity_rule.max != blank %}max="{{ variant.quantity_rule.max }}"{% endif %} value="{{ variant.quantity_rule.min | default: 1 }}" inputmode="numeric" required>
-        <button type="submit" class="lv-button">Add to bag</button>
+        <button type="submit" class="lv-button">{{ 'lavishta.shopping.add_to_bag' | t }}</button>
         <p data-lv-form-error role="alert" hidden></p>
       {% endform %}
-    {% elsif product.available == false %}<p>Currently sold out.</p>{% else %}<p>Choose purchase options on the product page.</p>{% endif %}
-    <a class="lv-text-link" href="{{ product.url }}">View full product details</a>
+    {% elsif product.available == false %}<p>{{ 'lavishta.shopping.sold_out_note' | t }}</p>{% else %}<p>{{ 'lavishta.shopping.purchase_options' | t }}</p>{% endif %}
+    <a class="lv-text-link" href="{{ product.url }}">{{ 'lavishta.shopping.full_product' | t }}</a>
   </div>
 </div>

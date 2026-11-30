@@ -12,10 +12,10 @@
   <section class="lv-section lv-beauty-details" aria-labelledby="BeautyDetails-{{ section.id }}">
     <div class="lv-container lv-beauty-details__layout">
       <div class="lv-beauty-details__intro">
-        <p class="lv-eyebrow">Know your beauty</p>
+        <p class="lv-eyebrow">{{ 'lavishta.shopping.eyebrow' | t }}</p>
         <h2 class="lv-heading" id="BeautyDetails-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
         {% if beauty.key_ingredients.value != blank %}
-          <p class="lv-beauty-details__label">Key ingredients</p>
+          <p class="lv-beauty-details__label">{{ 'lavishta.shopping.key_ingredients' | t }}</p>
           <ul class="lv-beauty-tags" role="list">
             {% for ingredient in beauty.key_ingredients.value %}<li>{{ ingredient | escape }}</li>{% endfor %}
           </ul>
@@ -24,25 +24,25 @@
       <div class="lv-beauty-details__accordions">
         {% if section.settings.show_description and product.description != blank %}
           <details class="lv-detail" open>
-            <summary>About this product<span aria-hidden="true">+</span></summary>
+            <summary>{{ 'lavishta.shopping.about' | t }}<span aria-hidden="true">+</span></summary>
             <div class="lv-detail__content rte">{{ product.description }}</div>
           </details>
         {% endif %}
         {% if beauty.benefits.value != blank %}
           <details class="lv-detail">
-            <summary>What it does<span aria-hidden="true">+</span></summary>
+            <summary>{{ 'lavishta.shopping.benefits' | t }}<span aria-hidden="true">+</span></summary>
             <div class="lv-detail__content"><ul>{% for benefit in beauty.benefits.value %}<li>{{ benefit | escape }}</li>{% endfor %}</ul></div>
           </details>
         {% endif %}
         {% if beauty.how_to_use.value != blank %}
           <details class="lv-detail">
-            <summary>How to use<span aria-hidden="true">+</span></summary>
+            <summary>{{ 'lavishta.shopping.how_to_use' | t }}<span aria-hidden="true">+</span></summary>
             <div class="lv-detail__content rte">{{ beauty.how_to_use | metafield_tag }}</div>
           </details>
         {% endif %}
         {% if beauty.ingredients.value != blank %}
           <details class="lv-detail">
-            <summary>Full ingredient list<span aria-hidden="true">+</span></summary>
+            <summary>{{ 'lavishta.shopping.ingredients' | t }}<span aria-hidden="true">+</span></summary>
             <div class="lv-detail__content">
               <p>{{ beauty.ingredients.value | escape | newline_to_br }}</p>
               {% if section.settings.ingredient_note != blank %}<p class="lv-beauty-details__note">{{ section.settings.ingredient_note | escape }}</p>{% endif %}
@@ -51,13 +51,13 @@
         {% endif %}
         {% if beauty.routine_step.value != blank or beauty.texture.value != blank or beauty.origin.value != blank or beauty.volume.value != blank %}
           <details class="lv-detail">
-            <summary>The finer details<span aria-hidden="true">+</span></summary>
+            <summary>{{ 'lavishta.shopping.details' | t }}<span aria-hidden="true">+</span></summary>
             <div class="lv-detail__content">
               <dl class="lv-beauty-specs">
-                {% if beauty.routine_step.value != blank %}<div><dt>Routine step</dt><dd>{{ beauty.routine_step.value | escape }}</dd></div>{% endif %}
-                {% if beauty.texture.value != blank %}<div><dt>Texture</dt><dd>{{ beauty.texture.value | escape }}</dd></div>{% endif %}
-                {% if beauty.volume.value != blank %}<div><dt>Size</dt><dd>{{ beauty.volume.value | escape }}</dd></div>{% endif %}
-                {% if beauty.origin.value != blank %}<div><dt>Country of origin</dt><dd>{{ beauty.origin.value | escape }}</dd></div>{% endif %}
+                {% if beauty.routine_step.value != blank %}<div><dt>{{ 'lavishta.shopping.routine_step' | t }}</dt><dd>{{ beauty.routine_step.value | escape }}</dd></div>{% endif %}
+                {% if beauty.texture.value != blank %}<div><dt>{{ 'lavishta.shopping.texture' | t }}</dt><dd>{{ beauty.texture.value | escape }}</dd></div>{% endif %}
+                {% if beauty.volume.value != blank %}<div><dt>{{ 'lavishta.shopping.size' | t }}</dt><dd>{{ beauty.volume.value | escape }}</dd></div>{% endif %}
+                {% if beauty.origin.value != blank %}<div><dt>{{ 'lavishta.shopping.origin' | t }}</dt><dd>{{ beauty.origin.value | escape }}</dd></div>{% endif %}
               </dl>
             </div>
           </details>
@@ -81,7 +81,7 @@
 {% if section.settings.show_pairings and related_products.size > 0 %}
   <section class="lv-section lv-beauty-pairings" aria-labelledby="BeautyPairings-{{ section.id }}">
     <div class="lv-container">
-      <div class="lv-beauty-pairings__heading"><h2 class="lv-heading" id="BeautyPairings-{{ section.id }}">Pairs well with</h2></div>
+      <div class="lv-beauty-pairings__heading"><h2 class="lv-heading" id="BeautyPairings-{{ section.id }}">{{ 'lavishta.shopping.pairings' | t }}</h2></div>
       <div class="lv-beauty-pairings__grid">
         {% for related_product in related_products limit: 6 %}
           {% render 'lv-product-card', product: related_product, index: forloop.index %}

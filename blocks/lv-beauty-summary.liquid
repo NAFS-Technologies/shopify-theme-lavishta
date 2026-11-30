@@ -13,13 +13,13 @@
     {% endif %}
     <dl class="lv-beauty-summary__facts">
       {% if block.settings.show_skin_types and beauty.skin_types.value != blank %}
-        <div><dt>Skin type</dt><dd>{{ beauty.skin_types.value | join: ', ' | escape }}</dd></div>
+        <div><dt>{{ 'lavishta.shopping.skin_type' | t }}</dt><dd>{{ beauty.skin_types.value | join: ', ' | escape }}</dd></div>
       {% endif %}
       {% if block.settings.show_concerns and beauty.concerns.value != blank %}
-        <div><dt>Focus</dt><dd>{{ beauty.concerns.value | join: ', ' | escape }}</dd></div>
+        <div><dt>{{ 'lavishta.shopping.concern' | t }}</dt><dd>{{ beauty.concerns.value | join: ', ' | escape }}</dd></div>
       {% endif %}
       {% if block.settings.show_ingredients and beauty.key_ingredients.value != blank %}
-        <div><dt>Key ingredients</dt><dd>{{ beauty.key_ingredients.value | join: ', ' | escape }}</dd></div>
+        <div><dt>{{ 'lavishta.shopping.key_ingredients' | t }}</dt><dd>{{ beauty.key_ingredients.value | join: ', ' | escape }}</dd></div>
       {% endif %}
     </dl>
     {% if request.design_mode and beauty.skin_types.value == blank and beauty.concerns.value == blank and beauty.key_ingredients.value == blank and beauty.volume.value == blank and beauty.texture.value == blank %}

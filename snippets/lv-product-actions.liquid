@@ -4,15 +4,15 @@
   @param {boolean} [quick_view] - Display a product preview link.
 {% enddoc %}
 {%- if product != blank -%}
-  <div class="lv-product-actions" aria-label="Save or compare {{ product.title | escape }}">
-    {% if quick_view and settings.lv_quick_view %}<a class="lv-icon-button lv-native-quick lv-js-only" href="{{ product.url }}" data-lv-quick-view="{{ product.handle | escape }}" aria-haspopup="dialog" aria-label="Quick view {{ product.title | escape }}" title="Quick view">{% render 'lv-icon', name: 'search' %}</a>{% endif %}
+  <div class="lv-product-actions" aria-label="{{ 'lavishta.shopping.save_or_compare' | t: title: product.title | escape }}">
+    {% if quick_view and settings.lv_quick_view %}<a class="lv-icon-button lv-native-quick lv-js-only" href="{{ product.url }}" data-lv-quick-view="{{ product.handle | escape }}" aria-haspopup="dialog" aria-label="{{ 'lavishta.shopping.quick_view_product' | t: title: product.title | escape }}" title="{{ 'lavishta.shopping.quick_view' | t | escape }}">{% render 'lv-icon', name: 'search' %}</a>{% endif %}
     {%- if settings.lv_wishlist -%}
-      <button class="lv-icon-button lv-save-button" type="button" data-lv-save="{{ product.handle | escape }}" aria-pressed="false" aria-label="Save {{ product.title | escape }} to wishlist" title="Save to wishlist">
+      <button class="lv-icon-button lv-save-button" type="button" data-lv-save="{{ product.handle | escape }}" aria-pressed="false" aria-label="{{ 'lavishta.shopping.save_product' | t: title: product.title | escape }}" data-lv-remove-label="{{ 'lavishta.shopping.remove_product' | t: title: product.title | escape }}" title="{{ 'lavishta.shopping.save_to_wishlist' | t | escape }}">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
       </button>
     {%- endif -%}
     {%- if settings.lv_compare -%}
-      <button class="lv-icon-button lv-compare-button" type="button" data-lv-compare="{{ product.handle | escape }}" aria-pressed="false" aria-label="Compare {{ product.title | escape }}" title="Compare product">
+      <button class="lv-icon-button lv-compare-button" type="button" data-lv-compare="{{ product.handle | escape }}" aria-pressed="false" aria-label="{{ 'lavishta.shopping.compare_product' | t: title: product.title | escape }}" title="{{ 'lavishta.shopping.compare' | t | escape }}">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 5H3v15h5zM21 3h-5v17h5zM12 2v20"/></svg>
       </button>
     {%- endif -%}
