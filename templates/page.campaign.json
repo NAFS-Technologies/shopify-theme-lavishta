@@ -1,41 +1,77 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "intro": {
       "type": "lv-discovery-intro",
       "settings": {
-        "heading": "Explore the campaign"
+        "heading": "Campaigns & Edits"
       }
     },
     "campaigns": {
       "type": "lv-promo-grid",
       "settings": {
-        "heading": "Current offers"
+        "heading": "Explore the beauty edits",
+        "columns": 3
       },
       "blocks": {
         "first": {
           "type": "tile",
-          "settings": {}
+          "settings": {
+            "title": "Skincare picks",
+            "collection": "lavishta-skincare",
+            "image": "shopify://shop_images/lavishta-homepage-hero.jpg",
+            "button": "Shop skincare"
+          }
         },
         "second": {
           "type": "tile",
-          "settings": {}
+          "settings": {
+            "title": "Makeup picks",
+            "collection": "lavishta-makeup",
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
+            "button": "Shop makeup"
+          }
+        },
+        "hairbody": {
+          "type": "tile",
+          "settings": {
+            "title": "Hair and body picks",
+            "collection": "lavishta-hair-body",
+            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
+            "button": "Shop hair and body"
+          }
         }
       },
       "block_order": [
         "first",
-        "second"
+        "second",
+        "hairbody"
       ]
     },
     "products": {
       "type": "lv-merch-rail",
       "settings": {
-        "heading": "Shop the campaign"
+        "heading": "Shop current prices",
+        "use_sale": true,
+        "product_limit": 8,
+        "link_label": "View all offers"
       }
     },
     "terms": {
       "type": "lv-offer-terms",
       "settings": {
-        "heading": "Offer terms"
+        "heading": "Prices and delivery",
+        "content": "<p>Current and regular prices are shown where available. Eligible Standard delivery in Bangladesh is ৳120, with free delivery on orders of ৳3,000 or more. Shopify confirms eligibility and the final delivery charge at checkout.</p>",
+        "link": "/policies/shipping-policy",
+        "button": "View delivery information"
       }
     },
     "set": {

@@ -10,7 +10,7 @@ Open **Online Store → Themes → Customize → Theme settings → Lavishta sid
 4. Enable collection thumbnails if desired; only real collection images appear.
 5. Add campaign artwork, title and URL. Existing mega-menu campaign settings are the fallback. No dead campaign link is rendered.
 6. Select the actual routine builder page URL, if available. The shortcut is hidden until configured.
-7. Choose motion, edge gestures and recently viewed settings. The drawer respects reduced-motion preferences. Existing wishlist, account, store, rewards and reorder settings control corresponding actions.
+7. Choose motion, edge gestures and recently viewed settings. The drawer respects reduced-motion preferences. Existing wishlist, account, store, rewards and reorder settings control corresponding actions. The existing language switcher is retained when multiple store languages are published.
 
 ## Behavior and verification
 

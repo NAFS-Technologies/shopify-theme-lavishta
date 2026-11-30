@@ -43,6 +43,8 @@ export class SideMenu {
       this.dialog.showModal();
       lockScroll(this.dialog);
     } catch { return; }
+    this.scroll.scrollTop = 0;
+    document.querySelectorAll('.lv-nav-list--desktop details[open]').forEach(item => { item.open = false; });
     this.dialog.dataset.state = 'open';
     this.syncTriggers(true);
     focus(this.closeButton);

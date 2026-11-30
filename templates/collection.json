@@ -230,7 +230,13 @@
     },
     "lv_collection_campaign": {
       "type": "lv-collection-campaign",
-      "settings": {}
+      "settings": {
+        "scope": "lavishta-pilot",
+        "heading": "Explore Lavishta’s current offers",
+        "body": "<p>See current and regular prices on selected skincare, makeup, hair and body products.</p>",
+        "link": "/pages/offers",
+        "button": "Browse offers"
+      }
     }
   },
   "order": [

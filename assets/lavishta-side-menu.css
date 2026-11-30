@@ -86,3 +86,10 @@
 @media(max-width:749px){.lv-theme .lv-desktop-navigation{display:none}.lv-theme #lv-menu-dialog{width:100vw;box-shadow:none}#lv-menu-dialog .lv-sm-header{padding-inline:18px}#lv-menu-dialog .lv-sm-scroll{padding-inline:18px}#lv-menu-dialog .lv-sm-footer{padding-inline:12px}}
 #lv-menu-dialog[data-motion="false"],#lv-menu-dialog[data-motion="false"]::backdrop,#lv-menu-dialog[data-motion="false"] *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){#lv-menu-dialog,#lv-menu-dialog::backdrop,#lv-menu-dialog *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Retain the merchant's live language switcher and ensure every field stays reachable. */
+#lv-menu-dialog .lv-menu-localization{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0;padding:5px 0;font-size:.78rem}
+#lv-menu-dialog .lv-menu-localization-controls{display:flex;align-items:center;gap:6px;min-width:0}
+#lv-menu-dialog .lv-menu-localization-controls select{width:auto;max-width:100%;min-width:0;min-height:44px;padding:4px 6px;font-size:.85rem}
+#lv-menu-dialog .lv-menu-localization-controls button{min-height:44px;padding:5px 12px}
+@media(max-height:500px){#lv-menu-dialog .lv-sm-header{padding-top:4px}#lv-menu-dialog .lv-sm-top{margin-bottom:2px}#lv-menu-dialog .lv-sm-search{min-height:44px;margin-bottom:4px}#lv-menu-dialog .lv-sm-footer{max-height:30dvh}}
