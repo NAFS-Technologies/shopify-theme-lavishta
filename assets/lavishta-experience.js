@@ -216,8 +216,9 @@ class CampaignBar extends HTMLElement {
   eligible() { return this.messages.filter(message => campaignActive(message.dataset.start, message.dataset.end, Date.now())); }
   refresh(reschedule = true) {
     const available = this.eligible();
-    const changed = !available.includes(this.current);
-    if (changed) this.current = available[0] || null;
+    const next = this.dataset.singleMessage === 'true' || !available.includes(this.current) ? available[0] || null : this.current;
+    const changed = next !== this.current;
+    this.current = next;
     const active = document.activeElement;
     const focusExpired = this.messages.some(message => message !== this.current && message.contains(active));
     this.messages.forEach(message => { message.hidden = message !== this.current; });

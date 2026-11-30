@@ -59,3 +59,8 @@ test('single announcement mode shows one eligible message and no navigation cont
  const p=await mount('<lv-campaign-bar data-single-message="true" data-autoplay="true"><button data-lv-bar-prev></button><div data-lv-bar-message data-start="" data-end="">First</div><div data-lv-bar-message data-start="" data-end="2000-01-01T00:00:00Z">Expired</div><div data-lv-bar-message data-start="" data-end="">Second</div><button data-lv-bar-next></button><button data-lv-bar-pause data-play-label="Play" data-pause-label="Pause"><span></span></button></lv-campaign-bar>');
  try {const messages=p.document.querySelectorAll('[data-lv-bar-message]');assert.equal(messages[0].hidden,false);assert.equal(messages[1].hidden,true);assert.equal(messages[2].hidden,true);for(const button of p.document.querySelectorAll('button'))assert.equal(button.hidden,true);p.document.querySelector('[data-lv-bar-next]').click();assert.equal(messages[0].hidden,false);}finally{await p.dispose()}
 });
+
+test('single announcement mode switches to the earliest newly eligible campaign',async()=>{
+ const p=await mount('<lv-campaign-bar data-single-message="true"><div data-lv-bar-message data-start="2999-01-01T00:00:00Z">Scheduled</div><div data-lv-bar-message>Evergreen</div></lv-campaign-bar>');
+ try{const bar=p.document.querySelector('lv-campaign-bar'), messages=bar.querySelectorAll('[data-lv-bar-message]');assert.equal(messages[0].hidden,true);assert.equal(messages[1].hidden,false);messages[0].dataset.start='2000-01-01T00:00:00Z';bar.refresh(false);assert.equal(messages[0].hidden,false);assert.equal(messages[1].hidden,true);}finally{await p.dispose()}
+});
