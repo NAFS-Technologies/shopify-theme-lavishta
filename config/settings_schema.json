@@ -2530,5 +2530,83 @@
         "info": "Requires a real provider. The existing browser wishlist is separate."
       }
     ]
+  },
+  {
+    "name": "Lavishta side menu",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "The desktop mega menu remains independent. Unselected menus use the existing main menu or real catalog searches."
+      },
+      {
+        "type": "link_list",
+        "id": "lv_drawer_menu",
+        "label": "Side menu categories",
+        "info": "Optional override for Main navigation. Supports three Shopify menu levels."
+      },
+      {
+        "type": "link_list",
+        "id": "lv_drawer_shortcuts",
+        "label": "Quick shopping links",
+        "info": "Up to four links. Defaults to New arrivals and Bestsellers."
+      },
+      {
+        "type": "link_list",
+        "id": "lv_drawer_brands",
+        "label": "Featured brands",
+        "info": "Up to eight selected links; A–Z discovery uses actual store vendors."
+      },
+      {
+        "type": "link_list",
+        "id": "lv_drawer_concerns",
+        "label": "Shop by concern",
+        "info": "Choose collections or links; unconfigured concerns use product search."
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_drawer_images",
+        "label": "Show collection thumbnails",
+        "default": true
+      },
+      {
+        "type": "image_picker",
+        "id": "lv_drawer_campaign_image",
+        "label": "Side menu campaign image"
+      },
+      {
+        "type": "url",
+        "id": "lv_drawer_campaign_link",
+        "label": "Side menu campaign destination"
+      },
+      {
+        "type": "text",
+        "id": "lv_drawer_campaign_label",
+        "label": "Side menu campaign title",
+        "default": "Discover more beauty"
+      },
+      {
+        "type": "url",
+        "id": "lv_drawer_routine_link",
+        "label": "Routine builder destination"
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_drawer_recent",
+        "label": "Show recently viewed products",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_drawer_motion",
+        "label": "Smooth drawer motion",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_drawer_swipe",
+        "label": "Edge swipe back and dismiss",
+        "default": true
+      }
+    ]
   }
 ]

@@ -1,12 +1,5 @@
-{% assign navigation_brand_name = settings.lv_wordmark | default: shop.name %}
 {% if settings.lv_custom_navigation %}
-  <dialog id="lv-menu-dialog" class="lv-menu-dialog lv-dialog" aria-labelledby="lv-menu-title" data-lv-native-dialog>
-    <div class="lv-dialog-heading"><p id="lv-menu-title" class="lv-wordmark">{{ navigation_brand_name | escape }}</p><button type="button" class="lv-icon-button" data-lv-dialog-close aria-label="{{ 'lavishta.actions.close' | t }}">{% render 'lv-icon', name: 'close' %}</button></div>
-    <form action="{{ routes.search_url }}" method="get" role="search" class="lv-drawer-search"><label class="visually-hidden" for="lv-menu-search">{{ 'lavishta.navigation.search' | t }}</label><input id="lv-menu-search" name="q" type="search" placeholder="{{ 'lavishta.navigation.search_placeholder' | t }}" required><input type="hidden" name="type" value="product"><button class="lv-icon-button" type="submit" aria-label="{{ 'lavishta.navigation.search' | t }}">{% render 'lv-icon', name: 'search' %}</button></form>
-    <nav aria-label="{{ 'lavishta.navigation.main' | t }}">{% render 'lv-navigation-links', mode: 'mobile' %}</nav>
-    <div class="lv-menu-utility">{% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">{% render 'lv-icon', name: 'account' %}{{ 'lavishta.navigation.account' | t }}</a>{% endif %}{% if settings.lv_store_page != blank %}<a href="{{ settings.lv_store_page.url }}">{% render 'lv-icon', name: 'pin' %}{{ 'lavishta.navigation.visit' | t }}</a>{% endif %}</div>
-    {% render 'lv-account-discovery' %}
-  </dialog>
+  {% render 'lv-side-menu' %}
 {% endif %}
 {% if settings.lv_mobile_navigation %}
   <nav class="lv-mobile-bar" aria-label="{{ 'lavishta.navigation.quick' | t }}">

@@ -1,0 +1,20 @@
+{% doc %}
+  A real Shopify navigation link, optionally opening a dedicated child panel.
+  @param {object} [link] - Shopify link object
+  @param {string} title
+  @param {string} url
+  @param {string} [panel]
+  @param {boolean} [current]
+{% enddoc %}
+<li class="lv-sm-row">
+  {% if panel != blank %}
+    <button type="button" class="lv-sm-row__control" data-lv-sm-push="{{ panel | escape }}" aria-controls="{{ panel | escape }}">
+  {% else %}
+    <a class="lv-sm-row__control" href="{{ url | escape }}"{% if current %} aria-current="page"{% endif %}>
+  {% endif %}
+  {% if settings.lv_drawer_images != false and link.type == 'collection_link' and link.object.image != blank %}
+    {{ link.object.image | image_url: width: 96 | image_tag: widths: '48, 96', sizes: '48px', loading: 'lazy', class: 'lv-sm-thumb', alt: '' }}
+  {% endif %}
+  <span>{{ title | escape }}</span>{% if panel != blank %}{% render 'lv-icon', name: 'chevron' %}{% endif %}
+  {% if panel != blank %}</button>{% else %}</a>{% endif %}
+</li>
