@@ -9,6 +9,7 @@ import { CollectionUpdateEvent, SearchUpdateEvent, StandardEvents } from '@shopi
  * @type {string}
  */
 const SEARCH_QUERY = 'q';
+const lvPendingFilterUpdates = new Map();
 
 /**
  * Handles the main facets form functionality
@@ -114,12 +115,22 @@ class FacetsFormComponent extends Component {
    */
   #updateSection() {
     const viewTransition = !this.closest('dialog');
-
-    if (viewTransition) {
-      return startViewTransition(() => sectionRenderer.renderSection(this.sectionId), ['product-grid']);
-    } else {
-      return sectionRenderer.renderSection(this.sectionId).then(() => {});
-    }
+    const id = this.sectionId;
+    const token = {};
+    lvPendingFilterUpdates.set(id,token);
+    const results = () => [...document.querySelectorAll('results-list')].find(node => node.getAttribute('section-id') === id);
+    const grid = results();
+    grid?.setAttribute('aria-busy','true');
+    grid?.removeAttribute('data-lv-filter-error');
+    const operation = viewTransition ? startViewTransition(() => sectionRenderer.renderSection(id), ['product-grid']) : sectionRenderer.renderSection(id);
+    return Promise.resolve(operation).catch(error => {
+      if (lvPendingFilterUpdates.get(id) === token) results()?.setAttribute('data-lv-filter-error','true');
+      throw error;
+    }).finally(() => {
+      if (lvPendingFilterUpdates.get(id) !== token) return;
+      lvPendingFilterUpdates.delete(id);
+      results()?.removeAttribute('aria-busy');
+    });
   }
 
   /**

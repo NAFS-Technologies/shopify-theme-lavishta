@@ -18,3 +18,12 @@ export function buildDiscoveryURL(path, entries, origin) {
   }
   return url.pathname + url.search;
 }
+
+export function isFinderFilter(name, mode, showBrand = true) {
+  const key = String(name).toLowerCase();
+  if (mode === 'budget') return false;
+  if (key === 'filter.p.vendor') return showBrand;
+  if (mode === 'shade') return ['filter.v.option.shade','filter.v.option.color','filter.v.option.colour'].includes(key);
+  if (['filter.p.product_type','filter.p.m.lavishta.routine_step'].includes(key)) return true;
+  return mode === 'beauty' && ['filter.p.m.lavishta.skin_types','filter.p.m.lavishta.concerns','filter.p.m.lavishta.key_ingredients'].includes(key);
+}

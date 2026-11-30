@@ -126,6 +126,12 @@
     "settings": [
       {
         "type": "checkbox",
+        "id": "lv_compare_differences",
+        "label": "Comparison differences-only switch",
+        "default": true
+      },
+      {
+        "type": "checkbox",
         "id": "lv_quick_view",
         "label": "Product quick view",
         "default": true

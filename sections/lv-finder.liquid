@@ -1,7 +1,9 @@
 {% liquid
   assign source = section.settings.collection
+  assign mode = section.settings.mode
   if section.id == 'lv-finder' and collection != blank
     assign source = collection
+    assign mode = 'all'
   elsif source == blank and section.settings.require_collection == false
     assign source = collection | default: collections.all
   endif
@@ -13,17 +15,22 @@
   {% for filter in source.filters %}
     {% if filter.type == 'price_range' %}
       {% assign price_filter = filter %}
-    {% elsif filter.type == 'list' and filter.values.size > 0 and section.settings.mode != 'budget' %}
+    {% elsif filter.type == 'list' and filter.values.size > 0 and mode != 'budget' %}
       {% assign show_filter = false %}
+      {% assign filter_name = filter.param_name | downcase %}
+      {% if mode == 'shade' or mode == 'all' %}
+        {% if filter_name == 'filter.v.option.shade' or filter_name == 'filter.v.option.color' or filter_name == 'filter.v.option.colour' %}{% assign show_filter = true %}{% endif %}
+      {% endif %}
+      {% if mode != 'shade' %}
       {% if filter.param_name == 'filter.p.product_type' or filter.param_name == 'filter.p.m.lavishta.routine_step' %}
         {% assign show_filter = true %}
-      {% elsif section.settings.mode == 'beauty' and filter.param_name contains 'filter.p.m.lavishta.' %}
+      {% elsif mode == 'beauty' or mode == 'all' %}
         {% case filter.param_name %}
           {% when 'filter.p.m.lavishta.skin_types', 'filter.p.m.lavishta.concerns', 'filter.p.m.lavishta.key_ingredients' %}{% assign show_filter = true %}
         {% endcase %}
-      {% elsif section.settings.show_brand and filter.param_name == 'filter.p.vendor' %}
-        {% assign show_filter = true %}
       {% endif %}
+      {% endif %}
+      {% if section.settings.show_brand and filter.param_name == 'filter.p.vendor' %}{% assign show_filter = true %}{% endif %}
       {% if show_filter %}
         {% assign usable_count = usable_count | plus: 1 %}
         <label class="lv-finder-field">
@@ -78,7 +85,7 @@
             {% endif %}
           {% endif %}
           <div class="lv-finder__actions"><button class="lv-button" type="submit">{% if request.locale.iso_code == 'bn' %}পণ্য দেখুন{% else %}Find products{% endif %}</button><button class="lv-text-button" type="reset">{{ 'actions.reset' | t }}</button></div>
-          <p class="lv-finder__note">{% if request.locale.iso_code == 'bn' %}ফিল্টারগুলি পণ্যের তথ্যের উপর নির্ভরশীল। কেনার আগে পণ্যের বিস্তারিত পড়ুন।{% else %}Results use the store’s product filters, not a skin diagnosis. Check product details before purchasing.{% endif %}</p>
+          {% if mode == 'shade' %}<p class="lv-finder__note">{% if request.locale.iso_code == 'bn' %}এই সংগ্রহের আসল শেড অপশন দেখুন। এটি স্কিন-টোন ম্যাচিং সেবা নয়।{% else %}Browse actual shade options in this collection. Colors may vary by screen; this is not a skin-tone matching service.{% endif %}</p>{% else %}<p class="lv-finder__note">{% if request.locale.iso_code == 'bn' %}ফিল্টারগুলি পণ্যের তথ্যের উপর নির্ভরশীল। কেনার আগে পণ্যের বিস্তারিত পড়ুন।{% else %}Results use the store’s product filters, not a skin diagnosis. Check product details before purchasing.{% endif %}</p>{% endif %}
         </form>
       {% endif %}
       {% unless has_controls %}
@@ -127,7 +134,7 @@
         {
           "value": "budget",
           "label": "Budget only"
-        }
+        },{"value":"shade","label":"Makeup shade options"}
       ]
     },
     {
@@ -182,6 +189,8 @@
       }
     },
     {
+      "name":"Lavishta shade finder","settings":{"mode":"shade","heading":"Find your makeup shade","require_collection":true}
+    },{
       "name": "Lavishta shop by budget",
       "settings": {
         "mode": "budget",

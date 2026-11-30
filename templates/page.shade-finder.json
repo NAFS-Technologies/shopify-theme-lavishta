@@ -1,0 +1,24 @@
+{
+  "sections": {
+    "intro": {
+      "type": "lv-discovery-intro",
+      "settings": {
+        "heading": "Find your shade",
+        "description": "Explore the actual shade options in your favourite makeup products."
+      }
+    },
+    "finder": {
+      "type": "lv-finder",
+      "settings": {
+        "mode": "shade",
+        "heading": "Choose your shade",
+        "require_collection": true,
+        "show_unconfigured": true
+      }
+    }
+  },
+  "order": [
+    "intro",
+    "finder"
+  ]
+}
