@@ -28,12 +28,14 @@
     {{ 'lavishta-commerce.css' | asset_url | stylesheet_tag }}
     {{ 'lavishta-beauty.css' | asset_url | stylesheet_tag }}
     {{ 'lavishta-refinement.css' | asset_url | stylesheet_tag }}
+    {{ 'lavishta-experience.css' | asset_url | stylesheet_tag }}
     {% style %}:root { --lv-accent: {{ settings.lv_accent | default: '#D90063' }}; }{% endstyle %}
     <script src="{{ 'lavishta.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-commerce.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-beauty.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-refinement.js' | asset_url }}" type="module"></script>
+    <script src="{{ 'lavishta-experience.js' | asset_url }}" type="module"></script>
 
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}
@@ -153,6 +155,7 @@
         data-product-transition="{{ settings.transition_to_main_product }}"
         data-template="{{ template }}"
       >
+        {% if settings.lv_breadcrumbs %}{% render 'lv-breadcrumbs' %}{% endif %}
         {{ content_for_layout }}
       </main>
 
@@ -168,6 +171,7 @@
     {% render 'lv-navigation-shell' %}
     {% render 'lv-commerce-shell' %}
     {% render 'lv-promotion' %}
+    {% render 'lv-campaign-shortcut' %}
 
     {% if settings.quick_add or settings.mobile_quick_add %}
       {% render 'quick-add-modal' %}

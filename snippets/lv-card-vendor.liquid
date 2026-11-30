@@ -1,0 +1,6 @@
+{% doc %}
+  @param {product} product - The product to present.
+{% enddoc %}
+{% if settings.lv_card_vendor and product.vendor != blank %}
+  <span class="lv-card__vendor lv-native-vendor">{{ product.vendor | escape }}</span>
+{% endif %}

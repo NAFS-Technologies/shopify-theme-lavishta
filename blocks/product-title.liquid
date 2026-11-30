@@ -9,6 +9,7 @@
     ref="productTitleLink"
     href="{{ closest.product.url }}"
   >
+    {% if request.page_type != 'product' or closest.product.id != product.id %}{% render 'lv-card-vendor', product: closest.product %}{% endif %}
     {% render 'text', fallback_text: product_title, block: block %}
   </a>
 {% endif %}
