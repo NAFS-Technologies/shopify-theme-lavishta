@@ -3,7 +3,7 @@
   <div class="lv-section-heading">
     <div>{% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}<h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.body != blank %}<p class="lv-section-description">{{ section.settings.body | escape }}</p>{% endif %}</div>
   </div>
-  <div class="lv-tabs" data-lv-tabs role="tablist" aria-label="{{ section.settings.heading | escape }}" hidden>
+  <div class="lv-tabs lv-v6-segmented" data-lv-tabs role="tablist" aria-label="{{ section.settings.heading | escape }}" hidden>
     {% for block in section.blocks %}
       {% if block.settings.collection != blank or forloop.first or request.design_mode %}
         <button class="lv-tab" type="button" role="tab" id="lv-tab-{{ section.id }}-{{ block.id }}" aria-controls="lv-panel-{{ section.id }}-{{ block.id }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}" data-lv-tab="{{ block.id }}">{{ block.settings.label | default: block.settings.collection.title | escape }}</button>

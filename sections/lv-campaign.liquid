@@ -8,7 +8,7 @@
   endif
 %}
 <div class="lv-container lv-section lv-campaign-wrap">
-  <div class="lv-campaign lv-campaign--{{ section.settings.tone }}{% if campaign_image == blank and campaign_product.featured_image == blank %} lv-campaign--text-only{% endif %}">
+  <div class="lv-campaign lv-v6-feature-banner lv-campaign--{{ section.settings.tone }}{% if campaign_image == blank and campaign_product.featured_image == blank %} lv-campaign--text-only{% endif %}">
     {% if campaign_image != blank or campaign_product.featured_image != blank or request.design_mode %}<div class="lv-campaign__visual">
       {% if campaign_image != blank %}
         {{ campaign_image | image_url: width: 1200 | image_tag: class: 'lv-campaign__image', widths: '360, 600, 900, 1200', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy', alt: campaign_image.alt }}
@@ -22,7 +22,7 @@
       {% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
       <h2 class="lv-campaign__heading">{{ section.settings.heading | escape | newline_to_br }}</h2>
       {% if section.settings.body != blank %}<p>{{ section.settings.body | escape }}</p>{% endif %}
-      <a href="{{ campaign_url }}" class="lv-button">{{ section.settings.button_label | escape }}</a>
+      <a href="{{ campaign_url }}" class="lv-button">{{ section.settings.button_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
       {% if section.settings.caption != blank %}<small>{{ section.settings.caption | escape }}</small>{% endif %}
     </div>
   </div>

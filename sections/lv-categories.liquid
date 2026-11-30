@@ -1,9 +1,9 @@
 <nav class="lv-container lv-section lv-categories lv-retail-categories" aria-label="{{ section.settings.heading | escape }}">
   <div class="lv-section-heading">
     <div>{% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}<h2 class="lv-heading">{{ section.settings.heading | escape }}</h2></div>
-    <a class="lv-text-link" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.link_label | escape }}</a>
+    <a class="lv-text-link" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
   </div>
-  <ul class="lv-categories__rail" role="list">
+  <ul class="lv-categories__rail" role="list" tabindex="0" aria-label="{{ section.settings.heading | escape }}">
     {% for block in section.blocks %}
       {% liquid
         assign category_image = block.settings.image | default: block.settings.collection.image

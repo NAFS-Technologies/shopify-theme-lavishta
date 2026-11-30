@@ -65,25 +65,35 @@ try{
   if(errors.length)report.failures.push(name+' '+width+': '+errors.join('; '));
  }
  for(const width of [360,390,768,1440,1920])await record('index',width);
- for(const name of ['empty','product-fixture','brands','faq','ingredients','store','about','offers','cart'])for(const width of [390,1440])await record(name,width);
+ for(const name of ['empty','product-fixture','brands','faq','ingredients','store','about','offers','cart','collection','search','beauty-finder','beauty-sets','budget','campaign','compare','gifts','ingredient-detail','minis','rankings','routine','shade-finder','wishlist'])for(const width of [390,1440])await record(name,width);
  for(const name of ['index','product-fixture','cart'])for(const width of [320,360,430,480])await record(name,width);
  async function interaction(name,fn){try{await fn();report.interactions.push({name,passed:true})}catch(error){report.interactions.push({name,passed:false,message:error.message});report.failures.push(name+': '+error.message)}}
- await interaction('default V3 homepage is a single artwork-first campaign and curated rails',async()=>{
+ await interaction('V6 home split campaign, photographic discovery and compact product actions',async()=>{
   await open('index',390,844);
   const hero=page.locator('lv-hero').first();
-  assert.equal(await hero.locator('[data-lv-hero-slide]').count(),1);
-  assert.equal(await hero.locator('[data-lv-hero-controls]').count(),0);
-  assert.ok(await hero.getAttribute('class').then(c=>c.includes('lv-hero--banner')));
-  assert.equal(await page.locator('main lv-product-tabs').count(),0,"No default homepage product tabs");
-  assert.equal(await page.locator('main .lv-card__preview').count(),0,"No default card hover previews");
-  assert.ok(await page.locator('main .lv-card').count()>0);
-  assert.equal(await page.locator('main .lv-category__image img').count(),0,"Icon categories must not render packshot images");
-  assert.equal(await page.locator('.lv-mobile-bar > :is(a,button)').count(),4);
-  assert.equal(await page.locator('header-actions [data-lv-open="compare"]').count(),0,"No permanent header compare action");
-  assert.equal(await page.locator('.lv-campaign-bar button:visible').count(),0,"Single announcement has no carousel controls");
-  const geometry=await hero.evaluate(el=>{const art=el.querySelector('.lv-hero__visual').getBoundingClientRect(),copy=el.querySelector('.lv-hero__copy').getBoundingClientRect();return {artTop:art.top,artBottom:art.bottom,copyTop:copy.top,copyHeight:copy.height};});
-  assert.ok(geometry.artBottom<=geometry.copyTop+2);
-  assert.ok(geometry.copyHeight<104,'Banner caption must remain compact');
+  assert.equal(await hero.locator('[data-lv-hero-slide]').count(),3);
+  assert.equal(await hero.locator('[data-lv-hero-controls]').count(),1);
+  assert.ok(await page.locator('.lv-v6-campaign-grid').count());
+  assert.ok(await page.locator('main lv-product-tabs').count());
+  assert.equal(await page.locator('main .lv-card__preview').count(),0);
+  assert.ok(await page.locator('main .lv-v6-price-row').count()>0);
+  assert.ok(await page.locator('main .lv-category__image img').count()>0);
+  assert.equal(await page.locator('.lv-mobile-bar').count(),0);
+  assert.ok(await page.locator('.lv-v6-mobile-search').isVisible());
+  assert.equal(await page.locator('.lv-v6-side-campaign').isVisible(),false);
+  assert.equal(await page.locator('header-actions [data-lv-open="compare"]').count(),0);
+  const action=page.locator('.lv-v6-price-row .lv-card__add').first();
+  const hit=await action.boundingBox();assert.ok(hit.width>=44&&hit.height>=44);
+  await open('index',1440,900);
+  assert.ok(await page.locator('.lv-v6-side-campaign').isVisible());
+  const grid=await page.locator('.lv-v6-campaign-grid').evaluate(el=>({primary:el.firstElementChild.getBoundingClientRect().width,secondary:el.lastElementChild.getBoundingClientRect().width}));
+  assert.ok(grid.primary>grid.secondary*1.8);
+  await page.locator('.lv-product-rail').first().scrollIntoViewIfNeeded();
+  const rail=page.locator('.lv-product-rail').first();
+  await rail.focus();
+  await page.keyboard.press('End');
+  await page.waitForFunction(()=>{const rail=document.querySelector('.lv-product-rail');return Math.abs(rail.scrollLeft)>1});
+  assert.ok(await page.locator('.lv-v6-rail-meter:visible').count()>0);
   await open('product-fixture',390);
   const facts=page.locator('.qa-product-shell .lv-beauty-summary__facts');
   assert.equal(await facts.count(),0);
@@ -100,7 +110,7 @@ try{
  });
  await interaction('side menu navigation, brand filter, keyboard and focus restoration',async()=>{
   await open('index',390,844);
-  const trigger=page.locator('.lv-mobile-bar [data-lv-dialog="lv-menu-dialog"]');
+  const trigger=page.locator('#header-component .lv-mobile-menu-trigger [data-lv-dialog="lv-menu-dialog"]');
   await trigger.click();
   const menu=page.locator('#lv-menu-dialog');
   await menu.waitFor();
@@ -139,8 +149,8 @@ try{
   await menu.locator('[data-lv-sm-close]').click();
   await page.waitForFunction(()=>!document.querySelector('#lv-menu-dialog')?.open);
  });
- await interaction('mobile cart badge and context-aware overlay visibility',async()=>{
-  await open('index',390,844);
+ await interaction('optional mobile cart badge and context-aware overlay visibility',async()=>{
+  await open('mobile-bar',390,844);
   const bar=page.locator('.lv-mobile-bar');
   const badge=bar.locator('[data-lv-cart-count]');
   await page.evaluate(()=>{const e=new Event('shopify:cart:lines-update');e.promise=Promise.resolve({cart:{totalQuantity:3}});document.dispatchEvent(e);});
@@ -302,7 +312,7 @@ try{
     await mobile.evaluate(()=>{ window.lvQATouchStarts=0;document.addEventListener('touchstart',()=>window.lvQATouchStarts++,{passive:true,capture:true}); });
     assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
     const menu=mobile.locator('#lv-menu-dialog');
-    await mobile.locator('.lv-mobile-bar [data-lv-dialog="lv-menu-dialog"]').tap();
+    await mobile.locator('#header-component .lv-mobile-menu-trigger [data-lv-dialog="lv-menu-dialog"]').tap();
     await menu.waitFor();
     assert.ok(await menu.evaluate(el=>el.open));
     assert.ok(await mobile.evaluate(()=>window.lvQATouchStarts>0),'Menu tap must deliver a touch event');

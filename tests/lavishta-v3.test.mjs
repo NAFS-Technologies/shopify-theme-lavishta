@@ -4,12 +4,12 @@ import {readFile} from 'node:fs/promises';
 import {parse} from 'jsonc-parser';
 const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
 const json=async p=>parse(await read(p));
-test('home keeps the full section library but only enables the deliberate V3 retail composition',async()=>{
+test('home retains optional features while enabling the V6 retail composition',async()=>{
  const t=await json('templates/index.json');
- assert.equal(t.sections.hero.settings.layout,'banner');assert.equal(t.sections.hero.settings.visible_slides,1);assert.ok(t.sections.hero.block_order.length>=4);
- const enabled=t.order.filter(id=>!t.sections[id].disabled);assert.ok(enabled.length<=8);
- for(const id of ['discover','routine','concerns','recent','lv_v2_discovery','lv_ingredient_links','lv_offers_rail'])assert.equal(t.sections[id].disabled,true);
- assert.ok(t.sections.categories.blocks);assert.equal(t.sections.categories.settings.image_style,'icons');
+ assert.equal(t.sections.hero.settings.layout,'split');assert.equal(t.sections.hero.settings.visible_slides,3);assert.ok(t.sections.hero.block_order.length>=4);
+ const enabled=t.order.filter(id=>!t.sections[id].disabled);assert.ok(enabled.length<=13);
+ for(const id of ['routine','concerns','recent','lv_v2_discovery','lv_video_edit'])assert.equal(t.sections[id].disabled,true);
+ assert.ok(t.sections.categories.blocks);assert.equal(t.sections.categories.settings.image_style,'photos');
 });
 test('PDP prioritizes purchase and retains merchant metadata, reviews and native checkout',async()=>{
  const t=await json('templates/product.json'),p=t.sections.main.blocks['product-details'];

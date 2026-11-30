@@ -136,6 +136,7 @@
   {% if render_choose %}
     <button
       class="button quick-add__button quick-add__button--choose add-to-cart-button"
+      aria-label="{{ choose_options_text | escape }}: {{ product.title | escape }}"
       name="add"
       on:click="quick-add-component/handleClick"
     >

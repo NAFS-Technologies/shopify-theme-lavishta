@@ -260,12 +260,14 @@ async function savePage(filename, body, context, label) {
   // modules against synthetic drops. Lavishta modules below remain unmodified.
   html = html.replace(/<script[\s\S]*?<\/script>/g, '');
   const shell = await renderFixture('lv-navigation-shell', context) + await renderFixture('lv-commerce-shell', context);
-  const document = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lavishta QA — ${escape(label)}</title><link rel="stylesheet" href="/assets/base.css">${variables}<link rel="stylesheet" href="/preview/native-styles.css">${['lavishta.css','lavishta-retail.css'].map((name) => `<link rel="stylesheet" href="/assets/${name}">`).join('')}${qaCSS}<script type="importmap">{"imports":{"@theme/utilities":"/preview/utilities-stub.js"}}</script></head><body class="lv-theme lv-retail lv-has-mobile-bar page-width-normal" data-lv-rail-navigation="true" data-lv-motion="false" data-lv-spacing="balanced"><div class="qa-banner">LOCAL QA FIXTURE · ${escape(label)} · sample products and prices, no live checkout<a href="/preview/index.html">Home</a><a href="/preview/empty.html">Empty</a><a href="/preview/product-fixture.html">Product</a><a href="/preview/brands.html">Brands</a></div><div class="page-wrapper">${html}</div>${shell}${['lavishta.js','lavishta-home.js','lavishta-commerce.js','lavishta-beauty.js','lavishta-refinement.js','lavishta-experience.js','lavishta-premium.js','lavishta-support.js','lavishta-side-menu.js','lavishta-mobile.js','lavishta-catalog-return.js'].map((name) => `<script type="module" src="/assets/${name}"></script>`).join('')}<script>window.Shopify={routes:{root:'/'},designMode:false};document.querySelector('#header-component')?.setAttribute('data-menu-style',matchMedia('(pointer:coarse)').matches?'drawer':'menu');document.addEventListener('submit',e=>{if(e.target.matches('[data-qa-form]')){e.preventDefault();alert('Local QA fixture: no order or subscription was submitted.')}});</script></body></html>`;
+  const document = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lavishta QA — ${escape(label)}</title><link rel="stylesheet" href="/assets/base.css">${variables}<link rel="stylesheet" href="/preview/native-styles.css">${['lavishta.css','lavishta-retail.css'].map((name) => `<link rel="stylesheet" href="/assets/${name}">`).join('')}${qaCSS}<script type="importmap">{"imports":{"@theme/utilities":"/preview/utilities-stub.js"}}</script></head><body class="lv-theme lv-retail lv-v6${context.settings.lv_mobile_navigation ? ' lv-has-mobile-bar' : ''} page-width-normal" data-lv-rail-navigation="true" data-lv-motion="false" data-lv-spacing="balanced"><div class="qa-banner">LOCAL QA FIXTURE · ${escape(label)} · sample products and prices, no live checkout<a href="/preview/index.html">Home</a><a href="/preview/empty.html">Empty</a><a href="/preview/product-fixture.html">Product</a><a href="/preview/brands.html">Brands</a></div><div class="page-wrapper">${html}</div>${shell}${['lavishta.js','lavishta-home.js','lavishta-commerce.js','lavishta-beauty.js','lavishta-refinement.js','lavishta-experience.js','lavishta-premium.js','lavishta-retail.js','lavishta-support.js','lavishta-side-menu.js','lavishta-mobile.js','lavishta-catalog-return.js'].map((name) => `<script type="module" src="/assets/${name}"></script>`).join('')}<script>window.Shopify={routes:{root:'/'},designMode:false};document.querySelector('#header-component')?.setAttribute('data-menu-style',matchMedia('(pointer:coarse)').matches?'drawer':'menu');document.addEventListener('submit',e=>{if(e.target.matches('[data-qa-form]')){e.preventDefault();alert('Local QA fixture: no order or subscription was submitted.')}});</script></body></html>`;
   await fs.writeFile(path.join(output, filename), document);
 }
 
-await savePage('index.html', await renderTemplate('templates/index.json', base), base, 'Default V3 catalog layout');
-// The real default has one banner. A separate opt-in fixture retains coverage of the carousel.
+await savePage('index.html', await renderTemplate('templates/index.json', base), base, 'V6 retail catalog layout');
+// The default has three published campaigns. Keep the full optional carousel and bottom navigation regression fixtures.
+const barContext={...base,settings:{...settings,lv_mobile_navigation:true}};
+await savePage('mobile-bar.html',await renderTemplate('templates/index.json',barContext),barContext,'Optional bottom navigation');
 const homeTemplate=await json('templates/index.json');
 const carouselData=structuredClone(homeTemplate.sections.hero);
 carouselData.settings.visible_slides=carouselData.block_order.length;
@@ -288,7 +290,7 @@ for (const product of products) {
   const html = await renderFixture('lv-product-fragment', { ...productContext, product, closest: { product }, section: { id: 'lv-product-fragment' } });
   await fs.writeFile(path.join(destination, 'index.html'), html);
 }
-for (const name of ['brands', 'store', 'faq', 'ingredients', 'about']) {
+for (const name of ['brands', 'store', 'faq', 'ingredients', 'about','beauty-finder','beauty-sets','budget','campaign','compare','gifts','ingredient-detail','minis','rankings','routine','shade-finder','wishlist']) {
   const context = { ...base, template: { name: 'page' }, request: { ...base.request, page_type: 'page' }, page: { title: name, content: '' } };
   await savePage(`${name}.html`, await renderTemplate(`templates/page.${name}.json`, context), context, `${name} page`);
 }
@@ -304,3 +306,11 @@ console.log(`Rendered local QA pages to ${output}. Serve the repository root; st
 const routineFixture = await renderSection('qa-routine', { type: 'lv-routine', settings: { heading: 'QA guided routine' }, blocks: { step1: { type:'step', settings: { heading:'Cleanse', products: [products[0].handle] } }, step2: { type:'step', settings: { heading:'Hydrate', products: [products[1].handle] } } }, block_order:['step1','step2'] }, base);
 await savePage('routine-flow.html', routineFixture, base, 'Guided routine fixture');
 await savePage('catalog-return.html','<section class="lv-container lv-section"><h1>QA catalog history</h1><results-list><div style="height:650px"></div><div data-product-id="9001" data-page="4" style="min-height:180px"><a class="lv-button" href="/products/qa-history-product">Open QA product</a></div><div style="height:900px"></div></results-list></section>',{...base,template:{name:'collection'}},'Catalog history fixture');
+
+/* Visual fixtures for native routes: real Liquid collection heading and product
+   card snippets, but no simulated Shopify filter service, forms, or checkout. */
+const collectionFixture={...base,collection:collections.all,template:{name:'collection'},request:{...base.request,page_type:'collection'}};
+const catalogCards=await Promise.all(products.map((product,index)=>renderFixture('lv-product-card',{...collectionFixture,product,index,section:{id:'qa-catalog'}})));
+const catalogGrid='<div class="lv-container lv-section"><div class="lv-v6-catalog-tools"><span>QA Filter / Sort</span><span>'+products.length+' sample products</span></div><div class="lv-v6-catalog-preview-grid">'+catalogCards.join('')+'</div></div>';
+await savePage('collection.html',await renderSection('qa-catalog-heading',{type:'lv-catalog-heading',settings:{}},collectionFixture)+catalogGrid,collectionFixture,'Collection visual fixture');
+await savePage('search.html','<div class="lv-container lv-retail-catalog-heading"><h1>Search results</h1></div>'+catalogGrid,{...base,template:{name:'search'},request:{...base.request,page_type:'search'}},'Search visual fixture');
