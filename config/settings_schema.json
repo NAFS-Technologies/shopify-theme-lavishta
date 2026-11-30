@@ -11,6 +11,12 @@
     "name": "Lavishta storefront",
     "settings": [
       {
+        "type": "checkbox",
+        "id": "lv_header_compare",
+        "label": "Show comparison shortcut in desktop header",
+        "default": false
+      },
+      {
         "type": "link_list",
         "id": "lv_department_menu",
         "label": "Desktop department navigation",
@@ -2400,6 +2406,19 @@
   {
     "name": "Lavishta browsing",
     "settings": [
+      {
+        "type": "checkbox",
+        "id": "lv_card_hover_preview",
+        "label": "Show optional desktop preview on single-variant cards",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_compact_bdt",
+        "label": "Compact BDT price formatting",
+        "info": "Removes redundant trailing zero decimals using Shopify's money format. Other currencies and actual fractional prices are preserved.",
+        "default": true
+      },
       {
         "type": "checkbox",
         "id": "lv_recent_search",

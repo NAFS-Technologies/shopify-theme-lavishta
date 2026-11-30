@@ -96,10 +96,11 @@
         "accessible_name": "Discover Lavishta beauty",
         "autoplay": false,
         "interval": 7,
-        "layout": "image-first",
+        "layout": "banner",
         "show_eyebrow": false,
         "show_secondary": false,
-        "campaign_artwork": false
+        "campaign_artwork": false,
+        "visible_slides": 1
       }
     },
     "services": {
@@ -135,7 +136,8 @@
         "benefit_2",
         "benefit_3"
       ],
-      "settings": {}
+      "settings": {},
+      "disabled": true
     },
     "categories": {
       "type": "lv-categories",
@@ -246,7 +248,8 @@
         "heading": "Shop by category",
         "link_label": "Shop all beauty",
         "link": "",
-        "use_collection_product_image": true
+        "use_collection_product_image": false,
+        "image_style": "icons"
       }
     },
     "discover": {
@@ -300,7 +303,8 @@
         "product_limit": 8,
         "empty_heading": "Your next beauty favorite is on the way.",
         "empty_text": "Check back as we add more beauty discoveries."
-      }
+      },
+      "disabled": true
     },
     "brands": {
       "type": "lv-brands",
@@ -378,7 +382,8 @@
         "eyebrow": "",
         "heading": "Featured brands",
         "link_label": "Explore all brands",
-        "link": ""
+        "link": "",
+        "show_captions": false
       }
     },
     "concerns": {
@@ -446,7 +451,8 @@
         "link_label": "Explore skincare",
         "link": "/collections/lavishta-skincare",
         "soft_background": true
-      }
+      },
+      "disabled": true
     },
     "campaign": {
       "type": "lv-campaign",
@@ -554,7 +560,8 @@
         "collection": "",
         "ends_at": "",
         "product_limit": 8
-      }
+      },
+      "disabled": true
     },
     "lv_ingredient_links": {
       "type": "lv-discovery-links",
@@ -690,7 +697,7 @@
         "second"
       ],
       "settings": {
-        "heading": "Beauty in action"
+        "heading": "Watch & shop"
       }
     },
     "lv_guides": {
@@ -699,7 +706,8 @@
         "heading": "Beauty guides",
         "blog": "news",
         "limit": 3
-      }
+      },
+      "disabled": true
     },
     "recent": {
       "type": "lv-saved-products",
@@ -711,7 +719,8 @@
         "hide_empty": true,
         "empty_heading": "Your beauty discoveries start here.",
         "empty_text": "The products you explore will appear here, ready for another look."
-      }
+      },
+      "disabled": true
     },
     "lv_v2_bestsellers": {
       "type": "lv-merch-rail",
@@ -788,13 +797,15 @@
         "budget",
         "ingredients",
         "ranking"
-      ]
+      ],
+      "disabled": true
     },
     "lv_v2_store": {
       "type": "lv-store-teaser",
       "settings": {
         "heading": "Visit our Experience Zone",
-        "page": "store"
+        "page": "store",
+        "description": ""
       }
     }
   },
@@ -802,17 +813,17 @@
     "hero",
     "categories",
     "lv_v2_bestsellers",
-    "discover",
     "brands",
     "lv_v2_new",
     "campaign",
+    "lv_video_edit",
+    "lv_v2_store",
+    "discover",
     "lv_timed_campaign",
     "concerns",
-    "lv_video_edit",
     "lv_v2_discovery",
     "lv_guides",
     "recent",
-    "lv_v2_store",
     "services",
     "routine",
     "lv_offers_rail",

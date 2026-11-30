@@ -69,7 +69,7 @@
             "custom_width_mobile": 100,
             "height": "fit",
             "details_position": "flex-start",
-            "gap": 20,
+            "gap": 12,
             "sticky_details_desktop": true,
             "background_media": "none",
             "background_color": "",
@@ -80,8 +80,8 @@
             "border_opacity": 100,
             "border_color": "",
             "border_radius": 0,
-            "padding-block-start": 12,
-            "padding-block-end": 12,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
             "padding-inline-start": 0,
             "padding-inline-end": 0
           },
@@ -97,7 +97,7 @@
                 "align_baseline": false,
                 "horizontal_alignment_flex_direction_column": "flex-start",
                 "vertical_alignment_flex_direction_column": "center",
-                "gap": 10,
+                "gap": 6,
                 "width": "fill",
                 "custom_width": 100,
                 "width_mobile": "fill",
@@ -132,29 +132,8 @@
                   "blocks": {}
                 },
                 "text_xpVMaM": {
-                  "type": "text",
-                  "name": "t:names.title",
-                  "settings": {
-                    "text": "<h1>{{ closest.product.title }}</h1>",
-                    "width": "fit-content",
-                    "max_width": "normal",
-                    "alignment": "left",
-                    "type_preset": "h3",
-                    "font": "var(--font-body--family)",
-                    "font_size": "1rem",
-                    "line_height": "normal",
-                    "letter_spacing": "normal",
-                    "case": "none",
-                    "wrap": "pretty",
-                    "text_color": "",
-                    "background": false,
-                    "background_color": "#00000026",
-                    "corner_radius": 0,
-                    "padding-block-start": 0,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
+                  "type": "lv-pdp-title",
+                  "settings": {},
                   "blocks": {}
                 },
                 "price_tVjtKg": {
@@ -202,10 +181,11 @@
             "lv_beauty_facts": {
               "type": "lv-beauty-summary",
               "settings": {
-                "show_skin_types": true,
-                "show_concerns": true,
-                "show_ingredients": true,
-                "show_saved_actions": true
+                "show_skin_types": false,
+                "show_concerns": false,
+                "show_ingredients": false,
+                "show_saved_actions": true,
+                "show_format": false
               },
               "blocks": {}
             },
@@ -250,7 +230,7 @@
                 "stacking": true,
                 "text_color": "",
                 "show_pickup_availability": false,
-                "show_physical_stores": true,
+                "show_physical_stores": false,
                 "gift_card_form": true,
                 "recipient_button_style": "default",
                 "recipient_button_background": "{{ settings.color_palette.background }}",
@@ -308,10 +288,10 @@
           },
           "block_order": [
             "group_icgrde",
-            "lv_beauty_facts",
             "divider_VJhene",
             "variant_picker_R3rGDr",
-            "buy_buttons_eYQEYi"
+            "buy_buttons_eYQEYi",
+            "lv_beauty_facts"
           ]
         }
       },
@@ -323,17 +303,17 @@
         "desktop_media_position": "left",
         "equal_columns": true,
         "limit_details_width": true,
-        "gap": 40,
+        "gap": 32,
         "enable_sticky_add_to_cart": true,
         "background_color": "",
-        "padding-block-start": 28,
-        "padding-block-end": 48
+        "padding-block-start": 16,
+        "padding-block-end": 28
       }
     },
     "beauty_details": {
       "type": "lv-beauty-details",
       "settings": {
-        "heading": "The details",
+        "heading": "Product details",
         "show_description": true,
         "show_pairings": false,
         "ingredient_note": "Refer to the ingredient list on your product packaging for the most current information."
@@ -479,7 +459,8 @@
         "background_color": "",
         "padding-block-start": 48,
         "padding-block-end": 56
-      }
+      },
+      "disabled": true
     },
     "lv_bundle": {
       "type": "lv-bundle",
@@ -490,13 +471,14 @@
         "products": [],
         "min_picks": 1,
         "max_picks": 0
-      }
+      },
+      "disabled": true
     },
     "lv_brand_more": {
       "type": "lv-brand-more",
       "settings": {
         "collection": "",
-        "limit": 5
+        "limit": 4
       }
     },
     "lv_complementary": {
@@ -640,7 +622,7 @@
         "padding-block-start": 32,
         "padding-block-end": 40
       },
-      "disabled": true
+      "disabled": false
     },
     "lv_product_apps": {
       "type": "lv-app-integrations",
@@ -680,10 +662,10 @@
     "main",
     "beauty_details",
     "lv_product_apps",
-    "lv_bundle",
-    "product_recommendations_qggXJq",
+    "lv_complementary",
     "lv_brand_more",
     "lv_recent",
-    "lv_complementary"
+    "lv_bundle",
+    "product_recommendations_qggXJq"
   ]
 }

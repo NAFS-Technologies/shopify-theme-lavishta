@@ -9,7 +9,7 @@
  */
 {
   "current": {
-    "lv_section_motion": true,
+    "lv_section_motion": false,
     "lv_section_spacing": "balanced",
     "lv_offers_page": "offers",
     "lv_menu_feature_image": "shopify://shop_images/lavishta-homepage-hero.jpg",
@@ -41,8 +41,8 @@
     "lv_promo_button": "Browse offers",
     "lv_promo_delay": 20,
     "logo": "shopify://shop_images/lavishta-official-logo.jpg",
-    "logo_height": 60,
-    "logo_height_mobile": 46,
+    "logo_height": 40,
+    "logo_height_mobile": 32,
     "favicon": "shopify://shop_images/lavishta-official-icon.png",
     "type_body_font": "inter_n4",
     "type_subheading_font": "inter_n5",
@@ -119,7 +119,7 @@
     "lv_search_shortcuts": "lavishta-search-discovery",
     "lv_card_vendor": true,
     "lv_card_rating": false,
-    "lv_drawer_recommendations": true,
+    "lv_drawer_recommendations": false,
     "lv_cart_savings": true,
     "lv_brand_discovery": true,
     "lv_product_promo_label": false,
@@ -154,16 +154,21 @@
     "lv_drawer_shortcuts": "lavishta-quick-shop",
     "lv_drawer_brands": "lavishta-featured-brands",
     "lv_drawer_concerns": "lavishta-concerns",
-    "lv_drawer_images": true,
+    "lv_drawer_images": false,
     "lv_drawer_campaign_image": "shopify://shop_images/lavishta-homepage-hero.jpg",
     "lv_drawer_campaign_link": "/pages/campaigns",
     "lv_drawer_campaign_label": "Explore beauty edits",
     "lv_drawer_routine_link": "/pages/routine",
-    "lv_drawer_recent": true,
+    "lv_drawer_recent": false,
     "lv_drawer_motion": true,
     "lv_drawer_swipe": true,
     "lv_department_menu": "lavishta-side-menu",
-    "lv_immersive_promotions": false
+    "lv_immersive_promotions": false,
+    "product_card_carousel": false,
+    "show_second_image_on_hover": false,
+    "lv_card_hover_preview": false,
+    "lv_header_compare": false,
+    "lv_compact_bdt": true
   },
   "presets": {
     "Lavishta": {

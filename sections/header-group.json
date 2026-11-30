@@ -54,13 +54,13 @@
         "search_row": "top",
         "show_country": false,
         "country_selector_style": false,
-        "show_language": true,
+        "show_language": false,
         "localization_font": "heading",
         "localization_font_size": "0.875rem",
         "localization_position": "right",
         "localization_row": "top",
         "section_width": "page-width",
-        "section_height": "standard",
+        "section_height": "compact",
         "enable_sticky_header": "always",
         "divider_width": 0,
         "divider_size": "page-width",
@@ -78,7 +78,8 @@
       "type": "lv-campaign-bar",
       "settings": {
         "autoplay": false,
-        "interval": 8
+        "interval": 8,
+        "single_message": true
       },
       "blocks": {
         "delivery": {
@@ -103,7 +104,7 @@
     }
   },
   "order": [
-    "header_section",
-    "lv_store_announcements"
+    "lv_store_announcements",
+    "header_section"
   ]
 }
