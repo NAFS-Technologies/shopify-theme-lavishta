@@ -301,3 +301,10 @@ body.lv-v6 .lv-page-footer .lv-footer-group a{min-height:38px;display:inline-fle
 /* Contain dedicated builder rails and preserve native section padding. */
 body.lv-v6 .lv-page-bundle-layout .lv-bundle-grid,body.lv-v6 .lv-page-routine-main .lv-routine__choices{position:relative;min-width:0;max-width:100%;contain:inline-size}
 body.lv-v6 .lv-page-bag-section.spacing-style{padding-block:var(--padding-block-start,24px) var(--padding-block-end,40px)}
+
+/* Narrow purchase controls must wrap without exceeding their grid track. */
+body.lv-v6 .lv-page-pdp-grid .lv-beauty-summary-wrapper,body.lv-v6 .lv-page-pdp-grid .lv-beauty-save{min-width:0;max-width:100%}
+body.lv-v6 .lv-page-pdp-grid .lv-detail-actions{display:flex;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%}
+body.lv-v6 .lv-page-pdp-grid .lv-detail-actions .lv-icon-button{flex:1 1 auto;min-width:0;max-width:100%;white-space:normal}
+body.lv-v6 .lv-page-pdp-grid .lv-detail-actions .lv-icon-button span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:360px){body.lv-v6 .lv-page-pdp-grid .lv-detail-actions .lv-icon-button{flex:1 1 100%;width:100%}}

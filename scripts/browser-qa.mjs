@@ -102,7 +102,7 @@ try{
  await interaction('dedicated collection navigation and native product detail layout',async()=>{
   await open('collection',390);
   assert.ok(await page.locator('.lv-page-catalog-head').isVisible());
-  assert.equal(await page.locator('.lv-page-catalog-shortcuts a[aria-current="true"]').textContent(),'Cleansers');
+  assert.equal((await page.locator('.lv-page-catalog-shortcuts a[aria-current="true"]').textContent()).trim(),'Cleansers');
   assert.match(await page.locator('.lv-page-catalog-shortcuts a').nth(1).getAttribute('href'),/filter\.p\.product_type=Serums/);
   await open('product-fixture',1440);
   assert.ok(await page.locator('.lv-page-pdp-grid').isVisible());
