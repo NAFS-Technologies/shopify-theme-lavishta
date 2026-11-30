@@ -24,7 +24,7 @@
 .lv-theme .header { --header-padding: 16px; }
 .lv-theme .header__row--top { min-height: 84px; }
 .lv-theme .header__row--bottom { border-top: 1px solid var(--lv-line); border-bottom: 1px solid var(--lv-line); transition: max-height 240ms var(--lv-ease), opacity 160ms; max-height: 64px; }
-.lv-theme .header[data-scroll-direction='down']:not(:focus-within):not(:has(details[open])) .header__row--bottom { max-height: 0; overflow: hidden; opacity: 0; border-width: 0; }
+.lv-theme .header[data-lv-compact-enabled='true'][sticky='always'][data-scroll-direction='down']:not(:focus-within):not(:has(details[open])) .header__row--bottom { max-height: 0; overflow: hidden; opacity: 0; border-width: 0; }
 .lv-theme .header-actions__action { min-height: 44px; min-width: 40px; }
 .lv-header-extra { position: relative; }
 .lv-header-extra [data-lv-count] { position: absolute; inset: 2px 0 auto auto; min-width: 15px; height: 15px; border-radius: 8px; background: var(--lv-accent); color: white; font-size: 10px; line-height: 15px; text-align: center; }

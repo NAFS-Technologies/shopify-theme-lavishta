@@ -28,10 +28,8 @@
       {%- unless product.available -%}
         <span class="lv-card__badge lv-card__badge--unavailable">{{ 'lavishta.shopping.sold_out' | t }}</span>
       {%- elsif discounted -%}
-        {% assign saving = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | floor %}<span class="lv-card__badge">{% if saving > 0 %}−{{ saving }}%{% else %}{{ 'lavishta.shopping.sale' | t }}{% endif %}</span>
+        {% assign saving = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | floor %}<span class="lv-card__badge">{% if settings.lv_card_sale_percent and saving > 0 %}−{{ saving }}%{% else %}{{ 'lavishta.shopping.sale' | t }}{% endif %}</span>
       {%- endunless -%}
-      {% if settings.lv_quick_view %}<a class="lv-card__quick lv-js-only" href="{{ product.url }}" data-lv-quick-view="{{ product.handle | escape }}" aria-haspopup="dialog" aria-label="{{ 'lavishta.shopping.quick_view_product' | t: title: product.title | escape }}">{{ 'lavishta.shopping.quick_view' | t }}</a>{% endif %}
-      <div class="lv-card__save">{% render 'lv-product-actions', product: product %}</div>
     </div>
     <div class="lv-card__details">
       {% render 'lv-card-vendor', product: product %}
@@ -45,6 +43,7 @@
       {%- if chosen_variant.unit_price_measurement -%}
         <small class="lv-card__unit-price">{{ chosen_variant.unit_price | money }} / {% if chosen_variant.unit_price_measurement.reference_value != 1 %}{{ chosen_variant.unit_price_measurement.reference_value }}{% endif %}{{ chosen_variant.unit_price_measurement.reference_unit }}</small>
       {%- endif -%}
+      {% if settings.lv_wishlist or settings.lv_compare or settings.lv_quick_view %}<div class="lv-native-card-actions lv-card__actions">{% render 'lv-product-actions', product: product, quick_view: true %}</div>{% endif %}
       {%- if product.available and product.has_only_default_variant and product.requires_selling_plan == false and product.gift_card? == false and product.selling_plan_groups.size == 0 -%}
         {% form 'product', product, id: card_form_id, data-lv-product-form: '', class: 'lv-card__form' %}
           <input type="hidden" name="id" value="{{ chosen_variant.id }}">

@@ -29,6 +29,7 @@
     {{ 'lavishta-beauty.css' | asset_url | stylesheet_tag }}
     {{ 'lavishta-refinement.css' | asset_url | stylesheet_tag }}
     {{ 'lavishta-experience.css' | asset_url | stylesheet_tag }}
+    {{ 'lavishta-premium.css' | asset_url | stylesheet_tag }}
     {% style %}:root { --lv-accent: {{ settings.lv_accent | default: '#D90063' }}; }{% endstyle %}
     <script src="{{ 'lavishta.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>
@@ -36,6 +37,7 @@
     <script src="{{ 'lavishta-beauty.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-refinement.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-experience.js' | asset_url }}" type="module"></script>
+    <script src="{{ 'lavishta-premium.js' | asset_url }}" type="module"></script>
 
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}
@@ -44,7 +46,7 @@
     {{ content_for_header }}
   </head>
 
-  <body data-lv-motion="{{ settings.lv_section_motion }}" data-lv-spacing="{{ settings.lv_section_spacing | default: 'balanced' }}" class="lv-theme{% if settings.lv_mobile_navigation %} lv-has-mobile-bar{% endif %} page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
+  <body data-lv-rail-navigation="{{ settings.lv_rail_navigation }}" data-lv-motion="{{ settings.lv_section_motion }}" data-lv-spacing="{{ settings.lv_section_spacing | default: 'balanced' }}" class="lv-theme{% if settings.lv_mobile_navigation %} lv-has-mobile-bar{% endif %} page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
 
     {% render 'chat-drawer' %}

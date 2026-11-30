@@ -11,6 +11,22 @@
     "name": "Lavishta storefront",
     "settings": [
       {
+        "type": "header",
+        "content": "Layout and navigation"
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_compact_header",
+        "label": "Compact header while scrolling down",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_footer_collapse",
+        "label": "Collapsible footer navigation on mobile",
+        "default": true
+      },
+      {
         "type": "checkbox",
         "id": "lv_section_motion",
         "label": "Subtle section entrance motion",
@@ -2365,6 +2381,25 @@
   {
     "name": "Lavishta browsing",
     "settings": [
+      {
+        "type": "checkbox",
+        "id": "lv_recent_search",
+        "label": "Recent searches in this browser session",
+        "default": true,
+        "info": "Stores submitted catalog searches in session storage only. Shoppers can clear the list."
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_card_sale_percent",
+        "label": "Show consistent sale percentage where exact",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_rail_navigation",
+        "label": "Show desktop rail navigation controls",
+        "default": true
+      },
       {
         "type": "checkbox",
         "id": "lv_breadcrumbs",

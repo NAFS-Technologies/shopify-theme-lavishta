@@ -8,14 +8,14 @@
     {% for link in navigation.links %}
       <li>
         {% if link.links.size > 0 %}
-          <details class="lv-nav-disclosure">
-            <summary>{{ link.title | escape }}{% render 'lv-icon', name: 'chevron' %}</summary>
+          <details class="lv-nav-disclosure"{% if mode == 'mobile' and link.child_active %} open{% endif %}>
+            <summary{% if link.child_active or link.active %} class="lv-nav-active"{% endif %}>{{ link.title | escape }}{% render 'lv-icon', name: 'chevron' %}</summary>
             <div class="lv-mega-panel">
               <a class="lv-mega-all" href="{{ link.url }}">{{ 'lavishta.navigation.explore' | t }} {{ link.title | escape }}</a>
               <div class="lv-mega-columns">
                 {% for child in link.links %}
-                  <div><a class="lv-mega-title" href="{{ child.url }}">{{ child.title | escape }}</a>
-                    {% if child.links.size > 0 %}<ul role="list">{% for grandchild in child.links %}<li><a href="{{ grandchild.url }}">{{ grandchild.title | escape }}</a></li>{% endfor %}</ul>{% endif %}
+                  <div class="lv-mega-column"><a class="lv-mega-title" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a>
+                    {% if child.links.size > 0 %}<ul role="list">{% for grandchild in child.links %}<li><a href="{{ grandchild.url }}"{% if grandchild.current %} aria-current="page"{% endif %}>{{ grandchild.title | escape }}</a></li>{% endfor %}</ul>{% endif %}
                   </div>
                 {% endfor %}
                 {% if mode == 'desktop' and settings.lv_menu_feature_image != blank and settings.lv_menu_feature_link != blank %}<a class="lv-mega-feature lv-mega-feature--image" href="{{ settings.lv_menu_feature_link }}">{{ settings.lv_menu_feature_image | image_url: width: 480 | image_tag: loading: 'lazy', widths: '240, 480', sizes: '240px', alt: '' }}<span>{{ settings.lv_menu_feature_label | escape }}</span></a>{% endif %}

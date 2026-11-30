@@ -53,6 +53,7 @@ class SearchShortcuts extends HTMLElement {
     this.input = this.closest('form')?.querySelector('input[type="search"]');
     if (!this.input) return;
     this.input.addEventListener('input', () => this.update(), { signal: this.controller.signal });
+    this.input.addEventListener('lv:search-reset', () => this.update(), { signal: this.controller.signal });
     this.closest('dialog')?.addEventListener('close', () => this.update(), { signal: this.controller.signal });
     this.observer = new MutationObserver(() => this.update());
     this.observer.observe(this.closest('form'), { childList: true, subtree: true });

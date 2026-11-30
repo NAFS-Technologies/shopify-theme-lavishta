@@ -349,7 +349,8 @@ class PredictiveSearchComponent extends Component {
       })
     );
 
-    fetch(url)
+    predictiveSearchResults.setAttribute('aria-busy', 'true');
+    fetch(url, { signal: abortController.signal })
       .then((response) => {
         if (response.status === UNSUPPORTED_LOCALE_STATUS) {
           this.#predictiveSearchSupported = false;
@@ -366,7 +367,7 @@ class PredictiveSearchComponent extends Component {
           return;
         }
 
-        if (abortController.signal.aborted) {
+        if (abortController.signal.aborted || this.refs.searchInput.value.trim() !== searchTerm) {
           deferredPromise.reject(new Error('Fetch aborted by user'));
           return;
         }
@@ -382,7 +383,11 @@ class PredictiveSearchComponent extends Component {
       .catch((error) => {
         deferredPromise.reject(error);
         if (abortController.signal.aborted) return;
-        throw error;
+        // Keep the ordinary search form usable after a network error.
+        console.warn('Predictive search unavailable:', error.message);
+      })
+      .finally(() => {
+        if (this.#activeFetch === abortController) predictiveSearchResults.removeAttribute('aria-busy');
       });
   }
 
@@ -430,6 +435,8 @@ class PredictiveSearchComponent extends Component {
 
     this.#currentIndex = -1;
     searchInput.value = '';
+    searchInput.dispatchEvent(new CustomEvent('lv:search-reset', { bubbles: true }));
+    predictiveSearchResults.removeAttribute('aria-busy');
     this.#hideResetButton();
 
     const abortController = this.#createAbortController();
