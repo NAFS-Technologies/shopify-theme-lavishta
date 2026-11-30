@@ -68,8 +68,29 @@ try{
  for(const name of ['empty','product-fixture','brands','faq','ingredients','store','about','offers','cart'])for(const width of [390,1440])await record(name,width);
  for(const name of ['index','product-fixture','cart'])for(const width of [320,360,430,480])await record(name,width);
  async function interaction(name,fn){try{await fn();report.interactions.push({name,passed:true})}catch(error){report.interactions.push({name,passed:false,message:error.message});report.failures.push(name+': '+error.message)}}
- await interaction('hero next/previous and reduced motion',async()=>{
+ await interaction('default V3 homepage is a single artwork-first campaign and curated rails',async()=>{
   await open('index',390,844);
+  const hero=page.locator('lv-hero').first();
+  assert.equal(await hero.locator('[data-lv-hero-slide]').count(),1);
+  assert.equal(await hero.locator('[data-lv-hero-controls]').count(),0);
+  assert.ok(await hero.getAttribute('class').then(c=>c.includes('lv-hero--banner')));
+  assert.equal(await page.locator('main lv-product-tabs').count(),0);
+  assert.equal(await page.locator('main .lv-card__preview').count(),0);
+  assert.ok(await page.locator('main .lv-card').count()>0);
+  assert.equal(await page.locator('main .lv-category__image img').count(),0);
+  assert.equal(await page.locator('.lv-mobile-bar > :is(a,button)').count(),4);
+  assert.equal(await page.locator('header-actions [data-lv-open="compare"]').count(),0);
+  assert.equal(await page.locator('.lv-campaign-bar button:visible').count(),0);
+  const geometry=await hero.evaluate(el=>{const art=el.querySelector('.lv-hero__visual').getBoundingClientRect(),copy=el.querySelector('.lv-hero__copy').getBoundingClientRect();return {artTop:art.top,artBottom:art.bottom,copyTop:copy.top,copyHeight:copy.height};});
+  assert.ok(geometry.artBottom<=geometry.copyTop+2);
+  assert.ok(geometry.copyHeight<104,'Banner caption must remain compact');
+  await open('product-fixture',390);
+  const facts=page.locator('.qa-product-shell .lv-beauty-summary__facts');
+  assert.equal(await facts.count(),0);
+  assert.ok(await page.locator('.lv-beauty-details .lv-detail').count()>0);
+ });
+ await interaction('hero next/previous and reduced motion',async()=>{
+  await open('carousel',390,844);
   const hero=page.locator('lv-hero').first();
   assert.ok(await hero.locator('[data-lv-hero-slide]').count()>=4);
   await hero.locator('[data-lv-hero-next]').click();
@@ -202,9 +223,7 @@ try{
   await open('index',1440);
   assert.ok(await page.locator('.lv-card').count()>0,'Populated home fixture must render product cards');
   assert.ok(await page.locator('.lv-card [data-lv-quick-view]').count()>0,'Populated cards must expose quick view');
-  const firstCard = page.locator('.lv-card:visible').first();
-  await firstCard.hover();
-  await firstCard.locator('[data-lv-quick-view]:visible').first().click({timeout:10000});
+  await page.locator('.lv-card__add[data-lv-quick-view]:visible').first().click({timeout:10000});
   const dialog=page.locator('#lv-quick-view-dialog');
   await dialog.locator('.lv-quick-view-content').waitFor();
   assert.equal(await dialog.evaluate(el=>el.open),true);
