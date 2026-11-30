@@ -119,7 +119,21 @@
     "lv_promo_frequency": "day",
     "lv_store_page": "store",
     "lv_promo_link": "/pages/offers",
-    "lv_promo_image": "shopify://shop_images/lavishta-homepage-hero.jpg"
+    "lv_promo_image": "shopify://shop_images/lavishta-homepage-hero.jpg",
+    "lv_breadcrumbs": true,
+    "lv_filter_search": true,
+    "lv_card_vendor": true,
+    "lv_card_rating": false,
+    "lv_drawer_recommendations": true,
+    "lv_cart_savings": true,
+    "lv_brand_discovery": true,
+    "lv_product_promo_label": false,
+    "lv_shade_images": true,
+    "lv_campaign_shortcut": true,
+    "lv_campaign_shortcut_text": "Offers",
+    "lv_campaign_shortcut_url": "/pages/offers",
+    "lv_promo_layout": "split",
+    "lv_search_shortcuts": "lavishta-search-discovery"
   },
   "presets": {
     "Lavishta": {

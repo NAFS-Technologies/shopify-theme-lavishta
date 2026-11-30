@@ -24,7 +24,10 @@
         "skin": {
           "type": "edit",
           "settings": {
-            "title": "Travel skincare"
+            "title": "Travel sizes and packable picks",
+            "collection": "lavishta-minis-travel",
+            "description": "Explore a 30 mL OLAPLEX travel size and a packable Kitsch mist.",
+            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg"
           }
         },
         "makeup": {
@@ -45,7 +48,10 @@
         "heading": "Find your travel essentials",
         "mode": "budget",
         "require_collection": true,
-        "show_unconfigured": true
+        "show_unconfigured": true,
+        "collection": "lavishta-minis-travel",
+        "budget_currency": "BDT",
+        "budget_values": "2500,3000"
       }
     }
   },
