@@ -1,0 +1,60 @@
+<section class="lv-section lv-ingredients" aria-labelledby="IngredientsTitle-{{ section.id }}">
+  <div class="lv-container">
+    <div class="lv-page-intro">
+      <p class="lv-eyebrow">Explore your ingredients</p>
+      <h1 class="lv-heading" id="IngredientsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
+      <p>{{ section.settings.intro | escape }}</p>
+    </div>
+    <div class="lv-ingredient-grid">
+      {% for block in section.blocks %}
+        {% liquid
+          assign ingredient_query = block.settings.query | default: block.settings.name | url_encode
+          assign ingredient_url = block.settings.collection.url
+          if ingredient_url == blank
+            assign ingredient_url = routes.search_url | append: '?type=product&q=' | append: ingredient_query
+          endif
+        %}
+        <article class="lv-ingredient" {{ block.shopify_attributes }}>
+          {% if block.settings.image != blank %}
+            <div class="lv-ingredient__image">{{ block.settings.image | image_url: width: 700 | image_tag: widths: '350, 500, 700', sizes: '(min-width: 990px) 33vw, 100vw', loading: 'lazy' }}</div>
+          {% endif %}
+          <div class="lv-ingredient__content">
+            {% if block.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
+            <h2>{{ block.settings.name | escape }}</h2>
+            {% if block.settings.description != blank %}<p>{{ block.settings.description | escape }}</p>{% endif %}
+            <a class="lv-text-link" href="{{ ingredient_url | escape }}">Explore products<span class="visually-hidden"> with {{ block.settings.name | escape }}</span></a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+    {% if page.content != blank %}<div class="lv-ingredients__extra rte">{{ page.content }}</div>{% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lavishta ingredients",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Start with an ingredient." },
+    { "type": "textarea", "id": "intro", "label": "Introduction", "default": "Know what you are looking for? Explore formulas by ingredient, then check the product details to find your fit." }
+  ],
+  "max_blocks": 24,
+  "blocks": [{ "type": "ingredient", "name": "Ingredient", "settings": [
+    { "type": "text", "id": "name", "label": "Ingredient name", "default": "Niacinamide" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "textarea", "id": "description", "label": "Merchant-verified description" },
+    { "type": "collection", "id": "collection", "label": "Ingredient collection" },
+    { "type": "text", "id": "query", "label": "Fallback search query" },
+    { "type": "image_picker", "id": "image", "label": "Ingredient or collection image" }
+  ] }],
+  "presets": [{ "name": "Lavishta ingredients", "blocks": [
+    { "type": "ingredient", "settings": { "name": "Niacinamide" } },
+    { "type": "ingredient", "settings": { "name": "Centella" } },
+    { "type": "ingredient", "settings": { "name": "Ceramides" } },
+    { "type": "ingredient", "settings": { "name": "Hyaluronic acid" } },
+    { "type": "ingredient", "settings": { "name": "Vitamin C" } },
+    { "type": "ingredient", "settings": { "name": "Retinol" } }
+  ] }]
+}
+{% endschema %}

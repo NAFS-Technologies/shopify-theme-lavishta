@@ -1,0 +1,4 @@
+{
+  "sections": {"main": {"type": "lv-saved-products", "settings": {"mode": "wishlist", "eyebrow": "Your beauty edit", "heading": "Your wishlist", "hide_empty": false, "empty_heading": "A little room for your favourites.", "empty_text": "Tap the heart on any product to save it here."}}},
+  "order": ["main"]
+}

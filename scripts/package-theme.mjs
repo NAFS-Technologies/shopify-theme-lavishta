@@ -1,0 +1,29 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+const root = path.resolve(import.meta.dirname, '..');
+const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+const target = path.join(root, 'dist', `Lavishta-${version}.zip`);
+fs.mkdirSync(path.dirname(target), { recursive: true });
+// Only Shopify theme directories and the required upstream license enter the ZIP.
+// Python's standard library keeps packaging independent of platform zip binaries.
+execFileSync('python3', ['-c', `
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+import sys
+root, target = Path(sys.argv[1]), Path(sys.argv[2])
+with ZipFile(target, 'w', ZIP_DEFLATED, compresslevel=9) as archive:
+    for name in ['assets','blocks','config','layout','locales','sections','snippets','templates']:
+        for file in sorted((root / name).rglob('*')):
+            if file.is_file() and not file.name.startswith('.') and file.suffix in ['.liquid','.json','.css','.js','.svg','.webp','.png','.jpg','.jpeg','.gif','.woff','.woff2']:
+                if file.name in ['package.json','jsconfig.json']:
+                    continue
+                archive.write(file, str(file.relative_to(root)))
+    archive.write(root / 'LICENSE.md', 'LICENSE.md')
+with ZipFile(target) as archive:
+    assert archive.testzip() is None
+    assert 'layout/theme.liquid' in archive.namelist()
+    assert all(not entry.startswith(('node_modules/','tests/','scripts/','docs/','.git/')) for entry in archive.namelist())
+    print(f'{target.name}: {len(archive.namelist())} files, {target.stat().st_size:,} bytes; ZIP integrity verified.')
+`, root, target], { stdio: 'inherit' });

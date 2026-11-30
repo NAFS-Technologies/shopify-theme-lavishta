@@ -1,0 +1,25 @@
+<div class="lv-container lv-section" data-lv-saved-section>
+  <lv-saved-products data-mode="{{ section.settings.mode }}" data-limit="{{ section.settings.limit }}"{% if section.settings.hide_empty and request.design_mode == false %} data-hide-empty{% endif %}>
+    <header class="lv-section-heading"><div><p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% if template.name == 'page' %}<h1 class="lv-heading">{{ section.settings.heading | escape }}</h1>{% else %}<h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>{% endif %}</div></header>
+    {%- if section.settings.mode == 'wishlist' -%}<p class="lv-list-note">Your saved favourites stay on this browser.</p>{%- endif -%}
+    <p data-lv-list-status role="status"></p>
+    <div data-lv-list-content class="{% if section.settings.mode == 'compare' %}lv-comparison-scroll{% else %}lv-saved-grid{% endif %}"{% if section.settings.mode == 'compare' %} tabindex="0" aria-label="Product comparison"{% endif %}></div>
+    <div data-lv-list-empty class="lv-saved-empty" hidden><h3>{{ section.settings.empty_heading | escape }}</h3><p>{{ section.settings.empty_text | escape }}</p><a class="lv-button" href="{{ routes.all_products_collection_url }}">Explore beauty</a></div>
+    <noscript><p>Enable JavaScript to see products saved on this browser.</p><a href="{{ routes.all_products_collection_url }}">Explore beauty</a></noscript>
+  </lv-saved-products>
+</div>
+{% schema %}
+{
+  "name":"Lavishta saved products","tag":"section","class":"lv-saved-section",
+  "settings":[
+    {"type":"select","id":"mode","label":"Show","options":[{"value":"wishlist","label":"Wishlist"},{"value":"compare","label":"Comparison"},{"value":"recent","label":"Recently viewed"}],"default":"recent"},
+    {"type":"text","id":"eyebrow","label":"Eyebrow","default":"One more look"},
+    {"type":"text","id":"heading","label":"Heading","default":"Recently viewed"},
+    {"type":"range","id":"limit","label":"Products to show","min":4,"max":12,"step":1,"default":8},
+    {"type":"checkbox","id":"hide_empty","label":"Hide section when empty","default":true},
+    {"type":"text","id":"empty_heading","label":"Empty heading","default":"Your beauty discoveries start here."},
+    {"type":"text","id":"empty_text","label":"Empty description","default":"The products you explore will appear here, ready for another look."}
+  ],
+  "presets":[{"name":"Lavishta recently viewed"}]
+}
+{% endschema %}

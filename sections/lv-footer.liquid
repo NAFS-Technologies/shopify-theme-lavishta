@@ -1,0 +1,49 @@
+{% assign footer_brand_name = settings.lv_wordmark | default: shop.name %}
+{% if section.settings.newsletter %}
+  <div class="lv-newsletter">
+    <div class="lv-container lv-newsletter-inner">
+      <div><h2 class="lv-heading">{{ section.settings.newsletter_heading | escape }}</h2><p>{{ section.settings.newsletter_text | escape }}</p></div>
+      {% assign form_id = 'lv-newsletter-' | append: section.id %}
+      {% form 'customer', id: form_id %}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        <label class="visually-hidden" for="lv-email-{{ section.id }}">{{ 'lavishta.footer.email' | t }}</label>
+        <div class="lv-newsletter-row"><input id="lv-email-{{ section.id }}" name="contact[email]" type="email" value="{{ form.email | escape }}" autocomplete="email" placeholder="{{ 'lavishta.footer.email' | t }}" required {% if form.errors %}aria-invalid="true" aria-describedby="lv-newsletter-feedback-{{ section.id }}"{% endif %}><button class="lv-button" type="submit">{{ 'lavishta.footer.subscribe' | t }}</button></div>
+        {% if form.posted_successfully? %}<p class="lv-form-feedback" role="status">{{ 'lavishta.footer.subscribed' | t }}</p>{% endif %}
+        {% if form.errors %}<div id="lv-newsletter-feedback-{{ section.id }}" class="lv-form-feedback" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+        {% if shop.privacy_policy != blank %}<p><a href="{{ shop.privacy_policy.url }}">{{ 'lavishta.footer.privacy' | t }}</a></p>{% endif %}
+      {% endform %}
+    </div>
+  </div>
+{% endif %}
+<div class="lv-footer">
+  <div class="lv-container">
+    <div class="lv-footer-top">
+      <div class="lv-footer-intro"><a class="lv-wordmark" href="{{ routes.root_url }}">{{ footer_brand_name | escape }}</a><p class="lv-footer-description">{{ section.settings.description | escape }}</p><div class="lv-social-links">{% if section.settings.instagram != blank %}<a href="{{ section.settings.instagram }}" rel="noopener" target="_blank">Instagram</a>{% endif %}{% if section.settings.facebook != blank %}<a href="{{ section.settings.facebook }}" rel="noopener" target="_blank">Facebook</a>{% endif %}</div></div>
+      <div><h2>{{ 'lavishta.footer.discover' | t }}</h2><ul role="list">{% if section.settings.shop_menu.links.size > 0 %}{% for link in section.settings.shop_menu.links %}<li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>{% endfor %}{% else %}<li><a href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a></li><li><a href="{{ routes.all_products_collection_url }}?sort_by=created-descending">{{ 'lavishta.navigation.new' | t }}</a></li><li><a href="{{ routes.all_products_collection_url }}?sort_by=best-selling">{{ 'lavishta.navigation.bestsellers' | t }}</a></li>{% if settings.lv_brands_page != blank %}<li><a href="{{ settings.lv_brands_page.url }}">{{ 'lavishta.navigation.brands' | t }}</a></li>{% endif %}{% endif %}</ul></div>
+      <div><h2>{{ 'lavishta.footer.help' | t }}</h2><ul role="list">{% for link in section.settings.help_menu.links %}<li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>{% endfor %}{% if shop.shipping_policy != blank %}<li><a href="{{ shop.shipping_policy.url }}">{{ 'lavishta.footer.delivery' | t }}</a></li>{% endif %}{% if shop.refund_policy != blank %}<li><a href="{{ shop.refund_policy.url }}">{{ 'lavishta.footer.returns' | t }}</a></li>{% endif %}{% if shop.customer_accounts_enabled %}<li><a href="{{ routes.account_url }}">{{ 'lavishta.navigation.account' | t }}</a></li>{% endif %}<li><a href="{{ routes.search_url }}">{{ 'lavishta.navigation.search' | t }}</a></li></ul></div>
+      <div><h2>{{ section.settings.store_heading | escape }}</h2><div class="lv-footer-contact">{{ section.settings.store_text | escape | newline_to_br }}{% if section.settings.contact_email != blank %}<p><a href="mailto:{{ section.settings.contact_email | escape }}">{{ section.settings.contact_email | escape }}</a></p>{% endif %}{% if settings.lv_store_page != blank %}<p><a href="{{ settings.lv_store_page.url }}">{{ 'lavishta.navigation.visit' | t }}</a></p>{% endif %}</div></div>
+    </div>
+    <div class="lv-footer-bottom"><p>&copy; {{ 'now' | date: '%Y' }} {{ footer_brand_name | escape }}.</p><div class="lv-footer-policies">{% for policy in shop.policies %}{% if policy != blank %}<a href="{{ policy.url }}">{{ policy.title | escape }}</a>{% endif %}{% endfor %}</div>{% if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 %}<ul class="lv-payment-icons" role="list" aria-label="{{ 'lavishta.footer.payments' | t }}">{% for payment in shop.enabled_payment_types %}<li>{{ payment | payment_type_svg_tag }}</li>{% endfor %}</ul>{% endif %}</div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Lavishta footer",
+  "enabled_on": { "groups": ["footer"] },
+  "settings": [
+    {"type":"textarea","id":"description","label":"Brand introduction","default":"The beauty brands you love, and the discoveries you will come back for. Skincare, makeup and everyday essentials, all in one place."},
+    {"type":"checkbox","id":"newsletter","label":"Show newsletter signup","default":true},
+    {"type":"text","id":"newsletter_heading","label":"Newsletter heading","default":"Good beauty. In your inbox."},
+    {"type":"text","id":"newsletter_text","label":"Newsletter text","default":"New arrivals, beauty finds and offers worth opening."},
+    {"type":"link_list","id":"shop_menu","label":"Shopping links"},
+    {"type":"link_list","id":"help_menu","label":"Help links"},
+    {"type":"text","id":"store_heading","label":"Store heading","default":"Visit Lavishta"},
+    {"type":"textarea","id":"store_text","label":"Store information","default":"Experience Zone\nGulshan, Dhaka"},
+    {"type":"text","id":"contact_email","label":"Customer support email"},
+    {"type":"url","id":"instagram","label":"Instagram URL"},
+    {"type":"url","id":"facebook","label":"Facebook URL"},
+    {"type":"checkbox","id":"show_payment_icons","label":"Show enabled payment methods","default":true}
+  ],
+  "presets": [{"name":"Lavishta footer"}]
+}
+{% endschema %}

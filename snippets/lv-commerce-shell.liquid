@@ -1,0 +1,26 @@
+<div
+  hidden
+  data-lv-commerce-config
+  data-root="{{ routes.root_url | escape }}"
+  data-cart="{{ routes.cart_url | escape }}"
+  data-add="{{ routes.cart_add_url | escape }}"
+  data-wishlist="{{ settings.lv_wishlist }}"
+  data-compare="{{ settings.lv_compare }}"
+  data-recent="{{ settings.lv_recently_viewed }}"
+  data-product="{{ product.handle | escape }}"
+></div>
+{%- if settings.lv_wishlist -%}
+  <dialog id="lv-wishlist-dialog" class="lv-commerce-dialog" aria-labelledby="lv-wishlist-title">
+    <div class="lv-commerce-dialog__top"><div><p class="lv-eyebrow">Your beauty edit</p><h2 id="lv-wishlist-title">Your wishlist</h2></div><button type="button" class="lv-icon-button" data-lv-close aria-label="Close wishlist">{{ 'icon-close.svg' | inline_asset_content }}</button></div>
+    <p class="lv-commerce-dialog__intro">Keep your favourites close. Saved on this browser.</p>
+    <lv-saved-products data-mode="wishlist"><p data-lv-list-status role="status"></p><div data-lv-list-content class="lv-saved-grid"></div><div data-lv-list-empty class="lv-saved-empty" hidden><h3>A little room for your favourites.</h3><p>Tap the heart on any product to save it here.</p><a class="lv-button" href="{{ routes.all_products_collection_url }}">Explore beauty</a></div></lv-saved-products>
+  </dialog>
+{%- endif -%}
+{%- if settings.lv_compare -%}
+  <dialog id="lv-compare-dialog" class="lv-commerce-dialog lv-commerce-dialog--compare" aria-labelledby="lv-compare-title">
+    <div class="lv-commerce-dialog__top"><div><p class="lv-eyebrow">Find your fit</p><h2 id="lv-compare-title">Compare your picks</h2></div><button type="button" class="lv-icon-button" data-lv-close aria-label="Close comparison">{{ 'icon-close.svg' | inline_asset_content }}</button></div>
+    <p class="lv-commerce-dialog__intro">A closer look at up to four products, side by side.</p>
+    <lv-saved-products data-mode="compare"><p data-lv-list-status role="status"></p><div data-lv-list-content class="lv-comparison-scroll" tabindex="0" aria-label="Product comparison"></div><div data-lv-list-empty class="lv-saved-empty" hidden><h3>Make room for the right one.</h3><p>Select Compare on products you’d like to see together.</p><a class="lv-button" href="{{ routes.all_products_collection_url }}">Explore beauty</a></div></lv-saved-products>
+  </dialog>
+{%- endif -%}
+<div class="lv-commerce-notice" data-lv-notice role="status" aria-live="polite" aria-atomic="true"></div>

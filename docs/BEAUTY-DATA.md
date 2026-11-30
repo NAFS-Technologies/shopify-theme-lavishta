@@ -1,0 +1,65 @@
+# Lavishta beauty catalog contract
+
+The theme reads structured beauty data from product metafields. It does not infer suitability, ingredients, product benefits, ingredient compatibility, or authenticity from a product title. Fill these values from verified product packaging or brand information during migration. Empty fields disappear from the storefront.
+
+## Product definitions
+
+Create the following definitions under **Settings → Custom data → Products**. Use the exact namespace and keys below. Enable storefront access when a definition offers that setting.
+
+| Namespace and key | Shopify type | Where it appears |
+| --- | --- | --- |
+| `lavishta.skin_types` | `list.single_line_text_field` | Product summary; suitable for a Search & Discovery filter |
+| `lavishta.concerns` | `list.single_line_text_field` | Product summary; suitable for a Search & Discovery filter |
+| `lavishta.key_ingredients` | `list.single_line_text_field` | Product summary and ingredient tags; suitable for a Search & Discovery filter |
+| `lavishta.benefits` | `list.single_line_text_field` | “What it does” accordion |
+| `lavishta.how_to_use` | `rich_text_field` | “How to use” accordion, preserving approved links and formatting |
+| `lavishta.ingredients` | `multi_line_text_field` | Escaped full ingredient list with line breaks preserved |
+| `lavishta.routine_step` | `single_line_text_field` | Product specifications |
+| `lavishta.texture` | `single_line_text_field` | Product summary and specifications |
+| `lavishta.origin` | `single_line_text_field` | Product specifications; use the product’s manufacturing origin |
+| `lavishta.volume` | `single_line_text_field` | Product summary and specifications; for example `50 ml` |
+| `lavishta.related_products` | `list.product_reference` | Merchant-selected “Pairs well with” rail; current product excluded |
+
+The theme reads list metafields through `.value` and renders rich text with `metafield_tag`. Text fields are escaped. Prefer a consistent vocabulary for filters: `Oily` and `oily skin` otherwise become different values. Do not fill every field for every item; makeup, hair care, accessories, and skincare require different information.
+
+Use Shopify’s native product **Vendor** for the brand and native variants for size, shade, and other purchasable options. Assign variant imagery and native color swatches when available. `lavishta.volume` is a product-level statement; leave it blank when sizes vary, because the selected variant remains the source of truth.
+
+Review stars use Horizon’s existing `reviews.rating` and `reviews.rating_count` metafields. No customer ratings or reviews are fabricated. A compatible review integration must populate them for ratings to appear.
+
+## Product template
+
+The default product template includes:
+
+- Native Horizon gallery, left desktop thumbnails, mobile pagination, zoom, variant image selection, and sticky purchase bar.
+- Linked product brand, native title and prices, real review data when present, and the beauty summary.
+- Native variant swatches, quantity selector, product form, accelerated checkout, and selling plan behavior.
+- Description and populated beauty data in separate accessible disclosure panels.
+- Optional merchant-curated product pairings and native Shopify product recommendations.
+
+The long product description is rendered once in “About this product,” so the purchase column remains compact. Additional detail blocks and compatible app blocks can be inserted into the beauty-details section. The gallery and main product controls remain owned by Horizon.
+
+## Storefront discovery pages
+
+These theme templates are supplied. A theme upload does **not** create Shopify page records; create the pages in **Online Store → Pages**, select the named template, then add the page links to navigation.
+
+| Suggested page handle | Template | Behavior |
+| --- | --- | --- |
+| `brands` | `page.brands` | Real `shop.vendors` directory with progressive search and A–Z filtering. Native vendor collection URLs work without creating individual brand collections. |
+| `ingredients` | `page.ingredients` | Six editable ingredient entries, each linking to a selected real collection or a product search. No ingredient compatibility or treatment claims. |
+| `store` | `page.store` | Experience Zone and additional editable locations. Add verified street address, hours, contacts, photographs, and directions link before publishing. |
+| `faq` | `page.faq` | Accessible, editable questions and answers, plus links to configured Shopify policy pages. Operational policies must be entered by the merchant. |
+| `about` | `page.about` | Editable Lavishta introduction, story, image, and discovery links. |
+
+The brand directory works as ordinary vendor links without JavaScript. JavaScript adds combined text and initial-letter filtering, unavailable-letter disabling, live result counts, reset, and proper theme-editor reconnect cleanup. `#` groups names beginning with digits or non-Latin characters. Accents are normalised for discovery, without changing displayed vendor names.
+
+Ingredient fallback search searches catalog text; it is not a strict metafield query. Connect each ingredient entry to a curated or automated Shopify collection when precise filtering by `lavishta.key_ingredients` is required.
+
+## Shipping, support, and claims
+
+Only Gulshan, Dhaka is seeded for the Experience Zone. The theme intentionally contains no invented street address, opening hours, delivery commitments, return window, contact number, or medical claim. Store buttons appear only after their real destinations are configured. FAQ policy links appear only for policies created in Shopify. Merchant-configured rich text remains the responsibility of the content owner.
+
+## References
+
+- [Shopify Liquid metafield object](https://shopify.dev/docs/api/liquid/objects/metafield)
+- [Shopify native vendor collection URL filter](https://shopify.dev/docs/api/liquid/filters/url_for_vendor)
+- [Shopify theme architecture](https://shopify.dev/docs/storefronts/themes/architecture)

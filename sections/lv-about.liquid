@@ -1,0 +1,50 @@
+<section class="lv-section lv-about" aria-labelledby="AboutTitle-{{ section.id }}">
+  <div class="lv-container">
+    <div class="lv-about__hero">
+      <div>
+        <p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        <h1 class="lv-heading" id="AboutTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
+      </div>
+      <div class="lv-about__story rte">{{ section.settings.story }}</div>
+    </div>
+    {% if section.settings.image != blank %}
+      <div class="lv-about__image">{{ section.settings.image | image_url: width: 2000 | image_tag: widths: '600, 900, 1200, 1600, 2000', sizes: '100vw', loading: 'eager' }}</div>
+    {% endif %}
+    <div class="lv-about__paths">
+      {% for block in section.blocks %}
+        {% assign path_url = block.settings.link | default: routes.all_products_collection_url %}
+        <article class="lv-about__path" {{ block.shopify_attributes }}>
+          <h2>{{ block.settings.heading | escape }}</h2>
+          <p>{{ block.settings.text | escape }}</p>
+          {% if block.settings.label != blank %}<a class="lv-text-link" href="{{ path_url }}">{{ block.settings.label | escape }}</a>{% endif %}
+        </article>
+      {% endfor %}
+    </div>
+    {% if page.content != blank %}<div class="lv-about__extra rte">{{ page.content }}</div>{% endif %}
+    <div class="lv-about__signoff"><p>Find your everyday. Discover your next favourite.</p><a class="lv-button" href="{{ routes.all_products_collection_url }}">Explore Lavishta</a></div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lavishta about",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Lavishta, since 2018" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Beauty that feels like you." },
+    { "type": "richtext", "id": "story", "label": "Brand story", "default": "<p>Lavishta is a multi-brand beauty destination in Bangladesh. Since 2018, we have brought skincare, makeup, and everyday beauty together in one place.</p><p>Discover online or visit our Experience Zone in Gulshan, Dhaka. Whether you know exactly what you need or are exploring something new, make room for beauty your way.</p>" },
+    { "type": "image_picker", "id": "image", "label": "Brand or store photograph" }
+  ],
+  "max_blocks": 4,
+  "blocks": [{ "type": "path", "name": "Discover more", "settings": [
+    { "type": "text", "id": "heading", "label": "Heading" },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "text", "id": "label", "label": "Link label" },
+    { "type": "url", "id": "link", "label": "Link" }
+  ] }],
+  "presets": [{ "name": "Lavishta about", "blocks": [
+    { "type": "path", "settings": { "heading": "Your beauty, your choice", "text": "Explore skincare, makeup, and beauty essentials across the brands you love.", "label": "Find your favourites" } },
+    { "type": "path", "settings": { "heading": "Details that help", "text": "Compare product sizes, explore ingredient information, and choose the formula or shade that belongs in your routine.", "label": "Explore the collection" } }
+  ] }]
+}
+{% endschema %}

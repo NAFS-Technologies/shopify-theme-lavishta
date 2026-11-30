@@ -1,0 +1,30 @@
+{%- liquid
+  assign goal_currency = settings.lv_free_shipping_currency | upcase | strip
+  assign active_currency = cart.currency.iso_code | default: localization.country.currency.iso_code
+  assign threshold = settings.lv_free_shipping_threshold | times: 100 | round
+  assign eligible_total = cart.total_price
+  for item in cart.items
+    if item.gift_card
+      assign eligible_total = eligible_total | minus: item.final_line_price
+    endif
+  endfor
+  assign eligible_total = eligible_total | at_least: 0
+  assign remaining = threshold | minus: eligible_total | at_least: 0
+  assign progress = 0
+  if threshold > 0
+    assign progress = eligible_total | times: 100.0 | divided_by: threshold | at_most: 100 | at_least: 0
+  endif
+-%}
+{%- if settings.lv_free_shipping_enabled and threshold > 0 and active_currency == goal_currency -%}
+  <div class="lv-shipping-goal">
+    <p>
+      {%- if remaining > 0 -%}
+        Add <strong>{{ remaining | money }}</strong> to reach the free shipping threshold.
+      {%- else -%}
+        <strong>You’ve reached the free shipping threshold.</strong>
+      {%- endif -%}
+    </p>
+    <progress value="{{ progress }}" max="100" aria-label="Progress towards free shipping">{{ progress | round }}%</progress>
+    <small>Eligible destinations only. Final shipping is confirmed at checkout.</small>
+  </div>
+{%- endif -%}

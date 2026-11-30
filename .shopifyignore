@@ -1,0 +1,12 @@
+node_modules/**
+scripts/**
+tests/**
+docs/**
+preview/**
+dist/**
+test-results/**
+package*.json
+.github/**
+.gitignore
+README.md
+AGENTS.md

@@ -1,0 +1,60 @@
+{
+  "sections": {
+    "main": {
+      "type": "lv-ingredient-guide",
+      "settings": {
+        "heading": "Start with an ingredient.",
+        "intro": "Know what you are looking for? Explore formulas by ingredient, then check the product details to find your fit."
+      },
+      "blocks": {
+        "ingredient_1": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Niacinamide"
+          }
+        },
+        "ingredient_2": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Centella"
+          }
+        },
+        "ingredient_3": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Ceramides"
+          }
+        },
+        "ingredient_4": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Hyaluronic acid"
+          }
+        },
+        "ingredient_5": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Vitamin C"
+          }
+        },
+        "ingredient_6": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Retinol"
+          }
+        }
+      },
+      "block_order": [
+        "ingredient_1",
+        "ingredient_2",
+        "ingredient_3",
+        "ingredient_4",
+        "ingredient_5",
+        "ingredient_6"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

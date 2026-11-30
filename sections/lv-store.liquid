@@ -1,0 +1,66 @@
+<section class="lv-section lv-store" aria-labelledby="StoreTitle-{{ section.id }}">
+  <div class="lv-container">
+    <div class="lv-store__hero">
+      <div class="lv-store__intro">
+        <p class="lv-eyebrow">Come say hello</p>
+        <h1 class="lv-heading" id="StoreTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
+        <div class="rte">{{ section.settings.intro }}</div>
+      </div>
+      {% if section.settings.image != blank %}
+        <div class="lv-store__image">{{ section.settings.image | image_url: width: 1600 | image_tag: widths: '600, 900, 1200, 1600', sizes: '(min-width: 990px) 55vw, 100vw', loading: 'eager' }}</div>
+      {% endif %}
+    </div>
+    <div class="lv-store__locations">
+      {% for block in section.blocks %}
+        <article class="lv-store-location" {{ block.shopify_attributes }}>
+          <div class="lv-store-location__identity">
+            <p class="lv-eyebrow">{{ block.settings.area | escape }}</p>
+            <h2>{{ block.settings.name | escape }}</h2>
+            {% if block.settings.note != blank %}<p>{{ block.settings.note | escape }}</p>{% endif %}
+          </div>
+          <div class="lv-store-location__details">
+            {% if block.settings.address != blank %}<div><h3>Find us</h3><address class="rte">{{ block.settings.address }}</address></div>{% endif %}
+            {% if block.settings.hours != blank %}<div><h3>Opening hours</h3><div class="rte">{{ block.settings.hours }}</div></div>{% endif %}
+            {% if block.settings.phone != blank or block.settings.email != blank %}
+              <div><h3>Get in touch</h3>
+                {% if block.settings.phone != blank %}<p><a href="tel:{{ block.settings.phone | remove: ' ' | remove: '(' | remove: ')' | escape }}">{{ block.settings.phone | escape }}</a></p>{% endif %}
+                {% if block.settings.email != blank %}<p><a href="mailto:{{ block.settings.email | escape }}">{{ block.settings.email | escape }}</a></p>{% endif %}
+              </div>
+            {% endif %}
+            <div class="lv-store-location__actions">
+              {% if block.settings.map_url != blank %}<a class="lv-button" href="{{ block.settings.map_url }}" target="_blank" rel="noopener noreferrer">Get directions<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}
+              {% if block.settings.contact_url != blank %}<a class="lv-button lv-button--secondary" href="{{ block.settings.contact_url }}">Ask about your visit</a>{% endif %}
+            </div>
+            {% if request.design_mode and block.settings.address == blank %}<p class="lv-editor-note">Add the verified street address, opening hours, map link, and contact details before publishing this page.</p>{% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+    {% if page.content != blank %}<div class="lv-store__extra rte">{{ page.content }}</div>{% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lavishta store finder",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Beauty, in person." },
+    { "type": "richtext", "id": "intro", "label": "Introduction", "default": "<p>Discover Lavishta at our Experience Zone in Gulshan, Dhaka.</p>" },
+    { "type": "image_picker", "id": "image", "label": "Store photograph" }
+  ],
+  "max_blocks": 12,
+  "blocks": [{ "type": "location", "name": "Location", "settings": [
+    { "type": "text", "id": "name", "label": "Location name", "default": "Gulshan Experience Zone" },
+    { "type": "text", "id": "area", "label": "Area", "default": "Gulshan, Dhaka" },
+    { "type": "richtext", "id": "address", "label": "Verified street address" },
+    { "type": "richtext", "id": "hours", "label": "Opening hours" },
+    { "type": "text", "id": "phone", "label": "Phone" },
+    { "type": "text", "id": "email", "label": "Email" },
+    { "type": "url", "id": "map_url", "label": "Map directions URL" },
+    { "type": "url", "id": "contact_url", "label": "Contact page or chat URL" },
+    { "type": "textarea", "id": "note", "label": "Visit note" }
+  ] }],
+  "presets": [{ "name": "Lavishta store finder", "blocks": [{ "type": "location" }] }]
+}
+{% endschema %}

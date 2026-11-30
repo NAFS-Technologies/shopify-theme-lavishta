@@ -1,0 +1,50 @@
+{% liquid
+  assign beauty_product = closest.product
+  assign beauty = beauty_product.metafields.lavishta
+%}
+<div class="lv-beauty-summary-wrapper" {{ block.shopify_attributes }}>
+{% if beauty.skin_types.value != blank or beauty.concerns.value != blank or beauty.key_ingredients.value != blank or beauty.volume.value != blank or beauty.texture.value != blank or request.design_mode %}
+  <div class="lv-beauty-summary">
+    {% if beauty.volume.value != blank or beauty.texture.value != blank %}
+      <p class="lv-beauty-summary__format">
+        {% if beauty.volume.value != blank %}<span>{{ beauty.volume.value | escape }}</span>{% endif %}
+        {% if beauty.texture.value != blank %}<span>{{ beauty.texture.value | escape }}</span>{% endif %}
+      </p>
+    {% endif %}
+    <dl class="lv-beauty-summary__facts">
+      {% if block.settings.show_skin_types and beauty.skin_types.value != blank %}
+        <div><dt>Skin type</dt><dd>{{ beauty.skin_types.value | join: ', ' | escape }}</dd></div>
+      {% endif %}
+      {% if block.settings.show_concerns and beauty.concerns.value != blank %}
+        <div><dt>Focus</dt><dd>{{ beauty.concerns.value | join: ', ' | escape }}</dd></div>
+      {% endif %}
+      {% if block.settings.show_ingredients and beauty.key_ingredients.value != blank %}
+        <div><dt>Key ingredients</dt><dd>{{ beauty.key_ingredients.value | join: ', ' | escape }}</dd></div>
+      {% endif %}
+    </dl>
+    {% if request.design_mode and beauty.skin_types.value == blank and beauty.concerns.value == blank and beauty.key_ingredients.value == blank and beauty.volume.value == blank and beauty.texture.value == blank %}
+      <p class="lv-editor-note">Product beauty facts appear here when Lavishta product metafields are filled in. This note is only visible in the theme editor.</p>
+    {% endif %}
+  </div>
+{% endif %}
+{% if block.settings.show_saved_actions %}
+  <div class="lv-beauty-save">
+    {% render 'lv-product-actions', product: beauty_product %}
+  </div>
+{% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Lavishta beauty facts",
+  "tag": null,
+  "settings": [
+    { "type": "paragraph", "content": "Uses product metafields in the lavishta namespace. Empty fields are hidden automatically." },
+    { "type": "checkbox", "id": "show_skin_types", "label": "Show skin types", "default": true },
+    { "type": "checkbox", "id": "show_concerns", "label": "Show concerns", "default": true },
+    { "type": "checkbox", "id": "show_ingredients", "label": "Show key ingredients", "default": true },
+    { "type": "checkbox", "id": "show_saved_actions", "label": "Show wishlist and compare", "default": true }
+  ],
+  "presets": [{ "name": "Lavishta beauty facts" }]
+}
+{% endschema %}

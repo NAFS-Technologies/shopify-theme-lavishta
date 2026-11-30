@@ -1,0 +1,181 @@
+.lv-product-brand {
+  color: var(--lv-accent);
+  font-size: .875rem;
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-underline-offset: .25em;
+}
+
+.lv-beauty-summary-wrapper, .lv-beauty-summary { width: 100%; }
+.lv-beauty-summary__format { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 1rem; color: var(--lv-muted); font-size: .875rem; }
+.lv-beauty-summary__format span + span { border-inline-start: 1px solid var(--lv-line); padding-inline-start: .75rem; }
+.lv-beauty-summary__facts { display: grid; gap: .65rem; margin: 0; font-size: .875rem; }
+.lv-beauty-summary__facts > div { display: grid; grid-template-columns: minmax(6rem, .8fr) 2fr; gap: 1rem; }
+.lv-beauty-summary__facts dt { color: var(--lv-muted); }
+.lv-beauty-summary__facts dd { margin: 0; color: var(--lv-ink); line-height: 1.5; }
+.lv-beauty-save { display: flex; gap: 1rem; width: 100%; }
+.lv-beauty-summary + .lv-beauty-save { margin-top: 1rem; }
+.lv-editor-note { padding: 1rem; border: 1px dashed var(--lv-line); font-size: .875rem; color: var(--lv-muted); }
+
+main[data-template^='product'] .product-information h1 { font-size: clamp(1.65rem, 2.3vw, 2.25rem); line-height: 1.25; letter-spacing: -.025em; }
+main[data-template^='product'] .product-information .variant-option { gap: .75rem; }
+main[data-template^='product'] .product-information .variant-option__button-label { border-radius: 4px; }
+main[data-template^='product'] .product-information .product-details > .group-block { width: 100%; }
+
+.lv-beauty-details { border-top: 1px solid var(--lv-line); }
+.lv-beauty-details__layout { display: grid; grid-template-columns: 1fr 2fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+.lv-beauty-details__intro { position: sticky; top: calc(var(--header-height, 80px) + 2rem); }
+.lv-beauty-details__intro h2 { margin-bottom: 2rem; }
+.lv-beauty-details__label { font-size: .875rem; color: var(--lv-muted); margin: 0 0 .75rem; }
+.lv-beauty-tags { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 0; }
+.lv-beauty-tags li { background: var(--lv-soft); padding: .45rem .75rem; border-radius: 3px; font-size: .875rem; }
+.lv-detail { border-bottom: 1px solid var(--lv-line); }
+.lv-detail:first-child { border-top: 1px solid var(--lv-line); }
+.lv-detail summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.4rem 0; color: var(--lv-ink); font-size: 1rem; font-weight: 600; line-height: 1.5; cursor: pointer; }
+.lv-detail summary::-webkit-details-marker { display: none; }
+.lv-detail summary > span { position: relative; display: grid; place-items: center; flex: 0 0 1.5rem; width: 1.5rem; height: 1.5rem; overflow: hidden; font-size: 0; }
+.lv-detail summary > span::before, .lv-detail summary > span::after { content: ''; position: absolute; width: 12px; height: 1px; background: currentColor; transition: transform 180ms ease; }
+.lv-detail summary > span::after { transform: rotate(90deg); }
+.lv-detail[open] summary > span::after { transform: rotate(0deg); }
+.lv-detail__content { padding: 0 2rem 1.5rem 0; line-height: 1.75; color: var(--lv-muted); }
+.lv-detail__content > :first-child, .lv-detail__content .metafield-rich_text_field > :first-child { margin-top: 0; }
+.lv-detail__content > :last-child, .lv-detail__content .metafield-rich_text_field > :last-child { margin-bottom: 0; }
+.lv-detail__content ul { padding-inline-start: 1.25rem; }
+.lv-detail__content li + li { margin-top: .5rem; }
+.lv-detail__content img { max-width: 100%; height: auto; }
+.lv-detail__content table { width: 100%; display: block; overflow: auto; }
+.lv-beauty-details__note { font-size: .875rem; padding-top: 1rem; border-top: 1px solid var(--lv-line); }
+.lv-beauty-specs { margin: 0; }
+.lv-beauty-specs > div { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--lv-line); }
+.lv-beauty-specs > div:last-child { border-bottom: 0; }
+.lv-beauty-specs dd { margin: 0; color: var(--lv-ink); }
+.lv-beauty-pairings__heading { margin-bottom: 1.75rem; }
+.lv-beauty-pairings__grid { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3.75rem) / 4); gap: 1.25rem; overflow: auto; scroll-snap-type: x mandatory; padding-bottom: 1rem; }
+.lv-beauty-pairings__grid > * { scroll-snap-align: start; min-width: 0; }
+
+.lv-page-intro { max-width: 760px; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+.lv-page-intro h1, .lv-store__intro h1, .lv-help__intro h1, .lv-about__hero h1 { font-size: clamp(2.1rem, 4.5vw, 3.8rem); line-height: 1.08; letter-spacing: -.035em; margin: 0 0 1.25rem; }
+.lv-page-intro > p:last-child, .lv-store__intro .rte, .lv-help__intro > p:not(.lv-eyebrow) { max-width: 610px; color: var(--lv-muted); line-height: 1.7; }
+.lv-featured-brands { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin-bottom: 4rem; }
+.lv-featured-brand { display: flex; flex-direction: column; color: var(--lv-ink); text-decoration: none; background: var(--lv-soft); padding: 1.5rem; min-height: 160px; justify-content: center; transition: background 180ms ease; }
+.lv-featured-brand:hover { background: #f8eaf0; }
+.lv-featured-brand__image { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; margin-bottom: 1rem; }
+.lv-featured-brand > span { font-size: 1.25rem; font-weight: 650; }
+.lv-featured-brand > small { font-size: .875rem; margin-top: .5rem; color: var(--lv-muted); }
+lv-brand-directory { display: block; }
+.lv-brand-tools { display: flex; flex-direction: column; gap: 1.75rem; margin-bottom: 1.5rem; }
+.lv-brand-search { display: flex; flex-direction: column; gap: .5rem; width: min(100%, 460px); }
+.lv-brand-search > span { font-size: .875rem; font-weight: 600; }
+.lv-brand-search input { width: 100%; min-height: 50px; padding: .85rem 1rem; border: 1px solid var(--lv-line); border-radius: 3px; font: inherit; color: var(--lv-ink); background: #fff; }
+.lv-brand-search input:focus-visible { outline: 2px solid var(--lv-accent); outline-offset: 2px; }
+.lv-brand-alphabet { display: flex; flex-wrap: wrap; gap: .35rem; border-block: 1px solid var(--lv-line); padding: .75rem 0; }
+.lv-brand-alphabet button { display: grid; place-items: center; min-width: 36px; min-height: 44px; border: 0; background: transparent; font: inherit; font-size: .875rem; font-weight: 600; color: var(--lv-ink); cursor: pointer; border-radius: 2px; }
+.lv-brand-alphabet button:first-child { padding-inline: .8rem; }
+.lv-brand-alphabet button[aria-pressed='true'] { color: #fff; background: var(--lv-accent); }
+.lv-brand-alphabet button:disabled { opacity: .3; cursor: default; }
+.lv-brand-count { font-size: .875rem; color: var(--lv-muted); margin: 1.5rem 0; }
+.lv-brand-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 2rem; list-style: none; padding: 0; margin: 0; }
+.lv-brand-list li { border-bottom: 1px solid var(--lv-line); }
+.lv-brand-list li[hidden], .lv-brand-tools[hidden], .lv-brand-empty[hidden], [data-lv-brand-reset][hidden] { display: none; }
+.lv-brand-list a { display: flex; min-height: 62px; align-items: center; padding: .8rem 0; color: var(--lv-ink); text-decoration: none; font-weight: 500; overflow-wrap: anywhere; }
+.lv-brand-list a:hover { color: var(--lv-accent); text-decoration: underline; text-underline-offset: .25rem; }
+.lv-brand-empty { padding: 3rem; text-align: center; border: 1px solid var(--lv-line); }
+.lv-brand-empty > * { margin-inline: auto; }
+.lv-brand-empty > a { display: block; margin-top: 1rem; }
+
+.lv-store__hero { display: grid; grid-template-columns: .9fr 1.1fr; gap: 4rem; align-items: center; margin-bottom: 4rem; }
+.lv-store__hero:not(:has(.lv-store__image)) { grid-template-columns: 1fr; }
+.lv-store__image { aspect-ratio: 5 / 4; background: var(--lv-soft); }
+.lv-store__image img { width: 100%; height: 100%; object-fit: cover; }
+.lv-store__locations { display: grid; gap: 2.5rem; }
+.lv-store-location { display: grid; grid-template-columns: .8fr 1.2fr; gap: 3rem; border-top: 1px solid var(--lv-line); padding-top: 2.5rem; }
+.lv-store-location__identity h2 { font-size: clamp(1.5rem, 2.5vw, 2.2rem); letter-spacing: -.025em; margin: .5rem 0 1rem; }
+.lv-store-location__identity > p:not(.lv-eyebrow) { color: var(--lv-muted); max-width: 400px; line-height: 1.7; }
+.lv-store-location__details { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem; }
+.lv-store-location__details h3 { font-size: .875rem; margin: 0 0 .75rem; font-weight: 650; }
+.lv-store-location__details address { font-style: normal; }
+.lv-store-location__details p { margin: 0 0 .5rem; line-height: 1.7; color: var(--lv-muted); }
+.lv-store-location__details a:not(.lv-button) { color: var(--lv-ink); text-underline-offset: .2em; overflow-wrap: anywhere; }
+.lv-store-location__actions { display: flex; flex-wrap: wrap; gap: .75rem; grid-column: 1 / -1; }
+.lv-store-location__actions:empty { display: none; }
+.lv-store__extra, .lv-help__extra, .lv-ingredients__extra, .lv-about__extra { max-width: 850px; margin-block: 3rem; line-height: 1.75; }
+.lv-help__layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: clamp(2rem, 7vw, 7rem); }
+.lv-help__intro .lv-button { margin-top: 1rem; }
+.lv-help__policies { margin-top: 2.5rem; display: flex; flex-direction: column; align-items: start; gap: .85rem; }
+.lv-help__policies h2 { margin: 0 0 .25rem; font-size: 1rem; }
+.lv-help__policies a { font-size: .875rem; color: var(--lv-muted); text-underline-offset: .25em; }
+.lv-help__questions { min-width: 0; }
+
+.lv-ingredient-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.lv-ingredient { border: 1px solid var(--lv-line); display: flex; flex-direction: column; }
+.lv-ingredient__image { aspect-ratio: 3 / 2; background: var(--lv-soft); }
+.lv-ingredient__image img { width: 100%; height: 100%; object-fit: cover; }
+.lv-ingredient__content { padding: clamp(1.5rem, 2.5vw, 2.5rem); display: flex; flex-direction: column; align-items: start; flex: 1; }
+.lv-ingredient__content h2 { font-size: 1.5rem; margin: 0 0 1rem; letter-spacing: -.02em; }
+.lv-ingredient__content > p:not(.lv-eyebrow) { color: var(--lv-muted); line-height: 1.7; margin-top: 0; margin-bottom: 1.5rem; }
+.lv-ingredient__content a { margin-top: auto; padding-top: .5rem; }
+.lv-text-link { display: inline-block; color: var(--lv-ink); text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; font-size: .875rem; font-weight: 600; }
+.lv-text-link:hover { color: var(--lv-accent); }
+.lv-about__hero { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; margin-bottom: 4rem; }
+.lv-about__hero h1 { max-width: 550px; }
+.lv-about__story { font-size: 1.125rem; line-height: 1.8; color: var(--lv-muted); }
+.lv-about__story > :first-child { margin-top: 0; }
+.lv-about__image { aspect-ratio: 16 / 7; margin-bottom: 3rem; background: var(--lv-soft); }
+.lv-about__image img { width: 100%; height: 100%; object-fit: cover; }
+.lv-about__paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 3rem; padding-block: 3rem; border-block: 1px solid var(--lv-line); }
+.lv-about__path h2 { margin: 0 0 1rem; font-size: 1.5rem; letter-spacing: -.02em; }
+.lv-about__path p { color: var(--lv-muted); max-width: 500px; line-height: 1.7; }
+.lv-about__signoff { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-top: 3rem; }
+.lv-about__signoff > p { font-size: clamp(1.25rem, 2.5vw, 1.9rem); letter-spacing: -.025em; }
+
+@media (max-width: 989px) {
+  .lv-beauty-details__layout { grid-template-columns: 1fr 1.8fr; gap: 2rem; }
+  .lv-brand-list, .lv-featured-brands { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lv-store__hero { gap: 2rem; }
+  .lv-store-location { grid-template-columns: 1fr 1.4fr; gap: 2rem; }
+  .lv-help__layout { grid-template-columns: 1fr 1.4fr; gap: 2rem; }
+  .lv-ingredient-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lv-about__hero { gap: 2rem; }
+}
+
+@media (max-width: 749px) {
+  main[data-template^='product'] .sticky-add-to-cart__bar { bottom: calc(var(--lv-mobile-bar-offset, 0px) + 8px); }
+  .lv-beauty-details__layout, .lv-store__hero, .lv-store-location, .lv-help__layout, .lv-about__hero { grid-template-columns: 1fr; }
+  .lv-beauty-details__intro { position: static; }
+  .lv-beauty-details__intro h2 { margin-bottom: 1.25rem; }
+  .lv-detail summary { padding-block: 1.15rem; }
+  .lv-detail__content { padding-inline-end: 0; }
+  .lv-beauty-pairings__grid { grid-auto-columns: 70%; gap: 1rem; padding-inline-end: 1rem; }
+  .lv-featured-brands { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-bottom: 2.5rem; }
+  .lv-featured-brand { min-height: 130px; padding: 1rem; }
+  .lv-featured-brand > span { font-size: 1rem; }
+  .lv-brand-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; }
+  .lv-brand-alphabet { flex-wrap: nowrap; overflow: auto; padding-inline-end: 1rem; }
+  .lv-brand-alphabet button { flex-shrink: 0; min-width: 40px; }
+  .lv-brand-tools { gap: 1.25rem; }
+  .lv-brand-empty { padding: 2rem 1rem; }
+  .lv-store__hero { gap: 1.5rem; margin-bottom: 2.5rem; }
+  .lv-store-location { gap: 1.5rem; padding-top: 2rem; }
+  .lv-store-location__details { gap: 1.5rem; }
+  .lv-help__layout { gap: 2.5rem; }
+  .lv-help__policies { margin-top: 1.5rem; }
+  .lv-ingredient-grid { gap: 1rem; }
+  .lv-ingredient__content { padding: 1.25rem; }
+  .lv-ingredient__content h2 { font-size: 1.2rem; }
+  .lv-ingredient__content a { font-size: .875rem; }
+  .lv-about__hero { gap: 1rem; margin-bottom: 2.5rem; }
+  .lv-about__story { font-size: 1rem; }
+  .lv-about__paths { gap: 2rem; padding-block: 2rem; }
+  .lv-about__image { aspect-ratio: 4 / 3; }
+  .lv-about__signoff { flex-direction: column; align-items: start; gap: 1rem; padding-top: 2rem; }
+}
+
+@media (max-width: 380px) {
+  .lv-ingredient-grid { grid-template-columns: 1fr; }
+  .lv-store-location__details { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-detail summary > span::after, .lv-featured-brand { transition: none; }
+  .lv-beauty-pairings__grid { scroll-behavior: auto; }
+}

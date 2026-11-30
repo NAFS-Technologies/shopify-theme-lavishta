@@ -1,0 +1,10 @@
+node_modules
+.shopify/
+.env
+.env.*
+!.env.example
+dist/
+preview/
+test-results/
+*.zip
+.DS_Store

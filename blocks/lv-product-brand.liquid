@@ -1,0 +1,15 @@
+{% assign beauty_product = closest.product %}
+{% if beauty_product.vendor != blank %}
+  <a class="lv-product-brand" href="{{ beauty_product.vendor | url_for_vendor | escape }}" {{ block.shopify_attributes }}>
+    {{ beauty_product.vendor | escape }}
+  </a>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Lavishta product brand",
+  "tag": null,
+  "settings": [],
+  "presets": [{ "name": "Lavishta product brand" }]
+}
+{% endschema %}

@@ -1,0 +1,53 @@
+{% doc %}
+  Merchant menu with a usable catalog-driven fallback before menu setup.
+  @param {string} [mode] - desktop or mobile
+{% enddoc %}
+{% assign navigation = settings.lv_menu %}
+<ul class="lv-nav-list lv-nav-list--{{ mode | default: 'desktop' }}" role="list">
+  {% if navigation.links.size > 0 %}
+    {% for link in navigation.links %}
+      <li>
+        {% if link.links.size > 0 %}
+          <details class="lv-nav-disclosure">
+            <summary>{{ link.title | escape }}{% render 'lv-icon', name: 'chevron' %}</summary>
+            <div class="lv-mega-panel">
+              <a class="lv-mega-all" href="{{ link.url }}">{{ 'lavishta.navigation.explore' | t }} {{ link.title | escape }}</a>
+              <div class="lv-mega-columns">
+                {% for child in link.links %}
+                  <div><a class="lv-mega-title" href="{{ child.url }}">{{ child.title | escape }}</a>
+                    {% if child.links.size > 0 %}<ul role="list">{% for grandchild in child.links %}<li><a href="{{ grandchild.url }}">{{ grandchild.title | escape }}</a></li>{% endfor %}</ul>{% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </details>
+        {% else %}
+          <a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+        {% endif %}
+      </li>
+    {% endfor %}
+  {% else %}
+    <li><a href="{{ routes.all_products_collection_url }}?sort_by=created-descending">{{ 'lavishta.navigation.new' | t }}</a></li>
+    {% assign categories = 'Skincare|Cleanser,Toner,Serum,Moisturizer,Sunscreen,Mask;Makeup|Foundation,Concealer,Blush,Lipstick,Mascara,Eyeshadow;Hair & body|Shampoo,Conditioner,Hair treatment,Body wash,Body lotion,Body mist' | split: ';' %}
+    {% for category in categories %}
+      {% assign parts = category | split: '|' %}
+      {% assign terms = parts.last | split: ',' %}
+      <li>
+        <details class="lv-nav-disclosure">
+          <summary>{{ parts.first }}{% render 'lv-icon', name: 'chevron' %}</summary>
+          <div class="lv-mega-panel">
+            <div class="lv-mega-columns">
+              <div><p class="lv-mega-title">{{ 'lavishta.navigation.category' | t }}</p><ul role="list">{% for term in terms %}<li><a href="{{ routes.search_url }}?type=product&amp;q={{ term | url_encode }}">{{ term }}</a></li>{% endfor %}</ul></div>
+              <div><p class="lv-mega-title">{{ 'lavishta.navigation.discover' | t }}</p><ul role="list"><li><a href="{{ routes.all_products_collection_url }}?sort_by=best-selling">{{ 'lavishta.navigation.bestsellers' | t }}</a></li><li><a href="{{ routes.all_products_collection_url }}?sort_by=created-descending">{{ 'lavishta.navigation.new' | t }}</a></li><li><a href="{{ routes.search_url }}?type=product&amp;q=mini">{{ 'lavishta.navigation.minis' | t }}</a></li></ul></div>
+              <div class="lv-mega-feature"><span class="lv-eyebrow">{{ settings.lv_wordmark | escape }}</span><p>{{ 'lavishta.navigation.find_favourites' | t }}</p><a href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a></div>
+            </div>
+          </div>
+        </details>
+      </li>
+    {% endfor %}
+    <li><a href="{{ routes.search_url }}?type=product&amp;q=K-Beauty">{{ 'lavishta.navigation.kbeauty' | t }}</a></li>
+    <li><details class="lv-nav-disclosure"><summary>{{ 'lavishta.navigation.brands' | t }}{% render 'lv-icon', name: 'chevron' %}</summary><div class="lv-mega-panel lv-mega-panel--brands"><p class="lv-mega-title">{{ 'lavishta.navigation.brands' | t }}</p><ul class="lv-mega-brand-list" role="list">{% for vendor in shop.vendors limit: 24 %}<li>{{ vendor | link_to_vendor }}</li>{% else %}<li><a href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a></li>{% endfor %}</ul>{% if settings.lv_brands_page != blank %}<a class="lv-mega-all" href="{{ settings.lv_brands_page.url }}">{{ 'lavishta.navigation.all_brands' | t }}</a>{% endif %}</div></details></li>
+    <li><a href="{{ routes.all_products_collection_url }}?sort_by=best-selling">{{ 'lavishta.navigation.bestsellers' | t }}</a></li>
+    {% if settings.lv_sale_collection != blank %}<li><a class="lv-nav-sale" href="{{ settings.lv_sale_collection.url }}">{{ 'lavishta.navigation.offers' | t }}</a></li>{% endif %}
+  {% endif %}
+</ul>

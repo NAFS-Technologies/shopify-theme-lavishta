@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "main": {
+      "type": "lv-brand-directory",
+      "settings": {
+        "heading": "Your brands. All here.",
+        "intro": "From everyday favourites to your next discovery. Explore the brands in our beauty collection."
+      },
+      "blocks": {},
+      "block_order": []
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

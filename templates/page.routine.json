@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "main": {
+      "type": "lv-routine",
+      "blocks": {
+        "cleanse": {"type": "step", "settings": {"heading": "Cleanse", "description": "Find a cleanser you enjoy using.", "search_term": "cleanser"}},
+        "hydrate": {"type": "step", "settings": {"heading": "Hydrate", "description": "Explore toners and essences.", "search_term": "toner"}},
+        "moisturise": {"type": "step", "settings": {"heading": "Moisturise", "description": "Choose your daily moisturiser.", "search_term": "moisturizer"}},
+        "protect": {"type": "step", "settings": {"heading": "Protect", "description": "Finish your daytime routine with sunscreen.", "search_term": "sunscreen"}}
+      },
+      "block_order": ["cleanse", "hydrate", "moisturise", "protect"],
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}

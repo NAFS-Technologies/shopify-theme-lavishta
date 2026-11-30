@@ -1,0 +1,77 @@
+{% assign brands = shop.vendors | sort_natural %}
+<section class="lv-section lv-brands-directory" aria-labelledby="BrandsTitle-{{ section.id }}">
+  <div class="lv-container">
+    <div class="lv-page-intro">
+      <p class="lv-eyebrow">Beauty, by brand</p>
+      <h1 class="lv-heading" id="BrandsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
+      <p>{{ section.settings.intro | escape }}</p>
+    </div>
+    {% if section.blocks.size > 0 %}
+      <div class="lv-featured-brands">
+        {% for block in section.blocks %}
+          {% liquid
+            assign brand_name = block.settings.brand
+            assign brand_href = block.settings.collection.url
+            if brand_href == blank and brand_name != blank
+              assign brand_href = brand_name | url_for_vendor
+            endif
+          %}
+          {% if brand_href != blank %}
+            <a class="lv-featured-brand" href="{{ brand_href | escape }}" {{ block.shopify_attributes }}>
+              {% if block.settings.image != blank %}
+                {{ block.settings.image | image_url: width: 600 | image_tag: widths: '300, 450, 600', sizes: '(min-width: 990px) 25vw, 50vw', loading: 'lazy', class: 'lv-featured-brand__image' }}
+              {% endif %}
+              <span>{{ brand_name | default: block.settings.collection.title | escape }}</span>
+              {% if block.settings.caption != blank %}<small>{{ block.settings.caption | escape }}</small>{% endif %}
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+    <lv-brand-directory>
+      <div class="lv-brand-tools" data-lv-brand-controls hidden>
+        <label class="lv-brand-search" for="BrandSearch-{{ section.id }}">
+          <span>Find a brand</span>
+          <input id="BrandSearch-{{ section.id }}" type="search" placeholder="Search brands" autocomplete="off" data-lv-brand-search aria-controls="BrandList-{{ section.id }}">
+        </label>
+        <div class="lv-brand-alphabet" role="group" aria-label="Filter brands by first letter">
+          <button type="button" aria-pressed="true" data-lv-brand-letter="all">All</button>
+          {% assign alphabet = 'A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#' | split: ',' %}
+          {% for letter in alphabet %}<button type="button" aria-pressed="false" data-lv-brand-letter="{{ letter }}">{{ letter }}</button>{% endfor %}
+        </div>
+      </div>
+      <p class="lv-brand-count" role="status" aria-live="polite" aria-atomic="true" data-lv-brand-count>{{ brands.size }} brands</p>
+      <ul id="BrandList-{{ section.id }}" class="lv-brand-list" role="list">
+        {% for brand in brands %}
+          <li data-lv-brand-name="{{ brand | escape }}">
+            <a href="{{ brand | url_for_vendor | escape }}">{{ brand | escape }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="lv-brand-empty" data-lv-brand-empty{% if brands.size > 0 %} hidden{% endif %}>
+        <p>No brands found.</p>
+        <button type="button" class="lv-button lv-button--secondary" data-lv-brand-reset hidden>Clear filters</button>
+        <a href="{{ routes.all_products_collection_url }}" class="lv-text-link">Explore all beauty</a>
+      </div>
+    </lv-brand-directory>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lavishta brand directory",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Your brands. All here." },
+    { "type": "textarea", "id": "intro", "label": "Introduction", "default": "From everyday favourites to your next discovery. Explore the brands in our beauty collection." }
+  ],
+  "max_blocks": 8,
+  "blocks": [{ "type": "brand", "name": "Featured brand", "settings": [
+    { "type": "text", "id": "brand", "label": "Exact product vendor name" },
+    { "type": "collection", "id": "collection", "label": "Brand collection (optional)" },
+    { "type": "image_picker", "id": "image", "label": "Brand image" },
+    { "type": "text", "id": "caption", "label": "Caption" }
+  ] }],
+  "presets": [{ "name": "Lavishta brand directory" }]
+}
+{% endschema %}
