@@ -43,6 +43,7 @@
     <div class="lv-card__details">
       {% render 'lv-card-vendor', product: product %}
       <h3 class="lv-card__title"><a href="{{ product.url }}">{% render 'lv-display-title', product: product %}</a></h3>
+      {% if product.metafields.lavishta.display_title.value != blank and product.metafields.lavishta.volume.value != blank %}<p class="lv-card__volume">{{ product.metafields.lavishta.volume.value | escape }}</p>{% endif %}
       {% render 'lv-card-rating', product: product %}
       {% render 'lv-product-promo-label', product: product %}
       <div class="lv-card__price">

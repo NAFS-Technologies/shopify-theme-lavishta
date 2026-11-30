@@ -1,0 +1,10 @@
+{% assign destination = section.settings.page | default: settings.lv_store_page %}
+{% if destination != blank or request.design_mode %}
+<section class="lv-container lv-section lv-store-teaser"><div class="lv-store-teaser__inner">
+{% if section.settings.image != blank %}{{ section.settings.image | image_url: width: 1200 | image_tag: widths: '480, 720, 960, 1200', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy', class: 'lv-store-teaser__image' }}{% endif %}
+<div class="lv-store-teaser__copy"><h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}{% if destination != blank %}<a class="lv-button lv-button--secondary" href="{{ destination.url }}">{{ section.settings.button | escape }}</a>{% elsif request.design_mode %}<p class="lv-editor-note">Choose the existing store information page and an approved real photograph.</p>{% endif %}</div>
+</div></section>
+{% endif %}
+{% schema %}
+{"name":"Lavishta store visit","tag":"section","settings":[{"type":"text","id":"heading","label":"Heading","default":"Visit our Experience Zone"},{"type":"textarea","id":"description","label":"Description"},{"type":"image_picker","id":"image","label":"Actual store photograph"},{"type":"page","id":"page","label":"Store information page"},{"type":"text","id":"button","label":"Button","default":"Plan your visit"}],"presets":[{"name":"Lavishta store visit"}]}
+{% endschema %}

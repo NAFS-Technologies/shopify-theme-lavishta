@@ -19,10 +19,11 @@
   {% if load_empty_state %}
     <div class="predictive-search-results__inner">
       {% liquid
-        assign collection = settings.empty_state_collection | default: collections.all
+        assign collection = settings.empty_state_collection
         assign default_title = 'content.search_results_resource_products' | t
         assign title = settings.empty_state_collection.title | default: default_title
       %}
+      {% if collection != blank %}
       {% paginate collection.products by 4 %}
         {% assign products = collection.products %}
         {% comment %} Only show products section if there are products to display {% endcomment %}
@@ -39,6 +40,7 @@
           </div>
         {% endif %}
       {% endpaginate %}
+      {% endif %}
     </div>
   {% endif %}
 </div>

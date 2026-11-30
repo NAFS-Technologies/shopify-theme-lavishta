@@ -99,7 +99,7 @@
         "layout": "image-first",
         "show_eyebrow": false,
         "show_secondary": false,
-        "campaign_artwork": true
+        "campaign_artwork": false
       }
     },
     "services": {
@@ -792,6 +792,12 @@
         "ingredients",
         "ranking"
       ]
+    },
+    "lv_v2_store": {
+      "type": "lv-store-teaser",
+      "settings": {
+        "heading": "Visit our Experience Zone"
+      }
     }
   },
   "order": [
@@ -808,6 +814,7 @@
     "lv_v2_discovery",
     "lv_guides",
     "recent",
+    "lv_v2_store",
     "services",
     "routine",
     "lv_offers_rail",
