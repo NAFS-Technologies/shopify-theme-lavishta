@@ -36,18 +36,18 @@
           "settings": {
             "media_presentation": "carousel",
             "media_columns": "one",
-            "image_gap": 4,
+            "image_gap": 8,
             "large_first_image": false,
             "icons_style": "chevron",
             "slideshow_controls_style": "thumbnails",
             "slideshow_mobile_controls_style": "dots",
             "thumbnail_position": "left",
             "thumbnail_width": 64,
-            "thumbnail_radius": 0,
+            "thumbnail_radius": 4,
             "aspect_ratio": "1",
             "constrain_to_viewport": true,
             "media_fit": "contain",
-            "media_radius": 4,
+            "media_radius": 6,
             "extend_media": false,
             "zoom": true,
             "video_loop": false,
@@ -301,9 +301,9 @@
       "settings": {
         "content_width": "content-center-aligned",
         "desktop_media_position": "left",
-        "equal_columns": true,
+        "equal_columns": false,
         "limit_details_width": true,
-        "gap": 32,
+        "gap": 48,
         "enable_sticky_add_to_cart": true,
         "background_color": "",
         "padding-block-start": 8,
@@ -460,7 +460,7 @@
         "padding-block-start": 48,
         "padding-block-end": 56
       },
-      "disabled": true
+      "disabled": false
     },
     "lv_bundle": {
       "type": "lv-bundle",
@@ -656,17 +656,17 @@
         "empty_heading": "Your beauty discoveries start here.",
         "empty_text": "The products you explore will appear here, ready for another look."
       },
-      "disabled": true
+      "disabled": false
     }
   },
   "order": [
     "main",
     "beauty_details",
     "lv_product_apps",
-    "lv_complementary",
+    "product_recommendations_qggXJq",
     "lv_brand_more",
+    "lv_complementary",
     "lv_recent",
-    "lv_bundle",
-    "product_recommendations_qggXJq"
+    "lv_bundle"
   ]
 }

@@ -17,7 +17,7 @@
       </div>
       <div class="lv-beauty-details__accordions">
         {% if section.settings.show_description and product.description != blank %}
-          <details class="lv-detail" open>
+          <details class="lv-detail">
             <summary>{{ 'lavishta.shopping.about' | t }}<span aria-hidden="true">+</span></summary>
             <div class="lv-detail__content rte">{{ product.description }}</div>
           </details>
