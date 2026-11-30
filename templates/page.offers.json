@@ -11,14 +11,18 @@
   "sections": {
     "main": {
       "type": "lv-offers-header",
-      "settings": {}
+      "settings": {
+        "description": "Browse selected skincare, makeup and more, with current and regular prices shown together."
+      }
     },
     "deals": {
       "type": "lv-merch-rail",
       "settings": {
         "heading": "Shop the offers",
         "use_sale": true,
-        "product_limit": 8
+        "product_limit": 8,
+        "desktop_cards": 5,
+        "mobile_cards": "2.25"
       }
     },
     "campaigns": {

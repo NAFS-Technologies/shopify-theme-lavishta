@@ -199,7 +199,9 @@
         "heading": "Beauty worth a closer look",
         "product_limit": 8,
         "empty_heading": "Your next beauty favorite is on the way.",
-        "empty_text": "Check back as we add more beauty discoveries."
+        "empty_text": "Check back as we add more beauty discoveries.",
+        "desktop_cards": 5,
+        "mobile_cards": "2.25"
       },
       "blocks": {
         "collection_1": {
@@ -434,7 +436,10 @@
       "type": "lv-merch-rail",
       "settings": {
         "heading": "Shop the offers",
-        "use_sale": true
+        "use_sale": true,
+        "desktop_cards": 5,
+        "mobile_cards": "2.25",
+        "product_limit": 8
       }
     },
     "lv_timed_campaign": {
@@ -453,37 +458,43 @@
         "centella": {
           "type": "link",
           "settings": {
-            "title": "Centella"
+            "title": "Centella",
+            "collection": "centella"
           }
         },
         "niacinamide": {
           "type": "link",
           "settings": {
-            "title": "Niacinamide"
+            "title": "Niacinamide",
+            "collection": "niacinamide"
           }
         },
         "vitamin_c": {
           "type": "link",
           "settings": {
-            "title": "Vitamin C"
+            "title": "Vitamin C",
+            "collection": "vitamin-c"
           }
         },
         "ceramides": {
           "type": "link",
           "settings": {
-            "title": "Ceramides"
+            "title": "Ceramides",
+            "collection": "ceramides"
           }
         },
         "hyaluronic": {
           "type": "link",
           "settings": {
-            "title": "Hyaluronic acid"
+            "title": "Hyaluronic acid",
+            "collection": "hyaluronic-acid"
           }
         },
         "retinol": {
           "type": "link",
           "settings": {
-            "title": "Retinol"
+            "title": "Retinol",
+            "collection": "retinol"
           }
         }
       },

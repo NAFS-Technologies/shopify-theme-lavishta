@@ -39,7 +39,10 @@
           "settings": {
             "heading": "Moisturise",
             "description": "Choose your daily moisturiser.",
-            "search_term": "moisturizer"
+            "search_term": "moisturizer",
+            "products": [
+              "numbuzin-no-5-vitamin-glutathione-dark-spot-laser-50ml"
+            ]
           }
         },
         "protect": {
@@ -60,7 +63,54 @@
         "moisturise",
         "protect"
       ],
-      "settings": {}
+      "settings": {
+        "heading": "Build your morning routine",
+        "routine_label": "Morning"
+      }
+    },
+    "evening": {
+      "type": "lv-routine",
+      "blocks": {
+        "cleanse": {
+          "type": "step",
+          "settings": {
+            "heading": "Cleanse",
+            "description": "Choose a cleanser.",
+            "search_term": "cleanser",
+            "products": [
+              "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml"
+            ]
+          }
+        },
+        "treat": {
+          "type": "step",
+          "settings": {
+            "heading": "Treat",
+            "description": "Explore treatments based on your needs and product directions.",
+            "search_term": "serum",
+            "products": [
+              "purito-retinol-retinal-2000-nad-serum-30ml"
+            ]
+          }
+        },
+        "moisturise": {
+          "type": "step",
+          "settings": {
+            "heading": "Moisturize",
+            "description": "Finish with your moisturizer.",
+            "search_term": "moisturizer"
+          }
+        }
+      },
+      "block_order": [
+        "cleanse",
+        "treat",
+        "moisturise"
+      ],
+      "settings": {
+        "heading": "Build your evening routine",
+        "routine_label": "Evening"
+      }
     },
     "lv_routine_finder": {
       "type": "lv-finder",
@@ -74,6 +124,7 @@
   },
   "order": [
     "main",
+    "evening",
     "lv_routine_finder"
   ]
 }

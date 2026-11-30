@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
@@ -6,8 +15,34 @@
         "heading": "Your brands. All here.",
         "intro": "From everyday favourites to your next discovery. Explore the brands in our beauty collection."
       },
-      "blocks": {},
-      "block_order": []
+      "blocks": {
+        "purito": {
+          "type": "brand",
+          "settings": {
+            "brand": "Purito",
+            "collection": "purito"
+          }
+        },
+        "numbuzin": {
+          "type": "brand",
+          "settings": {
+            "brand": "Numbuzin",
+            "collection": "numbuzin"
+          }
+        },
+        "round_lab": {
+          "type": "brand",
+          "settings": {
+            "brand": "Round Lab",
+            "collection": "round-lab"
+          }
+        }
+      },
+      "block_order": [
+        "purito",
+        "numbuzin",
+        "round_lab"
+      ]
     }
   },
   "order": [
