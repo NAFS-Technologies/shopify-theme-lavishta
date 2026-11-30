@@ -195,7 +195,7 @@ body.lv-v6 .lv-page-help-head{background:var(--lv-soft);padding:22px;border-radi
 body.lv-v6 .lv-page-help .lv-page-faq-answers h2{font-size:1.16rem;font-weight:650;margin:20px 0 8px}
 body.lv-v6 .lv-page-help .lv-faq-tools{border:0;background:var(--lv-soft);padding:14px;border-radius:5px}
 body.lv-v6 .lv-page-help .lv-faq-tools label{font-size:.85rem;font-weight:550}
-body.lv-v6 .lv-page-contact-head,.lv-page-account-head{padding:4px 0 20px;border-bottom:1px solid var(--lv-line);margin-bottom:22px}
+body.lv-v6 .lv-page-contact-head,body.lv-v6 .lv-page-account-head{padding:4px 0 20px;border-bottom:1px solid var(--lv-line);margin-bottom:22px}
 body.lv-v6 .lv-page-contact-head h1,body.lv-v6 .lv-page-account-head h1{font-size:clamp(30px,4vw,44px)}
 body.lv-v6 .lv-page-contact-layout{display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);gap:32px;align-items:start}
 body.lv-v6 .lv-page-contact-help{padding:20px;background:var(--lv-soft);border-radius:6px}
@@ -297,3 +297,7 @@ body.lv-v6 .lv-page-footer .lv-footer-group a{min-height:38px;display:inline-fle
 }
 @media(max-width:359px){body.lv-v6 .lv-page-purchase-assurance{grid-template-columns:1fr}body.lv-v6 .lv-page-mobile-count{white-space:normal}}
 @media(prefers-reduced-motion:reduce){body.lv-v6 .lv-page-search-result{animation:none;opacity:1}}
+
+/* Contain dedicated builder rails and preserve native section padding. */
+body.lv-v6 .lv-page-bundle-layout .lv-bundle-grid,body.lv-v6 .lv-page-routine-main .lv-routine__choices{position:relative;min-width:0;max-width:100%;contain:inline-size}
+body.lv-v6 .lv-page-bag-section.spacing-style{padding-block:var(--padding-block-start,24px) var(--padding-block-end,40px)}
