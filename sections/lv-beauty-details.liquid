@@ -82,7 +82,7 @@
   <section class="lv-section lv-beauty-pairings" aria-labelledby="BeautyPairings-{{ section.id }}">
     <div class="lv-container">
       <div class="lv-beauty-pairings__heading"><h2 class="lv-heading" id="BeautyPairings-{{ section.id }}">{{ 'lavishta.shopping.pairings' | t }}</h2></div>
-      <div class="lv-beauty-pairings__grid">
+      <div class="lv-beauty-pairings__grid" tabindex="0" role="region" aria-label="{{ 'lavishta.shopping.pairings' | t | escape }}">
         {% for related_product in related_products limit: 6 %}
           {% render 'lv-product-card', product: related_product, index: forloop.index %}
         {% endfor %}

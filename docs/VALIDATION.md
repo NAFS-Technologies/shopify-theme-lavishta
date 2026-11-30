@@ -35,3 +35,6 @@ The available browser could not connect to the workspace's local preview server.
 No Shopify store domain, authenticated theme preview or live theme ID was supplied for this build. No live cart, payment, checkout, newsletter subscription or publishing operation was performed.
 
 Connect the code to an unpublished theme in the intended store, assign the actual catalog and merchant settings, and complete the focused storefront checks in [STORE-SETUP.md](STORE-SETUP.md) before publishing. This is the remaining platform verification boundary, not a substitute for the automated results above.
+
+## Phase 4 browser verification
+See [PHASE-4-RELEASE.md](PHASE-4-RELEASE.md) and the browser job's report for the current automated fixture checks. Earlier baseline figures above are historical. Real Shopify visual and checkout verification remain separate; no WCAG or Core Web Vitals compliance is asserted from CI alone.

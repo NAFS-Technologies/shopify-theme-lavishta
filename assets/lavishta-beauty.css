@@ -179,3 +179,14 @@ lv-brand-directory { display: block; }
   .lv-detail summary > span::after, .lv-featured-brand { transition: none; }
   .lv-beauty-pairings__grid { scroll-behavior: auto; }
 }
+
+/* Allow real product facts and descriptions to shrink within narrow grids. */
+.lv-beauty-summary__facts > div {grid-template-columns:minmax(0, .8fr) minmax(0, 2fr);}
+.lv-beauty-summary__facts dt,.lv-beauty-summary__facts dd,.lv-beauty-details__layout > *, .lv-beauty-specs > div > * {min-width:0;overflow-wrap:anywhere;}
+.lv-beauty-save {flex-wrap:wrap;}
+.lv-beauty-specs > div {grid-template-columns:minmax(0, 1fr) minmax(0, 2fr);}
+@media (max-width:749px) {.lv-beauty-details__layout {grid-template-columns:minmax(0,1fr);}}
+
+.lv-beauty-pairings__grid {min-inline-size:0;max-inline-size:100%;}
+.lv-beauty-details__accordions,.lv-beauty-summary-wrapper,.lv-beauty-summary {min-inline-size:0;max-inline-size:100%;}
+.lv-beauty-pairings__grid:focus-visible {outline:2px solid var(--lv-accent);outline-offset:3px;}
