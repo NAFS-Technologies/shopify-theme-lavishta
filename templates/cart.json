@@ -57,7 +57,7 @@
       },
       "settings": {
         "section_width": "page-width",
-        "padding-block-start": 16,
+        "padding-block-start": 24,
         "padding-block-end": 0
       }
     },
@@ -251,7 +251,7 @@
     "lv_suggestions": {
       "type": "lv-cart-recommendations",
       "settings": {
-        "heading": "You may also like",
+        "heading": "You might also like",
         "description": "",
         "limit": 4
       }
