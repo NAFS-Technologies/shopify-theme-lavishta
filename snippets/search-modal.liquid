@@ -77,7 +77,7 @@
               aria-haspopup="listbox"
               aria-autocomplete="list"
               autocomplete="off"
-              placeholder="{{ 'content.search_input_placeholder' | t }}"
+              placeholder="{{ 'lavishta.navigation.search_placeholder' | t | escape }}"
               ref="searchInput"
               on:input="/search"
               on:keydown="/onSearchKeyDown"
@@ -114,6 +114,7 @@
         </div>
 
         {% render 'lv-search-shortcuts' %}
+        {% if settings.lv_recent_search %}{% render 'lv-search-history' %}{% endif %}
         <div class="predictive-search-form__content-wrapper">
           <div
             class="predictive-search-form__content"

@@ -1,4 +1,5 @@
 import { Component } from '@theme/component';
+import { compactHeaderState } from './lavishta-premium-model.js';
 import { onDocumentLoaded, changeMetaThemeColor, setHeaderMenuStyle } from '@theme/utilities';
 import {
   getScrollTop,
@@ -53,6 +54,7 @@ class HeaderComponent extends Component {
    * @type {number}
    */
   #lastScrollTop = 0;
+  #lvScrollState = { direction: 'none', anchor: 0 };
 
   /**
    * A timeout to allow for hiding animation, when sticky behavior is 'scroll-up'
@@ -148,6 +150,9 @@ class HeaderComponent extends Component {
   #handleBreakpointChange = () => {
     const stickyMode = this.getAttribute('sticky');
     if (!stickyMode) return;
+    this.#lvScrollState = { direction: 'none', anchor: getScrollTop() };
+    this.dataset.scrollDirection = 'none';
+    this.parentElement?.style.removeProperty('--lv-expanded-header-height');
 
     // Rebind scroll listener
     if (this.#scrollContainer) {
@@ -186,6 +191,16 @@ class HeaderComponent extends Component {
     }
 
     if (stickyMode === 'always') {
+      if (this.dataset.lvCompactEnabled === 'true') {
+        const next = compactHeaderState(this.#lvScrollState, scrollTop);
+        if (next.direction === 'down' && this.#lvScrollState.direction !== 'down') {
+          this.parentElement?.style.setProperty('--lv-expanded-header-height', Math.ceil(this.getBoundingClientRect().height) + 'px');
+        }
+        this.#lvScrollState = next;
+        this.dataset.scrollDirection = next.direction;
+        this.#lastScrollTop = scrollTop;
+        return;
+      }
       if (isAtTop) {
         this.dataset.scrollDirection = 'none';
       } else if (isScrollingUp) {

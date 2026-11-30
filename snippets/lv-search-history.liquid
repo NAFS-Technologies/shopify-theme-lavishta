@@ -1,0 +1,5 @@
+<lv-search-history class="lv-search-history" data-search-url="{{ routes.search_url | escape }}" data-empty-query="{{ search.terms | escape }}" hidden>
+  <div class="lv-search-history__header"><span>{% if request.locale.iso_code == 'bn' %}সাম্প্রতিক খোঁজ{% else %}Recent searches{% endif %}</span><button type="button" data-lv-clear-history>{{ 'actions.clear_all' | t }}</button></div>
+  <ul data-lv-history-list role="list"></ul>
+  <small>{% if request.locale.iso_code == 'bn' %}এই ব্রাউজার সেশনের জন্য সংরক্ষিত।{% else %}Saved for this browser session only.{% endif %}</small>
+</lv-search-history>
