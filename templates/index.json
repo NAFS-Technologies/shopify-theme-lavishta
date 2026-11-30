@@ -11,11 +11,6 @@
   "sections": {
     "hero": {
       "type": "lv-hero",
-      "settings": {
-        "accessible_name": "Discover Lavishta beauty",
-        "autoplay": true,
-        "interval": 7
-      },
       "blocks": {
         "slide_1": {
           "type": "slide",
@@ -24,10 +19,14 @@
             "heading": "The beauty you love.\nAll in one place.",
             "body": "Discover skincare, makeup and everyday favorites from the brands you love.",
             "button_label": "Explore beauty",
-            "product_offset": 0,
-            "tone": "rose",
+            "link": "",
             "secondary_label": "Find your skincare",
-            "secondary_link": "/search?type=product&q=skincare"
+            "secondary_link": "/search?type=product&q=skincare",
+            "caption": "",
+            "collection": "",
+            "product_offset": 0,
+            "visual_label": "",
+            "tone": "rose"
           }
         },
         "slide_2": {
@@ -37,9 +36,14 @@
             "heading": "Good skincare.\nGreat everyday rituals.",
             "body": "Find cleansers, serums and moisturizers to make your routine your own.",
             "button_label": "Discover skincare",
+            "link": "/search?type=product&q=skincare",
+            "secondary_label": "",
+            "secondary_link": "",
+            "caption": "",
+            "collection": "",
             "product_offset": 3,
-            "tone": "lilac",
-            "link": "/search?type=product&q=skincare"
+            "visual_label": "",
+            "tone": "lilac"
           }
         },
         "slide_3": {
@@ -49,9 +53,14 @@
             "heading": "A little color.\nA lot of you.",
             "body": "Find your next lip color, everyday base and finishing touch.",
             "button_label": "Explore makeup",
+            "link": "/search?type=product&q=makeup",
+            "secondary_label": "",
+            "secondary_link": "",
+            "caption": "",
+            "collection": "",
             "product_offset": 6,
-            "tone": "peach",
-            "link": "/search?type=product&q=makeup"
+            "visual_label": "",
+            "tone": "peach"
           }
         },
         "slide_4": {
@@ -61,9 +70,14 @@
             "heading": "Make room for\nyour next favorite.",
             "body": "Explore new finds and revisit the beauty essentials you come back for.",
             "button_label": "Explore new arrivals",
+            "link": "/collections/all?sort_by=created-descending",
+            "secondary_label": "",
+            "secondary_link": "",
+            "caption": "",
+            "collection": "",
             "product_offset": 9,
-            "tone": "white",
-            "link": "/collections/all?sort_by=created-descending"
+            "visual_label": "",
+            "tone": "white"
           }
         }
       },
@@ -72,11 +86,15 @@
         "slide_2",
         "slide_3",
         "slide_4"
-      ]
+      ],
+      "settings": {
+        "accessible_name": "Discover Lavishta beauty",
+        "autoplay": true,
+        "interval": 7
+      }
     },
     "services": {
       "type": "lv-trust",
-      "settings": {},
       "blocks": {
         "benefit_1": {
           "type": "benefit",
@@ -107,19 +125,19 @@
         "benefit_1",
         "benefit_2",
         "benefit_3"
-      ]
+      ],
+      "settings": {}
     },
     "categories": {
       "type": "lv-categories",
-      "settings": {
-        "heading": "What are you looking for?",
-        "link_label": "Shop all beauty"
-      },
       "blocks": {
         "category_1": {
           "type": "category",
           "settings": {
             "label": "Skincare",
+            "collection": "",
+            "link": "",
+            "search_term": "",
             "icon": "skincare",
             "tone": "rose"
           }
@@ -128,6 +146,9 @@
           "type": "category",
           "settings": {
             "label": "Sunscreen",
+            "collection": "",
+            "link": "",
+            "search_term": "",
             "icon": "sun",
             "tone": "peach"
           }
@@ -136,6 +157,9 @@
           "type": "category",
           "settings": {
             "label": "Makeup",
+            "collection": "",
+            "link": "",
+            "search_term": "",
             "icon": "lipstick",
             "tone": "lilac"
           }
@@ -144,6 +168,9 @@
           "type": "category",
           "settings": {
             "label": "Haircare",
+            "collection": "",
+            "link": "",
+            "search_term": "",
             "icon": "hair",
             "tone": "mint"
           }
@@ -152,6 +179,9 @@
           "type": "category",
           "settings": {
             "label": "Body care",
+            "collection": "",
+            "link": "",
+            "search_term": "",
             "icon": "body",
             "tone": "peach"
           }
@@ -160,6 +190,9 @@
           "type": "category",
           "settings": {
             "label": "Eye care",
+            "collection": "",
+            "link": "",
+            "search_term": "",
             "icon": "eyes",
             "tone": "rose"
           }
@@ -168,6 +201,9 @@
           "type": "category",
           "settings": {
             "label": "Beauty tools",
+            "collection": "",
+            "link": "",
+            "search_term": "",
             "icon": "tools",
             "tone": "mint"
           }
@@ -176,6 +212,9 @@
           "type": "category",
           "settings": {
             "label": "Fragrance",
+            "collection": "",
+            "link": "",
+            "search_term": "",
             "icon": "fragrance",
             "tone": "lilac"
           }
@@ -190,32 +229,30 @@
         "category_6",
         "category_7",
         "category_8"
-      ]
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "What are you looking for?",
+        "link_label": "Shop all beauty",
+        "link": ""
+      }
     },
     "discover": {
       "type": "lv-product-tabs",
-      "settings": {
-        "eyebrow": "FIND YOUR NEXT FAVORITE",
-        "heading": "Beauty worth a closer look",
-        "product_limit": 8,
-        "empty_heading": "Your next beauty favorite is on the way.",
-        "empty_text": "Check back as we add more beauty discoveries.",
-        "desktop_cards": 5,
-        "mobile_cards": "2.25"
-      },
       "blocks": {
         "collection_1": {
           "type": "collection",
           "settings": {
             "label": "Discover beauty",
-            "link_label": "Explore the collection",
-            "collection": "lavishta-pilot"
+            "collection": "lavishta-pilot",
+            "link_label": "Explore the collection"
           }
         },
         "collection_2": {
           "type": "collection",
           "settings": {
             "label": "Skincare",
+            "collection": "",
             "link_label": "Explore the collection"
           }
         },
@@ -223,6 +260,7 @@
           "type": "collection",
           "settings": {
             "label": "Makeup",
+            "collection": "",
             "link_label": "Explore the collection"
           }
         },
@@ -230,6 +268,7 @@
           "type": "collection",
           "settings": {
             "label": "Hair & body",
+            "collection": "",
             "link_label": "Explore the collection"
           }
         }
@@ -239,19 +278,28 @@
         "collection_2",
         "collection_3",
         "collection_4"
-      ]
+      ],
+      "settings": {
+        "eyebrow": "FIND YOUR NEXT FAVORITE",
+        "heading": "Beauty worth a closer look",
+        "body": "",
+        "desktop_cards": 5,
+        "mobile_cards": "2.25",
+        "product_limit": 8,
+        "empty_heading": "Your next beauty favorite is on the way.",
+        "empty_text": "Check back as we add more beauty discoveries."
+      }
     },
     "brands": {
       "type": "lv-brands",
-      "settings": {
-        "heading": "The brands you come back for",
-        "link_label": "Explore all brands"
-      },
       "blocks": {
         "brand_1": {
           "type": "brand",
           "settings": {
             "label": "COSRX",
+            "collection": "",
+            "link": "",
+            "caption": "",
             "style": "sans"
           }
         },
@@ -259,6 +307,9 @@
           "type": "brand",
           "settings": {
             "label": "Beauty of Joseon",
+            "collection": "",
+            "link": "",
+            "caption": "",
             "style": "serif"
           }
         },
@@ -266,6 +317,9 @@
           "type": "brand",
           "settings": {
             "label": "ANUA",
+            "collection": "",
+            "link": "",
+            "caption": "",
             "style": "light"
           }
         },
@@ -273,6 +327,9 @@
           "type": "brand",
           "settings": {
             "label": "SKIN1004",
+            "collection": "",
+            "link": "",
+            "caption": "",
             "style": "sans"
           }
         },
@@ -280,6 +337,9 @@
           "type": "brand",
           "settings": {
             "label": "AXIS-Y",
+            "collection": "",
+            "link": "",
+            "caption": "",
             "style": "sans"
           }
         },
@@ -287,6 +347,9 @@
           "type": "brand",
           "settings": {
             "label": "I'm From",
+            "collection": "",
+            "link": "",
+            "caption": "",
             "style": "serif"
           }
         }
@@ -298,27 +361,27 @@
         "brand_4",
         "brand_5",
         "brand_6"
-      ]
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "The brands you come back for",
+        "link_label": "Explore all brands",
+        "link": ""
+      }
     },
     "concerns": {
       "type": "lv-concerns",
-      "settings": {
-        "eyebrow": "BEAUTY, YOUR WAY",
-        "heading": "Start with what your skin needs.",
-        "body": "Explore by concern and find a place to begin your routine.",
-        "link_label": "Explore skincare",
-        "soft_background": true,
-        "link": "/search?type=product&q=skincare"
-      },
       "blocks": {
         "concern_1": {
           "type": "concern",
           "settings": {
             "label": "Hydration",
             "caption": "Moisture-loving essentials",
+            "collection": "",
+            "link": "",
+            "search_term": "hyaluronic",
             "tone": "lilac",
-            "icon": "hydration",
-            "search_term": "hyaluronic"
+            "icon": "hydration"
           }
         },
         "concern_2": {
@@ -326,9 +389,11 @@
           "settings": {
             "label": "Barrier care",
             "caption": "Keep your routine gentle",
+            "collection": "",
+            "link": "",
+            "search_term": "ceramide",
             "tone": "rose",
-            "icon": "barrier",
-            "search_term": "ceramide"
+            "icon": "barrier"
           }
         },
         "concern_3": {
@@ -336,10 +401,11 @@
           "settings": {
             "label": "A little glow",
             "caption": "Explore brightening skincare",
-            "tone": "peach",
-            "icon": "glow",
+            "collection": "niacinamide",
+            "link": "",
             "search_term": "niacinamide",
-            "collection": "niacinamide"
+            "tone": "peach",
+            "icon": "glow"
           }
         },
         "concern_4": {
@@ -347,9 +413,11 @@
           "settings": {
             "label": "Calm & comfort",
             "caption": "A softer approach to skincare",
+            "collection": "",
+            "link": "",
+            "search_term": "centella",
             "tone": "mint",
-            "icon": "calm",
-            "search_term": "centella"
+            "icon": "calm"
           }
         }
       },
@@ -358,7 +426,15 @@
         "concern_2",
         "concern_3",
         "concern_4"
-      ]
+      ],
+      "settings": {
+        "eyebrow": "BEAUTY, YOUR WAY",
+        "heading": "Start with what your skin needs.",
+        "body": "Explore by concern and find a place to begin your routine.",
+        "link_label": "Explore skincare",
+        "link": "/search?type=product&q=skincare",
+        "soft_background": true
+      }
     },
     "campaign": {
       "type": "lv-campaign",
@@ -367,7 +443,11 @@
         "heading": "A good day starts\nwith SPF.",
         "body": "Find a sunscreen that fits your routine, from lightweight formulas to everyday favorites.",
         "button_label": "Explore sunscreens",
+        "link": "",
         "search_term": "sunscreen",
+        "collection": "",
+        "product": "",
+        "caption": "",
         "tone": "peach"
       }
     },
@@ -379,10 +459,11 @@
           "settings": {
             "heading": "Cleanse",
             "description": "Find a cleanser you enjoy using.",
-            "search_term": "cleanser",
             "products": [
               "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml"
-            ]
+            ],
+            "collection": "",
+            "search_term": "cleanser"
           }
         },
         "hydrate": {
@@ -390,10 +471,11 @@
           "settings": {
             "heading": "Hydrate",
             "description": "Explore toners and essences.",
-            "search_term": "toner",
             "products": [
               "byoma-hydrating-milky-toner-150ml"
-            ]
+            ],
+            "collection": "",
+            "search_term": "toner"
           }
         },
         "moisturise": {
@@ -401,6 +483,8 @@
           "settings": {
             "heading": "Moisturise",
             "description": "Choose your daily moisturiser.",
+            "products": [],
+            "collection": "",
             "search_term": "moisturizer"
           }
         },
@@ -409,10 +493,11 @@
           "settings": {
             "heading": "Protect",
             "description": "Finish your daytime routine with sunscreen.",
-            "search_term": "sunscreen",
             "products": [
               "round-lab-birch-juice-mild-up-sunscreen-50ml"
-            ]
+            ],
+            "collection": "",
+            "search_term": "sunscreen"
           }
         }
       },
@@ -422,79 +507,87 @@
         "moisturise",
         "protect"
       ],
-      "settings": {}
-    },
-    "recent": {
-      "type": "lv-saved-products",
       "settings": {
-        "mode": "recent",
-        "hide_empty": true,
-        "limit": 5
+        "eyebrow": "Make it your routine",
+        "heading": "A few good essentials.",
+        "description": "Build a considered routine around the products that work for you.",
+        "routine_label": "Everyday essentials"
       }
     },
     "lv_offers_rail": {
       "type": "lv-merch-rail",
       "settings": {
         "heading": "Shop the offers",
+        "description": "",
+        "collection": "",
         "use_sale": true,
+        "use_current_collection": false,
+        "ranked": false,
+        "product_limit": 8,
         "desktop_cards": 5,
         "mobile_cards": "2.25",
-        "product_limit": 8
+        "link_label": "View all"
       }
     },
     "lv_timed_campaign": {
       "type": "lv-flash-sale",
       "settings": {
-        "heading": "Limited-time offers"
+        "heading": "Limited-time offers",
+        "description": "",
+        "collection": "",
+        "ends_at": "",
+        "product_limit": 8
       }
     },
     "lv_ingredient_links": {
       "type": "lv-discovery-links",
-      "settings": {
-        "heading": "Shop by ingredient",
-        "columns": 6
-      },
       "blocks": {
         "centella": {
           "type": "link",
           "settings": {
             "title": "Centella",
-            "collection": "centella"
+            "collection": "centella",
+            "link": ""
           }
         },
         "niacinamide": {
           "type": "link",
           "settings": {
             "title": "Niacinamide",
-            "collection": "niacinamide"
+            "collection": "niacinamide",
+            "link": ""
           }
         },
         "vitamin_c": {
           "type": "link",
           "settings": {
             "title": "Vitamin C",
-            "collection": "vitamin-c"
+            "collection": "vitamin-c",
+            "link": ""
           }
         },
         "ceramides": {
           "type": "link",
           "settings": {
             "title": "Ceramides",
-            "collection": "ceramides"
+            "collection": "ceramides",
+            "link": ""
           }
         },
         "hyaluronic": {
           "type": "link",
           "settings": {
             "title": "Hyaluronic acid",
-            "collection": "hyaluronic-acid"
+            "collection": "hyaluronic-acid",
+            "link": ""
           }
         },
         "retinol": {
           "type": "link",
           "settings": {
             "title": "Retinol",
-            "collection": "retinol"
+            "collection": "retinol",
+            "link": ""
           }
         }
       },
@@ -505,17 +598,20 @@
         "ceramides",
         "hyaluronic",
         "retinol"
-      ]
+      ],
+      "settings": {
+        "heading": "Shop by ingredient",
+        "description": "",
+        "columns": 6
+      }
     },
     "lv_shoppable_edit": {
       "type": "lv-shoppable-image",
-      "settings": {
-        "heading": "Shop the edit"
-      },
       "blocks": {
         "first": {
           "type": "hotspot",
           "settings": {
+            "product": "",
             "x": 25,
             "y": 50
           }
@@ -523,6 +619,7 @@
         "second": {
           "type": "hotspot",
           "settings": {
+            "product": "",
             "x": 75,
             "y": 50
           }
@@ -531,33 +628,63 @@
       "block_order": [
         "first",
         "second"
-      ]
+      ],
+      "settings": {
+        "heading": "Shop the edit"
+      }
     },
     "lv_video_edit": {
       "type": "lv-shoppable-video",
-      "settings": {
-        "heading": "Beauty in action"
-      },
       "blocks": {
         "first": {
           "type": "video",
-          "settings": {}
+          "settings": {
+            "title": "",
+            "video": "shopify://files/videos/lavishta-pilot-numbuzin-cleanser.mp4",
+            "product": "",
+            "captions": "",
+            "language": "en",
+            "transcript": ""
+          }
         },
         "second": {
           "type": "video",
-          "settings": {}
+          "settings": {
+            "title": "",
+            "video": "shopify://files/videos/lavishta-pilot-byoma-toner.mp4",
+            "product": "",
+            "captions": "",
+            "language": "en",
+            "transcript": ""
+          }
         }
       },
       "block_order": [
         "first",
         "second"
-      ]
+      ],
+      "settings": {
+        "heading": "Beauty in action"
+      }
     },
     "lv_guides": {
       "type": "lv-beauty-guides",
       "settings": {
         "heading": "Beauty guides",
+        "blog": "",
         "limit": 3
+      }
+    },
+    "recent": {
+      "type": "lv-saved-products",
+      "settings": {
+        "mode": "recent",
+        "eyebrow": "One more look",
+        "heading": "Recently viewed",
+        "limit": 5,
+        "hide_empty": true,
+        "empty_heading": "Your beauty discoveries start here.",
+        "empty_text": "The products you explore will appear here, ready for another look."
       }
     }
   },
