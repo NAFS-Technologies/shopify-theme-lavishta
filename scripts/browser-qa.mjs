@@ -1,0 +1,116 @@
+/** Real Chromium against local, labelled Liquid fixtures. Never touches live Shopify. */
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { chromium } from 'playwright';
+const root=path.resolve(import.meta.dirname,'..'), output=path.join(root,'preview','browser-report');
+await fs.mkdir(output,{recursive:true});
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.woff2':'font/woff2'};
+const server=createServer(async(req,res)=>{
+ try {
+  const url=new URL(req.url,'http://localhost');
+  if(req.method!=='GET'||!/^\/(assets|preview)\//.test(url.pathname)){res.writeHead(404);res.end();return}
+  let file=path.resolve(root,'.'+decodeURIComponent(url.pathname));
+  if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return}
+  if((await fs.stat(file)).isDirectory())file=path.join(file,'index.html');
+  res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
+  res.end(await fs.readFile(file));
+ }catch{res.writeHead(404);res.end()}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const origin='http://127.0.0.1:'+server.address().port;
+let browser;
+const report={scope:'Local Liquid fixtures; not live Shopify, checkout or performance certification',pages:[],interactions:[],failures:[]};
+try{
+ browser=await chromium.launch({headless:true});
+ const context=await browser.newContext({reducedMotion:'reduce'});
+ await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+ const page=await context.newPage();
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ const axePath=path.join(root,'node_modules','axe-core','axe.min.js');
+ async function open(name,width,height=900){
+  await page.setViewportSize({width,height});errors.length=0;
+  await page.goto(origin+'/preview/'+name+'.html',{waitUntil:'load'});
+  await page.waitForFunction(()=>document.documentElement.classList.contains('lv-commerce-ready'));
+ }
+ async function record(name,width){
+  await open(name,width,width<750?844:900);
+  const dimensions=await page.evaluate(()=>({viewport:window.innerWidth,documentWidth:document.documentElement.scrollWidth}));
+  const missingNames=await page.evaluate(()=>[...document.querySelectorAll('main button')].filter(el=>el.getClientRects().length&&!el.disabled&&!el.closest('[hidden]')&&!el.textContent.trim()&&!el.getAttribute('aria-label')&&!el.getAttribute('aria-labelledby')&&!el.title).length);
+  await page.addScriptTag({path:axePath});
+  const accessibility=await page.evaluate(async()=>{const result=await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))});
+  await page.screenshot({path:path.join(output,name+'-'+width+'.png'),fullPage:true,animations:'disabled'});
+  report.pages.push({name,width,...dimensions,missingNames,errors:[...errors],accessibility});
+  if(dimensions.documentWidth>dimensions.viewport+2)report.failures.push(name+' '+width+': document overflow '+(dimensions.documentWidth-dimensions.viewport)+'px');
+  if(missingNames)report.failures.push(name+' '+width+': '+missingNames+' unnamed visible controls');
+  if(errors.length)report.failures.push(name+' '+width+': '+errors.join('; '));
+ }
+ for(const width of [360,390,768,1440,1920])await record('index',width);
+ for(const name of ['empty','product-fixture','brands','faq','ingredients','store','about','offers','cart'])for(const width of [390,1440])await record(name,width);
+ async function interaction(name,fn){try{await fn();report.interactions.push({name,passed:true})}catch(error){report.interactions.push({name,passed:false,message:error.message});report.failures.push(name+': '+error.message)}}
+ await interaction('hero next/previous and reduced motion',async()=>{
+  await open('index',390,844);
+  const hero=page.locator('lv-hero').first();
+  assert.ok(await hero.locator('[data-lv-hero-slide]').count()>=4);
+  await hero.locator('[data-lv-hero-next]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-lv-hero-go="1"]')?.getAttribute('aria-pressed')==='true');
+  await hero.locator('[data-lv-hero-previous]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-lv-hero-go="0"]')?.getAttribute('aria-pressed')==='true');
+ });
+ await interaction('mobile footer expand and desktop open',async()=>{
+  await open('index',390,844);
+  const footer=page.locator('details.lv-footer-group').first();
+  await page.waitForFunction(()=>!document.querySelector('details.lv-footer-group')?.open);
+  await footer.locator('summary').click();assert.equal(await footer.getAttribute('open'),'');
+  await page.setViewportSize({width:1440,height:900});
+  await page.waitForFunction(()=>[...document.querySelectorAll('details.lv-footer-group')].every(el=>el.open));
+ });
+ await interaction('real local quick-view fragment and close',async()=>{
+  await open('index',1440);
+  await page.locator('.lv-card [data-lv-quick-view]').first().click();
+  const dialog=page.locator('#lv-quick-view-dialog');
+  await dialog.locator('.lv-quick-view-content').waitFor();
+  assert.equal(await dialog.evaluate(el=>el.open),true);
+  await dialog.locator('[data-lv-close]').click();
+  await page.waitForFunction(()=>!document.querySelector('#lv-quick-view-dialog')?.open);
+ });
+ await interaction('FAQ search and clear',async()=>{
+  await open('faq',390,844);
+  const input=page.locator('[data-lv-faq-input]');
+  await input.fill('no-such-faq-xyz');
+  await page.locator('[data-lv-faq-empty]').waitFor();
+  assert.equal(await page.locator('[data-lv-faq-question]:visible').count(),0);
+  await page.locator('[data-lv-faq-clear]').click();
+  assert.ok(await page.locator('[data-lv-faq-question]:visible').count()>0);
+ });
+ await interaction('brand directory uses actual fixture vendor names',async()=>{
+  await open('brands',1440);
+  await page.locator('[data-lv-brand-search]').fill('QA Atelier');
+  assert.equal(await page.locator('[data-lv-brand-name]:visible').count(),1);
+  await page.locator('[data-lv-brand-reset]').click();
+  assert.ok(await page.locator('[data-lv-brand-name]:visible').count()>1);
+ });
+ await interaction('session search history and differences-only comparison',async()=>{
+  await open('interactions',1440);
+  await page.evaluate(()=>{
+   localStorage.setItem('lavishta:v1:compare','["qa-beauty-0","qa-beauty-1"]');
+   sessionStorage.setItem('lavishta:session:search-history:v1','["serum"]');
+  });
+  await open('interactions',1440);
+  await page.locator('lv-search-history a').filter({hasText:'serum'}).waitFor();
+  await page.locator('[data-lv-clear-history]').click();
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem('lavishta:session:search-history:v1')),null);
+  const toggle=page.locator('.lv-comparison-toggle');
+  await toggle.waitFor();
+  const before=await page.locator('.lv-comparison-table tbody tr:visible').count();
+  await toggle.click();
+  const after=await page.locator('.lv-comparison-table tbody tr:visible').count();
+  assert.ok(after>0&&after<before);
+  await toggle.click();assert.equal(await page.locator('.lv-comparison-table tbody tr:visible').count(),before);
+ });
+ await context.close();
+}catch(error){report.failures.push(error.stack||error.message)}
+finally{await browser?.close();await new Promise(resolve=>server.close(resolve));await fs.writeFile(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n')}
+console.log(JSON.stringify({pages:report.pages.length,interactions:report.interactions,accessibilityFindings:report.pages.reduce((n,p)=>n+p.accessibility.length,0),failures:report.failures},null,2));
+assert.equal(report.failures.length,0,'Browser fixture regressions; see preview/browser-report/report.json');
