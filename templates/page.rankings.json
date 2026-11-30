@@ -1,0 +1,45 @@
+{
+  "sections": {
+    "intro": {
+      "type": "lv-discovery-intro",
+      "settings": {
+        "heading": "Beauty rankings"
+      }
+    },
+    "rankings": {
+      "type": "lv-rankings",
+      "settings": {
+        "heading": "Explore top picks"
+      },
+      "blocks": {
+        "skin": {
+          "type": "ranking",
+          "settings": {
+            "title": "Skincare"
+          }
+        },
+        "makeup": {
+          "type": "ranking",
+          "settings": {
+            "title": "Makeup"
+          }
+        },
+        "hair": {
+          "type": "ranking",
+          "settings": {
+            "title": "Hair care"
+          }
+        }
+      },
+      "block_order": [
+        "skin",
+        "makeup",
+        "hair"
+      ]
+    }
+  },
+  "order": [
+    "intro",
+    "rankings"
+  ]
+}

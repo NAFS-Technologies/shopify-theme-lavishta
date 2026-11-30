@@ -1,0 +1,20 @@
+{
+  "sections": {
+    "intro": {
+      "type": "lv-discovery-intro",
+      "settings": {
+        "heading": "Ingredient guide"
+      }
+    },
+    "products": {
+      "type": "lv-merch-rail",
+      "settings": {
+        "heading": "Explore products with this ingredient"
+      }
+    }
+  },
+  "order": [
+    "intro",
+    "products"
+  ]
+}

@@ -1,0 +1,27 @@
+{% if settings.lv_drawer_recommendations and settings.lv_cart_upsell_collection != blank and cart.item_count > 0 %}
+  {% assign already_added = cart.items | map: 'product_id' %}
+  {% assign shown = 0 %}
+  {% capture picks %}
+    {% for recommended in settings.lv_cart_upsell_collection.products limit: 50 %}
+      {% if recommended.available and shown < 3 %}
+        {% unless already_added contains recommended.id %}
+          {% assign shown = shown | plus: 1 %}
+          <li>
+            <a href="{{ recommended.url }}">
+              {% if recommended.featured_image != blank %}{{ recommended.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80, 160', sizes: '64px', alt: '' }}{% endif %}
+              <span><small>{{ recommended.vendor | escape }}</small><strong>{{ recommended.title | escape }}</strong><span>{% if recommended.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}{{ recommended.price | money }}</span></span>
+              {% render 'lv-icon', name: 'chevron' %}
+            </a>
+          </li>
+        {% endunless %}
+      {% endif %}
+    {% endfor %}
+  {% endcapture %}
+  {% if shown > 0 %}
+    <details class="lv-cart-drawer-picks">
+      <summary>{% if request.locale.iso_code == 'bn' %}আরও পণ্য দেখুন{% else %}Complete your routine{% endif %}{% render 'lv-icon', name: 'chevron' %}</summary>
+      <p>{% if request.locale.iso_code == 'bn' %}এই পণ্যগুলো আপনার ব্যাগে যোগ করা হয়নি।{% else %}Optional products — not in your bag.{% endif %}</p>
+      <ul role="list">{{ picks }}</ul>
+    </details>
+  {% endif %}
+{% endif %}

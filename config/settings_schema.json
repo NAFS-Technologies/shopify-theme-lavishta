@@ -10,12 +10,53 @@
   {
     "name": "Lavishta storefront",
     "settings": [
-      {"type":"checkbox","id":"lv_section_motion","label":"Subtle section entrance motion","default":true},
-      {"type":"select","id":"lv_section_spacing","label":"Section spacing","default":"balanced","options":[{"value":"compact","label":"Compact"},{"value":"balanced","label":"Balanced"},{"value":"generous","label":"Generous"}]},
-      {"type":"page","id":"lv_offers_page","label":"Offers landing page"},
-      {"type":"image_picker","id":"lv_menu_feature_image","label":"Mega menu campaign image"},
-      {"type":"url","id":"lv_menu_feature_link","label":"Mega menu campaign link"},
-      {"type":"text","id":"lv_menu_feature_label","label":"Mega menu campaign label","default":"Explore beauty"},
+      {
+        "type": "checkbox",
+        "id": "lv_section_motion",
+        "label": "Subtle section entrance motion",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "lv_section_spacing",
+        "label": "Section spacing",
+        "default": "balanced",
+        "options": [
+          {
+            "value": "compact",
+            "label": "Compact"
+          },
+          {
+            "value": "balanced",
+            "label": "Balanced"
+          },
+          {
+            "value": "generous",
+            "label": "Generous"
+          }
+        ]
+      },
+      {
+        "type": "page",
+        "id": "lv_offers_page",
+        "label": "Offers landing page"
+      },
+      {
+        "type": "image_picker",
+        "id": "lv_menu_feature_image",
+        "label": "Mega menu campaign image"
+      },
+      {
+        "type": "url",
+        "id": "lv_menu_feature_link",
+        "label": "Mega menu campaign link"
+      },
+      {
+        "type": "text",
+        "id": "lv_menu_feature_label",
+        "label": "Mega menu campaign label",
+        "default": "Explore beauty"
+      },
       {
         "type": "text",
         "id": "lv_wordmark",
@@ -67,7 +108,12 @@
   {
     "name": "Lavishta boosters",
     "settings": [
-      {"type":"checkbox","id":"lv_quick_view","label":"Product quick view","default":true},
+      {
+        "type": "checkbox",
+        "id": "lv_quick_view",
+        "label": "Product quick view",
+        "default": true
+      },
       {
         "type": "checkbox",
         "id": "lv_wishlist",
@@ -124,9 +170,33 @@
   {
     "name": "Lavishta promotions",
     "settings": [
-      {"type":"text","id":"lv_promo_start","label":"Real campaign start time","info":"Optional ISO 8601 with timezone. Invalid dates prevent automatic display."},
-      {"type":"select","id":"lv_promo_frequency","label":"Show campaign frequency","default":"session","options":[{"value":"session","label":"Once per browser session"},{"value":"day","label":"Once per 24 hours"}]},
-      {"type":"image_picker","id":"lv_promo_image","label":"Campaign image"},
+      {
+        "type": "text",
+        "id": "lv_promo_start",
+        "label": "Real campaign start time",
+        "info": "Optional ISO 8601 with timezone. Invalid dates prevent automatic display."
+      },
+      {
+        "type": "select",
+        "id": "lv_promo_frequency",
+        "label": "Show campaign frequency",
+        "default": "session",
+        "options": [
+          {
+            "value": "session",
+            "label": "Once per browser session"
+          },
+          {
+            "value": "day",
+            "label": "Once per 24 hours"
+          }
+        ]
+      },
+      {
+        "type": "image_picker",
+        "id": "lv_promo_image",
+        "label": "Campaign image"
+      },
       {
         "type": "checkbox",
         "id": "lv_promo_enabled",
@@ -2289,6 +2359,108 @@
           }
         ],
         "default": "equal-width-buttons"
+      }
+    ]
+  },
+  {
+    "name": "Lavishta browsing",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "lv_breadcrumbs",
+        "label": "Show breadcrumbs",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_filter_search",
+        "label": "Search long filter lists",
+        "default": true
+      },
+      {
+        "type": "link_list",
+        "id": "lv_search_shortcuts",
+        "label": "Search discovery links"
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_card_vendor",
+        "label": "Show brand on product cards",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_card_rating",
+        "label": "Show verified rating data on cards",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_drawer_recommendations",
+        "label": "Optional suggestions in cart drawer",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_cart_savings",
+        "label": "Show actual cart discounts",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_brand_discovery",
+        "label": "More from this brand on product pages",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_product_promo_label",
+        "label": "Show configured product promotional labels",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_shade_images",
+        "label": "Show actual shade variant thumbnails",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Lavishta campaign shortcuts",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "lv_campaign_shortcut",
+        "label": "Floating offers shortcut (desktop)",
+        "default": false
+      },
+      {
+        "type": "text",
+        "id": "lv_campaign_shortcut_text",
+        "label": "Shortcut label",
+        "default": "Offers"
+      },
+      {
+        "type": "url",
+        "id": "lv_campaign_shortcut_url",
+        "label": "Campaign destination"
+      },
+      {
+        "type": "select",
+        "id": "lv_promo_layout",
+        "label": "Popup layout",
+        "default": "stacked",
+        "options": [
+          {
+            "value": "stacked",
+            "label": "Stacked"
+          },
+          {
+            "value": "split",
+            "label": "Image and copy"
+          }
+        ]
       }
     ]
   }

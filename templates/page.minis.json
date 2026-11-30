@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "intro": {
+      "type": "lv-discovery-intro",
+      "settings": {
+        "heading": "Minis and travel"
+      }
+    },
+    "edits": {
+      "type": "lv-curated-edits",
+      "settings": {
+        "heading": "Travel-ready beauty"
+      },
+      "blocks": {
+        "skin": {
+          "type": "edit",
+          "settings": {
+            "title": "Travel skincare"
+          }
+        },
+        "makeup": {
+          "type": "edit",
+          "settings": {
+            "title": "Mini makeup"
+          }
+        }
+      },
+      "block_order": [
+        "skin",
+        "makeup"
+      ]
+    },
+    "finder": {
+      "type": "lv-finder",
+      "settings": {
+        "heading": "Find your travel essentials",
+        "mode": "budget",
+        "require_collection": true,
+        "show_unconfigured": true
+      }
+    }
+  },
+  "order": [
+    "intro",
+    "edits",
+    "finder"
+  ]
+}

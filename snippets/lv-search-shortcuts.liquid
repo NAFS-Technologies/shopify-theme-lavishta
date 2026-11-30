@@ -1,0 +1,15 @@
+{% assign shortcut_menu = settings.lv_search_shortcuts %}
+<lv-search-shortcuts hidden class="lv-search-shortcuts">
+  <span class="lv-search-shortcuts__title">{% if request.locale.iso_code == 'bn' %}ঘুরে দেখুন{% else %}Explore beauty{% endif %}</span>
+  <ul role="list">
+    {% if shortcut_menu.links.size > 0 %}
+      {% for link in shortcut_menu.links limit: 8 %}<li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>{% endfor %}
+    {% else %}
+      <li><a href="{{ routes.all_products_collection_url }}?sort_by=created-descending">{{ 'lavishta.navigation.new' | t }}</a></li>
+      <li><a href="{{ routes.all_products_collection_url }}?sort_by=best-selling">{{ 'lavishta.navigation.bestsellers' | t }}</a></li>
+      {% if settings.lv_brands_page != blank %}<li><a href="{{ settings.lv_brands_page.url }}">{{ 'lavishta.navigation.brands' | t }}</a></li>{% endif %}
+      {% assign sale_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url %}
+      {% if sale_url != blank %}<li><a href="{{ sale_url }}">{{ 'lavishta.navigation.offers' | t }}</a></li>{% endif %}
+    {% endif %}
+  </ul>
+</lv-search-shortcuts>

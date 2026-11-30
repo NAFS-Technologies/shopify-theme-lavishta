@@ -1,23 +1,24 @@
 {% assign configured_count = 0 %}
+{% assign always_visible = 0 %}
 {% for block in section.blocks %}
-  {% if block.settings.link != blank or block.settings.collection != blank %}{% assign configured_count = configured_count | plus: 1 %}{% endif %}
+  {% if block.settings.link != blank or block.settings.collection != blank %}{% assign configured_count = configured_count | plus: 1 %}{% if block.settings.starts_at == blank and block.settings.ends_at == blank %}{% assign always_visible = always_visible | plus: 1 %}{% endif %}{% endif %}
 {% endfor %}
 {% if configured_count > 0 or request.design_mode %}
-  <section class="lv-container lv-section lv-promo-grid-section" aria-labelledby="lv-grid-{{ section.id }}">
+  <lv-scheduled-promotions class="lv-scheduled-promotions lv-container lv-section lv-promo-grid-section" {% if always_visible == 0 and request.design_mode == false %}hidden{% endif %} role="region" aria-labelledby="lv-grid-{{ section.id }}">
     <div class="lv-section-heading"><h2 id="lv-grid-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2></div>
     <div class="lv-promo-grid" style="--lv-grid-columns: {{ section.settings.columns }};">
       {% for block in section.blocks %}
         {% assign target = block.settings.link | default: block.settings.collection.url %}
         {% assign art = block.settings.image | default: block.settings.collection.image %}
         {% if target != blank or request.design_mode %}
-          <article class="lv-promo-tile" {{ block.shopify_attributes }}>
+          <article class="lv-promo-tile" data-lv-promo-tile data-lv-promo-start="{{ block.settings.starts_at | escape }}" data-lv-promo-end="{{ block.settings.ends_at | escape }}" {% if request.design_mode == false %}{% if block.settings.starts_at != blank or block.settings.ends_at != blank %}hidden{% endif %}{% endif %} {{ block.shopify_attributes }}>
             {% if art != blank %}{{ art | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '320, 480, 720, 960, 1200', sizes: '(min-width: 990px) 40vw, 90vw', class: 'lv-promo-tile__image', alt: art.alt }}{% endif %}
             <div class="lv-promo-tile__copy"><h3>{{ block.settings.title | default: block.settings.collection.title | escape }}</h3>{% if block.settings.body != blank %}<p>{{ block.settings.body | escape }}</p>{% endif %}{% if target != blank %}<a class="lv-text-link" href="{{ target }}">{{ block.settings.button | escape }}<span class="visually-hidden"> — {{ block.settings.title | default: block.settings.collection.title | escape }}</span></a>{% elsif request.design_mode %}<p class="lv-editor-note">Choose a destination.</p>{% endif %}</div>
           </article>
         {% endif %}
       {% endfor %}
     </div>
-  </section>
+  </lv-scheduled-promotions>
 {% endif %}
 {% schema %}
 {
@@ -76,7 +77,9 @@
           "id": "button",
           "label": "Link label",
           "default": "Shop now"
-        }
+        },
+        {"type":"text","id":"starts_at","label":"Optional start (ISO 8601 with timezone)"},
+        {"type":"text","id":"ends_at","label":"Optional end (ISO 8601 with timezone)"}
       ]
     }
   ],

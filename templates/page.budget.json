@@ -1,0 +1,23 @@
+{
+  "sections": {
+    "intro": {
+      "type": "lv-discovery-intro",
+      "settings": {
+        "heading": "Shop by budget"
+      }
+    },
+    "finder": {
+      "type": "lv-finder",
+      "settings": {
+        "heading": "Set your maximum budget",
+        "mode": "budget",
+        "require_collection": false,
+        "show_unconfigured": true
+      }
+    }
+  },
+  "order": [
+    "intro",
+    "finder"
+  ]
+}

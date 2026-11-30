@@ -1,0 +1,193 @@
+import { facetMatches, buildDiscoveryURL } from './lavishta-experience-model.js';
+import { campaignActive } from './lavishta-refinement-model.js';
+
+class FacetSearch extends HTMLElement {
+  connectedCallback() {
+    this.controller?.abort();
+    this.controller = new AbortController();
+    this.panel = this.closest('facet-inputs-component');
+    this.input = this.querySelector('input');
+    this.status = this.querySelector('[data-lv-facet-count]');
+    if (!this.panel || !this.input) return;
+    const { signal } = this.controller;
+    this.hidden = false;
+    this.input.addEventListener('input', event => { event.stopPropagation(); this.update(); }, { signal });
+    this.input.addEventListener('change', event => event.stopPropagation(), { signal });
+    this.input.addEventListener('keydown', event => {
+      if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); }
+    }, { signal });
+    this.observer = new MutationObserver(records => {
+      if (records.some(record => record.target !== this.status && !this.status?.contains(record.target))) this.update();
+    });
+    this.observer.observe(this.panel, { childList: true, subtree: true });
+    this.update();
+  }
+  disconnectedCallback() {
+    this.controller?.abort();
+    this.observer?.disconnect();
+    this.panel?.classList.remove('lv-facet-searching');
+    this.panel?.querySelectorAll('[data-lv-facet-match]').forEach(item => delete item.dataset.lvFacetMatch);
+  }
+  update() {
+    const query = this.input.value.trim();
+    const rows = [...this.panel.querySelectorAll('[data-lv-facet-label]')];
+    this.panel.classList.toggle('lv-facet-searching', Boolean(query));
+    let count = 0;
+    for (const row of rows) {
+      const match = facetMatches(row.dataset.lvFacetLabel, query);
+      if (query) row.dataset.lvFacetMatch = String(match);
+      else delete row.dataset.lvFacetMatch;
+      if (match) count++;
+    }
+    if (this.status) {
+      const message = query ? (this.dataset.countPattern || '__COUNT__ options').replace('__COUNT__', String(count)) : '';
+      if (this.status.textContent !== message) this.status.textContent = message;
+    }
+  }
+}
+
+class SearchShortcuts extends HTMLElement {
+  connectedCallback() {
+    this.controller?.abort();
+    this.controller = new AbortController();
+    this.input = this.closest('form')?.querySelector('input[type="search"]');
+    if (!this.input) return;
+    this.input.addEventListener('input', () => this.update(), { signal: this.controller.signal });
+    this.closest('dialog')?.addEventListener('close', () => this.update(), { signal: this.controller.signal });
+    this.observer = new MutationObserver(() => this.update());
+    this.observer.observe(this.closest('form'), { childList: true, subtree: true });
+    this.update();
+  }
+  disconnectedCallback() { this.controller?.abort(); this.observer?.disconnect(); }
+  update() { this.hidden = Boolean(this.input?.value.trim()); }
+}
+
+class DiscoveryFinder extends HTMLElement {
+  connectedCallback() {
+    this.controller?.abort();
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+    this.form = this.querySelector('form');
+    if (!this.form) return;
+    this.form.addEventListener('submit', event => {
+      try {
+        const url = buildDiscoveryURL(this.form.action, new FormData(this.form), location.origin);
+        event.preventDefault();
+        location.assign(url);
+      } catch { /* The native GET form is the fallback. */ }
+    }, { signal });
+    this.budget = this.form.querySelector('[data-lv-budget-input]');
+    this.shortcuts = [...this.form.querySelectorAll('[data-lv-budget]')];
+    this.form.querySelector('.lv-finder__budgets')?.removeAttribute('hidden');
+    const updateBudget = () => this.shortcuts.forEach(button => button.setAttribute('aria-pressed', String(this.budget?.value === button.dataset.lvBudget)));
+    this.shortcuts.forEach(button => button.addEventListener('click', () => { if (this.budget) { this.budget.value = button.dataset.lvBudget; updateBudget(); } }, { signal }));
+    this.budget?.addEventListener('input', updateBudget, { signal });
+    this.form.addEventListener('reset', () => queueMicrotask(updateBudget), { signal });
+  }
+  disconnectedCallback() { this.controller?.abort(); }
+}
+
+class CampaignShortcut extends HTMLElement {
+  connectedCallback() {
+    this.controller?.abort();
+    this.controller = new AbortController();
+    const key = 'lv-shortcut:' + this.dataset.key;
+    try { if (sessionStorage.getItem(key) === 'dismissed') return; } catch { /* optional storage */ }
+    this.hidden = false;
+    this.querySelector('button')?.addEventListener('click', () => {
+      this.hidden = true;
+      try { sessionStorage.setItem(key, 'dismissed'); } catch { /* optional storage */ }
+    }, { signal: this.controller.signal });
+  }
+  disconnectedCallback() { this.controller?.abort(); }
+}
+class CampaignBar extends HTMLElement {
+  connectedCallback() {
+    this.controller?.abort();
+    clearTimeout(this.rotation);
+    clearInterval(this.poll);
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+    this.messages = [...this.querySelectorAll('[data-lv-bar-message]')];
+    this.previous = this.querySelector('[data-lv-bar-prev]');
+    this.next = this.querySelector('[data-lv-bar-next]');
+    this.pause = this.querySelector('[data-lv-bar-pause]');
+    this.current = null;
+    this.paused = false;
+    this.hovered = false;
+    this.focused = false;
+    this.motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.previous?.addEventListener('click', () => this.move(-1), { signal });
+    this.next?.addEventListener('click', () => this.move(1), { signal });
+    this.pause?.addEventListener('click', () => { this.paused = !this.paused; this.refresh(); }, { signal });
+    this.addEventListener('pointerenter', () => { this.hovered = true; this.schedule(); }, { signal });
+    this.addEventListener('pointerleave', () => { this.hovered = false; this.schedule(); }, { signal });
+    this.addEventListener('focusin', () => { this.focused = true; this.schedule(); }, { signal });
+    this.addEventListener('focusout', event => { if (!this.contains(event.relatedTarget)) { this.focused = false; this.schedule(); } }, { signal });
+    document.addEventListener('visibilitychange', () => this.refresh(), { signal });
+    this.motion.addEventListener('change', () => this.refresh(), { signal });
+    this.poll = setInterval(() => this.refresh(false), 1000);
+    this.refresh();
+  }
+  disconnectedCallback() { this.controller?.abort(); clearTimeout(this.rotation); clearInterval(this.poll); }
+  eligible() { return this.messages.filter(message => campaignActive(message.dataset.start, message.dataset.end, Date.now())); }
+  refresh(reschedule = true) {
+    const available = this.eligible();
+    const changed = !available.includes(this.current);
+    if (changed) this.current = available[0] || null;
+    const active = document.activeElement;
+    const focusExpired = this.messages.some(message => message !== this.current && message.contains(active));
+    this.messages.forEach(message => { message.hidden = message !== this.current; });
+    if (focusExpired && this.current) { const nextFocus = this.current.querySelector('a, button') || this; if (nextFocus === this) this.tabIndex = -1; nextFocus.focus({preventScroll:true}); }
+    this.hidden = !this.current && !window.Shopify?.designMode;
+    const editor = this.querySelector('[data-lv-bar-editor]');
+    if (editor) editor.hidden = Boolean(this.current);
+    const multiple = available.length > 1;
+    if (this.previous) this.previous.hidden = !multiple;
+    if (this.next) this.next.hidden = !multiple;
+    if (this.pause) {
+      this.pause.hidden = !multiple || this.dataset.autoplay !== 'true' || this.motion.matches;
+      this.pause.setAttribute('aria-pressed', String(this.paused));
+      this.pause.setAttribute('aria-label', this.paused ? this.pause.dataset.playLabel : this.pause.dataset.pauseLabel);
+      const icon = this.pause.querySelector('span');
+      const symbol = this.paused ? '▷' : 'Ⅱ';
+      if (icon && icon.textContent !== symbol) icon.textContent = symbol;
+    }
+    if (reschedule || changed) this.schedule();
+  }
+  move(delta) {
+    const available = this.eligible();
+    if (!available.length) { this.refresh(); return; }
+    this.current = available[(Math.max(0, available.indexOf(this.current)) + delta + available.length) % available.length];
+    this.refresh();
+  }
+  schedule() {
+    clearTimeout(this.rotation);
+    if (this.dataset.autoplay !== 'true' || this.paused || this.hovered || this.focused || this.motion.matches || document.hidden || window.Shopify?.designMode || this.eligible().length < 2) return;
+    this.rotation = setTimeout(() => this.move(1), Math.max(5000, Number(this.dataset.interval) || 8000));
+  }
+}
+class ScheduledPromotions extends HTMLElement {
+  connectedCallback() {
+    clearInterval(this.timer);
+    this.refresh();
+    if (this.querySelector('[data-lv-promo-start]:not([data-lv-promo-start=""]),[data-lv-promo-end]:not([data-lv-promo-end=""])')) {
+      this.timer = setInterval(() => this.refresh(), 1000);
+    }
+  }
+  disconnectedCallback() { clearInterval(this.timer); }
+  refresh() {
+    const now = Date.now();
+    const designMode = Boolean(window.Shopify?.designMode);
+    let active = 0;
+    for (const tile of this.querySelectorAll('[data-lv-promo-tile]')) {
+      const visible = campaignActive(tile.dataset.lvPromoStart, tile.dataset.lvPromoEnd, now);
+      tile.hidden = !visible && !designMode;
+      if (visible) active++;
+    }
+    this.hidden = active === 0 && !designMode;
+  }
+}
+for (const [name, ctor] of [['lv-scheduled-promotions',ScheduledPromotions],['lv-campaign-bar',CampaignBar],['lv-facet-search',FacetSearch],['lv-search-shortcuts',SearchShortcuts],['lv-discovery-finder',DiscoveryFinder],['lv-campaign-shortcut',CampaignShortcut]]) {
+  if (!customElements.get(name)) customElements.define(name, ctor);
+}

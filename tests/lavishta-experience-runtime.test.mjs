@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { JSDOM } from 'jsdom';
+let serial = 0;
+const tick = () => new Promise(resolve => setImmediate(resolve));
+
+async function mount(markup, reduced = false) {
+  const dom = new JSDOM('<!doctype html><html><body>'+markup+'</body></html>',{url:'https://lavishta.test/bn/',pretendToBeVisual:true});
+  const originals = new Map();
+  for (const key of ['window','document','HTMLElement','customElements','MutationObserver','AbortController','Event','FormData','location','sessionStorage']) {
+    originals.set(key,Object.getOwnPropertyDescriptor(globalThis,key));
+    Object.defineProperty(globalThis,key,{value:key==='window'?dom.window:dom.window[key],configurable:true,writable:true});
+  }
+  dom.window.Shopify = {designMode:false};
+  dom.window.matchMedia = () => ({matches:reduced,addEventListener(){}});
+  let source=await readFile(new URL('../assets/lavishta-experience.js',import.meta.url),'utf8');
+  for (const name of ['lavishta-experience-model.js','lavishta-refinement-model.js']) source=source.replace("'./"+name+"'",JSON.stringify(new URL('../assets/'+name,import.meta.url).href));
+  await import('data:text/javascript;base64,'+Buffer.from(source+'\n// runtime case '+(++serial)).toString('base64'));
+  await tick();
+  return {window:dom.window,document:dom.window.document,async dispose(){
+    dom.window.document.body.replaceChildren();
+    await tick();
+    dom.window.close();
+    for (const [key,desc] of originals) { if(desc)Object.defineProperty(globalThis,key,desc);else delete globalThis[key]; }
+  }};
+}
+test('native filter search only hides unmatched options, preserves selections and handles new options',async()=>{
+  const p=await mount('<facet-inputs-component><lv-facet-search hidden><input><span data-lv-facet-count></span></lv-facet-search><div data-lv-facet-label="CeraVe"><input type="checkbox" checked></div><div data-lv-facet-label="COSRX"><input type="checkbox"></div></facet-inputs-component>');
+  try {
+    const panel=p.document.querySelector('facet-inputs-component'), input=panel.querySelector('lv-facet-search input'), rows=panel.querySelectorAll('[data-lv-facet-label]');
+    let changes=0;panel.addEventListener('input',()=>changes++);
+    input.value='cerave';input.dispatchEvent(new p.window.Event('input',{bubbles:true}));
+    assert.equal(changes,0);assert.equal(rows[0].dataset.lvFacetMatch,'true');assert.equal(rows[1].dataset.lvFacetMatch,'false');assert.equal(rows[0].querySelector('input').checked,true);
+    panel.insertAdjacentHTML('beforeend','<div data-lv-facet-label="CeraVe Hydrating"></div>');await tick();
+    assert.equal(panel.querySelector('[data-lv-facet-count]').textContent,'2 options');
+    input.value='';input.dispatchEvent(new p.window.Event('input',{bubbles:true}));
+    assert.equal(panel.classList.contains('lv-facet-searching'),false);assert.equal(panel.querySelectorAll('[data-lv-facet-match]').length,0);
+  }finally{await p.dispose()}
+});
+test('budget shortcuts update actual price input, and reset clears active shortcut',async()=>{
+  const p=await mount('<lv-discovery-finder><form action="/bn/collections/all"><input type="number" data-lv-budget-input name="filter.v.price.lte"><div class="lv-finder__budgets" hidden><button type="button" data-lv-budget="500">500</button><button type="button" data-lv-budget="1000">1000</button></div><button type="reset">Reset</button></form></lv-discovery-finder>');
+  try{const input=p.document.querySelector('[data-lv-budget-input]'), buttons=p.document.querySelectorAll('[data-lv-budget]');buttons[1].click();assert.equal(input.value,'1000');assert.equal(buttons[1].getAttribute('aria-pressed'),'true');input.value='750';input.dispatchEvent(new p.window.Event('input',{bubbles:true}));assert.equal(buttons[1].getAttribute('aria-pressed'),'false');buttons[0].click();p.document.querySelector('form').reset();await tick();assert.equal(input.value,'');assert.equal(buttons[0].getAttribute('aria-pressed'),'false');}finally{await p.dispose()}
+});
+test('announcements respect real schedules, manual navigation and reduced motion',async()=>{
+  const p=await mount('<lv-campaign-bar data-autoplay="true"><button data-lv-bar-prev></button><div data-lv-bar-message data-start="" data-end="">First</div><div data-lv-bar-message data-start="" data-end="2000-01-01T00:00:00Z">Expired</div><div data-lv-bar-message data-start="" data-end="">Second</div><button data-lv-bar-next></button><button data-lv-bar-pause data-play-label="Play" data-pause-label="Pause"><span></span></button></lv-campaign-bar>',true);
+  try{const messages=p.document.querySelectorAll('[data-lv-bar-message]');assert.equal(messages[0].hidden,false);assert.equal(messages[1].hidden,true);assert.equal(p.document.querySelector('[data-lv-bar-pause]').hidden,true);p.document.querySelector('[data-lv-bar-next]').click();assert.equal(messages[0].hidden,true);assert.equal(messages[2].hidden,false);p.document.querySelector('[data-lv-bar-prev]').click();assert.equal(messages[0].hidden,false);}finally{await p.dispose()}
+});
+test('scheduled promotion grids hide expired, malformed and not yet active offers',async()=>{
+  const p=await mount('<lv-scheduled-promotions><article data-lv-promo-tile data-lv-promo-start="" data-lv-promo-end="">Unscheduled</article><article data-lv-promo-tile data-lv-promo-start="" data-lv-promo-end="bad">Invalid</article><article data-lv-promo-tile data-lv-promo-start="" data-lv-promo-end="2000-01-01T00:00:00Z">Expired</article><article data-lv-promo-tile data-lv-promo-start="2999-01-01T00:00:00Z" data-lv-promo-end="">Future</article></lv-scheduled-promotions><lv-scheduled-promotions><article data-lv-promo-tile data-lv-promo-end="bad">Invalid</article></lv-scheduled-promotions>');
+  try{const groups=p.document.querySelectorAll('lv-scheduled-promotions'),tiles=groups[0].querySelectorAll('article');assert.equal(groups[0].hidden,false);assert.equal(tiles[0].hidden,false);for(const tile of [...tiles].slice(1))assert.equal(tile.hidden,true);assert.equal(groups[1].hidden,true);}finally{await p.dispose()}
+});
+test('search shortcuts follow the search query and campaign shortcuts dismiss for the session',async()=>{
+  const p=await mount('<form><input type="search"><lv-search-shortcuts hidden><a href="/collections/all">Explore</a></lv-search-shortcuts></form><lv-campaign-shortcut data-key="offer" hidden><a href="/pages/offers">Offers</a><button>Dismiss</button></lv-campaign-shortcut>');
+  try{const input=p.document.querySelector('input'), shortcuts=p.document.querySelector('lv-search-shortcuts'), campaign=p.document.querySelector('lv-campaign-shortcut');assert.equal(shortcuts.hidden,false);input.value='serum';input.dispatchEvent(new p.window.Event('input',{bubbles:true}));assert.equal(shortcuts.hidden,true);input.value='';input.dispatchEvent(new p.window.Event('input',{bubbles:true}));assert.equal(shortcuts.hidden,false);assert.equal(campaign.hidden,false);campaign.querySelector('button').click();assert.equal(campaign.hidden,true);assert.equal(p.window.sessionStorage.getItem('lv-shortcut:offer'),'dismissed');}finally{await p.dispose()}
+});

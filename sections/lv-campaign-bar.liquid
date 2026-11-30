@@ -1,0 +1,32 @@
+{% assign message_count = 0 %}
+{% assign unscheduled_count = 0 %}
+{% capture messages %}
+  {% for block in section.blocks %}
+    {% if block.settings.text != blank %}
+      {% assign message_count = message_count | plus: 1 %}
+      {% if block.settings.starts_at == blank and block.settings.ends_at == blank %}{% assign unscheduled_count = unscheduled_count | plus: 1 %}{% endif %}
+      <div data-lv-bar-message data-start="{{ block.settings.starts_at | escape }}" data-end="{{ block.settings.ends_at | escape }}" {% if block.settings.starts_at != blank or block.settings.ends_at != blank %}hidden{% endif %} {{ block.shopify_attributes }}>
+        {% if block.settings.link != blank %}<a href="{{ block.settings.link }}">{{ block.settings.text | escape }}</a>{% else %}<span>{{ block.settings.text | escape }}</span>{% endif %}
+      </div>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% if message_count > 0 or request.design_mode %}
+  <lv-campaign-bar {% if unscheduled_count == 0 and request.design_mode == false %}hidden{% endif %} class="lv-campaign-bar" data-autoplay="{{ section.settings.autoplay }}" data-interval="{{ section.settings.interval | times: 1000 }}" aria-label="{% if request.locale.iso_code == 'bn' %}ঘোষণা{% else %}Store announcements{% endif %}" role="region">
+    <button type="button" data-lv-bar-prev hidden aria-label="{{ 'accessibility.slideshow_previous' | t }}">{% render 'lv-icon', name: 'chevron' %}</button>
+    <div class="lv-campaign-bar__messages">{{ messages }}</div>
+    <button type="button" data-lv-bar-next hidden aria-label="{{ 'accessibility.slideshow_next' | t }}">{% render 'lv-icon', name: 'chevron' %}</button>
+    <button type="button" data-lv-bar-pause hidden aria-label="{{ 'accessibility.slideshow_pause' | t }}" data-play-label="{{ 'accessibility.slideshow_play' | t | escape }}" data-pause-label="{{ 'accessibility.slideshow_pause' | t | escape }}" aria-pressed="false"><span aria-hidden="true">Ⅱ</span></button>
+    {% if request.design_mode %}<span data-lv-bar-editor {% if message_count > 0 %}hidden{% endif %}>Add approved announcement messages and optional campaign dates.</span>{% endif %}
+  </lv-campaign-bar>
+{% endif %}
+{% schema %}
+{
+  "name":"Lavishta announcements",
+  "enabled_on":{"groups":["header"]},
+  "settings":[{"type":"checkbox","id":"autoplay","label":"Rotate announcements","default":false},{"type":"range","id":"interval","label":"Rotation interval","min":5,"max":15,"step":1,"unit":"s","default":8}],
+  "max_blocks":6,
+  "blocks":[{"type":"message","name":"Announcement","settings":[{"type":"text","id":"text","label":"Approved message"},{"type":"url","id":"link","label":"Destination"},{"type":"text","id":"starts_at","label":"Optional start (ISO 8601 with timezone)"},{"type":"text","id":"ends_at","label":"Optional end (ISO 8601 with timezone)"}]}],
+  "presets":[{"name":"Lavishta announcements","blocks":[{"type":"message"},{"type":"message"}]}]
+}
+{% endschema %}

@@ -111,10 +111,20 @@
         "heading": "Build your evening routine",
         "routine_label": "Evening"
       }
+    },
+    "lv_routine_finder": {
+      "type": "lv-finder",
+      "settings": {
+        "heading": "Discover products for your routine",
+        "mode": "beauty",
+        "require_collection": true,
+        "show_unconfigured": false
+      }
     }
   },
   "order": [
     "main",
-    "evening"
+    "evening",
+    "lv_routine_finder"
   ]
 }

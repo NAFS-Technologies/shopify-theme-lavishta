@@ -8,7 +8,6 @@
     assign chosen_variant = product.selected_or_first_available_variant
     assign card_form_id = 'lv-card-' | append: section.id | append: '-' | append: product.id | append: '-' | append: index
     assign card_image_alt = product.featured_image.alt | default: product.title
-    assign card_rating_count = product.metafields.reviews.rating_count.value | default: 0 | plus: 0
     assign discounted = false
     if product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price
       assign discounted = true
@@ -35,9 +34,10 @@
       <div class="lv-card__save">{% render 'lv-product-actions', product: product %}</div>
     </div>
     <div class="lv-card__details">
-      {%- if product.vendor != blank -%}<p class="lv-card__vendor">{{ product.vendor | escape }}</p>{%- endif -%}
+      {% render 'lv-card-vendor', product: product %}
       <h3 class="lv-card__title"><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
-      {% if product.metafields.reviews.rating.value != blank and card_rating_count > 0 %}<p class="lv-card__rating"><span aria-hidden="true">★</span> {{ product.metafields.reviews.rating.value.rating | round: 1 }} / {{ product.metafields.reviews.rating.value.scale_max }} <span>({{ product.metafields.reviews.rating_count.value }})</span></p>{% endif %}
+      {% render 'lv-card-rating', product: product %}
+      {% render 'lv-product-promo-label', product: product %}
       <div class="lv-card__price">
         <span>{% if product.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}{{ product.price | money }}</span>
         {%- if discounted -%}<s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{{ product.compare_at_price | money }}</s>{%- endif -%}

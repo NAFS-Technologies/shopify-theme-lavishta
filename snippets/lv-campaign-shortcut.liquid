@@ -1,0 +1,7 @@
+{% assign shortcut_url = settings.lv_campaign_shortcut_url | default: settings.lv_offers_page.url | default: settings.lv_sale_collection.url %}
+{% if settings.lv_campaign_shortcut and shortcut_url != blank and settings.lv_campaign_shortcut_text != blank and request.page_type != 'cart' and request.page_type != 'product' %}
+  <lv-campaign-shortcut class="lv-campaign-shortcut" data-key="{{ shortcut_url | escape }}-{{ settings.lv_campaign_shortcut_text | escape }}" hidden>
+    <a href="{{ shortcut_url }}">{{ settings.lv_campaign_shortcut_text | escape }}</a>
+    <button type="button" aria-label="{{ 'actions.close' | t | escape }}">{% render 'lv-icon', name: 'close' %}</button>
+  </lv-campaign-shortcut>
+{% endif %}

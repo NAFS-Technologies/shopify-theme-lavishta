@@ -113,7 +113,11 @@
     "
   >
     {{ children }}
-    {% if product != blank %}{% render 'lv-product-actions', product: product, quick_view: true %}{% endif %}
+    {% if product != blank %}
+      {% unless children contains 'lv-card__rating' or children contains 'rating-count' or children contains 'rating-wrapper' %}{% render 'lv-card-rating', product: product %}{% endunless %}
+      {% render 'lv-product-promo-label', product: product %}
+      <div class="lv-native-card-actions">{% render 'lv-product-actions', product: product, quick_view: true %}</div>
+    {% endif %}
   </div>
 </product-card>
 

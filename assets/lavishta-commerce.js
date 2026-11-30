@@ -428,6 +428,7 @@ function syncQuickVariant(scope) {
     if (image.getAttribute('src') !== option.dataset.image) { image.removeAttribute('srcset'); image.src = option.dataset.image; }
     image.alt = option.dataset.imageAlt || '';
   }
+  scope.querySelectorAll('[data-lv-quick-choice]').forEach((choice) => choice.setAttribute('aria-pressed', String(choice.dataset.lvQuickChoice === option.value)));
   const button = scope.querySelector('[type="submit"]');
   if (button) button.disabled = option.disabled;
 }
@@ -451,7 +452,16 @@ document.addEventListener('click', (event) => {
 
 document.addEventListener('click', (event) => {
   const target = event.target instanceof Element ? event.target : null;
-   const saveButton = target?.closest('[data-lv-save], [data-lv-compare]');
+  const choice = target?.closest('[data-lv-quick-choice]');
+  if (choice && !choice.disabled) {
+    const select = choice.closest('#lv-quick-view-dialog')?.querySelector('[data-lv-quick-variant]');
+    if (select && [...select.options].some(option => option.value === choice.dataset.lvQuickChoice && !option.disabled)) {
+      select.value = choice.dataset.lvQuickChoice;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    return;
+  }
+  const saveButton = target?.closest('[data-lv-save], [data-lv-compare]');
   if (saveButton) {
     event.preventDefault();
     event.stopPropagation();

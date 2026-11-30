@@ -1,9 +1,11 @@
 {% if settings.lv_promo_enabled and settings.lv_promo_title != blank and settings.lv_promo_link != blank %}
-  <dialog class="lv-promo lv-dialog" data-lv-native-dialog data-lv-campaign="{{ settings.lv_promo_id | escape }}" data-lv-delay="{{ settings.lv_promo_delay }}" data-lv-ends-at="{{ settings.lv_promo_end | escape }}" data-lv-starts-at="{{ settings.lv_promo_start | escape }}" data-lv-frequency="{{ settings.lv_promo_frequency | default: 'session' }}" aria-labelledby="lv-promo-title">
+  <dialog class="lv-promo lv-dialog lv-promo--{{ settings.lv_promo_layout | default: 'stacked' }}" data-lv-native-dialog data-lv-campaign="{{ settings.lv_promo_id | escape }}" data-lv-delay="{{ settings.lv_promo_delay }}" data-lv-ends-at="{{ settings.lv_promo_end | escape }}" data-lv-starts-at="{{ settings.lv_promo_start | escape }}" data-lv-frequency="{{ settings.lv_promo_frequency | default: 'session' }}" aria-labelledby="lv-promo-title">
     <div class="lv-dialog-heading"><button type="button" class="lv-icon-button" data-lv-dialog-close aria-label="{{ 'lavishta.actions.close' | t }}">{% render 'lv-icon', name: 'close' %}</button></div>
+    <div class="lv-promo-content">
     {% if settings.lv_promo_image != blank %}{{ settings.lv_promo_image | image_url: width: 960 | image_tag: loading: 'lazy', widths: '320, 480, 720, 960', sizes: '(min-width: 750px) 420px, 85vw', class: 'lv-promo-image' }}{% endif %}
-    <span class="lv-eyebrow">{{ settings.lv_wordmark | escape }}</span><h2 id="lv-promo-title" class="lv-heading">{{ settings.lv_promo_title | escape }}</h2><p>{{ settings.lv_promo_text | escape }}</p>
+    <div class="lv-promo-copy"><span class="lv-eyebrow">{{ settings.lv_wordmark | escape }}</span><h2 id="lv-promo-title" class="lv-heading">{{ settings.lv_promo_title | escape }}</h2><p>{{ settings.lv_promo_text | escape }}</p>
     {% if settings.lv_promo_end != blank %}<div class="lv-countdown" data-lv-countdown="{{ settings.lv_promo_end | escape }}" aria-label="{{ 'lavishta.promotion.ends' | t }}">{% assign units = 'days,hours,minutes,seconds' | split: ',' %}{% for unit in units %}<span><b data-lv-time>00</b><small>{% assign translation_key = 'lavishta.promotion.' | append: unit %}{{ translation_key | t }}</small></span>{% endfor %}</div>{% endif %}
-    <a href="{{ settings.lv_promo_link }}" class="lv-button">{{ settings.lv_promo_button | escape }}</a>
+    <a href="{{ settings.lv_promo_link }}" class="lv-button">{{ settings.lv_promo_button | escape }}</a></div>
+    </div>
   </dialog>
 {% endif %}

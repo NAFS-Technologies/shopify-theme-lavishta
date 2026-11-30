@@ -1,0 +1,104 @@
+{% assign configured = 0 %}
+{% capture ranking_links %}
+  {% for block in section.blocks %}
+    {% if block.settings.collection.products.size > 0 %}
+      {% assign configured = configured | plus: 1 %}
+      <a href="#lv-ranking-{{ section.id }}-{{ block.id }}">{{ block.settings.title | default: block.settings.collection.title | escape }}</a>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% if configured > 0 or request.design_mode %}
+<section class="lv-container lv-section lv-rankings" aria-labelledby="lv-rankings-{{ section.id }}">
+  <div class="lv-section-heading"><div><h2 class="lv-heading" id="lv-rankings-{{ section.id }}">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div></div>
+  {% if configured > 1 %}<nav class="lv-rankings__nav" aria-label="{{ section.settings.heading | escape }}">{{ ranking_links }}</nav>{% endif %}
+  {% for block in section.blocks %}
+    {% assign source = block.settings.collection %}
+    {% if source.products.size > 0 %}
+      <section class="lv-rankings__group" id="lv-ranking-{{ section.id }}-{{ block.id }}" aria-labelledby="lv-rank-label-{{ section.id }}-{{ block.id }}" {{ block.shopify_attributes }}>
+        <div class="lv-section-heading"><h3 id="lv-rank-label-{{ section.id }}-{{ block.id }}">{{ block.settings.title | default: source.title | escape }}</h3><a class="lv-text-link" href="{{ source.url }}">{{ 'actions.view_all' | t }}</a></div>
+        <div class="lv-product-rail lv-merch-rail lv-ranked-rail" style="--lv-rail-desktop: 5; --lv-rail-mobile: 2.25">
+          {% for ranked_product in source.products limit: section.settings.limit %}
+            {% assign card_index = block.id | append: '-' | append: forloop.index %}
+            <div class="lv-merch-item"><span class="lv-rank"><span class="visually-hidden">{% if request.locale.iso_code == 'bn' %}ক্রম{% else %}Position{% endif %} </span>{{ forloop.index }}</span>{% render 'lv-product-card', product: ranked_product, index: card_index %}</div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  {% endfor %}
+  {% if configured == 0 and request.design_mode %}<p class="lv-editor-note">Choose collections with genuine merchant-ranked or Shopify best-selling order. The numbers reflect collection order, not invented sales figures.</p>{% endif %}
+</section>
+{% endif %}
+{% schema %}
+{
+  "name": "Lavishta rankings",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Beauty rankings"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Products per collection",
+      "min": 4,
+      "max": 8,
+      "step": 1,
+      "default": 5
+    }
+  ],
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "ranking",
+      "name": "Ranked collection",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Ranked collection",
+          "info": "Use a best-selling or accurately curated collection. Positions follow its actual order."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lavishta rankings",
+      "settings": {},
+      "blocks": [
+        {
+          "type": "ranking",
+          "settings": {
+            "title": "Skincare"
+          }
+        },
+        {
+          "type": "ranking",
+          "settings": {
+            "title": "Makeup"
+          }
+        },
+        {
+          "type": "ranking",
+          "settings": {
+            "title": "Hair care"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

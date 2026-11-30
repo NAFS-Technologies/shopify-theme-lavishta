@@ -1,0 +1,58 @@
+{
+  "sections": {
+    "intro": {
+      "type": "lv-discovery-intro",
+      "settings": {
+        "heading": "Beauty gifts"
+      }
+    },
+    "edits": {
+      "type": "lv-curated-edits",
+      "settings": {
+        "heading": "Shop by occasion"
+      },
+      "blocks": {
+        "recipient": {
+          "type": "edit",
+          "settings": {
+            "title": "For a skincare lover",
+            "category": "Recipient"
+          }
+        },
+        "birthday": {
+          "type": "edit",
+          "settings": {
+            "title": "Birthday gifts",
+            "category": "Occasion"
+          }
+        },
+        "thanks": {
+          "type": "edit",
+          "settings": {
+            "title": "A little thank you",
+            "category": "Occasion"
+          }
+        }
+      },
+      "block_order": [
+        "recipient",
+        "birthday",
+        "thanks"
+      ]
+    },
+    "finder": {
+      "type": "lv-finder",
+      "settings": {
+        "heading": "Find a gift within your budget",
+        "mode": "gifts",
+        "require_collection": true,
+        "show_unconfigured": true
+      }
+    }
+  },
+  "order": [
+    "intro",
+    "edits",
+    "finder"
+  ]
+}

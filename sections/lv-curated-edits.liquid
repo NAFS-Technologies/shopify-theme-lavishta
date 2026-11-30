@@ -1,0 +1,131 @@
+{% assign count = 0 %}
+{% capture edits %}
+  {% for block in section.blocks %}
+    {% assign selected_collection = block.settings.collection %}
+    {% if selected_collection != blank %}
+      {% assign count = count | plus: 1 %}
+      {% assign art = block.settings.image | default: selected_collection.image %}
+      <a class="lv-curated-edit" href="{{ selected_collection.url }}" {{ block.shopify_attributes }}>
+        {% if art != blank %}{{ art | image_url: width: 720 | image_tag: loading: 'lazy', widths: '240, 360, 480, 720', sizes: '(min-width: 990px) 25vw, 70vw', alt: '' }}{% endif %}
+        <div>{% if block.settings.category != blank %}<small>{{ block.settings.category | escape }}</small>{% endif %}<h3>{{ block.settings.title | default: selected_collection.title | escape }}</h3>{% if block.settings.description != blank %}<p>{{ block.settings.description | escape }}</p>{% endif %}<span>{{ 'actions.view_all' | t }} {% render 'lv-icon', name: 'chevron' %}</span></div>
+      </a>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% if count > 0 or request.design_mode %}
+  <section class="lv-container lv-section lv-curated-edits" aria-labelledby="lv-edits-{{ section.id }}">
+    <div class="lv-section-heading"><h2 class="lv-heading" id="lv-edits-{{ section.id }}">{{ section.settings.heading | escape }}</h2></div>
+    {% if count > 0 %}<div class="lv-curated-edits__grid">{{ edits }}</div>{% else %}<p class="lv-editor-note">Connect real curated collections to these cards.</p>{% endif %}
+  </section>
+{% endif %}
+{% schema %}
+{
+  "name": "Lavishta curated edits",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Find something special"
+    }
+  ],
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "edit",
+      "name": "Curated collection",
+      "settings": [
+        {
+          "type": "text",
+          "id": "category",
+          "label": "Category or occasion"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lavishta gift edits",
+      "settings": {
+        "heading": "Shop gifts by occasion"
+      },
+      "blocks": [
+        {
+          "type": "edit",
+          "settings": {
+            "category": "Recipient",
+            "title": "For a skincare lover"
+          }
+        },
+        {
+          "type": "edit",
+          "settings": {
+            "category": "Occasion",
+            "title": "Birthday gifts"
+          }
+        },
+        {
+          "type": "edit",
+          "settings": {
+            "category": "Occasion",
+            "title": "A little thank you"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lavishta travel edits",
+      "settings": {
+        "heading": "Minis & travel"
+      },
+      "blocks": [
+        {
+          "type": "edit",
+          "settings": {
+            "title": "Travel skincare"
+          }
+        },
+        {
+          "type": "edit",
+          "settings": {
+            "title": "Mini makeup"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lavishta curated edits",
+      "settings": {},
+      "blocks": [
+        {
+          "type": "edit"
+        },
+        {
+          "type": "edit"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
