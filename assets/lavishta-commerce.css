@@ -98,3 +98,9 @@ lv-beauty-bundle,.lv-bundle-grid,.lv-routine__choices {min-inline-size:0;max-inl
 .lv-bundle-item__quantity {flex-wrap:wrap;}
 .lv-bundle-footer > * {min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;}
 .lv-bundle-grid:focus-visible {outline:2px solid var(--lv-accent);outline-offset:3px;}
+
+/* Keep accessible fieldset legends inside the scrollable bundle item. Without
+   a positioned containing block the visually-hidden legend can extend the page
+   when its card is outside the mobile rail viewport. */
+.lv-bundle-item {position:relative;}
+.lv-bundle-item > legend.visually-hidden {inset-block-start:0;inset-inline-start:0;inset-inline-end:auto;margin:0;}
