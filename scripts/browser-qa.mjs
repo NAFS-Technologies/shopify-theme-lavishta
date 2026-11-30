@@ -132,6 +132,12 @@ try{
   assert.equal(await bar.isVisible(),true);
   await page.evaluate(()=>{const e=new Event('shopify:cart:lines-update');e.promise=Promise.resolve({cart:{totalQuantity:0}});document.dispatchEvent(e);});
   await page.waitForFunction(()=>document.querySelector('[data-lv-cart-count]')?.hidden);
+  // Fixture only: test the native purchase-bar state contract without making a purchase.
+  await page.evaluate(()=>{const dock=document.createElement('sticky-add-to-cart');dock.dataset.variantAvailable='true';dock.innerHTML='<div class="sticky-add-to-cart__bar" data-stuck="true"></div>';document.body.append(dock);});
+  assert.equal(await bar.isVisible(),false);
+  await page.evaluate(()=>{document.querySelector('sticky-add-to-cart .sticky-add-to-cart__bar').dataset.stuck='false';});
+  assert.equal(await bar.isVisible(),true);
+  await page.evaluate(()=>document.querySelector('sticky-add-to-cart')?.remove());
  });
  await interaction('mobile footer expand and desktop open',async()=>{
   await open('index',390,844);

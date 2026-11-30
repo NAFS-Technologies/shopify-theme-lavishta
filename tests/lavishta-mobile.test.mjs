@@ -43,7 +43,7 @@ test('mobile layout keeps native server links, real cart count and desktop-only 
   assert.match(shell,/data-lv-cart-count/);assert.match(shell,/cart\.item_count/);
   assert.match(shell,/render 'lv-side-menu'/);assert.match(shell,/routes\.cart_url/);
   assert.match(card,/media="\(hover: hover\) and \(pointer: fine\)"/);
-  assert.match(css,/data-lv-keyboard-open/);assert.match(css,/prefers-reduced-motion:reduce/);
+  assert.match(css,/data-lv-keyboard-open/);assert.ok(css.includes('.lv-product-rail:where(:not(.lv-merch-rail))'));assert.match(css,/prefers-reduced-motion:reduce/);
 });
 
 test('keyboard state reacts only to mobile text entry and a shrunken visual viewport',()=>{

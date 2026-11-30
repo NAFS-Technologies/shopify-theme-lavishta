@@ -9,7 +9,7 @@ Mobile accounts for approximately 99% of Lavishta shoppers. Preserve the existin
 - Context-aware navigation visibility during open dialogs, keyboards and the native sticky purchase dock; stable page padding, safe-area spacing and reduced-motion support.
 - Expanded local Chromium regression coverage at 360px and 430px, cart count and menu state; fixture tests do not emulate native Shopify checkout or real-device behavior.
 - Existing sticky-header compact setting applies to the optional second row on mobile; search and cart remain native Shopify features.
-- Mobile quick-view sheet, larger touch targets, responsive rails, duplicate quick-view removal for variant cards, and narrow-screen safeguards.
+- Mobile quick-view sheet, larger touch targets, responsive rails that preserve merchant-selected card counts, duplicate quick-view removal for variant cards, narrow-screen safeguards, and a readable label on the existing native sticky purchase CTA.
 - Touch-only devices skip secondary hover image downloads in custom product cards. Brand directory JavaScript loads on the directory section (globally only in the theme editor).
 - Promotional dialog does not interrupt text entry. Modified link clicks retain native behavior.
 

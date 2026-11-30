@@ -289,6 +289,12 @@
   /* Keep document padding stable when the product dock temporarily replaces navigation. */
   .lv-theme.lv-has-mobile-bar main[data-template^="product"] sticky-add-to-cart[data-variant-available="true"] .sticky-add-to-cart__bar[data-stuck="true"] { bottom:0; }
   .lv-theme[data-lv-keyboard-open] .sticky-add-to-cart__bar { visibility:hidden; }
+  /* Keep the native CTA understandable instead of an unlabeled icon-only purchase action. */
+  .lv-theme .sticky-add-to-cart__bar {gap:8px;}
+  .lv-theme .sticky-add-to-cart__bar .sticky-add-to-cart__button {width:auto;min-width:44px;min-height:44px;flex:0 0 auto;padding-inline:12px;max-width:46%;}
+  .lv-theme .sticky-add-to-cart__bar .add-to-cart-text__content {display:initial;white-space:normal;font-size:.82rem;line-height:1.25;overflow-wrap:anywhere;}
+  .lv-theme .sticky-add-to-cart__bar .add-to-cart-text > .svg-wrapper {display:none;}
+  .lv-theme .sticky-add-to-cart__bar .sticky-add-to-cart__variant {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
   .lv-theme .lv-commerce-notice { bottom:calc(var(--lv-mobile-bar-offset,0px) + 12px); }
   .lv-theme:has(sticky-add-to-cart[data-variant-available="true"] .sticky-add-to-cart__bar[data-stuck="true"]) .lv-commerce-notice { bottom:calc(max(68px,var(--lv-mobile-bar-offset,0px)) + 16px); }
 
@@ -321,7 +327,8 @@
   .lv-theme .facets__pill-label,.lv-theme .lv-search-shortcuts a,.lv-theme .lv-brand-alphabet button {min-height:44px;}
   .lv-theme :is(.lv-product-rail,.lv-merch-rail,.lv-categories__rail,.lv-brands__rail,.lv-video-rail,.lv-guide-rail) {overscroll-behavior-inline:contain;scroll-padding-inline:0;}
   .lv-theme .lv-section-heading .lv-text-link {min-height:44px;}
-  .lv-theme .lv-product-rail {grid-auto-columns:calc((100% - 12px * 1.25)/2.25);gap:12px;}
+  /* Configurable merchandising rails and tab rails keep their own merchant values. */
+  .lv-theme .lv-product-rail:where(:not(.lv-merch-rail)) {grid-auto-columns:calc((100% - 12px * 1.25)/2.25);gap:12px;}
   .lv-theme .lv-footer-group summary {min-height:48px;}
   .lv-theme .lv-footer-group a,.lv-theme .lv-support-links a {overflow-wrap:anywhere;}
   .lv-theme .lv-comparison-scroll {max-width:100%;scrollbar-width:thin;}
@@ -330,6 +337,9 @@
   .lv-theme .lv-saved-grid > * {min-width:0;}
   .lv-theme .lv-brands-directory input,.lv-theme .lv-faq-search-row input {font-size:16px;}
   .lv-theme .lv-shade-choice {min-height:44px;}
+}
+@media (max-width: 375px) {
+  .lv-theme .sticky-add-to-cart__bar .sticky-add-to-cart__image {display:none;}
 }
 @media (max-width: 359px) {
   .lv-theme .lv-container {width:calc(100% - 24px);}
