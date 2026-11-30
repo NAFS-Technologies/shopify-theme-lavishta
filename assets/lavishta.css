@@ -69,6 +69,9 @@
 .lv-nav-list--mobile .lv-mega-feature { display: none; }
 .lv-nav-list--mobile .lv-mega-brand-list { grid-template-columns: 1fr 1fr; }
 .lv-menu-utility { display: flex; flex-direction: column; gap: 16px; margin-top: 28px; }
+.lv-menu-localization { display: grid; gap: 8px; margin-block-start: 20px; }
+.lv-menu-localization-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.lv-menu-localization-controls select { flex: 1; min-width: min(100%, 140px); min-height: 44px; padding-inline: 12px; border: 1px solid var(--lv-border-strong); border-radius: 4px; background: var(--lv-surface, #fff); color: var(--lv-ink); font: inherit; }
 .lv-menu-utility a { display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: .875rem; }
 .lv-mobile-bar { display: none; }
 .lv-newsletter { background: var(--lv-soft); border-block: 1px solid var(--lv-line); }

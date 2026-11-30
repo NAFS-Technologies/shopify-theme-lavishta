@@ -6,6 +6,19 @@
     <nav aria-label="{{ 'lavishta.navigation.main' | t }}">{% render 'lv-navigation-links', mode: 'mobile' %}</nav>
     <div class="lv-menu-utility">{% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">{% render 'lv-icon', name: 'account' %}{{ 'lavishta.navigation.account' | t }}</a>{% endif %}{% if settings.lv_store_page != blank %}<a href="{{ settings.lv_store_page.url }}">{% render 'lv-icon', name: 'pin' %}{{ 'lavishta.navigation.visit' | t }}</a>{% endif %}</div>
     {% render 'lv-account-discovery' %}
+    {% if localization.available_languages.size > 1 %}
+      {% form 'localization', id: 'LavishtaMenuLocalization', class: 'lv-menu-localization' %}
+        <label for="LavishtaMenuLanguage">{{ 'content.language' | t }}</label>
+        <div class="lv-menu-localization-controls">
+          <select id="LavishtaMenuLanguage" name="language_code">
+            {% for language in localization.available_languages %}
+              <option value="{{ language.iso_code | escape }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | escape }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="lv-button">{{ 'actions.apply' | t }}</button>
+        </div>
+      {% endform %}
+    {% endif %}
   </dialog>
 {% endif %}
 {% if settings.lv_mobile_navigation %}

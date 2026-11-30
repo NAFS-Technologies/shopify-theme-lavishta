@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "type": "header",
   "name": "t:names.header",
@@ -45,7 +54,7 @@
         "search_row": "top",
         "show_country": false,
         "country_selector_style": false,
-        "show_language": false,
+        "show_language": true,
         "localization_font": "heading",
         "localization_font_size": "0.875rem",
         "localization_position": "right",
@@ -64,9 +73,37 @@
         "bubble_background_color": "#D90063",
         "bubble_text_color": "#FFFFFF"
       }
+    },
+    "lv_store_announcements": {
+      "type": "lv-campaign-bar",
+      "settings": {
+        "autoplay": false,
+        "interval": 8
+      },
+      "blocks": {
+        "delivery": {
+          "type": "message",
+          "settings": {
+            "text": "Free standard delivery on eligible orders of ৳3,000 or more in Bangladesh.",
+            "link": "/policies/shipping-policy"
+          }
+        },
+        "campaigns": {
+          "type": "message",
+          "settings": {
+            "text": "Explore Lavishta’s skincare, makeup, hair and body edits.",
+            "link": "/pages/campaigns"
+          }
+        }
+      },
+      "block_order": [
+        "delivery",
+        "campaigns"
+      ]
     }
   },
   "order": [
-    "header_section"
+    "header_section",
+    "lv_store_announcements"
   ]
 }

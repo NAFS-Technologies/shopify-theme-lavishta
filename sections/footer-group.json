@@ -14,7 +14,7 @@
     "footer": {
       "type": "lv-footer",
       "settings": {
-        "newsletter": true,
+        "newsletter": false,
         "newsletter_heading": "Good beauty. In your inbox.",
         "newsletter_text": "New arrivals, beauty finds and offers worth opening.",
         "description": "The beauty brands you love, and the discoveries you will come back for. Skincare, makeup and everyday essentials, all in one place.",
@@ -24,9 +24,17 @@
         "help_menu": "lavishta-help",
         "shop_menu": "lavishta-shopping"
       }
+    },
+    "lv_newsletter_signup": {
+      "type": "lv-newsletter",
+      "settings": {
+        "heading": "Good beauty. In your inbox.",
+        "description": "New arrivals, beauty finds and offers worth opening."
+      }
     }
   },
   "order": [
+    "lv_newsletter_signup",
     "footer"
   ]
 }
