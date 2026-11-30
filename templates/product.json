@@ -570,6 +570,12 @@
         "padding-block-start": 32,
         "padding-block-end": 40
       }
+    },
+    "lv_product_apps": {
+      "type": "lv-app-integrations",
+      "settings": {
+        "scope": "always"
+      }
     }
   },
   "order": [
@@ -579,6 +585,7 @@
     "lv_bundle",
     "lv_brand_more",
     "lv_complementary",
+    "lv_product_apps",
     "lv_recent"
   ]
 }

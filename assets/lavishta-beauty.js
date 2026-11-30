@@ -56,7 +56,7 @@ if (typeof window !== 'undefined' && !customElements.get('lv-brand-directory')) 
         if (matches) visible += 1;
       }
       for (const button of this.letters) button.setAttribute('aria-pressed', String(button.dataset.lvBrandLetter === this.activeLetter));
-      if (this.count) this.count.textContent = `${visible} ${visible === 1 ? 'brand' : 'brands'}`;
+      if (this.count) this.count.textContent = (visible === 1 ? (this.dataset.countSingular || '__COUNT__ brand') : (this.dataset.countPlural || '__COUNT__ brands')).replace('__COUNT__', String(visible));
       if (this.empty) this.empty.hidden = visible > 0;
       if (this.reset) this.reset.hidden = !query && this.activeLetter === 'all';
     }

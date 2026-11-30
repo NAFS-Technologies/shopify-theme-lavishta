@@ -230,3 +230,41 @@
 .lv-theme .lv-bundle-footer p{margin:0;font-size:.85rem}
 @media(min-width:750px){.lv-theme .cart-page:not(.cart-page--empty):has(.cart-summary--extend){grid-template-columns:minmax(0,1fr) minmax(280px,360px);grid-column:2}}
 @media(max-width:749px){.lv-theme .cart-page__summary .cart-totals{padding:12px}.lv-theme .cart-page__items{margin-top:4px}.lv-theme .lv-bundle-footer{padding:12px}.lv-theme .lv-bundle-grid,.lv-theme .lv-routine__choices{grid-auto-columns:minmax(190px,64%)}}
+
+/* Bespoke utility pages: shopping directories, help and real store details. */
+.lv-theme .lv-page-intro{margin-bottom:clamp(24px,3vw,42px)}
+.lv-theme .lv-featured-brand{border-radius:4px;background:white}
+.lv-theme .lv-featured-brand__image{object-fit:contain}
+.lv-theme .lv-brand-alphabet{border-block:0;border-bottom:1px solid var(--lv-line);padding-top:0}
+.lv-theme .lv-brand-list{column-gap:24px}
+.lv-theme .lv-brand-list a{min-height:52px;font-size:.9rem}
+.lv-theme .lv-ingredient{border-radius:4px;overflow:hidden}
+.lv-theme .lv-ingredient__content{padding:20px}
+.lv-theme .lv-ingredient__content a{margin-top:8px}
+.lv-theme .lv-ingredient__content a:first-of-type{margin-top:auto}
+.lv-theme .lv-about__paths{border-top:0;padding-block:24px;gap:24px}
+.lv-theme .lv-about__path{padding:20px;background:#f8f7f8;border-radius:4px}
+.lv-theme .lv-about__story{font-size:1rem}
+.lv-theme .lv-store__image{border-radius:4px;overflow:hidden}
+.lv-theme .lv-store-location{border-top:0;border-radius:4px;padding:clamp(16px,3vw,32px);background:#f8f7f8}
+.lv-theme .lv-store-location__details h3{font-weight:650}
+.lv-theme .lv-help__policies{border-top:1px solid var(--lv-line);padding-top:16px}
+.lv-faq-tools{margin-bottom:20px}
+.lv-faq-tools label{font-weight:650;font-size:.85rem;display:block;margin-bottom:8px}
+.lv-faq-search-row{display:flex;gap:8px}
+.lv-faq-search-row input{min-width:0;flex:1;min-height:48px;border:1px solid var(--lv-border-strong);border-radius:4px;padding:10px 12px;font:inherit;color:var(--lv-ink);background:white}
+.lv-faq-search-row button{border:1px solid var(--lv-line);background:white;color:var(--lv-ink);border-radius:4px;min-height:44px;padding:8px 14px;font:inherit;cursor:pointer}
+.lv-faq-tools [role="status"]{color:var(--lv-muted);font-size:.8rem;margin:8px 0 0}
+.lv-faq-tools[hidden],lv-faq-search [hidden]{display:none!important}
+.lv-support-links{padding-block:clamp(20px,3vw,40px)}
+.lv-support-links__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:16px}
+.lv-support-links__grid>a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 8px;padding:16px;background:white;border:1px solid var(--lv-line);border-radius:4px;color:var(--lv-ink);text-decoration:none}
+.lv-support-links__grid>a:hover{border-color:var(--lv-accent)}
+.lv-support-links__grid strong{font-size:.95rem}
+.lv-support-links__grid span{font-size:.82rem;color:var(--lv-muted);grid-column:1}
+.lv-support-links__grid svg{grid-column:2;grid-row:1/3;transform:rotate(-90deg);width:16px;height:16px}
+.lv-account-discovery{display:grid;gap:8px;list-style:none;padding:12px 0 0;margin:12px 0 0;border-top:1px solid var(--lv-line)}
+.lv-account-discovery a{display:inline-flex;align-items:center;min-height:32px;font-size:.85rem;color:var(--lv-ink);text-decoration:none}
+.lv-account-discovery a:hover{text-decoration:underline}
+.lv-app-integrations>.lv-heading{margin-bottom:16px}
+@media(max-width:749px){.lv-theme .lv-ingredient__content{padding:16px}.lv-theme .lv-about__path{padding:16px}.lv-theme .lv-brand-list{column-gap:12px}.lv-theme .lv-brand-list a{font-size:.82rem}.lv-theme .lv-store-location{padding:16px}.lv-faq-search-row input{font-size:16px}}

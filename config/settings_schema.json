@@ -2504,5 +2504,31 @@
         ]
       }
     ]
+  },
+  {
+    "name": "Lavishta integrations",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Use approved installed Shopify apps. Links appear only after a real destination is configured. The theme does not synchronize account data, send restock notifications or award points."
+      },
+      {
+        "type": "url",
+        "id": "lv_rewards_url",
+        "label": "Approved rewards destination"
+      },
+      {
+        "type": "url",
+        "id": "lv_account_reorder_url",
+        "label": "Authorized reorder app destination",
+        "info": "The provider must authenticate the shopper and authorize access to order data."
+      },
+      {
+        "type": "url",
+        "id": "lv_account_wishlist_url",
+        "label": "Account wishlist destination",
+        "info": "Requires a real provider. The existing browser wishlist is separate."
+      }
+    ]
   }
 ]

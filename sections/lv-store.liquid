@@ -2,7 +2,7 @@
   <div class="lv-container">
     <div class="lv-store__hero">
       <div class="lv-store__intro">
-        <p class="lv-eyebrow">Come say hello</p>
+        <p class="lv-eyebrow">{% if request.locale.iso_code == 'bn' %}আমাদের সাথে দেখা করুন{% else %}Come say hello{% endif %}</p>
         <h1 class="lv-heading" id="StoreTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
         <div class="rte">{{ section.settings.intro }}</div>
       </div>
@@ -19,17 +19,17 @@
             {% if block.settings.note != blank %}<p>{{ block.settings.note | escape }}</p>{% endif %}
           </div>
           <div class="lv-store-location__details">
-            {% if block.settings.address != blank %}<div><h3>Find us</h3><address class="rte">{{ block.settings.address }}</address></div>{% endif %}
-            {% if block.settings.hours != blank %}<div><h3>Opening hours</h3><div class="rte">{{ block.settings.hours }}</div></div>{% endif %}
+            {% if block.settings.address != blank %}<div><h3>{% if request.locale.iso_code == 'bn' %}ঠিকানা{% else %}Find us{% endif %}</h3><address class="rte">{{ block.settings.address }}</address></div>{% endif %}
+            {% if block.settings.hours != blank %}<div><h3>{% if request.locale.iso_code == 'bn' %}খোলার সময়{% else %}Opening hours{% endif %}</h3><div class="rte">{{ block.settings.hours }}</div></div>{% endif %}
             {% if block.settings.phone != blank or block.settings.email != blank %}
-              <div><h3>Get in touch</h3>
+              <div><h3>{% if request.locale.iso_code == 'bn' %}যোগাযোগ{% else %}Get in touch{% endif %}</h3>
                 {% if block.settings.phone != blank %}<p><a href="tel:{{ block.settings.phone | remove: ' ' | remove: '(' | remove: ')' | escape }}">{{ block.settings.phone | escape }}</a></p>{% endif %}
                 {% if block.settings.email != blank %}<p><a href="mailto:{{ block.settings.email | escape }}">{{ block.settings.email | escape }}</a></p>{% endif %}
               </div>
             {% endif %}
             <div class="lv-store-location__actions">
-              {% if block.settings.map_url != blank %}<a class="lv-button" href="{{ block.settings.map_url }}" target="_blank" rel="noopener noreferrer">Get directions<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}
-              {% if block.settings.contact_url != blank %}<a class="lv-button lv-button--secondary" href="{{ block.settings.contact_url }}">Ask about your visit</a>{% endif %}
+              {% if block.settings.map_url != blank %}<a class="lv-button" href="{{ block.settings.map_url }}" target="_blank" rel="noopener noreferrer">{% if request.locale.iso_code == 'bn' %}যাওয়ার পথ দেখুন{% else %}Get directions{% endif %}<span class="visually-hidden">{% if request.locale.iso_code == 'bn' %} (নতুন ট্যাবে খুলবে){% else %} (opens in a new tab){% endif %}</span></a>{% endif %}
+              {% if block.settings.contact_url != blank %}<a class="lv-button lv-button--secondary" href="{{ block.settings.contact_url }}">{% if request.locale.iso_code == 'bn' %}ভিজিট সম্পর্কে জানতে যোগাযোগ করুন{% else %}Ask about your visit{% endif %}</a>{% endif %}
             </div>
             {% if request.design_mode and block.settings.address == blank %}<p class="lv-editor-note">Add the verified street address, opening hours, map link, and contact details before publishing this page.</p>{% endif %}
           </div>
@@ -54,7 +54,7 @@
     { "type": "text", "id": "name", "label": "Location name", "default": "Gulshan Experience Zone" },
     { "type": "text", "id": "area", "label": "Area", "default": "Gulshan, Dhaka" },
     { "type": "richtext", "id": "address", "label": "Verified street address" },
-    { "type": "richtext", "id": "hours", "label": "Opening hours" },
+    { "type": "richtext", "id": "hours", "label": "{% if request.locale.iso_code == 'bn' %}খোলার সময়{% else %}Opening hours{% endif %}" },
     { "type": "text", "id": "phone", "label": "Phone" },
     { "type": "text", "id": "email", "label": "Email" },
     { "type": "url", "id": "map_url", "label": "Map directions URL" },

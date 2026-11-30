@@ -1,7 +1,7 @@
 <section class="lv-section lv-ingredients" aria-labelledby="IngredientsTitle-{{ section.id }}">
   <div class="lv-container">
     <div class="lv-page-intro">
-      <p class="lv-eyebrow">Explore your ingredients</p>
+      <p class="lv-eyebrow">{% if request.locale.iso_code == 'bn' %}উপাদান অনুযায়ী খুঁজুন{% else %}Explore your ingredients{% endif %}</p>
       <h1 class="lv-heading" id="IngredientsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
       <p>{{ section.settings.intro | escape }}</p>
     </div>
@@ -23,7 +23,7 @@
             <h2>{{ block.settings.name | escape }}</h2>
             {% if block.settings.description != blank %}<p>{{ block.settings.description | escape }}</p>{% endif %}
             {% if block.settings.detail_page != blank %}<a class="lv-text-link" href="{{ block.settings.detail_page.url }}">{% if request.locale.iso_code == 'bn' %}উপাদান সম্পর্কে জানুন{% else %}Ingredient guide{% endif %}<span class="visually-hidden"> — {{ block.settings.name | escape }}</span></a>{% endif %}
-            <a class="lv-text-link" href="{{ ingredient_url | escape }}">Explore products<span class="visually-hidden"> with {{ block.settings.name | escape }}</span></a>
+            <a class="lv-text-link" href="{{ ingredient_url | escape }}">{% if request.locale.iso_code == 'bn' %}পণ্য দেখুন{% else %}Explore products{% endif %}<span class="visually-hidden"> — {{ block.settings.name | escape }}</span></a>
           </div>
         </article>
       {% endfor %}

@@ -58,7 +58,7 @@ function refreshLists(kind) {
 }
 
 async function fetchProduct(handle, signal) {
-  if (!validHandle(handle)) throw new Error('This product is no longer available.');
+  if (!validHandle(handle)) throw new Error(copy("This product is no longer available.","পণ্যটি আর পাওয়া যাচ্ছে না।"));
   if (cardCache.has(handle)) {
     const fragment = cardCache.get(handle);
     reconcileCanonicalHandle(handle, fragment.dataset.handle);
@@ -67,11 +67,11 @@ async function fetchProduct(handle, signal) {
   const url = new URL(`${root}products/${encodeURIComponent(handle)}`, location.origin);
   url.searchParams.set('section_id', 'lv-product-fragment');
   const response = await fetch(url, { signal, credentials: 'same-origin', headers: { Accept: 'text/html' } });
-  if (!response.ok) throw new Error(response.status === 404 ? 'This product is no longer available.' : 'Could not load this product.');
-  if (response.url && new URL(response.url).origin !== location.origin) throw new Error('This product is not available in this storefront.');
+  if (!response.ok) throw new Error(response.status === 404 ? copy("This product is no longer available.","পণ্যটি আর পাওয়া যাচ্ছে না।") : copy("Could not load this product.","পণ্যটি লোড করা যায়নি।"));
+  if (response.url && new URL(response.url).origin !== location.origin) throw new Error(copy("This product is not available in this storefront.","এই স্টোরে পণ্যটি পাওয়া যাচ্ছে না।"));
   const html = new DOMParser().parseFromString(await response.text(), 'text/html');
   const fragment = html.querySelector('[data-lv-product-fragment]');
-  if (!fragment || !validHandle(fragment.dataset.handle)) throw new Error('This product is no longer available.');
+  if (!fragment || !validHandle(fragment.dataset.handle)) throw new Error(copy("This product is no longer available.","পণ্যটি আর পাওয়া যাচ্ছে না।"));
   // Shopify can redirect translated or renamed handles. Its rendered product is canonical.
   reconcileCanonicalHandle(handle, fragment.dataset.handle);
   cardCache.set(handle, fragment);
@@ -189,9 +189,9 @@ class SavedProducts extends HTMLElement {
       empty.hidden = false;
       if (section && this.hasAttribute('data-hide-empty')) section.hidden = true;
     }
-    status.textContent = failures ? 'Some products could not be loaded. Your saved list is still here.' : '';
+    status.textContent = failures ? copy("Some products could not be loaded. Your saved list is still here.","কিছু পণ্য লোড করা যায়নি। আপনার সংরক্ষিত তালিকা রয়েছে।") : '';
     if (failures) {
-      const retry = element('button', 'lv-text-button', 'Try again');
+      const retry = element('button', 'lv-text-button', copy("Try again","আবার চেষ্টা করুন"));
       retry.type = 'button';
       retry.addEventListener('click', () => this.render(), { once: true });
       status.append(' ', retry);
@@ -204,7 +204,7 @@ class SavedProducts extends HTMLElement {
     const card = element('div', 'lv-saved-unavailable');
     card.append(element('p', '', handle.replace(/-/g, ' ')), element('p', 'lv-list-note', message));
     if (mode === 'wishlist' || mode === 'compare') {
-      const remove = element('button', 'lv-text-button', 'Remove from list');
+      const remove = element('button', 'lv-text-button', copy("Remove from list","তালিকা থেকে সরান"));
       remove.type = 'button';
       remove.setAttribute(mode === 'wishlist' ? 'data-lv-save' : 'data-lv-compare', handle);
       remove.setAttribute('aria-pressed', 'true');
@@ -295,10 +295,10 @@ async function addItems(items, source) {
         body: JSON.stringify({ items, sections: sectionIds, sections_url: location.pathname }),
       });
       const result = await response.json();
-      if (!response.ok || result.status) throw new Error(result.description || result.message || 'This item could not be added to your bag.');
+      if (!response.ok || result.status) throw new Error(result.description || result.message || copy("This item could not be added to your bag.","পণ্যটি ব্যাগে যোগ করা যায়নি।"));
       mutationSucceeded = true;
       const cartResponse = await fetch(`${root}cart.js`, { credentials: 'same-origin', cache: 'no-store' });
-      if (!cartResponse.ok) throw new Error('Your bag needs to refresh.');
+      if (!cartResponse.ok) throw new Error(copy("Your bag needs to refresh.","ব্যাগটি রিফ্রেশ করতে হবে।"));
       const cart = await cartResponse.json();
       deferred.resolve({ cart: CartLinesUpdateEvent.createCartFromAjaxResponse(cart), detail: { items: cart.items, sections: result.sections, source: 'lavishta-commerce', didError: false } });
     } catch (error) {
@@ -308,7 +308,7 @@ async function addItems(items, source) {
         location.assign(config.cart || `${root}cart`);
         return;
       }
-      source.dispatchEvent(new CartErrorEvent({ error: error.message || 'Could not update your bag.', code: 'INVALID' }));
+      source.dispatchEvent(new CartErrorEvent({ error: error.message || copy("Could not update your bag.","ব্যাগ আপডেট করা যায়নি।"), code: 'INVALID' }));
       throw error;
     }
   }
@@ -408,7 +408,7 @@ class BeautyBundle extends HTMLElement {
       if (selections.length < (Number(this.dataset.minPicks) || 1) || selections.length > (Number(this.dataset.maxPicks) || Infinity)) throw new Error(copy('Choose the required number of products.','প্রয়োজনীয় সংখ্যক পণ্য বেছে নিন।'));
       if (this.hasAttribute('data-lv-sample-products') && (selections.length !== 1 || Number(selections[0].quantity) !== 1)) throw new Error(copy('Choose one sample.','একটি স্যাম্পল বেছে নিন।'));
       const response = await fetch(`${root}cart.js`, { cache: 'no-store', credentials: 'same-origin' });
-      if (!response.ok) throw new Error('Could not check your bag. Please try again.');
+      if (!response.ok) throw new Error(copy("Could not check your bag. Please try again.","ব্যাগ যাচাই করা যায়নি। আবার চেষ্টা করুন।"));
       const cart = await response.json();
       if (this.hasAttribute('data-lv-sample-products')) {
         const samples = new Set(this.dataset.lvSampleProducts.split(','));
@@ -418,7 +418,7 @@ class BeautyBundle extends HTMLElement {
       const items = prepareCartLines(selections, cart.items);
       await addItems(items, this);
     } catch (failure) {
-      error.textContent = failure.message || 'Could not add your picks. Please try again.';
+      error.textContent = failure.message || copy("Could not add your picks. Please try again.","পছন্দের পণ্য যোগ করা যায়নি। আবার চেষ্টা করুন।");
       error.hidden = false;
       error.focus();
     } finally {
@@ -449,7 +449,7 @@ async function openQuickView(trigger, dialog) {
     const fragment = await fetchProduct(handle, quickController.signal);
     if (revision !== quickRevision || !dialog.open) return;
     const content = fragment.querySelector('template[data-lv-quick-content]');
-    if (!content) throw new Error('Preview unavailable.');
+    if (!content) throw new Error(copy("Preview unavailable.","প্রিভিউ পাওয়া যাচ্ছে না।"));
     body.replaceChildren(uniqueClone(content.content));
     status.textContent = '';
     syncQuickVariant(body);
@@ -525,11 +525,11 @@ document.addEventListener('click', (event) => {
     const handle = saveButton.getAttribute(kind === 'wishlist' ? 'data-lv-save' : 'data-lv-compare');
     const result = saved.toggle(kind, handle);
     if (!result.changed) {
-      if (result.reason === 'limit') announce(`You can ${kind === 'wishlist' ? 'save' : 'compare'} up to ${LIST_LIMITS[kind]} products. Remove a product to make room.`);
+      if (result.reason === 'limit') announce(copy(`You can ${kind === 'wishlist' ? 'save' : 'compare'} up to ${LIST_LIMITS[kind]} products. Remove a product to make room.`,`সর্বোচ্চ ${LIST_LIMITS[kind]}টি পণ্য রাখা যাবে। একটি পণ্য সরিয়ে নিন।`));
       return;
     }
     refreshLists(kind);
-    announce(`${result.added ? 'Added to' : 'Removed from'} ${kind === 'wishlist' ? 'your wishlist' : 'comparison'}.${saved.persistent ? '' : ' Saved for this visit; browser storage is unavailable.'}`);
+    announce(copy(`${result.added ? 'Added to' : 'Removed from'} ${kind === 'wishlist' ? 'your wishlist' : 'comparison'}.${saved.persistent ? '' : ' Saved for this visit; browser storage is unavailable.'}`,`${kind === 'wishlist' ? 'পছন্দের তালিকা' : 'তুলনার তালিকা'}${result.added ? 'য় যোগ হয়েছে।' : ' থেকে সরানো হয়েছে।'}${saved.persistent ? '' : ' শুধু এই ভিজিটের জন্য সংরক্ষিত।'}`));
     return;
   }
   const opener = target?.closest('[data-lv-open]');
@@ -568,7 +568,7 @@ document.addEventListener('submit', async (event) => {
     const data = new FormData(form);
     const id = String(data.get('id') || '');
     const quantity = Number(data.get('quantity') || 1);
-    if (!/^\d+$/.test(id) || !Number.isSafeInteger(quantity) || quantity < 1) throw new Error('Choose a product option before adding to bag.');
+    if (!/^\d+$/.test(id) || !Number.isSafeInteger(quantity) || quantity < 1) throw new Error(copy("Choose a product option before adding to bag.","ব্যাগে যোগ করার আগে পণ্যের অপশন বেছে নিন।"));
     const item = { id, quantity };
     if (data.get('selling_plan')) item.selling_plan = data.get('selling_plan');
     for (const [key, value] of data) {
@@ -577,7 +577,7 @@ document.addEventListener('submit', async (event) => {
     }
     await addItems([item], form);
   } catch (failure) {
-    const message = failure.message || 'Could not add this product. Please try again.';
+    const message = failure.message || copy("Could not add this product. Please try again.","পণ্যটি যোগ করা যায়নি। আবার চেষ্টা করুন।");
     if (error) { error.textContent = message; error.hidden = false; }
     announce(message);
   } finally {
