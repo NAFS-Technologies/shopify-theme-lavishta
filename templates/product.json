@@ -335,7 +335,7 @@
       "settings": {
         "heading": "The details",
         "show_description": true,
-        "show_pairings": true,
+        "show_pairings": false,
         "ingredient_note": "Refer to the ingredient list on your product packaging for the most current information."
       }
     },
@@ -484,8 +484,8 @@
     "lv_bundle": {
       "type": "lv-bundle",
       "settings": {
-        "eyebrow": "A thoughtful pairing",
-        "heading": "Pair it with your favourites",
+        "eyebrow": "",
+        "heading": "Complete your routine",
         "description": "Select the products and options you want to add together.",
         "products": [],
         "min_picks": 1,
@@ -639,7 +639,8 @@
         "background_color": "",
         "padding-block-start": 32,
         "padding-block-end": 40
-      }
+      },
+      "disabled": true
     },
     "lv_product_apps": {
       "type": "lv-app-integrations",
@@ -666,7 +667,7 @@
       "type": "lv-saved-products",
       "settings": {
         "mode": "recent",
-        "eyebrow": "One more look",
+        "eyebrow": "",
         "heading": "Recently viewed",
         "limit": 5,
         "hide_empty": true,
@@ -678,11 +679,11 @@
   "order": [
     "main",
     "beauty_details",
-    "product_recommendations_qggXJq",
-    "lv_bundle",
-    "lv_brand_more",
-    "lv_complementary",
     "lv_product_apps",
-    "lv_recent"
+    "lv_bundle",
+    "product_recommendations_qggXJq",
+    "lv_brand_more",
+    "lv_recent",
+    "lv_complementary"
   ]
 }

@@ -4,12 +4,17 @@
   @param {object} product - The product object
   @param {string} section_id - The section ID
   @param {object} [block] - The block object
+  @param {boolean} [lv_card] - Use the Lavishta product-card action labels
 {%- enddoc -%}
 
 {% liquid
   assign product_form_id = 'QuickAdd-ProductForm-' | append: product.id | append: '-' | append: block.id
   assign add_to_cart_text = 'actions.add' | t
   assign choose_options_text = 'actions.choose' | t
+  if lv_card
+    assign add_to_cart_text = 'lavishta.shopping.add_to_bag' | t
+    assign choose_options_text = 'lavishta.shopping.choose_options' | t
+  endif
   # Logic to determine which variant to use (matching swatch selection logic from product-card)
   assign variant = product.selected_or_first_available_variant
 

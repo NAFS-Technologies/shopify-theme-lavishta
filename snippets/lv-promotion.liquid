@@ -1,4 +1,4 @@
-{% if settings.lv_promo_enabled and settings.lv_promo_title != blank and settings.lv_promo_link != blank %}
+{% if settings.lv_immersive_promotions and settings.lv_promo_enabled and settings.lv_promo_title != blank and settings.lv_promo_link != blank %}
   <dialog class="lv-promo lv-dialog lv-promo--{{ settings.lv_promo_layout | default: 'stacked' }}" data-lv-native-dialog data-lv-campaign="{{ settings.lv_promo_id | escape }}" data-lv-delay="{{ settings.lv_promo_delay }}" data-lv-ends-at="{{ settings.lv_promo_end | escape }}" data-lv-starts-at="{{ settings.lv_promo_start | escape }}" data-lv-frequency="{{ settings.lv_promo_frequency | default: 'session' }}" aria-labelledby="lv-promo-title">
     <div class="lv-dialog-heading"><button type="button" class="lv-icon-button" data-lv-dialog-close aria-label="{{ 'lavishta.actions.close' | t }}">{% render 'lv-icon', name: 'close' %}</button></div>
     <div class="lv-promo-content">

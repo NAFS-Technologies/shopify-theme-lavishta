@@ -1,0 +1,7 @@
+{% if settings.lv_compare %}
+  <div class="lv-container lv-compare-toolbar lv-js-only" data-lv-compare-toolbar>
+    <button type="button" class="lv-compare-mode" data-lv-compare-mode aria-pressed="false">{% if request.locale.iso_code == 'bn' %}পণ্য তুলনা করুন{% else %}Compare products{% endif %}</button>
+    <button type="button" class="lv-compare-open" data-lv-open="compare" aria-haspopup="dialog">{% if request.locale.iso_code == 'bn' %}তুলনা দেখুন{% else %}View comparison{% endif %} <span data-lv-count="compare" aria-hidden="true"></span></button>
+    <span class="lv-compare-instruction" hidden>{% if request.locale.iso_code == 'bn' %}তুলনা আইকন দিয়ে সর্বোচ্চ চারটি পণ্য বেছে নিন।{% else %}Select up to four products using the comparison icons.{% endif %}</span>
+  </div>
+{% endif %}

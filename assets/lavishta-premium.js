@@ -117,3 +117,15 @@ document.addEventListener('shopify:section:unload',e=>{
     releaseRail(rail);
   });
 });
+
+/* Comparison is an intentional shopping mode, not an extra control on every card. */
+function setCompareMode(enabled) {
+  document.body.toggleAttribute('data-lv-comparing', enabled);
+  document.querySelectorAll('[data-lv-compare-mode]').forEach(button => button.setAttribute('aria-pressed', String(enabled)));
+  document.querySelectorAll('.lv-compare-instruction').forEach(note => { note.hidden = !enabled; });
+}
+document.addEventListener('click',event=>{
+  const button=event.target.closest?.('[data-lv-compare-mode]');
+  if(button)setCompareMode(!document.body.hasAttribute('data-lv-comparing'));
+});
+document.addEventListener('shopify:section:load',()=>setCompareMode(document.body.hasAttribute('data-lv-comparing')));

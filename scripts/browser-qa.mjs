@@ -182,7 +182,7 @@ try{
  });
  await interaction('mobile quick view is reachable and closes back to the shopping rail',async()=>{
   await open('index',390,844);
-  await page.locator('.lv-card [data-lv-quick-view]:visible').first().click({timeout:10000});
+  await page.locator('.lv-card__add[data-lv-quick-view]:visible').first().click({timeout:10000});
   const dialog=page.locator('#lv-quick-view-dialog');
   await dialog.locator('.lv-quick-view-content').waitFor();
   assert.equal(await dialog.evaluate(el=>el.open),true);
@@ -202,7 +202,9 @@ try{
   await open('index',1440);
   assert.ok(await page.locator('.lv-card').count()>0,'Populated home fixture must render product cards');
   assert.ok(await page.locator('.lv-card [data-lv-quick-view]').count()>0,'Populated cards must expose quick view');
-  await page.locator('.lv-card [data-lv-quick-view]:visible').first().click({timeout:10000});
+  const firstCard = page.locator('.lv-card:visible').first();
+  await firstCard.hover();
+  await firstCard.locator('[data-lv-quick-view]:visible').first().click({timeout:10000});
   const dialog=page.locator('#lv-quick-view-dialog');
   await dialog.locator('.lv-quick-view-content').waitFor();
   assert.equal(await dialog.evaluate(el=>el.open),true);
@@ -217,6 +219,23 @@ try{
   assert.equal(await page.locator('[data-lv-faq-question]:visible').count(),0);
   await page.locator('[data-lv-faq-clear]').click();
   assert.ok(await page.locator('[data-lv-faq-question]:visible').count()>0);
+ });
+ await interaction('comparison mode discloses card actions without losing wishlist',async()=>{
+  await open('index',1440); const card = page.locator('.lv-card:visible').first();
+  assert.equal(await card.locator('.lv-card-compare').isVisible(),false);
+  assert.equal(await card.locator('[data-lv-save]').isVisible(),true);
+  await page.evaluate(()=>{const b=document.createElement('button');b.dataset.lvCompareMode='';b.textContent='Compare';b.setAttribute('aria-pressed','false');document.querySelector('main').prepend(b)});
+  const mode=page.locator('[data-lv-compare-mode]').first(); await mode.click();
+  assert.equal(await mode.getAttribute('aria-pressed'),'true'); assert.equal(await card.locator('.lv-card-compare').isVisible(),true);
+  await mode.click(); assert.equal(await card.locator('.lv-card-compare').isVisible(),false);
+ });
+ await interaction('guided routine supports back, next and full overview',async()=>{
+  await open('routine-flow',390); const flow=page.locator('lv-routine-flow');
+  await flow.locator('[data-lv-steps-nav]').waitFor();
+  assert.equal(await flow.locator('[data-lv-step]:visible').count(),1);
+  await flow.locator('[data-lv-step-next]').click();assert.equal(await flow.locator('[data-lv-step]').nth(1).isVisible(),true);
+  await flow.locator('[data-lv-step-back]').click();assert.equal(await flow.locator('[data-lv-step]').first().isVisible(),true);
+  await flow.locator('[data-lv-step-all]').click();assert.equal(await flow.locator('[data-lv-step]:visible').count(),2);
  });
  await interaction('brand directory uses actual fixture vendor names',async()=>{
   await open('brands',1440);
@@ -272,7 +291,7 @@ try{
     await menu.locator('[data-lv-sm-back]').tap();
     await menu.locator('[data-lv-sm-close]').tap();
     await mobile.waitForFunction(()=>!document.querySelector('#lv-menu-dialog')?.open);
-    await mobile.locator('.lv-card [data-lv-quick-view]:visible').first().tap({timeout:10000});
+    await mobile.locator('.lv-card__add[data-lv-quick-view]:visible').first().tap({timeout:10000});
     const dialog=mobile.locator('#lv-quick-view-dialog');
     await dialog.locator('.lv-quick-view-content').waitFor();
     await mobile.screenshot({path:path.join(output,device.replaceAll(' ','-')+'-quick-view.png'),animations:'disabled'});

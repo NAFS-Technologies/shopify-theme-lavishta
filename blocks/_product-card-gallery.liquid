@@ -19,9 +19,7 @@
         {% render 'lv-card-badge', product: product, class_name: 'product-badges__badge product-badges__badge--rectangle', sold_class: 'color-custom-badge-sold-out', sale_class: 'color-custom-badge-sale' %}
       </div>
     {%- endif -%}
-    {% if product.available %}
-      {% if settings.quick_add or settings.mobile_quick_add %}{% render 'quick-add', product: product, section_id: section.id %}{% endif %}
-    {% endif %}
+    {% if settings.lv_wishlist or settings.lv_compare %}{% render 'lv-product-actions', product: product, mode: 'card' %}{% endif %}
   {% endunless %}
 {% endcapture %}
 
@@ -32,7 +30,7 @@
   {%- if product == blank -%}
     {{- 'content.product_card_placeholder' | t -}}
   {%- else -%}
-    {{- product.title -}}
+    {%- render 'lv-display-title', product: product -%}
   {%- endif -%}
 </h3>
 

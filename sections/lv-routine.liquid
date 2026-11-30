@@ -10,11 +10,12 @@
     </div>
   </header>
   <div class="lv-routine__intro"><p>{{ section.settings.description | escape }}</p><span class="lv-routine__label">{{ section.settings.routine_label | escape }}</span></div>
+  <lv-routine-flow class="lv-routine-flow" {% if request.design_mode %}data-lv-editor{% endif %}>
   <lv-beauty-bundle data-currency="{{ cart.currency.iso_code | escape }}">
     {%- assign routine_product_count = 0 -%}
     <div class="lv-routine__steps">
       {%- for block in section.blocks -%}
-        <div class="lv-routine__step" {{ block.shopify_attributes }}>
+        <div class="lv-routine__step" data-lv-step {{ block.shopify_attributes }}>
           <div class="lv-routine__step-heading"><h3>{{ block.settings.heading | escape }}</h3><p>{{ block.settings.description | escape }}</p></div>
           {%- if block.settings.products != blank -%}
             {% capture group_name %}lv-routine-{{ section.id }}-{{ block.id }}{% endcapture %}
@@ -40,6 +41,7 @@
         </div>
       {%- endfor -%}
     </div>
+    <div class="lv-steps-nav" data-lv-steps-nav hidden><p class="lv-steps-progress" data-lv-steps-progress role="status"></p><div class="lv-steps-buttons"><button type="button" class="lv-button lv-button--secondary" data-lv-step-back>{% if request.locale.iso_code == 'bn' %}আগের ধাপ{% else %}Back{% endif %}</button><button type="button" class="lv-button" data-lv-step-next>{% if request.locale.iso_code == 'bn' %}পরের ধাপ{% else %}Next{% endif %}</button><button type="button" class="lv-text-button" data-lv-step-all aria-pressed="false">{% if request.locale.iso_code == 'bn' %}সব ধাপ দেখুন{% else %}View all steps{% endif %}</button></div></div>
     {%- if routine_product_count > 0 -%}
       <div class="lv-bundle-footer"><div><p>{% if request.locale.iso_code == 'bn' %}প্রতিটি ধাপে একটি পণ্য বেছে নিন। আপনার কাছে যা আছে তা বাদ দিতে পারেন।{% else %}Choose one product per step. You can skip anything you already have.{% endif %}</p>{% render 'lv-bundle-total' %}</div><button type="button" class="lv-button" data-lv-bundle-add hidden>{% if request.locale.iso_code == 'bn' %}পণ্য বেছে নিন{% else %}Choose your products{% endif %}</button></div>
       <p class="lv-commerce-error" data-lv-bundle-error role="alert" tabindex="-1" hidden></p>
@@ -47,6 +49,7 @@
     <p class="lv-routine__note">Follow each product’s directions. Introduce new products gradually and patch test before use.</p>
     <noscript><p>Visit each product or category to build your routine.</p></noscript>
   </lv-beauty-bundle>
+  </lv-routine-flow>
 </div>
 {% schema %}
 {

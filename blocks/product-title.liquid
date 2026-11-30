@@ -3,7 +3,13 @@
   {% assign product_title = '<p role="heading" aria-level="3">' | append: text | append: '</p>' %}
   {% render 'text', fallback_text: product_title, block: block %}
 {% else %}
-  {% assign product_title = '<p role="heading" aria-level="3">' | append: closest.product.title | append: '</p>' %}
+  {% if request.page_type != 'product' or closest.product.id != product.id %}
+    {% capture clean_title %}{% render 'lv-display-title', product: closest.product %}{% endcapture %}
+    {% assign product_title = '<p role="heading" aria-level="3">' | append: clean_title | append: '</p>' %}
+  {% else %}
+    {% assign escaped_full_title = closest.product.title | escape %}
+    {% assign product_title = '<p role="heading" aria-level="3">' | append: escaped_full_title | append: '</p>' %}
+  {% endif %}
   <a
     class="contents user-select-text"
     ref="productTitleLink"
