@@ -7,13 +7,13 @@
       {% assign art = block.settings.image | default: selected_collection.image %}
       <a class="lv-curated-edit" href="{{ selected_collection.url }}" {{ block.shopify_attributes }}>
         {% if art != blank %}{{ art | image_url: width: 720 | image_tag: loading: 'lazy', widths: '240, 360, 480, 720', sizes: '(min-width: 990px) 25vw, 70vw', alt: '' }}{% endif %}
-        <div>{% if block.settings.category != blank %}<small>{{ block.settings.category | escape }}</small>{% endif %}<h3>{{ block.settings.title | default: selected_collection.title | escape }}</h3>{% if block.settings.description != blank %}<p>{{ block.settings.description | escape }}</p>{% endif %}<span>{{ 'actions.view_all' | t }} {% render 'lv-icon', name: 'chevron' %}</span></div>
+        <div class="lv-page-edit-copy">{% if block.settings.category != blank %}<small>{{ block.settings.category | escape }}</small>{% endif %}<h3>{{ block.settings.title | default: selected_collection.title | escape }}</h3>{% if block.settings.description != blank %}<p>{{ block.settings.description | escape }}</p>{% endif %}<span>{{ 'actions.view_all' | t }} {% render 'lv-icon', name: 'chevron' %}</span></div>
       </a>
     {% endif %}
   {% endfor %}
 {% endcapture %}
 {% if count > 0 or request.design_mode %}
-  <section class="lv-container lv-section lv-curated-edits" aria-labelledby="lv-edits-{{ section.id }}">
+  <section class="lv-container lv-section lv-curated-edits{% if template.name == 'page' %} lv-page-edits{% endif %}" aria-labelledby="lv-edits-{{ section.id }}">
     <div class="lv-section-heading"><h2 class="lv-heading" id="lv-edits-{{ section.id }}">{{ section.settings.heading | escape }}</h2></div>
     {% if count > 0 %}<div class="lv-curated-edits__grid">{{ edits }}</div>{% else %}<p class="lv-editor-note">Connect real curated collections to these cards.</p>{% endif %}
   </section>

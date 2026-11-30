@@ -36,7 +36,7 @@
         </button>
       </h4>
       <ul
-        class="predictive-search-results__list predictive-search-results__wrapper-products list-unstyled"
+        class="predictive-search-results__list predictive-search-results__wrapper-products lv-page-search-result-list list-unstyled"
       >
         {% liquid
           assign limit = limit | default: 8
@@ -56,9 +56,10 @@
               {% render 'resource-card',
                 resource_type: 'product',
                 resource: product,
-                image_width: 500,
-                image_hover: true,
-                image_aspect_ratio: '4 / 5',
+                image_width: 240,
+                image_hover: false,
+                image_aspect_ratio: '1 / 1',
+                style: 'search-row',
                 product_view_context: 'search'
               %}
             </li>
@@ -72,9 +73,10 @@
               {% render 'resource-card',
                 resource_type: 'product',
                 resource: product,
-                image_width: 500,
-                image_hover: true,
-                image_aspect_ratio: '4 / 5',
+                image_width: 240,
+                image_hover: false,
+                image_aspect_ratio: '1 / 1',
+                style: 'search-row',
                 product_view_context: 'search'
               %}
             </li>
@@ -87,7 +89,7 @@
       {{ title }}
     </h4>
     <ul
-      class="predictive-search-results__list predictive-search-results__wrapper-products list-unstyled"
+      class="predictive-search-results__list predictive-search-results__wrapper-products lv-page-search-result-list list-unstyled"
     >
       {% liquid
         assign limit = limit | default: 8
@@ -100,9 +102,10 @@
           {% render 'resource-card',
             resource_type: 'product',
             resource: product,
-            image_width: 500,
-            image_hover: true,
-            image_aspect_ratio: '4 / 5',
+            image_width: 240,
+                image_hover: false,
+                image_aspect_ratio: '1 / 1',
+                style: 'search-row',
             product_view_context: 'search'
           %}
         </li>

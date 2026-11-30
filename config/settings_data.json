@@ -154,7 +154,7 @@
     "lv_drawer_shortcuts": "lavishta-quick-shop",
     "lv_drawer_brands": "lavishta-featured-brands",
     "lv_drawer_concerns": "lavishta-concerns",
-    "lv_drawer_images": false,
+    "lv_drawer_images": true,
     "lv_drawer_campaign_image": "shopify://shop_images/lavishta-homepage-hero.jpg",
     "lv_drawer_campaign_link": "/pages/campaigns",
     "lv_drawer_campaign_label": "Explore beauty edits",

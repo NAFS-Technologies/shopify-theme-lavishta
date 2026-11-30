@@ -56,9 +56,10 @@
   endif
 %}
 {% if source != blank or request.design_mode or section.settings.show_unconfigured %}
-  <lv-discovery-finder class="lv-container lv-section lv-finder lv-retail-finder" {% if mode != 'budget' and section.settings.guided_steps and request.design_mode == false %}data-lv-guided{% endif %}{% if load_filters %} data-lv-load-filters data-mode="{{ section.settings.mode }}" data-show-brand="{{ section.settings.show_brand }}" data-show-budget="{{ section.settings.show_budget }}"{% endif %}>
+  <lv-discovery-finder class="lv-container lv-section lv-finder lv-retail-finder{% if template.name == 'page' %} lv-page-finder lv-page-finder--{{ mode }}{% endif %}" {% if mode != 'budget' and section.settings.guided_steps and request.design_mode == false %}data-lv-guided{% endif %}{% if load_filters %} data-lv-load-filters data-mode="{{ section.settings.mode }}" data-show-brand="{{ section.settings.show_brand }}" data-show-budget="{{ section.settings.show_budget }}"{% endif %}>
     <div class="lv-finder__heading"><div><h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div>{% if source != blank %}<a class="lv-text-link" href="{{ source.url }}">{{ 'actions.view_all' | t }}</a>{% endif %}</div>
     {% if source != blank %}
+      {% if template.name == 'page' %}<div class="lv-page-finder-layout"><aside class="lv-page-finder-context"><p class="lv-page-kicker">{% if request.locale.iso_code == 'bn' %}সংগ্রহ{% else %}Explore the collection{% endif %}</p><h3>{{ source.title | escape }}</h3>{% if source.image != blank %}{{ source.image | image_url: width: 640 | image_tag: widths: '240, 480, 640', sizes: '280px', loading: 'lazy', alt: '' }}{% endif %}<a class="lv-text-link" href="{{ source.url }}">{{ 'actions.view_all' | t }}{% render 'lv-icon', name: 'arrow' %}</a></aside><div class="lv-page-finder-main">{% endif %}
       {% if has_controls or load_filters %}
         <form action="{{ source.url }}" method="get" class="lv-finder__form"{% if load_filters %} hidden{% endif %}>
           <div class="lv-finder__fields">
@@ -93,6 +94,7 @@
         <a class="lv-button" data-lv-finder-fallback href="{{ source.url }}">{% if request.locale.iso_code == 'bn' %}সংগ্রহ দেখুন{% else %}Browse collection{% endif %}</a>
         {% if request.design_mode and load_filters == false %}<p class="lv-editor-note">No supported filters are available on this collection. Enable Search &amp; Discovery filters and populate the corresponding metafields. Shopify limits filters on large collections.</p>{% endif %}
       {% endunless %}
+      {% if template.name == 'page' %}</div></div>{% endif %}
     {% elsif request.design_mode %}<p class="lv-editor-note">Select the real collection this finder should search.</p>
     {% else %}<a class="lv-button" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a>{% endif %}
   </lv-discovery-finder>

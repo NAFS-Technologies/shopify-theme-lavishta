@@ -65,7 +65,7 @@ try{
   if(errors.length)report.failures.push(name+' '+width+': '+errors.join('; '));
  }
  for(const width of [360,390,768,1440,1920])await record('index',width);
- for(const name of ['empty','product-fixture','brands','faq','ingredients','store','about','offers','cart','collection','search','beauty-finder','beauty-sets','budget','campaign','compare','gifts','ingredient-detail','minis','rankings','routine','shade-finder','wishlist'])for(const width of [390,1440])await record(name,width);
+ for(const name of ['empty','product-fixture','brands','faq','ingredients','store','about','offers','cart','collection','search','beauty-finder','beauty-sets','budget','campaign','compare','gifts','ingredient-detail','minis','rankings','routine','shade-finder','wishlist','contact','account-hub','cart-empty','collection-brand','collection-ingredient','search-overlay'])for(const width of [390,1440])await record(name,width);
  for(const name of ['index','product-fixture','cart'])for(const width of [320,360,430,480])await record(name,width);
  async function interaction(name,fn){try{await fn();report.interactions.push({name,passed:true})}catch(error){report.interactions.push({name,passed:false,message:error.message});report.failures.push(name+': '+error.message)}}
  await interaction('V6 home split campaign, photographic discovery and compact product actions',async()=>{
@@ -95,9 +95,40 @@ try{
   await page.waitForFunction(()=>{const rail=document.querySelector('.lv-product-rail');return Math.abs(rail.scrollLeft)>1});
   assert.ok(await page.locator('.lv-v6-rail-meter:visible').count()>0);
   await open('product-fixture',390);
-  const facts=page.locator('.qa-product-shell .lv-beauty-summary__facts');
+  const facts=page.locator('.lv-page-pdp .lv-beauty-summary__facts');
   assert.equal(await facts.count(),0);
   assert.ok(await page.locator('.lv-beauty-details .lv-detail').count()>0);
+ });
+ await interaction('dedicated collection navigation and native product detail layout',async()=>{
+  await open('collection',390);
+  assert.ok(await page.locator('.lv-page-catalog-head').isVisible());
+  assert.equal((await page.locator('.lv-page-catalog-shortcuts a[aria-current="true"]').textContent()).trim(),'Cleansers');
+  assert.match(await page.locator('.lv-page-catalog-shortcuts a').nth(1).getAttribute('href'),/filter\.p\.product_type=Serums/);
+  await open('product-fixture',1440);
+  assert.ok(await page.locator('.lv-page-pdp-grid').isVisible());
+  const gallery=await page.locator('.lv-page-pdp-gallery').boundingBox();
+  const details=await page.locator('.lv-page-pdp-grid .product-details').boundingBox();
+  assert.ok(gallery&&details&&gallery.x<details.x);
+  const link=page.locator('[data-lv-disclosure-jump][href^="#LvUse-"]');
+  await link.click();
+  assert.equal(await page.locator('details[id^="LvUse-"]').evaluate(el=>el.open),true);
+ });
+ await interaction('populated bag, empty bag and support contact layouts',async()=>{
+  await open('cart',390);
+  const items=await page.locator('.lv-page-bag-items').boundingBox();
+  const summary=await page.locator('.lv-page-bag-summary').boundingBox();
+  assert.ok(items&&summary&&summary.y>=items.y+items.height-2);
+  await open('cart',1440);
+  const wideItems=await page.locator('.lv-page-bag-items').boundingBox();
+  const wideSummary=await page.locator('.lv-page-bag-summary').boundingBox();
+  assert.ok(wideItems&&wideSummary&&wideSummary.x>wideItems.x);
+  await open('cart-empty',390);
+  assert.equal(await page.locator('.lv-page-bag-summary').count(),0);
+  await open('contact',390);
+  assert.ok(await page.locator('.lv-page-contact-fields input[type=email]').isVisible());
+  assert.equal(await page.locator('.lv-page-contact-fields textarea').getAttribute('name'),'contact[body]');
+  await open('search-overlay',390);
+  assert.ok(await page.locator('.lv-page-search-result').count()>0);
  });
  await interaction('hero next/previous and reduced motion',async()=>{
   await open('carousel',390,844);

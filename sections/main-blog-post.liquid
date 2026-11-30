@@ -13,7 +13,7 @@
       spacing-style
       layout-panel-flex
       layout-panel-flex--column
-      section-content-wrapper lv-retail-article
+      section-content-wrapper lv-retail-article lv-page-article
       mobile-column
     "
     style="
@@ -21,7 +21,9 @@
       {% render 'spacing-style', settings: section.settings %}
     "
   >
+    <nav class="lv-page-article-back" aria-label="{{ blog.title | escape }}"><a class="lv-text-link" href="{{ blog.url }}">{% render 'lv-icon', name: 'left' %}{{ blog.title | escape }}</a></nav>
     {% content_for 'blocks' %}
+    {% if article.tags.size > 0 %}<nav class="lv-page-journal-tags" aria-label="{% if request.locale.iso_code == 'bn' %}বিষয়{% else %}Topics{% endif %}">{% for tag in article.tags %}{{ tag | link_to_tag: tag }}{% endfor %}</nav>{% endif %}
 
     {% if blog.comments_enabled? %}
       <div class="blog-post-comments-container">

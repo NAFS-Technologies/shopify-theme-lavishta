@@ -26,7 +26,7 @@
   {% render 'skip-to-content-link', href: '#ResultsList', text: 'accessibility.skip_to_results_list' %}
 
   <div
-    class="collection-wrapper grid gap-style"
+    class="collection-wrapper lv-page-catalog-results lv-page-search-results grid gap-style"
   >
     {% assign products_per_page = 24 %}
 
@@ -36,9 +36,11 @@
 
     {% paginate search.results by products_per_page %}
       {% if search.results_count > 0 %}
+        {% render 'lv-catalog-shortcuts', results: search %}
         {% content_for 'block', type: 'filters', id: 'filters', results: search, results_size: search.results_count %}
         {% assign products = search.results | where: 'object_type', 'product' %}
       {% else %}
+        {% if search.performed %}<div class="lv-page-search-empty"><h2>{% if request.locale.iso_code == 'bn' %}কোনো পণ্য পাওয়া যায়নি{% else %}No results for “{{ search.terms | escape }}”{% endif %}</h2><p>{% if request.locale.iso_code == 'bn' %}অন্য শব্দ দিয়ে খুঁজুন বা সব পণ্য দেখুন।{% else %}Try a shorter product name, brand or ingredient, or explore the selection below.{% endif %}</p><a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}{% render 'lv-icon', name: 'arrow' %}</a></div>{% endif %}
         {% assign collection = settings.empty_state_collection | default: collections.all %}
         {% assign default_title = 'content.search_results_resource_products' | t %}
         {% assign title = settings.empty_state_collection.title | default: default_title %}

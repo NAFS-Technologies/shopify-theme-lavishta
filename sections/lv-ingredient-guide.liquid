@@ -1,11 +1,11 @@
-<section class="lv-section lv-ingredients" aria-labelledby="IngredientsTitle-{{ section.id }}">
+<section class="lv-section lv-ingredients lv-page-ingredient-directory" aria-labelledby="IngredientsTitle-{{ section.id }}">
   <div class="lv-container">
     <div class="lv-page-intro">
       <p class="lv-eyebrow">{% if request.locale.iso_code == 'bn' %}উপাদান অনুযায়ী খুঁজুন{% else %}Explore your ingredients{% endif %}</p>
       <h1 class="lv-heading" id="IngredientsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
       <p>{{ section.settings.intro | escape }}</p>
     </div>
-    <div class="lv-ingredient-grid lv-retail-ingredient-list">
+    <div class="lv-ingredient-grid lv-retail-ingredient-list lv-page-ingredient-grid">
       {% for block in section.blocks %}
         {% liquid
           assign ingredient_query = block.settings.query | default: block.settings.name | url_encode

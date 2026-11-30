@@ -335,7 +335,7 @@
             {{ 'icon-filter.svg' | inline_asset_content }}
           </span>
 
-          {{ 'actions.show_filters' | t }}
+          {% if block_settings.enable_sorting %}{% if request.locale.iso_code == 'bn' %}ফিল্টার ও সাজান{% else %}Filter &amp; sort{% endif %}{% else %}{{ 'actions.show_filters' | t }}{% endif %}
 
           {% if total_active_values > 0 %}
             <div
@@ -368,6 +368,7 @@
       endif
     %}
 
+    <span class="lv-page-mobile-count" role="status">{{ 'content.item_count' | t: count: products_count }}</span>
     <div class="facets-mobile-wrapper facets-controls-wrapper{% if child_count > 1 %} facets-mobile-wrapper--multiple-controls{% endif %}">
       {% if block_settings.enable_filtering == false and block_settings.enable_sorting %}
         <facets-form-component
@@ -498,6 +499,7 @@
             {% endif %}
 
             {% if block_settings.enable_sorting %}
+              <div class="lv-page-drawer-sort">
               {% render 'sorting',
                 results: results,
                 sort_by: sort_by,
@@ -506,6 +508,7 @@
                 should_use_select_on_mobile: should_use_select_on_mobile,
                 section_id: section.id
               %}
+              </div>
             {% endif %}
           </scroll-hint>
         </form>

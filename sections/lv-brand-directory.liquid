@@ -1,14 +1,14 @@
 {% unless request.design_mode %}<script src="{{ 'lavishta-beauty.js' | asset_url }}" type="module"></script>{% endunless %}
 {% assign brands = shop.vendors | sort_natural %}
-<section class="lv-section lv-brands-directory" aria-labelledby="BrandsTitle-{{ section.id }}">
+<section class="lv-section lv-brands-directory lv-page-brand-directory" aria-labelledby="BrandsTitle-{{ section.id }}">
   <div class="lv-container">
-    <div class="lv-page-intro">
+    <header class="lv-page-intro lv-page-brand-masthead">
       <p class="lv-eyebrow">{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড অনুযায়ী বিউটি পণ্য{% else %}Beauty, by brand{% endif %}</p>
       <h1 class="lv-heading" id="BrandsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
       <p>{{ section.settings.intro | escape }}</p>
-    </div>
+    </header>
     <lv-brand-directory data-count-singular="{% if request.locale.iso_code == 'bn' %}__COUNT__টি ব্র্যান্ড{% else %}__COUNT__ brand{% endif %}" data-count-plural="{% if request.locale.iso_code == 'bn' %}__COUNT__টি ব্র্যান্ড{% else %}__COUNT__ brands{% endif %}">
-      <div class="lv-brand-tools" data-lv-brand-controls hidden>
+      <div class="lv-brand-tools lv-page-brand-filters" data-lv-brand-controls hidden>
         <label class="lv-brand-search" for="BrandSearch-{{ section.id }}">
           <span>{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড খুঁজুন{% else %}Find a brand{% endif %}</span>
           <input id="BrandSearch-{{ section.id }}" type="search" placeholder="{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড সার্চ করুন{% else %}Search brands{% endif %}" autocomplete="off" data-lv-brand-search aria-controls="BrandList-{{ section.id }}">
@@ -20,7 +20,7 @@
         </div>
       </div>
     {% if section.blocks.size > 0 %}
-      <div class="lv-featured-brands">
+      <section class="lv-page-brand-featured"><h2 class="lv-heading">{% if request.locale.iso_code == 'bn' %}নির্বাচিত ব্র্যান্ড{% else %}Featured brands{% endif %}</h2><div class="lv-featured-brands">
         {% for block in section.blocks %}
           {% liquid
             assign brand_name = block.settings.brand
@@ -39,13 +39,13 @@
             </a>
           {% endif %}
         {% endfor %}
-      </div>
+      </div></section>
     {% endif %}
-      <p class="lv-brand-count" role="status" aria-live="polite" aria-atomic="true" data-lv-brand-count>{{ brands.size }} {% if request.locale.iso_code == 'bn' %}টি ব্র্যান্ড{% else %}brands{% endif %}</p>
+      <div class="lv-page-brand-index-head"><h2 class="lv-heading">{% if request.locale.iso_code == 'bn' %}সব ব্র্যান্ড{% else %}All brands{% endif %}</h2><p class="lv-brand-count" role="status" aria-live="polite" aria-atomic="true" data-lv-brand-count>{{ brands.size }} {% if request.locale.iso_code == 'bn' %}টি ব্র্যান্ড{% else %}brands{% endif %}</p></div>
       <ul id="BrandList-{{ section.id }}" class="lv-brand-list" role="list">
         {% for brand in brands %}
           <li data-lv-brand-name="{{ brand | escape }}">
-            <a href="{{ brand | url_for_vendor | escape }}">{{ brand | escape }}</a>
+            <a href="{{ brand | url_for_vendor | escape }}"><span>{{ brand | escape }}</span>{% render 'lv-icon', name: 'arrow' %}</a>
           </li>
         {% endfor %}
       </ul>

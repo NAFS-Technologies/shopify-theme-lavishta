@@ -27,7 +27,7 @@ test('retail markup preserves native forms, accessible drawer controls and real 
  assert.match(card,/chosen_variant\.quantity_rule\.min/);
  assert.match(card,/data-lv-quick-view/);
  const shell=await read('snippets/lv-side-menu.liquid');
- assert.ok(shell.indexOf('class="lv-sm-shortcuts"')<shell.indexOf('class="lv-sm-list"'));
+ assert.ok(shell.includes('lv-page-nav-grid')); assert.ok(shell.indexOf('lv-sm-shortcuts')<shell.indexOf('lv-page-nav-grid'));
  assert.match(shell,/aria-labelledby="lv-menu-title"/);
  const layout=await read('layout/theme.liquid');
  assert.match(layout,/lavishta-retail\.css/);

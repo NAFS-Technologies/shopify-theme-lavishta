@@ -9,7 +9,7 @@
 ></div>
 <div class="section section--page-width{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}">
   <div
-    class="spacing-style search-page__header lv-retail-search"
+    class="spacing-style search-page__header lv-retail-search lv-page-search-head"
     style="
       --horizontal-alignment: {{ section.settings.alignment }};
       {% render 'spacing-style', settings: section.settings %}
@@ -22,11 +22,12 @@
     {% endif %}
 
     {% capture heading_text %}
-      <h3>{{ heading_text }}</h3>
+      <h1>{{ heading_text }}</h1>
     {% endcapture %}
 
-    {% content_for 'block', id: 'heading', type: '_heading', text: heading_text %}
-    {% content_for 'block', id: 'search', type: '_search-input' %}
+    <div class="lv-page-search-heading">{% content_for 'block', id: 'heading', type: '_heading', text: heading_text %}{% if search.performed %}<p class="lv-page-search-query">{% if request.locale.iso_code == 'bn' %}অনুসন্ধান{% else %}Results for{% endif %} <strong>“{{ search.terms | escape }}”</strong></p>{% endif %}</div>
+    <div class="lv-page-search-field">{% content_for 'block', id: 'search', type: '_search-input' %}</div>
+    {% unless search.performed %}<nav class="lv-page-search-discover" aria-label="{{ 'lavishta.navigation.discover' | t }}"><a href="{{ routes.all_products_collection_url }}?sort_by=best-selling">{{ 'lavishta.navigation.bestsellers' | t }}</a><a href="{{ routes.all_products_collection_url }}?sort_by=created-descending">{{ 'lavishta.navigation.new' | t }}</a>{% if settings.lv_brands_page != blank %}<a href="{{ settings.lv_brands_page.url }}">{{ 'lavishta.navigation.brands' | t }}</a>{% endif %}</nav>{% endunless %}
   </div>
 </div>
 

@@ -12,51 +12,21 @@
   </div>
 {% endcapture %}
 
+{% capture empty_title %}{% content_for 'block', id: 'cart-page-title', type: '_cart-title', force_empty: true %}{% endcapture %}
+{% capture empty_items %}{% content_for 'block', id: 'cart-page-items', type: '_cart-products', force_empty: true %}{% endcapture %}
+{% capture bag_title %}{% content_for 'block', id: 'cart-page-title', type: '_cart-title' %}{% endcapture %}
+{% capture bag_items %}{% content_for 'block', id: 'cart-page-items', type: '_cart-products' %}{% endcapture %}
+{% capture bag_summary %}{% unless cart.empty? %}{% content_for 'block', id: 'cart-page-summary', type: '_cart-summary' %}{% endunless %}{% endcapture %}
 {% capture cart_items_children %}
   <template id="empty-cart-template">
     <div class="section-background{% if custom_color %} color-custom-{{ section.id }}{% endif %}"></div>
-    <div
-      class="section{% if custom_color %} color-custom-{{ section.id }}{% endif %} section--{{ section.settings.section_width }}"
-    >
-      <div
-        class="cart-page lv-retail-cart spacing-style{% if cart.empty? %} cart-page--empty{% endif %}"
-        style="{% render 'spacing-style', settings: section.settings %}"
-      >
-        <div class="cart-page__title">
-          {%- content_for 'block', id: 'cart-page-title', type: '_cart-title', force_empty: true %}
-        </div>
-        <div class="cart-page__items">
-          {%- content_for 'block', id: 'cart-page-items', type: '_cart-products', force_empty: true %}
-        </div>
-        {{ cart_page_more_blocks_content }}
-      </div>
+    <div class="section section--{{ section.settings.section_width }} lv-page-bag-section spacing-style{% if custom_color %} color-custom-{{ section.id }}{% endif %}" style="{% render 'spacing-style', settings: section.settings %}">
+      {% render 'lv-cart-page-layout', title: empty_title, items: empty_items, extra: cart_page_more_blocks_content, cart_is_empty: true %}
     </div>
   </template>
-
   <div class="section-background{% if custom_color %} color-custom-{{ section.id }}{% endif %}"></div>
-  <div
-    class="section{% if custom_color %} color-custom-{{ section.id }}{% endif %} section--{{ section.settings.section_width }}"
-  >
-    <div
-      class="cart-page lv-retail-cart spacing-style{% if cart.empty? %} cart-page--empty{% endif %}"
-      style="{% render 'spacing-style', settings: section.settings %}"
-    >
-      <div class="cart-page__title">
-        {%- content_for 'block', id: 'cart-page-title', type: '_cart-title' %}
-      </div>
-
-      <div class="cart-page__items">
-        {%- content_for 'block', id: 'cart-page-items', type: '_cart-products' %}
-      </div>
-
-      {%- unless cart.empty? -%}
-        <div class="cart-page__summary">
-          {%- content_for 'block', id: 'cart-page-summary', type: '_cart-summary' -%}
-        </div>
-      {%- endunless -%}
-
-      {{ cart_page_more_blocks_content }}
-    </div>
+  <div class="section section--{{ section.settings.section_width }} lv-page-bag-section spacing-style{% if custom_color %} color-custom-{{ section.id }}{% endif %}" style="{% render 'spacing-style', settings: section.settings %}">
+    {% render 'lv-cart-page-layout', title: bag_title, items: bag_items, summary: bag_summary, extra: cart_page_more_blocks_content, cart_is_empty: cart.empty? %}
   </div>
 {% endcapture %}
 {% render 'cart-items-component', children: cart_items_children, section_id: section.id %}

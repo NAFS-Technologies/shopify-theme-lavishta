@@ -1,11 +1,11 @@
-<section class="lv-section lv-help" aria-labelledby="HelpTitle-{{ section.id }}">
+<section class="lv-section lv-help lv-page-help" aria-labelledby="HelpTitle-{{ section.id }}">
   <div class="lv-container lv-help__layout">
-    <div class="lv-help__intro">
+    <header class="lv-help__intro lv-page-help-head">
       <p class="lv-eyebrow">{% if request.locale.iso_code == 'bn' %}সহায়তার জন্য আমরা আছি{% else %}Here to help{% endif %}</p>
       <h1 class="lv-heading" id="HelpTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
       <p>{{ section.settings.intro | escape }}</p>
       {% if section.settings.contact_url != blank %}<a class="lv-button lv-button--secondary" href="{{ section.settings.contact_url }}">{% if request.locale.iso_code == 'bn' %}Lavishta-র সাথে যোগাযোগ করুন{% else %}Contact Lavishta{% endif %}</a>{% endif %}
-    </div>
+    </header>
     <lv-faq-search class="lv-help__questions" data-result-label="{% if request.locale.iso_code == 'bn' %}__COUNT__টি প্রশ্ন পাওয়া গেছে{% else %}__COUNT__ matching questions{% endif %}">
       <script type="module" src="{{ 'lavishta-support.js' | asset_url }}"></script>
       <div class="lv-faq-tools" data-lv-faq-tools hidden>
@@ -13,6 +13,7 @@
         <div class="lv-faq-search-row"><input type="search" id="LvFaqSearch-{{ section.id }}" data-lv-faq-input placeholder="{% if request.locale.iso_code == 'bn' %}ডেলিভারি, রিটার্ন, পণ্য…{% else %}Delivery, returns, products…{% endif %}" autocomplete="off"><button type="button" data-lv-faq-clear>{% if request.locale.iso_code == 'bn' %}মুছুন{% else %}Clear{% endif %}</button></div>
         <p data-lv-faq-count role="status"></p>
       </div>
+      <div class="lv-page-faq-answers"><h2>{% if request.locale.iso_code == 'bn' %}সাধারণ প্রশ্ন{% else %}Frequently asked questions{% endif %}</h2>
       {% for block in section.blocks %}
         {% if block.settings.answer != blank %}
           <details class="lv-detail" data-lv-faq-question {{ block.shopify_attributes }}{% if forloop.first and section.settings.open_first %} open{% endif %}>
@@ -20,7 +21,7 @@
             <div class="lv-detail__content rte">{{ block.settings.answer }}</div>
           </details>
         {% endif %}
-      {% endfor %}
+      {% endfor %}</div>
       <p data-lv-faq-empty class="lv-list-note" hidden>{% if request.locale.iso_code == 'bn' %}মিল পাওয়া যায়নি। অন্যভাবে খুঁজুন অথবা যোগাযোগ করুন।{% else %}No matching questions. Try a different search or contact us.{% endif %}</p>
       {% if page.content != blank %}<div class="lv-help__extra rte">{{ page.content }}</div>{% endif %}
     </lv-faq-search>

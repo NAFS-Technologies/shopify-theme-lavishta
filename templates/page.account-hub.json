@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main": {
+      "type": "lv-account-hub",
+      "settings": {
+        "heading": "Your beauty space"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

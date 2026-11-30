@@ -10,6 +10,7 @@
   @param {string} media_gallery - Captured HTML for the product media gallery block
   @param {string} product_details - Captured HTML for the product details block
   @param {string} additional_blocks - Captured HTML for additional section blocks
+  @param {boolean} [full_product_page] - Dedicated product purchase page
 
   @example
   {% capture media_gallery %}
@@ -86,7 +87,7 @@
   class="section-background{% if settings.background_color != blank %} color-custom-{{ section_id }}{% endif %}"
 ></div>
 <div
-  class="product-information section section--{{ content_width }} spacing-style{% if settings.background_color != blank %} color-custom-{{ section_id }}{% endif %} relative"
+  class="product-information{% if full_product_page %} lv-page-pdp{% endif %} section section--{{ content_width }} spacing-style{% if settings.background_color != blank %} color-custom-{{ section_id }}{% endif %} relative"
   style="{% render 'spacing-style', settings: settings %} --gap: {{ settings.gap }}px;"
   data-testid="product-information"
 >
@@ -95,7 +96,7 @@
     {% render 'skip-to-content-link', href: product_href, text: 'accessibility.skip_to_product_info' %}
   {% endif %}
   <product-component
-    class="{{ product_grid_class }}"
+    class="{{ product_grid_class }}{% if full_product_page %} lv-page-pdp-grid{% endif %}"
     data-product-grid-content
     {% unless product.id == blank %}
       view-event-payload="{{ product | standard_event_data: 'view' | escape }}"
@@ -104,7 +105,7 @@
     {% assign render_order_array = render_order | split: ',' %}
     {% capture media %}
       <div
-        class="product-information__media"
+        class="product-information__media{% if full_product_page %} lv-page-pdp-gallery{% endif %}"
         data-testid="product-information-media"
       >
         {{ media_gallery }}

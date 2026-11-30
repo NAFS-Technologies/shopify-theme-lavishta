@@ -29,13 +29,13 @@
     ref="dialog"
     on:click="/closeDialogOnClickOutside"
     on:keydown="/closeDialogOnEscapePress"
-    class="search-modal__content dialog-modal"
+    class="search-modal__content dialog-modal lv-page-search-dialog"
     scroll-lock
     aria-labelledby="search-modal-heading"
   >
     <h2
       id="search-modal-heading"
-      class="visually-hidden"
+      class="lv-page-search-dialog-title"
     >
       {{ 'content.search' | t }}
     </h2>
@@ -113,8 +113,8 @@
           </button>
         </div>
 
-        {% render 'lv-search-shortcuts' %}
-        {% if settings.lv_recent_search %}{% render 'lv-search-history' %}{% endif %}
+        <div class="lv-page-search-discovery">{% render 'lv-search-shortcuts' %}
+        {% if settings.lv_recent_search %}{% render 'lv-search-history' %}{% endif %}</div>
         <div class="predictive-search-form__content-wrapper">
           <div
             class="predictive-search-form__content"

@@ -5,11 +5,12 @@
   endif
 -%}
 {%- if bundle_products != blank or request.design_mode -%}
-  <div class="lv-container lv-section">
+  <div class="lv-container lv-section{% if template.name == 'page' %} lv-page-bundle{% endif %}">
     <header class="lv-section-heading"><div><p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p><h2 class="lv-heading">{{ section.settings.heading | escape }}</h2></div></header>
     <p class="lv-list-note">{{ section.settings.description | escape }}</p>
     {%- if bundle_products != blank -%}
       <lv-beauty-bundle data-min-picks="{{ section.settings.min_picks | default: 1 }}" data-max-picks="{{ section.settings.max_picks | default: 0 }}" data-currency="{{ cart.currency.iso_code | escape }}">
+        {% if template.name == 'page' %}<div class="lv-page-bundle-layout">{% endif %}
         <div class="lv-bundle-grid" tabindex="0" role="region" aria-label="{{ section.settings.heading | escape }}">
           {%- for bundle_product in bundle_products limit: 8 -%}
             {% capture item_id %}lv-bundle-{{ section.id }}-{{ forloop.index }}{% endcapture %}
@@ -17,6 +18,7 @@
           {%- endfor -%}
         </div>
         <div class="lv-bundle-footer"><div><p>{% if request.locale.iso_code == 'bn' %}আপনার পছন্দের পণ্য বেছে নিন। প্রযোজ্য ছাড় ব্যাগে যোগ হবে।{% else %}Choose your favourites. Any eligible discounts are applied in your bag.{% endif %}</p>{% render 'lv-bundle-total' %}</div><button type="button" class="lv-button" data-lv-bundle-add hidden>{% if request.locale.iso_code == 'bn' %}পণ্য বেছে নিন{% else %}Choose your products{% endif %}</button></div>
+        {% if template.name == 'page' %}</div>{% endif %}
         <p class="lv-commerce-error" data-lv-bundle-error role="alert" tabindex="-1" hidden></p>
         <noscript><p>Visit each product above to select your options and add it to your bag.</p></noscript>
       </lv-beauty-bundle>
