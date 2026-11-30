@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "type": "footer",
   "name": "Lavishta footer",
@@ -11,7 +20,9 @@
         "description": "The beauty brands you love, and the discoveries you will come back for. Skincare, makeup and everyday essentials, all in one place.",
         "store_heading": "Visit Lavishta",
         "store_text": "Experience Zone\nGulshan, Dhaka",
-        "show_payment_icons": true
+        "show_payment_icons": true,
+        "help_menu": "lavishta-help",
+        "shop_menu": "lavishta-shopping"
       }
     }
   },

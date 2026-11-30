@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
@@ -197,7 +206,8 @@
           "type": "collection",
           "settings": {
             "label": "Discover beauty",
-            "link_label": "Explore the collection"
+            "link_label": "Explore the collection",
+            "collection": "lavishta-pilot"
           }
         },
         "collection_2": {
@@ -326,7 +336,8 @@
             "caption": "Explore brightening skincare",
             "tone": "peach",
             "icon": "glow",
-            "search_term": "niacinamide"
+            "search_term": "niacinamide",
+            "collection": "niacinamide"
           }
         },
         "concern_4": {
@@ -366,7 +377,10 @@
           "settings": {
             "heading": "Cleanse",
             "description": "Find a cleanser you enjoy using.",
-            "search_term": "cleanser"
+            "search_term": "cleanser",
+            "products": [
+              "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml"
+            ]
           }
         },
         "hydrate": {
@@ -374,7 +388,10 @@
           "settings": {
             "heading": "Hydrate",
             "description": "Explore toners and essences.",
-            "search_term": "toner"
+            "search_term": "toner",
+            "products": [
+              "byoma-hydrating-milky-toner-150ml"
+            ]
           }
         },
         "moisturise": {
@@ -390,7 +407,10 @@
           "settings": {
             "heading": "Protect",
             "description": "Finish your daytime routine with sunscreen.",
-            "search_term": "sunscreen"
+            "search_term": "sunscreen",
+            "products": [
+              "round-lab-birch-juice-mild-up-sunscreen-50ml"
+            ]
           }
         }
       },

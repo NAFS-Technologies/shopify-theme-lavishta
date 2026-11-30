@@ -1,16 +1,69 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
       "type": "lv-routine",
       "blocks": {
-        "cleanse": {"type": "step", "settings": {"heading": "Cleanse", "description": "Find a cleanser you enjoy using.", "search_term": "cleanser"}},
-        "hydrate": {"type": "step", "settings": {"heading": "Hydrate", "description": "Explore toners and essences.", "search_term": "toner"}},
-        "moisturise": {"type": "step", "settings": {"heading": "Moisturise", "description": "Choose your daily moisturiser.", "search_term": "moisturizer"}},
-        "protect": {"type": "step", "settings": {"heading": "Protect", "description": "Finish your daytime routine with sunscreen.", "search_term": "sunscreen"}}
+        "cleanse": {
+          "type": "step",
+          "settings": {
+            "heading": "Cleanse",
+            "description": "Find a cleanser you enjoy using.",
+            "search_term": "cleanser",
+            "products": [
+              "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml"
+            ]
+          }
+        },
+        "hydrate": {
+          "type": "step",
+          "settings": {
+            "heading": "Hydrate",
+            "description": "Explore toners and essences.",
+            "search_term": "toner",
+            "products": [
+              "byoma-hydrating-milky-toner-150ml"
+            ]
+          }
+        },
+        "moisturise": {
+          "type": "step",
+          "settings": {
+            "heading": "Moisturise",
+            "description": "Choose your daily moisturiser.",
+            "search_term": "moisturizer"
+          }
+        },
+        "protect": {
+          "type": "step",
+          "settings": {
+            "heading": "Protect",
+            "description": "Finish your daytime routine with sunscreen.",
+            "search_term": "sunscreen",
+            "products": [
+              "round-lab-birch-juice-mild-up-sunscreen-50ml"
+            ]
+          }
+        }
       },
-      "block_order": ["cleanse", "hydrate", "moisturise", "protect"],
+      "block_order": [
+        "cleanse",
+        "hydrate",
+        "moisturise",
+        "protect"
+      ],
       "settings": {}
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }
