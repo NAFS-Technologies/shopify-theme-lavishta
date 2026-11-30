@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeFacetText, facetMatches, buildDiscoveryURL } from '../assets/lavishta-experience-model.js';
+import { normalizeFacetText, facetMatches, buildDiscoveryURL, isFinderFilter } from '../assets/lavishta-experience-model.js';
 
 test('facet search ignores case, extra whitespace and accents without changing native values', () => {
   assert.equal(normalizeFacetText('  CÉRAve  '), 'cerave');
@@ -26,4 +26,12 @@ test('discovery URL preserves actual native filter values and locale path', () =
 test('discovery URL rejects destinations outside the store and collection pages', () => {
   assert.throws(() => buildDiscoveryURL('https://other.test/collections/a', [], 'https://shop.test'));
   assert.throws(() => buildDiscoveryURL('/cart', [], 'https://shop.test'));
+});
+
+test('shade finder uses only real shade option names and optional vendor',()=>{
+ assert.equal(isFinderFilter('filter.v.option.Color','shade'),true);
+ assert.equal(isFinderFilter('filter.v.option.size','shade'),false);
+ assert.equal(isFinderFilter('filter.p.vendor','shade',false),false);
+ assert.equal(isFinderFilter('filter.p.m.lavishta.concerns','beauty'),true);
+ assert.equal(isFinderFilter('filter.p.vendor','budget'),false);
 });

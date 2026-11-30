@@ -29,6 +29,7 @@ async function mount(markup = '', options = {}) {
   dom.window.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new dom.window.Event('close')); };
   let source = await readFile(commercePath, 'utf8');
   source = source.replace("'./lavishta-commerce-model.js'", JSON.stringify(modelURL));
+  source = source.replace("'./lavishta-premium-model.js'", JSON.stringify(new URL('../assets/lavishta-premium-model.js', import.meta.url).href));
   // Keep the actual runtime and model. Only Horizon's shared scroll owner dependency is isolated.
   const utilityURL = `data:text/javascript,${encodeURIComponent('export const lockScroll = owner => globalThis.__lvLocks.add(owner); export const unlockScroll = owner => globalThis.__lvLocks.delete(owner);')}`;
   source = source.replace("'@theme/utilities'", JSON.stringify(utilityURL));
@@ -245,4 +246,15 @@ test('quick view failure leaves a real product link and restores focus', async (
     dialog.querySelector('[data-lv-close]').click();
     assert.equal(page.document.activeElement, opener);
   } finally { await page.dispose(); }
+});
+
+test('comparison differences switch keeps only distinct displayed values and is reversible',async()=>{
+  const fragment=(handle,price)=>`<div data-lv-product-fragment data-handle="${handle}"><template data-lv-comparison><div data-lv-product-heading>${handle}</div><span data-lv-field="Brand">Same brand</span><span data-lv-field="Price">${price}</span></template></div>`;
+  const page=await mount('<lv-saved-products data-mode="compare"><p data-lv-list-status></p><div data-lv-list-content></div><div data-lv-list-empty hidden></div></lv-saved-products>',{storage:{'lavishta:v1:compare':'["serum","cream"]'},fetch:async url=>({ok:true,text:async()=>String(url).includes('/serum?')?fragment('serum','100'):fragment('cream','200')})});
+  try{await tick();const button=page.document.querySelector('.lv-comparison-toggle');assert.ok(button);const rows=[...page.document.querySelectorAll('tbody tr')];assert.equal(rows.length,9);button.click();assert.equal(button.getAttribute('aria-pressed'),'true');assert.deepEqual(rows.filter(row=>!row.hidden).map(row=>row.firstElementChild.textContent),['Price']);button.click();assert.equal(rows.filter(row=>!row.hidden).length,9);}finally{await page.dispose()}
+});
+test('quick view updates actual compare price and selected detail link',async()=>{
+ const fragment=quickFragment.replace('<p data-lv-quick-price>100</p>','<p data-lv-quick-price>100</p><span data-lv-quick-original hidden><s></s></span><a data-lv-quick-detail href="/bn/products/serum">Details</a>').replace('data-price="250"','data-price="250" data-compare-price="300"');
+ const page=await mount(quickMarkup,{fetch:async()=>({ok:true,text:async()=>fragment})});
+ try{page.document.querySelector('[data-lv-quick-view]').click();await tick();const dialog=page.document.querySelector('dialog');const select=dialog.querySelector('select');select.value='43';select.dispatchEvent(new page.window.Event('change',{bubbles:true}));assert.equal(dialog.querySelector('[data-lv-quick-original]').hidden,false);assert.equal(dialog.querySelector('s').textContent,'300');assert.match(dialog.querySelector('[data-lv-quick-detail]').href,/variant=43/);select.value='42';select.dispatchEvent(new page.window.Event('change',{bubbles:true}));assert.equal(dialog.querySelector('[data-lv-quick-original]').hidden,true);}finally{await page.dispose()}
 });

@@ -1,6 +1,9 @@
 <div
   hidden
   data-lv-commerce-config
+  data-locale="{{ request.locale.iso_code | escape }}"
+  data-currency="{{ cart.currency.iso_code | default: localization.country.currency.iso_code | escape }}"
+  data-compare-differences="{{ settings.lv_compare_differences }}"
   data-copy-load-preview="{{ 'lavishta.shopping.load_preview' | t | escape }}"
   data-copy-failed-preview="{{ 'lavishta.shopping.failed_preview' | t | escape }}"
   data-copy-open-product="{{ 'lavishta.shopping.open_product' | t | escape }}"

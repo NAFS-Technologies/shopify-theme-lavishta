@@ -1,4 +1,4 @@
-import { facetMatches, buildDiscoveryURL } from './lavishta-experience-model.js';
+import { facetMatches, buildDiscoveryURL, isFinderFilter } from './lavishta-experience-model.js';
 import { campaignActive } from './lavishta-refinement-model.js';
 
 class FacetSearch extends HTMLElement {
@@ -87,20 +87,8 @@ class DiscoveryFinder extends HTMLElement {
       const html = new DOMParser().parseFromString(await response.text(), 'text/html');
       if (signal.aborted) return;
 
-      const names = new Set();
-      if (this.dataset.mode !== 'budget') {
-        names.add('filter.p.product_type');
-        names.add('filter.p.m.lavishta.routine_step');
-        if (this.dataset.showBrand === 'true') names.add('filter.p.vendor');
-      }
-      if (this.dataset.mode === 'beauty') {
-        names.add('filter.p.m.lavishta.skin_types');
-        names.add('filter.p.m.lavishta.concerns');
-        names.add('filter.p.m.lavishta.key_ingredients');
-      }
-
       const fields = [...html.querySelectorAll('.lv-finder__fields select')]
-        .filter(select => names.has(select.name))
+        .filter(select => isFinderFilter(select.name,this.dataset.mode,this.dataset.showBrand === 'true'))
         .map(select => select.closest('label'));
       const budget = this.dataset.showBudget === 'true' ? html.querySelector('[data-lv-budget-input]') : null;
       if (budget) fields.push(budget.closest('label'));

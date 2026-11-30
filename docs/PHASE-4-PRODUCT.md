@@ -1,0 +1,5 @@
+# Phase 4 — collections and PDP
+
+Native Shopify filtering, variant and media interactions remain authoritative. Filter operations receive a race-safe busy state; existing results are not replaced by fabricated data. Quick view uses actual selected-variant prices and compare-at prices, quantity rules and the selected variant link. Comparison can show all displayed fields or only distinct values; missing information is not evidence of equivalent formulas. This is a UI comparison, not a product or medical assessment.
+
+The new page.shade-finder template uses actual shade/color/colour variant filters from a selected makeup collection. The server-rendered static finder endpoint exposes supported filters to the existing Admin-supplied async finder loading mechanism. No inferred undertone or skin-tone match. Populate approved swatches and correct mislabeled size options at source before promoting the page. Filter ordering is Shopify's; global sold-out-last requires catalog merchandising or a suitable app.

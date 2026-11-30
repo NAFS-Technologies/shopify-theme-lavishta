@@ -169,3 +169,30 @@
  .lv-theme .lv-native-card-actions .lv-icon-button{min-width:36px;width:36px;height:40px;min-height:40px;padding:8px}
  .lv-theme .lv-card__title{min-height:2.9em}
 }
+
+/* Native listing and PDP: stable loading, legible controls, responsive purchase area. */
+.lv-theme results-list{position:relative}
+.lv-theme results-list[aria-busy="true"] .product-grid{opacity:.7;transition:opacity 180ms ease}
+.lv-theme results-list[aria-busy="true"]::before{content:"";position:sticky;display:block;top:0;height:2px;background:var(--lv-accent);z-index:3}
+.lv-theme .facets__summary{border-radius:4px;font-size:.875rem}
+.lv-theme .facets__panel-content{border-radius:4px}
+.lv-theme .facets__inputs-list-item{padding-block:2px}
+.lv-theme .product-information__grid .product-details{min-width:0}
+.lv-theme .product-information__grid .product-details h1{font-size:clamp(1.5rem,2.4vw,2.25rem);font-weight:650;line-height:1.22;overflow-wrap:anywhere}
+.lv-theme .product-information__media{border-radius:4px}
+.lv-theme .product-information__grid .product-details .variant-option__button-label{border-radius:4px}
+.lv-theme .product-information__grid .product-details .product-form-buttons button{min-height:48px;border-radius:4px}
+.lv-theme .lv-shade-choice{max-width:120px;overflow-wrap:anywhere}
+.lv-theme .lv-shade-choice:has(input:checked){box-shadow:0 0 0 1px var(--lv-accent)}
+.lv-quick-pricing{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lv-quick-pricing s{font-size:.875rem;color:var(--lv-muted)}
+.lv-quick-pricing [hidden],.lv-comparison-note[hidden],.lv-comparison-table tr[hidden]{display:none!important}
+.lv-comparison-tools{display:flex;align-items:center;flex-wrap:wrap;gap:12px;position:sticky;inset-inline-start:0;width:fit-content;max-width:100%;margin:0 0 12px}
+.lv-comparison-toggle{background:white;color:var(--lv-ink);border:1px solid var(--lv-border-strong);border-radius:4px;padding:10px 16px;min-height:44px;font:inherit;font-size:.85rem;font-weight:650;cursor:pointer}
+.lv-comparison-toggle[aria-pressed="true"]{border-color:var(--lv-accent);color:var(--lv-accent);background:var(--lv-soft)}
+.lv-comparison-note{margin:0;color:var(--lv-muted);font-size:.82rem}
+.lv-theme .lv-comparison-table{font-variant-numeric:tabular-nums}
+.lv-theme .lv-comparison-table th:first-child{background:#f7f6f7;min-width:100px}
+.lv-theme .lv-comparison-product__image{height:clamp(90px,16vw,160px)}
+@media(max-width:749px){.lv-theme .product-information__grid .product-details h1{font-size:1.5rem}.lv-theme .lv-shade-choice{max-width:100px}.lv-theme .lv-quick-view-dialog{max-height:calc(100dvh - 24px)}}
+@media(prefers-reduced-motion:reduce){.lv-theme results-list[aria-busy="true"] .product-grid{transition:none}}
