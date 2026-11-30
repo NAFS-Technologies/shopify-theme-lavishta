@@ -22,7 +22,7 @@ for (const file of files) {
     const match = text.match(/{%-?\s*schema\s*-?%}([\s\S]*?){%-?\s*endschema\s*-?%}/);
     if (match) schemas.set(file, json(match[1], file));
   }
-  if (file.startsWith('assets/lavishta') && file.endsWith('.js')) {
+  if (file.startsWith('assets/') && file.endsWith('.js')) {
     const result = spawnSync(process.execPath, ['--check', path.join(root, file)], { encoding: 'utf8' });
     if (result.status !== 0) problems.push(`${file}: ${result.stderr}`);
   }
@@ -97,4 +97,4 @@ if (!upstream.includes('Shopify Inc.') || !upstream.includes('services engagemen
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exitCode = 1;
-} else console.log(`Validated ${files.length} theme files, ${schemas.size} Liquid schemas and ${settingsChecked} setting values. Custom JavaScript syntax passed.`);
+} else console.log(`Validated ${files.length} theme files, ${schemas.size} Liquid schemas and ${settingsChecked} setting values. Asset JavaScript syntax passed.`);

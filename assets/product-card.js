@@ -574,7 +574,7 @@ export class ProductCard extends ProductCardLink {
     if (!productCardAnchor) return;
 
     const infiniteResultsList = this.closest('results-list[infinite-scroll="true"]');
-    if (!window.Shopify.designMode && infiniteResultsList) {
+    if (!window.Shopify.designMode && (infiniteResultsList || (window.matchMedia('(max-width: 749px)').matches && this.closest('results-list')))) {
       const url = new URL(window.location.href);
       const parent = this.closest('li');
       url.hash = productCardAnchor;
@@ -587,7 +587,7 @@ export class ProductCard extends ProductCardLink {
         // body rather than just its link. Do not overwrite state asynchronously.
         const targetLink = event.target.closest('a[href]');
         const destination = new URL(targetLink?.href || link.href,location.href);
-        if (parent && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && (!targetLink || targetLink.target !== '_blank') && destination.origin === location.origin && /\\/products\\/[^/]+\\/?$/.test(destination.pathname)) {
+        if (parent && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && (!targetLink || targetLink.target !== '_blank') && destination.origin === location.origin && /\/products\/[^/]+\/?$/.test(destination.pathname)) {
           const next = catalogReturn(location.href,parent.dataset.productId,Number(parent.dataset.page),parent.getBoundingClientRect().top);
           if (next) {
             try { history.replaceState({...((history.state && typeof history.state==='object')?history.state:{}),lvCatalogAnchor:next.anchor,scrollTop:document.scrollingElement?.scrollTop || 0},'',next.url); } catch { /* native navigation remains available */ }

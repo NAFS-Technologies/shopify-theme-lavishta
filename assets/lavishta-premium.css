@@ -411,3 +411,8 @@
   .lv-theme .lv-store-location__actions a{flex-basis:100%}
 }
 @media(prefers-reduced-motion:reduce){.lv-theme .cart-items__table-row[aria-busy="true"]{transition:none}}
+
+/* Compact mobile gutters must match rail bleed to avoid document overflow. */
+@media(max-width:359px){
+  .lv-theme :is(.lv-categories__rail,.lv-product-rail,.lv-brands__rail){margin-inline-end:-12px;padding-inline-end:12px}
+}
