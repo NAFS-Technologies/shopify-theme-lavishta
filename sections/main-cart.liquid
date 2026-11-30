@@ -21,12 +21,12 @@
   <template id="empty-cart-template">
     <div class="section-background{% if custom_color %} color-custom-{{ section.id }}{% endif %}"></div>
     <div class="section section--{{ section.settings.section_width }} lv-page-bag-section spacing-style{% if custom_color %} color-custom-{{ section.id }}{% endif %}" style="{% render 'spacing-style', settings: section.settings %}">
-      {% render 'lv-cart-page-layout', title: empty_title, items: empty_items, extra: cart_page_more_blocks_content, empty: true %}
+      {% render 'lv-cart-page-layout', title: empty_title, items: empty_items, extra: cart_page_more_blocks_content, cart_is_empty: true %}
     </div>
   </template>
   <div class="section-background{% if custom_color %} color-custom-{{ section.id }}{% endif %}"></div>
   <div class="section section--{{ section.settings.section_width }} lv-page-bag-section spacing-style{% if custom_color %} color-custom-{{ section.id }}{% endif %}" style="{% render 'spacing-style', settings: section.settings %}">
-    {% render 'lv-cart-page-layout', title: bag_title, items: bag_items, summary: bag_summary, extra: cart_page_more_blocks_content, empty: cart.empty? %}
+    {% render 'lv-cart-page-layout', title: bag_title, items: bag_items, summary: bag_summary, extra: cart_page_more_blocks_content, cart_is_empty: cart.empty? %}
   </div>
 {% endcapture %}
 {% render 'cart-items-component', children: cart_items_children, section_id: section.id %}
