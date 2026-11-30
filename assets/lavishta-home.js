@@ -134,7 +134,7 @@ class LavishtaHero extends HTMLElement {
     if (!this.pauseButton) return;
     const paused = this.userPaused || this.reducedMotion.matches;
     this.pauseButton.setAttribute('aria-pressed', String(paused));
-    this.pauseButton.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+    this.pauseButton.setAttribute('aria-label', paused ? (this.pauseButton.dataset.playLabel || 'Play slideshow') : (this.pauseButton.dataset.pauseLabel || 'Pause slideshow'));
     this.pauseButton.querySelector('[data-lv-pause-icon]').textContent = paused ? '▷' : 'Ⅱ';
     this.pauseButton.hidden = this.reducedMotion.matches;
   }

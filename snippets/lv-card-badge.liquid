@@ -1,0 +1,19 @@
+{% doc %}
+  One accurate sale badge contract for native and custom product cards.
+  @param {product} product - Product.
+  @param {string} class_name - Badge class.
+  @param {string} sold_class - Sold-out appearance class.
+  @param {string} [sale_class] - Sale appearance class.
+{% enddoc %}
+{% liquid
+  assign exact_sale = false
+  if product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price
+    assign exact_sale = true
+  endif
+%}
+{% if product.available == false %}
+  <span class="{{ class_name }} {{ sold_class }}">{{ 'lavishta.shopping.sold_out' | t }}</span>
+{% elsif exact_sale %}
+  {% assign saving = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | floor %}
+  <span class="{{ class_name }} {{ sale_class }}">{% if settings.lv_card_sale_percent and saving > 0 %}−{{ saving }}%{% else %}{{ 'lavishta.shopping.sale' | t }}{% endif %}</span>
+{% endif %}

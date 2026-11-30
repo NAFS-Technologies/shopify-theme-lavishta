@@ -60,7 +60,7 @@
 %}
 
 <product-card
-  class="product-card size-style"
+  class="product-card size-style{% if product != blank and product.available == false %} lv-card--sold-out{% endif %}"
   style="{% render 'size-style', settings: block_settings %}"
   data-product-id="{{ product.id }}"
   id="product-card-{{ block.id }}"
@@ -116,7 +116,7 @@
     {% if product != blank %}
       {% unless children contains 'lv-card__rating' or children contains 'rating-count' or children contains 'rating-wrapper' %}{% render 'lv-card-rating', product: product %}{% endunless %}
       {% render 'lv-product-promo-label', product: product %}
-      <div class="lv-native-card-actions">{% render 'lv-product-actions', product: product, quick_view: true %}</div>
+      {% if settings.lv_quick_view or settings.lv_wishlist or settings.lv_compare %}<div class="lv-native-card-actions">{% render 'lv-product-actions', product: product, quick_view: true %}</div>{% endif %}
     {% endif %}
   </div>
 </product-card>
