@@ -41,25 +41,184 @@
 </div>
 {% schema %}
 {
-  "name":"Lavishta routine builder","tag":"section","max_blocks":6,
-  "settings":[
-    {"type":"text","id":"eyebrow","label":"Eyebrow","default":"Make it your routine"},
-    {"type":"text","id":"heading","label":"Heading","default":"A few good essentials."},
-    {"type":"text","id":"description","label":"Description","default":"Build a considered routine around the products that work for you."},
-    {"type":"text","id":"routine_label","label":"Routine label","default":"Everyday essentials"}
+  "name": "Lavishta routine builder",
+  "tag": "section",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Make it your routine"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "A few good essentials."
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "Description",
+      "default": "Build a considered routine around the products that work for you."
+    },
+    {
+      "type": "text",
+      "id": "routine_label",
+      "label": "Routine label",
+      "default": "Everyday essentials"
+    }
   ],
-  "blocks":[{"type":"step","name":"Routine step","settings":[
-    {"type":"text","id":"heading","label":"Step name","default":"Cleanse"},
-    {"type":"text","id":"description","label":"Description","default":"Start with a fresh face."},
-    {"type":"product_list","id":"products","label":"Product choices","limit":3},
-    {"type":"collection","id":"collection","label":"Browse collection when no products are selected"},
-    {"type":"text","id":"search_term","label":"Fallback search term","default":"cleanser"}
-  ]}],
-  "presets":[{"name":"Lavishta routine builder","blocks":[
-    {"type":"step","settings":{"heading":"Cleanse","description":"Find a cleanser you enjoy using.","search_term":"cleanser"}},
-    {"type":"step","settings":{"heading":"Hydrate","description":"Explore toners and essences.","search_term":"toner"}},
-    {"type":"step","settings":{"heading":"Moisturise","description":"Choose your daily moisturiser.","search_term":"moisturizer"}},
-    {"type":"step","settings":{"heading":"Protect","description":"Finish your daytime routine with sunscreen.","search_term":"sunscreen"}}
-  ]}]
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Routine step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Step name",
+          "default": "Cleanse"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Description",
+          "default": "Start with a fresh face."
+        },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "Product choices",
+          "limit": 3
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Browse collection when no products are selected"
+        },
+        {
+          "type": "text",
+          "id": "search_term",
+          "label": "Fallback search term",
+          "default": "cleanser"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lavishta routine builder",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "heading": "Cleanse",
+            "description": "Find a cleanser you enjoy using.",
+            "search_term": "cleanser"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "heading": "Hydrate",
+            "description": "Explore toners and essences.",
+            "search_term": "toner"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "heading": "Moisturise",
+            "description": "Choose your daily moisturiser.",
+            "search_term": "moisturizer"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "heading": "Protect",
+            "description": "Finish your daytime routine with sunscreen.",
+            "search_term": "sunscreen"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lavishta AM routine",
+      "settings": {
+        "heading": "Build your morning routine",
+        "routine_label": "Morning"
+      },
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "heading": "Cleanse",
+            "description": "Choose your morning cleanser.",
+            "search_term": "cleanser"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "heading": "Hydrate",
+            "description": "Explore toners and essences.",
+            "search_term": "toner"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "heading": "Moisturize",
+            "description": "Choose a moisturizer.",
+            "search_term": "moisturizer"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "heading": "Protect",
+            "description": "Finish with sunscreen.",
+            "search_term": "sunscreen"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lavishta PM routine",
+      "settings": {
+        "heading": "Build your evening routine",
+        "routine_label": "Evening"
+      },
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "heading": "Cleanse",
+            "description": "Choose a cleanser.",
+            "search_term": "cleanser"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "heading": "Treat",
+            "description": "Explore treatments based on your needs and product directions.",
+            "search_term": "serum"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "heading": "Moisturize",
+            "description": "Finish with your moisturizer.",
+            "search_term": "moisturizer"
+          }
+        }
+      ]
+    }
+  ]
 }
 {% endschema %}

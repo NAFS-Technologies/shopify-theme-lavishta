@@ -17,3 +17,18 @@ export function remainingUnits(end, now) {
   const seconds = Math.ceil((end - now) / 1000);
   return [Math.floor(seconds / 86400), Math.floor(seconds % 86400 / 3600), Math.floor(seconds % 3600 / 60), seconds % 60];
 }
+
+export function campaignActive(start, end, now) {
+  if (!Number.isFinite(now)) return false;
+  const starts = start ? campaignDeadline(start) : null;
+  const ends = end ? campaignDeadline(end) : null;
+  if ((start && starts === null) || (end && ends === null)) return false;
+  if (starts !== null && ends !== null && ends <= starts) return false;
+  return (starts === null || now >= starts) && (ends === null || now < ends);
+}
+export function campaignSeen(value, frequency, now) {
+  if (frequency !== 'day') return value === 'seen';
+  if (value === null || value === '') return false;
+  const seenAt = Number(value);
+  return Number.isFinite(seenAt) && seenAt > 0 && (now < seenAt || now - seenAt < 86400000);
+}
