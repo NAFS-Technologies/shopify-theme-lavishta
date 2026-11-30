@@ -1,11 +1,23 @@
-<header class="lv-container lv-retail-catalog-heading">
-  <h1>{{ collection.title | escape }}</h1>
-  {% if collection.description != blank %}
-    <details{% if section.settings.open_description %} open{% endif %}>
-      <summary>{% if request.locale.iso_code == 'bn' %}বিস্তারিত{% else %}About this collection{% endif %}</summary>
-      <div class="rte">{{ collection.description }}</div>
-    </details>
-  {% endif %}
+{% liquid
+  assign catalog_image = collection.image
+  assign catalog_kind = template.suffix
+%}
+<header class="lv-container lv-retail-catalog-heading lv-page-catalog-head">
+  <div class="lv-page-catalog-intro{% if catalog_image != blank %} lv-page-catalog-intro--image{% endif %}{% if catalog_kind == 'brand' %} lv-page-catalog-intro--brand{% endif %}">
+    <div class="lv-page-catalog-copy">
+      {% if catalog_kind == 'brand' %}<p class="lv-page-kicker">{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড স্টোর{% else %}Brand store{% endif %}</p>{% elsif catalog_kind == 'ingredient' %}<p class="lv-page-kicker">{% if request.locale.iso_code == 'bn' %}উপাদান অনুযায়ী{% else %}Shop by ingredient{% endif %}</p>{% endif %}
+      <h1>{{ collection.title | escape }}</h1>
+      {% if collection.description != blank %}
+        {% if section.settings.open_description %}
+          <div class="lv-page-catalog-description rte">{{ collection.description }}</div>
+        {% else %}
+          <details class="lv-page-catalog-description"><summary>{% if request.locale.iso_code == 'bn' %}বিস্তারিত{% else %}About this collection{% endif %}{% render 'lv-icon', name: 'chevron' %}</summary><div class="rte">{{ collection.description }}</div></details>
+        {% endif %}
+      {% endif %}
+      {% if catalog_kind == 'brand' and settings.lv_brands_page != blank %}<a class="lv-text-link" href="{{ settings.lv_brands_page.url }}">{% if request.locale.iso_code == 'bn' %}সব ব্র্যান্ড{% else %}All brands{% endif %}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
+    </div>
+    {% if catalog_image != blank %}<div class="lv-page-catalog-art">{{ catalog_image | image_url: width: 960 | image_tag: widths: '320, 480, 720, 960', sizes: '(min-width: 750px) 360px, 35vw', loading: 'eager', alt: '' }}</div>{% endif %}
+  </div>
 </header>
 {% schema %}
 {"name":"Collection heading","enabled_on":{"templates":["collection"]},"settings":[{"type":"checkbox","id":"open_description","label":"Show collection description","default":false}],"presets":[{"name":"Collection heading"}]}

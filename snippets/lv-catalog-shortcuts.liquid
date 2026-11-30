@@ -1,0 +1,36 @@
+{% doc %}
+  Shortcut row using Shopify's native filter URLs, including current query and filter state.
+  @param {object} results - Collection or search result object
+{% enddoc %}
+{% liquid
+  assign shortcut_filter = blank
+  for filter in results.filters
+    if filter.type == 'list' and filter.param_name == 'filter.p.product_type'
+      assign shortcut_filter = filter
+      break
+    endif
+  endfor
+  if shortcut_filter == blank
+    for filter in results.filters
+      if filter.type == 'list' and filter.param_name == 'filter.p.m.lavishta.concerns'
+        assign shortcut_filter = filter
+        break
+      endif
+    endfor
+  endif
+%}
+{% if shortcut_filter != blank and shortcut_filter.values.size > 1 %}
+  <nav class="lv-page-catalog-shortcuts" aria-label="{{ shortcut_filter.label | escape }}">
+    <span class="lv-page-shortcut-label">{{ shortcut_filter.label | escape }}</span>
+    <ul role="list">
+      {% assign visible_values = 0 %}
+      {% for value in shortcut_filter.values %}
+        {% if value.count > 0 or value.active %}
+          <li><a href="{% if value.active %}{{ value.url_to_remove | escape }}{% else %}{{ value.url_to_add | escape }}{% endif %}"{% if value.active %} aria-current="true"{% endif %}>{{ value.label | escape }}{% if value.active %}{% render 'lv-icon', name: 'close' %}{% endif %}</a></li>
+          {% assign visible_values = visible_values | plus: 1 %}
+          {% if visible_values >= 10 %}{% break %}{% endif %}
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </nav>
+{% endif %}
