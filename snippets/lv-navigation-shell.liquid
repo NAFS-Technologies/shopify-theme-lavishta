@@ -1,7 +1,7 @@
 {% assign navigation_brand_name = settings.lv_wordmark | default: shop.name %}
 {% if settings.lv_custom_navigation %}
-  <dialog id="lv-menu-dialog" class="lv-menu-dialog lv-dialog" aria-labelledby="lv-menu-title" data-lv-native-dialog>
-    <div class="lv-dialog-heading"><p id="lv-menu-title" class="lv-wordmark">{{ navigation_brand_name | escape }}</p><button type="button" class="lv-icon-button" data-lv-dialog-close aria-label="{{ 'lavishta.actions.close' | t }}">{% render 'lv-icon', name: 'close' %}</button></div>
+  <dialog id="lv-menu-dialog" class="lv-menu-dialog lv-dialog" aria-labelledby="lv-menu-title" data-lv-native-dialog data-lv-menu-explore="{{ 'lavishta.navigation.explore' | t | escape }}">
+    <div class="lv-dialog-heading"><button type="button" class="lv-icon-button" data-lv-menu-back hidden aria-label="{{ 'actions.back' | t | escape }}">{% render 'lv-icon', name: 'chevron' %}</button><p id="lv-menu-title" class="lv-wordmark">{{ navigation_brand_name | escape }}</p><p id="lv-menu-panel-title" data-lv-menu-panel-title hidden></p><button type="button" class="lv-icon-button" data-lv-dialog-close aria-label="{{ 'lavishta.actions.close' | t }}">{% render 'lv-icon', name: 'close' %}</button></div>
     <form action="{{ routes.search_url }}" method="get" role="search" class="lv-drawer-search"><label class="visually-hidden" for="lv-menu-search">{{ 'lavishta.navigation.search' | t }}</label><input id="lv-menu-search" name="q" type="search" placeholder="{{ 'lavishta.navigation.search_placeholder' | t }}" required><input type="hidden" name="type" value="product"><button class="lv-icon-button" type="submit" aria-label="{{ 'lavishta.navigation.search' | t }}">{% render 'lv-icon', name: 'search' %}</button></form>
     <nav aria-label="{{ 'lavishta.navigation.main' | t }}">{% render 'lv-navigation-links', mode: 'mobile' %}</nav>
     <div class="lv-menu-utility">{% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">{% render 'lv-icon', name: 'account' %}{{ 'lavishta.navigation.account' | t }}</a>{% endif %}{% if settings.lv_store_page != blank %}<a href="{{ settings.lv_store_page.url }}">{% render 'lv-icon', name: 'pin' %}{{ 'lavishta.navigation.visit' | t }}</a>{% endif %}</div>
@@ -24,9 +24,9 @@
 {% if settings.lv_mobile_navigation %}
   <nav class="lv-mobile-bar" aria-label="{{ 'lavishta.navigation.quick' | t }}">
     <a href="{{ routes.root_url }}" {% if template.name == 'index' %}aria-current="page"{% endif %}>{% render 'lv-icon', name: 'home' %}<span>{{ 'lavishta.navigation.home' | t }}</span></a>
-    <a href="{{ routes.all_products_collection_url }}" {% if settings.lv_custom_navigation %}data-lv-dialog="lv-menu-dialog" aria-haspopup="dialog"{% endif %}>{% render 'lv-icon', name: 'menu' %}<span>{{ 'lavishta.navigation.shop' | t }}</span></a>
-    <a href="{{ routes.search_url }}" data-lv-search>{% render 'lv-icon', name: 'search' %}<span>{{ 'lavishta.navigation.search' | t }}</span></a>
+    <a href="{{ routes.all_products_collection_url }}" {% if template.name == 'collection' or template.name == 'list-collections' %}aria-current="page"{% endif %} {% if settings.lv_custom_navigation %}data-lv-dialog="lv-menu-dialog" aria-haspopup="dialog" aria-controls="lv-menu-dialog"{% endif %}>{% render 'lv-icon', name: 'menu' %}<span>{{ 'lavishta.navigation.shop' | t }}</span></a>
+    <a href="{{ routes.search_url }}" data-lv-search{% if template.name == 'search' %} aria-current="page"{% endif %}>{% render 'lv-icon', name: 'search' %}<span>{{ 'lavishta.navigation.search' | t }}</span></a>
     {% if settings.lv_wishlist %}<button type="button" data-lv-open="wishlist" class="lv-js-only" aria-haspopup="dialog" aria-controls="lv-wishlist-dialog">{% render 'lv-icon', name: 'heart' %}<span>{{ 'lavishta.navigation.saved' | t }} <span data-lv-count="wishlist">0</span></span></button>{% endif %}
-    <a href="{{ routes.cart_url }}" data-lv-cart>{% render 'lv-icon', name: 'bag' %}<span>{{ 'lavishta.navigation.bag' | t }}</span></a>
+    <a href="{{ routes.cart_url }}" data-lv-cart data-lv-cart-label="{{ 'lavishta.navigation.bag' | t | escape }}"{% if template.name == 'cart' %} aria-current="page"{% endif %}><span class="lv-mobile-cart-icon">{% render 'lv-icon', name: 'bag' %}<span class="lv-mobile-cart-count" data-lv-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>{% if cart.item_count > 99 %}99+{% else %}{{ cart.item_count }}{% endif %}</span></span><span>{{ 'lavishta.navigation.bag' | t }}</span></a>
   </nav>
 {% endif %}

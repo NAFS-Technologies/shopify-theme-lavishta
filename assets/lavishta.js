@@ -15,14 +15,18 @@ function closeDialog(dialog) {
 document.addEventListener('click', (event) => {
   const target = event.target instanceof Element ? event.target : null;
   if (!target) return;
+  if (target.closest('a') && (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
   const trigger = target.closest('[data-lv-dialog]');
   if (trigger) {
     const dialog = document.getElementById(trigger.dataset.lvDialog);
     if (dialog instanceof HTMLDialogElement && typeof dialog.showModal === 'function') {
+      if (!dialog.open) {
+        try { dialog.showModal(); lockScroll(dialog); }
+        catch { unlockScroll(dialog); return; }
+      }
       event.preventDefault();
       dialogTriggers.set(dialog, trigger);
-      if (!dialog.open) { dialog.showModal(); lockScroll(dialog); }
-      dialog.querySelector('input, button, a')?.focus();
+      (dialog.querySelector('[data-lv-dialog-close]') || dialog.querySelector('input, button, a'))?.focus({ preventScroll: true });
     }
   }
   const close = target.closest('[data-lv-dialog-close]');
@@ -84,7 +88,7 @@ function initializeCampaigns(root = document) {
       if (campaignSeen(storage.getItem(key), frequency, Date.now())) return;
     } catch { return; }
     setTimeout(() => {
-      if (!dialog.isConnected || document.visibilityState !== 'visible' || document.querySelector('dialog[open], theme-drawer[open]')) return;
+      if (!dialog.isConnected || document.visibilityState !== 'visible' || document.querySelector('dialog[open], theme-drawer[open]') || document.activeElement?.matches('input:not([type="hidden"]),textarea,select,[contenteditable="true"]')) return;
       if (!campaignActive(start, end, Date.now())) return;
       try {
         if (campaignSeen(storage.getItem(key), frequency, Date.now())) return;

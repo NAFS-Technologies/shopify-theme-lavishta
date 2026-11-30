@@ -1,3 +1,4 @@
+{% unless request.design_mode %}<script src="{{ 'lavishta-beauty.js' | asset_url }}" type="module"></script>{% endunless %}
 {% assign brands = shop.vendors | sort_natural %}
 <section class="lv-section lv-brands-directory" aria-labelledby="BrandsTitle-{{ section.id }}">
   <div class="lv-container">

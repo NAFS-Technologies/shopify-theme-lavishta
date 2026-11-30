@@ -1,0 +1,25 @@
+# Mobile-first refinement — release verification
+
+Mobile accounts for approximately 99% of Lavishta shoppers. Preserve the existing theme branding, section layouts, real catalog data and merchant settings. The first batch improves existing components, not a new visual design.
+
+## Implemented in this batch
+
+- Two-level drill-down of configured menu categories and nested groups, with original landing links, back/focus handling, native details fallback and merchant imagery. No new menu settings or fabricated categories.
+- Localized, server-seeded mobile bag count, confirmed Shopify cart event synchronization, and history-cache reconciliation; no extra normal cart requests.
+- Context-aware navigation visibility during open dialogs, keyboards and the native sticky purchase dock; stable page padding, safe-area spacing and reduced-motion support.
+- Existing sticky-header compact setting applies to the optional second row on mobile; search and cart remain native Shopify features.
+- Mobile quick-view sheet, larger touch targets, responsive rails, duplicate quick-view removal for variant cards, and narrow-screen safeguards.
+- Touch-only devices skip secondary hover image downloads in custom product cards. Brand directory JavaScript loads on the directory section (globally only in the theme editor).
+- Promotional dialog does not interrupt text entry. Modified link clicks retain native behavior.
+
+## Shopify Admin
+
+No new mandatory setting. Preserve current settings_data.json, templates, collections, navigation, payment and shipping configuration. Optional: configure the existing featured menu image/link if desired. Enable the existing mobile navigation and compact header settings only if wanted; the theme honors current merchant choices.
+
+## Release gates
+
+Use an unpublished Shopify theme first. At 320, 360, 375, 390, 412, 430 and 480 CSS pixels, verify: no page overflow; all menu levels, back/close, real collection links, language switching and keyboard behavior; search and filtered listing history; two-column grids and rails; gallery gestures and variant price/availability; quick view success/failure; mobile bag count (including quantity updates, cart removal and back/forward); sticky buy bar does not stack with navigation; cart discounts, recommendations, checkout and empty states; promotional dialog; wishlist, compare, brand/ingredient directories, routine and shade finder, support/footer. Verify 750px and desktop breakpoints for regressions. Test iOS Safari, Android Chrome, Samsung Internet, Facebook and Instagram in-app browsers; reduced motion and 200% zoom; contrast and accessibility. Test slow mobile network, LCP <=2.5s, INP <=200ms and CLS <=0.1 (field p75 targets, not results).
+
+## Remaining work / limitations
+
+This batch is not a complete rendered visual audit, device test or all eleven phases. Live storefront data, app integrations, Shopify checkout, PDP media gestures, filter history, sold-out ordering, quantity undo and full performance measurements require separate evidence. Do not change checkout behavior or merchant settings without verifying the published/unpublished theme boundary. Existing navigation and purchase features remain intact. Run npm run check and npm run package; browser-based QA remains required before declaring the mobile release complete.

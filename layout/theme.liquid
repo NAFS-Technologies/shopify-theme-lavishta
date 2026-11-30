@@ -34,7 +34,8 @@
     <script src="{{ 'lavishta.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-commerce.js' | asset_url }}" type="module"></script>
-    <script src="{{ 'lavishta-beauty.js' | asset_url }}" type="module"></script>
+    {% if request.design_mode %}<script src="{{ 'lavishta-beauty.js' | asset_url }}" type="module"></script>{% endif %}
+    <script src="{{ 'lavishta-mobile.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-refinement.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-experience.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-premium.js' | asset_url }}" type="module"></script>
