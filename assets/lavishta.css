@@ -137,4 +137,12 @@
   .lv-footer-bottom { align-items: flex-start; flex-direction: column; gap: 20px; }
   .lv-theme .search-modal__content { border-radius: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .lv-theme *, .lv-theme *::before, .lv-theme *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+  .lv-theme *, .lv-theme *::before, .lv-theme *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
