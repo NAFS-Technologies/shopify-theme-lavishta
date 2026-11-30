@@ -11,7 +11,7 @@ export function mountCatalogReturn(doc = document, win = window) {
     if (!media.matches || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest?.('a[href]');
     const card = link?.closest('results-list [data-product-id][data-page]');
-    if (!card || link.target === '_blank' || link.hasAttribute('download') || link.hasAttribute('data-lv-quick-view')) return;
+    if (!card || card.querySelector('product-card') || link.target === '_blank' || link.hasAttribute('download') || link.hasAttribute('data-lv-quick-view')) return;
     const destination = new URL(link.href, win.location.href);
     if (destination.origin !== win.location.origin || !/\/products\/[^/]+\/?$/.test(destination.pathname)) return;
     const next = catalogReturn(win.location.href,card.dataset.productId,Number(card.dataset.page),card.getBoundingClientRect().top);

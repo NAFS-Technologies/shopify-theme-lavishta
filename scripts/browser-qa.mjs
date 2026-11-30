@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { chromium, webkit, devices } from 'playwright';
 const root=path.resolve(import.meta.dirname,'..'), output=path.join(root,'preview','browser-report');
 await fs.mkdir(output,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.woff2':'font/woff2'};
@@ -21,7 +21,7 @@ const server=createServer(async(req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 let browser;
-const report={scope:'Local Liquid fixtures; not live Shopify, checkout or performance certification',pages:[],interactions:[],failures:[]};
+const report={scope:'Local Liquid fixtures and browser device emulation; not live Shopify, physical devices, checkout or performance certification',pages:[],interactions:[],deviceChecks:[],failures:[]};
 try{
  browser=await chromium.launch({headless:true});
  const context=await browser.newContext({reducedMotion:'reduce'});
@@ -150,6 +150,21 @@ try{
   assert.match(result.url,/page=4/);assert.match(result.url,/sort_by=price-ascending/);
   assert.equal(result.valid,true);assert.equal(result.invalid,false);
  });
+ await interaction('actual catalog history entry restores product page and viewport on browser Back',async()=>{
+  await context.route('**/products/qa-history-product',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>QA product</title><h1>QA product</h1>'}));
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(origin+'/preview/catalog-return.html?filter.p.vendor=QA&sort_by=price-ascending',{waitUntil:'load'});
+  const card=page.locator('[data-product-id="9001"]');
+  await card.evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-160));
+  await card.locator('a').click();
+  await page.waitForURL('**/products/qa-history-product');
+  await page.goBack({waitUntil:'load'});
+  assert.equal(new URL(page.url()).searchParams.get('page'),'4');
+  assert.equal(new URL(page.url()).searchParams.get('filter.p.vendor'),'QA');
+  assert.equal(new URL(page.url()).searchParams.get('sort_by'),'price-ascending');
+  await page.waitForFunction(()=>Math.abs(document.querySelector('[data-product-id="9001"]').getBoundingClientRect().top-history.state.lvCatalogAnchor.offset)<8);
+  await context.unroute('**/products/qa-history-product');
+ });
  await interaction('confirmed plain cart removal can be undone once through the native action',async()=>{
   await open('cart',390,844);
   await page.evaluate(()=>{
@@ -230,6 +245,40 @@ try{
   await toggle.click();assert.equal(await page.locator('.lv-comparison-table tbody tr:visible').count(),before);
  });
  await context.close();
+ // Touch-enabled Chromium and WebKit emulation. These are browser-engine
+ // regressions, not real Android/iPhone or social-app webview certification.
+ for(const [name,engine,device] of [['Android Chrome',chromium,'Pixel 7'],['iOS Safari engine',webkit,'iPhone 13']]){
+  await interaction(name+' — touch menu, quick view, mobile layout',async()=>{
+   const mobileBrowser=await engine.launch({headless:true});
+   try{
+    const mobileContext=await mobileBrowser.newContext({...devices[device],reducedMotion:'reduce'});
+    await mobileContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+    const mobile=await mobileContext.newPage();
+    const pageErrors=[];mobile.on('pageerror',e=>pageErrors.push(e.message));
+    await mobile.goto(origin+'/preview/index.html',{waitUntil:'load'});
+    await mobile.waitForFunction(()=>document.documentElement.classList.contains('lv-commerce-ready'));
+    assert.ok(await mobile.evaluate(()=>matchMedia('(pointer:coarse)').matches && navigator.maxTouchPoints>0));
+    assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+    const menu=mobile.locator('#lv-menu-dialog');
+    await mobile.locator('.lv-mobile-bar [data-lv-dialog="lv-menu-dialog"]').tap();
+    await menu.waitFor();
+    assert.ok(await menu.evaluate(el=>el.open));
+    await menu.locator('#lv-sm-shop [data-lv-sm-push]').first().tap();
+    await menu.locator('[data-lv-sm-back]').tap();
+    await menu.locator('[data-lv-sm-close]').tap();
+    await mobile.waitForFunction(()=>!document.querySelector('#lv-menu-dialog')?.open);
+    await mobile.locator('.lv-card [data-lv-quick-view]:visible').first().tap({timeout:10000});
+    const dialog=mobile.locator('#lv-quick-view-dialog');
+    await dialog.locator('.lv-quick-view-content').waitFor();
+    await mobile.screenshot({path:path.join(output,device.replaceAll(' ','-')+'-quick-view.png'),animations:'disabled'});
+    await dialog.locator('[data-lv-close]').tap();
+    await mobile.waitForFunction(()=>!document.querySelector('#lv-quick-view-dialog')?.open);
+    assert.deepEqual(pageErrors,[]);
+    report.deviceChecks.push({name,device,passed:true,viewport:await mobile.evaluate(()=>({width:innerWidth,height:innerHeight}))});
+    await mobileContext.close();
+   }finally{await mobileBrowser.close();}
+  });
+ }
 }catch(error){report.failures.push(error.stack||error.message)}
 finally{await browser?.close();await new Promise(resolve=>server.close(resolve));await fs.writeFile(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n')}
 console.log(JSON.stringify({pages:report.pages.length,interactions:report.interactions,accessibilityFindings:report.pages.reduce((n,p)=>n+p.accessibility.length,0),accessibilityRules:[...new Set(report.pages.flatMap(p=>p.accessibility.map(v=>v.id)))],accessibilityExamples:[...new Map(report.pages.flatMap(p=>p.accessibility.map(v=>[v.id+JSON.stringify(v.nodes),{page:p.name,id:v.id,nodes:v.nodes}]))).values()].slice(0,12),failures:report.failures},null,2));
