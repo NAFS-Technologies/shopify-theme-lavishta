@@ -1,0 +1,26 @@
+{%- doc -%}
+  Non-destructive display title. Preserve original product title and SEO.
+  @param {product} product - Product whose display name is rendered.
+{%- enddoc -%}
+{%- liquid
+  assign display_title = product.metafields.lavishta.display_title.value | strip
+  if display_title == blank
+    assign display_title = product.title
+    if settings.lv_card_vendor and product.vendor != blank
+      assign vendor_length = product.vendor.size
+      assign separator = display_title | slice: vendor_length, 3
+      assign head = display_title | slice: 0, vendor_length | downcase
+      assign vendor_key = product.vendor | downcase
+      if head == vendor_key
+        if separator == ' - ' or separator == ' – ' or separator == ' — '
+          assign start = vendor_length | plus: 3
+          assign candidate = display_title | slice: start, display_title.size | strip
+          if candidate != blank
+            assign display_title = candidate
+          endif
+        endif
+      endif
+    endif
+  endif
+-%}
+{{- display_title | escape -}}

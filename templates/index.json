@@ -15,10 +15,10 @@
         "slide_1": {
           "type": "slide",
           "settings": {
-            "eyebrow": "YOUR BEAUTY DESTINATION",
-            "heading": "The beauty you love.\nAll in one place.",
+            "eyebrow": "",
+            "heading": "Beauty, all in one place.",
             "body": "Discover skincare, makeup and everyday favorites from the brands you love.",
-            "button_label": "Explore beauty",
+            "button_label": "Shop beauty",
             "link": "",
             "secondary_label": "Find your skincare",
             "secondary_link": "/search?type=product&q=skincare",
@@ -34,10 +34,10 @@
         "slide_2": {
           "type": "slide",
           "settings": {
-            "eyebrow": "THE DAILY LINEUP",
-            "heading": "Good skincare.\nGreat everyday rituals.",
+            "eyebrow": "",
+            "heading": "Skincare essentials.",
             "body": "Find cleansers, serums and moisturizers to make your routine your own.",
-            "button_label": "Discover skincare",
+            "button_label": "Shop skincare",
             "link": "",
             "secondary_label": "",
             "secondary_link": "",
@@ -52,10 +52,10 @@
         "slide_3": {
           "type": "slide",
           "settings": {
-            "eyebrow": "YOUR MAKEUP MOOD",
-            "heading": "A little color.\nA lot of you.",
+            "eyebrow": "",
+            "heading": "Makeup favorites.",
             "body": "Find your next lip color, everyday base and finishing touch.",
-            "button_label": "Explore makeup",
+            "button_label": "Shop makeup",
             "link": "",
             "secondary_label": "",
             "secondary_link": "",
@@ -70,10 +70,10 @@
         "slide_4": {
           "type": "slide",
           "settings": {
-            "eyebrow": "HAIR & BODY",
-            "heading": "Make room for\nyour next favorite.",
+            "eyebrow": "",
+            "heading": "Hair & body essentials.",
             "body": "Explore hair care, body care and fragrance picks from Lavishta.",
-            "button_label": "Shop hair and body",
+            "button_label": "Shop hair & body",
             "link": "",
             "secondary_label": "Explore new arrivals",
             "secondary_link": "/collections/all?sort_by=created-descending",
@@ -94,9 +94,12 @@
       ],
       "settings": {
         "accessible_name": "Discover Lavishta beauty",
-        "autoplay": true,
+        "autoplay": false,
         "interval": 7,
-        "layout": "split"
+        "layout": "image-first",
+        "show_eyebrow": false,
+        "show_secondary": false,
+        "campaign_artwork": true
       }
     },
     "services": {
@@ -244,7 +247,7 @@
       ],
       "settings": {
         "eyebrow": "",
-        "heading": "What are you looking for?",
+        "heading": "Shop by category",
         "link_label": "Shop all beauty",
         "link": "",
         "use_collection_product_image": true
@@ -293,8 +296,8 @@
         "collection_4"
       ],
       "settings": {
-        "eyebrow": "FIND YOUR NEXT FAVORITE",
-        "heading": "Beauty worth a closer look",
+        "eyebrow": "",
+        "heading": "Shop by department",
         "body": "",
         "desktop_cards": 5,
         "mobile_cards": "2.25",
@@ -377,7 +380,7 @@
       ],
       "settings": {
         "eyebrow": "",
-        "heading": "The brands you come back for",
+        "heading": "Featured brands",
         "link_label": "Explore all brands",
         "link": ""
       }
@@ -441,8 +444,8 @@
         "concern_4"
       ],
       "settings": {
-        "eyebrow": "BEAUTY, YOUR WAY",
-        "heading": "Start with what your skin needs.",
+        "eyebrow": "",
+        "heading": "Shop by concern",
         "body": "Explore by concern and find a place to begin your routine.",
         "link_label": "Explore skincare",
         "link": "/collections/lavishta-skincare",
@@ -462,7 +465,8 @@
         "product": "",
         "caption": "",
         "tone": "peach"
-      }
+      },
+      "disabled": true
     },
     "routine": {
       "type": "lv-routine",
@@ -527,7 +531,8 @@
         "heading": "A few good essentials.",
         "description": "Build a considered routine around the products that work for you.",
         "routine_label": "Everyday essentials"
-      }
+      },
+      "disabled": true
     },
     "lv_offers_rail": {
       "type": "lv-merch-rail",
@@ -542,7 +547,8 @@
         "desktop_cards": 5,
         "mobile_cards": "2.25",
         "link_label": "View all"
-      }
+      },
+      "disabled": true
     },
     "lv_timed_campaign": {
       "type": "lv-flash-sale",
@@ -624,7 +630,8 @@
         "heading": "Shop by ingredient",
         "description": "",
         "columns": 6
-      }
+      },
+      "disabled": true
     },
     "lv_shoppable_edit": {
       "type": "lv-shoppable-image",
@@ -653,7 +660,8 @@
       "settings": {
         "heading": "Shop the edit",
         "image": "shopify://shop_images/6e758c3a-Retinol-Retinal-2000-Nad-Serum-30ml-30ml.webp"
-      }
+      },
+      "disabled": true
     },
     "lv_video_edit": {
       "type": "lv-shoppable-video",
@@ -708,23 +716,102 @@
         "empty_heading": "Your beauty discoveries start here.",
         "empty_text": "The products you explore will appear here, ready for another look."
       }
+    },
+    "lv_v2_bestsellers": {
+      "type": "lv-merch-rail",
+      "settings": {
+        "heading": "Bestsellers",
+        "desktop_cards": 5,
+        "mobile_cards": "2.25",
+        "product_limit": 8
+      }
+    },
+    "lv_v2_new": {
+      "type": "lv-merch-rail",
+      "settings": {
+        "heading": "New arrivals",
+        "desktop_cards": 5,
+        "mobile_cards": "2.25",
+        "product_limit": 8
+      }
+    },
+    "lv_v2_discovery": {
+      "type": "lv-shopping-services",
+      "settings": {
+        "heading": "More ways to shop"
+      },
+      "blocks": {
+        "routine": {
+          "type": "destination",
+          "settings": {
+            "label": "Build your routine",
+            "page": "routine"
+          }
+        },
+        "finder": {
+          "type": "destination",
+          "settings": {
+            "label": "Beauty finder",
+            "page": "beauty-finder"
+          }
+        },
+        "shade": {
+          "type": "destination",
+          "settings": {
+            "label": "Find your shade",
+            "page": "shade-finder"
+          }
+        },
+        "budget": {
+          "type": "destination",
+          "settings": {
+            "label": "Shop by budget",
+            "page": "shop-by-budget"
+          }
+        },
+        "ingredients": {
+          "type": "destination",
+          "settings": {
+            "label": "Shop by ingredient",
+            "page": "ingredients"
+          }
+        },
+        "ranking": {
+          "type": "destination",
+          "settings": {
+            "label": "Beauty rankings",
+            "page": "beauty-rankings"
+          }
+        }
+      },
+      "block_order": [
+        "routine",
+        "finder",
+        "shade",
+        "budget",
+        "ingredients",
+        "ranking"
+      ]
     }
   },
   "order": [
     "hero",
-    "services",
     "categories",
+    "lv_v2_bestsellers",
     "discover",
     "brands",
-    "concerns",
+    "lv_v2_new",
     "campaign",
+    "lv_timed_campaign",
+    "concerns",
+    "lv_video_edit",
+    "lv_v2_discovery",
+    "lv_guides",
+    "recent",
+    "services",
     "routine",
     "lv_offers_rail",
-    "lv_timed_campaign",
     "lv_ingredient_links",
-    "lv_shoppable_edit",
-    "lv_video_edit",
-    "lv_guides",
-    "recent"
+    "lv_shoppable_edit"
   ]
 }

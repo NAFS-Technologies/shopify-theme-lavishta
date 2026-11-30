@@ -11,6 +11,19 @@
     "name": "Lavishta storefront",
     "settings": [
       {
+        "type": "link_list",
+        "id": "lv_department_menu",
+        "label": "Desktop department navigation",
+        "info": "Use a department-led menu; falls back to side menu categories, then main navigation."
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_immersive_promotions",
+        "label": "Allow interruptive campaign surfaces",
+        "default": false,
+        "info": "Enable only for approved campaigns. Existing popup and floating shortcut configuration is preserved."
+      },
+      {
         "type": "header",
         "content": "Layout and navigation"
       },

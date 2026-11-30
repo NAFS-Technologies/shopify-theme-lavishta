@@ -151,7 +151,9 @@ try{
   await open('index',1440);
   assert.ok(await page.locator('.lv-card').count()>0,'Populated home fixture must render product cards');
   assert.ok(await page.locator('.lv-card [data-lv-quick-view]').count()>0,'Populated cards must expose quick view');
-  await page.locator('.lv-card [data-lv-quick-view]:visible').first().click({timeout:10000});
+  const card = page.locator('.lv-card:visible').first();
+  await card.hover();
+  await card.locator('[data-lv-quick-view]:visible').first().click({timeout:10000});
   const dialog=page.locator('#lv-quick-view-dialog');
   await dialog.locator('.lv-quick-view-content').waitFor();
   assert.equal(await dialog.evaluate(el=>el.open),true);

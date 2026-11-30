@@ -19,13 +19,14 @@
       aria-label="{{ 'content.search_input_label' | t }}"
       aria-haspopup="dialog"
     >
-      <span class="{% if display_style == 'icon' %}hidden{% else %}mobile:hidden{% endif %}">
+      <span class="{% if display_style == 'icon' %}hidden{% else %}mobile:hidden{% endif %}{% if settings.lv_custom_navigation %} lv-search-trigger-label{% endif %}">
         {{ 'content.search' | t }}
       </span>
 
-      <span class="svg-wrapper {% if display_style != 'icon' %}desktop:hidden{% endif %}">
+      <span class="svg-wrapper {% if display_style != 'icon' %}desktop:hidden{% endif %}{% if settings.lv_custom_navigation %} lv-search-trigger-icon{% endif %}">
         {{ 'icon-search.svg' | inline_asset_content }}
       </span>
+      {% if settings.lv_custom_navigation %}<span class="lv-search-trigger-placeholder" aria-hidden="true">{{ 'lavishta.navigation.search_placeholder' | t }}</span>{% endif %}
     </button>
   </search-button>
 {% endunless %}

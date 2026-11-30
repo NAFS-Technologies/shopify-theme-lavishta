@@ -1,5 +1,5 @@
 <lv-hero
-  class="lv-hero lv-hero--{{ section.settings.layout | default: 'split' }}"
+  class="lv-hero lv-hero--{{ section.settings.layout | default: 'split' }}{% if section.settings.campaign_artwork %} lv-hero--artwork{% endif %}"
   data-autoplay="{{ section.settings.autoplay }}"
   data-interval="{{ section.settings.interval | times: 1000 }}"
   aria-roledescription="carousel"
@@ -30,7 +30,7 @@
         endif
       -%}
       <div
-        class="lv-hero__slide lv-hero__slide--{{ block.settings.tone }}"
+        class="lv-hero__slide lv-hero__slide--{{ block.settings.tone }}{% if hero_image == blank and mobile_art == blank and slide_products.size == 0 %} lv-hero__slide--no-art{% endif %}"
         data-lv-hero-slide
         role="group"
         aria-roledescription="slide"
@@ -39,12 +39,12 @@
       >
         <div class="lv-container lv-hero__inner">
           <div class="lv-hero__copy">
-            {% if block.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
+            {% if section.settings.show_eyebrow and block.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
             {% if forloop.first %}<h1 class="lv-hero__title">{{ block.settings.heading | escape | newline_to_br }}</h1>{% else %}<h2 class="lv-hero__title">{{ block.settings.heading | escape | newline_to_br }}</h2>{% endif %}
             {% if block.settings.body != blank %}<p class="lv-hero__body">{{ block.settings.body | escape }}</p>{% endif %}
             <div class="lv-hero__buttons">
               <a class="lv-button" href="{{ target }}">{{ block.settings.button_label | escape }}</a>
-              {% if block.settings.secondary_label != blank %}<a class="lv-hero__secondary" href="{{ block.settings.secondary_link | default: routes.all_products_collection_url }}">{{ block.settings.secondary_label | escape }}</a>{% endif %}
+              {% if section.settings.show_secondary and block.settings.secondary_label != blank and block.settings.secondary_link != blank %}<a class="lv-hero__secondary" href="{{ block.settings.secondary_link | default: routes.all_products_collection_url }}">{{ block.settings.secondary_label | escape }}</a>{% endif %}
             </div>
             {% if block.settings.caption != blank %}<p class="lv-hero__caption">{{ block.settings.caption | escape }}</p>{% endif %}
           </div>
@@ -66,7 +66,7 @@
                 {%- endfor -%}
               </div>
             {%- else -%}
-              <img src="{{ 'lavishta-hero.webp' | asset_url }}" class="lv-hero__image lv-hero__image--fallback" width="1536" height="1024" loading="{{ loading }}" fetchpriority="{{ fetch_priority }}" alt="">
+              <div class="lv-hero__no-art" aria-hidden="true"></div>
               {% if request.design_mode %}<span class="lv-hero__visual-label">Choose campaign imagery or a matching collection</span>{% endif %}
             {%- endif -%}
             {% if block.settings.visual_label != blank %}<span class="lv-hero__visual-label">{{ block.settings.visual_label | escape }}</span>{% endif %}
@@ -95,6 +95,9 @@
   "class": "lv-hero-section",
   "max_blocks": 8,
   "settings": [
+    {"type":"checkbox","id":"show_eyebrow","label":"Show small campaign eyebrow","default":false},
+    {"type":"checkbox","id":"show_secondary","label":"Show secondary CTA","default":false},
+    {"type":"checkbox","id":"campaign_artwork","label":"Use edge-to-edge image within campaign panel","default":true},
     {"type":"select","id":"layout","label":"Banner layout","default":"split","options":[{"value":"split","label":"Copy and image"},{"value":"image-first","label":"Image first on mobile"}]},
     {"type":"text","id":"accessible_name","label":"Accessible carousel name","default":"Discover Lavishta beauty"},
     {"type":"checkbox","id":"autoplay","label":"Auto rotate slides","default":true},

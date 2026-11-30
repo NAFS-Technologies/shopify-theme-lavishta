@@ -1,0 +1,21 @@
+{% assign link_count = 0 %}
+{% capture destinations %}
+  {% for block in section.blocks %}
+    {% assign url = block.settings.page.url | default: block.settings.collection.url | default: block.settings.link %}
+    {% if url != blank and block.settings.label != blank %}
+      {% assign link_count = link_count | plus: 1 %}
+      <li {{ block.shopify_attributes }}><a href="{{ url }}"><span>{{ block.settings.label | escape }}</span><span aria-hidden="true">↗</span></a></li>
+    {% elsif request.design_mode %}
+      <li class="lv-editor-note" {{ block.shopify_attributes }}>Select a real destination for {{ block.settings.label | escape }}.</li>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% if link_count > 0 or request.design_mode %}
+<section class="lv-container lv-section lv-shopping-services" aria-labelledby="lv-services-{{ section.id }}">
+  <div class="lv-section-heading"><h2 id="lv-services-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2></div>
+  <ul role="list">{{ destinations }}</ul>
+</section>
+{% endif %}
+{% schema %}
+{"name":"Lavishta shopping links","tag":"section","settings":[{"type":"text","id":"heading","label":"Heading","default":"More ways to shop"}],"max_blocks":8,"blocks":[{"type":"destination","name":"Shopping destination","settings":[{"type":"text","id":"label","label":"Link label"},{"type":"page","id":"page","label":"Page"},{"type":"collection","id":"collection","label":"Collection"},{"type":"url","id":"link","label":"Optional direct link"}]}],"presets":[{"name":"Lavishta shopping links"}]}
+{% endschema %}

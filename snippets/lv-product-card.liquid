@@ -6,6 +6,10 @@
 {%- if product != blank -%}
   {%- liquid
     assign chosen_variant = product.selected_or_first_available_variant
+    assign direct_add = false
+    if product.available and product.has_only_default_variant and product.requires_selling_plan == false and product.gift_card? == false and product.selling_plan_groups.size == 0
+      assign direct_add = true
+    endif
     assign card_form_id = 'lv-card-' | append: section.id | append: '-' | append: product.id | append: '-' | append: index
     assign card_image_alt = product.featured_image.alt | default: product.title
     assign discounted = false
@@ -33,10 +37,12 @@
         {%- endif -%}
       </a>
       {% render 'lv-card-badge', product: product, class_name: 'lv-card__badge', sold_class: 'lv-card__badge--unavailable' %}
+      {% if settings.lv_wishlist or settings.lv_compare %}{% render 'lv-product-actions', product: product, mode: 'card' %}{% endif %}
+      {% if settings.lv_quick_view and direct_add %}<a class="lv-card__preview lv-js-only" data-lv-quick-view="{{ product.handle | escape }}" href="{{ product.url }}" aria-haspopup="dialog" aria-label="{{ 'lavishta.shopping.quick_view_product' | t: title: product.title | escape }}">{{ 'lavishta.shopping.quick_view' | t }}</a>{% endif %}
     </div>
     <div class="lv-card__details">
       {% render 'lv-card-vendor', product: product %}
-      <h3 class="lv-card__title"><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+      <h3 class="lv-card__title"><a href="{{ product.url }}">{% render 'lv-display-title', product: product %}</a></h3>
       {% render 'lv-card-rating', product: product %}
       {% render 'lv-product-promo-label', product: product %}
       <div class="lv-card__price">
@@ -46,16 +52,15 @@
       {%- if chosen_variant.unit_price_measurement -%}
         <small class="lv-card__unit-price">{{ chosen_variant.unit_price | money }} / {% if chosen_variant.unit_price_measurement.reference_value != 1 %}{{ chosen_variant.unit_price_measurement.reference_value }}{% endif %}{{ chosen_variant.unit_price_measurement.reference_unit }}</small>
       {%- endif -%}
-      {% if settings.lv_wishlist or settings.lv_compare or settings.lv_quick_view %}<div class="lv-native-card-actions lv-card__actions">{% render 'lv-product-actions', product: product, quick_view: true %}</div>{% endif %}
-      {%- if product.available and product.has_only_default_variant and product.requires_selling_plan == false and product.gift_card? == false and product.selling_plan_groups.size == 0 -%}
+      {%- if direct_add -%}
         {% form 'product', product, id: card_form_id, data-lv-product-form: '', class: 'lv-card__form' %}
           <input type="hidden" name="id" value="{{ chosen_variant.id }}">
           <input type="hidden" name="quantity" value="{{ chosen_variant.quantity_rule.min | default: 1 }}">
-          <button type="submit" name="add" class="lv-card__add" aria-label="{{ 'lavishta.shopping.add_product' | t: title: product.title | escape }}">{{ 'lavishta.shopping.add_to_bag' | t }} <span aria-hidden="true">+</span></button>
+          <button type="submit" name="add" class="lv-card__add" aria-label="{{ 'lavishta.shopping.add_product' | t: title: product.title | escape }}">{{ 'lavishta.shopping.add_to_bag' | t }}</button>
           <p data-lv-form-error class="lv-card__error" role="alert" hidden></p>
         {% endform %}
       {%- else -%}
-        <a class="lv-card__add" href="{{ product.url }}" {% if settings.lv_quick_view and product.available %}data-lv-quick-view="{{ product.handle | escape }}" aria-haspopup="dialog"{% endif %}>{% if product.available %}{{ 'lavishta.shopping.choose_options' | t }}{% else %}{{ 'lavishta.shopping.view_product' | t }}{% endif %}<span aria-hidden="true">+</span></a>
+        <a class="lv-card__add" href="{{ product.url }}" {% if settings.lv_quick_view and product.available %}data-lv-quick-view="{{ product.handle | escape }}" aria-haspopup="dialog"{% endif %}>{% if product.available %}{{ 'lavishta.shopping.choose_options' | t }}{% else %}{{ 'lavishta.shopping.view_product' | t }}{% endif %}</a>
       {%- endif -%}
     </div>
   </article>

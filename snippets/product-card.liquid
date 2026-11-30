@@ -116,7 +116,7 @@
     {% if product != blank %}
       {% unless children contains 'lv-card__rating' or children contains 'rating-count' or children contains 'rating-wrapper' %}{% render 'lv-card-rating', product: product %}{% endunless %}
       {% render 'lv-product-promo-label', product: product %}
-      {% if settings.lv_quick_view or settings.lv_wishlist or settings.lv_compare %}<div class="lv-native-card-actions">{% render 'lv-product-actions', product: product, quick_view: true %}</div>{% endif %}
+      {% if settings.lv_quick_view and product.available and settings.quick_add == false %}<a class="lv-card__add lv-native-preview lv-js-only" data-lv-quick-view="{{ product.handle | escape }}" href="{{ product.url }}" aria-haspopup="dialog">{{ 'lavishta.shopping.choose_options' | t }}</a>{% endif %}
     {% endif %}
   </div>
 </product-card>
