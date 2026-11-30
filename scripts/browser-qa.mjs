@@ -36,13 +36,31 @@ try{
  }
  async function record(name,width){
   await open(name,width,width<750?844:900);
-  const dimensions=await page.evaluate(()=>({viewport:window.innerWidth,documentWidth:document.documentElement.scrollWidth,overflowElements:document.documentElement.scrollWidth>window.innerWidth+2?[...document.querySelectorAll('main, main *')].filter(el=>{const r=el.getBoundingClientRect();if(!r.width||r.right<=window.innerWidth+2||el.closest('[hidden]'))return false; for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){if(/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX)&&p.getBoundingClientRect().right<=window.innerWidth+2)return false;}return true}).slice(0,15).map(el=>({tag:el.tagName,classes:typeof el.className==='string'?el.className:'',parent:typeof el.parentElement?.className==='string'?el.parentElement.className:'',right:Math.round(el.getBoundingClientRect().right)})):[]}));
+  const dimensions=await page.evaluate(()=>({viewport:window.innerWidth,documentWidth:document.documentElement.scrollWidth,overflowElements:document.documentElement.scrollWidth>window.innerWidth+2?[...document.querySelectorAll('body, body *')].filter(el=>{const r=el.getBoundingClientRect();if(!r.width||r.right<=window.innerWidth+2||el.closest('[hidden]'))return false; for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){if(/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX)&&p.getBoundingClientRect().right<=window.innerWidth+2)return false;}return true}).slice(0,15).map(el=>({tag:el.tagName,classes:typeof el.className==='string'?el.className:'',parent:typeof el.parentElement?.className==='string'?el.parentElement.className:'',right:Math.round(el.getBoundingClientRect().right)})):[]}));
+  if (dimensions.documentWidth>dimensions.viewport+2) {
+   dimensions.overflowSources=await page.evaluate(()=>{
+    const root=document.documentElement, baseline=root.scrollWidth, findings=[];
+    const label=el=>({tag:el.tagName,id:el.id,classes:typeof el.className==='string'?el.className:''});
+    function isolate(parent,depth=0){
+     if(depth>7)return;
+     for(const el of parent.children){
+      if(!el.getClientRects().length)continue;
+      const old=el.style.getPropertyValue('display'),priority=el.style.getPropertyPriority('display');
+      el.style.setProperty('display','none','important'); const after=root.scrollWidth;
+      if(old)el.style.setProperty('display',old,priority);else el.style.removeProperty('display');
+      if(after<baseline){findings.push({...label(el),widthWithout:after});isolate(el,depth+1);}
+     }
+    }
+    isolate(document.body);
+    return findings;
+   });
+  }
   const missingNames=await page.evaluate(()=>[...document.querySelectorAll('main button')].filter(el=>el.getClientRects().length&&!el.disabled&&!el.closest('[hidden]')&&!el.textContent.trim()&&!el.getAttribute('aria-label')&&!el.getAttribute('aria-labelledby')&&!el.title).length);
   await page.addScriptTag({path:axePath});
   const accessibility=await page.evaluate(async()=>{const result=await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))});
   await page.screenshot({path:path.join(output,name+'-'+width+'.png'),fullPage:true,animations:'disabled'});
   report.pages.push({name,width,...dimensions,missingNames,errors:[...errors],accessibility});
-  if(dimensions.documentWidth>dimensions.viewport+2)report.failures.push(name+' '+width+': document overflow '+(dimensions.documentWidth-dimensions.viewport)+'px '+JSON.stringify(dimensions.overflowElements));
+  if(dimensions.documentWidth>dimensions.viewport+2)report.failures.push(name+' '+width+': document overflow '+(dimensions.documentWidth-dimensions.viewport)+'px '+JSON.stringify({elements:dimensions.overflowElements,sources:dimensions.overflowSources}));
   if(missingNames)report.failures.push(name+' '+width+': '+missingNames+' unnamed visible controls');
   if(errors.length)report.failures.push(name+' '+width+': '+errors.join('; '));
  }
