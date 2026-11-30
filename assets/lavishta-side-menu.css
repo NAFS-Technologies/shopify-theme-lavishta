@@ -97,3 +97,12 @@
 /* Keep the desktop trigger compact at tablet widths without clipping the mega panel. */
 .lv-theme .lv-desktop-navigation{min-width:0;gap:8px}
 @media(min-width:750px) and (max-width:989px){.lv-theme .lv-desktop-navigation .lv-nav-list--desktop{gap:12px}}
+
+/* Keep the existing immersive drawer usable in short mobile/keyboard viewports. */
+@media(max-width:749px){
+  #lv-menu-dialog .lv-sm-header{padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}
+  #lv-menu-dialog .lv-sm-scroll{padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}
+  #lv-menu-dialog .lv-sm-footer{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+  .lv-theme[data-lv-keyboard-open] #lv-menu-dialog .lv-sm-footer{display:none}
+  #lv-menu-dialog .lv-menu-localization-controls select{font-size:16px}
+}

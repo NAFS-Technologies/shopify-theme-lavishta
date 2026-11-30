@@ -66,6 +66,7 @@ try{
  }
  for(const width of [360,390,768,1440,1920])await record('index',width);
  for(const name of ['empty','product-fixture','brands','faq','ingredients','store','about','offers','cart'])for(const width of [390,1440])await record(name,width);
+ for(const name of ['index','product-fixture','cart'])for(const width of [360,430])await record(name,width);
  async function interaction(name,fn){try{await fn();report.interactions.push({name,passed:true})}catch(error){report.interactions.push({name,passed:false,message:error.message});report.failures.push(name+': '+error.message)}}
  await interaction('hero next/previous and reduced motion',async()=>{
   await open('index',390,844);
@@ -90,7 +91,8 @@ try{
   assert.equal(await menu.locator('#lv-sm-fallback-1').isVisible(),true);
   assert.equal(await menu.locator('#lv-sm-shop').isVisible(),false);
   assert.equal(await menu.locator('#lv-sm-fallback-1 h2').evaluate(el=>el===document.activeElement),true);
-  await menu.locator('[data-lv-sm-back]').click();
+  await page.keyboard.press('Escape');
+  assert.equal(await menu.evaluate(el=>el.open),true);
   assert.equal(await skincare.evaluate(el=>el===document.activeElement),true);
   await menu.locator('#lv-sm-tab-brands').click();
   await menu.locator('[data-lv-sm-brand-search]').fill('QA Atelier');
@@ -115,6 +117,27 @@ try{
   assert.ok(width<=480&&width>=400);
   await menu.locator('[data-lv-sm-close]').click();
   await page.waitForFunction(()=>!document.querySelector('#lv-menu-dialog')?.open);
+ });
+ await interaction('mobile cart badge and context-aware overlay visibility',async()=>{
+  await open('index',390,844);
+  const bar=page.locator('.lv-mobile-bar');
+  const badge=bar.locator('[data-lv-cart-count]');
+  await page.evaluate(()=>{const e=new Event('shopify:cart:lines-update');e.promise=Promise.resolve({cart:{totalQuantity:3}});document.dispatchEvent(e);});
+  await page.waitForFunction(()=>document.querySelector('[data-lv-cart-count]')?.textContent==='3');
+  assert.equal(await badge.isVisible(),true);
+  await bar.locator('[data-lv-dialog="lv-menu-dialog"]').click();
+  assert.equal(await bar.isVisible(),false);
+  await page.locator('[data-lv-sm-close]').click();
+  await page.waitForFunction(()=>!document.querySelector('#lv-menu-dialog')?.open);
+  assert.equal(await bar.isVisible(),true);
+  await page.evaluate(()=>{const e=new Event('shopify:cart:lines-update');e.promise=Promise.resolve({cart:{totalQuantity:0}});document.dispatchEvent(e);});
+  await page.waitForFunction(()=>document.querySelector('[data-lv-cart-count]')?.hidden);
+  // Fixture only: test the native purchase-bar state contract without making a purchase.
+  await page.evaluate(()=>{const dock=document.createElement('sticky-add-to-cart');dock.dataset.variantAvailable='true';dock.innerHTML='<div class="sticky-add-to-cart__bar" data-stuck="true"></div>';document.body.append(dock);});
+  assert.equal(await bar.isVisible(),false);
+  await page.evaluate(()=>{document.querySelector('sticky-add-to-cart .sticky-add-to-cart__bar').dataset.stuck='false';});
+  assert.equal(await bar.isVisible(),true);
+  await page.evaluate(()=>document.querySelector('sticky-add-to-cart')?.remove());
  });
  await interaction('mobile footer expand and desktop open',async()=>{
   await open('index',390,844);

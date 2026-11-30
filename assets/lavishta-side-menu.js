@@ -20,7 +20,11 @@ export class SideMenu {
     this.brandLetter = 'all';
     dialog.addEventListener('click', (event) => this.click(event));
     dialog.addEventListener('keydown', (event) => this.keydown(event));
-    dialog.addEventListener('cancel', (event) => { event.preventDefault(); this.close(); });
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      if (this.stack.length && window.matchMedia('(max-width: 749px)').matches) this.back();
+      else this.close();
+    });
     dialog.addEventListener('close', () => this.finish());
     dialog.addEventListener('input', (event) => { if (event.target.matches('[data-lv-sm-brand-search]')) this.filterBrands(); });
     dialog.addEventListener('touchstart', (event) => this.touchStart(event), { passive: true });
