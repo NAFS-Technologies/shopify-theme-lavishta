@@ -12,7 +12,8 @@
     "intro": {
       "type": "lv-discovery-intro",
       "settings": {
-        "heading": "Beauty rankings"
+        "heading": "Curated beauty edits",
+        "description": "Browse Lavishta’s picks by department."
       }
     },
     "rankings": {
@@ -47,11 +48,47 @@
         "skin",
         "makeup",
         "hair"
+      ],
+      "disabled": true
+    },
+    "lv_v2_curated_picks": {
+      "type": "lv-curated-edits",
+      "settings": {
+        "heading": "Shop curated edits"
+      },
+      "blocks": {
+        "skin": {
+          "type": "edit",
+          "settings": {
+            "title": "Skincare",
+            "collection": "lavishta-ranked-skincare"
+          }
+        },
+        "makeup": {
+          "type": "edit",
+          "settings": {
+            "title": "Makeup",
+            "collection": "lavishta-ranked-makeup"
+          }
+        },
+        "hair": {
+          "type": "edit",
+          "settings": {
+            "title": "Hair & body",
+            "collection": "lavishta-ranked-hair-body"
+          }
+        }
+      },
+      "block_order": [
+        "skin",
+        "makeup",
+        "hair"
       ]
     }
   },
   "order": [
     "intro",
-    "rankings"
+    "rankings",
+    "lv_v2_curated_picks"
   ]
 }

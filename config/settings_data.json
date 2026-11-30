@@ -13,7 +13,7 @@
     "lv_section_spacing": "balanced",
     "lv_offers_page": "offers",
     "lv_menu_feature_image": "shopify://shop_images/lavishta-homepage-hero.jpg",
-    "lv_menu_feature_link": "/collections/lavishta-pilot",
+    "lv_menu_feature_link": "",
     "lv_menu_feature_label": "Explore beauty",
     "lv_wordmark": "Lavishta",
     "lv_accent": "#D90063",
@@ -22,7 +22,7 @@
     "lv_mobile_navigation": true,
     "lv_brands_page": "brands",
     "lv_store_page": "store",
-    "lv_sale_collection": "lavishta-pilot",
+    "lv_sale_collection": "lavishta-current-offers",
     "lv_quick_view": true,
     "lv_wishlist": true,
     "lv_compare": true,
@@ -30,7 +30,7 @@
     "lv_free_shipping_enabled": true,
     "lv_free_shipping_threshold": 3000,
     "lv_free_shipping_currency": "BDT",
-    "lv_cart_upsell_collection": "lavishta-pilot",
+    "lv_cart_upsell_collection": "lavishta-minis-travel",
     "lv_promo_frequency": "day",
     "lv_promo_image": "shopify://shop_images/lavishta-homepage-hero.jpg",
     "lv_promo_enabled": true,
@@ -103,7 +103,7 @@
     "currency_code_enabled_cart_items": false,
     "quick_add": true,
     "mobile_quick_add": true,
-    "empty_state_collection": "lavishta-pilot",
+    "empty_state_collection": "lavishta-picks",
     "product_corner_radius": 0,
     "card_corner_radius": 6,
     "show_variant_image": true,
@@ -161,7 +161,9 @@
     "lv_drawer_routine_link": "/pages/routine",
     "lv_drawer_recent": true,
     "lv_drawer_motion": true,
-    "lv_drawer_swipe": true
+    "lv_drawer_swipe": true,
+    "lv_department_menu": "lavishta-side-menu",
+    "lv_immersive_promotions": false
   },
   "presets": {
     "Lavishta": {

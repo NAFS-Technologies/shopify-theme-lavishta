@@ -19,11 +19,11 @@
             "heading": "Beauty, all in one place.",
             "body": "Discover skincare, makeup and everyday favorites from the brands you love.",
             "button_label": "Shop beauty",
-            "link": "",
+            "link": "/collections/all",
             "secondary_label": "Find your skincare",
             "secondary_link": "/search?type=product&q=skincare",
             "caption": "",
-            "collection": "lavishta-pilot",
+            "collection": "",
             "product_offset": 0,
             "visual_label": "",
             "tone": "rose",
@@ -156,12 +156,11 @@
           "type": "category",
           "settings": {
             "label": "Sunscreen",
-            "collection": "",
+            "collection": "lavishta-sunscreen",
             "link": "",
             "search_term": "sunscreen",
             "icon": "sun",
-            "tone": "peach",
-            "image": "shopify://shop_images/c36e4f57-Birch-Juice-Mild-up-Sunscreen-50ml-50ml.webp"
+            "tone": "peach"
           }
         },
         "category_3": {
@@ -180,31 +179,29 @@
           "type": "category",
           "settings": {
             "label": "Haircare",
-            "collection": "",
+            "collection": "lavishta-haircare",
             "link": "",
             "search_term": "conditioner",
             "icon": "hair",
-            "tone": "mint",
-            "image": "shopify://shop_images/ae9e18c2-Moisturize-And-Mend-Leave-in-Conditioner-30ml-30ml.png"
+            "tone": "mint"
           }
         },
         "category_5": {
           "type": "category",
           "settings": {
             "label": "Body care",
-            "collection": "",
+            "collection": "lavishta-bath-body",
             "link": "",
             "search_term": "body lotion",
             "icon": "body",
-            "tone": "peach",
-            "image": "shopify://shop_images/04a15be9-Daily-Nourish-Lotion-with-12-Lactic-Acid-AHA-225g-225g.jpg"
+            "tone": "peach"
           }
         },
         "category_6": {
           "type": "category",
           "settings": {
             "label": "Eye care",
-            "collection": "",
+            "collection": "lavishta-eye-care",
             "link": "",
             "search_term": "eye serum",
             "icon": "eyes",
@@ -215,7 +212,7 @@
           "type": "category",
           "settings": {
             "label": "Beauty tools",
-            "collection": "",
+            "collection": "lavishta-beauty-tools",
             "link": "",
             "search_term": "makeup brush",
             "icon": "tools",
@@ -226,12 +223,11 @@
           "type": "category",
           "settings": {
             "label": "Fragrance",
-            "collection": "",
+            "collection": "lavishta-fragrance",
             "link": "",
             "search_term": "perfume mist",
             "icon": "fragrance",
-            "tone": "lilac",
-            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg"
+            "tone": "lilac"
           }
         }
       },
@@ -259,8 +255,8 @@
         "collection_1": {
           "type": "collection",
           "settings": {
-            "label": "Discover beauty",
-            "collection": "lavishta-pilot",
+            "label": "All beauty",
+            "collection": "all",
             "link_label": "Explore the collection"
           }
         },
@@ -391,8 +387,8 @@
         "concern_1": {
           "type": "concern",
           "settings": {
-            "label": "Hydration",
-            "caption": "Moisture-loving essentials",
+            "label": "Hyaluronic Acid",
+            "caption": "",
             "collection": "hyaluronic-acid",
             "link": "",
             "search_term": "hyaluronic",
@@ -403,8 +399,8 @@
         "concern_2": {
           "type": "concern",
           "settings": {
-            "label": "Barrier care",
-            "caption": "Keep your routine gentle",
+            "label": "Ceramides",
+            "caption": "",
             "collection": "ceramides",
             "link": "",
             "search_term": "ceramide",
@@ -415,11 +411,11 @@
         "concern_3": {
           "type": "concern",
           "settings": {
-            "label": "A little glow",
-            "caption": "Explore brightening skincare",
-            "collection": "niacinamide",
+            "label": "Dark Spots",
+            "caption": "",
+            "collection": "dark-spots",
             "link": "",
-            "search_term": "niacinamide",
+            "search_term": "dark spots",
             "tone": "peach",
             "icon": "glow"
           }
@@ -427,8 +423,8 @@
         "concern_4": {
           "type": "concern",
           "settings": {
-            "label": "Calm & comfort",
-            "caption": "A softer approach to skincare",
+            "label": "Centella",
+            "caption": "",
             "collection": "centella",
             "link": "",
             "search_term": "centella",
@@ -445,8 +441,8 @@
       ],
       "settings": {
         "eyebrow": "",
-        "heading": "Shop by concern",
-        "body": "Explore by concern and find a place to begin your routine.",
+        "heading": "Shop by concern and ingredient",
+        "body": "",
         "link_label": "Explore skincare",
         "link": "/collections/lavishta-skincare",
         "soft_background": true
@@ -732,7 +728,8 @@
         "heading": "New arrivals",
         "desktop_cards": 5,
         "mobile_cards": "2.25",
-        "product_limit": 8
+        "product_limit": 8,
+        "collection": "lavishta-new-arrivals"
       }
     },
     "lv_v2_discovery": {
@@ -779,7 +776,7 @@
         "ranking": {
           "type": "destination",
           "settings": {
-            "label": "Beauty rankings",
+            "label": "Curated beauty edits",
             "page": "beauty-rankings"
           }
         }
@@ -796,7 +793,8 @@
     "lv_v2_store": {
       "type": "lv-store-teaser",
       "settings": {
-        "heading": "Visit our Experience Zone"
+        "heading": "Visit our Experience Zone",
+        "page": "store"
       }
     }
   },

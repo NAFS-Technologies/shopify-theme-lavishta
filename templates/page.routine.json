@@ -41,7 +41,7 @@
             "description": "Choose your daily moisturiser.",
             "search_term": "moisturizer",
             "products": [
-              "numbuzin-no-5-vitamin-glutathione-dark-spot-laser-50ml"
+              "cosrx-oil-free-ultra-moisturizing-lotion-with-birch-sap-100ml"
             ]
           }
         },
@@ -98,7 +98,10 @@
           "settings": {
             "heading": "Moisturize",
             "description": "Finish with your moisturizer.",
-            "search_term": "moisturizer"
+            "search_term": "moisturizer",
+            "products": [
+              "cosrx-oil-free-ultra-moisturizing-lotion-with-birch-sap-100ml"
+            ]
           }
         }
       },
