@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Liquid, Tag, Hash } from 'liquidjs';
+import { parse } from 'jsonc-parser';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'preview');
@@ -20,7 +21,7 @@ await fs.mkdir(path.join(output, 'fixtures'), { recursive: true });
 const escape = (value = '') => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const json = async (name) => {
   const text = await fs.readFile(path.join(root, name), 'utf8');
-  return JSON.parse(text.replace(/^\s*\/\*[\s\S]*?\*\//, ''));
+  return parse(text);
 };
 const schemas = new Map();
 const stylesheetParts = [];
@@ -62,6 +63,8 @@ engine.registerFilter('image_url', (image) => typeof image === 'string' ? image 
 engine.registerFilter('image_tag', (url, ...args) => {
   const options = keywords(args);
   delete options.widths;
+  // Shopify image_tag supplies the media alt when not overridden; fixture assets have explicit labels.
+  if (!Object.hasOwn(options,'alt')) options.alt = 'QA fixture image';
   return `<img src="${escape(url)}" width="640" height="640" ${Object.entries(options).map(([key, value]) => `${key}="${escape(value)}"`).join(' ')}>`;
 });
 engine.registerFilter('inline_asset_content', (name) => {
@@ -131,6 +134,12 @@ const settings = Object.assign({}, ...globalSchemas.map(schemaDefaults), (await 
 for (const key of ['type_body_font', 'type_subheading_font', 'type_heading_font', 'type_accent_font']) settings[key] = { family: 'Arial', fallback_families: 'sans-serif', style: 'normal', weight: key === 'type_body_font' ? 400 : 600 };
 settings.lv_menu = { links: [] };
 settings.lv_promo_enabled = false;
+settings.lv_campaign_shortcut = false;
+settings.lv_menu_feature_image = null;
+settings.lv_search_shortcuts = {links:[]};
+settings.lv_rewards_url = settings.lv_account_reorder_url = settings.lv_account_wishlist_url = null;
+settings.lv_quick_view = settings.lv_wishlist = settings.lv_compare = settings.lv_recently_viewed = true;
+settings.lv_footer_collapse = settings.lv_rail_navigation = true;
 settings.lv_brands_page = { url: '/preview/brands.html' };
 settings.lv_store_page = { url: '/preview/store.html' };
 settings.logo = null;
@@ -143,36 +152,66 @@ for (let index = 0; index < fixtureTypes.length; index += 1) {
   await fs.writeFile(path.join(output, 'fixtures', `product-${index}.svg`), svg);
   const image = { src: `/preview/fixtures/product-${index}.svg`, alt: `QA sample ${fixtureTypes[index]} — visual test only`, width: 640, height: 640, aspect_ratio: 1 };
   const price = (index + 8) * 15000;
-  const variant = { id: 900100 + index, title: 'Default Title', available: index !== 6, price, quantity_rule: { min: 1, increment: 1 } };
-  products.push({ id: 9000 + index, handle: `qa-beauty-${index}`, title: `QA ${fixtureTypes[index]}`, vendor: ['QA Atelier', 'QA Botanics', 'QA Colour'][index % 3], url: '/preview/product-fixture.html', price, price_min: price, price_varies: false, compare_at_price: index === 1 ? price + 30000 : null, available: variant.available, has_only_default_variant: true, requires_selling_plan: false, featured_image: image, images: [image], variants: [variant], selected_or_first_available_variant: variant, description: '<p>This is a clearly labelled test product for checking the Lavishta layout. It is not a live catalog item.</p>', metafields: { lavishta: { skin_types: { value: ['QA combination'] }, concerns: { value: ['QA dryness'] }, key_ingredients: { value: ['QA ingredient A', 'QA ingredient B'] }, volume: { value: '50 ml — QA' }, texture: { value: 'QA lightweight cream' }, benefits: { value: ['Fixture content for visual testing only.'] }, how_to_use: { value: '<p>QA instructions: no actual usage advice.</p>' }, ingredients: { value: 'QA ingredient list. Not a product formulation.' } } } });
+  const variant = { id: 900100 + index, title: 'Default Title', available: index !== 6, price, compare_at_price: index === 1 ? price + 30000 : null, url: '/preview/product-fixture.html?variant=' + (900100 + index), quantity_rule: { min: 1, increment: 1 } };
+  products.push({ id: 9000 + index, handle: `qa-beauty-${index}`, title: `QA ${fixtureTypes[index]}`, vendor: ['QA Atelier', 'QA Botanics', 'QA Colour'][index % 3], url: '/preview/product-fixture.html', price, price_min: price, price_varies: false, compare_at_price_varies:false, variants_count:1, selling_plan_groups:[], 'gift_card?':false, options:['Title'], type:'QA beauty', compare_at_price: index === 1 ? price + 30000 : null, available: variant.available, has_only_default_variant: true, requires_selling_plan: false, featured_image: image, images: [image], variants: [variant], selected_or_first_available_variant: variant, description: '<p>This is a clearly labelled test product for checking the Lavishta layout. It is not a live catalog item.</p>', metafields: { lavishta: { skin_types: { value: ['QA combination'] }, concerns: { value: ['QA dryness'] }, key_ingredients: { value: ['QA ingredient A', 'QA ingredient B'] }, volume: { value: '50 ml — QA' }, texture: { value: 'QA lightweight cream' }, benefits: { value: ['Fixture content for visual testing only.'] }, how_to_use: { value: '<p>QA instructions: no actual usage advice.</p>' }, ingredients: { value: 'QA ingredient list. Not a product formulation.' } } } });
 }
 products[0].metafields.lavishta.related_products = { value: products.slice(1, 4) };
 const collections = { all: { id: 1, title: 'QA beauty collection', url: '/preview/index.html', products, products_count: products.length } };
+settings.lv_sale_collection = collections.all;
+settings.lv_cart_upsell_collection = collections.all;
+settings.lv_offers_page = {url:'/preview/offers.html'};
 const routes = { root_url: '/preview/', all_products_collection_url: '/preview/index.html', search_url: '/search', account_url: '/account', cart_url: '/cart', cart_add_url: '/cart/add', product_recommendations_url: '/recommendations/products' };
 const shop = { name: 'Lavishta', vendors: ['QA Atelier', 'QA Botanics', 'QA Colour', 'Éclat QA', '3CE QA', 'QA Skincare', 'QA Haircare', 'QA Fragrance'], customer_accounts_enabled: false, enabled_payment_types: [], policies: [] };
 const cart = { item_count: 0, total_price: 0, items_subtotal_price: 0, items: [], currency: { iso_code: 'BDT' }, 'empty?': true };
 const base = { settings, collections, routes, shop, cart, request: { page_type: 'index', design_mode: false, visual_preview_mode: false, locale: { iso_code: 'en', direction: 'ltr' } }, localization: { country: { iso_code: 'BD', currency: { iso_code: 'BDT' } }, language: { iso_code: 'en' }, available_countries: [], available_languages: [] }, template: { name: 'index' }, page: {}, product: null, closest: {} };
 
-async function normalizeSection(id, data) {
+// Shopify global drops remain accessible inside isolated Liquid render snippets.
+// Set them per fixture so an empty catalog never inherits populated fixture data.
+function renderFixture(name, context) {
+  engine.options.globals = {settings:context.settings, shop:context.shop, routes:context.routes, collections:context.collections, request:context.request, localization:context.localization, cart:context.cart, template:context.template, product:context.product, page:context.page, section:context.section};
+  return engine.renderFile(name,context);
+}
+
+function normalizeResources(definitions, input, context) {
+  const values = {...input};
+  const catalog = context.collections.all.products;
+  for (const def of definitions || []) {
+    if (!def.id || !values[def.id]) continue;
+    const value = values[def.id];
+    switch (def.type) {
+      case 'collection': values[def.id]=context.collections.all; break;
+      case 'product': values[def.id]=catalog[0] || null; break;
+      case 'product_list': values[def.id]=catalog.slice(0,Math.min(Array.isArray(value)?value.length:1,3)); break;
+      case 'image_picker': values[def.id]=catalog[0]?.featured_image || null; break;
+      case 'link_list': values[def.id]={links:[]}; break;
+      case 'page': values[def.id]={title:'QA page',url:'/preview/index.html'}; break;
+      case 'url': values[def.id]='/preview/index.html'; break;
+      case 'blog': values[def.id]=null; break;
+      case 'video': values[def.id]=null; break;
+    }
+  }
+  return values;
+}
+async function normalizeSection(id, data, context = base) {
   const schema = schemas.get(`sections/${data.type}.liquid`) ?? {};
-  const section = { ...data, id, settings: { ...schemaDefaults(schema), ...data.settings }, blocks: [] };
+  const section = { ...data, id, settings: normalizeResources(schema.settings,{ ...schemaDefaults(schema), ...data.settings },context), blocks: [] };
   for (const [bid, item] of Object.entries(data.blocks ?? {})) {
     const blockSchema = schemas.get(`blocks/${item.type}.liquid`) ?? schema.blocks?.find((entry) => entry.type === item.type);
-    section.blocks.push({ ...item, id: bid, settings: { ...schemaDefaults(blockSchema), ...item.settings }, shopify_attributes: `data-qa-block="${escape(bid)}"` });
+    section.blocks.push({ ...item, id: bid, settings: normalizeResources(blockSchema?.settings,{ ...schemaDefaults(blockSchema), ...item.settings },context), shopify_attributes: `data-qa-block="${escape(bid)}"` });
   }
   if (data.block_order) section.blocks.sort((a, b) => data.block_order.indexOf(a.id) - data.block_order.indexOf(b.id));
   return section;
 }
 
 async function renderSection(id, data, context) {
-  const section = await normalizeSection(id, data);
-  const html = await engine.renderFile(data.type, { ...context, section });
+  const section = await normalizeSection(id, data, context);
+  const html = await renderFixture(data.type, { ...context, section });
   return `<section class="shopify-section ${escape(schemas.get(`sections/${data.type}.liquid`)?.class ?? '')}" id="shopify-section-${escape(id)}">${html}</section>`;
 }
 async function renderTemplate(name, context) {
   const template = await json(name);
   let html = '';
-  for (const id of template.order) html += await renderSection(id, template.sections[id], context);
+  for (const id of template.order) if (!template.sections[id]?.disabled && template.sections[id]?.type.startsWith('lv-')) html += await renderSection(id, template.sections[id], context);
   return html;
 }
 
@@ -180,8 +219,8 @@ const headerGroup = await json('sections/header-group.json');
 const footerGroup = await json('sections/footer-group.json');
 async function makeHeader(context) {
   const id = headerGroup.order[0];
-  const section = await normalizeSection(id, headerGroup.sections[id]);
-  const html = await engine.renderFile('header', { ...context, section });
+  const section = await normalizeSection(id, headerGroup.sections[id], context);
+  const html = await renderFixture('header', { ...context, section });
   return `<div id="header-group"><div class="shopify-section header-section">${html}</div></div>`;
 }
 async function makeFooter(context) {
@@ -189,14 +228,14 @@ async function makeFooter(context) {
   for (const id of footerGroup.order) html += await renderSection(id, footerGroup.sections[id], context);
   return `<footer>${html}</footer>`;
 }
-const variables = await engine.renderFile('theme-styles-variables', base);
+const variables = await renderFixture('theme-styles-variables', base);
 await fs.writeFile(path.join(output, 'native-styles.css'), stylesheetParts.join('\n'));
 await fs.writeFile(path.join(output, 'utilities-stub.js'), `// QA adapter only: native Shopify utilities need a connected theme runtime.\nexport function lockScroll(){document.documentElement.style.overflow='hidden'}\nexport function unlockScroll(){document.documentElement.style.overflow=''}\n`);
 
 const qaCSS = `<style>
   :root{--color-background:#fff;--color-background-rgb:255 255 255;--color-foreground:#201b1e;--color-foreground-rgb:32 27 30;--color-border:#e9e3e6;--font-body--family:Arial,sans-serif;--font-heading--family:Arial,sans-serif;--font-paragraph--family:Arial,sans-serif;--font-paragraph--size:16px;--font-paragraph--line-height:1.6;--font-paragraph--weight:400;--page-margin:40px;--page-width:1320px;--gap-xl:24px;--gap-md:16px;--header-height:140px;--color-primary-button-background:#d90063;--color-primary-button-text:#fff}
-  body{font-family:Arial,sans-serif;font-size:16px;margin:0}.qa-banner{background:#241d22;color:#fff;padding:9px 16px;font:12px/1.5 Arial,sans-serif;text-align:center}.qa-banner a{color:#fff;text-decoration:underline;margin-left:12px}.qa-product-shell{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding-block:40px}.qa-product-shell>img{width:100%;height:520px;object-fit:contain;background:#fcfafb}.qa-product-shell h1{font-size:32px;line-height:1.25}.qa-product-price{font-size:24px}.qa-product-actions{margin-block:24px}.qa-product-shell .lv-button{width:100%}.qa-note{font-size:13px;color:#686068}.qa-cart{min-height:50vh;padding-block:60px}.qa-cart h1{font-size:40px}header-component{display:block}.header__underlay-closed{background:#fff!important}.qa-banner+ .page-wrapper{height:auto}
-  @media(max-width:749px){:root{--page-margin:16px}.qa-product-shell{grid-template-columns:1fr;gap:20px;padding-block:24px}.qa-product-shell>img{height:340px}.qa-product-shell h1{font-size:26px}.qa-banner{font-size:11px}}
+  body{font-family:Arial,sans-serif;font-size:16px;margin:0}.qa-banner{background:#241d22;color:#fff;padding:9px 16px;font:12px/1.5 Arial,sans-serif;text-align:center}.qa-banner a{color:#fff;text-decoration:underline;margin-left:12px}.qa-product-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding-block:40px}.qa-product-shell>*{min-width:0;max-width:100%}.qa-product-shell>img{width:100%;height:520px;object-fit:contain;background:#fcfafb}.qa-product-shell h1{font-size:32px;line-height:1.25}.qa-product-price{font-size:24px}.qa-product-actions{margin-block:24px}.qa-product-shell .lv-button{width:100%}.qa-note{font-size:13px;color:#686068}.qa-cart{min-height:50vh;padding-block:60px}.qa-cart h1{font-size:40px}header-component{display:block}.header__underlay-closed{background:#fff!important}.qa-banner+ .page-wrapper{height:auto}
+  @media(max-width:749px){:root{--page-margin:16px}.qa-product-shell{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:24px}.qa-product-shell>img{height:340px}.qa-product-shell h1{font-size:26px}.qa-banner{font-size:11px}}
 </style>`;
 
 async function savePage(filename, body, context, label) {
@@ -204,16 +243,17 @@ async function savePage(filename, body, context, label) {
   // Keep actual Liquid markup and CSS, but do not execute native Shopify runtime
   // modules against synthetic drops. Lavishta modules below remain unmodified.
   html = html.replace(/<script[\s\S]*?<\/script>/g, '');
-  const shell = await engine.renderFile('lv-navigation-shell', context) + await engine.renderFile('lv-commerce-shell', context);
-  const document = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lavishta QA — ${escape(label)}</title><link rel="stylesheet" href="/assets/base.css">${variables}<link rel="stylesheet" href="/preview/native-styles.css">${['lavishta.css','lavishta-home.css','lavishta-commerce.css','lavishta-beauty.css'].map((name) => `<link rel="stylesheet" href="/assets/${name}">`).join('')}${qaCSS}<script type="importmap">{"imports":{"@theme/utilities":"/preview/utilities-stub.js"}}</script></head><body class="lv-theme lv-has-mobile-bar page-width-normal"><div class="qa-banner">LOCAL QA FIXTURE · ${escape(label)} · sample products and prices, no live checkout<a href="/preview/index.html">Home</a><a href="/preview/empty.html">Empty</a><a href="/preview/product-fixture.html">Product</a><a href="/preview/brands.html">Brands</a></div><div class="page-wrapper">${html}</div>${shell}${['lavishta.js','lavishta-home.js','lavishta-commerce.js','lavishta-beauty.js'].map((name) => `<script type="module" src="/assets/${name}"></script>`).join('')}<script>window.Shopify={routes:{root:'/'},designMode:false};document.querySelector('#header-component')?.setAttribute('data-menu-style',matchMedia('(pointer:coarse)').matches?'drawer':'menu');document.addEventListener('submit',e=>{if(e.target.matches('[data-qa-form]')){e.preventDefault();alert('Local QA fixture: no order or subscription was submitted.')}});</script></body></html>`;
+  const shell = await renderFixture('lv-navigation-shell', context) + await renderFixture('lv-commerce-shell', context);
+  const document = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lavishta QA — ${escape(label)}</title><link rel="stylesheet" href="/assets/base.css">${variables}<link rel="stylesheet" href="/preview/native-styles.css">${['lavishta.css','lavishta-home.css','lavishta-commerce.css','lavishta-beauty.css','lavishta-refinement.css','lavishta-experience.css','lavishta-premium.css','lavishta-side-menu.css'].map((name) => `<link rel="stylesheet" href="/assets/${name}">`).join('')}${qaCSS}<script type="importmap">{"imports":{"@theme/utilities":"/preview/utilities-stub.js"}}</script></head><body class="lv-theme lv-has-mobile-bar page-width-normal" data-lv-rail-navigation="true" data-lv-motion="false" data-lv-spacing="balanced"><div class="qa-banner">LOCAL QA FIXTURE · ${escape(label)} · sample products and prices, no live checkout<a href="/preview/index.html">Home</a><a href="/preview/empty.html">Empty</a><a href="/preview/product-fixture.html">Product</a><a href="/preview/brands.html">Brands</a></div><div class="page-wrapper">${html}</div>${shell}${['lavishta.js','lavishta-home.js','lavishta-commerce.js','lavishta-beauty.js','lavishta-refinement.js','lavishta-experience.js','lavishta-premium.js','lavishta-support.js','lavishta-side-menu.js','lavishta-mobile.js'].map((name) => `<script type="module" src="/assets/${name}"></script>`).join('')}<script>window.Shopify={routes:{root:'/'},designMode:false};document.querySelector('#header-component')?.setAttribute('data-menu-style',matchMedia('(pointer:coarse)').matches?'drawer':'menu');document.addEventListener('submit',e=>{if(e.target.matches('[data-qa-form]')){e.preventDefault();alert('Local QA fixture: no order or subscription was submitted.')}});</script></body></html>`;
   await fs.writeFile(path.join(output, filename), document);
 }
 
 await savePage('index.html', await renderTemplate('templates/index.json', base), base, 'Catalog layout');
-const empty = { ...base, collections: { all: { ...collections.all, products: [], products_count: 0 } }, shop: { ...shop, vendors: [] } };
+const emptyCollection={...collections.all,products:[],products_count:0};
+const empty = { ...base, settings:{...settings,lv_sale_collection:emptyCollection,lv_cart_upsell_collection:emptyCollection}, collections:{all:emptyCollection}, shop:{...shop,vendors:[]} };
 await savePage('empty.html', await renderTemplate('templates/index.json', empty), empty, 'Empty catalog');
 const productContext = { ...base, product: products[0], closest: { product: products[0] }, template: { name: 'product' }, request: { ...base.request, page_type: 'product' } };
-const summary = await engine.renderFile('lv-beauty-summary', { ...productContext, block: { id: 'qa-beauty-facts', settings: { show_skin_types: true, show_concerns: true, show_ingredients: true, show_saved_actions: true } } });
+const summary = await renderFixture('lv-beauty-summary', { ...productContext, block: { id: 'qa-beauty-facts', settings: { show_skin_types: true, show_concerns: true, show_ingredients: true, show_saved_actions: true } } });
 const productShell = `<div class="lv-container qa-product-shell"><img src="${products[0].featured_image.src}" alt="QA fixture product"><div><p class="lv-product-brand">${escape(products[0].vendor)}</p><h1>${escape(products[0].title)}</h1><p class="qa-product-price">৳1,200 <small>QA price</small></p>${summary}<div class="qa-product-actions"><button class="lv-button" type="button" onclick="alert('QA visual shell: purchase controls require a connected Shopify preview.')">Add to bag</button></div><p class="qa-note">QA shell for media and native purchase controls. Beauty sections below are rendered from the actual Liquid files.</p></div></div>`;
 const productBody = productShell + await renderSection('beauty-details', { type: 'lv-beauty-details', settings: {} }, productContext) + await renderSection('beauty-bundle', { type: 'lv-bundle', settings: {} }, productContext);
 await savePage('product-fixture.html', productBody, productContext, 'Product details and curated set');
@@ -223,13 +263,17 @@ await savePage('product-fixture.html', productBody, productContext, 'Product det
 for (const product of products) {
   const destination = path.join(output, 'products', product.handle);
   await fs.mkdir(destination, { recursive: true });
-  const html = await engine.renderFile('lv-product-fragment', { ...productContext, product, closest: { product }, section: { id: 'lv-product-fragment' } });
+  const html = await renderFixture('lv-product-fragment', { ...productContext, product, closest: { product }, section: { id: 'lv-product-fragment' } });
   await fs.writeFile(path.join(destination, 'index.html'), html);
 }
 for (const name of ['brands', 'store', 'faq', 'ingredients', 'about']) {
   const context = { ...base, template: { name: 'page' }, request: { ...base.request, page_type: 'page' }, page: { title: name, content: '' } };
   await savePage(`${name}.html`, await renderTemplate(`templates/page.${name}.json`, context), context, `${name} page`);
 }
+const history = await renderFixture('lv-search-history',base);
+const fixtureComparison = '<lv-saved-products data-mode="compare"><p data-lv-list-status role="status"></p><div data-lv-list-content class="lv-comparison-scroll"></div><div data-lv-list-empty hidden>No selected products</div></lv-saved-products>';
+await savePage('interactions.html','<section class="lv-container lv-section"><h1>QA search and comparison</h1><form action="/search" data-qa-history><label for="qa-search">Search fixture</label><input id="qa-search" name="q" type="search">'+history+'<button type="submit">Search</button></form>'+fixtureComparison+'</section>',base,'Search history and comparison fixture');
+await savePage('offers.html',await renderTemplate('templates/page.offers.json',{...base,template:{name:'page'},page:{title:'QA offers',content:''}}),base,'Offers fixture');
 await savePage('cart.html', '<div class="lv-container qa-cart"><p class="lv-eyebrow">QA fixture</p><h1>Your bag</h1><p>This local preview does not emulate Shopify cart mutations, shipping rules, checkout, or payments.</p><a class="lv-button" href="/preview/index.html">Continue exploring</a></div>', base, 'Cart boundary');
 await fs.writeFile(path.join(output, 'README.txt'), `LOCAL VISUAL QA ONLY\n\nServe the repository root and open /preview/index.html.\nActual Liquid: new Lavishta sections/snippets, native header, footer, beauty details, curated set.\nAdapted: LiquidJS Shopify filters/forms/drops, local QA product SVGs, font service, scroll utilities.\nStatic fixture fragments support visual inspection of wishlist and comparison fetch/render behavior.\nVisual shell only: native main PDP media and purchase controls.\nNot emulated: Shopify accounts, predictive search results, native drawer, Section Rendering backend, cart mutations, checkout, payments, or Admin.\nAll output is ignored by git and excluded from theme packaging.\n`);
 console.log(`Rendered local QA pages to ${output}. Serve the repository root; start at /preview/index.html.`);

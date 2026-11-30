@@ -1,0 +1,39 @@
+{% doc %}
+  Renders merchant menu rows or their dedicated panels (three Shopify levels).
+  @param {object} menu
+  @param {string} prefix
+  @param {string} mode
+{% enddoc %}
+{% for link in menu.links %}
+  {% assign panel_id = prefix | append: '-' | append: forloop.index %}
+  {% if mode == 'rows' %}
+    {% if link.links.size > 0 %}
+      {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, panel: panel_id %}
+    {% else %}
+      {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, current: link.current %}
+    {% endif %}
+  {% elsif link.links.size > 0 %}
+    <section id="{{ panel_id }}" class="lv-sm-panel" data-lv-sm-panel hidden aria-labelledby="{{ panel_id }}-title">
+      <h2 id="{{ panel_id }}-title" class="lv-sm-panel-title" tabindex="-1">{{ link.title | escape }}</h2>
+      {% unless link.url == blank or link.url == '#' %}<a class="lv-sm-view-all" href="{{ link.url | escape }}">{{ 'lavishta.navigation.explore' | t }} {{ link.title | escape }} <span aria-hidden="true">→</span></a>{% endunless %}
+      <ul class="lv-sm-list" role="list">
+        {% for child in link.links %}
+          {% assign child_id = panel_id | append: '-' | append: forloop.index %}
+          {% if child.links.size > 0 %}{% render 'lv-side-menu-row', link: child, title: child.title, url: child.url, panel: child_id %}{% else %}{% render 'lv-side-menu-row', link: child, title: child.title, url: child.url, current: child.current %}{% endif %}
+        {% endfor %}
+      </ul>
+    </section>
+    {% for child in link.links %}
+      {% if child.links.size > 0 %}
+        {% assign child_id = panel_id | append: '-' | append: forloop.index %}
+        <section id="{{ child_id }}" class="lv-sm-panel" data-lv-sm-panel hidden aria-labelledby="{{ child_id }}-title">
+          <h2 id="{{ child_id }}-title" class="lv-sm-panel-title" tabindex="-1">{{ child.title | escape }}</h2>
+          {% unless child.url == blank or child.url == '#' %}<a class="lv-sm-view-all" href="{{ child.url | escape }}">{{ 'lavishta.navigation.explore' | t }} {{ child.title | escape }} <span aria-hidden="true">→</span></a>{% endunless %}
+          <ul class="lv-sm-list" role="list">
+            {% for grandchild in child.links %}{% render 'lv-side-menu-row', link: grandchild, title: grandchild.title, url: grandchild.url, current: grandchild.current %}{% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+{% endfor %}

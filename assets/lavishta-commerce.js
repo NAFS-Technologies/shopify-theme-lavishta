@@ -173,8 +173,14 @@ class SavedProducts extends HTMLElement {
           const canonical = result.value.dataset.handle;
           if (renderedHandles.has(canonical) || (mode === 'recent' && canonical === config.product)) return;
           renderedHandles.add(canonical);
-          const card = result.value.querySelector('[data-lv-product-card]');
-          if (card) content.append(...uniqueClone(card).childNodes);
+          if (mode === 'recent' && this.hasAttribute('data-lv-menu-recent')) {
+            // Menu previews are links only: never nest a quick-add or cart action in the drawer.
+            const link = result.value.querySelector('template[data-lv-comparison]')?.content.querySelector('[data-lv-product-heading] > a');
+            if (link) content.append(uniqueClone(link));
+          } else {
+            const card = result.value.querySelector('[data-lv-product-card]');
+            if (card) content.append(...uniqueClone(card).childNodes);
+          }
         } else if (result.error?.name !== 'AbortError') {
           content.append(this.failure(handles[index], mode, result.error.message));
         }

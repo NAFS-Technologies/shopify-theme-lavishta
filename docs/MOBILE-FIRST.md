@@ -4,9 +4,10 @@ Mobile accounts for approximately 99% of Lavishta shoppers. Preserve the existin
 
 ## Implemented in this batch
 
-- Two-level drill-down of configured menu categories and nested groups, with original landing links, back/focus handling, native details fallback and merchant imagery. No new menu settings or fabricated categories.
+- Retains the already-merged immersive three-level side menu (PR #12) as the sole navigation implementation. Adds mobile back via the native dialog cancel event and safe-area/keyboard treatment. Its existing merchant settings and real catalogue links remain intact.
 - Localized, server-seeded mobile bag count, confirmed Shopify cart event synchronization, and history-cache reconciliation; no extra normal cart requests.
 - Context-aware navigation visibility during open dialogs, keyboards and the native sticky purchase dock; stable page padding, safe-area spacing and reduced-motion support.
+- Expanded local Chromium regression coverage at 360px and 430px, cart count and menu state; fixture tests do not emulate native Shopify checkout or real-device behavior.
 - Existing sticky-header compact setting applies to the optional second row on mobile; search and cart remain native Shopify features.
 - Mobile quick-view sheet, larger touch targets, responsive rails, duplicate quick-view removal for variant cards, and narrow-screen safeguards.
 - Touch-only devices skip secondary hover image downloads in custom product cards. Brand directory JavaScript loads on the directory section (globally only in the theme editor).
@@ -14,7 +15,7 @@ Mobile accounts for approximately 99% of Lavishta shoppers. Preserve the existin
 
 ## Shopify Admin
 
-No new mandatory setting. Preserve current settings_data.json, templates, collections, navigation, payment and shipping configuration. Optional: configure the existing featured menu image/link if desired. Enable the existing mobile navigation and compact header settings only if wanted; the theme honors current merchant choices.
+No new mandatory setting. Preserve current settings_data.json, templates, collections, navigation, payment and shipping configuration. Optional: configure the existing side-menu merchandising options as documented in SIDE-MENU.md. Enable the existing mobile navigation and compact header settings only if wanted; the theme honors current merchant choices.
 
 ## Release gates
 

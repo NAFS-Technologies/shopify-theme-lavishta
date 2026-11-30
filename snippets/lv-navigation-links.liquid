@@ -18,7 +18,7 @@
                     {% if child.links.size > 0 %}<ul role="list">{% for grandchild in child.links %}<li><a href="{{ grandchild.url }}"{% if grandchild.current %} aria-current="page"{% endif %}>{{ grandchild.title | escape }}</a></li>{% endfor %}</ul>{% endif %}
                   </div>
                 {% endfor %}
-                {% if settings.lv_menu_feature_image != blank and settings.lv_menu_feature_link != blank %}<a class="lv-mega-feature lv-mega-feature--image" href="{{ settings.lv_menu_feature_link }}">{{ settings.lv_menu_feature_image | image_url: width: 720 | image_tag: loading: 'lazy', widths: '240, 480, 720', sizes: '(max-width: 749px) 80vw, 240px', alt: '' }}<span>{{ settings.lv_menu_feature_label | escape }}</span></a>{% endif %}
+                {% if mode == 'desktop' and settings.lv_menu_feature_image != blank and settings.lv_menu_feature_link != blank %}<a class="lv-mega-feature lv-mega-feature--image" href="{{ settings.lv_menu_feature_link }}">{{ settings.lv_menu_feature_image | image_url: width: 480 | image_tag: loading: 'lazy', widths: '240, 480', sizes: '240px', alt: '' }}<span>{{ settings.lv_menu_feature_label | escape }}</span></a>{% endif %}
               </div>
             </div>
           </details>

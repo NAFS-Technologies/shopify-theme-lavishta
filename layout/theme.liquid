@@ -30,6 +30,7 @@
     {{ 'lavishta-refinement.css' | asset_url | stylesheet_tag }}
     {{ 'lavishta-experience.css' | asset_url | stylesheet_tag }}
     {{ 'lavishta-premium.css' | asset_url | stylesheet_tag }}
+    {{ 'lavishta-side-menu.css' | asset_url | stylesheet_tag }}
     {% style %}:root { --lv-accent: {{ settings.lv_accent | default: '#D90063' }}; }{% endstyle %}
     <script src="{{ 'lavishta.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>
@@ -39,6 +40,7 @@
     <script src="{{ 'lavishta-refinement.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-experience.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-premium.js' | asset_url }}" type="module"></script>
+    <script src="{{ 'lavishta-side-menu.js' | asset_url }}" type="module"></script>
 
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}

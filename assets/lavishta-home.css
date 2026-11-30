@@ -255,3 +255,5 @@
   .lv-hero__track { scroll-behavior:auto; }
   .lv-hero *, .lv-category *, .lv-card *, .lv-discovery-card, .lv-brand { transition:none!important; }
 }
+
+.lv-trust-strip__list:focus-visible{outline:2px solid var(--lv-accent);outline-offset:3px}
