@@ -44,5 +44,5 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
     if(check)throw Error('Obsolete generated CSS asset: '+name);
     fs.unlinkSync(path.join(root,name));
   }
-  console.log(JSON.stringify({sourceBytes:before,referenceBytes:Buffer.byteLength(bundle),duplicateRulesRemoved:plan.duplicateRules,chunks:plan.chunks.map(c=>({asset:c.asset,routes:c.routes,bytes:Buffer.byteLength(c.css)}))},null,2));
+  console.log(JSON.stringify({sourceBytes:before,referenceBytes:Buffer.byteLength(bundle),duplicateRulesRemoved:plan.duplicateRules,duplicateDeclarationsRemoved:plan.duplicateDeclarations,redundantRulesRemoved:plan.redundantRules,chunks:plan.chunks.map(c=>({asset:c.asset,routes:c.routes,bytes:Buffer.byteLength(c.css)}))},null,2));
 }

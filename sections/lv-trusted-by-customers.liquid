@@ -37,7 +37,7 @@
               <blockquote>“{{ quote | escape | newline_to_br }}”</blockquote>
               <figcaption>
                 {%- if portrait != blank -%}
-                  {{ portrait | image_url: width: 96 | image_tag: widths: '48, 96', sizes: '48px', loading: 'lazy', alt: '' }}
+                  {{ portrait | image_url: width: 96 | image_tag: widths: '48, 96', sizes: '48px', loading: 'lazy', decoding: 'async', alt: '' }}
                 {%- endif -%}
                 {%- if source != blank -%}
                   <a href="{{ source | escape }}">{{ reviewer | escape }}</a>
@@ -67,8 +67,9 @@
                 controls
                 playsinline
                 preload="none"
+                loading="lazy"
                 aria-labelledby="StoryVideo-{{ section.id }}-{{ block.id }}"
-                {% if poster != blank %}poster="{{ poster | image_url: width: 900 }}"{% endif %}
+                {% if poster != blank %}poster="{{ poster | image_url: width: 720 }}"{% endif %}
                 {% if captions != blank %}crossorigin="anonymous"{% endif %}
               >
                 {%- for source in media.sources -%}

@@ -120,7 +120,8 @@
 {% endif %}
 
 {% if video != blank %}
-  <deferred-media
+  {% unless request.design_mode or request.page_type == 'product' %}<script src="{{ 'media.js' | asset_url }}" type="module" fetchpriority="low"></script>{% endunless %}
+<deferred-media
     class="{{ video_class }}"
     style="{{ video_style }}"
     {% if video_autoplay %}

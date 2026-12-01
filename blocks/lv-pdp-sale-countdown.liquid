@@ -16,14 +16,30 @@
   assign start = starts_at | date: '%Y-%m-%dT%H:%M:%S%:z'
   assign deadline = ends_at | date: '%Y-%m-%dT%H:%M:%S%:z'
   assign units = 'days,hours,minutes,seconds' | split: ','
+  assign now_seconds = 'now' | date: '%s' | plus: 0
+  assign end_seconds = ends_at | date: '%s' | plus: 0
+  assign start_seconds = starts_at | date: '%s' | plus: 0
+  assign offer_active = false
+  if end_seconds > now_seconds
+    if starts_at == blank or start_seconds > 0 and start_seconds <= now_seconds
+      assign offer_active = true
+    endif
+  endif
+  assign left_seconds = end_seconds | minus: now_seconds | at_least: 0
+  assign days = left_seconds | divided_by: 86400
+  assign hours = left_seconds | modulo: 86400 | divided_by: 3600
+  assign minutes = left_seconds | modulo: 3600 | divided_by: 60
+  assign seconds = left_seconds | modulo: 60
+  assign initial_units = days | append: ',' | append: hours | append: ',' | append: minutes | append: ',' | append: seconds | split: ','
 %}
 {% if offer_product.available and ends_at != blank %}
-  <div class="lv-pdp-sale-countdown" data-lv-deadline-start="{{ start | escape }}" data-lv-deadline="{{ deadline | escape }}" hidden {{ block.shopify_attributes }}>
+  <div class="lv-pdp-sale-countdown" data-lv-deadline-start="{{ start | escape }}" data-lv-deadline="{{ deadline | escape }}"{% unless offer_active %} hidden{% endunless %} {{ block.shopify_attributes }}>
     <p>{{ heading | escape }}</p>
-    <div class="lv-pdp-sale-countdown__clock" data-lv-deadline-clock hidden aria-label="{{ heading | escape }}">
+    <div class="lv-pdp-sale-countdown__clock" data-lv-deadline-clock{% unless offer_active %} hidden{% endunless %} aria-label="{{ heading | escape }}">
       {% for unit in units %}
         {% assign label = 'lavishta.promotion.' | append: unit %}
-        <div><b data-lv-deadline-unit>00</b><span>{{ label | t }}</span></div>
+        {% assign initial = initial_units[forloop.index0] | plus: 0 %}
+        <div><b data-lv-deadline-unit>{% if initial < 10 %}0{% endif %}{{ initial }}</b><span>{{ label | t }}</span></div>
       {% endfor %}
     </div>
   </div>

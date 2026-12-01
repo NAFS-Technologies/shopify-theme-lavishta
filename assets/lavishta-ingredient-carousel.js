@@ -1,3 +1,5 @@
+import { subscribeRail } from './lavishta-frame.js';
+
 class LavishtaIngredientCarousel extends HTMLElement {
   connectedCallback() {
     const track = this.querySelector('[data-ingredient-track]');
@@ -9,9 +11,8 @@ class LavishtaIngredientCarousel extends HTMLElement {
     const previous = controls.querySelector('[data-ingredient-previous]');
     const next = controls.querySelector('[data-ingredient-next]');
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => {
-      const range = track.scrollWidth - track.clientWidth;
-      const position = Math.abs(track.scrollLeft);
+    const update = ({max:range,scrollLeft}) => {
+      const position = Math.abs(scrollLeft);
       controls.hidden = range < 2;
       previous.disabled = position < 2;
       next.disabled = range - position < 2;
@@ -21,6 +22,7 @@ class LavishtaIngredientCarousel extends HTMLElement {
       button.addEventListener('click', () => {
         const direction = getComputedStyle(track).direction === 'rtl' ? -1 : 1;
         const first = track.firstElementChild;
+        if(!first)return;
         const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
         track.scrollBy({
           left: distance * direction * (first.getBoundingClientRect().width + gap),
@@ -29,15 +31,12 @@ class LavishtaIngredientCarousel extends HTMLElement {
       }, { signal });
     }
 
-    track.addEventListener('scroll', update, { passive: true, signal });
-    this.observer = new ResizeObserver(update);
-    this.observer.observe(track);
-    update();
+    this.release=subscribeRail(track,update,{children:true});
   }
 
   disconnectedCallback() {
     this.controller?.abort();
-    this.observer?.disconnect();
+    this.release?.();
     this.controller = null;
   }
 }

@@ -19,7 +19,8 @@
     "build:styles": "node scripts/build-style-bundle.mjs",
     "check:styles": "node scripts/build-style-bundle.mjs --check",
     "check:performance": "node scripts/performance-budget.mjs",
-    "check:journeys": "node scripts/benchmark-journeys.mjs"
+    "check:journeys": "node scripts/benchmark-journeys.mjs",
+    "check:live-apps": "node scripts/audit-live-storefront.mjs"
   },
   "devDependencies": {
     "@shopify/cli": "5.1.0",

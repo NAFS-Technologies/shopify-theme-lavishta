@@ -736,6 +736,13 @@ body.lv-purevea main[data-template='index'] .lv-trust-strip__list svg {
     background: transparent;
   }
 
+  /* Keep the artwork stage independent of optional product rows on other slides.
+     The outer fade track retains the tallest slide, so switching never shifts the page. */
+  body.lv-purevea main[data-template='index'] .lv-home-hero--immersive lv-hero[data-lv-fade] .lv-v6-slide {
+    align-self: start;
+    align-content: start;
+  }
+
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-slide--no-art::before {
     content: '';
     grid-area: 1 / 1;

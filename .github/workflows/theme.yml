@@ -39,11 +39,15 @@ jobs:
       - run: npm run check:browser
       - name: Compare cold and warm journeys against pre-optimization main
         run: |
-          baseline="$RUNNER_TEMP/lavishta-pre-round3"
-          git worktree add --detach "$baseline" fb868d1430d9127ff70315cd98105c197eeebde2
+          baseline="$RUNNER_TEMP/lavishta-pre-round4"
+          git worktree add --detach "$baseline" d307bd9ccbd9e0affcd6ba2af667ad30b448bf8e
           ln -s "$GITHUB_WORKSPACE/node_modules" "$baseline/node_modules"
           node "$baseline/scripts/render-preview.mjs"
           npm run check:journeys -- "$baseline"
+      - name: Anonymous live app performance diagnostic
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'perf/round-4-stability'
+        continue-on-error: true
+        run: npm run check:live-apps -- https://lavishta-com-j0ytmxdw.myshopify.com/
       - uses: actions/upload-artifact@v4
         if: always()
         with:

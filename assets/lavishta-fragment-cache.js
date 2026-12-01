@@ -2,30 +2,41 @@
  * closing one dialog must not cancel another reader's request. Fresh purchase
  * previews always bypass both cached values and shared pending work.
  */
-export function createFragmentCache({ ttlMs = 60_000, maxEntries = 64, now = Date.now, aliases = () => [] } = {}) {
+export function createFragmentCache({ ttlMs = 60_000, maxEntries = 64, maxBytes = 2*1024*1024, now = Date.now, aliases = () => [], sizeOf = value => typeof value==='string'?value.length*2:(value?.outerHTML?.length||0)*2 } = {}) {
   const values = new Map(), pending = new Map();
+  let bytes=0;
+  function remove(key){
+    const entry=values.get(key);
+    if(entry)bytes-=entry.bytes;
+    values.delete(key);
+  }
   const abortReason = signal => signal?.reason ?? new DOMException('Aborted', 'AbortError');
   function peek(key) {
     const entry = values.get(key);
     if (!entry) return undefined;
+    if(entry.expires<=now()){remove(key);return undefined}
     values.delete(key);
-    if (entry.expires <= now()) return undefined;
     values.set(key, entry); // LRU touch, not a TTL extension.
     return entry.value;
   }
   function remember(key, value) {
-    const entry = { value, expires: now() + ttlMs };
+    if(!maxEntries)return;
+    const size=Math.max(0,Number(sizeOf(value))||0);
+    if(size>maxBytes)return;
+    const entry = { value, expires: now() + ttlMs, bytes:size };
     for (const alias of new Set([key, ...aliases(value)])) {
       if (!alias) continue;
-      values.delete(alias);
+      remove(alias);
       values.set(alias, entry);
+      bytes+=size; // conservative: count each alias, even when it shares a node.
     }
-    while (values.size > maxEntries) values.delete(values.keys().next().value);
+    while(values.size>maxEntries||bytes>maxBytes)remove(values.keys().next().value);
   }
   function invalidate(key) {
     const entry = values.get(key);
-    values.delete(key);
-    if (entry) for (const [alias, candidate] of values) if (candidate === entry) values.delete(alias);
+    remove(key);
+    pending.delete(key); // a previous read may finish but must not recache stale data
+    if (entry) for (const [alias, candidate] of values) if (candidate === entry) {remove(alias);pending.delete(alias)}
   }
   async function read(key, load, { signal, fresh = false } = {}) {
     if (signal?.aborted) throw abortReason(signal);
@@ -75,7 +86,8 @@ export function createFragmentCache({ ttlMs = 60_000, maxEntries = 64, now = Dat
       if (signal?.aborted) cancel();
     });
   }
-  return { peek, read, invalidate };
+  function clear(){values.clear();bytes=0;pending.clear()}
+  return { peek, read, invalidate, clear };
 }
 
 /** Bounded short-lived in-document snapshot cache for optional native previews. */

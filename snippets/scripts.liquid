@@ -7,7 +7,7 @@
 {%- comment -%}
   Relative imports otherwise request unversioned Shopify CDN assets, which may outlive a theme deploy.
 {%- endcomment -%}
-{%- assign lv_versioned_modules = 'lavishta-commerce-model,lavishta-component-loader,lavishta-experience-model,lavishta-fragment-cache,lavishta-frame,lavishta-premium-model,lavishta-refinement-model,lavishta-shopping-model,lavishta-side-menu-model' | split: ',' -%}
+{%- assign lv_versioned_modules = 'lavishta-commerce-model,lavishta-comparison-table,lavishta-cart-suggestions,lavishta-component-loader,lavishta-experience-model,lavishta-fragment-cache,lavishta-frame,lavishta-premium-model,lavishta-refinement-model,lavishta-shopping-model,lavishta-side-menu-model' | split: ',' -%}
 <script type="importmap">
   {
     "imports": {
@@ -187,21 +187,20 @@
   type="module"
   fetchpriority="low"
 ></script>
-<script
-  src="{{ 'fly-to-cart.js' | asset_url }}"
-  type="module"
-  fetchpriority="low"
-></script>
+{% if request.design_mode or request.page_type == 'product' %}
 <script
   src="{{ 'accordion-custom.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
+{% endif %}
+{% if request.design_mode or request.page_type == 'product' %}
 <script
   src="{{ 'media.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
+{% endif %}
 <script
   src="{{ 'product-price.js' | asset_url }}"
   type="module"
@@ -236,11 +235,13 @@
 {% if request.design_mode %}
   <script src="{{ 'layered-slideshow.js' | asset_url }}" type="module" fetchpriority="low"></script>
 {% endif %}
+{% if request.design_mode or request.page_type == 'product' %}
 <script
   src="{{ 'anchored-popover.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
+{% endif %}
 {% if request.design_mode or template.name == 'collection' or template.name == 'search' %}
   <script
     src="{{ 'floating-panel.js' | asset_url }}"
@@ -292,7 +293,10 @@
    {"selector":"media-gallery","url":{{ 'media-gallery.js' | asset_url | json }}},
    {"selector":"volume-pricing","url":{{ 'volume-pricing.js' | asset_url | json }}},
    {"selector":"price-per-item","url":{{ 'price-per-item.js' | asset_url | json }}},
-   {"selector":"volume-pricing-info","url":{{ 'volume-pricing-info.js' | asset_url | json }}}]
+   {"selector":"volume-pricing-info","url":{{ 'volume-pricing-info.js' | asset_url | json }}},
+   {"selector":"accordion-custom","url":{{ 'accordion-custom.js' | asset_url | json }}},
+   {"selector":"anchored-popover-component","url":{{ 'anchored-popover.js' | asset_url | json }}},
+   {"selector":"deferred-media,product-model","url":{{ 'media.js' | asset_url | json }}}]
 </script>
 <script src="{{ 'lavishta-component-loader.js' | asset_url }}" type="module"></script>
 

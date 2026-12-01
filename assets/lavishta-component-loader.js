@@ -3,13 +3,14 @@
  * preserve their server-rendered fallback while the module loads.
  */
 export function createComponentLoader(rules, importer = url => import(url)) {
-  const pending = new Map();
+  const pending = new Map(),ready=new Set();
   function prepare(root) {
     const requests = [];
     for (const { selector, url } of rules) {
+      if(ready.has(url))continue;
       if (!root?.matches?.(selector) && !root?.querySelector?.(selector)) continue;
       if (!pending.has(url)) {
-        const loading = Promise.resolve().then(() => importer(url)).catch(error => {
+        const loading=Promise.resolve().then(()=>importer(url)).then(value=>{ready.add(url);pending.delete(url);return value}).catch(error=>{
           pending.delete(url);
           console.warn('[Lavishta] Optional component failed to load:', selector, error);
         });

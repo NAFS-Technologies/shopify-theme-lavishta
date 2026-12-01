@@ -5,6 +5,7 @@
   @param {string} block_id - Campaign block identifier.
 {% enddoc %}
 
+{%- if product.id != blank and product.url != blank and product.title != blank -%}
 {%- liquid
   assign variant = product.selected_or_first_available_variant
   assign simple_add = false
@@ -19,13 +20,13 @@
 -%}
 <article class="lv-home-feature">
   {% if product.featured_image != blank %}
-    <a href="{{ product.url }}" class="lv-home-feature__media" aria-hidden="true" tabindex="-1">
+    <a href="{{ product.url | escape }}" class="lv-home-feature__media" aria-hidden="true" tabindex="-1">
       {{ product.featured_image | image_url: width: 168 | image_tag: widths: '64, 96, 128, 168', sizes: '76px', loading: 'lazy', alt: '' }}
     </a>
   {% endif %}
   <div class="lv-home-feature__details">
     {% if product.type != blank %}<span class="lv-home-feature__type">{{ product.type | escape }}</span>{% endif %}
-    <a class="lv-home-feature__name" href="{{ product.url }}">{% render 'lv-display-title', product: product %}</a>
+    <a class="lv-home-feature__name" href="{{ product.url | escape }}">{% render 'lv-display-title', product: product %}</a>
     <div class="lv-home-feature__price">
       {% if product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price %}
         <s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: product.compare_at_price %}</s>
@@ -43,8 +44,10 @@
       <p data-lv-form-error class="lv-home-feature__error" role="alert" hidden></p>
     {% endform %}
   {%- else -%}
-    <a class="lv-home-feature__action" href="{{ product.url }}" aria-label="{{ action_label | escape }}: {{ product.title | escape }}"{% if settings.lv_quick_view and product.available %} data-lv-quick-view="{{ product.handle | escape }}" aria-haspopup="dialog"{% endif %}>
+    <a class="lv-home-feature__action" href="{{ product.url | escape }}" aria-label="{{ action_label | escape }}: {{ product.title | escape }}"{% if settings.lv_quick_view and product.available %} data-lv-quick-view="{{ product.handle | escape }}" aria-haspopup="dialog"{% endif %}>
       {% render 'lv-icon', name: 'bag' %}
     </a>
   {%- endif -%}
 </article>
+
+{%- endif -%}

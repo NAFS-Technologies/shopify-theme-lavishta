@@ -27,7 +27,7 @@
           {%- if block.settings.portrait != blank -%}
             {%- assign portrait = block.settings.portrait -%}
             <div class="lv-review-card__portrait">
-              {{ portrait | image_url: width: 800 | image_tag: widths: '240, 360, 480, 640, 800', sizes: '(min-width: 750px) 290px, calc(100vw - 64px)', loading: 'lazy', alt: '' }}
+              {{ portrait | image_url: width: 800 | image_tag: widths: '240, 360, 480, 640, 800', sizes: '(min-width: 750px) 290px, calc(100vw - 64px)', loading: 'lazy', decoding: 'async', alt: '' }}
             </div>
           {%- endif -%}
           <div class="lv-review-card__body">
@@ -47,7 +47,7 @@
             <div class="lv-review-card__product">
               <a href="{{ reviewed_product.url | escape }}" class="lv-review-card__product-link">
                 {%- if reviewed_product.featured_image != blank -%}
-                  {{ reviewed_product.featured_image | image_url: width: 160 | image_tag: widths: '56, 112, 160', sizes: '56px', loading: 'lazy', alt: '' }}
+                  {{ reviewed_product.featured_image | image_url: width: 160 | image_tag: widths: '56, 112, 160', sizes: '56px', loading: 'lazy', decoding: 'async', alt: '' }}
                 {%- endif -%}
                 <span>
                   <strong>{% render 'lv-display-title', product: reviewed_product %}</strong>

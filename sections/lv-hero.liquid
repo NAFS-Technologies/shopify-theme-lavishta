@@ -41,12 +41,16 @@
         {% for block in section.blocks limit: visible_slides %}
           {% liquid
             assign selected_collection = block.settings.collection
-            assign art = block.settings.image | default: block.settings.featured_product.featured_image | default: selected_collection.image
+            assign configured_product = block.settings.featured_product
+            if configured_product.id == blank or configured_product.url == blank or configured_product.title == blank
+              assign configured_product = nil
+            endif
+            assign art = block.settings.image | default: configured_product.featured_image | default: selected_collection.image
             assign hero_product = nil
             assign needs_hero_product = false
             if art == blank
               assign needs_hero_product = true
-            elsif immersive_layout and block.settings.featured_product == blank and block.settings.full_artwork == false
+            elsif immersive_layout and configured_product == blank and block.settings.full_artwork == false
               assign needs_hero_product = true
             endif
             if needs_hero_product
@@ -84,7 +88,7 @@
             if finished_artwork or immersive_layout
               assign desktop_sizes = '100vw'
             endif
-            assign feature_product = block.settings.featured_product | default: hero_product
+            assign feature_product = configured_product | default: hero_product
           %}
           <div class="lv-hero__slide lv-v6-slide lv-v6-tone--{{ block.settings.tone }}{% if finished_artwork %} lv-v6-slide--artwork{% endif %}{% if art == blank and mobile_art == blank %} lv-v6-slide--no-art{% endif %}{% if forloop.first %} is-active{% endif %}" data-lv-hero-slide role="group" aria-label="{{ 'accessibility.slide_status' | t: index: forloop.index, length: visible_slides | escape }}" {{ block.shopify_attributes }}>
             {% if desktop_art != blank %}
@@ -115,7 +119,7 @@
               </div>
               {% if block.settings.caption != blank %}<small>{{ block.settings.caption | escape }}</small>{% endif %}
             </div>
-            {% if immersive_layout and feature_product != blank %}
+            {% if immersive_layout and feature_product.id != blank and feature_product.url != blank and feature_product.title != blank %}
               {% render 'lv-home-feature-product', product: feature_product, section_id: section.id, block_id: block.id %}
             {% endif %}
           </div>

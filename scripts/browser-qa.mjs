@@ -13,7 +13,7 @@ const server=createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
   if(req.method!=='GET'||!/^\/(assets|preview)\//.test(url.pathname)){res.writeHead(404);res.end();return}
   const tabSection=url.searchParams.get('section_id');
-  let file=/^lv-tab-(card|available|editorial)-fragment$/.test(tabSection||'')?path.join(root,'preview','fixtures',tabSection+'.html'):path.resolve(root,'.'+decodeURIComponent(url.pathname));
+  let file=/^lv-tab-(card|available|editorial)-fragment(?:-[248])?$/.test(tabSection||'')?path.join(root,'preview','fixtures',tabSection+'.html'):path.resolve(root,'.'+decodeURIComponent(url.pathname));
   if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return}
   if((await fs.stat(file)).isDirectory()){
    const id=url.searchParams.get('section_id');
@@ -101,7 +101,8 @@ try{
     return {domNodes:document.querySelectorAll('*').length,assets:grouped,ttfb:navigation?.responseStart??null,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime??null,lcp:observations.lcp,cls:observations.cls,longTaskCount:observations.longTasks.length,longTaskMs:observations.longTasks.reduce((a,b)=>a+b,0)};
    });
    report.performance.push({name,width,mode:'local-fixture',...sample});
-   if(sample.domNodes>8000)report.failures.push(name+' '+width+': fixture DOM budget exceeded');
+   const caps={index:2500,'product-fixture':1600,collection:1450,search:1450,cart:1100};
+   if(sample.domNodes>caps[name])report.failures.push(name+' '+width+': fixture DOM budget exceeded');
   }
  }
  for(const width of [360,390,768,1440,1920])await record('index',width);
@@ -284,7 +285,7 @@ try{
   await page.locator('.qa-banner').evaluate(el=>el.remove());
   const heroLink=page.locator('lv-hero .is-active .lv-v6-hero-actions a').first();
   const initialLink=await heroLink.boundingBox();
-  assert.ok(initialLink.y+initialLink.height<=568);
+  assert.ok(initialLink.y+initialLink.height<=568,`Hero CTA must fit short viewport: ${JSON.stringify(initialLink)}`);
   await page.evaluate(()=>{
    const toolbar=document.createElement('div');
    toolbar.id='PBarNextFrameWrapper';
@@ -311,7 +312,9 @@ try{
   const mobileArt=await firstSlide.locator('.lv-v6-hero-art').boundingBox();
   const mobileCopy=await firstSlide.locator('.lv-v6-hero-copy').boundingBox();
   assert.ok(mobileArt&&mobileCopy&&mobileArt.width>=372&&mobileArt.width<=382);
-  assert.ok(mobileArt.height>=590&&mobileArt.height<=610);
+  assert.ok(mobileArt.height>=590&&mobileArt.height<=610,`Artwork must retain its 600px stage: ${JSON.stringify({mobileArt,mobileCopy})}`);
+  assert.equal(await firstSlide.locator('.lv-home-feature').count(),0,'Campaign without product must not render an empty product card');
+  assert.ok(await hero.locator('[data-lv-hero-slide]').nth(1).locator('.lv-home-feature').count(),'Product campaign retains its product card');
   assert.ok(mobileCopy.y>mobileArt.y&&mobileCopy.y+mobileCopy.height<=mobileArt.y+mobileArt.height+2);
   assert.equal(await hero.locator('[data-lv-hero-go]').count(),3);
   assert.ok(await hero.locator('.lv-home-hero__wordmark').isVisible());
@@ -358,6 +361,14 @@ try{
   const facts=page.locator('.lv-page-pdp .lv-beauty-summary__facts');
   assert.equal(await facts.count(),0);
   assert.ok(await page.locator('.lv-beauty-details .lv-detail').count()>0);
+ });
+ await interaction('product-specific ingredient artwork and empty profiles stay isolated',async()=>{
+  for(const width of [390,1440]){
+   await open('product-ingredients-specific',width);
+   assert.equal(await page.locator('[data-ingredient-track] > li').count(),2);
+   await open('product-ingredients-empty',width);
+   assert.equal(await page.locator('[data-ingredient-track]').count(),0);
+  }
  });
  await interaction('product editorial tabs, ingredient carousel and expiring offer at mobile and desktop sizes',async()=>{
   for(const width of [390,1440]){

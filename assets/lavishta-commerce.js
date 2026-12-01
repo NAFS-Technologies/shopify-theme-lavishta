@@ -1,23 +1,19 @@
 import { createSavedLists, LIST_LIMITS, STORAGE_PREFIX, validHandle } from './lavishta-commerce-model.js';
 import { lockScroll, unlockScroll } from '@theme/utilities';
 import { createFragmentCache } from './lavishta-fragment-cache.js';
-import { hasComparisonDifference } from './lavishta-premium-model.js';
 
 const config = document.querySelector('[data-lv-commerce-config]')?.dataset || {};
 const copy = (en, bn) => config.locale === 'bn' ? bn : en;
 const compareNumber = new Intl.NumberFormat(copy('en', 'bn-u-nu-beng'));
-const comparisonFields = new Map([['Brand','ব্র্যান্ড'],['Price','মূল্য'],['Category','ক্যাটাগরি'],['Skin types','ত্বকের ধরন'],['Concerns','ত্বকের সমস্যা'],['Key ingredients','প্রধান উপাদান'],['Texture','টেক্সচার'],['Size','পরিমাণ'],['Availability','স্টক']]);
 const root = `${config.root || window.Shopify?.routes?.root || '/'}`.replace(/\/?$/, '/');
 let storage;
 try { storage = window.localStorage; } catch { /* Private browsing can disable storage. */ }
 const saved = createSavedLists(storage);
-const cardCache = createFragmentCache({ aliases: fragment => [fragment.dataset.handle] });
-const compareCache = createFragmentCache({ aliases: fragment => [fragment.dataset.handle], maxEntries: 16 });
+const cardCache = createFragmentCache({ aliases: fragment => [fragment.dataset.handle],maxBytes:2*1024*1024 });
+const compareCache = createFragmentCache({ aliases: fragment => [fragment.dataset.handle], maxEntries:16,maxBytes:512*1024 });
 const previousFocus = new WeakMap();
 const quickViewSearch = new WeakMap();
 let noticeTimer;
-let suggestionsTimer;
-let suggestionsController;
 let cloneSequence = 0;
 let quickController;
 let quickRevision = 0;
@@ -215,7 +211,18 @@ class SavedProducts extends HTMLElement {
     const restoreFocus = rememberRemovalFocus(content, removalAttribute);
     content.replaceChildren();
     const loaded = [...new Map(results.flatMap((result) => result.value ? [[result.value.dataset.handle, result.value]] : [])).values()];
-    if (mode === 'compare' && loaded.length) content.append(this.comparison(loaded));
+    if(mode==='compare'&&loaded.length){
+      try{
+        const {renderComparison}=await import(config.comparisonModule||'./lavishta-comparison-table.js');
+        if(signal.aborted||revision!==this.revision||!this.isConnected)return;
+        content.append(renderComparison(loaded,{element,copy,config,state:this}));
+      }catch{
+        status.textContent=copy('Could not load comparison.','তুলনা লোড করা যায়নি।');
+        const retry=element('button','lv-text-button',copy('Try again','আবার চেষ্টা করুন'));
+        retry.type='button';retry.addEventListener('click',()=>this.render(),{once:true});
+        status.append(' ',retry);this.removeAttribute('aria-busy');return;
+      }
+    }
     if (mode !== 'compare') {
       const renderedHandles = new Set();
       results.forEach((result, index) => {
@@ -270,55 +277,7 @@ class SavedProducts extends HTMLElement {
     return card;
   }
 
-  comparison(products) {
-    const table = element('table', 'lv-comparison-table');
-    table.append(element('caption', 'visually-hidden', copy('Compare selected beauty products','নির্বাচিত বিউটি পণ্যের তুলনা')));
-    const data = products.map((product) => product.querySelector('template[data-lv-comparison]')?.content);
-    const head = document.createElement('thead');
-    const headerRow = document.createElement('tr');
-    const label = element('th', '', copy('Product','পণ্য'));
-    label.scope = 'col';
-    headerRow.append(label);
-    data.forEach((product) => {
-      const cell = document.createElement('th');
-      cell.scope = 'col';
-      const heading = product?.querySelector('[data-lv-product-heading]');
-      if (heading) cell.append(heading.cloneNode(true));
-      headerRow.append(cell);
-    });
-    head.append(headerRow);
-    table.append(head);
-    const body = document.createElement('tbody');
-    for (const [field, translated] of comparisonFields) {
-      const row = document.createElement('tr');
-      const name = element('th', '', copy(field, translated));
-      name.scope = 'row';
-      row.append(name);
-      const values = data.map(product => product?.querySelector(`[data-lv-field="${field}"]`)?.textContent || copy('Not specified','উল্লেখ নেই'));
-      values.forEach(value => row.append(element('td', '', value)));
-      if (!hasComparisonDifference(values)) row.dataset.lvSame = 'true';
-      body.append(row);
-    }
-    table.append(body);
-    if (products.length < 2 || config.compareDifferences === 'false') return table;
-    const wrapper = element('div','lv-comparison-wrap');
-    const controls = element('div','lv-comparison-tools');
-    const toggle = element('button','lv-comparison-toggle',copy('Differences only','শুধু পার্থক্য'));
-    toggle.type = 'button';
-    const note = element('p','lv-comparison-note',copy('No differences in the displayed fields.','প্রদর্শিত তথ্যের মধ্যে কোনো পার্থক্য নেই।'));
-    note.setAttribute('role','status');
-    const refresh = () => {
-      toggle.setAttribute('aria-pressed', String(Boolean(this.differencesOnly)));
-      const same = [...body.querySelectorAll('[data-lv-same]')];
-      same.forEach(row => row.hidden = Boolean(this.differencesOnly));
-      note.hidden = !this.differencesOnly || same.length !== body.children.length;
-    };
-    toggle.addEventListener('click', () => { this.differencesOnly = !this.differencesOnly; refresh(); });
-    controls.append(toggle,note);
-    wrapper.append(controls,table);
-    refresh();
-    return wrapper;
-  }
+
 }
 
 class ComparePreview extends HTMLElement {
@@ -760,7 +719,12 @@ document.querySelectorAll('dialog.lv-commerce-dialog').forEach((dialog) => {
 window.addEventListener('storage', (event) => {
   if (!event.key || event.key.startsWith(STORAGE_PREFIX)) refreshLists();
 });
-window.addEventListener('pageshow', event => { if (event.persisted) refreshLists(); });
+function invalidateProductFragments(){cardCache.clear();compareCache.clear()}
+window.addEventListener('pageshow',event=>{if(event.persisted){invalidateProductFragments();refreshLists()}});
+document.addEventListener('shopify:cart:lines-update',event=>{
+  if(event.promise)event.promise.then(invalidateProductFragments).catch(()=>{});
+  else invalidateProductFragments();
+});
 document.addEventListener('shopify:section:load', (event) => refreshControls(event.target));
 document.addEventListener('shopify:section:reorder', () => refreshControls());
 // Native filtering, pagination and variant rendering can insert fresh card controls.
@@ -791,46 +755,12 @@ if (mainContent) {
     });
   }).observe(mainContent, { childList: true, subtree: true });
 }
-document.addEventListener('shopify:cart:lines-update', (event) => {
-  event.promise?.then(result => {
-    clearTimeout(suggestionsTimer);
-    suggestionsController?.abort();
-    const controller = new AbortController();
-    suggestionsController = controller;
-    suggestionsTimer = setTimeout(async () => {
-      const suggestions = [...document.querySelectorAll('[data-lv-cart-recommendations], [data-lv-cart-samples]')];
-      const sectionId = node => node.dataset.lvCartRecommendations || node.dataset.lvCartSamples;
-      function applySection(section,htmlText) {
-        if(!section.isConnected||typeof htmlText!=='string')return;
-        const html=new DOMParser().parseFromString(htmlText,'text/html');
-        const replacement=html.querySelector(section.hasAttribute('data-lv-cart-samples')?'[data-lv-cart-samples]':'[data-lv-cart-recommendations]');
-        if(replacement){section.replaceWith(replacement);refreshControls(replacement)}
-        else section.hidden=true;
-      }
-      const supplied=result?.detail?.sections||result?.sections||{};
-      // Reuse HTML bundled with the confirmed cart update; only missing
-      // sections need a separate read. Never retry cart mutations.
-      for(const section of suggestions)if(typeof supplied[sectionId(section)]==='string')applySection(section,supplied[sectionId(section)]);
-      const ids = [...new Set(suggestions.filter(section=>typeof supplied[sectionId(section)]!=='string').map(sectionId).filter(Boolean))];
-      // Shopify Section Rendering API supports up to five sections per request.
-      for (let offset = 0; offset < ids.length && !controller.signal.aborted; offset += 5) {
-        const batch = ids.slice(offset, offset + 5);
-        try {
-          const url = new URL(location.pathname, location.origin);
-          url.searchParams.set('sections', batch.join(','));
-          const response = await fetch(url, { signal: controller.signal, credentials: 'same-origin', cache: 'no-store' });
-          if (!response.ok || controller.signal.aborted) continue;
-          const sections = await response.json();
-          if (controller.signal.aborted) return;
-          for (const section of suggestions) {
-            const id = sectionId(section);
-            if (!section.isConnected || !batch.includes(id) || typeof sections?.[id] !== 'string') continue;
-            applySection(section,sections[id]);
-          }
-        } catch { /* Keep the previous suggestions on a read failure. */ }
-      }
-    }, 180);
-  }).catch(() => {});
+document.addEventListener('shopify:cart:lines-update',event=>{
+  event.promise?.then(async result=>{
+    if(!document.querySelector('[data-lv-cart-recommendations],[data-lv-cart-samples]'))return;
+    const {refreshCartSuggestions}=await import(config.suggestionModule||'./lavishta-cart-suggestions.js');
+    refreshCartSuggestions(result,refreshControls);
+  }).catch(()=>{});
 });
 
 if (enabled('recent') && validHandle(config.product)) saved.record(config.product);

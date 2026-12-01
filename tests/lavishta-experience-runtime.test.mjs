@@ -16,7 +16,7 @@ async function mount(markup, reduced = false, language = 'en') {
   dom.window.matchMedia = () => ({matches:reduced,addEventListener(){}});
   for(const asset of ['lavishta-experience.js','lavishta-discovery.js']){
     let source=await readFile(new URL('../assets/'+asset,import.meta.url),'utf8');
-    for (const name of ['lavishta-experience-model.js','lavishta-refinement-model.js']) source=source.replace("'./"+name+"'",JSON.stringify(new URL('../assets/'+name,import.meta.url).href));
+    for (const name of ['lavishta-experience-model.js','lavishta-refinement-model.js','lavishta-frame.js']) source=source.replace("'./"+name+"'",JSON.stringify(new URL('../assets/'+name,import.meta.url).href));
     await import('data:text/javascript;base64,'+Buffer.from(source+'\n// runtime case '+(++serial)).toString('base64'));
   }
   await tick();

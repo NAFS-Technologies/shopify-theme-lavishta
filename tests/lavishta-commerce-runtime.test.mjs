@@ -34,7 +34,14 @@ async function mount(markup = '', options = {}) {
   // Keep the actual runtime and model. Only Horizon's shared scroll owner dependency is isolated.
   const utilityURL = `data:text/javascript,${encodeURIComponent('export const lockScroll = owner => globalThis.__lvLocks.add(owner); export const unlockScroll = owner => globalThis.__lvLocks.delete(owner);')}`;
   source = source.replace("'@theme/utilities'", JSON.stringify(utilityURL));
-  source = source.replace("'./lavishta-bundle.js'", JSON.stringify(new URL('../assets/lavishta-bundle.js', import.meta.url).href));
+  for(const module of ['lavishta-bundle.js','lavishta-comparison-table.js','lavishta-cart-suggestions.js']){
+    const url=new URL('../assets/'+module,import.meta.url).href;
+    // Prime the dynamically loaded module so jsdom's one-tick assertions are
+    // not timing-dependent on disk module loading.
+    if(module!=='lavishta-bundle.js'&&module!=='lavishta-cart-suggestions.js')await import(url);
+    source=source.replace("'./"+module+"'",JSON.stringify(url));
+  }
+  source=source.replace("'./lavishta-cart-suggestions.js'",JSON.stringify(new URL('../assets/lavishta-cart-suggestions.js',import.meta.url).href));
   const runtime = await import(`data:text/javascript;base64,${Buffer.from(`${source}\n// runtime case ${++caseNumber}`).toString('base64')}`);
   await runtime.initialBundleReady;
   await tick();

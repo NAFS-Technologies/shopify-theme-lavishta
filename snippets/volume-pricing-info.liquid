@@ -47,7 +47,8 @@
       endif
     endif
   -%}
-  <anchored-popover-component
+  {% unless request.design_mode or request.page_type == 'product' %}<script src="{{ 'anchored-popover.js' | asset_url }}" type="module" fetchpriority="low"></script>{% endunless %}
+<anchored-popover-component
     data-hover-triggered="true"
     class="volume-pricing-info"
     id="volume-pricing-anchor-{{ popover_id }}"

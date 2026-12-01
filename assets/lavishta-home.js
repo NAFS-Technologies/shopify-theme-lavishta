@@ -253,11 +253,28 @@ class LavishtaProductTabs extends HTMLElement {
     this.select(0);
   }
 
-  disconnectedCallback() { this.controller?.abort(); this.controller = null; }
+  disconnectedCallback() {
+    this.controller?.abort();
+    for(const [target] of this.tabLoads||[])this.cancelPanelLoad(target);
+    this.controller=null;
+  }
+
+  cancelPanelLoad(target) {
+    const entry=this.tabLoads.get(target);
+    if(!entry)return;
+    this.tabLoads.delete(target);
+    entry.controller.abort();
+    entry.status.remove();
+    target.removeAttribute('aria-busy');
+    target.style.removeProperty('min-block-size');
+  }
 
   select(index) {
     const current = this.tabs[index];
     if (!current) return;
+    const previousPanel=this.panels.find(panel=>!panel.hidden&&panel.dataset.lvTabPanel===this.activeTab?.dataset.lvTab);
+    const previousRail=previousPanel?.querySelector('.lv-product-rail,.lv-home-collection-tabs__products');
+    const reserve=previousRail?.getBoundingClientRect().height||0;
     const changed = this.activeTab !== undefined && this.activeTab !== current;
     if (changed) this.setAttribute('data-lv-tab-changed', '');
     this.activeTab = current;
@@ -272,19 +289,28 @@ class LavishtaProductTabs extends HTMLElement {
         }
       }
       panel.hidden = !active;
-      if (active) this.loadPanel(panel);
+      if (active) this.loadPanel(panel,reserve);
+      else for(const [target] of this.tabLoads)if(panel.contains(target))this.cancelPanelLoad(target);
     });
     if (changed) this.dispatchEvent(new Event('lv:tab-change', { bubbles: true }));
   }
 
-  async loadPanel(panel) {
-    const target = panel.querySelector('[data-lv-tab-url]');
-    if (!target || this.tabLoads.has(target)) return;
-    const controller = this.controller;
-    const { signal } = controller;
-    const loads = this.tabLoads;
-    const section = target.dataset.lvTabSection;
-    if (!['lv-tab-card-fragment','lv-tab-available-fragment','lv-tab-editorial-fragment'].includes(section)) return;
+  async loadPanel(panel,reserve=0) {
+    const target=panel.querySelector('[data-lv-tab-url]');
+    if(!target||this.tabLoads.has(target)||!this.controller)return;
+    const owner=this.controller;
+    const controller=new AbortController();
+    const {signal}=controller;
+    const loads=this.tabLoads;
+    const baseSection=target.dataset.lvTabSection;
+    if(!['lv-tab-card-fragment','lv-tab-available-fragment','lv-tab-editorial-fragment'].includes(baseSection))return;
+    const editorial=baseSection==='lv-tab-editorial-fragment';
+    const limit=Math.max(1,Math.min(editorial?6:12,Number(target.dataset.lvTabLimit)||8));
+    // Shopify does not expose arbitrary query parameters to Liquid. Use a few
+    // fixed section variants for the configured sizes; never trust URL input.
+    const buckets=editorial?[2,4,6]:[4,8,12];
+    const bucket=buckets.find(value=>value>=limit)||buckets.at(-1);
+    const section=bucket===buckets.at(-1)?baseSection:baseSection+'-'+bucket;
     panel.querySelector('[data-lv-tab-status]')?.remove();
     const status = document.createElement('p');
     status.setAttribute('data-lv-tab-status','');
@@ -294,7 +320,9 @@ class LavishtaProductTabs extends HTMLElement {
     status.textContent = bn ? 'পণ্য লোড হচ্ছে…' : 'Loading products…';
     target.before(status);
     target.setAttribute('aria-busy','true');
-    loads.set(target,true);
+    const entry={controller,status};
+    loads.set(target,entry);
+    if(reserve>0)target.style.minBlockSize=reserve+'px';
     try {
       const url = new URL(target.dataset.lvTabUrl,location.href);
       if (url.origin !== location.origin) throw Error('Invalid collection URL');
@@ -303,8 +331,7 @@ class LavishtaProductTabs extends HTMLElement {
       if (!response.ok || (response.url && new URL(response.url).origin !== location.origin)) throw Error('Collection response unavailable');
       const html = new DOMParser().parseFromString(await response.text(),'text/html');
       const fragment = html.querySelector('[data-lv-tab-fragment]');
-      if (!fragment || signal.aborted || controller !== this.controller) throw Error('Collection response unavailable');
-      const limit = Math.max(1,Math.min(12,Number(target.dataset.lvTabLimit)||8));
+      if(!fragment||signal.aborted||owner!==this.controller||loads.get(target)!==entry)throw Error('Collection response unavailable');
       const nodes = [...fragment.children].slice(0,limit);
       const prefix = panel.id+'-';
       // The same collection can occur in several merchant tabs; scope every
@@ -325,15 +352,18 @@ class LavishtaProductTabs extends HTMLElement {
       else status.textContent=bn?'এই সংগ্রহে কোনো পণ্য নেই।':'No products in this collection.';
       this.dispatchEvent(new Event('lv:tab-change',{bubbles:true}));
     } catch (error) {
-      if (signal.aborted) {status.remove();return}
+      if(signal.aborted||loads.get(target)!==entry){status.remove();return}
       status.textContent=bn?'পণ্য লোড করা যায়নি। ':'Products could not be loaded. ';
       const retry=document.createElement('button');retry.type='button';retry.className='lv-text-link';retry.textContent=bn?'আবার চেষ্টা করুন':'Try again';
-      retry.addEventListener('click',()=>{status.remove();this.loadPanel(panel)},{once:true,signal});
+      retry.addEventListener('click',()=>{status.remove();this.loadPanel(panel,reserve)},{once:true,signal:owner.signal});
       const link=document.createElement('a');link.className='lv-text-link';link.href=target.dataset.lvTabUrl;link.textContent=bn?' সংগ্রহ দেখুন':' View collection';
       status.append(retry,link);
     } finally {
-      loads.delete(target);
-      target.removeAttribute('aria-busy');
+      if(loads.get(target)===entry){
+        loads.delete(target);
+        target.removeAttribute('aria-busy');
+        target.style.removeProperty('min-block-size');
+      }
     }
   }
 }

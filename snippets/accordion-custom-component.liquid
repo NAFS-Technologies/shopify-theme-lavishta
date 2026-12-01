@@ -29,6 +29,7 @@
 
 {% render 'summary-icon-styles' %}
 
+{% unless request.design_mode or request.page_type == 'product' %}<script src="{{ 'accordion-custom.js' | asset_url }}" type="module" fetchpriority="low"></script>{% endunless %}
 <accordion-custom
   {% if class %}
     class="{{ class }}"

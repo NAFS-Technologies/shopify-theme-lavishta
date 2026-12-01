@@ -6,7 +6,9 @@ import { Liquid } from 'liquidjs';
 import { campaignActive } from '../assets/lavishta-refinement-model.js';
 
 const clean = (source) => source
-  .replace(/{%-?\s*(doc|schema|stylesheet)\s*-?%}[\s\S]*?{%-?\s*end\1\s*-?%}/g, '');
+  .replace(/{%-?\s*(doc|schema|stylesheet)\s*-?%}[\s\S]*?{%-?\s*end\1\s*-?%}/g, '')
+  .replace(/{%-?\s*form\s+[^%]*%-?}/g,'<form>')
+  .replace(/{%-?\s*endform\s*-?%}/g,'</form>');
 const fs = new Liquid().options.fs;
 const root = new URL('../', import.meta.url);
 const liquid = new Liquid({
@@ -101,7 +103,7 @@ test('study results require a source, method and product-specific complete resul
   assert.doesNotMatch(other, /Study A/);
 });
 
-test('purchase-panel countdown starts hidden with the available product’s sale window', async () => {
+test('purchase-panel countdown reserves its active first-paint layout and hides inactive offers', async () => {
   const path = 'blocks/lv-pdp-sale-countdown.liquid';
   const at = (days) => new Date(Date.now() + days * 86_400_000).toISOString();
   const renderOffer = (start, end, available = true) => render(path, {
@@ -110,14 +112,32 @@ test('purchase-panel countdown starts hidden with the available product’s sale
   });
   for (const [start, end, expected] of [[-1, 1, true], [1, 2, false], [-2, -1, false]]) {
     const html = await renderOffer(at(start), at(end));
-    const window = html.match(/data-lv-deadline-start="([^"]+)" data-lv-deadline="([^"]+)" hidden/);
+    const window = html.match(/data-lv-deadline-start="([^"]+)" data-lv-deadline="([^"]+)"([^>]*)>/);
     assert.ok(window);
     assert.ok(Math.abs(Date.parse(window[2]) - Date.parse(at(end))) < 2000);
     assert.equal(campaignActive(window[1], window[2], Date.now()), expected);
+    assert.equal(/\bhidden\b/.test(window[3]),!expected);
+    assert.equal(/data-lv-deadline-clock hidden/.test(html),!expected);
     assert.equal((html.match(/data-lv-deadline-unit/g) ?? []).length, 4);
   }
   for (const html of await Promise.all([
     renderOffer(at(-2), null),
     renderOffer(at(-1), at(1), false),
   ])) assert.equal(html.trim(), '');
+});
+
+test('manual ingredient artwork is exclusive to its configured product', async()=>{
+  const path='sections/lv-product-ingredient-carousel.liquid';
+  const manual=[block('manual',{heading:'Manual ingredient',image:{src:'/manual.jpg'}})];
+  const generic={title:field('Generic profile'),image:field({src:'/generic.jpg'})};
+  const matching=await render(path,{product:product({ingredient_profiles:field([generic])}),section:section({product:{id:7}},manual)});
+  assert.match(matching,/Manual ingredient/);assert.doesNotMatch(matching,/Generic profile/);
+  const other=await render(path,{product:product({ingredient_profiles:field([generic])},8),section:section({product:{id:7}},manual)});
+  assert.match(other,/Generic profile/);assert.doesNotMatch(other,/Manual ingredient/);
+});
+test('hero feature fails closed for incomplete or unpublished product references',async()=>{
+  const path='snippets/lv-home-feature-product.liquid';
+  for(const item of [null,{}, {id:1,title:'Missing URL'}, {id:2,url:'/products/missing-name'}]) {
+    assert.equal((await render(path,{product:item})).trim(),'');
+  }
 });

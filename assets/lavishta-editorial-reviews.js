@@ -3,6 +3,22 @@ import { subscribeRail } from './lavishta-frame.js';
 class EditorialCarousel extends HTMLElement {
   connectedCallback() {
     this.cleanup?.();
+    this.cancelActivation?.();
+    if(!('IntersectionObserver' in window)||window.Shopify?.designMode){this.initialize();return}
+    const activation=new AbortController();
+    const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))start()},{rootMargin:'600px 0px'});
+    const start=()=>{
+      this.cancelActivation?.();
+      this.cancelActivation=null;
+      if(this.isConnected)this.initialize();
+    };
+    this.cancelActivation=()=>{observer.disconnect();activation.abort()};
+    this.addEventListener('focusin',start,{once:true,signal:activation.signal});
+    this.addEventListener('pointerdown',start,{once:true,capture:true,signal:activation.signal});
+    observer.observe(this);
+  }
+  initialize() {
+    this.cleanup?.();
     const track = this.querySelector('[data-lv-editorial-track]');
     const controls = this.querySelector('[data-lv-editorial-controls]');
     const slides = Array.from(track?.querySelectorAll('[data-lv-editorial-slide]') || []);
@@ -156,6 +172,8 @@ class EditorialCarousel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this.cancelActivation?.();
+    this.cancelActivation=null;
     this.cleanup?.();
   }
 }
