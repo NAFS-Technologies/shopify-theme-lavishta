@@ -121,6 +121,11 @@ body.lv-purevea .lv-facet-toolbar details[open] > :is(.facets__summary, .lv-face
   rotate: 180deg;
 }
 
+body.lv-purevea .lv-facet-toolbar .lv-facet-inline .facets__summary .icon-caret.icon-animated > svg {
+  transform: none;
+  transition: none;
+}
+
 body.lv-purevea .lv-facet-toolbar .lv-facet-inline .facets__label {
   max-inline-size: 16ch;
   overflow: hidden;
