@@ -924,26 +924,6 @@
             "featured": true
           }
         },
-        "essence": {
-          "type": "video",
-          "settings": {
-            "title": "COSRX Snail 96 Essence",
-            "reviewer": "Lavishta product film",
-            "video": "shopify://files/videos/lavishta-editorial-cosrx-snail-96.mp4",
-            "product": "cosrx-advanced-snail-96-mucin-power-essence-100ml",
-            "transcript": "A COSRX Snail 96 bottle rests on a warm golden gel background. The film cuts to a close-up of the label. There is no audio."
-          }
-        },
-        "berry": {
-          "type": "video",
-          "settings": {
-            "title": "Laneige Berry Lip Sleeping Mask",
-            "reviewer": "Lavishta product film",
-            "video": "shopify://files/videos/lavishta-editorial-laneige-berry.mp4",
-            "product": "laneige-lip-sleeping-mask-3-g",
-            "transcript": "The pink Laneige Berry jar sits among pink and red sprinkles. The film cuts to a close-up of the jar label. There is no audio."
-          }
-        },
         "quality": {
           "type": "quote",
           "settings": {
@@ -952,9 +932,26 @@
           }
         }
       },
-      "block_order": ["experience", "essence", "berry", "quality"],
+      "block_order": ["experience", "quality"],
       "settings": {
         "heading": "The Lavishta experience"
+      }
+    },
+    "lv_brand_reels": {
+      "type": "lv-vizup-reels",
+      "blocks": {
+        "vizup_videos_grid_block_W7Lgim": {
+          "type": "shopify://apps/vizup-videos/blocks/grid-block/eaecaa7b-ab6b-40ae-8ddf-50daa867f3eb",
+          "settings": {
+            "sg_grid_id": "Lavishta behind the scenes",
+            "custom_css": ""
+          }
+        }
+      },
+      "block_order": ["vizup_videos_grid_block_W7Lgim"],
+      "settings": {
+        "heading": "From Lavishta",
+        "show_lookbook": false
       }
     },
     "lv_press_quotes": {
@@ -1009,6 +1006,7 @@
     "lv_ingredient_links",
     "lv_video_edit",
     "lv_trusted_customers",
+    "lv_brand_reels",
     "lv_shoppable_edit",
     "lv_home_collection_tabs",
     "lv_home_faq",

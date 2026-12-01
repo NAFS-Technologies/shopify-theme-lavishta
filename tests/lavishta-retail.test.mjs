@@ -10,14 +10,14 @@ test('retail homepage places browsing and products first and preserves configure
  assert.deepEqual(t.order.filter(id=>!t.sections[id].disabled),[
    'hero','discover','lv_inline_heading','lv_home_story_stack','categories','lv_offers_rail',
    'lv_reviews_spotlight','lv_pinned_edit','lv_press_quotes','brands','lv_ingredient_links',
-   'lv_video_edit','lv_trusted_customers','lv_shoppable_edit','lv_home_collection_tabs',
+   'lv_video_edit','lv_trusted_customers','lv_brand_reels','lv_shoppable_edit','lv_home_collection_tabs',
    'lv_home_faq','lv_social_photos','lv_home_destinations'
  ]);
  assert.equal(t.sections.lv_pinned_edit.settings.collection,'lavishta-skincare');
  assert.equal(t.sections.lv_social_photos.block_order.length,4);
  const { lv_reviews_spotlight: reviews, lv_trusted_customers: stories, lv_press_quotes: press } = t.sections;
  assert.ok(reviews.block_order.every(id=>reviews.blocks[id].settings.product));
- assert.equal(stories.block_order.filter(id=>stories.blocks[id].settings.video).length,2);
+ assert.deepEqual(stories.block_order.map(id=>stories.blocks[id].settings.story_key),['experience_zone','beauty_finds']);
  assert.ok(press.block_order.every(id=>press.blocks[id].settings.source && press.blocks[id].settings.product));
  const firstTab=t.sections.discover.blocks[t.sections.discover.block_order[0]];
  assert.equal(firstTab.settings.collection,'lavishta-new-arrivals');
@@ -27,6 +27,12 @@ test('retail homepage places browsing and products first and preserves configure
  assert.equal(videoSection.type,'lv-vizup-reels');
  assert.match(videoBlock.type,/^shopify:\/\/apps\/vizup-videos\/blocks\/videos-block\//);
  assert.equal(videoBlock.settings.videoc_widget_id,'Lavishta makeup reels');
+ const brandReels=t.sections.lv_brand_reels;
+ const brandBlock=brandReels.blocks[brandReels.block_order[0]];
+ assert.equal(brandReels.type,'lv-vizup-reels');
+ assert.equal(brandReels.settings.heading,'From Lavishta');
+ assert.match(brandBlock.type,/^shopify:\/\/apps\/vizup-videos\/blocks\/grid-block\//);
+ assert.equal(brandBlock.settings.sg_grid_id,'Lavishta behind the scenes');
  const edit=t.sections.lv_shoppable_edit;
  assert.equal(edit.type,'lv-shoppable-image');
  assert.ok(edit.settings.image);
