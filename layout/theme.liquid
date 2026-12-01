@@ -23,7 +23,7 @@
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
     {%- render 'lv-shared-styles' -%}
-    {% if request.page_type == 'page' or request.page_type == 'product' or request.design_mode %}
+    {% if request.page_type == 'page' or request.design_mode %}
       {{ 'lavishta-purevea-discovery.css' | asset_url | stylesheet_tag }}
     {% endif %}
     {% if request.page_type == 'page' or request.design_mode %}

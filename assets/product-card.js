@@ -7,6 +7,16 @@ import { SlideshowSelectEvent } from '@theme/events';
 import { morph } from '@theme/morph';
 import { StandardEvents, ProductSelectEvent } from '@shopify/events';
 
+/** @param {HTMLImageElement} image */
+function decodeRolloverImage(image) {
+  const source = image.parentElement?.querySelector('source[data-srcset]');
+  if (source instanceof HTMLSourceElement && !source.srcset) {
+    source.srcset = source.dataset.srcset ?? '';
+  }
+  image.loading = 'eager';
+  return image.decode();
+}
+
 /**
  * @typedef {object} ProductCardLinkRefs
  * @property {HTMLElement} [cardGallery] - The card gallery element.
@@ -178,8 +188,15 @@ export class ProductCard extends ProductCardLink {
     this.refs.quickAdd?.handleClick(event);
   }
 
-  #fetchProductPageHandler = () => {
-    this.refs.quickAdd?.prefetchQuickShop(this.productPageUrl);
+  /** @param {PointerEvent | FocusEvent} event */
+  #fetchProductPageHandler = (event) => {
+    const quickAdd = this.refs.quickAdd;
+    if (quickAdd?.dataset.quickAddButton !== 'choose' || !(event.target instanceof Element)) return;
+    const button = event.target.closest('button.quick-add__button--choose[aria-haspopup="dialog"]:enabled');
+    if (!button || !quickAdd.contains(button)) return;
+    if (event instanceof PointerEvent &&
+        (event.pointerType !== 'mouse' || (event.relatedTarget instanceof Node && button.contains(event.relatedTarget)))) return;
+    quickAdd.prefetchQuickShop?.(this.productPageUrl);
   };
 
   /**
@@ -226,11 +243,11 @@ export class ProductCard extends ProductCardLink {
    * Handles the quick add event.
    */
   #handleQuickAdd = () => {
-    this.removeEventListener('pointerenter', this.#fetchProductPageHandler);
+    this.removeEventListener('pointerover', this.#fetchProductPageHandler);
     this.removeEventListener('focusin', this.#fetchProductPageHandler);
 
     if (isDesktopBreakpoint()) {
-      this.addEventListener('pointerenter', this.#fetchProductPageHandler);
+      this.addEventListener('pointerover', this.#fetchProductPageHandler);
       this.addEventListener('focusin', this.#fetchProductPageHandler);
     }
   };
@@ -262,7 +279,6 @@ export class ProductCard extends ProductCardLink {
         this.updatePrice(html);
         this.#isUnavailableVariantSelected(html);
         this.#updateProductUrl(html, typeof variantId === 'string' ? variantId : undefined);
-        this.refs.quickAdd?.prefetchQuickShop(this.productPageUrl);
 
         if (event.target !== this.variantPicker) {
           this.variantPicker?.updateVariantPicker(html);
@@ -483,9 +499,8 @@ export class ProductCard extends ProductCardLink {
     const { cardGallery, rolloverImage, slideshow } = this.refs;
 
     if (rolloverImage && cardGallery) {
-      rolloverImage.loading = 'eager';
       try {
-        await rolloverImage.decode();
+        await decodeRolloverImage(rolloverImage);
         if (rolloverImage.isConnected && cardGallery.matches(':hover') && !rolloverImage.currentSrc.startsWith('data:')) {
           cardGallery.setAttribute('data-lv-rollover-visible', '');
         }
@@ -636,8 +651,7 @@ if (typeof document !== 'undefined') {
     const image = picture?.querySelector('img');
     if (!picture || picture.hasAttribute('data-lv-rollover-ready') || !(image instanceof HTMLImageElement)) return;
 
-    image.loading = 'eager';
-    image.decode().then(() => {
+    decodeRolloverImage(image).then(() => {
       if (image.isConnected && image.currentSrc && !image.currentSrc.startsWith('data:')) {
         picture.setAttribute('data-lv-rollover-ready', '');
       }

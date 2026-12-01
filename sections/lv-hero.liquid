@@ -33,8 +33,9 @@
     <h1 class="visually-hidden">{{ page_heading | escape | newline_to_br }}</h1>
   {% endif %}
   <div class="lv-v6-campaign-grid{% if show_side %} lv-v6-campaign-grid--split{% endif %}">
-    <lv-hero class="lv-hero lv-v6-hero lv-hero--{{ section.settings.layout }}" data-autoplay="{{ section.settings.autoplay }}" data-interval="{{ section.settings.interval | times: 1000 }}"{% if immersive_layout %} data-lv-hero-effect="fade" style="--lv-home-slide-period: {{ section.settings.interval }}s"{% endif %} aria-roledescription="{{ 'accessibility.slideshow' | t | escape }}" aria-label="{{ section.settings.accessible_name | escape }}" role="region">
+    <lv-hero class="lv-hero lv-v6-hero lv-hero--{{ section.settings.layout }}" data-autoplay="{{ section.settings.autoplay }}" data-interval="{{ section.settings.interval | times: 1000 }}"{% if immersive_layout %} data-lv-hero-effect="fade" style="--lv-home-slide-period: {{ section.settings.interval }}s"{% if visible_slides > 1 and request.design_mode == false %} data-lv-defer-hero-art{% endif %}{% endif %} aria-roledescription="{{ 'accessibility.slideshow' | t | escape }}" aria-label="{{ section.settings.accessible_name | escape }}" role="region">
       {% if immersive_layout %}
+        <noscript>{% style %}.lv-home-hero--immersive [data-lv-defer-hero-art] .lv-v6-hero-art { content-visibility: visible !important; }{% endstyle %}</noscript>
         <div class="lv-home-hero__wordmark" aria-hidden="true" data-wordmark="{{ settings.lv_wordmark | default: shop.name | downcase | escape }}"></div>
       {% endif %}
       <div class="lv-hero__track" id="lv-hero-track-{{ section.id }}" data-lv-hero-track>
@@ -81,7 +82,16 @@
             assign desktop_art = art | default: mobile_art
             assign desktop_alt = block.settings.visual_label | default: desktop_art.alt
             assign desktop_sizes = '(min-width: 750px) 58vw, 100vw'
-            if finished_artwork or immersive_layout
+            assign mobile_sizes = '100vw'
+            if immersive_layout
+              if finished_artwork
+                assign desktop_sizes = '(max-width: 767px) calc(100vw - 16px), calc(100vw - 20px)'
+                assign mobile_sizes = 'calc(100vw - 16px)'
+              else
+                assign desktop_sizes = '(max-width: 767px) calc(100vw - 68px), calc(67vw - 13.4px - 2 * clamp(40px, 6vw, 82px))'
+                assign mobile_sizes = 'calc(100vw - 68px)'
+              endif
+            elsif finished_artwork
               assign desktop_sizes = '100vw'
             endif
             assign feature_product = block.settings.featured_product | default: hero_product
@@ -91,7 +101,10 @@
               <div class="lv-v6-hero-art">
                 <picture>
                   {% if block.settings.mobile_image != blank %}
-                    <source media="(max-width: {% if immersive_layout %}767{% else %}749{% endif %}px)" srcset="{{ mobile_art | image_url: width: 360 }} 360w, {{ mobile_art | image_url: width: 480 }} 480w, {{ mobile_art | image_url: width: 720 }} 720w, {{ mobile_art | image_url: width: 960 }} 960w" sizes="100vw">
+                    {% if immersive_layout and finished_artwork and mobile_art.height >= 760 and mobile_art.aspect_ratio >= 0.9 and desktop_art.presentation.focal_point.x == 50 and desktop_art.presentation.focal_point.y == 50 and mobile_art.presentation.focal_point.x == 50 and mobile_art.presentation.focal_point.y == 50 %}
+                      <source media="(max-width: 430px) and (min-height: 730px) and (orientation: portrait)" srcset="{{ mobile_art | image_url: width: 360, height: 400, crop: 'center' }} 360w, {{ mobile_art | image_url: width: 432, height: 480, crop: 'center' }} 432w, {{ mobile_art | image_url: width: 540, height: 600, crop: 'center' }} 540w, {{ mobile_art | image_url: width: 684, height: 760, crop: 'center' }} 684w" sizes="{{ mobile_sizes }}">
+                    {% endif %}
+                    <source media="(max-width: {% if immersive_layout %}767{% else %}749{% endif %}px)" srcset="{{ mobile_art | image_url: width: 360 }} 360w, {{ mobile_art | image_url: width: 480 }} 480w, {{ mobile_art | image_url: width: 720 }} 720w, {{ mobile_art | image_url: width: 960 }} 960w" sizes="{{ mobile_sizes }}">
                   {% endif %}
                   {{ desktop_art | image_url: width: 2400 | image_tag: widths: '360, 480, 720, 960, 1200, 1440, 1920, 2400', sizes: desktop_sizes, loading: loading, fetchpriority: priority, class: 'lv-v6-hero-image', alt: desktop_alt }}
                 </picture>

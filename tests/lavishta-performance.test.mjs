@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { Liquid } from 'liquidjs';
+import { JSDOM } from 'jsdom';
 import { createFragmentCache } from '../assets/lavishta-fragment-cache.js';
 import { frameTask } from '../assets/lavishta-frame.js';
 import { commonStyles, commonBundle, buildCommonStyles, compactCss } from '../scripts/build-style-bundle.mjs';
@@ -179,4 +180,45 @@ test('native quick shop preview snapshots expire and share a bounded document ca
   assert.equal(cache.get('b'),undefined);
   now=16;assert.equal(cache.get('a'),undefined);
   cache.set('c','fresh');cache.clear();assert.equal(cache.get('c'),undefined);
+});
+
+test('browsing a product card prefetches only when its Choose Options button gets intent', async (t) => {
+  const source = await readFile(new URL('../assets/product-card.js', import.meta.url), 'utf8');
+  const { window } = new JSDOM(`
+    <product-card>
+      <a ref="productCardLink" href="/products/lipstick">Lipstick</a>
+      <quick-add-component ref="quickAdd" data-quick-add-button="choose">
+        <button class="quick-add__button--choose" aria-haspopup="dialog"><span>Choose Options</span></button>
+      </quick-add-component>
+    </product-card>`, { runScripts: 'outside-only', url: 'https://lavishta.test/' });
+  t.after(() => window.close());
+  window.eval(`
+    const StandardEvents = { productSelect: 'product-select' };
+    const SlideshowSelectEvent = { eventName: 'slideshow-select' };
+    const mediaQueryLarge = new EventTarget();
+    const isDesktopBreakpoint = () => true;
+    const debounce = (callback) => callback;
+    class ProductComponent extends HTMLElement {
+      get refs() { return Object.fromEntries([...this.querySelectorAll('[ref]')].map(el => [el.getAttribute('ref'), el])); }
+      connectedCallback() {}
+      disconnectedCallback() {}
+    }
+    class VariantPicker extends HTMLElement {}
+    ${source.replace(/^import .*\n/gm, '').replace(/^export /gm, '')}
+  `);
+  const link = window.document.querySelector('a');
+  const quickAdd = window.document.querySelector('quick-add-component');
+  const button = quickAdd.querySelector('button');
+  const warm = t.mock.fn();
+  quickAdd.prefetchQuickShop = warm;
+  link.dispatchEvent(new window.PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+  link.focus();
+  button.dispatchEvent(new window.PointerEvent('pointerover', { bubbles: true, pointerType: 'touch' }));
+  assert.equal(warm.mock.callCount(), 0);
+
+  button.focus();
+  button.querySelector('span').dispatchEvent(new window.PointerEvent('pointerover', {
+    bubbles: true, pointerType: 'mouse', relatedTarget: button,
+  }));
+  assert.deepEqual(warm.mock.calls.map(call => call.arguments[0]), ['https://lavishta.test/products/lipstick']);
 });

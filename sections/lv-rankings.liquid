@@ -8,6 +8,9 @@
   {% endfor %}
 {% endcapture %}
 {% if configured > 0 or request.design_mode %}
+{% if request.page_type == 'product' and request.design_mode == false %}
+  {{ 'lavishta-purevea-discovery.css' | asset_url | stylesheet_tag }}
+{% endif %}
 <section class="lv-container lv-section lv-rankings" aria-labelledby="lv-rankings-{{ section.id }}">
   <div class="lv-section-heading"><div><h2 class="lv-heading" id="lv-rankings-{{ section.id }}">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div></div>
   {% if configured > 1 %}<nav class="lv-rankings__nav" aria-label="{{ section.settings.heading | escape }}">{{ ranking_links }}</nav>{% endif %}

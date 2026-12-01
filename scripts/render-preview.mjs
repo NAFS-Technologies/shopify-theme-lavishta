@@ -290,7 +290,7 @@ async function savePage(filename, body, context, label) {
   const manifest = JSON.parse(await fs.readFile(path.join(root,'scripts/style-manifest.json'),'utf8'));
   const {stylesForRoute} = await import('./shared-styles.mjs');
   const sheetNames = stylesForRoute(manifest,pageType,context.request.design_mode);
-  if (['page', 'product'].includes(context.template.name)) sheetNames.push('lavishta-purevea-discovery.css');
+  if (context.template.name === 'page' || context.request.design_mode) sheetNames.push('lavishta-purevea-discovery.css');
   if (context.template.name === 'page') sheetNames.push('lavishta-purevea-support.css', 'lavishta-purevea-native.css');
   if (context.template.name === 'index') sheetNames.push('lavishta-editorial-home.css');
   if (['collection', 'search'].includes(context.template.name)) sheetNames.push('lavishta-editorial-catalog.css', 'lavishta-editorial-filters.css');

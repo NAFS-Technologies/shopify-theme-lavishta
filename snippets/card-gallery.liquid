@@ -15,6 +15,7 @@
   assign product = closest.product
   assign block_settings = block.settings
   assign rollover_motion = settings.lv_card_rollover_motion | default: 'fade'
+  assign image_widths = '180, 240, 352, 480, 560, 640, 832, 1200, 1600'
   assign image_sizes = '(min-width: 750px) 50vw, 100vw'
   assign catalog_card = false
   if section.settings.product_card_size and request.page_type == 'collection' or section.settings.product_card_size and request.page_type == 'search'
@@ -122,12 +123,12 @@
 
         assign featured_media_loading = 'lazy'
         assign featured_media_sizes = 'auto, ' | append: image_sizes
-        if catalog_card
-          assign featured_media_sizes = image_sizes
-        elsif section.index == null or section.index < 5
-          assign featured_media_loading = 'eager'
-          assign featured_media_sizes = image_sizes
-        endif
+        unless catalog_card
+          if section.index == null or section.index < 5
+            assign featured_media_loading = 'eager'
+            assign featured_media_sizes = image_sizes
+          endif
+        endunless
 
         # The class differs per media only by media_type; the base template and the
         # constrain-height suffix are the same for every slide, so build them once.
@@ -147,6 +148,8 @@
           {% capture featured_media_html %}
             {% render 'product-media',
               media: featured_media,
+              widths: image_widths,
+              max_width: 1600,
               sizes: featured_media_sizes,
               loading: featured_media_loading,
               preview_image_only: true
@@ -221,7 +224,7 @@
               assign class = media_class | replace: '[media_type]', media.media_type | append: media_class_suffix
 
               capture slideshow_children
-                render 'product-media', media: media, sizes: sizes, loading: loading, preview_image_only: true
+                render 'product-media', media: media, widths: image_widths, max_width: 1600, sizes: sizes, loading: loading, preview_image_only: true
               endcapture
               if catalog_card and forloop.first
                 assign slideshow_children = slideshow_children | replace_first: 'loading="lazy"', 'data-lv-result-primary loading="lazy"' | replace_first: 'fetchpriority="auto"', 'data-lv-result-priority fetchpriority="auto"'
@@ -256,7 +259,7 @@
           <picture class="lv-card-rollover" aria-hidden="true">
             <source
               media="(hover: hover) and (pointer: fine)"
-              srcset="{{ hover_image | image_url: width: 240 }} 240w, {{ hover_image | image_url: width: 352 }} 352w, {{ hover_image | image_url: width: 640 }} 640w, {{ hover_image | image_url: width: 832 }} 832w"
+              data-srcset="{{ hover_image | image_url: width: 240 }} 240w, {{ hover_image | image_url: width: 352 }} 352w, {{ hover_image | image_url: width: 480 }} 480w, {{ hover_image | image_url: width: 640 }} 640w, {{ hover_image | image_url: width: 832 }} 832w"
               sizes="{{ image_sizes }}"
             >
             <img

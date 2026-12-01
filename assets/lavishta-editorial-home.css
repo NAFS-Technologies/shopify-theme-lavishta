@@ -159,6 +159,16 @@ body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero
   background: var(--lv-campaign-tone, #c891a5);
 }
 
+body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero-art picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+body.lv-purevea .lv-home-hero--immersive [data-lv-defer-hero-art] .lv-v6-slide:not(.is-active) .lv-v6-hero-art {
+  content-visibility: hidden;
+}
+
 body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero-art::after {
   content: '';
   position: absolute;

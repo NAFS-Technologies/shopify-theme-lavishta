@@ -32,10 +32,10 @@
     <div class="lv-card__media" data-lv-card-motion="{{ settings.lv_card_rollover_motion | default: 'fade' | escape }}">
       <a href="{{ product.url }}" class="lv-card__image-link" tabindex="-1" aria-hidden="true">
         {%- if product.featured_image -%}
-          {{ product.featured_image | image_url: width: 720 | image_tag: class: 'lv-card__image', widths: '180, 280, 360, 480, 720', sizes: card_image_sizes, loading: 'lazy', decoding: 'async', alt: card_image_alt }}
+          {{ product.featured_image | image_url: width: 720 | image_tag: class: 'lv-card__image', widths: '180, 280, 360, 480, 560, 720', sizes: card_image_sizes, loading: 'lazy', decoding: 'async', alt: card_image_alt }}
           {%- if hover_image != blank -%}
             <picture class="lv-retail-card__rollover" aria-hidden="true">
-              <source media="(hover: hover) and (pointer: fine)" srcset="{{ hover_image | image_url: width: 180 }} 180w, {{ hover_image | image_url: width: 280 }} 280w, {{ hover_image | image_url: width: 360 }} 360w, {{ hover_image | image_url: width: 480 }} 480w" sizes="{{ card_image_sizes }}">
+              <source media="(hover: hover) and (pointer: fine)" data-srcset="{{ hover_image | image_url: width: 180 }} 180w, {{ hover_image | image_url: width: 280 }} 280w, {{ hover_image | image_url: width: 360 }} 360w, {{ hover_image | image_url: width: 480 }} 480w" sizes="{{ card_image_sizes }}">
               <img class="lv-card__image lv-card__image--hover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="{{ hover_image.width }}" height="{{ hover_image.height }}" loading="lazy" decoding="async" alt="">
             </picture>
           {%- endif -%}

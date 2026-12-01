@@ -218,14 +218,26 @@
     if is_single_column
       assign sizes = '(min-width: 1600px) 880px, (min-width: 990px) calc(61vw - 60px), (min-width: 750px) calc(56vw - 28px), 100vw'
     else
-      assign sizes = '(min-width: 1440px) 365px, (min-width: 750px) calc(29vw - 54px), calc(100vw - 90px)'
+      assign sizes = '(min-width: 1440px) 365px, (min-width: 750px) calc(29vw - 54px), 100vw'
       if lv_split_gallery
         assign lv_lead_sizes = '(min-width: 1600px) 570px, (min-width: 990px) calc(40vw - 40px), (min-width: 750px) calc(37vw - 20px), 100vw'
         assign lv_detail_sizes = '(min-width: 1600px) 310px, (min-width: 990px) calc(22vw - 20px), (min-width: 750px) calc(19vw - 10px), 100vw'
         assign lv_wide_sizes = '(min-width: 1600px) 880px, (min-width: 990px) calc(61vw - 60px), (min-width: 750px) calc(56vw - 28px), 100vw'
       endif
     endif
-    assign gallery_widths = '240, 352, 480, 640, 832, 1200, 1600'
+    assign gallery_widths = '240, 320, 352, 480, 640, 832, 960, 1080, 1200, 1600'
+    assign gallery_max_width = 1600
+  endif
+  if full_product_page
+    assign mobile_gallery_fallback = ', calc(84vw - 26.88px)'
+    if sorted_media.size == 1
+      assign mobile_gallery_fallback = ', calc(100vw - 32px)'
+    endif
+    assign sizes = sizes | replace: ', 100vw', mobile_gallery_fallback
+    assign sizes_single = sizes_single | replace: ', 100vw', mobile_gallery_fallback
+    assign lv_lead_sizes = lv_lead_sizes | replace: ', 100vw', mobile_gallery_fallback
+    assign lv_detail_sizes = lv_detail_sizes | replace: ', 100vw', mobile_gallery_fallback
+    assign lv_wide_sizes = lv_wide_sizes | replace: ', 100vw', mobile_gallery_fallback
   endif
 
   assign product_media_container_class = 'product-media-container'
@@ -489,14 +501,17 @@
               else
                 assign media_sizes = sizes
               endif
+              if full_product_page and forloop.first == false
+                assign media_sizes = media_sizes | prepend: 'auto, '
+              endif
           -%}
           {% if block_settings.aspect_ratio != 'adapt' and block_settings.constrain_to_viewport %}
             <div
               class="product-media-constraint-wrapper">
-              {%- render 'product-media', media: media, sizes: media_sizes, widths: gallery_widths, is_main_product_media: forloop.first, block: block, selected_product: selected_product -%}
+              {%- render 'product-media', media: media, sizes: media_sizes, widths: gallery_widths, max_width: gallery_max_width, is_main_product_media: forloop.first, block: block, selected_product: selected_product -%}
             </div>
           {% else %}
-            {%- render 'product-media', media: media, sizes: media_sizes, widths: gallery_widths, is_main_product_media: forloop.first, block: block, selected_product: selected_product -%}
+            {%- render 'product-media', media: media, sizes: media_sizes, widths: gallery_widths, max_width: gallery_max_width, is_main_product_media: forloop.first, block: block, selected_product: selected_product -%}
           {% endif %}
           {% if lv_gallery_zoom and media.media_type == 'image' %}
             <button type="button" class="button button-unstyled lv-gallery-zoom-button" aria-haspopup="dialog" aria-label="{{ 'actions.zoom_media' | t: index: forloop.index | escape }}" data-lv-zoom-opener on:click="#zoom-dialog-{{ block_id }}/open/{{ forloop.index0 }}">
@@ -633,13 +648,16 @@
               else
                 assign media_sizes = sizes
               endif
+              if full_product_page and forloop.first == false
+                assign media_sizes = media_sizes | prepend: 'auto, '
+              endif
             -%}
             {% if block_settings.aspect_ratio != 'adapt' and block_settings.constrain_to_viewport %}
               <div class="product-media-constraint-wrapper">
-                {%- render 'product-media', media: media, sizes: media_sizes, widths: gallery_widths, is_main_product_media: forloop.first, block: block, selected_product: selected_product -%}
+                {%- render 'product-media', media: media, sizes: media_sizes, widths: gallery_widths, max_width: gallery_max_width, is_main_product_media: forloop.first, block: block, selected_product: selected_product -%}
               </div>
             {% else %}
-              {%- render 'product-media', media: media, sizes: media_sizes, widths: gallery_widths, is_main_product_media: forloop.first, block: block, selected_product: selected_product -%}
+              {%- render 'product-media', media: media, sizes: media_sizes, widths: gallery_widths, max_width: gallery_max_width, is_main_product_media: forloop.first, block: block, selected_product: selected_product -%}
             {% endif %}
             {% if lv_detail_zoom and media.media_type == 'image' %}
               {% render 'lv-inline-zoom', media: media, index: forloop.index %}

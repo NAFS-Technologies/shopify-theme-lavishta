@@ -31,7 +31,17 @@
   {% endfor %}
 {% endcapture %}
 {% if message_count > 0 or request.design_mode %}
-  <lv-campaign-bar {% if unscheduled_count == 0 and request.design_mode == false %}hidden{% endif %} class="lv-campaign-bar" data-single-message="{{ section.settings.single_message }}" data-scroll-continuously="{{ section.settings.scroll_continuously }}" data-autoplay="{{ section.settings.autoplay }}" data-interval="{{ section.settings.interval | times: 1000 }}" aria-label="{% if request.locale.iso_code == 'bn' %}ঘোষণা{% else %}Store announcements{% endif %}" role="region">
+  <lv-campaign-bar
+    {% if unscheduled_count == 0 and request.design_mode == false %}hidden{% endif %}
+    {% if section.settings.scroll_continuously and unscheduled_count > 1 %}data-ticker{% endif %}
+    class="lv-campaign-bar"
+    data-single-message="{{ section.settings.single_message }}"
+    data-scroll-continuously="{{ section.settings.scroll_continuously }}"
+    data-autoplay="{{ section.settings.autoplay }}"
+    data-interval="{{ section.settings.interval | times: 1000 }}"
+    aria-label="{% if request.locale.iso_code == 'bn' %}ঘোষণা{% else %}Store announcements{% endif %}"
+    role="region"
+  >
     <button type="button" data-lv-bar-prev hidden aria-label="{{ 'accessibility.slideshow_previous' | t }}">{% render 'lv-icon', name: 'chevron' %}</button>
     <div class="lv-campaign-bar__messages">
       {% if section.settings.scroll_continuously %}
@@ -56,6 +66,10 @@
     max-inline-size: none;
     overflow: hidden;
     min-inline-size: 0;
+  }
+  body.lv-purevea .lv-campaign-bar[data-ticker]:not([data-ticker-ready]) .lv-campaign-bar__messages {
+    overflow-x: auto;
+    scrollbar-width: none;
   }
   .lv-campaign-bar[data-ticker] .lv-announcements__track {
     display: flex;
@@ -91,6 +105,12 @@
   .lv-campaign-bar[data-ticker] [data-lv-announcement-copy] { display: none; }
 
   @media (prefers-reduced-motion: no-preference) {
+    /* Reserve the pause control's footprint before the ticker is initialized. */
+    body.lv-purevea .lv-campaign-bar[data-ticker] [data-lv-bar-pause][hidden] {
+      display: grid !important;
+      visibility: hidden;
+      flex: none;
+    }
     html:not(.shopify-design-mode) .lv-campaign-bar[data-ticker][data-ticker-ready] .lv-announcements__track {
       animation: lv-announcement-scroll var(--lv-announcement-duration) linear infinite;
     }

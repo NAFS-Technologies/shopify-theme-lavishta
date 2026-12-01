@@ -1,3 +1,6 @@
+{% if request.page_type == 'product' and request.design_mode == false %}
+  {{ 'lavishta-purevea-discovery.css' | asset_url | stylesheet_tag }}
+{% endif %}
 <div class="lv-discovery-masthead{% if section.settings.image != blank %} lv-discovery-masthead--image{% endif %}">
   <div class="lv-container lv-discovery-masthead__inner">
     <div class="lv-discovery-intro__content">

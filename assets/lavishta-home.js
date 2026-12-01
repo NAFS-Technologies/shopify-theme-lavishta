@@ -7,6 +7,7 @@ class LavishtaHero extends HTMLElement {
     this.track = this.querySelector('[data-lv-hero-track]');
     this.slides = [...this.querySelectorAll('[data-lv-hero-slide]')];
     if (!this.track || !this.slides.length) return;
+    this.pendingSlide = null;
     this.fade = this.dataset.lvHeroEffect === 'fade' && this.closest('body')?.classList.contains('lv-purevea');
     if (this.fade) {
       this.setAttribute('data-lv-fade', '');
@@ -129,24 +130,48 @@ class LavishtaHero extends HTMLElement {
 
   observeHeroImages(signal) {
     const selector = 'img.lv-v6-hero-image, img.lv-home-hero__thumb';
+    const lead = this.slides[0]?.querySelector('img.lv-v6-hero-image');
+    const warmSlides = () => {
+      if (!this.hasAttribute('data-lv-defer-hero-art')) return;
+      requestAnimationFrame(() => {
+        const warm = () => {
+          if (!signal.aborted) this.removeAttribute('data-lv-defer-hero-art');
+        };
+        if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warm, { timeout: 700 });
+        else requestAnimationFrame(warm);
+      });
+    };
     const update = (image) => image.toggleAttribute('data-lv-hero-image-failed', image.complete && image.naturalWidth === 0);
     const onImageEvent = ({ target }) => {
       if (!(target instanceof HTMLImageElement) || !target.matches(selector)) return;
       update(target);
-      if (target.classList.contains('lv-v6-hero-image') && this.slides[this.index]?.contains(target)) this.schedule();
+      if (target === lead) warmSlides();
+      if (!target.classList.contains('lv-v6-hero-image')) return;
+      if (this.slides[this.pendingSlide]?.contains(target)) this.go(this.pendingSlide);
+      else if (this.slides[this.index]?.contains(target)) this.schedule();
     };
     this.querySelectorAll(selector).forEach(update);
     this.addEventListener('load', onImageEvent, { capture: true, signal });
     this.addEventListener('error', onImageEvent, { capture: true, signal });
+    if (!lead || lead.complete) warmSlides();
   }
 
   move(direction) {
-    this.go((this.index + direction + this.slides.length) % this.slides.length);
+    this.go(((this.pendingSlide ?? this.index) + direction + this.slides.length) % this.slides.length);
   }
 
   go(index) {
     const slide = this.slides[index];
     if (!slide) return;
+    const image = this.fade && slide.querySelector('img.lv-v6-hero-image');
+    if (image && !image.complete) {
+      this.pendingSlide = index;
+      image.fetchPriority = 'auto';
+      image.loading = 'eager';
+      this.schedule();
+      return;
+    }
+    this.pendingSlide = null;
     const focusedSlide = this.slides.find((item) => item.contains(document.activeElement));
     if (focusedSlide && focusedSlide !== slide) this.pendingFocus = index;
     if (this.fade) {
@@ -211,7 +236,7 @@ class LavishtaHero extends HTMLElement {
   schedule() {
     clearTimeout(this.timer);
     const activeImage = this.fade && this.slides[this.index]?.querySelector('.lv-v6-hero-image');
-    const waitingForImage = activeImage && !activeImage.complete;
+    const waitingForImage = this.pendingSlide != null || (activeImage && !activeImage.complete);
     const paused = this.dataset.autoplay !== 'true' || this.slides.length < 2 || this.userPaused || this.hovering || this.focused || this.pointerDown || this.offscreen || document.hidden || this.reducedMotion.matches || window.Shopify?.designMode || waitingForImage;
     if (this.fade) this.toggleAttribute('data-lv-hero-ticking', !paused);
     if (paused) return;

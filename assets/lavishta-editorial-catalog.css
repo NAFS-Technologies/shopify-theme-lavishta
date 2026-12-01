@@ -282,6 +282,31 @@ body.lv-purevea .lv-catalog-directory__position {
 
 body.lv-purevea .lv-catalog-directory__position[hidden] { display: none; }
 
+/* The range control adds 47px when the carousel detects scrolling. Reserve that space before it upgrades. */
+@media (scripting: enabled) and (111px < width < 750px) {
+  body.lv-purevea .lv-page-catalog-head--browse .lv-catalog-directory:has(> ul > li:nth-child(3)) {
+    --lv-catalog-position-display: block;
+  }
+
+  @media (152px < width < 520px) {
+    body.lv-purevea .lv-page-catalog-head--browse .lv-catalog-directory:has(> ul > li:nth-child(2)) {
+      --lv-catalog-position-display: block;
+    }
+  }
+
+  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    html:not(.shopify-design-mode) body.lv-purevea:not([data-lv-motion='false'])
+      .lv-page-catalog-head--browse .lv-catalog-directory:has(> ul > li:nth-child(2)) {
+      --lv-catalog-position-display: block;
+    }
+  }
+
+  body.lv-purevea .lv-catalog-directory__position[hidden] {
+    display: var(--lv-catalog-position-display, none) !important;
+    visibility: hidden;
+  }
+}
+
 body.lv-purevea .lv-catalog-directory__position::-webkit-slider-runnable-track {
   block-size: 4px;
   border-radius: 4px;
