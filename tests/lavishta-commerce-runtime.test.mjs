@@ -30,6 +30,7 @@ async function mount(markup = '', options = {}) {
   let source = await readFile(commercePath, 'utf8');
   source = source.replace("'./lavishta-commerce-model.js'", JSON.stringify(modelURL));
   source = source.replace("'./lavishta-premium-model.js'", JSON.stringify(new URL('../assets/lavishta-premium-model.js', import.meta.url).href));
+  source = source.replace("'./lavishta-fragment-cache.js'", JSON.stringify(new URL('../assets/lavishta-fragment-cache.js', import.meta.url).href));
   // Keep the actual runtime and model. Only Horizon's shared scroll owner dependency is isolated.
   const utilityURL = `data:text/javascript,${encodeURIComponent('export const lockScroll = owner => globalThis.__lvLocks.add(owner); export const unlockScroll = owner => globalThis.__lvLocks.delete(owner);')}`;
   source = source.replace("'@theme/utilities'", JSON.stringify(utilityURL));

@@ -33,7 +33,7 @@
     <div class="lv-card__media">
       <a href="{{ product.url }}" class="lv-card__image-link" tabindex="-1" aria-hidden="true">
         {%- if product.featured_image -%}
-          {{ product.featured_image | image_url: width: 720 | image_tag: class: 'lv-card__image', widths: '180, 280, 360, 480, 720', sizes: card_image_sizes, loading: 'lazy', alt: card_image_alt }}
+          {{ product.featured_image | image_url: width: 720 | image_tag: class: 'lv-card__image', widths: '180, 280, 360, 480, 720', sizes: card_image_sizes, loading: 'lazy', decoding: 'async', alt: card_image_alt }}
           {%- if show_hover -%}
             <picture class="lv-retail-card__rollover">
               <source media="(hover: hover) and (pointer: fine)" srcset="{{ product.images[1] | image_url: width: 180 }} 180w, {{ product.images[1] | image_url: width: 280 }} 280w, {{ product.images[1] | image_url: width: 360 }} 360w, {{ product.images[1] | image_url: width: 480 }} 480w" sizes="{{ card_image_sizes }}">

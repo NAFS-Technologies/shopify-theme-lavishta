@@ -3,6 +3,7 @@
  * Mouse dragging activates only after horizontal intent, then suppresses the
  * resulting accidental click. No interception of form buttons or touch scroll.
  */
+import { frameTask } from './lavishta-frame.js';
 const selector = '.lv-product-rail,.lv-categories__rail,.lv-v6-edits,.lv-discovery-links__rail,.lv-beauty-pairings__grid';
 const rails = new Map();
 const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : {matches:true};
@@ -14,6 +15,7 @@ function dispose(rail) {
   const state = rails.get(rail);
   if (!state) return;
   state.controller.abort();
+  state.schedule.cancel();
   state.observer?.disconnect();
   state.meter.remove();
   rails.delete(rail);
@@ -36,11 +38,12 @@ function mount(rail) {
     indicator.style.width = (visible * 100) + '%';
     indicator.style.transform = 'translateX(' + ((1-visible) * progress / Math.max(visible,.01) * 100) + '%)';
   };
-  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
+  const schedule = frameTask(update);
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
   observer?.observe(rail);
   for (const child of rail.children) observer?.observe(child);
-  rails.set(rail,{controller,observer,meter});
-  rail.addEventListener('scroll',update,{passive:true,signal});
+  rails.set(rail,{controller,observer,meter,schedule});
+  rail.addEventListener('scroll',schedule,{passive:true,signal});
   if (!rail.hasAttribute('tabindex')) rail.tabIndex=0;
   let pointer=null, suppress=false;
   rail.addEventListener('pointerdown',e=>{
