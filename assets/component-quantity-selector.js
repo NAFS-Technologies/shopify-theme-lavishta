@@ -25,6 +25,9 @@ export class QuantitySelectorComponent extends Component {
   serverDisabledPlus = false;
   initialized = false;
 
+  /** @type {{value: string, defaultValue: string} | undefined} */
+  #quantityAtFocus;
+
   connectedCallback() {
     super.connectedCallback();
 
@@ -218,6 +221,8 @@ export class QuantitySelectorComponent extends Component {
     const { quantityInput } = this.refs;
     if (!(event.target instanceof HTMLInputElement) || document.activeElement !== quantityInput) return;
 
+    this.#quantityAtFocus = { value: quantityInput.value, defaultValue: quantityInput.defaultValue };
+
     // Non-empty value so morph's PRESERVED_ATTRIBUTES keeps the marker across a section
     // morph (its onBeforeUpdate ignores empty-valued attributes). skipsValueUpdate only
     // checks presence, not the value.
@@ -235,6 +240,8 @@ export class QuantitySelectorComponent extends Component {
 
     event.preventDefault();
     const { quantityInput } = this.refs;
+    const quantityAtFocus = this.#quantityAtFocus;
+    this.#quantityAtFocus = undefined;
     // Blur always ends the edit, so the morph opt-out has to be cleared before any
     // validation branch can return early. Leaving it set would make morph's
     // PRESERVED_ATTRIBUTES copy it onto every incoming server node, freezing this
@@ -255,7 +262,12 @@ export class QuantitySelectorComponent extends Component {
     }
 
     quantityInput.value = quantity.toString();
-    this.onQuantityChange();
+    // The focus-time value can differ from the server value while a save is queued.
+    if (quantityInput.dataset.cartLine && quantityAtFocus && quantityInput.value === quantityAtFocus.value) {
+      if (quantityInput.defaultValue !== quantityAtFocus.defaultValue) quantityInput.value = quantityInput.defaultValue;
+    } else {
+      this.onQuantityChange();
+    }
     this.updateButtonStates();
   }
 
@@ -266,6 +278,7 @@ export class QuantitySelectorComponent extends Component {
     const { quantityInput } = this.refs;
     const newValue = parseInt(quantityInput.value);
 
+    if (this.#quantityAtFocus) this.#quantityAtFocus.value = quantityInput.value;
     this.dispatchEvent(new QuantitySelectorUpdateEvent(newValue, Number(quantityInput.dataset.cartLine) || undefined));
   }
 

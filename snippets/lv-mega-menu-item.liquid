@@ -1,0 +1,39 @@
+{% doc %}
+  A merchant navigation link and optional disclosure for its Shopify submenu.
+  @param {object} link - Shopify link including child links
+{% enddoc %}
+{%- assign has_destination = true -%}
+{%- if link.url == blank or link.url == '#' -%}
+  {%- assign has_destination = false -%}
+{%- endif -%}
+<li{% if link.links.size > 0 %} class="lv-mega-branch{% if has_destination %} lv-mega-branch--linked{% endif %}"{% endif %}>
+  {% if has_destination or link.links.size == 0 %}
+    <a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+  {% endif %}
+  {% if link.links.size > 0 %}
+    <details{% if link.child_active %} open{% endif %}>
+      <summary{% if has_destination %} aria-label="{{ 'lavishta.navigation.explore' | t | escape }} {{ link.title | escape }}"{% endif %}>
+        {% unless has_destination %}{{ link.title | escape }}{% endunless %}
+        {% render 'lv-icon', name: 'chevron' %}
+      </summary>
+      <ul role="list">
+        {% for child in link.links %}
+          <li>
+            {% if child.url != blank and child.url != '#' %}
+              <a href="{{ child.url | escape }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a>
+            {% else %}
+              <span>{{ child.title | escape }}</span>
+            {% endif %}
+            {% if child.links.size > 0 %}
+              <ul role="list">
+                {% for grandchild in child.links %}
+                  <li><a href="{{ grandchild.url | escape }}"{% if grandchild.current %} aria-current="page"{% endif %}>{{ grandchild.title | escape }}</a></li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+</li>

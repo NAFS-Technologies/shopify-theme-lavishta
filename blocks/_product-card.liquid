@@ -1,5 +1,6 @@
 {%- doc -%}
   @param {string} [product_view_context] - Context value passed through to the card snippet.
+  @param {number} [lv_card_index] - Product position in the rendered results.
 {%- enddoc -%}
 
 {% liquid
@@ -10,7 +11,19 @@
   {% content_for 'blocks', closest.product: product %}
 {% endcapture %}
 
-{% render 'product-card', children: children, product: product, product_view_context: product_view_context %}
+{% if lv_card_index != blank and lv_card_index <= 4 %}
+  {% assign children = children | replace_first: 'data-lv-result-primary loading="lazy"', 'data-lv-result-primary loading="eager"' %}
+{% endif %}
+{% if lv_card_index == 1 %}
+  {% assign children = children | replace_first: 'data-lv-result-priority fetchpriority="auto"', 'fetchpriority="high"' %}
+{% endif %}
+
+{% render 'product-card',
+  children: children,
+  product: product,
+  product_view_context: product_view_context,
+  card_layout: block.settings.lv_product_card_layout
+%}
 {% render 'quantity-selector-styles' %}
 {% render 'buy-buttons-styles' %}
 {% render 'gift-card-recipient-form-styles' %}
@@ -80,6 +93,22 @@
     {
       "type": "header",
       "content": "t:content.appearance"
+    },
+    {
+      "type": "select",
+      "id": "lv_product_card_layout",
+      "label": "Lavishta card layout",
+      "options": [
+        { "value": "theme", "label": "Theme default" },
+        { "value": "standard", "label": "Standard" },
+        { "value": "framed", "label": "Framed" },
+        { "value": "centered", "label": "Centered" },
+        { "value": "tonal", "label": "Tonal" },
+        { "value": "editorial", "label": "Editorial" },
+        { "value": "action", "label": "Quick shop" },
+        { "value": "compact", "label": "Compact" }
+      ],
+      "default": "theme"
     },
     {
       "type": "color",

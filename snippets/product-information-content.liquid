@@ -87,7 +87,7 @@
   class="section-background{% if settings.background_color != blank %} color-custom-{{ section_id }}{% endif %}"
 ></div>
 <div
-  class="product-information{% if full_product_page %} lv-page-pdp{% endif %} section section--{{ content_width }} spacing-style{% if settings.background_color != blank %} color-custom-{{ section_id }}{% endif %} relative"
+  class="product-information{% if full_product_page %} lv-page-pdp lv-editorial-product{% endif %} section section--{{ content_width }} spacing-style{% if settings.background_color != blank %} color-custom-{{ section_id }}{% endif %} relative"
   style="{% render 'spacing-style', settings: settings %} --gap: {{ settings.gap }}px;"
   data-testid="product-information"
 >
@@ -98,6 +98,7 @@
   <product-component
     class="{{ product_grid_class }}{% if full_product_page %} lv-page-pdp-grid{% endif %}"
     data-product-grid-content
+    {% if full_product_page %}data-lv-editorial-product-grid{% endif %}
     {% unless product.id == blank %}
       view-event-payload="{{ product | standard_event_data: 'view' | escape }}"
     {% endunless %}
@@ -109,6 +110,9 @@
         data-testid="product-information-media"
       >
         {{ media_gallery }}
+        {% if full_product_page %}
+          <div data-lv-pdp-gallery-pairings data-skip-node-update data-skip-subtree-update></div>
+        {% endif %}
       </div>
     {% endcapture %}
 

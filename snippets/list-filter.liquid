@@ -28,22 +28,27 @@
 
 {%- liquid
   assign is_horizontal = false
-  assign is_vertical = false
+  assign open_by_default = false
   if filter_style == 'horizontal'
     assign is_horizontal = true
-  elsif filter_style == 'vertical'
-    assign is_vertical = true
+  else
+    assign open_by_default = true
   endif
   assign filter_param_name = filter.param_name | escape | replace: '.', '-'
+  assign filter_location = filter_style
+  if in_drawer
+    assign filter_location = 'drawer'
+  endif
+  assign facet_id = sectionId | append: '-' | append: filter_location | append: '-' | append: filter_param_name
 -%}
 {% capture accordion_children %}
   <details
-    id="Facet-Details-{{ sectionId }}-{{ filter.param_name | escape | replace: '.', '-' }}"
+    id="Facet-Details-{{ facet_id }}"
     class="facets__panel"
     {% if filter_style == 'horizontal' %}
       data-auto-close-details="desktop"
     {% endif %}
-    {% if filter_style == 'vertical' %}
+    {% if open_by_default %}
       open
     {% endif %}
   >
@@ -112,11 +117,11 @@
         data-close-on-resize
       {% endunless %}
       class="facets__inputs facets__panel-content details-content{% if filter_style == 'horizontal' %} color-custom-popover{% endif %}"
-      id="facet-inputs-{{ filter.param_name | escape | replace: '.', '-' }}"
+      id="facet-inputs-{{ facet_id }}"
     >
       <facet-inputs-component
         on:change="/updateFilters"
-        id="facet-inputs-component-{{ filter.param_name | escape | replace: '.', '-' }}"
+        id="facet-inputs-component-{{ facet_id }}"
       >
         {% liquid
           assign has_active_values = false
@@ -161,8 +166,8 @@
 
         {% if settings.lv_filter_search and filter.values.size > 12 and is_swatch == false and is_image == false %}
           <lv-facet-search hidden class="lv-facet-search" data-count-pattern="{% if request.locale.iso_code == 'bn' %}__COUNT__টি অপশন{% else %}__COUNT__ options{% endif %}">
-            <label class="visually-hidden" for="LvFacetSearch-{{ sectionId }}-{{ filter_param_name }}-{{ filter_style }}-{{ in_drawer }}">{{ 'content.search' | t }} {{ filter.label | escape }}</label>
-            <input id="LvFacetSearch-{{ sectionId }}-{{ filter_param_name }}-{{ filter_style }}-{{ in_drawer }}" type="search" autocomplete="off" placeholder="{{ 'content.search' | t }} {{ filter.label | escape }}">
+            <label class="visually-hidden" for="LvFacetSearch-{{ facet_id }}">{{ 'content.search' | t }} {{ filter.label | escape }}</label>
+            <input id="LvFacetSearch-{{ facet_id }}" type="search" autocomplete="off" placeholder="{{ 'content.search' | t }} {{ filter.label | escape }}">
             <span data-lv-facet-count class="visually-hidden" role="status" aria-live="polite"></span>
           </lv-facet-search>
         {% endif %}
@@ -197,7 +202,7 @@
             endif
           %}
           <ul
-            id="filters-list-{{ sectionId }}-{{ filter.param_name | escape | replace: '.', '-' }}"
+            id="filters-list-{{ facet_id }}"
             class="facets__inputs-list{% if should_use_pills %} facets__inputs-list--grid{% endif %} list-unstyled{% if is_swatch %} facets__inputs-list--swatches{% if show_swatch_label %} facets__inputs-list--swatches-grid{% endif %}{% endif %}{% if is_image %} facets__inputs-list--images{% endif %}"
             {% if is_swatch %}
               style="--swatch-columns: {{ swatch_columns }};"
@@ -209,7 +214,7 @@
           >
             {%- for value in filter.values -%}
               {% liquid
-                assign input_id = 'Filter-' | append: filter.param_name | escape | append: '-' | append: forloop.index | replace: '.', '-' | append: '-' | append: filter_style | append: '-' | append: in_drawer
+                assign input_id = 'Filter-' | append: facet_id | append: '-' | append: forloop.index
                 assign is_disabled = false
                 if value.count == 0 and value.active == false
                   assign is_disabled = true
@@ -241,7 +246,7 @@
                   <fieldset
                     class="variant-option variant-option--buttons variant-option--images"
                     aria-label="{{ value.label }}"
-                    on:keydown="#facet-inputs-component-{{ filter.param_name | escape | replace: '.', '-' }}/handleKeyDown"
+                    on:keydown="#facet-inputs-component-{{ facet_id }}/handleKeyDown"
                   >
                     <div class="facets__image-wrapper">
                       {% if value.image %}
@@ -286,7 +291,7 @@
                   <fieldset
                     class="variant-option variant-option--buttons variant-option--swatches {% if is_disabled %}variant-option--swatches-disabled{% endif %}"
                     aria-label="{{ value.label }}"
-                    on:keydown="#facet-inputs-component-{{ filter.param_name | escape | replace: '.', '-' }}/handleKeyDown"
+                    on:keydown="#facet-inputs-component-{{ facet_id }}/handleKeyDown"
                   >
                     <label
                       class="variant-option__button-label variant-option__button-label--has-swatch"
@@ -338,7 +343,7 @@
                   {% if should_use_pills %}
                     <div
                       class="facets__pill-wrapper"
-                      on:keydown="#facet-inputs-component-{{ filter.param_name | escape | replace: '.', '-' }}/handleKeyDown"
+                      on:keydown="#facet-inputs-component-{{ facet_id }}/handleKeyDown"
                     >
                       <input
                         type="checkbox"
@@ -398,7 +403,7 @@
             ref="showMoreButton"
             on:click="/toggle"
             aria-expanded="false"
-            aria-controls="filters-list-{{ sectionId }}-{{ filter.param_name | escape | replace: '.', '-' }}"
+            aria-controls="filters-list-{{ facet_id }}"
           >
             <span class="svg-wrapper icon-plus">
               {{- 'icon-plus.svg' | inline_asset_content -}}
@@ -437,9 +442,9 @@
 {% render 'accordion-custom-component',
   children: accordion_children,
   class: 'facets__item',
-  open: is_vertical,
-  open_by_default_on_desktop: is_vertical,
-  open_by_default_on_mobile: is_vertical,
+  open: open_by_default,
+  open_by_default_on_desktop: open_by_default,
+  open_by_default_on_mobile: open_by_default,
   disable_animation_on_desktop: is_horizontal,
   close_with_escape: is_horizontal,
   data_filter_param_name: filter_param_name

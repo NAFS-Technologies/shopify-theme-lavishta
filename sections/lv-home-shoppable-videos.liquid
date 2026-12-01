@@ -1,0 +1,363 @@
+{% liquid
+  assign heading = section.settings.heading
+  assign transcript_label = 'Transcript'
+  assign playback_unavailable = 'This video couldn’t play.'
+  if request.locale.iso_code == 'bn'
+    assign transcript_label = 'ভিডিওর লিখিত বিবরণ'
+    assign playback_unavailable = 'ভিডিওটি চালানো যায়নি।'
+  endif
+%}
+
+{% capture video_cards %}
+  {% for block in section.blocks %}
+    {% liquid
+      assign video = block.settings.video
+      assign product = block.settings.product
+    %}
+    {% if video != blank and product != blank %}
+      {% liquid
+        assign video_title = block.settings.title | default: product.title
+        assign poster = video.preview_image | default: product.featured_image
+      %}
+      <li class="lv-video-tile lv-home-videos__tile" {{ block.shopify_attributes }}>
+        <div class="lv-home-videos__frame">
+          <div class="lv-home-videos__media">
+            <video
+              class="lv-video-tile__video lv-home-videos__video"
+              controls
+              playsinline
+              preload="none"
+              aria-label="{{ video_title | escape }}"
+              {% if poster != blank %}poster="{{ poster | image_url: width: 680 }}"{% endif %}
+              {% if block.settings.captions != blank %}crossorigin="anonymous"{% endif %}
+            >
+              {% for source in video.sources %}
+                <source src="{{ source.url | escape }}" type="{{ source.mime_type | escape }}">
+              {% endfor %}
+              {% if block.settings.captions != blank %}
+                <track kind="captions" src="{{ block.settings.captions | escape }}" srclang="{{ block.settings.language | escape }}" label="{{ block.settings.language | escape }}" default>
+              {% endif %}
+            </video>
+            <div class="lv-home-videos__product">
+              <a class="lv-home-videos__product-link" href="{{ product.url }}"{% if product.featured_image != blank %} aria-label="{{ 'lavishta.shopping.view_product' | t | escape }}: {{ product.title | escape }}"{% endif %}>
+                {% if product.featured_image != blank %}
+                  {{ product.featured_image | image_url: width: 164 | image_tag: widths: '52, 104, 164', sizes: '52px', loading: 'lazy', alt: '' }}
+                {% endif %}
+                <span>
+                  <span class="lv-home-videos__name">{% render 'lv-display-title', product: product %}</span>
+                  <span class="lv-home-videos__price">
+                    {% if product.price_varies %}{{ 'lavishta.shopping.from' | t }}{% endif %}
+                    {% if product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price %}
+                      <s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: product.compare_at_price %}</s>
+                    {% endif %}
+                    <strong>{% render 'lv-money', amount: product.price %}</strong>
+                    {% unless product.available %}{{ 'lavishta.shopping.sold_out' | t }}{% endunless %}
+                  </span>
+                </span>
+              </a>
+              {% render 'lv-lookbook-product-action', product: product, appearance: 'bag' %}
+            </div>
+          </div>
+        </div>
+        <p class="lv-video-transcript" role="status" data-lv-video-status hidden>{{ playback_unavailable }}</p>
+        {% if block.settings.transcript != blank %}
+          <details class="lv-home-videos__transcript">
+            <summary>{{ transcript_label }}</summary>
+            <p>{{ block.settings.transcript | escape | newline_to_br }}</p>
+          </details>
+        {% endif %}
+      </li>
+    {% elsif request.design_mode %}
+      <li class="lv-video-tile lv-home-videos__tile" {{ block.shopify_attributes }}>
+        <p class="lv-editor-note">Select a Shopify-hosted video and its featured product.</p>
+      </li>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% assign video_cards = video_cards | strip %}
+
+{% if video_cards != blank %}
+  <script src="{{ 'lavishta-shoppable-video.js' | asset_url }}" type="module"></script>
+  <section class="lv-home-videos" data-lv-shoppable-videos{% if heading != blank %} aria-labelledby="HomeVideos-{{ section.id }}"{% endif %}>
+    <div class="lv-home-videos__intro">
+      {% if heading != blank %}<h2 id="HomeVideos-{{ section.id }}">{{ heading | escape }}</h2>{% endif %}
+      {% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}
+      {% if section.settings.show_lookbook %}{% render 'lv-lookbook-link', class: 'lv-home-videos__lookbook' %}{% endif %}
+      <div class="lv-home-videos__controls" data-lv-rail-controls></div>
+    </div>
+    <ul class="lv-video-rail lv-home-videos__rail" role="list" tabindex="0"{% if heading != blank %} aria-labelledby="HomeVideos-{{ section.id }}"{% endif %}>
+      {{ video_cards }}
+    </ul>
+  </section>
+{% endif %}
+
+{% stylesheet %}
+  body.lv-purevea .lv-home-videos {
+    --lv-home-videos-gutter: var(--lv-purevea-gutter, 16px);
+    --lv-home-videos-width: var(--lv-purevea-content, 1340px);
+    --lv-home-videos-inset: max(var(--lv-home-videos-gutter), calc((100% - var(--lv-home-videos-width)) / 2));
+    display: grid;
+    gap: 24px;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: clamp(38px, 5.55vw, 80px);
+    padding-inline-start: var(--lv-home-videos-inset);
+    color: var(--lv-store-ink, #060606);
+  }
+
+  body.lv-purevea .lv-home-videos__intro {
+    min-inline-size: 0;
+    padding-inline-end: var(--lv-home-videos-gutter);
+  }
+
+  body.lv-purevea .lv-home-videos__intro:not(:has(h2, p, a, .lv-rail-controls:not([hidden]))) {
+    display: none;
+  }
+
+  body.lv-purevea .lv-home-videos__intro h2 {
+    max-inline-size: 17ch;
+    margin: 0;
+    font-family: var(--lv-store-display, Arial, sans-serif);
+    font-size: clamp(28px, 3.15vw, 44px);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -.05em;
+    text-wrap: balance;
+  }
+
+  body.lv-purevea .lv-home-videos__intro p {
+    max-inline-size: 38ch;
+    margin: 12px 0 0;
+  }
+
+  body.lv-purevea .lv-home-videos__lookbook {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    margin-block-start: 8px;
+    color: inherit;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  body.lv-purevea .lv-home-videos__controls .lv-rail-controls {
+    justify-content: start;
+    gap: 8px;
+    margin: 0;
+  }
+
+  body.lv-purevea .lv-home-videos__controls .lv-rail-controls button {
+    background: #f4f4f4;
+  }
+
+  body.lv-purevea .lv-home-videos .lv-home-videos__rail {
+    min-inline-size: 0;
+    grid-auto-columns: min(73vw, 328px);
+    align-items: start;
+    gap: 8px;
+    margin: 0;
+    padding: 0 var(--lv-home-videos-gutter) 6px 0;
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+
+  body.lv-purevea .lv-home-videos__frame {
+    display: grid;
+    align-items: center;
+    aspect-ratio: 9 / 16;
+  }
+
+  body.lv-purevea .lv-home-videos__media {
+    position: relative;
+    block-size: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #f4f4f4;
+  }
+
+  body.lv-purevea .lv-video-tile__video.lv-home-videos__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    background: #f4f4f4;
+    object-fit: cover;
+  }
+
+  body.lv-purevea .lv-home-videos__product {
+    position: absolute;
+    inset: auto 8px 60px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  body.lv-purevea .lv-home-videos__product-link {
+    display: flex;
+    min-block-size: 44px;
+    min-inline-size: 0;
+    align-items: center;
+    gap: 8px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  body.lv-purevea .lv-home-videos__product-link img {
+    flex: 0 0 52px;
+    width: 52px;
+    height: 68px;
+    border-radius: 5px;
+    background: #f4f4f4;
+    mix-blend-mode: multiply;
+    object-fit: contain;
+  }
+
+  body.lv-purevea .lv-home-videos__name,
+  body.lv-purevea .lv-home-videos__price {
+    display: block;
+    font-size: 14px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  body.lv-purevea .lv-home-videos__name {
+    font-weight: 650;
+  }
+
+  body.lv-purevea .lv-home-videos__product-link:hover .lv-home-videos__name {
+    text-decoration: underline;
+  }
+
+  body.lv-purevea .lv-home-videos__price {
+    margin-block-start: 4px;
+  }
+
+  body.lv-purevea .lv-home-videos__price s {
+    color: #656565;
+  }
+
+  body.lv-purevea .lv-home-videos__product .lv-lookbook__action--bag {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 50%;
+    background: #f1f1f1;
+    color: #060606;
+  }
+
+  body.lv-purevea .lv-home-videos__product .lv-lookbook__action--bag:hover {
+    background: #060606;
+    color: #fff;
+  }
+
+  body.lv-purevea .lv-home-videos__product .lv-lookbook__action--bag svg {
+    inline-size: 18px;
+    block-size: 18px;
+  }
+
+  body.lv-purevea .lv-home-videos__transcript {
+    margin-block-start: 6px;
+    font-size: 14px;
+  }
+
+  body.lv-purevea .lv-home-videos__transcript summary {
+    min-block-size: 44px;
+    align-content: center;
+    cursor: pointer;
+  }
+
+  body.lv-purevea .lv-home-videos__transcript p {
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 990px) {
+    body.lv-purevea .lv-home-videos {
+      gap: 0;
+      grid-template-columns: min(39.1vw, 563px) minmax(0, 1fr);
+    }
+
+    body.lv-purevea .lv-home-videos:has(.lv-home-videos__intro:not(:has(h2, p, a, .lv-rail-controls:not([hidden])))) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.lv-purevea .lv-home-videos__intro {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    body.lv-purevea .lv-home-videos__controls {
+      margin-block-start: auto;
+    }
+
+    body.lv-purevea .lv-home-videos .lv-home-videos__rail {
+      gap: 10px;
+    }
+
+    body.lv-purevea .lv-home-videos__tile:not(:first-child) .lv-home-videos__media,
+    body.lv-purevea .lv-home-videos__rail:has(.lv-home-videos__tile:not(:first-child):is(:hover, :focus-within)) .lv-home-videos__tile:first-child .lv-home-videos__media {
+      block-size: 79.25%;
+    }
+
+    body.lv-purevea .lv-home-videos__rail .lv-home-videos__tile:is(:hover, :focus-within) .lv-home-videos__media {
+      block-size: 100%;
+    }
+  }
+
+  @media (min-width: 990px) and (prefers-reduced-motion: no-preference) {
+    html:not(.shopify-design-mode) body.lv-purevea[data-lv-motion='true'] .lv-home-videos__media {
+      transition: block-size 300ms var(--lv-store-ease, ease);
+    }
+  }
+
+  @media (min-width: 990px) and (hover: hover) {
+    body.lv-purevea .lv-home-videos__tile:not(:first-child, :hover, :focus-within) .lv-home-videos__product:has(img) {
+      inset-inline-end: auto;
+      grid-template-columns: auto;
+      padding: 4px;
+      border-radius: 6px;
+    }
+
+    body.lv-purevea .lv-home-videos__tile:not(:first-child, :hover, :focus-within) .lv-home-videos__product:has(img) :is(.lv-home-videos__product-link > span, .lv-lookbook__action--bag) {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Lavishta shoppable videos",
+  "tag": "section",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Skincare in motion" },
+    { "type": "text", "id": "description", "label": "Description" },
+    { "type": "checkbox", "id": "show_lookbook", "label": "Show Lookbook link", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Product video",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Accessible video title" },
+        { "type": "video", "id": "video", "label": "Shopify-hosted video" },
+        { "type": "product", "id": "product", "label": "Linked product" },
+        { "type": "url", "id": "captions", "label": "WebVTT captions URL (same-origin or CORS-enabled)" },
+        { "type": "text", "id": "language", "label": "Caption language code", "default": "en" },
+        { "type": "textarea", "id": "transcript", "label": "Transcript / visual description" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Lavishta shoppable videos" }
+  ]
+}
+{% endschema %}

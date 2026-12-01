@@ -150,6 +150,7 @@ class SectionRenderer {
     }
 
     pendingPromise = fetch(sectionUrl, { signal }).then((response) => {
+      if (!response.ok) throw new Error(`Section request failed (${response.status})`);
       return response.text();
     });
 

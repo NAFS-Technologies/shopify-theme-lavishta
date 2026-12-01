@@ -60,6 +60,13 @@
     animation-duration: 0.8s;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    fly-to-cart {
+      display: none;
+      animation: none;
+    }
+  }
+
   @keyframes travel-scale {
     0% {
       opacity: var(--start-opacity, 1);

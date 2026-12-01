@@ -5,6 +5,11 @@ import { campaignDeadline, campaignActive, campaignSeen, remainingUnits } from '
 document.documentElement.classList.add('lv-js');
 
 const dialogTriggers = new WeakMap();
+const desktopMenuSelector = '.lv-nav-list--desktop > li > .lv-nav-disclosure';
+const hoverMenus = new WeakSet();
+const hoverTimers = new WeakMap();
+const hasEditorialHeader = document.body.classList.contains('lv-purevea');
+const desktopMenuMedia = window.matchMedia(hasEditorialHeader ? '(min-width: 992px) and (hover: hover)' : '(min-width: 750px)');
 
 function closeDialog(dialog) {
   if (!dialog?.open) return;
@@ -41,21 +46,89 @@ document.addEventListener('click', (event) => {
     const drawer = document.querySelector('theme-drawer#cart-drawer');
     if (typeof drawer?.open === 'function') { event.preventDefault(); drawer.open(); }
   }
-  if (!target.closest('.lv-nav-disclosure')) {
-    document.querySelectorAll('.lv-nav-list--desktop details[open]').forEach((item) => { item.open = false; });
+  const menu = target.closest(desktopMenuSelector);
+  if (menu && target.closest('summary') === menu.firstElementChild && hoverMenus.has(menu)) {
+    event.preventDefault();
+    hoverMenus.delete(menu);
+  }
+  if (!menu) {
+    document.querySelectorAll(`${desktopMenuSelector}[open]`).forEach((item) => { item.open = false; });
   }
 });
 
 document.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape') return;
-  document.querySelectorAll('.lv-nav-list--desktop details[open]').forEach((item) => { item.open = false; item.querySelector('summary')?.focus(); });
+  const target = event.target instanceof Element ? event.target : null;
+  const menu = target?.closest(desktopMenuSelector);
+  if (event.key === 'ArrowDown' && menu?.firstElementChild === target) {
+    event.preventDefault();
+    clearTimeout(hoverTimers.get(menu));
+    hoverMenus.delete(menu);
+    menu.open = true;
+    menu.querySelector('.lv-mega-panel :is(a, summary)')?.focus();
+  }
+  if (event.key !== 'Escape' || target?.closest('dialog[open]')) return;
+  const disclosure = target?.closest('details[open]');
+  if (menu && disclosure && menu.contains(disclosure)) {
+    event.preventDefault();
+    disclosure.open = false;
+    disclosure.firstElementChild?.focus({ preventScroll: true });
+    return;
+  }
+  document.querySelectorAll(`${desktopMenuSelector}[open]`).forEach((item) => {
+    item.open = false;
+  });
 });
 
 document.addEventListener('toggle', (event) => {
   const details = event.target;
-  if (!(details instanceof HTMLDetailsElement) || !details.open || !details.matches('.lv-nav-list--desktop .lv-nav-disclosure')) return;
+  if (!(details instanceof HTMLDetailsElement) || !details.matches(desktopMenuSelector)) return;
+  if (!details.open) {
+    hoverMenus.delete(details);
+    return;
+  }
   details.closest('ul')?.querySelectorAll(':scope > li > details[open]').forEach((other) => { if (other !== details) other.open = false; });
 }, true);
+
+function handleDesktopMenuHover(event) {
+  const menu = event.target;
+  if (!desktopMenuMedia.matches || event.pointerType !== 'mouse' || !(menu instanceof HTMLDetailsElement) || !menu.matches(desktopMenuSelector)) return;
+  clearTimeout(hoverTimers.get(menu));
+
+  if (event.type === 'pointerenter' && !menu.open) {
+    hoverTimers.set(menu, setTimeout(() => {
+      const focusedMenu = document.activeElement?.closest(desktopMenuSelector);
+      if (menu.open || (focusedMenu?.open && focusedMenu !== menu)) return;
+      if (menu.closest('header-component')?.querySelector('[data-search-inline][data-search-open]')) return;
+      hoverMenus.add(menu);
+      menu.open = true;
+    }, 100));
+  } else if (event.type === 'pointerleave' && hoverMenus.has(menu)) {
+    hoverTimers.set(menu, setTimeout(() => {
+      if (hoverMenus.has(menu) && !menu.contains(document.activeElement)) menu.open = false;
+    }, 200));
+  }
+}
+
+document.addEventListener('pointerenter', handleDesktopMenuHover, true);
+document.addEventListener('pointerleave', handleDesktopMenuHover, true);
+
+desktopMenuMedia.addEventListener('change', ({ matches }) => {
+  if (matches) return;
+  document.querySelectorAll(desktopMenuSelector).forEach((menu) => {
+    clearTimeout(hoverTimers.get(menu));
+    menu.open = false;
+  });
+});
+
+document.addEventListener('focusout', (event) => {
+  const menu = event.target instanceof Element ? event.target.closest(desktopMenuSelector) : null;
+  if (!menu) return;
+  if (!desktopMenuMedia.matches && !event.relatedTarget) {
+    menu.closest('#header-component')?.querySelector('.lv-mobile-menu-trigger button')?.focus({ preventScroll: true });
+  } else if (menu.open && event.relatedTarget instanceof Element && !menu.contains(event.relatedTarget)) {
+    menu.open = false;
+  }
+});
 
 function initializeDialogs(root = document) {
   root.querySelectorAll('[data-lv-native-dialog]').forEach((dialog) => {

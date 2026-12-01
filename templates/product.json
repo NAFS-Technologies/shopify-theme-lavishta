@@ -34,22 +34,24 @@
           "type": "_product-media-gallery",
           "static": true,
           "settings": {
-            "media_presentation": "carousel",
-            "media_columns": "one",
-            "image_gap": 8,
+            "media_presentation": "grid",
+            "media_columns": "two",
+            "image_gap": 10,
             "large_first_image": false,
+            "lv_split_gallery": false,
             "icons_style": "chevron",
             "slideshow_controls_style": "thumbnails",
             "slideshow_mobile_controls_style": "dots",
             "thumbnail_position": "left",
-            "thumbnail_width": 64,
+            "thumbnail_width": 72,
             "thumbnail_radius": 4,
-            "aspect_ratio": "1",
-            "constrain_to_viewport": true,
+            "aspect_ratio": "3/4",
+            "constrain_to_viewport": false,
             "media_fit": "contain",
-            "media_radius": 6,
+            "media_radius": 12,
             "extend_media": false,
             "zoom": true,
+            "lv_zoom_style": "fullscreen",
             "video_loop": false,
             "hide_variants": true,
             "padding-block-start": 0,
@@ -126,20 +128,20 @@
                 "padding-inline-end": 0
               },
               "blocks": {
-                "lv_brand": {
-                  "type": "lv-product-brand",
+                "text_xpVMaM": {
+                  "type": "lv-pdp-title",
                   "settings": {},
                   "blocks": {}
                 },
-                "text_xpVMaM": {
-                  "type": "lv-pdp-title",
+                "lv_brand": {
+                  "type": "lv-product-brand",
                   "settings": {},
                   "blocks": {}
                 },
                 "price_tVjtKg": {
                   "type": "price",
                   "settings": {
-                    "show_sale_price_first": true,
+                    "show_sale_price_first": false,
                     "show_installments": false,
                     "show_tax_info": true,
                     "type_preset": "h4",
@@ -172,33 +174,17 @@
                 }
               },
               "block_order": [
-                "lv_brand",
                 "text_xpVMaM",
+                "lv_brand",
                 "price_tVjtKg",
                 "lv_reviews"
               ]
             },
-            "lv_beauty_facts": {
-              "type": "lv-beauty-summary",
+            "lv_pdp_intro": {
+              "type": "lv-pdp-intro",
               "settings": {
-                "show_skin_types": false,
-                "show_concerns": false,
-                "show_ingredients": false,
-                "show_saved_actions": true,
-                "show_format": false
-              },
-              "blocks": {}
-            },
-            "divider_VJhene": {
-              "type": "_divider",
-              "name": "t:names.divider",
-              "settings": {
-                "thickness": 1,
-                "corner_radius": "square",
-                "divider_color": "{{ settings.color_palette.color3 }}",
-                "width_percent": 100,
-                "padding-block-start": 0,
-                "padding-block-end": 0
+                "summary": "<p>A matte lipstick with shades from everyday neutrals to vivid reds and corals.</p>",
+                "summary_product": "mac-matte-lipstick"
               },
               "blocks": {}
             },
@@ -224,12 +210,26 @@
               },
               "blocks": {}
             },
+            "lv_product_inventory": {
+              "type": "product-inventory",
+              "settings": {
+                "inventory_threshold": 20,
+                "show_inventory_quantity": true,
+                "text_color": "",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "show_stock_meter": true
+              },
+              "blocks": {}
+            },
             "buy_buttons_eYQEYi": {
               "type": "buy-buttons",
               "settings": {
                 "stacking": true,
                 "text_color": "",
-                "show_pickup_availability": false,
+                "show_pickup_availability": true,
                 "show_physical_stores": false,
                 "gift_card_form": true,
                 "recipient_button_style": "default",
@@ -284,13 +284,64 @@
                 }
               },
               "block_order": []
+            },
+            "lv_pdp_pairings_QFfbgX": {
+              "type": "lv-pdp-pairings",
+              "name": "Pair it with",
+              "settings": {
+                "heading": "",
+                "max_products": 2,
+                "only_products": [
+                  "mac-matte-lipstick"
+                ]
+              },
+              "blocks": {}
+            },
+            "lv_beauty_facts": {
+              "type": "lv-beauty-summary",
+              "settings": {
+                "show_format": false,
+                "show_skin_types": false,
+                "show_concerns": false,
+                "show_ingredients": false,
+                "show_saved_actions": true
+              },
+              "blocks": {}
+            },
+            "lv_product_information": {
+              "type": "lv-pdp-details",
+              "settings": {
+                "show_description": true,
+                "ingredient_note": "Refer to the ingredient list on your product packaging for the most current information.",
+                "show_policies": false,
+                "show_pairings": true,
+                "show_question": true,
+                "contact_page": "",
+                "hide_benefits": true
+              },
+              "blocks": {}
+            },
+            "lv_pdp_videos": {
+              "type": "lv-pdp-videos",
+              "settings": {
+                "use_product_media": true
+              }
+            },
+            "lv_pdp_policies": {
+              "type": "lv-pdp-policies",
+              "settings": {}
             }
           },
           "block_order": [
             "group_icgrde",
-            "divider_VJhene",
+            "lv_pdp_intro",
+            "lv_product_inventory",
             "variant_picker_R3rGDr",
             "buy_buttons_eYQEYi",
+            "lv_pdp_videos",
+            "lv_pdp_policies",
+            "lv_pdp_pairings_QFfbgX",
+            "lv_product_information",
             "lv_beauty_facts"
           ]
         }
@@ -306,17 +357,202 @@
         "gap": 48,
         "enable_sticky_add_to_cart": true,
         "background_color": "",
-        "padding-block-start": 8,
-        "padding-block-end": 24
+        "padding-block-start": 12,
+        "padding-block-end": 56
       }
     },
     "beauty_details": {
       "type": "lv-beauty-details",
       "settings": {
         "heading": "Product details",
+        "show_product_information": false,
         "show_description": true,
         "show_pairings": false,
         "ingredient_note": "Refer to the ingredient list on your product packaging for the most current information."
+      }
+    },
+    "lv_compare_explore": {
+      "type": "lv-compare-explore",
+      "blocks": {
+        "comparison": {
+          "type": "comparison-slider",
+          "static": true,
+          "settings": {
+            "before_image": "shopify://shop_images/16d2001b-916022673fa69636ca6ee954f65db40c-jpg.webp",
+            "after_image": "shopify://shop_images/7a104708-e366bb94e25afdb3f781c5af0a7502fe-jpg.webp",
+            "slider_style": "horizontal",
+            "show_text": true,
+            "before_text": "Lady danger",
+            "after_text": "So Chaud",
+            "text_preset": "",
+            "text_position_horizontal": "start",
+            "text_position_vertical": "start",
+            "text_background": false,
+            "text_background_color": "{{ settings.color_palette.background }}",
+            "text_corner_radius": 0,
+            "text_color": "{{ settings.color_palette.foreground }}",
+            "image_ratio": "adapt",
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "slider_bg_color": "",
+            "slider_handle_color": "",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        }
+      },
+      "settings": {
+        "heading": "Compare two red shades",
+        "description": "",
+        "only_products": [
+          "mac-matte-lipstick"
+        ]
+      }
+    },
+    "lv_product_routine": {
+      "type": "lv-product-routine-gallery",
+      "blocks": {
+        "panel_1": {
+          "type": "panel",
+          "settings": {
+            "title": "",
+            "text": "",
+            "link": "",
+            "link_label": ""
+          }
+        },
+        "panel_2": {
+          "type": "panel",
+          "settings": {
+            "title": "",
+            "text": "",
+            "link": "",
+            "link_label": ""
+          }
+        },
+        "panel_3": {
+          "type": "panel",
+          "settings": {
+            "title": "",
+            "text": "",
+            "link": "",
+            "link_label": ""
+          }
+        },
+        "panel_4": {
+          "type": "panel",
+          "settings": {
+            "title": "",
+            "text": "",
+            "link": "",
+            "link_label": ""
+          }
+        }
+      },
+      "block_order": [
+        "panel_1",
+        "panel_2",
+        "panel_3",
+        "panel_4"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "Available shades",
+        "only_products": [
+          "mac-matte-lipstick"
+        ],
+        "panel_source": "shades",
+        "auto_advance": true
+      }
+    },
+    "lv_product_faq": {
+      "type": "lv-product-photo-faq",
+      "blocks": {
+        "question_1": {
+          "type": "question",
+          "settings": {
+            "question": "How do I choose a shade?",
+            "answer": "<p>Choose a shade in the color options near the price. Check the selected shade name and photos before adding it to your bag.</p>"
+          }
+        },
+        "question_2": {
+          "type": "question",
+          "settings": {
+            "question": "Why are some shades hidden?",
+            "answer": "<p>Turn on Show sold-out shades to see unavailable options. You can add an in-stock shade to your bag.</p>"
+          }
+        },
+        "question_3": {
+          "type": "question",
+          "settings": {
+            "question": "Where can I check delivery costs?",
+            "answer": "<p>Select Shipping next to the price to open Lavishta’s delivery policy. Your final shipping charge appears at checkout.</p>"
+          }
+        },
+        "question_4": {
+          "type": "question",
+          "settings": {
+            "question": "",
+            "answer": ""
+          }
+        },
+        "question_5": {
+          "type": "question",
+          "settings": {
+            "question": "",
+            "answer": ""
+          }
+        }
+      },
+      "block_order": [
+        "question_1",
+        "question_2",
+        "question_3",
+        "question_4",
+        "question_5"
+      ],
+      "settings": {
+        "heading": "Product questions",
+        "intro": "",
+        "only_products": [
+          "mac-matte-lipstick"
+        ],
+        "image_heading": "",
+        "support_page": "contact",
+        "support_label": "",
+        "open_first": true
+      }
+    },
+    "lv_product_apps": {
+      "type": "lv-app-integrations",
+      "blocks": {
+        "judge_me_reviews_review_widget_T8MNFC": {
+          "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {
+            "review_data": "real_data",
+            "max_width": 1200,
+            "show_shop_reviews": false,
+            "empty_state": "empty_widget"
+          }
+        }
+      },
+      "block_order": [
+        "judge_me_reviews_review_widget_T8MNFC"
+      ],
+      "settings": {
+        "heading": "",
+        "scope": "always"
       }
     },
     "product_recommendations_qggXJq": {
@@ -354,6 +590,7 @@
           "static": true,
           "settings": {
             "product_card_gap": 8,
+            "lv_product_card_layout": "theme",
             "background_color": "",
             "border": "none",
             "border_width": 1,
@@ -445,6 +682,7 @@
       "settings": {
         "product": "{{ closest.product }}",
         "recommendation_type": "related",
+        "hide_for_products": [],
         "layout_type": "carousel",
         "carousel_on_mobile": true,
         "max_products": 8,
@@ -459,20 +697,7 @@
         "background_color": "",
         "padding-block-start": 48,
         "padding-block-end": 56
-      },
-      "disabled": false
-    },
-    "lv_bundle": {
-      "type": "lv-bundle",
-      "settings": {
-        "eyebrow": "",
-        "heading": "Complete your routine",
-        "description": "Select the products and options you want to add together.",
-        "products": [],
-        "min_picks": 1,
-        "max_picks": 0
-      },
-      "disabled": true
+      }
     },
     "lv_brand_more": {
       "type": "lv-brand-more",
@@ -516,6 +741,7 @@
           "static": true,
           "settings": {
             "product_card_gap": 8,
+            "lv_product_card_layout": "theme",
             "background_color": "",
             "border": "none",
             "border_width": 1,
@@ -607,6 +833,9 @@
       "settings": {
         "product": "{{ closest.product }}",
         "recommendation_type": "complementary",
+        "hide_for_products": [
+          "mac-matte-lipstick"
+        ],
         "layout_type": "carousel",
         "carousel_on_mobile": true,
         "max_products": 4,
@@ -624,27 +853,6 @@
       },
       "disabled": false
     },
-    "lv_product_apps": {
-      "type": "lv-app-integrations",
-      "blocks": {
-        "judge_me_reviews_review_widget_T8MNFC": {
-          "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
-          "settings": {
-            "review_data": "real_data",
-            "max_width": 1200,
-            "show_shop_reviews": false,
-            "empty_state": "empty_widget"
-          }
-        }
-      },
-      "block_order": [
-        "judge_me_reviews_review_widget_T8MNFC"
-      ],
-      "settings": {
-        "heading": "",
-        "scope": "always"
-      }
-    },
     "lv_recent": {
       "type": "lv-saved-products",
       "settings": {
@@ -655,13 +863,34 @@
         "hide_empty": true,
         "empty_heading": "Your beauty discoveries start here.",
         "empty_text": "The products you explore will appear here, ready for another look."
-      },
-      "disabled": false
+      }
+    },
+    "lv_bundle": {
+      "type": "lv-bundle",
+      "disabled": true,
+      "settings": {
+        "eyebrow": "",
+        "heading": "Complete your routine",
+        "description": "Select the products and options you want to add together.",
+        "products": [],
+        "min_picks": 1,
+        "max_picks": 0
+      }
+    },
+    "lv_product_highlights": {
+      "type": "lv-product-highlights",
+      "settings": {
+        "show_product_image": true
+      }
     }
   },
   "order": [
     "main",
     "beauty_details",
+    "lv_product_highlights",
+    "lv_compare_explore",
+    "lv_product_routine",
+    "lv_product_faq",
     "lv_product_apps",
     "product_recommendations_qggXJq",
     "lv_brand_more",

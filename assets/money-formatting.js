@@ -92,15 +92,14 @@ export function convertMoneyToMinorUnits(value, currency) {
   const precision = getCurrencyPrecision(currency);
   const multiplier = Math.pow(10, precision);
 
-  if (!value || !value.trim()) {
+  const input = value?.trim();
+  if (!input) {
     return null;
   }
 
   // Split on non-digit characters to handle both . and , as decimal separators
-  const parts = value
-    .trim()
-    .split(/[^0-9]/)
-    .filter(Boolean);
+  const parts = input.split(/[^0-9]/).filter(Boolean);
+  if (precision > 0 && /^[.,]\d+$/.test(input)) parts.unshift('0');
 
   if (parts.length === 0) return null;
 

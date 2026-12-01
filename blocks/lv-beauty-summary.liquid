@@ -1,9 +1,6 @@
 {% liquid
   assign beauty_product = closest.product
   assign beauty = beauty_product.metafields.lavishta
-%}
-<div class="lv-beauty-summary-wrapper" {{ block.shopify_attributes }}>
-{% liquid
   assign has_facts = false
   if block.settings.show_skin_types and beauty.skin_types.value != blank
     assign has_facts = true
@@ -17,6 +14,8 @@
     endif
   endif
 %}
+{% if has_facts or block.settings.show_saved_actions or request.design_mode %}
+<div class="lv-beauty-summary-wrapper" {{ block.shopify_attributes }}>
 {% if has_facts or request.design_mode %}
   <div class="lv-beauty-summary">
     {% if block.settings.show_format %}{% if beauty.volume.value != blank or beauty.texture.value != blank %}
@@ -46,10 +45,8 @@
     {% render 'lv-product-actions', product: beauty_product, mode: 'detail' %}
   </div>
 {% endif %}
-{% if request.page_type == 'product' %}
-  {% if shop.shipping_policy != blank or shop.refund_policy != blank %}<div class="lv-pdp-support lv-page-purchase-assurance">{% if shop.shipping_policy != blank %}<a href="{{ shop.shipping_policy.url }}">{% render 'lv-icon', name: 'truck' %}<span>{{ 'lavishta.footer.delivery' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}{% if shop.refund_policy != blank %}<a href="{{ shop.refund_policy.url }}">{% render 'lv-icon', name: 'check' %}<span>{{ 'lavishta.footer.returns' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}</div>{% endif %}
-{% endif %}
 </div>
+{% endif %}
 
 {% schema %}
 {

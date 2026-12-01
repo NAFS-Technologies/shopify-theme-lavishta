@@ -1,20 +1,162 @@
-{% if section.settings.image != blank or request.design_mode %}
-  <section class="lv-container lv-section lv-hotspot-section" aria-labelledby="lv-hotspots-{{ section.id }}">
-    <div class="lv-section-heading"><h2 class="lv-heading" id="lv-hotspots-{{ section.id }}">{{ section.settings.heading | escape }}</h2></div>
-    <div class="lv-hotspot-layout">
-      <div class="lv-hotspot-image">
-        {% if section.settings.image != blank %}{{ section.settings.image | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '360, 720, 1000, 1400', sizes: '(min-width: 990px) 60vw, 100vw' }}{% else %}<p class="lv-editor-note">Choose a campaign image and position product markers.</p>{% endif %}
-        {% for block in section.blocks %}{% if block.settings.product != blank and section.settings.image != blank %}<a class="lv-hotspot" style="--lv-x:{{ block.settings.x }}%;--lv-y:{{ block.settings.y }}%;" href="{{ block.settings.product.url }}" aria-label="{{ block.settings.product.title | escape }}" {{ block.shopify_attributes }}>{{ forloop.index }}</a>{% endif %}{% endfor %}
+{%- capture products -%}
+  {%- for block in section.blocks -%}
+    {%- assign item = block.settings.product -%}
+    {%- if item != blank -%}
+      <li class="lv-shoppable-edit__product" {{ block.shopify_attributes }}>
+        {% if item.featured_image != blank %}
+          {{ item.featured_image | image_url: width: 180 | image_tag: loading: 'lazy', widths: '72, 144, 180', sizes: '72px', alt: '' }}
+        {% endif %}
+        <div class="lv-shoppable-edit__product-copy">
+          {% if item.vendor != blank %}<p class="lv-shoppable-edit__vendor">{{ item.vendor | escape }}</p>{% endif %}
+          <a class="lv-lookbook__spotlight-title" href="{{ item.url }}">{% render 'lv-display-title', product: item %}</a>
+          <p class="lv-lookbook__price">
+            {% if item.price_varies %}{{ 'lavishta.shopping.from' | t }}{% endif %}
+            {% if item.price_varies == false and item.compare_at_price_varies == false and item.compare_at_price > item.price %}
+              <s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: item.compare_at_price %}</s>
+            {% endif %}
+            <strong>{% render 'lv-money', amount: item.price %}</strong>
+          </p>
+        </div>
+        {% render 'lv-lookbook-product-action', product: item, appearance: 'bag' %}
+      </li>
+    {%- elsif request.design_mode -%}
+      <li class="lv-editor-note" {{ block.shopify_attributes }}>Select a product for this edit.</li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign products = products | strip -%}
+{% if section.settings.image != blank and products != blank or request.design_mode %}
+  {% unless template.suffix == 'lookbook' or request.design_mode %}
+    {{ 'lavishta-editorial-lookbook.css' | asset_url | stylesheet_tag }}
+  {% endunless %}
+  <section class="lv-lookbook lv-shoppable-edit" aria-labelledby="lv-hotspots-{{ section.id }}">
+    <div class="lv-lookbook__width lv-shoppable-edit__layout">
+      <div class="lv-shoppable-edit__art">
+        {% if section.settings.image != blank %}
+          {{ section.settings.image | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '360, 540, 720, 1000, 1400', sizes: '(min-width: 750px) 52vw, 100vw' }}
+          {% for block in section.blocks %}
+            {% if block.settings.product != blank and block.settings.show_marker != false %}
+              {% assign tile_id = 'LvEdit-' | append: section.id | append: '-' | append: block.id %}
+              <div class="lv-shoppable-edit__marker" style="anchor-name: --{{ tile_id }}">
+                {% render 'lv-lookbook-hotspot', product: block.settings.product, tile_id: tile_id, position_x: block.settings.x, position_y: block.settings.y %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <p class="lv-editor-note">Choose a campaign image and position product markers.</p>
+        {% endif %}
       </div>
-      <div class="lv-hotspot-products">
-        {% for block in section.blocks %}
-          {% assign item = block.settings.product %}
-          {% if item != blank %}<article class="lv-hotspot-product"><span class="lv-hotspot-index">{{ forloop.index }}</span>{% if item.featured_image != blank %}{{ item.featured_image | image_url: width: 180 | image_tag: loading: 'lazy', widths: '90, 180', sizes: '70px', alt: '' }}{% endif %}<div><p>{{ item.vendor | escape }}</p><h3><a href="{{ item.url }}">{{ item.title | escape }}</a></h3><strong>{% if item.price_varies %}From {% endif %}{{ item.price | money }}</strong></div></article>{% elsif request.design_mode %}<p class="lv-editor-note" {{ block.shopify_attributes }}>Select a product for this marker.</p>{% endif %}
-        {% endfor %}
+      <div class="lv-shoppable-edit__details">
+        <h2 id="lv-hotspots-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+        {% if products != blank %}<ul class="lv-shoppable-edit__products" role="list">{{ products }}</ul>{% endif %}
+        {% if section.settings.show_lookbook %}{% render 'lv-lookbook-link', class: 'lv-text-link' %}{% endif %}
       </div>
     </div>
   </section>
 {% endif %}
+
+{% stylesheet %}
+  body.lv-purevea .lv-lookbook.lv-shoppable-edit {
+    padding-block: clamp(48px, 6vw, 86px);
+  }
+
+  .lv-shoppable-edit__layout {
+    display: grid;
+    align-items: center;
+    gap: clamp(24px, 4.5vw, 68px);
+  }
+
+  .lv-shoppable-edit__art {
+    position: relative;
+    min-inline-size: 0;
+    border-radius: var(--lv-lookbook-radius);
+    background: var(--lv-lookbook-surface);
+  }
+
+  .lv-shoppable-edit__art > img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: inherit;
+  }
+
+  .lv-shoppable-edit__marker {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .lv-shoppable-edit__marker :is(a, button, .lv-lookbook__preview) {
+    pointer-events: auto;
+  }
+
+  body.lv-purevea .lv-shoppable-edit__marker .lv-lookbook__preview {
+    --lv-preview-width: min(312px, calc(100vw - 16px));
+  }
+
+  .lv-shoppable-edit__details {
+    display: grid;
+    justify-items: start;
+    gap: 24px;
+    min-inline-size: 0;
+  }
+
+  .lv-shoppable-edit__details h2 {
+    font-size: clamp(24px, 3.3vw, 46px);
+  }
+
+  .lv-shoppable-edit__products {
+    display: grid;
+    gap: 8px;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lv-shoppable-edit__product {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 12px;
+    min-inline-size: 0;
+    padding: 8px;
+    border: 1px solid var(--lv-store-line);
+    border-radius: var(--lv-lookbook-radius);
+  }
+
+  .lv-shoppable-edit__product:has(> img) {
+    grid-template-columns: 72px minmax(0, 1fr) 44px;
+  }
+
+  .lv-shoppable-edit__product > img {
+    display: block;
+    inline-size: 72px;
+    block-size: 82px;
+    object-fit: contain;
+    border-radius: 6px;
+    background: var(--lv-store-paper);
+    mix-blend-mode: multiply;
+  }
+
+  .lv-shoppable-edit__vendor {
+    margin: 0;
+    color: var(--lv-store-muted);
+    font-size: .8em;
+  }
+
+  @media (min-width: 768px) {
+    .lv-shoppable-edit__layout {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+
+    @supports selector(:popover-open) {
+      body.lv-purevea .lv-lookbook .lv-shoppable-edit__marker > .lv-lookbook__action--hotspot {
+        display: none;
+      }
+    }
+  }
+{% endstylesheet %}
 {% schema %}
 {
   "name": "Lavishta shoppable image",
@@ -30,6 +172,12 @@
       "type": "image_picker",
       "id": "image",
       "label": "Campaign image"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_lookbook",
+      "label": "Link to the lookbook",
+      "default": false
     }
   ],
   "max_blocks": 8,
@@ -42,6 +190,12 @@
           "type": "product",
           "id": "product",
           "label": "Product"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_marker",
+          "label": "Show marker on the image",
+          "default": true
         },
         {
           "type": "range",

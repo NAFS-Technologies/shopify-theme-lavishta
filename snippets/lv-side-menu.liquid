@@ -1,10 +1,9 @@
 {% liquid
   assign menu = settings.lv_drawer_menu | default: settings.lv_menu
+  assign shortcut_links = settings.lv_drawer_shortcuts.links | slice: 0, 4
+  assign shortcut_urls = shortcut_links | map: 'url'
   assign brand_name = settings.lv_wordmark | default: shop.name
   assign sale_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url
-  assign campaign_url = settings.lv_drawer_campaign_link | default: settings.lv_menu_feature_link
-  assign campaign_image = settings.lv_drawer_campaign_image | default: settings.lv_menu_feature_image
-  assign campaign_label = settings.lv_drawer_campaign_label | default: settings.lv_menu_feature_label
   assign brands = shop.vendors | sort_natural
   assign categories = 'Skincare|Cleanser,Toner,Essence,Serum,Moisturizer,Sunscreen,Face mask,Eye cream;Makeup|Foundation,Concealer,Blush,Lipstick,Mascara,Eyeshadow;Haircare|Shampoo,Conditioner,Hair treatment;Bath & Body|Body wash,Body lotion,Body scrub;Fragrance|Perfume,Body mist;Beauty Tools|Brush,Sponge,Beauty tool;Mini & Travel Sizes|Mini,Travel size' | split: ';'
   assign concern_terms = 'Acne,Dark spots,Pigmentation,Dryness,Sensitivity,Oil control,Skin barrier,Dullness' | split: ','
@@ -14,13 +13,16 @@
     assign bn = true
   endif
   assign back_label = 'Back'
-  assign concerns_label = 'Concerns'
+  assign concerns_label = 'Concern'
+  assign categories_label = 'Categories'
+  assign collections_label = 'content.search_results_resource_collections' | t
   assign brand_search_label = 'Find a brand'
   assign recent_label = 'Recently viewed'
   assign routine_label = 'Build your skincare routine'
   if bn
     assign back_label = 'ফিরে যান'
     assign concerns_label = 'ত্বকের সমস্যা'
+    assign categories_label = 'বিভাগসমূহ'
     assign brand_search_label = 'ব্র্যান্ড খুঁজুন'
     assign recent_label = 'সম্প্রতি দেখা পণ্য'
     assign routine_label = 'আপনার স্কিনকেয়ার রুটিন তৈরি করুন'
@@ -29,53 +31,55 @@
 <dialog id="lv-menu-dialog" class="lv-menu-dialog lv-dialog lv-side-menu lv-retail-menu lv-page-navigation" aria-labelledby="lv-menu-title" data-lv-side-menu data-motion="{{ settings.lv_drawer_motion }}" data-swipe="{{ settings.lv_drawer_swipe }}">
   <header class="lv-sm-header">
     <div class="lv-sm-top">
-      <button type="button" class="lv-icon-button lv-sm-back" data-lv-sm-back hidden aria-label="{{ back_label | escape }}">{% render 'lv-icon', name: 'chevron' %}</button>
       <p id="lv-menu-title" class="lv-sm-logo">
-        {% if settings.logo != blank %}{{ settings.logo | image_url: width: 320 | image_tag: widths: '160, 320', sizes: '160px', alt: brand_name }}{% else %}{{ brand_name | escape }}{% endif %}
+        {% if settings.logo != blank %}{{ settings.logo | image_url: width: 220 | image_tag: widths: '110, 220', sizes: '110px', alt: brand_name }}{% else %}{{ brand_name | escape }}{% endif %}
       </p>
       <button type="button" class="lv-icon-button" data-lv-sm-close autofocus aria-label="{{ 'lavishta.actions.close' | t }}">{% render 'lv-icon', name: 'close' %}</button>
     </div>
-    <a class="lv-sm-search" href="{{ routes.search_url }}?type=product" data-lv-search>{% render 'lv-icon', name: 'search' %}<span>{{ 'lavishta.navigation.search_placeholder' | t }}</span></a>
-    <div class="lv-sm-tabs" role="tablist" aria-label="{{ 'lavishta.navigation.discover' | t }}" data-lv-sm-tabs>
-      <button type="button" role="tab" id="lv-sm-tab-shop" aria-controls="lv-sm-shop" aria-selected="true" data-lv-sm-tab="lv-sm-shop">{{ 'lavishta.navigation.shop' | t }}</button>
-      <button type="button" role="tab" id="lv-sm-tab-brands" aria-controls="lv-sm-brands" aria-selected="false" tabindex="-1" data-lv-sm-tab="lv-sm-brands">{{ 'lavishta.navigation.brands' | t }}</button>
-      <button type="button" role="tab" id="lv-sm-tab-concerns" aria-controls="lv-sm-concerns" aria-selected="false" tabindex="-1" data-lv-sm-tab="lv-sm-concerns">{{ concerns_label }}</button>
-    </div>
+    <button type="button" class="lv-sm-back" data-lv-sm-back hidden>
+      {% render 'lv-icon', name: 'chevron' %}
+      <span class="visually-hidden">{{ back_label | escape }}</span>
+      <span class="lv-sm-current" data-lv-sm-current></span>
+    </button>
   </header>
   <nav class="lv-sm-scroll" data-lv-sm-scroll aria-label="{{ 'lavishta.navigation.main' | t }}">
-    <section id="lv-sm-shop" class="lv-sm-panel" data-lv-sm-panel role="tabpanel" aria-labelledby="lv-sm-tab-shop">
-      <div class="lv-sm-shortcuts lv-page-nav-shortcuts">
-        {% if settings.lv_drawer_shortcuts.links.size > 0 %}
-          {% for link in settings.lv_drawer_shortcuts.links limit: 4 %}<a href="{{ link.url | escape }}">{{ link.title | escape }}</a>{% endfor %}
-        {% else %}
-          <a href="{{ routes.all_products_collection_url }}?sort_by=created-descending">{{ 'lavishta.navigation.new' | t }}</a>
-          <a href="{{ routes.all_products_collection_url }}?sort_by=best-selling">{{ 'lavishta.navigation.bestsellers' | t }}</a>
-        {% endif %}
-      </div>
-      <div class="lv-page-nav-departments">
-      <h2 class="lv-sm-kicker">{% if bn %}বিভাগ অনুযায়ী কেনাকাটা{% else %}Shop by department{% endif %}</h2>
-      <ul class="lv-sm-list lv-page-nav-grid" role="list">
-        {% if menu.links.size > 0 %}
-          {% render 'lv-side-menu-links', menu: menu, prefix: 'lv-sm-cat', mode: 'rows' %}
-        {% else %}
-          {% for category in categories %}
-            {% assign parts = category | split: '|' %}
-            {% assign panel_id = 'lv-sm-fallback-' | append: forloop.index %}
-            {% render 'lv-side-menu-row', title: parts.first, panel: panel_id, url: routes.all_products_collection_url %}
-          {% endfor %}
-          <li class="lv-sm-row"><a class="lv-sm-row__control" href="{{ routes.search_url }}?type=product&amp;q=K-Beauty">{{ 'lavishta.navigation.kbeauty' | t }}</a></li>
-          {% if sale_url != blank %}<li class="lv-sm-row lv-sm-offers"><a class="lv-sm-row__control" href="{{ sale_url | escape }}">{{ 'lavishta.navigation.offers' | t }}</a></li>{% endif %}
-        {% endif %}
+    <section id="lv-sm-home" class="lv-sm-panel" data-lv-sm-panel data-lv-sm-root>
+      <ul class="lv-sm-list lv-sm-root-links" role="list">
+        {% assign home_label = 'lavishta.navigation.home' | t %}
+        {% assign shop_label = 'lavishta.navigation.shop' | t %}
+        {% assign brands_label = 'lavishta.navigation.brands' | t %}
+        {% render 'lv-side-menu-row', title: home_label, url: routes.root_url %}
+        {% render 'lv-side-menu-row', title: shop_label, panel: 'lv-sm-shop' %}
+        {% render 'lv-side-menu-row', title: collections_label, panel: 'lv-sm-collections' %}
+        {% render 'lv-side-menu-row', title: brands_label, panel: 'lv-sm-brands' %}
+        {% capture lookbook_link %}{% render 'lv-lookbook-link', class: 'lv-sm-row__control' %}{% endcapture %}
+        {% if lookbook_link != blank %}<li class="lv-sm-row">{{ lookbook_link }}</li>{% endif %}
       </ul>
+    </section>
+    <section id="lv-sm-shop" class="lv-sm-panel" data-lv-sm-panel aria-labelledby="lv-sm-shop-title" hidden>
+      <h2 id="lv-sm-shop-title" class="visually-hidden" tabindex="-1">{{ 'lavishta.navigation.shop' | t }}</h2>
+      <div class="lv-sm-shortcuts lv-page-nav-shortcuts">
+        <a class="lv-sm-primary" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a>
+        {% if shortcut_links.size > 0 %}
+          {% for link in shortcut_links %}
+            {% unless link.url == routes.all_products_collection_url %}
+              <a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+            {% endunless %}
+          {% endfor %}
+        {% else %}
+          <a href="{{ routes.all_products_collection_url }}?sort_by=best-selling">{{ 'lavishta.navigation.bestsellers' | t }}</a>
+          <a href="{{ routes.all_products_collection_url }}?sort_by=created-descending">{{ 'lavishta.navigation.new' | t }}</a>
+        {% endif %}
+        {% if sale_url != blank %}{% unless shortcut_urls contains sale_url %}<a href="{{ sale_url | escape }}">{{ 'lavishta.navigation.offers' | t }}</a>{% endunless %}{% endif %}
       </div>
-      <a class="lv-sm-view-all" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }} <span aria-hidden="true">→</span></a>
-      {% if campaign_url != blank %}
-        <a class="lv-sm-campaign" href="{{ campaign_url | escape }}">
-          {% if campaign_image != blank %}<span class="lv-sm-campaign-media">{{ campaign_image | image_url: width: 880 | image_tag: widths: '440, 660, 880', sizes: '(max-width: 749px) 100vw, 440px', loading: 'lazy', alt: '' }}</span>{% endif %}
-          <span class="lv-sm-campaign-text">{{ campaign_label | escape }} <span aria-hidden="true">→</span></span>
-        </a>
+      <ul class="lv-sm-list lv-sm-shop-links" role="list">
+        {% render 'lv-side-menu-row', title: categories_label, panel: 'lv-sm-collections' %}
+        {% render 'lv-side-menu-row', title: concerns_label, panel: 'lv-sm-concerns' %}
+      </ul>
+      {% if settings.lv_drawer_images != false %}
+        {% capture shop_tiles %}{% render 'lv-mega-menu-features', menu: menu, limit: 2, with_campaign: true %}{% endcapture %}
+        {% if shop_tiles != blank %}<div class="lv-sm-features">{{ shop_tiles }}</div>{% endif %}
       {% endif %}
-      {% if settings.lv_drawer_routine_link != blank %}<a class="lv-sm-routine" href="{{ settings.lv_drawer_routine_link | escape }}">{% render 'lv-icon', name: 'sparkle' %}<span>{{ routine_label }}</span><span aria-hidden="true">→</span></a>{% endif %}
       {% if settings.lv_recently_viewed and settings.lv_drawer_recent != false %}
         <section class="lv-sm-recent" data-lv-saved-section hidden aria-labelledby="lv-sm-recent-title">
           <h3 id="lv-sm-recent-title">{{ recent_label }}</h3>
@@ -83,17 +87,37 @@
         </section>
       {% endif %}
     </section>
-    <section id="lv-sm-brands" class="lv-sm-panel" data-lv-sm-panel role="tabpanel" aria-labelledby="lv-sm-tab-brands" hidden>
-      {% if settings.lv_drawer_brands.links.size > 0 %}
-        <h2 class="lv-sm-kicker">{% if bn %}নির্বাচিত ব্র্যান্ড{% else %}Featured brands{% endif %}</h2>
-        <div class="lv-sm-featured-brands">{% for link in settings.lv_drawer_brands.links limit: 8 %}<a href="{{ link.url | escape }}">{% if settings.lv_drawer_images != false and link.type == 'collection_link' and link.object.image != blank %}{{ link.object.image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 240', sizes: '120px', alt: '' }}{% endif %}<span>{{ link.title | escape }}</span></a>{% endfor %}</div>
-      {% endif %}
-      <label class="lv-sm-kicker" for="lv-sm-brand-search">{{ brand_search_label }}</label>
-      <div class="lv-sm-brand-input">{% render 'lv-icon', name: 'search' %}<input type="search" id="lv-sm-brand-search" data-lv-sm-brand-search placeholder="{{ brand_search_label | escape }}" autocomplete="off" aria-controls="lv-sm-vendor-list"></div>
-      <div class="lv-sm-alphabet" role="group" aria-label="{% if bn %}প্রথম অক্ষর অনুযায়ী ব্র্যান্ড{% else %}Filter brands by first letter{% endif %}">
-        <button type="button" data-lv-sm-letter="all" aria-pressed="true">{% if bn %}সব{% else %}All{% endif %}</button>
-        {% for letter in alphabet %}<button type="button" data-lv-sm-letter="{{ letter }}" aria-pressed="false">{{ letter }}</button>{% endfor %}
+    <section id="lv-sm-collections" class="lv-sm-panel" data-lv-sm-panel aria-labelledby="lv-sm-collections-title" hidden>
+      <h2 id="lv-sm-collections-title" class="visually-hidden" tabindex="-1">{{ collections_label | escape }}</h2>
+      <ul class="lv-sm-list" role="list">
+        {% if menu.links.size > 0 %}
+          {% render 'lv-side-menu-links', menu: menu, prefix: 'lv-sm-cat', mode: 'rows', excluded_urls: shortcut_urls %}
+        {% else %}
+          {% for category in categories %}
+            {% assign parts = category | split: '|' %}
+            {% assign panel_id = 'lv-sm-fallback-' | append: forloop.index %}
+            {% render 'lv-side-menu-row', title: parts.first, panel: panel_id %}
+          {% endfor %}
+        {% endif %}
+      </ul>
+      <a class="lv-sm-view-all" href="{{ routes.collections_url }}">{{ 'accessibility.link_to_collections' | t }} <span aria-hidden="true">→</span></a>
+    </section>
+    <section id="lv-sm-brands" class="lv-sm-panel" data-lv-sm-panel aria-labelledby="lv-sm-brands-title" hidden>
+      <h2 id="lv-sm-brands-title" class="visually-hidden" tabindex="-1">{{ 'lavishta.navigation.brands' | t }}</h2>
+      <div class="lv-sm-brand-controls">
+        <label class="visually-hidden" for="lv-sm-brand-search">{{ brand_search_label }}</label>
+        <div class="lv-sm-brand-input">{% render 'lv-icon', name: 'search' %}<input type="search" id="lv-sm-brand-search" data-lv-sm-brand-search placeholder="{{ brand_search_label | escape }}" autocomplete="off" aria-controls="lv-sm-vendor-list"></div>
+        <div class="lv-sm-alphabet" role="group" aria-label="{% if bn %}প্রথম অক্ষর অনুযায়ী ব্র্যান্ড{% else %}Filter brands by first letter{% endif %}">
+          <button type="button" data-lv-sm-letter="all" aria-pressed="true">{% if bn %}সব{% else %}All{% endif %}</button>
+          {% for letter in alphabet %}<button type="button" data-lv-sm-letter="{{ letter }}" aria-pressed="false">{{ letter }}</button>{% endfor %}
+        </div>
       </div>
+      {% if settings.lv_drawer_brands.links.size > 0 %}
+        <div data-lv-sm-featured-brands>
+          <h2 class="lv-sm-kicker">{% if bn %}নির্বাচিত ব্র্যান্ড{% else %}Featured brands{% endif %}</h2>
+          <div class="lv-sm-featured-brands">{% for link in settings.lv_drawer_brands.links limit: 8 %}<a href="{{ link.url | escape }}">{% if settings.lv_drawer_images != false and link.type == 'collection_link' and link.object.image != blank %}{{ link.object.image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 240', sizes: '120px', alt: '' }}{% endif %}<span>{{ link.title | escape }}</span></a>{% endfor %}</div>
+        </div>
+      {% endif %}
       <p data-lv-sm-no-brands role="status" hidden>{% if bn %}কোনো ব্র্যান্ড পাওয়া যায়নি।{% else %}No matching brands.{% endif %}</p>
       <ul class="lv-sm-list lv-sm-vendors" id="lv-sm-vendor-list" role="list">
         {% assign batch_count = brands.size | plus: 49 | divided_by: 50 %}
@@ -107,8 +131,8 @@
       {% if settings.lv_brands_page != blank %}<a class="lv-sm-view-all" href="{{ settings.lv_brands_page.url }}">{{ 'lavishta.navigation.all_brands' | t }} <span aria-hidden="true">→</span></a>{% endif %}
       <a class="lv-sm-view-all" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a>
     </section>
-    <section id="lv-sm-concerns" class="lv-sm-panel" data-lv-sm-panel role="tabpanel" aria-labelledby="lv-sm-tab-concerns" hidden>
-      <h2 class="lv-sm-kicker">{% if bn %}ত্বকের প্রয়োজন অনুযায়ী কিনুন{% else %}Shop by your skin's needs{% endif %}</h2>
+    <section id="lv-sm-concerns" class="lv-sm-panel" data-lv-sm-panel aria-labelledby="lv-sm-concerns-title" hidden>
+      <h2 id="lv-sm-concerns-title" class="visually-hidden" tabindex="-1">{{ concerns_label | escape }}</h2>
       <ul class="lv-sm-list" role="list">
         {% if settings.lv_drawer_concerns.links.size > 0 %}
           {% render 'lv-side-menu-links', menu: settings.lv_drawer_concerns, prefix: 'lv-sm-concern', mode: 'rows' %}
@@ -130,7 +154,7 @@
         {% assign terms = parts.last | split: ',' %}
         {% assign panel_id = 'lv-sm-fallback-' | append: forloop.index %}
         <section id="{{ panel_id }}" class="lv-sm-panel lv-page-nav-child" data-lv-sm-panel hidden aria-labelledby="{{ panel_id }}-title">
-          <h2 id="{{ panel_id }}-title" class="lv-sm-panel-title" tabindex="-1">{{ parts.first }}</h2>
+          <div class="lv-page-nav-child-head"><h2 id="{{ panel_id }}-title" class="lv-sm-panel-title" tabindex="-1">{{ parts.first }}</h2></div>
           {% assign query = parts.first | url_encode %}<a class="lv-sm-view-all" href="{{ routes.search_url }}?type=product&amp;q={{ query }}">{{ 'lavishta.navigation.explore' | t }} {{ parts.first }} <span aria-hidden="true">→</span></a>
           <ul class="lv-sm-list" role="list">{% for term in terms %}{% assign query = term | url_encode %}{% assign target = routes.search_url | append: '?type=product&q=' | append: query %}{% render 'lv-side-menu-row', title: term, url: target %}{% endfor %}</ul>
         </section>
@@ -139,8 +163,10 @@
     {% if settings.lv_drawer_concerns.links.size > 0 %}{% render 'lv-side-menu-links', menu: settings.lv_drawer_concerns, prefix: 'lv-sm-concern', mode: 'panels' %}{% endif %}
   </nav>
   <footer class="lv-sm-footer">
-    {% if localization.available_languages.size > 1 or settings.lv_rewards_url != blank or settings.lv_account_reorder_url != blank or settings.lv_account_wishlist_url != blank %}<details class="lv-sm-extra"><summary>{% if bn %}ভাষা ও আরও{% else %}Language &amp; more{% endif %}</summary>
-    {% render 'lv-account-discovery' %}
+    {% capture account_links %}{% render 'lv-account-discovery' %}{% endcapture %}
+    {% assign account_links = account_links | strip %}
+    {% if localization.available_languages.size > 1 or account_links != blank %}<details class="lv-sm-extra"><summary>{% if bn %}ভাষা ও আরও{% else %}Language &amp; more{% endif %}</summary>
+    {{ account_links }}
     {% if localization.available_languages.size > 1 %}
       {% form 'localization', id: 'LavishtaMenuLocalization', class: 'lv-menu-localization' %}
         <label for="LavishtaMenuLanguage">{{ 'content.language' | t }}</label>
@@ -156,7 +182,7 @@
     {% endif %}
     </details>{% endif %}
     <div class="lv-sm-utilities">
-      {% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">{% render 'lv-icon', name: 'account' %}<span>{{ 'lavishta.navigation.account' | t }}</span></a>{% endif %}
+      {% if shop.customer_accounts_enabled %}<a class="lv-sm-sign-in" href="{{ routes.account_url }}">{% render 'lv-icon', name: 'account' %}<span>{% if customer %}{{ 'lavishta.navigation.account' | t }}{% else %}{{ 'actions.log_in' | t }}{% endif %}</span></a>{% endif %}
       {% if settings.lv_wishlist %}<button type="button" data-lv-open="wishlist" aria-controls="lv-wishlist-dialog" aria-haspopup="dialog">{% render 'lv-icon', name: 'heart' %}<span>{{ 'lavishta.navigation.saved' | t }} <span data-lv-count="wishlist" hidden></span></span></button>{% endif %}
       {% if settings.lv_compare %}<button type="button" data-lv-open="compare" aria-controls="lv-compare-dialog" aria-haspopup="dialog">{% render 'lv-icon', name: 'compare' %}<span>{% if bn %}তুলনা{% else %}Compare{% endif %}</span></button>{% endif %}
       {% if settings.lv_store_page != blank %}<a href="{{ settings.lv_store_page.url }}">{% render 'lv-icon', name: 'pin' %}<span>{% if bn %}স্টোর{% else %}Visit us{% endif %}</span></a>{% endif %}

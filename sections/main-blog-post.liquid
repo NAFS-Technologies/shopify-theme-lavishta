@@ -2,12 +2,17 @@
   if section.settings.background_color != blank
     render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
   endif
+  assign article_topic = article.tags | first
+  assign use_split_layout = false
+  if section.settings.article_layout == 'split' and article.image != blank
+    assign use_split_layout = true
+  endif
 %}
 
 <div
   class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
 ></div>
-<div class="section{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}">
+<div class="section lv-native-article-section{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}">
   <div
     class="
       spacing-style
@@ -21,9 +26,45 @@
       {% render 'spacing-style', settings: section.settings %}
     "
   >
-    <nav class="lv-page-article-back" aria-label="{{ blog.title | escape }}"><a class="lv-text-link" href="{{ blog.url }}">{% render 'lv-icon', name: 'left' %}{{ blog.title | escape }}</a></nav>
-    {% content_for 'blocks' %}
-    {% if article.tags.size > 0 %}<nav class="lv-page-journal-tags" aria-label="{% if request.locale.iso_code == 'bn' %}বিষয়{% else %}Topics{% endif %}">{% for tag in article.tags %}{{ tag | link_to_tag: tag }}{% endfor %}</nav>{% endif %}
+    {% unless settings.lv_breadcrumbs %}
+      <nav class="lv-page-article-back" aria-label="{{ blog.title | escape }}"><a class="lv-text-link" href="{{ blog.url }}">{% render 'lv-icon', name: 'left' %}{{ blog.title | escape }}</a></nav>
+    {% endunless %}
+    {% capture article_story %}
+      {% if article_topic != blank %}<div class="lv-native-article-topic">{{ article_topic | link_to_tag: article_topic }}</div>{% endif %}
+      {% content_for 'blocks' %}
+      {% if article.tags.size > 0 %}<nav class="lv-page-journal-tags" aria-label="{% if request.locale.iso_code == 'bn' %}বিষয়{% else %}Topics{% endif %}">{% for tag in article.tags %}{{ tag | link_to_tag: tag }}{% endfor %}</nav>{% endif %}
+    {% endcapture %}
+    {% if use_split_layout %}
+      <div class="lv-native-article-story">{{ article_story }}</div>
+    {% else %}
+      {{ article_story }}
+    {% endif %}
+
+    {% capture related_posts %}
+      {% assign related_count = 0 %}
+      {% for post in blog.articles limit: 4 %}
+        {% if post.id == article.id %}{% continue %}{% endif %}
+        {% assign related_count = related_count | plus: 1 %}
+        <li>
+          <a class="lv-native-article-link" href="{{ post.url }}">
+            {% if post.image != blank %}
+              <span class="lv-native-article-link__photo">
+                {{ post.image | image_url: width: 1000 | image_tag: widths: '320, 440, 640, 880, 1000', sizes: '(min-width: 1440px) 440px, (min-width: 750px) 30vw, calc(100vw - 32px)', loading: 'lazy', alt: '' }}
+              </span>
+            {% endif %}
+            <span class="lv-native-article-link__date">{{ post.published_at | time_tag: format: 'date' }}</span>
+            <span class="lv-native-article-link__title">{{ post.title | escape }}</span>
+          </a>
+        </li>
+        {% if related_count == 3 %}{% break %}{% endif %}
+      {% endfor %}
+    {% endcapture %}
+    {% if related_posts != blank %}
+      <section class="lv-native-article-related" aria-labelledby="LvRelatedPosts-{{ section.id }}">
+        <h2 id="LvRelatedPosts-{{ section.id }}">{% if request.locale.iso_code == 'bn' %}আরও পড়ুন{% else %}Related posts{% endif %}</h2>
+        <ul role="list">{{ related_posts }}</ul>
+      </section>
+    {% endif %}
 
     {% if blog.comments_enabled? %}
       <div class="blog-post-comments-container">
@@ -59,6 +100,20 @@
 <script type="application/ld+json">
   {{ article | structured_data }}
 </script>
+
+{% javascript %}
+  document.addEventListener('focusin', ({ target }) => {
+    if (!(target instanceof HTMLElement) || !target.matches('.lv-native-article-link:focus-visible')) return;
+
+    const rail = target.closest('.lv-native-article-related > ul');
+    if (!rail || rail.scrollWidth <= rail.clientWidth) return;
+
+    const card = target.getBoundingClientRect();
+    const viewport = rail.getBoundingClientRect();
+    const hiddenDistance = card.left < viewport.left ? card.left - viewport.left : Math.max(0, card.right - viewport.right);
+    if (hiddenDistance) rail.scrollBy({ left: hiddenDistance, behavior: 'instant' });
+  });
+{% endjavascript %}
 
 {% stylesheet %}
   .blog-post-comments-container {
@@ -134,6 +189,16 @@
   ],
   "class": "section-wrapper",
   "settings": [
+    {
+      "type": "select",
+      "id": "article_layout",
+      "label": "Article layout",
+      "options": [
+        { "value": "centered", "label": "Centered" },
+        { "value": "split", "label": "Split image and story" }
+      ],
+      "default": "centered"
+    },
     {
       "type": "select",
       "id": "content_direction",

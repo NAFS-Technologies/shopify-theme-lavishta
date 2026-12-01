@@ -1,6 +1,7 @@
 {% liquid
   assign block_settings = block.settings
   assign use_inverse_logo = false
+  assign create_white_directory_logo = false
 
   if section.settings.enable_transparent_header_home and template.name == 'index' and section.settings.home_inverse_logo == true
     assign use_inverse_logo = true
@@ -8,6 +9,11 @@
     assign use_inverse_logo = true
   elsif section.settings.enable_transparent_header_collection and template.name == 'collection' and section.settings.collection_inverse_logo == true
     assign use_inverse_logo = true
+  elsif section.settings.enable_transparent_header_directory and request.page_type == 'list-collections'
+    assign use_inverse_logo = true
+    if settings.logo_inverse == blank and settings.logo != blank
+      assign create_white_directory_logo = true
+    endif
   endif
 
   if use_inverse_logo
@@ -49,6 +55,10 @@
     assign inverse_logo_width_mobile = settings.logo_height_mobile | times: inverse_logo.aspect_ratio | ceil
     assign logo_style = '--header-logo-image-width: ' | append: logo_width | append: 'px;' | append: '--header-logo-image-width-mobile: ' | append: logo_width_mobile | append: 'px; --header-logo-image-height: ' | append: settings.logo_height | append: 'px; --header-logo-image-height-mobile: ' | append: settings.logo_height_mobile | append: 'px;'
     assign inverse_logo_style = '--header-logo-image-width: ' | append: inverse_logo_width | append: 'px;' | append: '--header-logo-image-width-mobile: ' | append: inverse_logo_width_mobile | append: 'px; --header-logo-image-height: ' | append: settings.logo_height | append: 'px; --header-logo-image-height-mobile: ' | append: settings.logo_height_mobile | append: 'px;'
+    if create_white_directory_logo
+      assign inverse_logo_filter_id = 'LavishtaDirectoryWordmark-' | append: section.id
+      assign inverse_logo_style = inverse_logo_style | append: 'filter: url(#' | append: inverse_logo_filter_id | append: ');'
+    endif
   %}
 
   <span
@@ -72,6 +82,17 @@
   </span>
 
   {% if use_inverse_logo %}
+    {% if create_white_directory_logo %}
+      <svg width="0" height="0" class="header-logo__filter" aria-hidden="true" focusable="false">
+        <filter id="{{ inverse_logo_filter_id }}" color-interpolation-filters="sRGB">
+          <feColorMatrix
+            type="matrix"
+            values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -.2126 -.7152 -.0722 0 1"
+          />
+          <feComposite in2="SourceAlpha" operator="in" />
+        </filter>
+      </svg>
+    {% endif %}
     <span
       class="header-logo__transparent-header-image-container"
       data-testid="header-logo-inverse"
@@ -128,6 +149,10 @@
     &:hover {
       text-decoration: none;
     }
+  }
+
+  .header-logo__filter {
+    position: absolute;
   }
 
   .header-logo__image {

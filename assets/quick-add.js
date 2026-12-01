@@ -1,16 +1,38 @@
 import { Component } from '@theme/component';
 import { morph } from '@theme/morph';
 import { DialogComponent, DialogCloseEvent } from '@theme/dialog';
-import { mediaQueryLarge, isMobileBreakpoint, getIOSVersion } from '@theme/utilities';
+import { mediaQueryLarge, getIOSVersion } from '@theme/utilities';
 import VariantPicker from '@theme/variant-picker';
 import { StandardEvents, ProductSelectEvent, CartLinesUpdateEvent } from '@shopify/events';
 
 /** The section that quick add renders when the product page cannot fill the modal. */
 const QUICK_ADD_SECTION_ID = 'section-rendering-quick-add';
 
+/** @type {Promise<unknown> | undefined} */
+let giftRecipientModule;
+let giftRecipientRetries = 0;
+
+/** @param {string | undefined} assetUrl */
+function loadGiftRecipientModule(assetUrl) {
+  if (customElements.get('gift-card-recipient-form')) return Promise.resolve();
+  if (!assetUrl) return Promise.reject(new Error('Gift recipient module URL is missing'));
+
+  if (!giftRecipientModule) {
+    const url = new URL(assetUrl, window.location.href);
+    // Browsers remember failed module fetches. Keep the asset version on retries.
+    if (giftRecipientRetries) url.searchParams.set('retry', String(giftRecipientRetries));
+    giftRecipientModule = import(url.href).catch((error) => {
+      giftRecipientModule = undefined;
+      giftRecipientRetries++;
+      throw error;
+    });
+  }
+  return giftRecipientModule;
+}
+
 export class QuickAddComponent extends Component {
-  /** @type {AbortController | null} */
-  #abortController = null;
+  /** @type {{ url: string, controller: AbortController, result: Promise<Document | null> } | null} */
+  #pendingPage = null;
   /** @type {Map<string, Element>} */
   #cachedContent = new Map();
   /** @type {AbortController} */
@@ -51,7 +73,7 @@ export class QuickAddComponent extends Component {
     super.disconnectedCallback();
 
     mediaQueryLarge.removeEventListener('change', this.#closeQuickAddModal);
-    this.#abortController?.abort();
+    this.#pendingPage?.controller.abort();
     this.#cartUpdateAbortController.abort();
     document.removeEventListener(StandardEvents.productSelect, this.#handleProductSelectUpdate);
   }
@@ -97,6 +119,7 @@ export class QuickAddComponent extends Component {
    * Clears the cached content when cart is updated
    */
   #handleCartUpdate = () => {
+    this.#pendingPage?.controller.abort();
     this.#cachedContent.clear();
   };
 
@@ -120,52 +143,81 @@ export class QuickAddComponent extends Component {
     event.preventDefault();
 
     const currentUrl = this.productPageUrl;
+    if (!currentUrl) return;
 
     if (this.dataset.usesSellingPlans === 'true') {
-      if (currentUrl) window.location.href = currentUrl;
+      window.location.href = currentUrl;
       return;
     }
 
-    // Check if we have cached content for this URL
-    let productGrid = this.#cachedContent.get(currentUrl);
-
-    if (!productGrid) {
-      productGrid = (await this.#fetchProductGrid(currentUrl)) ?? undefined;
-      if (productGrid) this.#cachedContent.set(currentUrl, productGrid);
+    const dialogComponent = document.getElementById('quick-add-dialog');
+    if (!(dialogComponent instanceof QuickAddDialog)) {
+      window.location.href = currentUrl;
+      return;
     }
 
-    if (productGrid) {
-      // Use a fresh clone from the cache
+    this.#stayVisibleUntilDialogCloses(dialogComponent);
+    this.#syncHeaderState(dialogComponent);
+    const request = dialogComponent.startProduct(currentUrl);
+
+    try {
+      let productGrid = this.#cachedContent.get(currentUrl);
+      if (!productGrid) {
+        productGrid = (await this.#fetchProductGrid(currentUrl)) ?? undefined;
+        if (productGrid) this.#cachedContent.set(currentUrl, productGrid);
+      }
+      if (!dialogComponent.isCurrent(request)) return;
+      if (!productGrid) {
+        dialogComponent.finishProduct(request, false);
+        return;
+      }
+      if (productGrid.querySelector('gift-card-recipient-form')) {
+        await loadGiftRecipientModule(dialogComponent.dataset.giftRecipientModule);
+        if (!dialogComponent.isCurrent(request)) return;
+      }
       const freshContent = /** @type {Element} */ (productGrid.cloneNode(true));
-      await this.updateQuickAddModal(freshContent);
+      this.updateQuickAddModal(freshContent);
       this.#updateVariantPicker(productGrid);
+      this.#resetScroll();
+      dialogComponent.finishProduct(request, true);
+    } catch {
+      dialogComponent.finishProduct(request, false);
     }
-
-    this.#openQuickAddModal();
   };
 
   /**
    * Fetches the product grid that fills the quick add modal.
-   * The product page's own product information is used when it has every part the modal needs. A product template
-   * can hide that section or its blocks, so otherwise the theme's quick add section is rendered for the product.
+   * The dedicated Quick Shop section includes controls that fit the dialog on desktop and mobile.
+   * If it is unavailable, use compatible product-page markup.
    * @param {string} productPageUrl - The URL of the product page
    * @returns {Promise<Element | null>} A copy of the product grid, or null when a newer request aborted this one
    */
   async #fetchProductGrid(productPageUrl) {
-    const html = await this.fetchProductPage(productPageUrl);
-    if (!html) return null;
+    const grid = await this.prefetchQuickShop(productPageUrl);
+    if (grid) return grid;
 
-    const pageGrid = html.querySelector('[data-product-grid-content]');
-    if (pageGrid && this.#canFillModal(pageGrid)) return /** @type {Element} */ (pageGrid.cloneNode(true));
+    const html = await this.fetchProductPage(productPageUrl);
+    const pageGrid = html?.querySelector('[data-product-grid-content]');
+    return pageGrid && this.#canFillModal(pageGrid) ? /** @type {Element} */ (pageGrid.cloneNode(true)) : null;
+  }
+
+  /**
+   * Loads the same small section that the button will open.
+   * @param {string} productPageUrl
+   */
+  async prefetchQuickShop(productPageUrl) {
+    if (!productPageUrl || this.dataset.usesSellingPlans === 'true') return null;
+    const cached = this.#cachedContent.get(productPageUrl);
+    if (cached) return cached;
 
     const sectionUrl = new URL(productPageUrl, window.location.href);
     sectionUrl.searchParams.set('section_id', QUICK_ADD_SECTION_ID);
-
     const sectionHtml = await this.fetchProductPage(sectionUrl.toString());
-    if (!sectionHtml) return null;
-
-    const grid = sectionHtml.querySelector('[data-product-grid-content]') ?? pageGrid;
-    return grid ? /** @type {Element} */ (grid.cloneNode(true)) : null;
+    const grid = sectionHtml?.querySelector('[data-product-grid-content]');
+    if (!grid || !this.#canFillModal(grid)) return null;
+    const content = /** @type {Element} */ (grid.cloneNode(true));
+    this.#cachedContent.set(productPageUrl, content);
+    return content;
   }
 
   /**
@@ -190,6 +242,8 @@ export class QuickAddComponent extends Component {
 
     const productDetails = dialogComponent.querySelector('.product-details');
     const productMedia = dialogComponent.querySelector('.product-information__media');
+    dialogComponent.querySelector('.lv-quick-shop__panel')?.scrollTo({ top: 0, behavior: 'instant' });
+    dialogComponent.querySelector('#quick-add-modal-content')?.scrollTo({ top: 0, behavior: 'instant' });
     productDetails?.scrollTo({ top: 0, behavior: 'instant' });
     productMedia?.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -202,22 +256,6 @@ export class QuickAddComponent extends Component {
       once: true,
     });
   }
-
-  #openQuickAddModal = () => {
-    const dialogComponent = document.getElementById('quick-add-dialog');
-    if (!(dialogComponent instanceof QuickAddDialog)) return;
-
-    this.#stayVisibleUntilDialogCloses(dialogComponent);
-    this.#syncHeaderState(dialogComponent);
-
-    dialogComponent.showDialog();
-
-    // is nondeterministic when the open attribute is set on the dialog element after .showDialog() is called.
-    // Waiting until the open animation starts seemed to be the most reliable metric here.
-    const dialog = dialogComponent.refs?.dialog;
-    if (!dialog) return;
-    dialog.addEventListener('animationstart', this.#resetScroll.bind(this), { once: true });
-  };
 
   /**
    * Mirrors the header states that product media and details styles depend on. Those rules reach page
@@ -249,34 +287,26 @@ export class QuickAddComponent extends Component {
    * @param {string} productPageUrl - The URL of the product page to fetch
    * @returns {Promise<Document | null>}
    */
-  async fetchProductPage(productPageUrl) {
-    if (!productPageUrl) return null;
+  fetchProductPage(productPageUrl) {
+    if (!productPageUrl) return Promise.resolve(null);
+    if (this.#pendingPage?.url === productPageUrl) return this.#pendingPage.result;
+    this.#pendingPage?.controller.abort();
+    const controller = new AbortController();
+    const result = this.#requestProductPage(productPageUrl, controller);
+    this.#pendingPage = { url: productPageUrl, controller, result };
+    return result;
+  }
 
-    // We use this to abort the previous fetch request if it's still pending.
-    this.#abortController?.abort();
-    this.#abortController = new AbortController();
-
+  /** @param {string} url @param {AbortController} controller */
+  async #requestProductPage(url, controller) {
     try {
-      const response = await fetch(productPageUrl, {
-        signal: this.#abortController.signal,
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch product page: HTTP error ${response.status}`);
-      }
-
-      const responseText = await response.text();
-      const html = new DOMParser().parseFromString(responseText, 'text/html');
-
-      return html;
-    } catch (error) {
-      if (error.name === 'AbortError') {
-        return null;
-      } else {
-        throw error;
-      }
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) return null;
+      return new DOMParser().parseFromString(await response.text(), 'text/html');
+    } catch {
+      return null;
     } finally {
-      this.#abortController = null;
+      if (this.#pendingPage?.controller === controller) this.#pendingPage = null;
     }
   }
 
@@ -284,40 +314,10 @@ export class QuickAddComponent extends Component {
    * Re-renders the variant picker.
    * @param {Element} productGrid - The product grid element
    */
-  async updateQuickAddModal(productGrid) {
+  updateQuickAddModal(productGrid) {
     const modalContent = document.getElementById('quick-add-modal-content');
 
     if (!productGrid || !modalContent) return;
-
-    if (isMobileBreakpoint()) {
-      const productDetails = productGrid.querySelector('.product-details');
-      const productFormComponent = productGrid.querySelector('product-form-component');
-      const variantPicker = productGrid.querySelector('variant-picker');
-      const productPrice = productGrid.querySelector('product-price');
-      const productTitle = document.createElement('a');
-      productTitle.textContent = this.dataset.productTitle || '';
-
-      // Make product title as a link to the product page
-      productTitle.href = this.productPageUrl;
-
-      const productHeader = document.createElement('div');
-      productHeader.classList.add('product-header');
-
-      productHeader.appendChild(productTitle);
-      if (productPrice) {
-        productHeader.appendChild(productPrice);
-      }
-      productGrid.appendChild(productHeader);
-
-      if (variantPicker) {
-        productGrid.appendChild(variantPicker);
-      }
-      if (productFormComponent) {
-        productGrid.appendChild(productFormComponent);
-      }
-
-      productDetails?.remove();
-    }
 
     // Sync the view-event-payload attribute and morph children into the modal's product-component
     const payload = productGrid.getAttribute('view-event-payload') || '';
@@ -362,6 +362,40 @@ if (!customElements.get('quick-add-component')) {
 
 class QuickAddDialog extends DialogComponent {
   #abortController = new AbortController();
+  /** @type {symbol | null} */
+  #productRequest = null;
+
+  /** @param {string} url */
+  startProduct(url) {
+    const request = Symbol();
+    if (!this.#productRequest) this.showDialog();
+    this.#productRequest = request;
+    const { dialog } = this.refs;
+    const content = this.querySelector('#quick-add-modal-content');
+    const status = this.querySelector('[ref="status"]');
+    const link = this.querySelector('.lv-quick-shop__product-link');
+    dialog.dataset.lvQuickState = 'loading';
+    content?.replaceChildren();
+    content?.setAttribute('aria-busy', 'true');
+    if (status instanceof HTMLElement) status.textContent = status.dataset.loading || '';
+    if (link instanceof HTMLAnchorElement) link.href = url;
+    return request;
+  }
+
+  /** @param {symbol} request */
+  isCurrent(request) {
+    return this.#productRequest === request;
+  }
+
+  /** @param {symbol} request @param {boolean} ready */
+  finishProduct(request, ready) {
+    if (!this.isCurrent(request)) return;
+    this.refs.dialog.dataset.lvQuickState = ready ? 'ready' : 'error';
+    const content = this.querySelector('#quick-add-modal-content');
+    const status = this.querySelector('[ref="status"]');
+    content?.removeAttribute('aria-busy');
+    if (status instanceof HTMLElement) status.textContent = ready ? '' : status.dataset.error || '';
+  }
 
   connectedCallback() {
     super.connectedCallback();
@@ -378,6 +412,7 @@ class QuickAddDialog extends DialogComponent {
     super.disconnectedCallback();
 
     this.#abortController.abort();
+    this.#productRequest = null;
     this.removeEventListener(DialogCloseEvent.eventName, this.#handleDialogClose);
   }
 
@@ -398,20 +433,20 @@ class QuickAddDialog extends DialogComponent {
 
   /** @param {ProductSelectEvent} event - The product select event */
   #handleProductSelect = (event) => {
-    // Wait for variant update data
+    const request = this.#productRequest;
     event.promise
       .then(({ detail }) => {
-        if (!detail?.html) return;
+        if (!request || !this.isCurrent(request) || !detail?.html) return;
 
         const { html } = detail;
         const anchorElement = /** @type {HTMLAnchorElement} */ (html.querySelector('.view-product-title a'));
         const viewMoreDetailsLink = /** @type {HTMLAnchorElement} */ (this.querySelector('.view-product-title a'));
-        const mobileProductTitle = /** @type {HTMLAnchorElement} */ (this.querySelector('.product-header a'));
+        const fullProductLink = /** @type {HTMLAnchorElement} */ (this.querySelector('.lv-quick-shop__product-link'));
 
         if (!anchorElement) return;
 
         if (viewMoreDetailsLink) viewMoreDetailsLink.href = anchorElement.href;
-        if (mobileProductTitle) mobileProductTitle.href = anchorElement.href;
+        if (fullProductLink) fullProductLink.href = anchorElement.href;
       })
       .catch((error) => {
         if (error?.name !== 'AbortError') console.warn('[quick-add] Event promise rejected:', error);
@@ -419,6 +454,7 @@ class QuickAddDialog extends DialogComponent {
   };
 
   #handleDialogClose = () => {
+    this.#productRequest = null;
     const iosVersion = getIOSVersion();
     /**
      * This is a patch to solve an issue with the UI freezing when the dialog is closed.

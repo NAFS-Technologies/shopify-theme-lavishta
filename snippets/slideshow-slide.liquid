@@ -39,14 +39,11 @@
 <slideshow-slide
   ref="slides[]"
   aria-hidden="{% if index == 0 %}false{% else %}true{% endif %}"
-  style="--slideshow-timeline: --slide-{{ index }}; --product-media-fit: {{ media_fit | default: 'cover' }}; {{ grid_template_rows }} {{ grid_template_rows_desktop }}"
+  style="--slideshow-timeline: --slide-{{ index }}; --product-media-fit: {{ media_fit | default: 'cover' }}; {{ grid_template_rows }} {{ grid_template_rows_desktop }} {{ style }}"
   {% if class != blank %}
     class="{{ class }}"
   {% endif %}
   {{ attributes }}
-  {% if style != blank %}
-    style="{{ style }}"
-  {% endif %}
   {% if slide_id != blank %}
     slide-id="{{ slide_id }}"
   {% endif %}
@@ -56,7 +53,6 @@
   {% if navigate_to_slide %}
     on:click="/select/{{ index }}"
   {% endif %}
-  {{ attributes }}
 >
   {{ children }}
 </slideshow-slide>

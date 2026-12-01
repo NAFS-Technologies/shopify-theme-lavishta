@@ -1,0 +1,127 @@
+{% doc %}
+  Renders the native GET search form and predictive results for the inline header or modal.
+  @param {boolean} [inline] - Whether to use the desktop header field.
+  @param {string} [class] - Additional classes on the predictive search component.
+{% enddoc %}
+
+{% liquid
+  if inline
+    assign input_id = 'lv-header-search'
+    assign result_id = 'predictive-search-results-inline'
+    assign products_test_id = 'products-list-default--inline'
+  else
+    assign input_id = 'cmdk-input'
+    assign products_test_id = 'products-list-default--modal'
+  endif
+  if request.locale.iso_code == 'bn'
+    assign pending_label = 'খোঁজা হচ্ছে…'
+    assign unavailable_label = 'এই মুহূর্তে সাজেশন দেখানো যাচ্ছে না। সব ফলাফল দেখতে সার্চ করুন।'
+    assign submit_label = 'সব ফলাফল দেখুন'
+  else
+    assign pending_label = 'Searching…'
+    assign unavailable_label = 'Suggestions are unavailable. Search to see all results.'
+    assign submit_label = 'View all results'
+  endif
+%}
+
+<predictive-search-component
+  class="predictive-search{% unless inline %} color-custom-popover{% endunless %}{% if class != blank %} {{ class | strip }}{% endif %}"
+  data-section-id="predictive-search"
+  data-testid="search-component--{% if inline %}inline{% else %}modal{% endif %}"
+  {% if inline %}data-search-inline{% endif %}
+  data-search-state="idle"
+>
+  <form
+    action="{{ routes.search_url }}"
+    method="get"
+    role="search"
+    class="predictive-search-form"
+    ref="form"
+  >
+    <div class="lv-search-panel__masthead">
+      {% unless inline %}
+        <div class="lv-search-panel__top">
+          <h2 id="search-modal-heading">{{ 'content.search' | t }}</h2>
+          <button
+            type="button"
+            class="button-unstyled lv-search-panel__close"
+            aria-label="{{ 'accessibility.close_dialog' | t }}"
+            on:click="dialog-component/closeDialog"
+          >
+            <span class="svg-wrapper">{{ 'icon-close.svg' | inline_asset_content }}</span>
+          </button>
+        </div>
+      {% endunless %}
+      <div class="lv-search-panel__field">
+        <label for="{{ input_id }}" class="visually-hidden">{{ 'content.search_input_label' | t }}</label>
+        <button type="submit" class="button-unstyled lv-search-panel__icon"{% if inline %} tabindex="-1"{% endif %} aria-label="{{ 'content.search' | t }}">
+          <span class="svg-wrapper" aria-hidden="true">{% render 'lv-icon', name: 'search' %}</span>
+        </button>
+        <input
+          class="search-input"
+          id="{{ input_id }}"
+          type="search"
+          name="q"
+          role="combobox"
+          aria-expanded="false"
+          aria-haspopup="listbox"
+          aria-autocomplete="list"
+          autocomplete="off"
+          enterkeyhint="search"
+          placeholder="{% if inline %}{{ 'lavishta.navigation.search' | t | escape }}{% else %}{{ 'content.search_input_placeholder' | t | escape }}{% endif %}"
+          ref="searchInput"
+          on:input="/search"
+          on:keydown="/onSearchKeyDown"
+          required
+          {% unless inline %}autofocus{% endunless %}
+        >
+        <input name="type" type="hidden" value="product">
+        <input name="options[prefix]" type="hidden" value="last">
+        <button type="button" class="button-unstyled lv-search-panel__clear" ref="resetButton" aria-label="{{ 'actions.clear' | t }}" hidden on:click="/resetSearch">
+          <span class="svg-wrapper" aria-hidden="true">{{ 'icon-close.svg' | inline_asset_content }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="lv-search-panel__popup" ref="searchPopup"{% if inline %} hidden{% endif %}>
+      {% if inline %}
+        <button
+          type="button"
+          class="button-unstyled lv-search-panel__close"
+          aria-label="{{ 'lavishta.actions.close' | t }}"
+          on:click="/dismissInline"
+        >
+          <span class="svg-wrapper" aria-hidden="true">{{ 'icon-close.svg' | inline_asset_content }}</span>
+        </button>
+      {% endif %}
+      <p class="visually-hidden" role="status" ref="searchStatus"></p>
+      <div class="lv-search-panel__body" ref="searchBody">
+        <div class="lv-search-panel__workspace">
+          <div class="lv-search-panel__results">
+            <p class="lv-search-panel__pending" aria-hidden="true" ref="searchPending">{{ pending_label }}</p>
+            <p class="lv-search-panel__error" ref="searchError">{{ unavailable_label }}</p>
+            <div class="predictive-search-form__content" ref="predictiveSearchResults">
+              {% render 'predictive-search-empty-state',
+                load_empty_state: true,
+                shadow_opacity: 0.1,
+                products_test_id: products_test_id,
+                result_id: result_id
+              %}
+            </div>
+          </div>
+          <nav class="lv-search-panel__discovery lv-page-search-discovery" aria-label="{{ 'lavishta.navigation.discover' | t }}">
+            {% render 'lv-search-shortcuts', search_panel: true %}
+            {% if settings.lv_recent_search %}{% render 'lv-search-history' %}{% endif %}
+          </nav>
+        </div>
+      </div>
+      <div class="lv-search-panel__footer">
+        <div class="lv-search-panel__footer-inner">
+          <button type="submit" class="button-unstyled lv-search-panel__submit">
+            {{ submit_label }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</predictive-search-component>

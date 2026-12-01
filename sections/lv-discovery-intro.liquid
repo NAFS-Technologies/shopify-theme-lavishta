@@ -1,11 +1,17 @@
-<section class="lv-container lv-section lv-discovery-intro lv-retail-intro lv-page-discovery-head">
-  <div class="lv-discovery-intro__content">
-    <p class="lv-page-kicker">{% if request.locale.iso_code == 'bn' %}বিউটি আবিষ্কার{% else %}Beauty discovery{% endif %}</p><h1 class="lv-heading">{{ page.title | default: section.settings.heading | escape }}</h1>
-    {% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}
-    {% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}
+<div class="lv-discovery-masthead{% if section.settings.image != blank %} lv-discovery-masthead--image{% endif %}">
+  <div class="lv-container lv-discovery-masthead__inner">
+    <div class="lv-discovery-intro__content">
+      <h1 class="lv-heading">{{ page.title | default: section.settings.heading | escape }}</h1>
+      {% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}
+      {% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}
+    </div>
+    {% if section.settings.image != blank %}
+      <div class="lv-discovery-masthead__media">
+        {{ section.settings.image | image_url: width: 1400 | image_tag: loading: 'eager', widths: '360, 480, 720, 1000, 1400', sizes: '(min-width: 1440px) 665px, (min-width: 750px) 46vw, calc(100vw - 32px)', class: 'lv-discovery-intro__image' }}
+      </div>
+    {% endif %}
   </div>
-  {% if section.settings.image != blank %}{{ section.settings.image | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '320, 480, 720, 1000', sizes: '(min-width: 750px) 40vw, 100vw', class: 'lv-discovery-intro__image' }}{% endif %}
-</section>
+</div>
 {% schema %}
 {
   "name": "Lavishta discovery intro",

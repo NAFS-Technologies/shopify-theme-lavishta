@@ -1,0 +1,10 @@
+{% doc %}
+  Renders the back-to-top control. The page script enables it on scroll.
+{% enddoc %}
+<button class="button-unstyled lv-scroll-top" type="button" data-lv-scroll-top aria-label="{{ 'lavishta.actions.back_to_top' | t | escape }}" hidden>
+  <span class="lv-scroll-top__ring" aria-hidden="true">
+    <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="m3 13.5 7-7 7 7"/>
+    </svg>
+  </span>
+</button>

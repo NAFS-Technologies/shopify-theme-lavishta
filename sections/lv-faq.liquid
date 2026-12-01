@@ -1,39 +1,73 @@
 <section class="lv-section lv-help lv-page-help" aria-labelledby="HelpTitle-{{ section.id }}">
-  <div class="lv-container lv-help__layout">
-    <header class="lv-help__intro lv-page-help-head">
-      <p class="lv-eyebrow">{% if request.locale.iso_code == 'bn' %}সহায়তার জন্য আমরা আছি{% else %}Here to help{% endif %}</p>
+  <div class="lv-container">
+    <header class="lv-help__intro lv-page-help-head lv-support-masthead">
       <h1 class="lv-heading" id="HelpTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
-      <p>{{ section.settings.intro | escape }}</p>
-      {% if section.settings.contact_url != blank %}<a class="lv-button lv-button--secondary" href="{{ section.settings.contact_url }}">{% if request.locale.iso_code == 'bn' %}Lavishta-র সাথে যোগাযোগ করুন{% else %}Contact Lavishta{% endif %}</a>{% endif %}
+      {% if section.settings.intro != blank %}<p>{{ section.settings.intro | escape }}</p>{% endif %}
     </header>
-    <lv-faq-search class="lv-help__questions" data-result-label="{% if request.locale.iso_code == 'bn' %}__COUNT__টি প্রশ্ন পাওয়া গেছে{% else %}__COUNT__ matching questions{% endif %}">
+    <lv-faq-search class="lv-help__questions lv-faq-layout" data-result-label="{% if request.locale.iso_code == 'bn' %}__COUNT__টি প্রশ্ন পাওয়া গেছে{% else %}__COUNT__ matching questions{% endif %}">
       <script type="module" src="{{ 'lavishta-support.js' | asset_url }}"></script>
-      <div class="lv-faq-tools" data-lv-faq-tools hidden>
-        <label for="LvFaqSearch-{{ section.id }}">{% if request.locale.iso_code == 'bn' %}প্রশ্ন খুঁজুন{% else %}Search questions{% endif %}</label>
-        <div class="lv-faq-search-row"><input type="search" id="LvFaqSearch-{{ section.id }}" data-lv-faq-input placeholder="{% if request.locale.iso_code == 'bn' %}ডেলিভারি, রিটার্ন, পণ্য…{% else %}Delivery, returns, products…{% endif %}" autocomplete="off"><button type="button" data-lv-faq-clear>{% if request.locale.iso_code == 'bn' %}মুছুন{% else %}Clear{% endif %}</button></div>
-        <p data-lv-faq-count role="status"></p>
-      </div>
-      <div class="lv-page-faq-answers"><h2>{% if request.locale.iso_code == 'bn' %}সাধারণ প্রশ্ন{% else %}Frequently asked questions{% endif %}</h2>
-      {% for block in section.blocks %}
-        {% if block.settings.answer != blank %}
-          <details class="lv-detail" data-lv-faq-question {{ block.shopify_attributes }}{% if forloop.first and section.settings.open_first %} open{% endif %}>
-            <summary>{{ block.settings.question | escape }}<span aria-hidden="true">+</span></summary>
-            <div class="lv-detail__content rte">{{ block.settings.answer }}</div>
-          </details>
+      <div class="lv-faq-rail">
+        {% assign topics = section.blocks | map: 'settings' | where: 'answer' | map: 'topic' | compact | uniq %}
+        {% capture topic_buttons %}
+          {% for topic in topics %}
+            {% unless topic == blank %}
+              <button type="button" data-lv-faq-topic="{{ topic | escape }}" aria-controls="LvFaqAnswers-{{ section.id }}" aria-pressed="false">{{ topic | escape }}</button>
+            {% endunless %}
+          {% endfor %}
+        {% endcapture %}
+        {% assign topic_buttons = topic_buttons | strip %}
+        {% if topic_buttons != blank %}
+          <div class="lv-faq-topics" data-lv-faq-topics role="group" aria-label="{% if request.locale.iso_code == 'bn' %}প্রশ্নের বিষয়{% else %}Question topics{% endif %}" hidden>
+            <button type="button" data-lv-faq-topic="" aria-controls="LvFaqAnswers-{{ section.id }}" aria-pressed="true">{% if request.locale.iso_code == 'bn' %}সব প্রশ্ন{% else %}All questions{% endif %}</button>
+            {{ topic_buttons }}
+          </div>
+          <div class="lv-faq-select" data-lv-faq-select-wrap hidden>
+            <select data-lv-faq-select aria-controls="LvFaqAnswers-{{ section.id }}" aria-label="{% if request.locale.iso_code == 'bn' %}প্রশ্নের বিষয়{% else %}Question topics{% endif %}">
+              <option value="">{% if request.locale.iso_code == 'bn' %}সব প্রশ্ন{% else %}All questions{% endif %}</option>
+              {% for topic in topics %}
+                {% unless topic == blank %}<option value="{{ topic | escape }}">{{ topic | escape }}</option>{% endunless %}
+              {% endfor %}
+            </select>
+            {% render 'lv-icon', name: 'chevron' %}
+          </div>
         {% endif %}
-      {% endfor %}</div>
-      <p data-lv-faq-empty class="lv-list-note" hidden>{% if request.locale.iso_code == 'bn' %}মিল পাওয়া যায়নি। অন্যভাবে খুঁজুন অথবা যোগাযোগ করুন।{% else %}No matching questions. Try a different search or contact us.{% endif %}</p>
-      {% if page.content != blank %}<div class="lv-help__extra rte">{{ page.content }}</div>{% endif %}
+        <div class="lv-faq-tools" data-lv-faq-tools hidden>
+          <label for="LvFaqSearch-{{ section.id }}">{% if request.locale.iso_code == 'bn' %}প্রশ্ন খুঁজুন{% else %}Search questions{% endif %}</label>
+          <div class="lv-faq-search-row"><input type="search" id="LvFaqSearch-{{ section.id }}" data-lv-faq-input placeholder="{% if request.locale.iso_code == 'bn' %}ডেলিভারি, রিটার্ন, পণ্য…{% else %}Delivery, returns, products…{% endif %}" autocomplete="off"><button type="button" data-lv-faq-clear>{% if request.locale.iso_code == 'bn' %}মুছুন{% else %}Clear{% endif %}</button></div>
+          <p data-lv-faq-count role="status"></p>
+        </div>
+        {% if shop.shipping_policy.url != blank or shop.refund_policy.url != blank or shop.privacy_policy.url != blank %}
+          <nav class="lv-help__policies" aria-label="{% if request.locale.iso_code == 'bn' %}স্টোরের নীতিমালা{% else %}Store policies{% endif %}">
+            {% if shop.shipping_policy.url != blank %}<a href="{{ shop.shipping_policy.url }}">{% if request.locale.iso_code == 'bn' %}ডেলিভারির তথ্য{% else %}Delivery information{% endif %}</a>{% endif %}
+            {% if shop.refund_policy.url != blank %}<a href="{{ shop.refund_policy.url }}">{% if request.locale.iso_code == 'bn' %}রিটার্ন ও রিফান্ড{% else %}Returns and refunds{% endif %}</a>{% endif %}
+            {% if shop.privacy_policy.url != blank %}<a href="{{ shop.privacy_policy.url }}">{% if request.locale.iso_code == 'bn' %}গোপনীয়তা নীতি{% else %}Privacy policy{% endif %}</a>{% endif %}
+          </nav>
+        {% endif %}
+      </div>
+      <div class="lv-faq-results">
+        <div class="lv-page-faq-answers" id="LvFaqAnswers-{{ section.id }}">
+          {% assign open_answer = section.settings.open_first %}
+          {% for block in section.blocks %}
+            {% if block.settings.answer != blank %}
+              <details class="lv-detail" data-lv-faq-question data-topic="{{ block.settings.topic | escape }}" {{ block.shopify_attributes }}{% if open_answer %} open{% endif %}>
+                <summary>{{ block.settings.question | escape }}<span class="lv-faq-indicator" aria-hidden="true"></span></summary>
+                <div class="lv-detail__content rte">{{ block.settings.answer }}</div>
+              </details>
+              {% assign open_answer = false %}
+            {% endif %}
+          {% endfor %}
+        </div>
+        <p data-lv-faq-empty class="lv-list-note" hidden>{% if request.locale.iso_code == 'bn' %}মিল পাওয়া যায়নি। অন্যভাবে খুঁজুন অথবা যোগাযোগ করুন।{% else %}No matching questions. Try a different search or contact us.{% endif %}</p>
+        {% if page.content != blank %}<div class="lv-help__extra rte">{{ page.content }}</div>{% endif %}
+      </div>
     </lv-faq-search>
-      {% if shop.shipping_policy.url != blank or shop.refund_policy.url != blank or shop.privacy_policy.url != blank %}
-        <nav class="lv-help__policies" aria-label="{% if request.locale.iso_code == 'bn' %}স্টোরের নীতিমালা{% else %}Store policies{% endif %}">
-          <h2>{% if request.locale.iso_code == 'bn' %}প্রয়োজনীয় তথ্য{% else %}Useful information{% endif %}</h2>
-          {% if shop.shipping_policy.url != blank %}<a href="{{ shop.shipping_policy.url }}">{% if request.locale.iso_code == 'bn' %}ডেলিভারির তথ্য{% else %}Delivery information{% endif %}</a>{% endif %}
-          {% if shop.refund_policy.url != blank %}<a href="{{ shop.refund_policy.url }}">{% if request.locale.iso_code == 'bn' %}রিটার্ন ও রিফান্ড{% else %}Returns and refunds{% endif %}</a>{% endif %}
-          {% if shop.privacy_policy.url != blank %}<a href="{{ shop.privacy_policy.url }}">{% if request.locale.iso_code == 'bn' %}গোপনীয়তা নীতি{% else %}Privacy policy{% endif %}</a>{% endif %}
-        </nav>
-      {% endif %}
-
+    {% assign contact_url = section.settings.contact_url | default: pages.contact.url %}
+    {% if contact_url != blank %}
+      <aside class="lv-faq-contact" data-lv-reveal>
+        <h2>{% if request.locale.iso_code == 'bn' %}আরও প্রশ্ন আছে?{% else %}Still have questions?{% endif %}</h2>
+        <a class="lv-button" href="{{ contact_url }}">{% if request.locale.iso_code == 'bn' %}Lavishta-র সাথে যোগাযোগ করুন{% else %}Contact Lavishta{% endif %}{% render 'lv-icon', name: 'arrow' %}</a>
+      </aside>
+    {% endif %}
   </div>
 </section>
 
@@ -50,12 +84,13 @@
   "max_blocks": 30,
   "blocks": [{ "type": "question", "name": "Question", "settings": [
     { "type": "text", "id": "question", "label": "Question", "default": "How can we help?" },
+    { "type": "text", "id": "topic", "label": "Question topic" },
     { "type": "richtext", "id": "answer", "label": "Answer" }
   ] }],
   "presets": [{ "name": "Lavishta help and FAQ", "blocks": [
     { "type": "question", "settings": { "question": "How do I find a specific product?", "answer": "<p>Open search and enter the brand or product name. On collection pages, use the available filters to narrow your results.</p>" } },
     { "type": "question", "settings": { "question": "How do I choose a size or shade?", "answer": "<p>Open the product page, choose the available size or shade, and check the selected variant before adding it to your bag. Product images and price update for the selected variant when that information is available.</p>" } },
-    { "type": "question", "settings": { "question": "Where can I find ingredients and directions?", "answer": "<p>Open The details on the product page to see the ingredient list and instructions supplied for that product. Always refer to the product packaging for the current information.</p>" } },
+    { "type": "question", "settings": { "question": "Where can I find ingredients and directions?", "answer": "<p>On the product page, open Ingredients or How to use when available. Always refer to the product packaging for the current information.</p>" } },
     { "type": "question", "settings": { "question": "Where do I check delivery and returns?", "answer": "<p>Use the store policy links on this page or in the footer. Available delivery options and final charges are shown at checkout before you place an order.</p>" } }
   ] }]
 }

@@ -382,9 +382,13 @@
   },
   "lavishta": {
     "shopping": {
+      "discount_update_failed": "割引を更新できませんでした。もう一度お試しください。",
       "quick_view": "Quick view",
       "quick_view_product": "Quick view {{ title }}",
       "choose_options": "Choose options",
+      "refreshing_results": "Updating results",
+      "results_update_failed": "Results couldn’t be updated.",
+      "retry_results": "Try again",
       "add_to_bag": "Add to bag",
       "add_product": "Add {{ title }} to bag",
       "view_product": "View product",
@@ -456,6 +460,7 @@
       "search": "Search",
       "search_placeholder": "Products, brands, ingredients…",
       "account": "My account",
+      "account_hub": "アカウントとサポート",
       "visit": "Visit the Experience Zone",
       "quick": "Quick navigation",
       "home": "Home",
@@ -464,7 +469,12 @@
       "bag": "Bag"
     },
     "actions": {
-      "close": "Close"
+      "close": "Close",
+      "back_to_top": "ページ上部へ戻る",
+      "download_image": "画像をダウンロード",
+      "compare_images": "使用前と使用後の画像を比較",
+      "before_image": "使用前",
+      "after_image": "使用後"
     },
     "footer": {
       "email": "Email address",

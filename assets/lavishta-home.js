@@ -7,6 +7,11 @@ class LavishtaHero extends HTMLElement {
     this.track = this.querySelector('[data-lv-hero-track]');
     this.slides = [...this.querySelectorAll('[data-lv-hero-slide]')];
     if (!this.track || !this.slides.length) return;
+    this.fade = this.dataset.lvHeroEffect === 'fade' && this.closest('body')?.classList.contains('lv-purevea');
+    if (this.fade) {
+      this.setAttribute('data-lv-fade', '');
+      this.observeHeroImages(signal);
+    }
     this.dots = [...this.querySelectorAll('[data-lv-hero-go]')];
     this.index = 0;
     this.userPaused = false;
@@ -46,9 +51,28 @@ class LavishtaHero extends HTMLElement {
       cancelAnimationFrame(this.frame);
       this.frame = requestAnimationFrame(() => this.syncIndex());
     }, { passive: true, signal });
-    this.track.addEventListener('pointerdown', () => { this.pointerDown = true; this.schedule(); }, { signal });
-    document.addEventListener('pointerup', () => { this.pointerDown = false; this.schedule(); }, { signal });
-    document.addEventListener('pointercancel', () => { this.pointerDown = false; this.schedule(); }, { signal });
+    this.track.addEventListener('pointerdown', (event) => {
+      this.pointerDown = true;
+      if (this.fade && event.pointerType !== 'mouse' && !event.target.closest('a,button,input')) {
+        this.swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      }
+      this.schedule();
+    }, { signal });
+    const finishGesture = (event) => {
+      this.pointerDown = false;
+      if (event.type === 'pointerup' && this.swipe && this.swipe.id === event.pointerId) {
+        const x = event.clientX - this.swipe.x;
+        const y = event.clientY - this.swipe.y;
+        if (Math.abs(x) >= 44 && Math.abs(x) > Math.abs(y) * 1.3) {
+          const direction = getComputedStyle(this).direction === 'rtl' ? -1 : 1;
+          this.move(Math.sign(-x) * direction);
+        }
+      }
+      this.swipe = null;
+      this.schedule();
+    };
+    document.addEventListener('pointerup', finishGesture, { signal });
+    document.addEventListener('pointercancel', finishGesture, { signal });
     document.addEventListener('visibilitychange', () => this.schedule(), { signal });
     this.reducedMotion.addEventListener('change', () => {
       this.updatePauseButton();
@@ -71,14 +95,25 @@ class LavishtaHero extends HTMLElement {
     }
     if ('ResizeObserver' in window) {
       this.resizeObserver = new ResizeObserver(() => {
+        if (this.fade) {
+          this.positionControls();
+          return;
+        }
         const slide = this.slides[this.index];
         if (!slide) return;
         const offset = slide.getBoundingClientRect().left - this.track.getBoundingClientRect().left;
         if (Math.abs(offset) > 1) this.track.scrollTo({ left: this.track.scrollLeft + offset, behavior: 'instant' });
       });
       this.resizeObserver.observe(this.track);
+      if (this.fade) {
+        for (const slide of this.slides) {
+          const caption = slide.querySelector('.lv-v6-hero-copy');
+          if (caption) this.resizeObserver.observe(caption);
+        }
+      }
     }
-    this.syncIndex();
+    if (this.fade) this.showSlide(0);
+    else this.syncIndex();
     this.updatePauseButton();
     this.schedule();
   }
@@ -92,6 +127,19 @@ class LavishtaHero extends HTMLElement {
     cancelAnimationFrame(this.frame);
   }
 
+  observeHeroImages(signal) {
+    const selector = 'img.lv-v6-hero-image, img.lv-home-hero__thumb';
+    const update = (image) => image.toggleAttribute('data-lv-hero-image-failed', image.complete && image.naturalWidth === 0);
+    const onImageEvent = ({ target }) => {
+      if (!(target instanceof HTMLImageElement) || !target.matches(selector)) return;
+      update(target);
+      if (target.classList.contains('lv-v6-hero-image') && this.slides[this.index]?.contains(target)) this.schedule();
+    };
+    this.querySelectorAll(selector).forEach(update);
+    this.addEventListener('load', onImageEvent, { capture: true, signal });
+    this.addEventListener('error', onImageEvent, { capture: true, signal });
+  }
+
   move(direction) {
     this.go((this.index + direction + this.slides.length) % this.slides.length);
   }
@@ -101,12 +149,17 @@ class LavishtaHero extends HTMLElement {
     if (!slide) return;
     const focusedSlide = this.slides.find((item) => item.contains(document.activeElement));
     if (focusedSlide && focusedSlide !== slide) this.pendingFocus = index;
-    const offset = slide.getBoundingClientRect().left - this.track.getBoundingClientRect().left;
-    this.track.scrollTo({ left: this.track.scrollLeft + offset, behavior: this.reducedMotion.matches ? 'auto' : 'smooth' });
+    if (this.fade) {
+      this.showSlide(index);
+    } else {
+      const offset = slide.getBoundingClientRect().left - this.track.getBoundingClientRect().left;
+      this.track.scrollTo({ left: this.track.scrollLeft + offset, behavior: this.reducedMotion.matches ? 'auto' : 'smooth' });
+    }
     this.schedule();
   }
 
   syncIndex() {
+    if (this.fade) return;
     const trackRect = this.track.getBoundingClientRect();
     let nearest = 0;
     let distance = Infinity;
@@ -114,6 +167,10 @@ class LavishtaHero extends HTMLElement {
       const nextDistance = Math.abs(slide.getBoundingClientRect().left - trackRect.left);
       if (nextDistance < distance) { nearest = index; distance = nextDistance; }
     });
+    this.showSlide(nearest);
+  }
+
+  showSlide(nearest) {
     const changed = this.index !== nearest;
     this.index = nearest;
     this.slides.forEach((slide, index) => {
@@ -123,11 +180,23 @@ class LavishtaHero extends HTMLElement {
       slide.classList.toggle('is-active', active);
     });
     this.dots.forEach((dot, index) => dot.setAttribute('aria-pressed', String(index === nearest)));
+    if (this.fade) this.positionControls();
     if (this.pendingFocus === nearest) {
       this.slides[nearest].querySelector('a,button,[tabindex="0"]')?.focus({ preventScroll: true });
       this.pendingFocus = null;
     }
-    if (changed) this.schedule();
+    if (changed) {
+      this.setAttribute('data-lv-slide-changed', '');
+      this.schedule();
+    }
+  }
+
+  positionControls() {
+    const caption = this.slides[this.index]?.querySelector('.lv-v6-hero-copy');
+    if (caption) {
+      const clearance = Math.ceil(caption.getBoundingClientRect().height) + 32;
+      this.style.setProperty('--lv-home-controls-clearance', `${clearance}px`);
+    }
   }
 
   updatePauseButton() {
@@ -141,7 +210,11 @@ class LavishtaHero extends HTMLElement {
 
   schedule() {
     clearTimeout(this.timer);
-    if (this.dataset.autoplay !== 'true' || this.slides.length < 2 || this.userPaused || this.hovering || this.focused || this.pointerDown || this.offscreen || document.hidden || this.reducedMotion.matches || window.Shopify?.designMode) return;
+    const activeImage = this.fade && this.slides[this.index]?.querySelector('.lv-v6-hero-image');
+    const waitingForImage = activeImage && !activeImage.complete;
+    const paused = this.dataset.autoplay !== 'true' || this.slides.length < 2 || this.userPaused || this.hovering || this.focused || this.pointerDown || this.offscreen || document.hidden || this.reducedMotion.matches || window.Shopify?.designMode || waitingForImage;
+    if (this.fade) this.toggleAttribute('data-lv-hero-ticking', !paused);
+    if (paused) return;
     const interval = Math.max(4000, Number(this.dataset.interval) || 7000);
     this.timer = setTimeout(() => { this.move(1); }, interval);
   }
@@ -184,8 +257,12 @@ class LavishtaProductTabs extends HTMLElement {
   select(index) {
     const current = this.tabs[index];
     if (!current) return;
+    const changed = this.activeTab !== undefined && this.activeTab !== current;
+    if (changed) this.setAttribute('data-lv-tab-changed', '');
+    this.activeTab = current;
     this.tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1; });
     this.panels.forEach((panel) => { panel.hidden = panel.dataset.lvTabPanel !== current.dataset.lvTab; });
+    if (changed) this.dispatchEvent(new Event('lv:tab-change', { bubbles: true }));
   }
 }
 

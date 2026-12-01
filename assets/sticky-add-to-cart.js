@@ -1,8 +1,9 @@
 import { Component } from '@theme/component';
 import { ThemeEvents, QuantitySelectorUpdateEvent } from '@theme/events';
 import { morph } from '@theme/morph';
-import { onAnimationEnd } from '@theme/utilities';
-import { StandardEvents, ProductSelectEvent, CartLinesUpdateEvent, CartErrorEvent } from '@shopify/events';
+import { ProductFormComponent } from '@theme/product-form';
+import { getScrollEventTarget } from '@theme/scroll-container';
+import { StandardEvents, ProductSelectEvent } from '@shopify/events';
 
 /**
  * @typedef {Object} ProductVariant
@@ -17,25 +18,18 @@ import { StandardEvents, ProductSelectEvent, CartLinesUpdateEvent, CartErrorEven
  */
 
 /**
- * @typedef {HTMLElement & {
- *   source: Element,
- *   destination: Element,
- *   useSourceSize: string | boolean
- * }} FlyToCart
- */
-
-/**
  * @typedef {Object} StickyAddToCartRefs
  * @property {HTMLElement} stickyBar - The floating bar container
  * @property {HTMLButtonElement} addToCartButton - Sticky bar's button
  * @property {HTMLElement} quantityDisplay - Quantity display container
  * @property {HTMLElement} quantityNumber - Quantity number element
- * @property {HTMLImageElement} productImage - Product image element
+ * @property {HTMLElement | undefined} cartError - Visible error message for the sticky purchase action
+ * @property {HTMLImageElement | undefined} productImage - Product image element
  */
 
 /**
  * A custom element that manages a sticky add-to-cart bar.
- * Shows when the main buy buttons scroll out of view.
+ * On phones the bar takes over after the shopper scrolls past the purchase button.
  *
  * @extends {Component<StickyAddToCartRefs>}
  */
@@ -48,14 +42,12 @@ class StickyAddToCartComponent extends Component {
   /** @type {IntersectionObserver | null} */
   #mainBottomObserver = null;
 
-  /** @type {number | undefined} */
-  #resetTimeout;
-
-  /** @type {boolean} */
-  #isStuck = false;
-
-  /** @type {number | null} */
-  #animationTimeout = null;
+  #purchaseButtonOutsideViewport = false;
+  #scrollFrame = 0;
+  #mobile = window.matchMedia('(max-width: 749px)');
+  #variantPending = false;
+  #addPending = false;
+  #variantRevision = 0;
 
   /** @type {AbortController} */
   #abortController = new AbortController();
@@ -66,21 +58,22 @@ class StickyAddToCartComponent extends Component {
   /** @type {number} */
   #currentQuantity = 1;
 
-  /** @type {boolean} */
-  #hiddenByBottom = false;
+  #footerVisible = false;
 
   connectedCallback() {
     super.connectedCallback();
 
+    this.#abortController = new AbortController();
     this.#setupIntersectionObserver();
 
     const { signal } = this.#abortController;
     const target = this.closest('.shopify-section');
     target?.addEventListener(StandardEvents.productSelect, this.#handleProductSelect, { signal });
 
-    document.addEventListener(StandardEvents.cartLinesUpdate, this.#handleCartAddComplete, { signal });
-    document.addEventListener(StandardEvents.cartError, this.#handleCartAddComplete, { signal });
     document.addEventListener(ThemeEvents.quantitySelectorUpdate, this.#handleQuantityUpdate, { signal });
+    document.addEventListener('scroll', this.#handleScroll, { capture: true, passive: true, signal });
+    window.addEventListener('resize', this.#schedulePurchasePosition, { passive: true, signal });
+    window.visualViewport?.addEventListener('resize', this.#schedulePurchasePosition, { passive: true, signal });
 
     this.#getInitialQuantity();
 
@@ -90,7 +83,7 @@ class StickyAddToCartComponent extends Component {
     // once the element is defined so the bar doesn't overlap the chat UI.
     customElements.whenDefined('shopify-chat').then(() => {
       if (signal.aborted) return;
-      if (this.#isStuck && this.#isChatActive()) this.#hideStickyBar();
+      this.#updateBarVisibility();
     });
   }
 
@@ -99,126 +92,147 @@ class StickyAddToCartComponent extends Component {
     this.#buyButtonsIntersectionObserver?.disconnect();
     this.#mainBottomObserver?.disconnect();
     this.#abortController.abort();
-    if (this.#animationTimeout) {
-      clearTimeout(this.#animationTimeout);
-    }
+    this.#variantRevision++;
+    this.#variantPending = false;
+    this.#addPending = false;
+    cancelAnimationFrame(this.#scrollFrame);
+    this.#scrollFrame = 0;
+    this.#targetAddToCartButton = null;
   }
 
   /**
-   * Sets up the IntersectionObserver to watch the buy buttons visibility
+   * Sets up visibility observers for the primary purchase button and footer.
    */
   #setupIntersectionObserver() {
-    const productForm = this.#getProductForm();
-    if (!productForm) return;
+    this.#buyButtonsIntersectionObserver = new IntersectionObserver(this.#checkPurchasePosition);
+    this.#observePurchaseButton();
 
-    const buyButtonsBlock = productForm.closest('.buy-buttons-block');
-    if (!buyButtonsBlock) return;
-
-    // In themes migrated from 2.0, the footer element doesn't exist
     const footer = document.querySelector('footer') ?? document.querySelector('[class*="footer-group"]');
     if (!footer) return;
-
-    // Observer for buy buttons visibility
-    this.#buyButtonsIntersectionObserver = new IntersectionObserver((entries) => {
-      const [entry] = entries;
-      if (!entry) return;
-
-      // Only show sticky bar if buy buttons have been scrolled past (above viewport)
-      if (!entry.isIntersecting && !this.#isStuck) {
-        // Check if the element is above the viewport (scrolled past) or below (not yet reached)
-        const rect = entry.target.getBoundingClientRect();
-        if (rect.bottom < 0 || rect.top < 0) {
-          if (this.#isChatActive()) return;
-          this.#showStickyBar();
-        }
-        // If rect.top >= 0, element is below viewport - don't show sticky bar yet
-      } else if (entry.isIntersecting && this.#isStuck) {
-        this.#hiddenByBottom = false;
-        this.#hideStickyBar();
-      }
-    });
-
-    // Observer for footer visibility - hides sticky bar at page bottom
     this.#mainBottomObserver = new IntersectionObserver(
       (entries) => {
         const [entry] = entries;
         if (!entry) return;
-
-        if (entry.isIntersecting && this.#isStuck) {
-          this.#hiddenByBottom = true;
-          this.#hideStickyBar();
-        } else if (!entry.isIntersecting && this.#hiddenByBottom) {
-          // Footer out of view - check if we should show sticky bar again
-          const rect = buyButtonsBlock.getBoundingClientRect();
-          // Only show if buy buttons are above the viewport (scrolled past)
-          if (rect.bottom < 0 || rect.top < 0) {
-            this.#hiddenByBottom = false;
-            if (!this.#isChatActive()) {
-              this.#showStickyBar();
-            }
-          }
-        }
+        this.#footerVisible = entry.isIntersecting || entry.boundingClientRect.bottom <= 0;
+        this.#updateBarVisibility();
       },
-      {
-        rootMargin: '200px 0px 0px 0px',
-      }
+      { rootMargin: '0px 0px 32px 0px' }
     );
-
-    this.#buyButtonsIntersectionObserver.observe(buyButtonsBlock);
     this.#mainBottomObserver.observe(footer);
-    this.#targetAddToCartButton = productForm.querySelector('[ref="addToCartButton"]');
   }
+
+  #observePurchaseButton() {
+    const button = this.#getProductForm()?.querySelector('[ref="addToCartButton"]');
+    const nextButton = button instanceof HTMLButtonElement ? button : null;
+    if (nextButton === this.#targetAddToCartButton) return;
+
+    this.#buyButtonsIntersectionObserver?.disconnect();
+    this.#targetAddToCartButton = nextButton;
+    if (nextButton) this.#buyButtonsIntersectionObserver?.observe(nextButton);
+    this.#checkPurchasePosition();
+  }
+
+  #schedulePurchasePosition = () => {
+    if (this.#scrollFrame) return;
+    this.#scrollFrame = requestAnimationFrame(() => {
+      this.#scrollFrame = 0;
+      this.#checkPurchasePosition();
+    });
+  };
+
+  /** @param {Event} event */
+  #handleScroll = (event) => {
+    if (event.target === getScrollEventTarget()) this.#schedulePurchasePosition();
+  };
+
+  #checkPurchasePosition = () => {
+    const button = this.#targetAddToCartButton;
+    const rect = button?.isConnected ? button.getBoundingClientRect() : null;
+    const visualViewport = window.visualViewport;
+    const top = visualViewport?.offsetTop ?? 0;
+    const bottom = top + (visualViewport?.height ?? window.innerHeight);
+    const header = document.querySelector('#header-component[data-sticky-state="active"]');
+    const headerBottom = Math.max(top, header?.getBoundingClientRect().bottom ?? top);
+    const outside = Boolean(rect && rect.height > 0 && (
+      rect.bottom <= headerBottom || (!this.#mobile.matches && rect.top >= bottom)
+    ));
+    if (this.#purchaseButtonOutsideViewport === outside) return;
+    this.#purchaseButtonOutsideViewport = outside;
+    this.#updateBarVisibility();
+  };
 
   // Public action handlers
   /**
    * Handles the add to cart button click in the sticky bar
    */
   handleAddToCartClick = async () => {
-    if (!this.#targetAddToCartButton) return;
-    this.#targetAddToCartButton.dataset.puppet = 'true';
-    this.#targetAddToCartButton.click();
-    const cartIcon = document.querySelector('.header-actions__cart-icon');
+    const submitter = this.#targetAddToCartButton;
+    const productForm = submitter?.closest('product-form-component');
+    if (!(productForm instanceof ProductFormComponent) || !submitter || submitter.disabled) return;
+    if (this.refs.stickyBar.inert || this.#variantPending || this.#addPending) return;
 
-    if (this.refs.addToCartButton.dataset.added !== 'true') {
-      this.refs.addToCartButton.dataset.added = 'true';
+    const { signal } = this.#abortController;
+    this.#setCartError('');
+    let update;
+    let errorMessage = '';
+
+    /** @param {import('@shopify/events').CartLinesUpdateEvent} event */
+    const trackAdd = (event) => {
+      if (event.target === productForm && event.action === 'add') update = event.promise;
+    };
+    /** @param {import('@shopify/events').CartErrorEvent} event */
+    const trackError = (event) => {
+      if (event.target === productForm) errorMessage = event.detail?.description || event.error;
+    };
+    productForm.addEventListener(StandardEvents.cartLinesUpdate, trackAdd, { signal });
+    productForm.addEventListener(StandardEvents.cartError, trackError, { signal });
+
+    try {
+      productForm.submitFromSticky(submitter, this.refs.addToCartButton, this.refs.productImage ?? null);
+      if (!update) {
+        const error = productForm.refs.addToCartTextError;
+        if (error && !error.classList.contains('hidden')) this.#setCartError(error.textContent?.trim() ?? '');
+        return;
+      }
+
+      this.#addPending = true;
+      this.#updateButtonText();
+      const { detail } = await update;
+      if (detail?.didError && !signal.aborted) this.#setCartError(errorMessage || this.dataset.cartErrorMessage);
+    } catch {
+      if (!signal.aborted) this.#setCartError(errorMessage || this.dataset.cartErrorMessage);
+    } finally {
+      productForm.removeEventListener(StandardEvents.cartLinesUpdate, trackAdd);
+      productForm.removeEventListener(StandardEvents.cartError, trackError);
+      if (!signal.aborted) {
+        this.#addPending = false;
+        this.#updateButtonText();
+      }
     }
-
-    if (!cartIcon || !this.refs.addToCartButton || !this.refs.productImage) return;
-    if (this.#resetTimeout) clearTimeout(this.#resetTimeout);
-
-    const flyToCartElement = /** @type {FlyToCart} */ (document.createElement('fly-to-cart'));
-    const sourceStyles = getComputedStyle(this.refs.productImage);
-
-    flyToCartElement.classList.add('fly-to-cart--sticky');
-    flyToCartElement.style.setProperty('background-image', `url(${this.refs.productImage.src})`);
-    flyToCartElement.useSourceSize = 'true';
-    flyToCartElement.source = this.refs.productImage;
-    flyToCartElement.destination = cartIcon;
-
-    document.body.appendChild(flyToCartElement);
-
-    await onAnimationEnd([this.refs.addToCartButton, flyToCartElement]);
-    this.#resetTimeout = setTimeout(() => {
-      this.refs.addToCartButton.removeAttribute('data-added');
-    }, 800);
   };
+
+  /** @param {string} [message] */
+  #setCartError(message = '') {
+    if (this.refs.cartError) this.refs.cartError.textContent = message;
+  }
 
   /**
    * Handles product select events (variant selected and updated)
    * @param {ProductSelectEvent} event - The product select event
    */
-  #lvVariantRevision = 0;
-
   #handleProductSelect = (event) => {
-    if (!(event.target instanceof Element) || event.target.closest('product-card')) return;
+    if (!(event.target instanceof Element) || event.target.closest('product-card, dialog')) return;
 
-    const revision = ++this.#lvVariantRevision;
+    const revision = ++this.#variantRevision;
+    this.#variantPending = true;
+    this.#setCartError('');
+    this.#updateButtonText();
     // The option value ID is not a Shopify variant ID. Await server confirmation.
 
     // Wait for the promise to resolve with variant update data
     event.promise
       .then(({ detail }) => {
-        if (revision !== this.#lvVariantRevision || !this.isConnected || !detail?.html) return;
+        if (revision !== this.#variantRevision || !this.isConnected || !detail?.html) return;
 
         const { html, productId, resource: variant } = detail;
 
@@ -231,15 +245,12 @@ class StickyAddToCartComponent extends Component {
         const newStickyBar = newStickyAddToCart.querySelector('[ref="stickyBar"]');
         if (!newStickyBar) return;
 
-        // Store current visibility state before morphing
-        const currentStuck = this.refs.stickyBar.getAttribute('data-stuck') || 'false';
         const variantAvailable = newStickyAddToCart.dataset.variantAvailable;
 
         // Morph the entire sticky bar content
         morph(this.refs.stickyBar, newStickyBar, { childrenOnly: true });
+        this.updatedCallback();
 
-        // Restore visibility state after morphing
-        this.refs.stickyBar.setAttribute('data-stuck', currentStuck);
         this.dataset.variantAvailable = variantAvailable;
 
         // Update the dataset attributes with new variant info
@@ -248,19 +259,28 @@ class StickyAddToCartComponent extends Component {
         }
 
         // Re-cache the target add to cart button after morphing
-        const productForm = this.#getProductForm();
-        if (productForm) {
-          this.#targetAddToCartButton = productForm.querySelector('[ref="addToCartButton"]');
-        }
+        this.#observePurchaseButton();
+        this.#updateBarVisibility();
 
         if (variant == null) {
           this.#handleVariantUnavailable();
         }
-        // Restore the current quantity display if needed
-        this.#updateButtonText();
       })
       .catch((error) => {
-        if (revision === this.#lvVariantRevision && error?.name !== 'AbortError') { this.dataset.variantAvailable = 'false'; this.dataset.currentVariantId = ''; }
+        if (revision === this.#variantRevision && error?.name !== 'AbortError') {
+          this.dataset.variantAvailable = 'false';
+          this.dataset.currentVariantId = '';
+          this.#updateBarVisibility();
+        }
+      })
+      .finally(() => {
+        if (revision !== this.#variantRevision || !this.isConnected) return;
+        this.#variantPending = false;
+        const quantityInput = this.#targetAddToCartButton?.form?.elements.namedItem('quantity');
+        if (quantityInput instanceof HTMLInputElement) {
+          this.#currentQuantity = Number(quantityInput.value) || Number(quantityInput.min) || 1;
+        }
+        this.#updateButtonText();
       });
   };
 
@@ -283,54 +303,22 @@ class StickyAddToCartComponent extends Component {
   };
 
   /**
-   * Handles cart add complete (success or error) - resets puppet flag
-   * @param {CartLinesUpdateEvent | CartErrorEvent} event - The cart event
-   */
-  #handleCartAddComplete = (event) => {
-    // Reset the puppet flag only after the cart operation's promise settles,
-    // not when the event is first dispatched (before the HTTP request completes).
-    const resetPuppet = () => {
-      if (this.#targetAddToCartButton) {
-        this.#targetAddToCartButton.dataset.puppet = 'false';
-      }
-    };
-
-    // CartLinesUpdateEvent has a promise; CartErrorEvent does not (error already happened).
-    if ('promise' in event && event.promise instanceof Promise) {
-      event.promise.finally(resetPuppet);
-    } else {
-      resetPuppet();
-    }
-  };
-
-  /**
    * Handles quantity selector update events
    * @param {QuantitySelectorUpdateEvent} event - The quantity update event
    */
   #handleQuantityUpdate = (event) => {
-    // Only respond to product page quantity selector updates, not cart drawer
-    if (event.detail.cartLine) return;
+    if (event.detail.cartLine || !(event.target instanceof Element) ||
+        event.target.closest('product-form-component') !== this.#getProductForm()) return;
 
     this.#currentQuantity = event.detail.quantity;
     this.#updateButtonText();
   };
 
-  /**
-   * Shows the sticky bar with animation
-   */
-  #showStickyBar() {
+  #updateBarVisibility() {
     const { stickyBar } = this.refs;
-    this.#isStuck = true;
-    stickyBar.dataset.stuck = 'true';
-  }
-
-  /**
-   * Hides the sticky bar with animation
-   */
-  #hideStickyBar() {
-    const { stickyBar } = this.refs;
-    this.#isStuck = false;
-    stickyBar.dataset.stuck = 'false';
+    const visible = this.#purchaseButtonOutsideViewport && this.dataset.variantAvailable === 'true' && !this.#footerVisible && !this.#isChatActive();
+    stickyBar.dataset.stuck = String(visible);
+    stickyBar.inert = !visible;
   }
 
   // Helper methods
@@ -384,6 +372,14 @@ class StickyAddToCartComponent extends Component {
     const { addToCartButton, quantityDisplay, quantityNumber } = this.refs;
 
     const available = !addToCartButton.disabled;
+    const pending = this.#variantPending || this.#addPending;
+    if (pending) {
+      addToCartButton.setAttribute('aria-busy', 'true');
+      addToCartButton.setAttribute('aria-disabled', 'true');
+    } else {
+      addToCartButton.removeAttribute('aria-busy');
+      addToCartButton.removeAttribute('aria-disabled');
+    }
 
     // Update the quantity number
     quantityNumber.textContent = this.#currentQuantity.toString();

@@ -49,7 +49,11 @@
 {% liquid
   assign has_controls = false
   assign load_filters = false
-  if usable_count > 0 or price_filter != blank and section.settings.show_budget
+  assign show_price = false
+  if section.settings.show_budget and price_filter.type == 'price_range'
+    assign show_price = true
+  endif
+  if usable_count > 0 or show_price
     assign has_controls = true
   elsif source != blank and request.page_type != 'collection'
     assign load_filters = true
@@ -57,14 +61,24 @@
 %}
 {% if source != blank or request.design_mode or section.settings.show_unconfigured %}
   <lv-discovery-finder class="lv-container lv-section lv-finder lv-retail-finder{% if template.name == 'page' %} lv-page-finder lv-page-finder--{{ mode }}{% endif %}" {% if mode != 'budget' and section.settings.guided_steps and request.design_mode == false %}data-lv-guided{% endif %}{% if load_filters %} data-lv-load-filters data-mode="{{ section.settings.mode }}" data-show-brand="{{ section.settings.show_brand }}" data-show-budget="{{ section.settings.show_budget }}"{% endif %}>
-    <div class="lv-finder__heading"><div><h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div>{% if source != blank %}<a class="lv-text-link" href="{{ source.url }}">{{ 'actions.view_all' | t }}</a>{% endif %}</div>
+    <div class="lv-finder__heading"><div><h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div>{% if source != blank and template.name != 'page' %}<a class="lv-text-link" href="{{ source.url }}">{{ 'actions.view_all' | t }}</a>{% endif %}</div>
     {% if source != blank %}
-      {% if template.name == 'page' %}<div class="lv-page-finder-layout"><aside class="lv-page-finder-context"><p class="lv-page-kicker">{% if request.locale.iso_code == 'bn' %}সংগ্রহ{% else %}Explore the collection{% endif %}</p><h3>{{ source.title | escape }}</h3>{% if source.image != blank %}{{ source.image | image_url: width: 640 | image_tag: widths: '240, 480, 640', sizes: '280px', loading: 'lazy', alt: '' }}{% endif %}<a class="lv-text-link" href="{{ source.url }}">{{ 'actions.view_all' | t }}{% render 'lv-icon', name: 'arrow' %}</a></aside><div class="lv-page-finder-main">{% endif %}
+      {% if template.name == 'page' %}
+        <div class="lv-page-finder-layout">
+          <div class="lv-page-finder-main">
+      {% endif %}
+      {% if load_filters and template.name == 'page' %}
+        <div class="lv-finder__loading" data-lv-finder-loading role="status" hidden>
+          <span class="visually-hidden">{% if request.locale.iso_code == 'bn' %}ফিল্টার লোড হচ্ছে{% else %}Loading filters{% endif %}</span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </div>
+      {% endif %}
       {% if has_controls or load_filters %}
         <form action="{{ source.url }}" method="get" class="lv-finder__form"{% if load_filters %} hidden{% endif %}>
           <div class="lv-finder__fields">
             {{ finder_filters }}
-            {% if price_filter != blank and section.settings.show_budget %}
+            {% if show_price %}
               <label class="lv-finder-field">
                 <span>{% if request.locale.iso_code == 'bn' %}সর্বোচ্চ বাজেট{% else %}Maximum budget{% endif %} ({{ currency | escape }})</span>
                 <input type="number" name="{{ price_filter.max_value.param_name | escape }}" data-lv-budget-input min="0" max="{{ price_filter.range_max | divided_by: 100.0 }}" step="any" inputmode="decimal" placeholder="{% if request.locale.iso_code == 'bn' %}যেকোনো মূল্য{% else %}Any price{% endif %}">
@@ -72,7 +86,7 @@
             {% endif %}
           </div>
           {% if section.settings.show_budget and currency == section.settings.budget_currency %}
-            {% if price_filter != blank or load_filters %}
+            {% if show_price or load_filters %}
               {% assign budget_values = section.settings.budget_values | split: ',' %}
               {% assign range_max = price_filter.range_max | divided_by: 100.0 %}
               <div class="lv-finder__budgets" role="group" aria-label="{% if request.locale.iso_code == 'bn' %}বাজেট বাছাই করুন{% else %}Budget shortcuts{% endif %}" hidden>
@@ -94,7 +108,22 @@
         <a class="lv-button" data-lv-finder-fallback href="{{ source.url }}">{% if request.locale.iso_code == 'bn' %}সংগ্রহ দেখুন{% else %}Browse collection{% endif %}</a>
         {% if request.design_mode and load_filters == false %}<p class="lv-editor-note">No supported filters are available on this collection. Enable Search &amp; Discovery filters and populate the corresponding metafields. Shopify limits filters on large collections.</p>{% endif %}
       {% endunless %}
-      {% if template.name == 'page' %}</div></div>{% endif %}
+      {% if template.name == 'page' %}
+          </div>
+          <a class="lv-page-finder-context" href="{{ source.url }}">
+            {% assign finder_art = source.featured_image | default: source.products.first.featured_image %}
+            {% if finder_art != blank %}
+              <div class="lv-page-finder-context__media">
+                {{ finder_art | image_url: width: 880 | image_tag: widths: '240, 480, 640, 880', sizes: '(min-width: 990px) 29vw, (min-width: 750px) 34vw, 72px', loading: 'lazy', alt: '' }}
+              </div>
+            {% endif %}
+            <div class="lv-page-finder-context__copy">
+              <h3>{{ source.title | escape }}</h3>
+              <span class="lv-page-finder-context__arrow" aria-hidden="true">{% render 'lv-icon', name: 'arrow' %}</span>
+            </div>
+          </a>
+        </div>
+      {% endif %}
     {% elsif request.design_mode %}<p class="lv-editor-note">Select the real collection this finder should search.</p>
     {% else %}<a class="lv-button" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a>{% endif %}
   </lv-discovery-finder>

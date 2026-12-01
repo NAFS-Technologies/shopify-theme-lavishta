@@ -1,6 +1,6 @@
 import { sectionRenderer } from '@theme/section-renderer';
 import { Component } from '@theme/component';
-import { debounce, mediaQueryLarge, startViewTransition } from '@theme/utilities';
+import { debounce, mediaQueryLarge } from '@theme/utilities';
 import { convertMoneyToMinorUnits, formatMoney } from '@theme/money-formatting';
 import { CollectionUpdateEvent, SearchUpdateEvent, StandardEvents } from '@shopify/events';
 
@@ -10,6 +10,66 @@ import { CollectionUpdateEvent, SearchUpdateEvent, StandardEvents } from '@shopi
  */
 const SEARCH_QUERY = 'q';
 const lvPendingFilterUpdates = new Map();
+
+function captureFacetFocus(results, linkUpdate) {
+  const control = document.activeElement;
+  if (!(control instanceof HTMLElement) || !document.hasFocus() || !results?.contains(control)) return;
+
+  const drawer = control.closest('#filters-drawer');
+  let scopeSelector;
+  if (drawer) {
+    if (!drawer.matches('[open]') || !control.closest('dialog[open]')) return;
+    scopeSelector = '#filters-drawer[open] dialog[open]';
+  } else if (control.closest('.lv-facet-sidebar')) {
+    scopeSelector = '.lv-facet-sidebar';
+  } else if (control.closest('.lv-facet-toolbar') || (linkUpdate && control.closest('.lv-page-catalog-shortcuts'))) {
+    scopeSelector = '.lv-facet-toolbar';
+  } else {
+    return;
+  }
+
+  const input = control instanceof HTMLInputElement
+    ? { type: control.type, name: control.name, value: control.value }
+    : undefined;
+  return { scopeSelector, id: control.id, groupId: control.closest('details')?.id, input };
+}
+
+function restoreFacetFocus(results, previous) {
+  if (!previous || !document.hasFocus() || document.activeElement !== document.body) return;
+  const scope = results?.querySelector(previous.scopeSelector);
+  if (!scope) return;
+
+  const { input } = previous;
+  const matchesControl = (candidate) => !input || (
+    candidate instanceof HTMLInputElement &&
+    candidate.type === input.type &&
+    candidate.name === input.name &&
+    (!['checkbox', 'radio'].includes(input.type) || candidate.value === input.value)
+  );
+  const restore = (candidate) => {
+    if (
+      !(candidate instanceof HTMLElement) || !scope.contains(candidate) ||
+      candidate.matches(':disabled') || candidate.closest('[inert], [hidden], dialog:not([open])') ||
+      candidate.getClientRects().length === 0 || getComputedStyle(candidate).visibility === 'hidden'
+    ) return false;
+    candidate.focus({ preventScroll: true });
+    return document.activeElement === candidate;
+  };
+
+  const sameId = previous.id ? document.getElementById(previous.id) : null;
+  if (matchesControl(sameId) && restore(sameId)) return;
+  if (input?.name) {
+    for (const replacement of scope.querySelectorAll('input')) {
+      if (matchesControl(replacement) && restore(replacement)) return;
+    }
+  }
+
+  const group = previous.groupId ? document.getElementById(previous.groupId) : null;
+  if (restore(group?.querySelector(':scope > summary'))) return;
+  for (const fallback of scope.querySelectorAll('.lv-facet-trigger, .lv-filter-drawer__apply, .lv-facet-sort__trigger, .facets__summary')) {
+    if (restore(fallback)) return;
+  }
+}
 
 /**
  * Handles the main facets form functionality
@@ -55,13 +115,28 @@ class FacetsFormComponent extends Component {
   createURLParameters(formData = new FormData(this.refs.facetsForm)) {
     let newParameters = new URLSearchParams(/** @type any */ (formData));
 
-    if (newParameters.get('filter.v.price.gte') === '') newParameters.delete('filter.v.price.gte');
-    if (newParameters.get('filter.v.price.lte') === '') newParameters.delete('filter.v.price.lte');
+    const currency = this.dataset.currency || 'USD';
+    const majorUnit = convertMoneyToMinorUnits('1', currency);
+    for (const name of ['filter.v.price.gte', 'filter.v.price.lte']) {
+      const value = newParameters.get(name);
+      if (value === null) continue;
+      const amount = convertMoneyToMinorUnits(value, currency);
+      if (amount === null || !majorUnit) newParameters.delete(name);
+      else newParameters.set(name, String(amount / majorUnit));
+    }
+    const sorts = newParameters.getAll('sort_by');
+    if (sorts.length > 1) newParameters.set('sort_by', sorts[0]);
 
     newParameters.delete('page');
+    newParameters.delete('grid');
+    newParameters.delete('grid-mobile');
 
     const searchQuery = this.#getSearchQuery();
     if (searchQuery) newParameters.set(SEARCH_QUERY, searchQuery);
+    if (this.dataset.pageType === 'search' && !newParameters.has('type')) {
+      const searchTypes = new URL(window.location.href).searchParams.get('type');
+      if (searchTypes) newParameters.set('type', searchTypes);
+    }
 
     return newParameters;
   }
@@ -82,62 +157,90 @@ class FacetsFormComponent extends Component {
   }
 
   /**
-   * Updates the URL hash with current filter parameters
-   */
-  #updateURLHash() {
-    const url = new URL(window.location.href);
-    const urlParameters = this.createURLParameters();
-
-    url.search = '';
-    for (const [param, value] of urlParameters.entries()) {
-      url.searchParams.append(param, value);
-    }
-
-    history.pushState({ urlParameters: urlParameters.toString() }, '', url.toString());
-  }
-
-  /**
    * Updates filters and renders the section
    */
   updateFilters = () => {
-    this.#updateURLHash();
-    const renderPromise = this.#updateSection();
-    if (this.dataset.pageType === 'search') {
-      this.#dispatchSearchUpdateEvent(renderPromise);
-    } else {
-      this.#dispatchCollectionUpdateEvent(renderPromise);
-    }
+    const url = new URL(window.location.href);
+    url.search = this.createURLParameters().toString();
+    this.#updateSection(url);
   };
 
+  /** @param {SubmitEvent} event */
+  submitFilters(event) {
+    event.preventDefault();
+    this.updateFilters();
+  }
+
   /**
-   * Updates the section
-   * @returns {Promise<void>}
+   * Keeps the current results in place until the section response is ready.
+   * @param {URL} url
+   * @param {{ restoreHistory?: boolean, linkUpdate?: boolean }} [options]
    */
-  #updateSection() {
-    const viewTransition = !this.closest('dialog');
+  async #updateSection(url, { restoreHistory = false, linkUpdate = false } = {}) {
     const id = this.sectionId;
     const token = {};
-    lvPendingFilterUpdates.set(id,token);
-    const results = () => [...document.querySelectorAll('results-list')].find(node => node.getAttribute('section-id') === id);
-    const grid = results();
-    grid?.setAttribute('aria-busy','true');
-    grid?.removeAttribute('data-lv-filter-error');
-    const operation = viewTransition ? startViewTransition(() => sectionRenderer.renderSection(id), ['product-grid']) : sectionRenderer.renderSection(id);
-    return Promise.resolve(operation).catch(error => {
-      if (lvPendingFilterUpdates.get(id) === token) results()?.setAttribute('data-lv-filter-error','true');
-      throw error;
-    }).finally(() => {
-      if (lvPendingFilterUpdates.get(id) !== token) return;
-      lvPendingFilterUpdates.delete(id);
-      results()?.removeAttribute('aria-busy');
-    });
+    lvPendingFilterUpdates.set(id, token);
+    const isLatest = () => lvPendingFilterUpdates.get(id) === token;
+    const results = () => document.querySelector(`results-list[section-id="${CSS.escape(id)}"]`);
+    const currentResults = results();
+    currentResults?.setAttribute('aria-busy', 'true');
+    currentResults?.removeAttribute('data-lv-filter-error');
+    const progress = window.setTimeout(() => {
+      if (isLatest()) results()?.setAttribute('data-lv-filter-waiting', '');
+    }, 160);
+
+    try {
+      let focusBeforeMorph;
+      await sectionRenderer.renderSection(id, {
+        url: new URL(url),
+        shouldRender: () => {
+          if (!isLatest()) return false;
+          // Sample at morph time so focus reflects any interaction during the request.
+          if (!restoreHistory) focusBeforeMorph = captureFacetFocus(results(), linkUpdate);
+          return true;
+        },
+      });
+      if (!isLatest()) return;
+      if (!restoreHistory && url.href !== window.location.href) history.pushState(null, '', url);
+
+      const newResults = results();
+      for (const price of newResults?.querySelectorAll('price-facet-component') ?? []) {
+        if (price instanceof PriceFacetComponent) price.syncPriceRange();
+      }
+      const updatedForm = newResults?.querySelector('facets-form-component') || this;
+      if (updatedForm instanceof FacetsFormComponent) {
+        if (updatedForm.dataset.pageType === 'search') updatedForm.#dispatchSearchUpdateEvent();
+        else updatedForm.#dispatchCollectionUpdateEvent();
+      }
+      restoreFacetFocus(newResults, focusBeforeMorph);
+
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        newResults?.querySelector('.product-grid, .main-collection-grid__empty')?.animate(
+          [{ opacity: .76, translate: '0 3px' }, { opacity: 1, translate: 'none' }],
+          { duration: 190, easing: 'ease-out' }
+        );
+      }
+      return true;
+    } catch {
+      if (!isLatest()) return;
+      results()?.querySelectorAll('.lv-results-retry a, [data-lv-filter-retry]').forEach((retry) => {
+        if (retry instanceof HTMLAnchorElement) retry.href = url.href;
+      });
+      results()?.setAttribute('data-lv-filter-error', '');
+    } finally {
+      window.clearTimeout(progress);
+      if (isLatest()) {
+        lvPendingFilterUpdates.delete(id);
+        results()?.removeAttribute('aria-busy');
+        results()?.removeAttribute('data-lv-filter-waiting');
+      }
+    }
   }
 
   /**
    * Dispatches search:update event if on the search page.
-   * @param {Promise<void>} renderPromise - The promise from section rendering
    */
-  #dispatchSearchUpdateEvent(renderPromise) {
+  #dispatchSearchUpdateEvent() {
     const query = this.#getSearchQuery();
 
     const deferredPromise = SearchUpdateEvent.createPromise();
@@ -154,10 +257,7 @@ class FacetsFormComponent extends Component {
       })
     );
 
-    // Resolve promise after section renders with result count
-    renderPromise
-      .then(() => deferredPromise.resolve({ totalCount: this.#getResultsCount() }))
-      .catch((error) => deferredPromise.reject(error));
+    deferredPromise.resolve({ totalCount: this.#getResultsCount() });
   }
 
   /**
@@ -172,21 +272,25 @@ class FacetsFormComponent extends Component {
    * Updates filters based on a provided URL
    * @param {string} url - The URL to update filters with
    */
-  updateFiltersByURL(url) {
-    history.pushState('', '', url);
-    const renderPromise = this.#updateSection();
-    if (this.dataset.pageType === 'search') {
-      this.#dispatchSearchUpdateEvent(renderPromise);
-    } else {
-      this.#dispatchCollectionUpdateEvent(renderPromise);
+  async updateFiltersByURL(url) {
+    const currentUrl = new URL(window.location.href);
+    const destination = new URL(url, currentUrl);
+    for (const name of ['sort_by', 'q', 'type', 'options[prefix]']) {
+      const value = currentUrl.searchParams.get(name);
+      if (value !== null && !destination.searchParams.has(name)) destination.searchParams.set(name, value);
     }
+    await this.#updateSection(destination, { linkUpdate: true });
+  }
+
+  /** @param {string} url */
+  restoreFiltersFromHistory(url) {
+    this.#updateSection(new URL(url), { restoreHistory: true });
   }
 
   /**
    * Dispatches collection:update event if on a collection page.
-   * @param {Promise<void>} renderPromise - The promise from section rendering
    */
-  #dispatchCollectionUpdateEvent(renderPromise) {
+  #dispatchCollectionUpdateEvent() {
     // Build collection object with available identifiers
     // Only use numeric IDs — non-numeric values like "all" fail GID validation
     /** @type {any} */
@@ -209,10 +313,7 @@ class FacetsFormComponent extends Component {
       })
     );
 
-    // Resolve promise after section renders with product count
-    renderPromise
-      .then(() => deferredPromise.resolve({ productsCount: this.#getResultsCount() }))
-      .catch((error) => deferredPromise.reject(error));
+    deferredPromise.resolve({ productsCount: this.#getResultsCount() });
   }
 }
 
@@ -299,7 +400,7 @@ class FacetInputsComponent extends Component {
 
     if (inputElement.checked) url.searchParams.delete(inputElement.name, inputElement.value);
 
-    sectionRenderer.getSectionHTML(this.sectionId, true, url);
+    sectionRenderer.getSectionHTML(this.sectionId, true, url).catch(() => {});
   }
 
   /**
@@ -336,6 +437,9 @@ if (!customElements.get('facet-inputs-component')) {
  * @typedef {Object} PriceFacetRefs
  * @property {HTMLInputElement} minInput - The minimum price input
  * @property {HTMLInputElement} maxInput - The maximum price input
+ * @property {HTMLElement | undefined} priceSlider
+ * @property {HTMLInputElement | undefined} minRange
+ * @property {HTMLInputElement | undefined} maxRange
  */
 
 /**
@@ -355,6 +459,7 @@ class PriceFacetComponent extends Component {
     this.addEventListener('focusout', this.#onFocusOut);
     this.currency = this.dataset.currency ?? 'USD';
     this.moneyFormat = this.#extractMoneyPlaceholder(this.dataset.moneyFormat ?? '{{amount}}');
+    this.syncPriceRange();
   }
 
   disconnectedCallback() {
@@ -372,7 +477,7 @@ class PriceFacetComponent extends Component {
    * @param {FocusEvent} event
    */
   #onFocusIn = (event) => {
-    if (!(event.target instanceof HTMLInputElement)) return;
+    if (!(event.target instanceof HTMLInputElement) || event.target.type !== 'text') return;
     event.target.setAttribute('data-skip-value-update', 'true');
   };
 
@@ -383,7 +488,7 @@ class PriceFacetComponent extends Component {
    * @param {FocusEvent} event
    */
   #onFocusOut = (event) => {
-    if (!(event.target instanceof HTMLInputElement)) return;
+    if (!(event.target instanceof HTMLInputElement) || event.target.type !== 'text') return;
     event.target.removeAttribute('data-skip-value-update');
   };
 
@@ -402,20 +507,63 @@ class PriceFacetComponent extends Component {
    * @param {KeyboardEvent} event - The keydown event
    */
   #onKeyDown = (event) => {
-    if (event.metaKey) return;
+    if (event.target !== this.refs.minInput && event.target !== this.refs.maxInput) return;
+    if (event.metaKey || event.ctrlKey) return;
 
     const pattern = /[0-9]|\.|,|'| |Tab|Backspace|Enter|ArrowUp|ArrowDown|ArrowLeft|ArrowRight|Delete|Escape/;
     if (!event.key.match(pattern)) event.preventDefault();
   };
 
-  /**
-   * Updates price filter and results
-   */
-  updatePriceFilterAndResults() {
+  /** @param {Event} event */
+  updatePriceRangePreview(event) {
+    const { minInput, maxInput, minRange, maxRange } = this.refs;
+    if (!minRange || !maxRange) return;
+
+    const lower = minRange.valueAsNumber;
+    const upper = maxRange.valueAsNumber;
+    const control = event.composedPath()[0];
+    if (control === minRange) {
+      const amount = Math.min(lower, upper);
+      minInput.value = amount === 0 ? '' : formatMoney(amount, this.moneyFormat, this.currency);
+    } else if (control === maxRange) {
+      const amount = Math.max(lower, upper);
+      maxInput.value = amount === Number(maxRange.max) ? '' : formatMoney(amount, this.moneyFormat, this.currency);
+    } else {
+      return;
+    }
+    this.syncPriceRange();
+  }
+
+  syncPriceRange() {
+    const { priceSlider, minRange, maxRange, minInput, maxInput } = this.refs;
+    if (!priceSlider || !minRange || !maxRange || !minInput || !maxInput) return;
+
+    const cap = this.#parseDisplayValue(maxInput.dataset.max ?? '', this.currency);
+    priceSlider.hidden = cap <= 0;
+    if (cap <= 0) return;
+
+    const lower = Math.min(cap, this.#parseDisplayValue(minInput.value, this.currency));
+    const upper = maxInput.value ? Math.max(lower, Math.min(cap, this.#parseDisplayValue(maxInput.value, this.currency))) : cap;
+    const majorUnit = this.#parseDisplayValue('1', this.currency);
+    const usesWholeAmounts = majorUnit > 0 && [cap, lower, upper].every((amount) => amount % majorUnit === 0);
+    minRange.step = maxRange.step = usesWholeAmounts ? String(majorUnit) : '1';
+    minRange.max = maxRange.max = String(cap);
+    minRange.value = String(lower);
+    maxRange.value = String(upper);
+    minRange.setAttribute('aria-valuetext', `${formatMoney(lower, this.moneyFormat, this.currency)} ${this.currency}`);
+    maxRange.setAttribute('aria-valuetext', `${formatMoney(upper, this.moneyFormat, this.currency)} ${this.currency}`);
+    priceSlider.style.setProperty('--lv-price-lower', `${lower / cap * 100}%`);
+    priceSlider.style.setProperty('--lv-price-upper', `${upper / cap * 100}%`);
+  }
+
+  /** @param {Event} [event] */
+  updatePriceFilterAndResults(event) {
     const { minInput, maxInput } = this.refs;
+    if (event) this.updatePriceRangePreview(event);
 
     this.#adjustToValidValues(minInput);
     this.#adjustToValidValues(maxInput);
+    this.syncPriceRange();
 
     const facetsForm = this.closest('facets-form-component');
     if (!(facetsForm instanceof FacetsFormComponent)) return;
@@ -522,13 +670,18 @@ class FacetClearComponent extends Component {
       event.preventDefault();
     }
 
-    const container = event.target.closest('facet-inputs-component, price-facet-component');
-    container?.querySelectorAll('[type="checkbox"]:checked, input').forEach((input) => {
-      if (input instanceof HTMLInputElement) {
-        input.checked = false;
-        input.value = '';
-      }
-    });
+    const price = event.target.closest('price-facet-component');
+    if (price instanceof PriceFacetComponent) {
+      const { minInput, maxInput } = price.refs;
+      if (minInput) minInput.value = '';
+      if (maxInput) maxInput.value = '';
+      price.syncPriceRange();
+    }
+
+    const container = event.target.closest('facet-inputs-component');
+    for (const input of container?.querySelectorAll('input[type="checkbox"]:checked') ?? []) {
+      if (input instanceof HTMLInputElement) input.checked = false;
+    }
 
     const details = event.target.closest('details');
     const statusComponent = details?.querySelector('facet-status-component');
@@ -619,7 +772,9 @@ class FacetRemoveComponent extends Component {
     const facetsForm = form ? document.getElementById(form) : this.closest('facets-form-component');
 
     if (!(facetsForm instanceof FacetsFormComponent)) return;
+    if (event instanceof MouseEvent && (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
 
+    event.preventDefault();
     facetsForm.updateFiltersByURL(url);
   }
 
@@ -649,218 +804,33 @@ if (!customElements.get('facet-remove-component')) {
   customElements.define('facet-remove-component', FacetRemoveComponent);
 }
 
-/**
- * Handles sorting filter functionality
- *
- * @typedef {Object} SortingFilterRefs
- * @property {HTMLDetailsElement} details - The details element
- * @property {HTMLElement} summary - The summary element
- * @property {HTMLElement} listbox - The listbox element
- *
- * @extends {Component}
- */
 class SortingFilterComponent extends Component {
-  requiredRefs = ['details', 'summary', 'listbox'];
-
-  /**
-   * Handles keyboard navigation in the sorting dropdown
-   * @param {KeyboardEvent} event - The keyboard event
-   */
-  handleKeyDown = (event) => {
-    const { listbox } = this.refs;
-    if (!(listbox instanceof Element)) return;
-
-    const options = Array.from(listbox.querySelectorAll('[role="option"]'));
-    const currentFocused = options.find((option) => option instanceof HTMLElement && option.tabIndex === 0);
-    let newFocusIndex = currentFocused ? options.indexOf(currentFocused) : 0;
-
-    switch (event.key) {
-      case 'ArrowDown':
-        event.preventDefault();
-        newFocusIndex = Math.min(newFocusIndex + 1, options.length - 1);
-        this.#moveFocus(options, newFocusIndex);
-        break;
-
-      case 'ArrowUp':
-        event.preventDefault();
-        newFocusIndex = Math.max(newFocusIndex - 1, 0);
-        this.#moveFocus(options, newFocusIndex);
-        break;
-
-      case 'Enter':
-      case ' ':
-        if (event.target instanceof Element) {
-          const targetOption = event.target.closest('[role="option"]');
-          if (targetOption) {
-            event.preventDefault();
-            this.#selectOption(targetOption);
-          }
-        }
-        break;
-
-      case 'Escape':
-        event.preventDefault();
-        this.#closeDropdown();
-        break;
-    }
-  };
-
-  /**
-   * Handles details toggle event
-   */
-  handleToggle = () => {
-    const { details, summary, listbox } = this.refs;
-    if (!(details instanceof HTMLDetailsElement) || !(summary instanceof HTMLElement)) return;
-
-    const isOpen = details.open;
-    summary.setAttribute('aria-expanded', isOpen.toString());
-
-    if (isOpen && listbox instanceof Element) {
-      // Move focus to selected option when dropdown opens
-      const selectedOption = listbox.querySelector('[aria-selected="true"]');
-      if (selectedOption instanceof HTMLElement) {
-        selectedOption.focus();
-      }
-    }
-  };
-
-  /**
-   * Moves focus between options
-   * @param {Element[]} options - The option elements
-   * @param {number} newIndex - The index of the option to focus
-   */
-  #moveFocus(options, newIndex) {
-    // Remove tabindex from all options
-    options.forEach((option) => {
-      if (option instanceof HTMLElement) {
-        option.tabIndex = -1;
-      }
-    });
-
-    // Set tabindex and focus on new option
-    const targetOption = options[newIndex];
-    if (targetOption instanceof HTMLElement) {
-      targetOption.tabIndex = 0;
-      targetOption.focus();
-    }
-  }
-
-  /**
-   * Selects an option and triggers form submission
-   * @param {Element} option - The option element to select
-   */
-  #selectOption(option) {
-    const input = option.querySelector('input[type="radio"]');
-    if (input instanceof HTMLInputElement && option instanceof HTMLElement) {
-      // Update aria-selected states
-      this.querySelectorAll('[role="option"]').forEach((opt) => {
-        opt.setAttribute('aria-selected', 'false');
-      });
-      option.setAttribute('aria-selected', 'true');
-
-      // Trigger click on the input to ensure normal form behavior
-      input.click();
-
-      // Close dropdown and return focus (handles tabIndex reset)
-      this.#closeDropdown();
-    }
-  }
-
-  /**
-   * Closes the dropdown and returns focus to summary
-   */
-  #closeDropdown() {
-    const { details, summary } = this.refs;
-    if (details instanceof HTMLDetailsElement) {
-      // Reset focus to match the actual selected option
-      const options = this.querySelectorAll('[role="option"]');
-      const selectedOption = this.querySelector('[aria-selected="true"]');
-
-      options.forEach((opt) => {
-        if (opt instanceof HTMLElement) {
-          opt.tabIndex = -1;
-        }
-      });
-
-      if (selectedOption instanceof HTMLElement) {
-        selectedOption.tabIndex = 0;
-      }
-
-      details.open = false;
-      if (summary instanceof HTMLElement) {
-        summary.focus();
-      }
-    }
-  }
-
-  /**
-   * Updates filter and sorting
-   * @param {Event} event - The change event
-   */
+  /** @param {Event} event */
   updateFilterAndSorting(event) {
-    const facetsForm =
-      this.closest('facets-form-component') || this.closest('.shopify-section')?.querySelector('facets-form-component');
+    const control = event.composedPath()[0];
+    if (!(control instanceof HTMLInputElement) || control.name !== 'sort_by' || !control.checked) return;
 
-    if (!(facetsForm instanceof FacetsFormComponent)) return;
-    const isMobile = window.innerWidth < 750;
-
-    const shouldDisable = this.dataset.shouldUseSelectOnMobile === 'true';
-
-    // Because we have a select element on mobile and a bunch of radio buttons on desktop,
-    // we need to disable the input during "form-submission" to prevent duplicate entries.
-    if (shouldDisable) {
-      if (isMobile) {
-        const inputs = this.querySelectorAll('input[name="sort_by"]');
-        inputs.forEach((input) => {
-          if (!(input instanceof HTMLInputElement)) return;
-          input.disabled = true;
-        });
-      } else {
-        const selectElement = this.querySelector('select[name="sort_by"]');
-        if (!(selectElement instanceof HTMLSelectElement)) return;
-        selectElement.disabled = true;
-      }
+    const value = this.querySelector('.lv-facet-sort__value');
+    if (value) {
+      value.textContent = control.closest('label')?.textContent?.trim() ?? '';
+      this.#closePopover();
     }
 
-    facetsForm.updateFilters();
-    this.updateFacetStatus(event);
-
-    // Re-enable the input after the form-submission
-    if (shouldDisable) {
-      if (isMobile) {
-        const inputs = this.querySelectorAll('input[name="sort_by"]');
-        inputs.forEach((input) => {
-          if (!(input instanceof HTMLInputElement)) return;
-          input.disabled = false;
-        });
-      } else {
-        const selectElement = this.querySelector('select[name="sort_by"]');
-        if (!(selectElement instanceof HTMLSelectElement)) return;
-        selectElement.disabled = false;
-      }
-    }
-
-    // Close the details element when a value is selected
-    const { details } = this.refs;
-    if (!(details instanceof HTMLDetailsElement)) return;
-    details.open = false;
+    const facetsForm = this.closest('facets-form-component');
+    if (facetsForm instanceof FacetsFormComponent) facetsForm.updateFilters();
   }
 
-  /**
-   * Updates the facet status
-   * @param {Event} event - The change event
-   */
-  updateFacetStatus(event) {
-    if (!(event.target instanceof HTMLSelectElement)) return;
+  /** @param {KeyboardEvent} event */
+  closeWithEscape(event) {
+    if (event.key === 'Escape' && this.#closePopover()) event.stopPropagation();
+  }
 
-    const details = this.querySelector('details');
-    if (!details) return;
-
-    const facetStatus = details.querySelector('facet-status-component');
-    if (!(facetStatus instanceof FacetStatusComponent)) return;
-
-    facetStatus.textContent =
-      event.target.value !== details.dataset.defaultSortBy ? event.target.dataset.optionName ?? '' : '';
+  #closePopover() {
+    const details = this.querySelector('details[open]:not(.lv-facet-sort__disclosure--drawer)');
+    if (!(details instanceof HTMLDetailsElement)) return false;
+    details.open = false;
+    details.querySelector('summary')?.focus();
+    return true;
   }
 }
 

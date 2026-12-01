@@ -1,0 +1,100 @@
+{% doc %}
+  Adds a desktop detail zoom control to a product image.
+  @param {object} media - The product image media.
+  @param {number} index - The one-based position in the gallery.
+{% enddoc %}
+
+{% liquid
+  assign title = 'Detail zoom'
+  assign instructions = 'Use arrow keys to pan and Escape to close the detail zoom.'
+  if request.locale.iso_code == 'bn'
+    assign title = 'বিস্তারিত জুম'
+    assign instructions = 'ছবি সরাতে তীর কী এবং জুম বন্ধ করতে Escape চাপুন।'
+  endif
+%}
+<lv-inline-zoom data-image-url="{{ media.preview_image | image_url: width: 1600 }}">
+  <button
+    type="button"
+    class="lv-inline-zoom__button button button-unstyled"
+    aria-label="{{ title | escape }} · {{ index }}"
+    aria-description="{{ instructions | escape }}"
+    aria-pressed="false"
+  >
+    {% render 'lv-icon', name: 'plus' %}
+    {{ title | escape }}
+  </button>
+</lv-inline-zoom>
+
+{% stylesheet %}
+  lv-inline-zoom {
+    display: none;
+  }
+
+  @media (min-width: 750px) and (any-hover: hover) and (any-pointer: fine) {
+    lv-inline-zoom[data-ready] {
+      position: absolute;
+      z-index: 4;
+      display: block;
+      inset-block-end: 12px;
+      inset-inline-start: 12px;
+    }
+  }
+
+  lv-inline-zoom .lv-inline-zoom__button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding-inline: 10px;
+    border: 1px solid var(--lv-line, #e2dbe0);
+    border-radius: 5px;
+    background: var(--color-background, #fff);
+    color: var(--lv-ink, #241923);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  lv-inline-zoom .lv-inline-zoom__button[aria-pressed='true'] {
+    color: #fff;
+    background: var(--lv-ink, #241923);
+    border-color: var(--lv-ink, #241923);
+  }
+
+  lv-inline-zoom .lv-inline-zoom__button .lv-icon {
+    inline-size: 14px;
+    block-size: 14px;
+  }
+
+  lv-inline-zoom[data-active] .lv-inline-zoom__button .lv-icon {
+    rotate: 45deg;
+  }
+
+  .product-media[data-lv-detail-zoom] {
+    position: relative;
+    overflow: clip;
+  }
+
+  .product-media[data-lv-detail-zoom] > :is(.product-media__image, .lv-inline-zoom__preview) {
+    transform: scale(2);
+    transform-origin: var(--lv-zoom-origin, 50% 50%);
+  }
+
+  .product-media[data-lv-detail-zoom]:has(> .lv-inline-zoom__preview) > .product-media__image {
+    opacity: 0;
+  }
+
+  .product-media > .lv-inline-zoom__preview {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .product-media[data-lv-detail-zoom] > .product-media__image {
+      transition: transform 150ms var(--lv-ease, ease-out);
+    }
+  }
+{% endstylesheet %}

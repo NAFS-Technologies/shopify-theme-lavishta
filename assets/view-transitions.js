@@ -7,27 +7,29 @@
     disableCrossDocumentViewTransitions();
   }
 
-  const viewTransitionRenderBlocker = document.getElementById('view-transition-render-blocker');
-  const activation = window.navigation?.activation;
-  // A cross-document transition needs an outgoing same-origin document to snapshot, so the first
-  // entry of a visit can never have one, and the browser excludes reloads from `navigation: auto`.
-  const noTransitionPossible = !!activation && (activation.from === null || activation.navigationType === 'reload');
-
-  // Remove the render blocker whenever it can't buy a transition: reduced motion, a low power
-  // device, the first entry of a visit, or a reload.
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || isLowPowerDevice() || noTransitionPossible) {
-    viewTransitionRenderBlocker?.remove();
-  } else {
-    // If the browser didn't manage to parse the main content quickly, at least let the user see something.
-    // We're aiming for the FCP to be under 1.8 seconds since the navigation started.
-    const RENDER_BLOCKER_TIMEOUT_MS = Math.max(0, 1800 - performance.now());
-
-    setTimeout(() => {
-      viewTransitionRenderBlocker?.remove();
-    }, RENDER_BLOCKER_TIMEOUT_MS);
-  }
-
   const idleCallback = typeof requestIdleCallback === 'function' ? requestIdleCallback : setTimeout;
+  const transitionControls = [
+    'button[data-lv-zoom-opener]',
+    'button[on\\:click="#filters-drawer/open"]',
+    'button[on\\:click="#cart-drawer/toggle"]',
+    'button[on\\:click="#search-modal/showDialog"]',
+    'header-component button[data-lv-dialog="lv-menu-dialog"]',
+    'header-component [data-search-inline] input#lv-header-search[type="search"]:not([readonly])',
+  ].join(', ');
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!(event.target instanceof Element) || prefersReducedMotion()) return;
+    const link = event.target.closest('.lv-card__image-link, .lv-card__title a');
+    if (!(link instanceof HTMLAnchorElement) || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    if (link.origin !== location.origin || !link.closest('main[data-product-transition="true"]')) return;
+    if (!/\/products\/[^/]+\/?$/.test(link.pathname) || link.pathname === location.pathname) return;
+
+    const image = link.closest('.lv-retail-card')?.querySelector('.lv-card__image:not(.lv-card__image--hover)');
+    if (!(image instanceof HTMLImageElement) || !image.complete || !image.naturalWidth) return;
+    image.dataset.viewTransitionType = 'product-image-transition';
+    image.dataset.viewTransitionTriggered = '';
+  });
 
   window.addEventListener('pageswap', async (event) => {
     const { viewTransition } = /** @type {PageSwapEvent} */ (event);
@@ -37,16 +39,7 @@
       return;
     }
 
-    // Cancel view transition on user interaction to improve INP (Interaction to Next Paint)
-    ['pointerdown', 'keydown'].forEach((eventName) => {
-      document.addEventListener(
-        eventName,
-        () => {
-          viewTransition.skipTransition();
-        },
-        { once: true }
-      );
-    });
+    cancelOnInput(viewTransition);
 
     // Clean in case you landed on the pdp first. We want to remove the default transition type on the PDP media gallery so there is no duplicate transition name
     document
@@ -77,13 +70,15 @@
       return;
     }
 
+    cancelOnInput(viewTransition, true);
+
     const customTransitionType = sessionStorage.getItem('custom-transition-type');
 
     if (customTransitionType) {
       viewTransition.types.clear();
       viewTransition.types.add(customTransitionType);
 
-      await viewTransition.finished;
+      await viewTransition.finished.catch(() => {});
 
       viewTransition.types.clear();
       viewTransition.types.add('page-navigation');
@@ -100,13 +95,107 @@
     }
   });
 
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    document.querySelectorAll('[data-view-transition-triggered]').forEach((element) => {
+      element.removeAttribute('data-view-transition-triggered');
+      element.removeAttribute('data-view-transition-type');
+    });
+  });
+
+  /**
+   * @param {ViewTransition} transition
+   * @param {boolean} recoverControl
+   */
+  function cancelOnInput(transition, recoverControl = false) {
+    const controller = new AbortController();
+    const options = { capture: true, signal: controller.signal };
+    const release = () => controller.abort();
+    const skip = () => {
+      release();
+      transition.skipTransition();
+    };
+
+    document.addEventListener('pointerdown', (event) => {
+      if (recoverControl && event.isTrusted && event.isPrimary && event.button === 0 &&
+          !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
+          event.target === document.documentElement) {
+        recoverControlTap(event);
+      }
+      skip();
+    }, options);
+    document.addEventListener('keydown', skip, options);
+    transition.finished.then(release, release);
+  }
+
+  /** @param {PointerEvent} start */
+  function recoverControlTap(start) {
+    const controller = new AbortController();
+    const options = { capture: true, signal: controller.signal };
+    const release = () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+    const timeout = setTimeout(release, 600);
+    /** @type {HTMLElement | undefined} */
+    let control;
+
+    /** @param {PointerEvent} event */
+    const samePointer = (event) => event.isTrusted &&
+      event.pointerId === start.pointerId && event.pointerType === start.pointerType;
+    /** @param {MouseEvent} event */
+    const stayedInPlace = (event) => Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) <= 8;
+    /** @param {MouseEvent} event */
+    const controlAt = (event) => {
+      const hit = document.elementFromPoint(event.clientX, event.clientY);
+      const shade = hit?.closest('main[data-template^="product"] variant-picker label.variant-option__button-label');
+      if (shade instanceof HTMLLabelElement &&
+          shade.control?.matches('input[type="radio"]:enabled:not([aria-disabled="true"])')) {
+        return shade;
+      }
+      return hit?.closest(`:is(${transitionControls}):enabled:not([aria-disabled="true"])`);
+    };
+
+    // Hit testing returns to the page after the transition skips, but the browser
+    // can still send the click to <html> because that element received pointerdown.
+    document.addEventListener('pointermove', (event) => {
+      if (samePointer(event) && !stayedInPlace(event)) release();
+    }, options);
+    document.addEventListener('pointerup', (event) => {
+      if (!samePointer(event)) return;
+      const hit = controlAt(event);
+      if (!stayedInPlace(event) || !(hit instanceof HTMLElement) || hit !== controlAt(start)) {
+        release();
+        return;
+      }
+      control = hit;
+    }, options);
+    document.addEventListener('click', (event) => {
+      if (!samePointer(event)) return;
+      release();
+      if (event.target === document.documentElement && !event.defaultPrevented &&
+          control?.isConnected && stayedInPlace(event) && control === controlAt(event)) {
+        if (control instanceof HTMLLabelElement) {
+          control.control?.focus({ preventScroll: true });
+          control.click();
+        } else {
+          control.focus({ preventScroll: true });
+          if (control instanceof HTMLButtonElement) control.click();
+        }
+      }
+    }, options);
+    for (const name of ['pointerdown', 'pointercancel', 'keydown', 'contextmenu']) {
+      document.addEventListener(name, release, options);
+    }
+  }
+
   /**
    * @param {ViewTransition | null} viewTransition
-   * @returns {viewTransition is null}
+   * @returns {boolean}
    */
   function shouldSkipViewTransition(viewTransition) {
     return (
-      !(viewTransition instanceof ViewTransition) ||
+      !viewTransition?.types ||
       isLowPowerDevice() ||
       prefersReducedMotion() ||
       shouldDisableCrossDocumentViewTransitions()
@@ -138,19 +227,12 @@
   /**
    * Disable cross-document (MPA) View Transitions for the current document.
    *
-   * Overrides the standard `@view-transition { navigation: auto }` CSS opt-in
-   * and drops the render-blocking `<link rel="expect">` so a stalled transition
-   * can never hold first paint (the white-screen symptom).
+   * A later `@view-transition` rule wins the cascade.
    */
   function disableCrossDocumentViewTransitions() {
-    // 1. Override the standard `@view-transition` opt-in. A later `@view-transition`
-    //    rule wins the cascade, so `navigation: none` here defeats base.css.
     const style = document.createElement('style');
     style.textContent = '@view-transition { navigation: none; }';
     (document.head || document.documentElement).appendChild(style);
-
-    // 2. Never let the render blocker hold first paint on these browsers.
-    document.getElementById('view-transition-render-blocker')?.remove();
   }
 
   /*

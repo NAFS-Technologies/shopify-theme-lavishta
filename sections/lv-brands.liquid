@@ -16,8 +16,18 @@
         endif
         assign brand_url = brand_url | default: search_url
       %}
-      <li {{ block.shopify_attributes }}><a class="lv-brand" href="{{ brand_url }}">
-        <span class="lv-v6-brand-mark">{% if block.settings.logo != blank %}{{ block.settings.logo | image_url: width: 400 | image_tag: widths: '180, 240, 400', sizes: '(min-width: 750px) 170px, 140px', loading: 'lazy', alt: block.settings.label }}{% else %}<span class="lv-brand__name lv-brand__name--{{ block.settings.style }}">{{ block.settings.label | escape }}</span>{% endif %}</span><span class="lv-v6-brand-label">{{ block.settings.label | escape }}{% if section.settings.show_captions and block.settings.caption != blank %}<span class="lv-brand__caption">{{ block.settings.caption | escape }}</span>{% endif %}</span>
+      <li {{ block.shopify_attributes }}><a class="lv-brand{% if block.settings.logo == blank %} lv-brand--text{% endif %}" href="{{ brand_url }}">
+        <span class="lv-v6-brand-mark">
+          {% if block.settings.logo != blank %}
+            {{ block.settings.logo | image_url: width: 360 | image_tag: widths: '120, 180, 240, 360', sizes: '(min-width: 750px) 152px, 120px', loading: 'lazy', alt: block.settings.label }}
+          {% else %}
+            <span class="lv-brand__name lv-brand__name--{{ block.settings.style }}">{{ block.settings.label | escape }}</span>
+          {% endif %}
+        </span>
+        {% if section.settings.show_captions and block.settings.caption != blank %}
+          <span class="lv-brand__caption">{{ block.settings.caption | escape }}</span>
+        {% endif %}
+        {% render 'lv-icon', name: 'arrow' %}
       </a></li>
     {% endfor %}
   </ul>

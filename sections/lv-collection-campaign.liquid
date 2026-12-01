@@ -1,5 +1,6 @@
 {% liquid
   assign target = section.settings.link | default: section.settings.destination.url
+  assign default_button = 'actions.view_all' | t
   assign matching_collection = false
   if collection != blank and section.settings.scope == collection
     assign matching_collection = true
@@ -9,11 +10,15 @@
   <lv-scheduled-promotions class="lv-scheduled-promotions lv-container lv-collection-campaign" {% if request.design_mode == false %}{% if section.settings.starts_at != blank or section.settings.ends_at != blank %}hidden{% endif %}{% endif %}>
     {% if matching_collection and target != blank and section.settings.heading != blank %}
       <article class="lv-promo-tile" data-lv-promo-tile data-lv-promo-start="{{ section.settings.starts_at | escape }}" data-lv-promo-end="{{ section.settings.ends_at | escape }}" {% if request.design_mode == false %}{% if section.settings.starts_at != blank or section.settings.ends_at != blank %}hidden{% endif %}{% endif %}>
-        {% if section.settings.image != blank %}{{ section.settings.image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '320, 480, 720, 960, 1200', sizes: '(min-width: 750px) 40vw, 100vw', class: 'lv-promo-tile__image' }}{% endif %}
-        <div class="lv-promo-tile__copy">
+        {% if section.settings.image != blank %}
+          <div class="lv-merch-split__media" data-lv-reveal>
+            {{ section.settings.image | image_url: width: 1300 | image_tag: loading: 'lazy', widths: '360, 540, 720, 960, 1300', sizes: '(min-width: 1440px) 665px, (min-width: 750px) 46vw, calc(100vw - 32px)', class: 'lv-promo-tile__image' }}
+          </div>
+        {% endif %}
+        <div class="lv-promo-tile__copy lv-merch-split__copy" data-lv-reveal>
           <h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>
           {% if section.settings.body != blank %}<div class="rte">{{ section.settings.body }}</div>{% endif %}
-          <a class="lv-text-link" href="{{ target }}">{{ section.settings.button | escape }}</a>
+          <a class="lv-merch-pill" href="{{ target }}">{{ section.settings.button | default: default_button | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
         </div>
       </article>
     {% elsif request.design_mode %}<p class="lv-editor-note">Select a collection scope, approved offer heading, and actual destination. The campaign only displays on its selected collection.</p>{% endif %}

@@ -431,7 +431,10 @@ export class Slideshow extends Component {
     if (current) current.textContent = `${value + 1}`;
 
     for (const controls of [thumbnails, dots]) {
-      controls?.forEach((el, i) => el.setAttribute('aria-selected', `${i === value}`));
+      controls?.forEach((control, i) => {
+        const attribute = control.hasAttribute('aria-current') ? 'aria-current' : 'aria-selected';
+        control.setAttribute(attribute, String(i === value));
+      });
     }
 
     if (previous) previous.disabled = Boolean(!this.infinite && value === 0);
@@ -698,9 +701,8 @@ export class Slideshow extends Component {
     if (!(event.target instanceof Element)) return;
     if (this.disabled || this.#dragging) return;
 
-    // Check if the event target is within a 3D model interactive element
-    // This prevents the slideshow from capturing drag events when interacting with 3D models
-    if (event.target.closest('model-viewer')) {
+    // Let the model viewer and the zoom button handle their own pointer interactions.
+    if (event.target.closest('model-viewer, button[data-lv-zoom-opener]')) {
       return;
     }
 

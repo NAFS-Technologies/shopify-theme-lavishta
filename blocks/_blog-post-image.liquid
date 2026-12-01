@@ -32,7 +32,7 @@
   class="blog-post-card__image-container"
   {{ block.shopify_attributes }}
 >
-  <a href="{{ article.url }}">
+  <a href="{{ article.url }}" aria-label="{{ article.title | escape }}">
     {{
       image
       | image_url: width: 2000

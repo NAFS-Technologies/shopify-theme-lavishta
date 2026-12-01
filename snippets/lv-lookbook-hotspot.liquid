@@ -1,0 +1,52 @@
+{% doc %}
+  Displays a desktop product preview on a lookbook tile and a direct action on touch layouts.
+
+  @param {product} product - Product featured in the tile.
+  @param {string} tile_id - The unique CSS anchor and DOM ID of the tile.
+  @param {number} [position_x] - Horizontal hotspot position in percent.
+  @param {number} [position_y] - Vertical hotspot position in percent.
+{% enddoc %}
+
+{% liquid
+  assign popup_id = tile_id | append: '-preview'
+  assign trigger_id = tile_id | append: '-trigger'
+%}
+
+{% render 'lv-lookbook-product-action', product: product, appearance: 'hotspot', position_x: position_x, position_y: position_y %}
+<anchored-popover-component class="lv-lookbook__hotspot" data-close-on-resize="true">
+  <button
+    type="button"
+    id="{{ trigger_id }}"
+    class="lv-lookbook__action lv-lookbook__action--hotspot lv-lookbook__visual"
+    ref="trigger"
+    popovertarget="{{ popup_id }}"
+    aria-label="{{ 'accessibility.show_product_details' | t: product_name: product.title | escape }}"
+    style="--lv-look-x: {{ position_x | default: 91 }}%; --lv-look-y: {{ position_y | default: 94 }}%; anchor-name: --{{ trigger_id }};"
+  >
+    <span class="lv-lookbook__hotspot-bag" aria-hidden="true">{{ 'icon-cart.svg' | inline_asset_content }}</span>
+    <span class="lv-lookbook__hotspot-close" aria-hidden="true">{{ 'icon-close.svg' | inline_asset_content }}</span>
+  </button>
+  <div
+    id="{{ popup_id }}"
+    class="lv-lookbook__preview"
+    ref="popover"
+    popover="auto"
+    style="--lv-look-tile: --{{ tile_id }}; --lv-look-trigger: --{{ trigger_id }};"
+  >
+    {% if product.featured_image != blank %}
+      {{ product.featured_image | image_url: width: 160 | image_tag: widths: '60, 120, 160', sizes: '60px', loading: 'lazy', alt: '' }}
+    {% endif %}
+    <div class="lv-lookbook__preview-copy">
+      <a href="{{ product.url }}" class="lv-lookbook__spotlight-title">{% render 'lv-display-title', product: product %}</a>
+      <p class="lv-lookbook__price">
+        {% if product.price_varies %}{{ 'lavishta.shopping.from' | t }}{% endif %}
+        {% if product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price -%}
+          <s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: product.compare_at_price %}</s>
+        {%- endif %}
+        <strong>{% render 'lv-money', amount: product.price %}</strong>
+        {% unless product.available %}<span>{{ 'lavishta.shopping.sold_out' | t }}</span>{% endunless %}
+      </p>
+    </div>
+    {% render 'lv-lookbook-product-action', product: product, appearance: 'bag', return_id: trigger_id %}
+  </div>
+</anchored-popover-component>

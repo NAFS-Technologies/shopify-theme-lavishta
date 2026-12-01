@@ -1,47 +1,65 @@
 {% unless request.design_mode %}<script src="{{ 'lavishta-beauty.js' | asset_url }}" type="module"></script>{% endunless %}
 {% assign brands = shop.vendors | sort_natural %}
+{% capture featured_brands %}
+  {% for block in section.blocks %}
+    {% liquid
+      assign brand_name = block.settings.brand | default: block.settings.collection.title
+      assign brand_href = block.settings.collection.url
+      if brand_href == blank and brand_name != blank
+        assign brand_href = brand_name | url_for_vendor
+      endif
+      assign brand_image = block.settings.image | default: block.settings.collection.image
+    %}
+    {% if brand_href != blank and brand_name != blank %}
+      <li data-lv-reveal {{ block.shopify_attributes }}>
+        <a class="lv-featured-brand" href="{{ brand_href | escape }}">
+          {% if brand_image != blank %}
+            <div class="lv-featured-brand__media">
+              {{ brand_image | image_url: width: 800 | image_tag: widths: '220, 360, 480, 640, 800', sizes: '(min-width: 1440px) 440px, (min-width: 750px) 32vw, 44vw', loading: 'lazy', class: 'lv-featured-brand__image', alt: '' }}
+            </div>
+          {% endif %}
+          <div class="lv-featured-brand__copy">
+            <span>{{ brand_name | escape }}</span>
+            {% if block.settings.caption != blank %}<small>{{ block.settings.caption | escape }}</small>{% endif %}
+          </div>
+          {% render 'lv-icon', name: 'arrow' %}
+        </a>
+      </li>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% assign featured_brands = featured_brands | strip %}
 <section class="lv-section lv-brands-directory lv-page-brand-directory" aria-labelledby="BrandsTitle-{{ section.id }}">
-  <div class="lv-container">
-    <header class="lv-page-intro lv-page-brand-masthead">
-      <p class="lv-eyebrow">{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড অনুযায়ী বিউটি পণ্য{% else %}Beauty, by brand{% endif %}</p>
+  <header class="lv-page-brand-masthead lv-merch-masthead">
+    <div class="lv-container">
       <h1 class="lv-heading" id="BrandsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
-      <p>{{ section.settings.intro | escape }}</p>
-    </header>
+      {% if section.settings.intro != blank %}<p>{{ section.settings.intro | escape }}</p>{% endif %}
+    </div>
+  </header>
+  <div class="lv-container">
+    {% if featured_brands != blank %}
+      <section class="lv-page-brand-featured" aria-labelledby="FeaturedBrandsTitle-{{ section.id }}">
+        <h2 class="lv-heading" id="FeaturedBrandsTitle-{{ section.id }}">{% if request.locale.iso_code == 'bn' %}নির্বাচিত ব্র্যান্ড{% else %}Featured brands{% endif %}</h2>
+        <ul class="lv-featured-brands" role="list">{{ featured_brands }}</ul>
+      </section>
+    {% endif %}
     <lv-brand-directory data-count-singular="{% if request.locale.iso_code == 'bn' %}__COUNT__টি ব্র্যান্ড{% else %}__COUNT__ brand{% endif %}" data-count-plural="{% if request.locale.iso_code == 'bn' %}__COUNT__টি ব্র্যান্ড{% else %}__COUNT__ brands{% endif %}">
+      <div class="lv-page-brand-index-head">
+        <h2 class="lv-heading">{% if request.locale.iso_code == 'bn' %}সব ব্র্যান্ড{% else %}All brands{% endif %}</h2>
+        <p class="lv-brand-count" role="status" aria-live="polite" aria-atomic="true" data-lv-brand-count>{{ brands.size }} {% if request.locale.iso_code == 'bn' %}টি ব্র্যান্ড{% else %}brands{% endif %}</p>
+      </div>
       <div class="lv-brand-tools lv-page-brand-filters" data-lv-brand-controls hidden>
-        <label class="lv-brand-search" for="BrandSearch-{{ section.id }}">
-          <span>{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড খুঁজুন{% else %}Find a brand{% endif %}</span>
+        <div class="lv-brand-search">
+          <label for="BrandSearch-{{ section.id }}" class="visually-hidden">{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড খুঁজুন{% else %}Find a brand{% endif %}</label>
+          {% render 'lv-icon', name: 'search' %}
           <input id="BrandSearch-{{ section.id }}" type="search" placeholder="{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড সার্চ করুন{% else %}Search brands{% endif %}" autocomplete="off" data-lv-brand-search aria-controls="BrandList-{{ section.id }}">
-        </label>
+        </div>
         <div class="lv-brand-alphabet" role="group" aria-label="{% if request.locale.iso_code == 'bn' %}প্রথম অক্ষর অনুযায়ী ব্র্যান্ড{% else %}Filter brands by first letter{% endif %}">
           <button type="button" aria-pressed="true" data-lv-brand-letter="all">{% if request.locale.iso_code == 'bn' %}সব{% else %}All{% endif %}</button>
           {% assign alphabet = 'A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#' | split: ',' %}
           {% for letter in alphabet %}<button type="button" aria-pressed="false" data-lv-brand-letter="{{ letter }}">{{ letter }}</button>{% endfor %}
         </div>
       </div>
-    {% if section.blocks.size > 0 %}
-      <section class="lv-page-brand-featured"><h2 class="lv-heading">{% if request.locale.iso_code == 'bn' %}নির্বাচিত ব্র্যান্ড{% else %}Featured brands{% endif %}</h2><div class="lv-featured-brands">
-        {% for block in section.blocks %}
-          {% liquid
-            assign brand_name = block.settings.brand
-            assign brand_href = block.settings.collection.url
-            if brand_href == blank and brand_name != blank
-              assign brand_href = brand_name | url_for_vendor
-            endif
-          %}
-          {% if brand_href != blank %}
-            <a class="lv-featured-brand" href="{{ brand_href | escape }}" {{ block.shopify_attributes }}>
-              {% if block.settings.image != blank %}
-                {{ block.settings.image | image_url: width: 600 | image_tag: widths: '300, 450, 600', sizes: '(min-width: 990px) 25vw, 50vw', loading: 'lazy', class: 'lv-featured-brand__image' }}
-              {% endif %}
-              <span>{{ brand_name | default: block.settings.collection.title | escape }}</span>
-              {% if block.settings.caption != blank %}<small>{{ block.settings.caption | escape }}</small>{% endif %}
-            </a>
-          {% endif %}
-        {% endfor %}
-      </div></section>
-    {% endif %}
-      <div class="lv-page-brand-index-head"><h2 class="lv-heading">{% if request.locale.iso_code == 'bn' %}সব ব্র্যান্ড{% else %}All brands{% endif %}</h2><p class="lv-brand-count" role="status" aria-live="polite" aria-atomic="true" data-lv-brand-count>{{ brands.size }} {% if request.locale.iso_code == 'bn' %}টি ব্র্যান্ড{% else %}brands{% endif %}</p></div>
       <ul id="BrandList-{{ section.id }}" class="lv-brand-list" role="list">
         {% for brand in brands %}
           <li data-lv-brand-name="{{ brand | escape }}">
@@ -51,7 +69,7 @@
       </ul>
       <div class="lv-brand-empty" data-lv-brand-empty{% if brands.size > 0 %} hidden{% endif %}>
         <p>{% if request.locale.iso_code == 'bn' %}কোনো ব্র্যান্ড পাওয়া যায়নি।{% else %}No brands found.{% endif %}</p>
-        <button type="button" class="lv-button lv-button--secondary" data-lv-brand-reset hidden>{% if request.locale.iso_code == 'bn' %}ফিল্টার মুছুন{% else %}Clear filters{% endif %}</button>
+        <button type="button" class="lv-merch-pill" data-lv-brand-reset hidden>{% if request.locale.iso_code == 'bn' %}ফিল্টার মুছুন{% else %}Clear filters{% endif %}</button>
         <a href="{{ routes.all_products_collection_url }}" class="lv-text-link">{% if request.locale.iso_code == 'bn' %}সব বিউটি পণ্য দেখুন{% else %}Explore all beauty{% endif %}</a>
       </div>
     </lv-brand-directory>

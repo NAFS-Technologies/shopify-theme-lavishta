@@ -65,10 +65,19 @@ export function initMobileExperience(doc = document, win = window) {
   const viewport = win.visualViewport;
   const updateKeyboard = () => {
     const editing = doc.activeElement?.matches(textInput);
-    const obscured = viewport && win.innerHeight - viewport.height > 120;
+    const viewportGap = viewport?.scale === 1 ? win.innerHeight - viewport.height : 0;
+    const obscured = viewportGap > 120;
     doc.body.toggleAttribute('data-lv-keyboard-open', Boolean(media.matches && editing && obscured));
+    if (viewport && viewportGap > 1) {
+      doc.body.style.setProperty('--lv-visible-height', viewport.height + 'px');
+      doc.body.style.setProperty('--lv-visible-top', viewport.offsetTop + 'px');
+    } else {
+      doc.body.style.removeProperty('--lv-visible-height');
+      doc.body.style.removeProperty('--lv-visible-top');
+    }
   };
   viewport?.addEventListener('resize', updateKeyboard, { passive: true });
+  viewport?.addEventListener('scroll', updateKeyboard, { passive: true });
   doc.addEventListener('focusin', updateKeyboard);
   doc.addEventListener('focusout', () => win.requestAnimationFrame(updateKeyboard));
   media.addEventListener?.('change', updateKeyboard);

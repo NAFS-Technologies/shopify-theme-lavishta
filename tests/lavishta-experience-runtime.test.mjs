@@ -5,8 +5,8 @@ import { JSDOM } from 'jsdom';
 let serial = 0;
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
-async function mount(markup, reduced = false) {
-  const dom = new JSDOM('<!doctype html><html><body>'+markup+'</body></html>',{url:'https://lavishta.test/bn/',pretendToBeVisual:true});
+async function mount(markup, reduced = false, language = 'en') {
+  const dom = new JSDOM('<!doctype html><html lang="'+language+'"><body>'+markup+'</body></html>',{url:'https://lavishta.test/bn/',pretendToBeVisual:true});
   const originals = new Map();
   for (const key of ['window','document','HTMLElement','customElements','MutationObserver','AbortController','Event','FormData','location','sessionStorage']) {
     originals.set(key,Object.getOwnPropertyDescriptor(globalThis,key));
@@ -41,6 +41,46 @@ test('native filter search only hides unmatched options, preserves selections an
 test('budget shortcuts update actual price input, and reset clears active shortcut',async()=>{
   const p=await mount('<lv-discovery-finder><form action="/bn/collections/all"><input type="number" data-lv-budget-input name="filter.v.price.lte"><div class="lv-finder__budgets" hidden><button type="button" data-lv-budget="500">500</button><button type="button" data-lv-budget="1000">1000</button></div><button type="reset">Reset</button></form></lv-discovery-finder>');
   try{const input=p.document.querySelector('[data-lv-budget-input]'), buttons=p.document.querySelectorAll('[data-lv-budget]');buttons[1].click();assert.equal(input.value,'1000');assert.equal(buttons[1].getAttribute('aria-pressed'),'true');input.value='750';input.dispatchEvent(new p.window.Event('input',{bubbles:true}));assert.equal(buttons[1].getAttribute('aria-pressed'),'false');buttons[0].click();p.document.querySelector('form').reset();await tick();assert.equal(input.value,'');assert.equal(buttons[0].getAttribute('aria-pressed'),'false');}finally{await p.dispose()}
+});
+
+test('routine links announce Bengali steps and reveal focused headings while retaining choices', async () => {
+  const p = await mount(`
+    <lv-routine-flow>
+      <nav><a href="#cleanse" data-lv-step-jump>Cleanse</a><a href="#hydrate" data-lv-step-jump>Hydrate</a></nav>
+      <div id="cleanse" data-lv-step><h3>Cleanse</h3><input type="checkbox" checked></div>
+      <div id="hydrate" data-lv-step><h3>Hydrate</h3></div>
+      <div data-lv-steps-nav hidden>
+        <p data-lv-steps-progress></p><button data-lv-step-back>Back</button>
+        <button data-lv-step-next>Next</button><button data-lv-step-all>View all steps</button>
+      </div>
+    </lv-routine-flow>
+  `, false, 'bn');
+  try {
+    const links = [...p.document.querySelectorAll('[data-lv-step-jump]')];
+    const [cleanse, hydrate] = [...p.document.querySelectorAll('[data-lv-step]')];
+    const heading = hydrate.querySelector('h3');
+    let scrolled;
+    heading.getBoundingClientRect = () => ({ top: -120, bottom: -90 });
+    heading.scrollIntoView = options => { scrolled = options; };
+    assert.equal(links[0].getAttribute('aria-current'), 'step');
+    assert.equal(p.document.querySelector('[data-lv-steps-progress]').textContent, 'ধাপ ১ / ২');
+    links[1].click();
+    assert.equal(links[1].getAttribute('aria-current'), 'step');
+    assert.equal(p.document.activeElement, heading);
+    assert.deepEqual(scrolled, { block: 'center', inline: 'nearest', behavior: 'instant' });
+    assert.equal(p.document.querySelector('[data-lv-steps-progress]').textContent, 'ধাপ ২ / ২');
+    assert.equal(cleanse.hidden, true);
+    assert.equal(hydrate.hasAttribute('data-lv-step-enter'), true);
+    p.document.querySelector('[data-lv-step-all]').click();
+    assert.equal(links[1].hasAttribute('aria-current'), false);
+    assert.equal(cleanse.hidden, false);
+    assert.equal(cleanse.querySelector('input').checked, true);
+    links[0].click();
+    assert.equal(hydrate.hidden, true);
+    assert.equal(hydrate.hasAttribute('data-lv-step-enter'), false);
+  } finally {
+    await p.dispose();
+  }
 });
 test('announcements respect real schedules, manual navigation and reduced motion',async()=>{
   const p=await mount('<lv-campaign-bar data-autoplay="true"><button data-lv-bar-prev></button><div data-lv-bar-message data-start="" data-end="">First</div><div data-lv-bar-message data-start="" data-end="2000-01-01T00:00:00Z">Expired</div><div data-lv-bar-message data-start="" data-end="">Second</div><button data-lv-bar-next></button><button data-lv-bar-pause data-play-label="Play" data-pause-label="Pause"><span></span></button></lv-campaign-bar>',true);

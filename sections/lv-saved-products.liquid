@@ -1,11 +1,50 @@
-<div class="lv-container lv-section lv-retail-saved{% if template.name == 'page' %} lv-page-saved lv-page-saved--{{ section.settings.mode }}{% endif %}" data-lv-saved-section>
-  <lv-saved-products data-mode="{{ section.settings.mode }}" data-limit="{{ section.settings.limit }}"{% if section.settings.hide_empty and request.design_mode == false %} data-hide-empty{% endif %}>
-    <header class="lv-section-heading{% if template.name == 'page' %} lv-page-saved-head{% endif %}"><div><p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% if template.name == 'page' %}<h1 class="lv-heading">{{ section.settings.heading | escape }}</h1>{% else %}<h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>{% endif %}</div>{% if template.name == 'page' %}<a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}</header>
-    {%- if section.settings.mode == 'wishlist' -%}<p class="lv-list-note">{% if request.locale.iso_code == 'bn' %}আপনার পছন্দের পণ্য এই ব্রাউজারে সংরক্ষিত থাকবে।{% else %}Your saved favourites stay on this browser.{% endif %}</p>{%- endif -%}
-    <div{% if template.name == 'page' %} class="lv-page-saved-status"{% endif %}><p data-lv-list-status role="status"></p></div>
+{% liquid
+  assign is_page = false
+  assign feature_available = true
+  assign empty_heading_tag = 'h3'
+  if template.name == 'page'
+    assign is_page = true
+    assign empty_heading_tag = 'h2'
+    if section.settings.mode == 'wishlist' and settings.lv_wishlist == false
+      assign feature_available = false
+    elsif section.settings.mode == 'compare' and settings.lv_compare == false
+      assign feature_available = false
+    endif
+  endif
+%}
+<div class="lv-retail-saved{% if is_page %} lv-page-saved lv-page-saved--{{ section.settings.mode }}{% else %} lv-container lv-section{% endif %}" data-lv-saved-section>
+  <lv-saved-products data-mode="{{ section.settings.mode }}" data-limit="{{ section.settings.limit }}"{% if feature_available == false %} data-lv-show-unavailable{% elsif section.settings.hide_empty and request.design_mode == false %} data-hide-empty{% endif %}>
+    {% if is_page %}
+      <header class="lv-utility-hero lv-page-saved-head">
+        <div class="lv-container">
+          <h1 class="lv-heading">{{ section.settings.heading | escape }}</h1>
+          {% if section.settings.mode == 'wishlist' and feature_available %}
+            <p>{% if request.locale.iso_code == 'bn' %}আপনার পছন্দের পণ্য এই ব্রাউজারে সংরক্ষিত থাকবে।{% else %}Your saved favourites stay on this browser.{% endif %}</p>
+          {% endif %}
+        </div>
+      </header>
+      <div class="lv-container lv-utility-content">
+    {% else %}
+      <header class="lv-section-heading"><div>
+        {% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+        <h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>
+      </div></header>
+    {% endif %}
+    <div{% if is_page %} class="lv-page-saved-status"{% endif %}><p data-lv-list-status role="status"></p></div>
     <div data-lv-list-content class="{% if section.settings.mode == 'compare' %}lv-comparison-scroll{% else %}lv-saved-grid{% endif %}"{% if section.settings.mode == 'compare' %} tabindex="0" role="region" aria-label="{{ 'lavishta.shopping.comparison' | t | escape }}"{% endif %}></div>
-    <div data-lv-list-empty class="lv-saved-empty" hidden>{% if template.name == 'page' %}<span class="lv-page-empty-icon">{% if section.settings.mode == 'compare' %}{% render 'lv-icon', name: 'compare' %}{% else %}{% render 'lv-icon', name: 'heart' %}{% endif %}</span>{% endif %}<h3>{{ section.settings.empty_heading | escape }}</h3><p>{{ section.settings.empty_text | escape }}</p><a class="lv-button" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.shopping.explore' | t }}</a></div>
-    <noscript><p>{% if request.locale.iso_code == 'bn' %}এই ব্রাউজারের সংরক্ষিত পণ্য দেখতে JavaScript চালু করুন।{% else %}Enable JavaScript to see products saved on this browser.{% endif %}</p><a href="{{ routes.all_products_collection_url }}">{{ 'lavishta.shopping.explore' | t }}</a></noscript>
+    <div data-lv-list-empty class="lv-saved-empty"{% if feature_available %} hidden{% endif %}>
+      {% if is_page %}<span class="lv-page-empty-icon" aria-hidden="true">{% if section.settings.mode == 'compare' %}{% render 'lv-icon', name: 'compare' %}{% else %}{% render 'lv-icon', name: 'heart' %}{% endif %}</span>{% endif %}
+      <{{ empty_heading_tag }}>{% if feature_available %}{{ section.settings.empty_heading | escape }}{% else %}{{ 'content.unavailable' | t }}{% endif %}</{{ empty_heading_tag }}>
+      {% if feature_available and section.settings.empty_text != blank %}<p>{{ section.settings.empty_text | escape }}</p>{% endif %}
+      <a class="lv-button" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.shopping.explore' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
+    </div>
+    {% if feature_available %}<noscript><p>{% if request.locale.iso_code == 'bn' %}এই ব্রাউজারের সংরক্ষিত পণ্য দেখতে JavaScript চালু করুন।{% else %}Enable JavaScript to see products saved on this browser.{% endif %}</p><a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.shopping.explore' | t }}</a></noscript>{% endif %}
+    {% if is_page %}
+      <div class="lv-utility-content__footer">
+        <a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
+      </div>
+      </div>
+    {% endif %}
   </lv-saved-products>
 </div>
 {% schema %}

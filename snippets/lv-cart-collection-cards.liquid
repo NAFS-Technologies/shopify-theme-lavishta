@@ -1,0 +1,39 @@
+{% doc %}
+  Collection links shown when the cart is empty.
+  @param {string} [context] - Use drawer for the single-card carousel.
+{% enddoc %}
+{% if context == 'drawer' %}
+  {% assign collection_handles = 'lavishta-new-arrivals,lavishta-makeup,lavishta-skincare' | split: ',' %}
+{% else %}
+  {% assign collection_handles = 'lavishta-skincare,lavishta-makeup,lavishta-hair-body' | split: ',' %}
+{% endif %}
+{% assign card_count = 0 %}
+{% capture slides %}
+  {% for collection_handle in collection_handles %}
+    {% assign card_collection = collections[collection_handle] %}
+    {% assign card_image = card_collection.featured_image | default: card_collection.products.first.featured_image %}
+    {% if card_collection != blank and card_image != blank %}
+      {% capture card %}
+        <a class="lv-purevea-collection-card" href="{{ card_collection.url }}">
+          <div class="lv-purevea-collection-card__media">
+            {{ card_image | image_url: width: 800 | image_tag: widths: '320, 480, 640, 800', sizes: '(min-width: 750px) 380px, 85vw', loading: 'lazy', alt: '' }}
+          </div>
+          <div class="lv-purevea-collection-card__text">
+            <span>
+              <strong>{{ card_collection.title | escape }}</strong>
+              <small>{{ 'content.item_count' | t: count: card_collection.products_count }}</small>
+            </span>
+            <span class="lv-purevea-collection-card__arrow">{% render 'lv-icon', name: 'arrow' %}</span>
+          </div>
+        </a>
+      {% endcapture %}
+      {% render 'slideshow-slide', index: card_count, children: card, slide_id: collection_handle %}
+      {% assign card_count = card_count | plus: 1 %}
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% if card_count > 0 %}
+  <div class="lv-purevea-collection-rail{% if context == 'drawer' %} lv-purevea-collection-rail--drawer{% endif %}">
+    {% render 'slideshow', slides: slides, slide_count: card_count, show_arrows: true, arrows_position: 'center', animate_arrows: false, icon_shape: 'circle', infinite: false %}
+  </div>
+{% endif %}

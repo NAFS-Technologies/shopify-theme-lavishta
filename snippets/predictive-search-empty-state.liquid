@@ -1,45 +1,34 @@
 {% doc %}
-  Renders the predictive search empty state
+  Renders the curated products that appear before the shopper enters a query.
 
-  @param {number} shadow_opacity - shadow opacity for the empty state container shadow
-  @param {string} products_test_id - a playwright test id, used to differentiate empty state from 'real' search results
-  @param {boolean} [load_empty_state] - Load the empty state or not
-
-  @example
-  {% render 'predictive-search-empty-state', shadow_opacity: 0.1, products_test_id: 'empty-state' %}
+  @param {number} shadow_opacity - Shadow opacity for the results container.
+  @param {string} products_test_id - Test ID to distinguish discovery from live results.
+  @param {string} [result_id] - Instance-specific ID for the initial results.
+  @param {boolean} [load_empty_state] - Whether to render the configured collection.
 {% enddoc %}
 
 <div
-  id="predictive-search-results"
+  id="{{ result_id | default: 'predictive-search-results' }}"
   class="predictive-search-dropdown"
-  role="listbox"
-  aria-expanded="true"
   style="--color-shadow: rgb(var(--color-foreground-rgb) / {{ shadow_opacity }});"
 >
   {% if load_empty_state %}
-    <div class="predictive-search-results__inner">
+    <div class="predictive-search-results__inner" data-search-discovery-results>
       {% liquid
         assign collection = settings.empty_state_collection
-        assign default_title = 'content.search_results_resource_products' | t
-        assign title = settings.empty_state_collection.title | default: default_title
+        assign title = 'You might like'
+        if request.locale.iso_code == 'bn'
+          assign title = 'আপনার পছন্দ হতে পারে'
+        endif
       %}
-      {% if collection != blank %}
-      {% paginate collection.products by 4 %}
-        {% assign products = collection.products %}
-        {% comment %} Only show products section if there are products to display {% endcomment %}
-        {% if products.size > 0 %}
-          {% render 'predictive-search-products-list',
-            products_test_id: products_test_id,
-            title: title,
-            products: products,
-            limit: 4
-          %}
-        {% else %}
-          <div class="predictive-search-results__no-results">
-            <p>{{ 'content.no_products_found' | t }}</p>
-          </div>
-        {% endif %}
-      {% endpaginate %}
+      {% if collection.products.size > 0 %}
+        {% render 'predictive-search-products-list',
+          products_test_id: products_test_id,
+          title: title,
+          products: collection.products,
+          product_controls: true,
+          limit: 4
+        %}
       {% endif %}
     </div>
   {% endif %}

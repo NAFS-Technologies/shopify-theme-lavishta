@@ -6,6 +6,7 @@
   {%- content_for 'block',
     type: '_product-media-gallery',
     id: 'media-gallery',
+    full_product_page: true,
     closest.product: closest.product
   -%}
 {% endcapture %}
@@ -36,16 +37,19 @@
 
   <sticky-add-to-cart
     class="sticky-add-to-cart"
+    data-add-to-cart-animation="{{ settings.add_to_cart_animation }}"
     data-variant-available="{{ current_variant.available }}"
     data-product-id="{{ product.id }}"
     data-current-variant-id="{{ current_variant.id }}"
     data-initial-quantity="{{ initial_quantity }}"
     data-default-variant-title="{{ 'products.product.default_title' | t }}"
+    data-cart-error-message="{{ 'products.product.add_to_cart_error' | t | escape }}"
   >
     <div
       class="sticky-add-to-cart__bar color-custom-popover"
       data-stuck="false"
       ref="stickyBar"
+      inert
       role="region"
       aria-label="{{ 'products.product.sticky_add_to_cart' | t }}"
     >
@@ -94,7 +98,7 @@
           class="sticky-add-to-cart__title"
           data-testid="sticky-product-title"
         >
-          {{ product.title | escape }}
+          {% render 'lv-display-title', product: product %}
         </p>
         <div
           class="sticky-add-to-cart__variant"
@@ -116,7 +120,7 @@
         class="sticky-add-to-cart__price"
         data-testid="sticky-price-display"
       >
-        {% render 'price', product_resource: product, show_sale_price_first: true %}
+        {% render 'price', product_resource: product, show_sale_price_first: false %}
       </div>
 
       <button
@@ -124,6 +128,9 @@
         class="sticky-add-to-cart__button add-to-cart-button button"
         ref="addToCartButton"
         on:click="/handleAddToCartClick"
+        {% if current_variant.available %}
+          aria-label="{{ 'products.product.add_to_cart' | t | escape }}"
+        {% endif %}
         {% unless current_variant.available %}
           disabled
         {% endunless %}
@@ -139,7 +146,7 @@
           <span class="add-to-cart-text__content">
             <span>
               {%- if current_variant.available -%}
-                {{- 'products.product.add_to_cart' | t -}}
+                {{- 'actions.add' | t -}}
               {%- elsif current_variant == blank -%}
                 {{- 'products.product.unavailable' | t -}}
               {%- else -%}
@@ -166,6 +173,7 @@
           </span>
         </span>
       </button>
+      <p class="sticky-add-to-cart__error" ref="cartError" role="status"></p>
     </div>
   </sticky-add-to-cart>
 
@@ -288,6 +296,26 @@
   .sticky-add-to-cart__button {
     height: var(--height-buy-buttons);
     position: relative;
+  }
+
+  .sticky-add-to-cart__button[aria-busy='true'] {
+    opacity: 0.65;
+    cursor: progress;
+  }
+
+  .sticky-add-to-cart__error {
+    position: absolute;
+    inset: auto 0 100%;
+    margin: 0 0 4px;
+    padding: 10px 12px;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    background: var(--color-background);
+    color: var(--color-error);
+  }
+
+  .sticky-add-to-cart__error:empty {
+    display: none;
   }
 
   /* Mobile adjustments */

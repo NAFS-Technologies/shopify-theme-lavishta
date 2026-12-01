@@ -7,8 +7,8 @@ import { Liquid } from 'liquidjs';
 const source = await readFile(new URL('../assets/lavishta-home.js', import.meta.url), 'utf8');
 const tabsLiquid = (await readFile(new URL('../sections/lv-product-tabs.liquid', import.meta.url), 'utf8')).split('{% schema %}')[0];
 
-function heroMarkup({ count = 4, autoplay = true } = {}) {
-  return `<lv-hero data-autoplay="${autoplay}" data-interval="7000">
+function heroMarkup({ count = 4, autoplay = true, fade = false } = {}) {
+  return `<lv-hero data-autoplay="${autoplay}" data-interval="7000"${fade ? ' data-lv-hero-effect="fade"' : ''}>
     <div data-lv-hero-track>${Array.from({ length: count }, (_, index) => `<div data-lv-hero-slide><a href="/products/item-${index}">Item ${index}</a></div>`).join('')}</div>
     <div data-lv-hero-controls hidden>
       ${Array.from({ length: count }, (_, index) => `<button data-lv-hero-go="${index}" aria-pressed="false">Slide ${index + 1}</button>`).join('')}
@@ -22,7 +22,7 @@ function heroMarkup({ count = 4, autoplay = true } = {}) {
  * Real jsdom custom elements and DOM events; only layout, observers, and time are
  * controlled because jsdom does not implement browser layout or native scrolling.
  */
-function environment(markup, { reducedMotion = false, designMode = false } = {}) {
+function environment(markup, { reducedMotion = false, designMode = false, purevea = false } = {}) {
   const dom = new JSDOM(`<!doctype html><html><body>${markup}<button id="outside">Outside</button></body></html>`, {
     url: 'https://lavishta.example/', runScripts: 'outside-only', pretendToBeVisual: true,
   });
@@ -68,6 +68,7 @@ function environment(markup, { reducedMotion = false, designMode = false } = {})
       track.dispatchEvent(new window.Event('scroll'));
     };
   }
+  if (purevea) document.body.classList.add('lv-purevea');
   window.eval(source);
   const flushFrames = () => {
     while (frames.size) {
@@ -136,6 +137,31 @@ test('hero autoplay advances at the configured interval, wraps, and exposes only
     env.advance(21000);
     assert.equal(env.track.scrollLeft, 0, 'The fourth transition wraps to the first slide');
     assert.equal(env.timers.size, 1, 'Only one pending advance remains');
+  } finally { env.close(); }
+});
+
+test('homepage fade advances without scrolling and shares active controls across touch and autoplay', () => {
+  const env = environment(heroMarkup({ fade: true }), { purevea: true });
+  try {
+    const slides = [...env.track.children];
+    const active = () => slides.findIndex((slide) => slide.classList.contains('is-active'));
+    const pointer = (type, x, y) => Object.assign(new env.window.Event(type, { bubbles: true }), {
+      pointerId: 1, pointerType: 'touch', clientX: x, clientY: y,
+    });
+    assert.equal(active(), 0);
+    env.advance(7000);
+    assert.equal(active(), 1);
+    assert.equal(slides[0].inert, true);
+    assert.equal(env.document.querySelector('[data-lv-hero-go="1"]').getAttribute('aria-pressed'), 'true');
+    slides[1].dispatchEvent(pointer('pointerdown', 100, 100));
+    env.document.dispatchEvent(pointer('pointerup', 95, 170));
+    assert.equal(active(), 1, 'Vertical swipes leave the current slide in place');
+    slides[1].dispatchEvent(pointer('pointerdown', 120, 100));
+    env.document.dispatchEvent(pointer('pointerup', 60, 110));
+    assert.equal(active(), 2);
+    env.click('[data-lv-hero-go="0"]');
+    assert.equal(active(), 0);
+    assert.deepEqual(env.scrolls, []);
   } finally { env.close(); }
 });
 

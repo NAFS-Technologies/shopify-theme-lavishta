@@ -25,6 +25,9 @@
   elsif section.settings.enable_transparent_header_collection and template.name == 'collection'
     assign transparent = 'always'
     assign transparent_text_color_setting = section.settings.text_color_transparent_collection
+  elsif section.settings.enable_transparent_header_directory and request.page_type == 'list-collections' and settings.lv_menu_feature_image != blank
+    assign transparent = 'always'
+    assign transparent_text_color_setting = section.settings.text_color_transparent_collection | default: '#ffffff'
   endif
 
   if section.settings.enable_sticky_header == 'always'
@@ -369,8 +372,8 @@
     data-header-rows="single"
   {% endif %}
   style="
-    --color-background-top-row: rgba({{ section.settings.background_color_top.rgba | default: settings.page_background_color.rgba }});
-    --color-background-bottom-row: rgba({{ section.settings.background_color_bottom.rgba | default: settings.page_background_color.rgba }});
+    --color-background-top-row: {% if top_row_color != blank %}rgba({{ top_row_color.rgba }}){% else %}var(--lv-header-background, rgba({{ settings.page_background_color.rgba }})){% endif %};
+    --color-background-bottom-row: {% if bottom_row_color != blank %}rgba({{ bottom_row_color.rgba }}){% else %}var(--lv-header-background, rgba({{ settings.page_background_color.rgba }})){% endif %};
     {% if transparent and text_color_transparent != blank %}
       --color-transparent-text: {{ text_color_transparent }};
       --color-transparent-text-rgb: {{ text_color_transparent.rgb }};
@@ -394,15 +397,18 @@
      * The browser can paint while the rest of the page is still loading. Without a menu style, that
      * first frame shows the drawer layout and the mobile navigation bar on desktop, and the
      * pre-paint header measurement in layout/theme.liquid includes the navigation bar.
-     * The overflow list is not parsed yet, so only touch support decides the style here.
+     * The overflow list is not parsed yet, so only device input decides the style here.
      * Mimics setHeaderMenuStyle() in utilities.js
      */
     (function setHeaderMenuStyle() {
       const headerComponent = document.currentScript?.parentElement;
       if (!headerComponent) return;
 
-      const isTouchDevice = 'ontouchstart' in window && navigator.maxTouchPoints > 0;
-      headerComponent.dataset.menuStyle = isTouchDevice ? 'drawer' : 'menu';
+      const editorial = headerComponent.hasAttribute('data-lv-navigation') && document.body.classList.contains('lv-purevea');
+      const useDrawer = editorial
+        ? matchMedia('(hover: none)').matches
+        : 'ontouchstart' in window && navigator.maxTouchPoints > 0;
+      headerComponent.dataset.menuStyle = useDrawer ? 'drawer' : 'menu';
     })();
   </script>
   <div class="header__underlay header__underlay-closed"></div>
@@ -1272,7 +1278,7 @@
   }
 {% endstylesheet %}
 
-{% unless request.design_mode %}
+{% unless request.design_mode or settings.lv_custom_navigation %}
   <script type="module">
     import { hydrate } from '@theme/section-hydration';
     const url = new URL(window.location.href);
@@ -1850,6 +1856,12 @@
       "label": "t:settings.text_color_transparent",
       "placeholder": "t:settings.default",
       "visible_if": "{{ section.settings.enable_transparent_header_collection }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_transparent_header_directory",
+      "label": "Transparent header over collection directory photo",
+      "default": true
     }
   ],
   "presets": []

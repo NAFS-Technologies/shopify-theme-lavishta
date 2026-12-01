@@ -1,5 +1,22 @@
-{% assign title_product = closest.product | default: product %}
-{% if title_product != blank %}<h1 class="lv-pdp-title" {{ block.shopify_attributes }}>{% render 'lv-display-title', product: title_product %}</h1>{% endif %}
+{% liquid
+  assign title_product = closest.product | default: product
+  assign title_variant = title_product.selected_or_first_available_variant
+  assign discount = 0
+  if title_variant.compare_at_price > title_variant.price
+    assign discount = title_variant.compare_at_price | minus: title_variant.price | times: 100.0 | divided_by: title_variant.compare_at_price | round
+  endif
+%}
+{% if title_product != blank %}
+  <div class="lv-pdp-heading" {{ block.shopify_attributes }}>
+    <span class="lv-pdp-discount" data-lv-pdp-discount{% if discount <= 0 %} hidden{% endif %}>
+      {% if discount > 0 %}
+        <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.3 0 1 7h4l-.4 5L11 4.4H7.1z"/></svg>
+        {{ discount }}{% if request.locale.iso_code == 'bn' %}% ছাড়{% else %}% Off{% endif %}
+      {% endif %}
+    </span>
+    <h1 class="lv-pdp-title">{% render 'lv-display-title', product: title_product %}</h1>
+  </div>
+{% endif %}
 {% schema %}
 {"name":"Lavishta product title","tag":null,"settings":[],"presets":[{"name":"Lavishta product title"}]}
 {% endschema %}

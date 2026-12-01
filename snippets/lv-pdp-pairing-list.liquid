@@ -1,0 +1,62 @@
+{% doc %}
+  Renders compact product rows from the Shopify complementary recommendation response.
+  @param {object} products - List of Shopify complementary products.
+{% enddoc %}
+
+<ul class="lv-pdp-pairings__list list-unstyled" role="list" data-lv-pairings-list>
+  {% for pairing in products %}
+    {% liquid
+      assign variant = pairing.selected_or_first_available_variant
+      assign standard_purchase = true
+      if pairing.gift_card? or pairing.requires_selling_plan or pairing.selling_plan_groups.size > 0
+        assign standard_purchase = false
+      endif
+    %}
+    <li class="lv-pdp-pairings__row">
+      <a class="lv-pdp-pairings__product" href="{{ pairing.url | escape }}">
+        {% if pairing.featured_image != blank %}
+          <span class="lv-pdp-pairings__photo">
+            {{ pairing.featured_image | image_url: width: 270 | image_tag: widths: '90, 180, 270', sizes: '(max-width: 749px) 72px, 90px', loading: 'lazy', alt: '' }}
+          </span>
+        {% endif %}
+        <div class="lv-pdp-pairings__details">
+          <span class="lv-pdp-pairings__name">{% render 'lv-display-title', product: pairing %}</span>
+          <div class="lv-pdp-pairings__price">
+            <span class="price">
+              {% if pairing.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}
+              <bdi>{% render 'lv-money', amount: pairing.price %}</bdi>
+            </span>
+            {% if pairing.price_varies == false and pairing.compare_at_price_varies == false and pairing.compare_at_price > pairing.price %}
+              <s class="compare-at-price">
+                <span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>
+                <bdi>{% render 'lv-money', amount: pairing.compare_at_price %}</bdi>
+              </s>
+            {% endif %}
+          </div>
+        </div>
+      </a>
+      {% if standard_purchase and pairing.variants_count == 1 and pairing.available and variant.available %}
+        {% assign form_id = 'product-' | append: pairing.id %}
+        {% form 'product', pairing, id: form_id, class: 'lv-pdp-pairings__form', data-lv-product-form: '' %}
+          <input type="hidden" name="id" value="{{ variant.id }}">
+          <input type="hidden" name="quantity" value="{{ variant.quantity_rule.min | default: 1 }}">
+          <span class="lv-pdp-pairings__control">
+            <button type="submit" name="add" class="lv-pdp-pairings__action" aria-label="{{ 'lavishta.shopping.add_product' | t: title: pairing.title | escape_once }}"></button>
+            {{ 'icon-add-to-cart.svg' | inline_asset_content }}
+          </span>
+          <p class="lv-pdp-pairings__error" data-lv-form-error role="alert" hidden></p>
+        {% endform %}
+      {% elsif pairing.available %}
+        {% assign action_label = 'lavishta.shopping.view_product' | t %}
+        {% if standard_purchase and settings.lv_quick_view %}{% assign action_label = 'lavishta.shopping.choose_options' | t %}{% endif %}
+        <a class="lv-pdp-pairings__action" href="{{ pairing.url | escape }}"
+          {% if standard_purchase and settings.lv_quick_view %}data-lv-quick-view="{{ pairing.handle | escape }}" aria-haspopup="dialog"{% endif %}
+          aria-label="{{ action_label | escape_once }}: {{ pairing.title | escape_once }}">
+          {% if standard_purchase and settings.lv_quick_view %}{% render 'lv-icon', name: 'bag' %}{% else %}{% render 'lv-icon', name: 'arrow' %}{% endif %}
+        </a>
+      {% else %}
+        <span class="lv-pdp-pairings__sold">{{ 'blocks.sold_out' | t }}</span>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>

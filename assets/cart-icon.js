@@ -1,5 +1,5 @@
 import { Component } from '@theme/component';
-import { onAnimationEnd } from '@theme/utilities';
+import { onAnimationEnd, prefersReducedMotion } from '@theme/utilities';
 import { StandardEvents, CartLinesUpdateEvent } from '@shopify/events';
 
 /**
@@ -9,6 +9,7 @@ import { StandardEvents, CartLinesUpdateEvent } from '@shopify/events';
  * @property {HTMLElement} cartBubble - The cart bubble element.
  * @property {HTMLElement} cartBubbleText - The cart bubble text element.
  * @property {HTMLElement} cartBubbleCount - The cart bubble count element.
+ * @property {HTMLElement | undefined} cartBubbleAccessibleCount - The full count for assistive technology.
  *
  * @extends {Component<Refs>}
  */
@@ -23,11 +24,18 @@ class CartIcon extends Component {
 
   /** @type {number} */
   get currentCartCount() {
-    return parseInt(this.refs.cartBubbleCount.textContent ?? '0', 10);
+    const { cartBubbleCount } = this.refs;
+    return parseInt(cartBubbleCount.dataset.cartCount ?? cartBubbleCount.textContent ?? '0', 10);
   }
 
   set currentCartCount(value) {
-    this.refs.cartBubbleCount.textContent = value < 100 ? String(value) : '';
+    const { cartBubble, cartBubbleCount, cartBubbleAccessibleCount } = this.refs;
+    cartBubbleCount.dataset.cartCount = String(value);
+    cartBubbleCount.textContent = value < 100 ? String(value) : '';
+    cartBubble.toggleAttribute('data-maintain-ratio', value < 100);
+    if (cartBubbleAccessibleCount) {
+      cartBubbleAccessibleCount.textContent = `${cartBubbleAccessibleCount.dataset.countLabel}: ${value}`;
+    }
   }
 
   connectedCallback() {
@@ -69,11 +77,12 @@ class CartIcon extends Component {
   onCartUpdate = (event) => {
     event.promise
       ?.then(({ cart, detail }) => {
-        const itemCount = cart?.totalQuantity ?? detail?.itemCount ?? 0;
+        const itemCount = cart?.totalQuantity ?? (detail?.didError ? undefined : detail?.itemCount);
+        if (!this.isConnected || !Number.isInteger(itemCount) || itemCount < 0) return;
 
         this.#cartRenderRevision += 1;
         this.#historyCartController?.abort();
-        this.renderCartBubble(itemCount);
+        this.renderCartBubble(itemCount, event.action === 'add' && !detail?.didError && !detail?.cartFeedbackShown);
       })
       .catch((error) => {
         if (error?.name !== 'AbortError') console.warn('[cart-icon] Event promise rejected:', error);
@@ -86,8 +95,11 @@ class CartIcon extends Component {
    * @param {boolean} [animate=true] - Whether to animate the bubble.
    */
   renderCartBubble = async (itemCount, animate = true) => {
-    this.refs.cartBubbleCount.classList.toggle('hidden', itemCount === 0);
-    this.refs.cartBubble.classList.toggle('visually-hidden', itemCount === 0);
+    const previousCount = this.currentCartCount;
+    const hideEmpty = itemCount === 0 && !this.hasAttribute('data-show-empty-count');
+    this.refs.cartBubbleCount.classList.toggle('hidden', hideEmpty);
+    this.refs.cartBubble.classList.toggle('visually-hidden', hideEmpty);
+    this.refs.cartBubble.classList.remove('cart-bubble--animating');
 
     this.currentCartCount = itemCount;
 
@@ -101,16 +113,18 @@ class CartIcon extends Component {
       })
     );
 
-    if (!animate || itemCount === 0) return;
+    if (!animate || itemCount <= previousCount || this.dataset.addToCartAnimation !== 'true' || prefersReducedMotion()) return;
 
-    // Ensure element is visible before starting animation
-    // Use requestAnimationFrame to ensure the browser sees the state change
+    const revision = this.#cartRenderRevision;
     await new Promise((resolve) => requestAnimationFrame(resolve));
+    if (!this.isConnected || revision !== this.#cartRenderRevision || prefersReducedMotion()) return;
 
     this.refs.cartBubble.classList.add('cart-bubble--animating');
     await onAnimationEnd(this.refs.cartBubbleText);
 
-    this.refs.cartBubble.classList.remove('cart-bubble--animating');
+    if (this.isConnected && revision === this.#cartRenderRevision) {
+      this.refs.cartBubble.classList.remove('cart-bubble--animating');
+    }
   };
 
   /**
@@ -125,7 +139,7 @@ class CartIcon extends Component {
     // If no session storage data, nothing to check
     if (sessionStorageCount === null) return;
 
-    const visibleCount = this.refs.cartBubbleCount.textContent;
+    const visibleCount = String(this.currentCartCount);
 
     try {
       const { value, timestamp } = JSON.parse(sessionStorageCount);

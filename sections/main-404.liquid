@@ -3,13 +3,21 @@
     render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
   endif
 %}
+{% if settings.lv_breadcrumbs %}
+  <nav class="lv-container lv-breadcrumbs" aria-label="{% if request.locale.iso_code == 'bn' %}অবস্থান{% else %}Breadcrumb{% endif %}">
+    <ol role="list">
+      <li><a href="{{ routes.root_url }}">{{ 'lavishta.navigation.home' | t }}</a></li>
+      <li aria-current="page"><span>404</span></li>
+    </ol>
+  </nav>
+{% endif %}
 
 <div
   class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
 ></div>
 <div
   class="
-    section section--{{ section.settings.section_width }}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}
+    section section--{{ section.settings.section_width }} lv-native-error{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}
     {% if section.settings.section_height != "" %} {{ section.settings.section_height | prepend: "section--height-" }}{% endif %}
   "
 >
@@ -27,6 +35,7 @@
         {% render 'spacing-style', settings: section.settings %}
       "
     >
+      <span class="lv-native-error__status" aria-hidden="true">404</span>
       {% content_for 'blocks' %}
     </div>
   </div>

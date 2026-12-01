@@ -14,6 +14,7 @@
           {% if target != blank %}<a class="lv-discovery-link" href="{{ target }}">{% else %}<div class="lv-discovery-link">{% endif %}
           {% if art != blank %}{{ art | image_url: width: 480 | image_tag: loading: 'lazy', widths: '160, 240, 360, 480', sizes: '(min-width: 990px) 160px, 35vw', class: 'lv-discovery-link__image', alt: '' }}{% endif %}
           <span>{{ block.settings.title | default: block.settings.collection.title | escape }}</span>
+          {% if target != blank %}{% render 'lv-icon', name: 'arrow' %}{% endif %}
           {% if target != blank %}</a>{% else %}<small>Choose a collection or link.</small></div>{% endif %}
         </li>
       {% endif %}

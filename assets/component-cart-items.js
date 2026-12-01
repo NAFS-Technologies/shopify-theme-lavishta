@@ -22,6 +22,12 @@ import {
 
 /** @typedef {import('./utilities').TextComponent} TextComponent */
 
+function cartUpdateErrorMessage() {
+  return document.documentElement.lang.toLowerCase().split('-')[0] === 'bn'
+    ? 'ব্যাগ আপডেট করা যায়নি।'
+    : 'Could not update your bag.';
+}
+
 /**
  * A custom element that displays a cart items component.
  *
@@ -74,7 +80,6 @@ export class CartItemsComponent extends createViewEventElement(Component) {
    * Refreshes this section when a cart AJAX response cannot include rendered section HTML.
    * @param {Object} [options] - Additional section morph options.
    * @param {boolean} [options.injectStylesheet]
-   * @param {(html: string) => boolean} [options.shouldRender] - Return false to keep the current section.
    */
   async #refreshCartSection(options = {}) {
     try {
@@ -278,6 +283,7 @@ export class CartItemsComponent extends createViewEventElement(Component) {
    * @param {string} config.action - The action.
    */
   async updateQuantity(config) {
+    const { line, quantity } = config;
     const cartPerformaceUpdateMarker = cartPerformance.createStartingMarker(`${config.action}:user-action`);
     const deferredUpdatePromise = CartLinesUpdateEvent.createPromise();
     let rejected = false;
@@ -287,11 +293,11 @@ export class CartItemsComponent extends createViewEventElement(Component) {
       completeQuantityUpdate = () => resolve(rejected);
     });
     CartItemsComponent.#pendingQuantityUpdates.add(quantityUpdate);
+    let lineId = '';
 
     try {
       this.#disableCartItems();
 
-      const { line, quantity } = config;
       const { cartTotal } = this.refs;
 
       const cartItemsComponents = document.querySelectorAll('cart-items-component');
@@ -306,7 +312,7 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         sectionRenderer.abortRender(sectionId);
       }
 
-      const lineId = this.refs.cartItemRows[line - 1]?.dataset.key ?? '';
+      lineId = this.refs.cartItemRows[line - 1]?.dataset.key ?? '';
       const body = JSON.stringify({
         ...(lineId ? { id: lineId } : { line }),
         quantity: quantity,
@@ -332,9 +338,12 @@ export class CartItemsComponent extends createViewEventElement(Component) {
       resetShimmer(this);
 
       if (parsedResponseText.errors || !response.ok) {
-        this.#handleCartError(line, {errors:parsedResponseText.errors || parsedResponseText.description || parsedResponseText.message || 'Could not update cart'});
+        const message = [parsedResponseText.errors, parsedResponseText.description, parsedResponseText.message].find(
+          (text) => typeof text === 'string' && text.trim()
+        ) || cartUpdateErrorMessage();
         rejected = true;
-        deferredUpdatePromise.reject(new Error(parsedResponseText.errors || 'Could not update cart'));
+        this.#handleCartError(line, message);
+        deferredUpdatePromise.reject(new Error(message));
         return;
       }
 
@@ -358,9 +367,7 @@ export class CartItemsComponent extends createViewEventElement(Component) {
           },
         });
 
-        // While Check out waits, a failed edit keeps the typed quantity, so the resumed form post carries it.
-        const failedEdit = !response.ok && quantity > 0;
-        await this.#refreshCartSection({ shouldRender: () => !failedEdit || !CartItemsComponent.#checkoutHolds });
+        await this.#refreshCartSection();
         return parsedResponseText;
       }
 
@@ -392,14 +399,13 @@ export class CartItemsComponent extends createViewEventElement(Component) {
       rejected = true;
       console.error(error);
       deferredUpdatePromise.reject(error);
+      resetShimmer(this);
       await this.#refreshCartSection();
-
-      this.dispatchEvent(
-        new CartErrorEvent({
-          error: error?.message || 'Failed to update cart',
-          code: 'SERVICE_UNAVAILABLE',
-        })
-      );
+      // Render the error after refresh, which replaces the live error markup.
+      const refreshedLine = lineId
+        ? (this.refs.cartItemRows?.findIndex((row) => row.dataset.key === lineId) ?? -1) + 1
+        : line;
+      this.#handleCartError(refreshedLine, cartUpdateErrorMessage(), 'SERVICE_UNAVAILABLE');
     } finally {
       try {
         this.#enableCartItems();
@@ -415,8 +421,7 @@ export class CartItemsComponent extends createViewEventElement(Component) {
    * Check out waits for a pending quantity save. A quantity edit saves through Ajax after a short wait. A form post
    * at the same time makes iOS Safari cancel the save, and the store answers the post with no page and no message.
    * This flushes the wait, cancels the post, and awaits the save. A rejected quantity shows its error on the line
-   * (updateQuantity), and the buyer stays on the cart. Any other result resumes the post. A failed save keeps the
-   * typed quantity in its field (updateQuantity), so the store checks it on the post.
+   * (updateQuantity), and the buyer stays on the cart. A successful save resumes the post.
    * The wait saves only the latest edit. With unsaved edits on two or more lines, the post goes at once, as before,
    * so that it carries every typed quantity.
    * While Check out waits, this cancels a new submit, so the wait resumes the post once. After a rejection, a keyboard
@@ -439,10 +444,11 @@ export class CartItemsComponent extends createViewEventElement(Component) {
     }
     if (edited > 1) return;
 
-    // A keyboard submit leaves the focus in an edited field. The blur queues its save.
+    // A keyboard submit leaves focus in the quantity field. Blur queues any
+    // genuine change, including a return to the value before a pending save.
     const active = document.activeElement;
     const blurred =
-      active instanceof HTMLInputElement && event.target.contains(active) && active.value !== active.defaultValue
+      active instanceof HTMLInputElement && active.name === 'updates[]' && event.target.contains(active)
         ? active
         : null;
     blurred?.blur();
@@ -477,30 +483,36 @@ export class CartItemsComponent extends createViewEventElement(Component) {
   /**
    * Handles the cart error.
    * @param {number} line - The line.
-   * @param {Object} parsedResponseText - The parsed response text.
-   * @param {string} parsedResponseText.errors - The errors.
+   * @param {string} message - The message shown to the shopper.
+   * @param {'INVALID' | 'SERVICE_UNAVAILABLE'} [code] - The error event code.
    */
-  #handleCartError = (line, parsedResponseText) => {
-    const quantitySelector = this.refs.quantitySelectors[line - 1];
+  #handleCartError = (line, message, code = 'INVALID') => {
+    const quantitySelector = this.refs.quantitySelectors?.[line - 1];
     const quantityInput = quantitySelector?.querySelector('input');
-
-    if (!quantityInput) throw new Error('Quantity input not found');
-
-    quantityInput.value = quantityInput.defaultValue;
+    if (quantityInput) quantityInput.value = quantityInput.defaultValue;
 
     const cartItemError = this.refs[`cartItemError-${line}`];
     const cartItemErrorContainer = this.refs[`cartItemErrorContainer-${line}`];
 
-    if (!(cartItemError instanceof HTMLElement)) throw new Error('Cart item error not found');
-    if (!(cartItemErrorContainer instanceof HTMLElement)) throw new Error('Cart item error container not found');
-
-    cartItemError.textContent = parsedResponseText.errors;
-    cartItemErrorContainer.classList.remove('hidden');
+    if (cartItemError instanceof HTMLElement && cartItemErrorContainer instanceof HTMLElement) {
+      cartItemError.textContent = message;
+      cartItemErrorContainer.classList.remove('hidden');
+    } else {
+      let alert = this.querySelector('[data-lv-cart-save-error]');
+      if (!alert) {
+        alert = document.createElement('p');
+        alert.className = 'cart-item__error';
+        alert.setAttribute('data-lv-cart-save-error', '');
+        alert.setAttribute('role', 'alert');
+        this.prepend(alert);
+      }
+      alert.textContent = message;
+    }
 
     this.dispatchEvent(
       new CartErrorEvent({
-        error: parsedResponseText.errors || 'Cart update failed',
-        code: 'INVALID',
+        error: message,
+        code,
       })
     );
   };

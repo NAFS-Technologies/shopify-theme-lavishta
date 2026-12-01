@@ -7,6 +7,7 @@
 {% enddoc %}
 {%- liquid
   assign chosen_variant = product.selected_or_first_available_variant
+  assign escaped_comma = '%5C%2C' | url_decode
   assign purchasable = product.available
   if product.requires_selling_plan or product.selling_plan_groups.size > 0 or product.gift_card? or product.variants_count > 100
     assign purchasable = false
@@ -29,14 +30,18 @@
   </div>
   <p class="lv-bundle-item__vendor">{{ product.vendor | escape }}</p>
   <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+  {% if template.name == 'page' and chosen_variant != blank %}
+    <p class="lv-bundle-item__price" data-lv-bundle-price>{{ chosen_variant.price | money | strip_html | escape }}</p>
+  {% endif %}
   {%- if purchasable -%}
     <label class="lv-bundle-item__label" for="{{ item_id }}-variant">{% if product.has_only_default_variant %}{{ 'lavishta.shopping.product' | t }}{% else %}{{ 'lavishta.shopping.choose_options' | t }}{% endif %}</label>
     <select id="{{ item_id }}-variant" data-lv-variant>
       {%- for variant in product.variants -%}
         {% assign variant_available = variant.available %}
         {% if sample %}{% if variant.quantity_rule.min > 1 or variant.quantity_rule.increment > 1 %}{% assign variant_available = false %}{% endif %}{% endif %}
-        <option value="{{ variant.id }}"{% if variant.id == chosen_variant.id %} selected{% endif %}{% unless variant_available %} disabled{% endunless %} data-price="{{ variant.price }}" data-min="{{ variant.quantity_rule.min | default: 1 }}" data-increment="{{ variant.quantity_rule.increment | default: 1 }}" data-max="{% if sample %}1{% else %}{{ variant.quantity_rule.max }}{% endif %}">
-          {% if product.has_only_default_variant %}{% assign standard = 'lavishta.shopping.standard' | t %}{{ product.metafields.lavishta.volume.value | default: standard | escape }}{% else %}{{ variant.title | escape }}{% endif %} · {{ variant.price | money | strip_html }}{% unless variant_available %} · {{ 'lavishta.shopping.sold_out' | t }}{% endunless %}
+        {% assign price_label = variant.price | money | strip_html %}
+        <option value="{{ variant.id }}"{% if variant.id == chosen_variant.id %} selected{% endif %}{% unless variant_available %} disabled{% endunless %} data-price="{{ variant.price }}"{% if template.name == 'page' %} data-price-label="{{ price_label | escape }}"{% endif %} data-min="{{ variant.quantity_rule.min | default: 1 }}" data-increment="{{ variant.quantity_rule.increment | default: 1 }}" data-max="{% if sample %}1{% else %}{{ variant.quantity_rule.max }}{% endif %}">
+          {% if product.has_only_default_variant %}{% assign standard = 'lavishta.shopping.standard' | t %}{{ product.metafields.lavishta.volume.value | default: standard | escape }}{% else %}{{ variant.title | replace: escaped_comma, ', ' | escape }}{% endif %} · {{ price_label | escape }}{% unless variant_available %} · {{ 'lavishta.shopping.sold_out' | t }}{% endunless %}
         </option>
       {%- endfor -%}
     </select>

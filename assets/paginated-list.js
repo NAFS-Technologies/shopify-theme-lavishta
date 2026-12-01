@@ -121,6 +121,7 @@ export default class PaginatedList extends Component {
    * @param {"previous" | "next"} type
    */
   async #fetchPage(type) {
+    if (this.matches('results-list[infinite-scroll="false"]')) return;
     const page = this.#getPage(type);
 
     if (!page || !this.#shouldUsePage(page)) return;
@@ -149,6 +150,7 @@ export default class PaginatedList extends Component {
   }
 
   async #renderNextPage() {
+    if (this.getAttribute('aria-busy') === 'true') return;
     const generation = this.#catalogGeneration;
     if (this.#rendering.get('next') === generation) return;
     this.#rendering.set('next',generation);
@@ -169,16 +171,16 @@ export default class PaginatedList extends Component {
         if (!nextPageItemElements) return;
       }
 
-      if (generation !== this.#catalogGeneration || !this.isConnected || this.refs.grid !== grid) return;
+      if (generation !== this.#catalogGeneration || !this.isConnected || this.refs.grid !== grid || this.getAttribute('aria-busy') === 'true') return;
       grid.append(...nextPageItemElements);
 
       this.#aspectRatioHelper?.processNewElements();
 
       await yieldToMainThread();
 
-      if (generation !== this.#catalogGeneration || !this.isConnected) return;
-      // Mobile catalog browsing is one history entry, not one entry per appended page.
-      if (!this.matches('results-list') || !window.matchMedia('(max-width: 749px)').matches) history.pushState('', '', nextPage.url.toString());
+      if (generation !== this.#catalogGeneration || !this.isConnected || this.getAttribute('aria-busy') === 'true') return;
+      // Catalog cards record their page on navigation. Appended rows stay in the current entry.
+      if (!this.matches('results-list')) history.pushState('', '', nextPage.url.toString());
 
       requestIdleCallback(() => {
         this.#fetchPage('next');
@@ -187,6 +189,7 @@ export default class PaginatedList extends Component {
   }
 
   async #renderPreviousPage() {
+    if (this.getAttribute('aria-busy') === 'true') return;
     const generation = this.#catalogGeneration;
     if (this.#rendering.get('previous') === generation) return;
     this.#rendering.set('previous',generation);
@@ -206,7 +209,7 @@ export default class PaginatedList extends Component {
         if (!previousPageItemElements) return;
       }
 
-      if (generation !== this.#catalogGeneration || !this.isConnected || this.refs.grid !== grid) return;
+      if (generation !== this.#catalogGeneration || !this.isConnected || this.refs.grid !== grid || this.getAttribute('aria-busy') === 'true') return;
       // Store the current scroll position and height of the first element
       const currentScrollTop = getScrollTop();
       const firstElement = grid.firstElementChild;
@@ -229,9 +232,8 @@ export default class PaginatedList extends Component {
 
       await yieldToMainThread();
 
-      if (generation !== this.#catalogGeneration || !this.isConnected) return;
-      // Mobile catalog browsing is one history entry, not one entry per appended page.
-      if (!this.matches('results-list') || !window.matchMedia('(max-width: 749px)').matches) history.pushState('', '', previousPage.url.toString());
+      if (generation !== this.#catalogGeneration || !this.isConnected || this.getAttribute('aria-busy') === 'true') return;
+      if (!this.matches('results-list')) history.pushState('', '', previousPage.url.toString());
 
       requestIdleCallback(() => {
         this.#fetchPage('previous');

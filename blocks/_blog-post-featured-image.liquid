@@ -5,6 +5,10 @@
 {% liquid
   assign block_settings = block.settings
   assign image = closest.article.image
+  assign image_sizes = '(min-width: 990px) 890px, calc(100vw - 32px)'
+  if section.settings.article_layout == 'split'
+    assign image_sizes = '(min-width: 1372px) 648px, (min-width: 768px) calc(50vw - 38px), calc(100vw - 32px)'
+  endif
 %}
 
 {%- if image != blank -%}
@@ -31,11 +35,11 @@
       | image_url: width: 3840
       | image_tag:
         width: image.width,
-        widths: '240, 352, 832, 1200, 1600, 1920, 2560, 3840',
+        widths: '240, 352, 480, 640, 720, 832, 1200, 1600, 1920, 2560, 3840',
         height: image.height,
         class: 'blog-post-featured-image__image border-style',
         style: image_border_style,
-        sizes: 'auto, (min-width: 750px) 100vw, 100vw',
+        sizes: image_sizes,
         loading: 'eager',
         fetchpriority: 'high',
         alt: image.alt

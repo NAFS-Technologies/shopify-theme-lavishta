@@ -99,7 +99,10 @@ function enhanceRails(root = document) {
       button.type='button';button.setAttribute('aria-label',label);button.textContent=mark;
       button.addEventListener('click',()=>rail.scrollBy({left:delta*rail.clientWidth*.8*(getComputedStyle(rail).direction==='rtl'?-1:1),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),{signal});
     }
-    controls.append(prev,next);rail.before(controls);
+    controls.append(prev,next);
+    const controlsTarget=rail.parentElement?.querySelector('[data-lv-rail-controls]');
+    if(controlsTarget)controlsTarget.append(controls);
+    else rail.before(controls);
     const update=()=>{const max=rail.scrollWidth-rail.clientWidth;const pos=Math.abs(rail.scrollLeft);controls.hidden=max<4;prev.disabled=pos<3;next.disabled=max-pos<3;};
     rail.addEventListener('scroll',update,{passive:true,signal});
     // A shared resize listener is not needed: ResizeObserver is tied to the actual rail.
@@ -110,7 +113,7 @@ function enhanceRails(root = document) {
 enhanceRails();
 railViewport.addEventListener('change',()=>{if(railViewport.matches)enhanceRails();else for(const rail of enhancedRails.keys())releaseRail(rail);});
 document.addEventListener('shopify:section:load',e=>enhanceRails(e.target));
-document.addEventListener('click',e=>{if(e.target.closest?.('[data-lv-tab]'))queueMicrotask(()=>enhanceRails());});
+document.addEventListener('lv:tab-change',e=>enhanceRails(e.target));
 
 document.addEventListener('shopify:section:unload',e=>{
   e.target.querySelectorAll('.lv-product-rail,.lv-brands__rail,.lv-categories__rail,.lv-video-rail').forEach(rail=>{
@@ -123,9 +126,35 @@ function setCompareMode(enabled) {
   document.body.toggleAttribute('data-lv-comparing', enabled);
   document.querySelectorAll('[data-lv-compare-mode]').forEach(button => button.setAttribute('aria-pressed', String(enabled)));
   document.querySelectorAll('.lv-compare-instruction').forEach(note => { note.hidden = !enabled; });
+  document.dispatchEvent(new Event('lv:compare-mode-change'));
 }
+
+function closeCompareMode(preview) {
+  const results = preview.closest('results-list, .lv-page-catalog-results');
+  const destination = results?.querySelector('[data-lv-compare-mode], #ResultsList');
+  setCompareMode(false);
+  destination?.focus();
+}
+
 document.addEventListener('click',event=>{
+  const close = event.target.closest?.('[data-lv-compare-preview-close]');
+  if (close) {
+    closeCompareMode(close.closest('lv-compare-preview'));
+    return;
+  }
   const button=event.target.closest?.('[data-lv-compare-mode]');
   if(button)setCompareMode(!document.body.hasAttribute('data-lv-comparing'));
 });
-document.addEventListener('shopify:section:load',()=>setCompareMode(document.body.hasAttribute('data-lv-comparing')));
+
+document.addEventListener('keydown', (event) => {
+  const preview = event.target.closest?.('lv-compare-preview');
+  if (event.key !== 'Escape' || event.defaultPrevented || !preview) return;
+  event.preventDefault();
+  closeCompareMode(preview);
+});
+
+const syncCompareMode = () => setCompareMode(document.body.hasAttribute('data-lv-comparing'));
+document.addEventListener('shopify:section:load', syncCompareMode);
+document.addEventListener('shopify:collection:update', (event) => {
+  Promise.resolve(event.promise).then(syncCompareMode).catch(() => {});
+});

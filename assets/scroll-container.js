@@ -1,5 +1,6 @@
 const PAGE_WRAPPER_SELECTOR = '.page-wrapper';
-const SQUEEZE_QUERY = window.matchMedia('(min-width: 990px)');
+const SQUEEZE_MIN_WIDTH = 990;
+const SQUEEZE_QUERY = window.matchMedia(`(min-width: ${SQUEEZE_MIN_WIDTH}px)`);
 
 /**
  * Returns the current page scroll container.
@@ -37,9 +38,8 @@ function scrollTo(options) {
 /**
  * Manual scroll restoration for `.page-wrapper` as scroll container.
  *
- * On desktop (≥990px), the browser restores scroll on `document.scrollingElement`, which
- * has `overflow: hidden` in the squeeze layout and can never scroll. We disable native
- * restoration and handle it via `history.state` instead.
+ * On desktop (≥990px), native restoration targets the document. We store and
+ * restore the active wrapper's position through `history.state`.
  *
  * On mobile (<990px), `document.scrollingElement` IS the scroll container, so native
  * restoration works perfectly — leave it enabled to avoid a one-frame flash from rAF.
@@ -52,12 +52,34 @@ function scrollTo(options) {
  * `pageshow` fires on every navigation (both bfcache and fresh loads). `popstate` is not
  * used because it doesn't fire for cross-document back navigation.
  */
-if (SQUEEZE_QUERY.matches) {
+let usingWrapper = SQUEEZE_QUERY.matches;
+let lastScrollTop = 0;
+
+if (usingWrapper) {
   history.scrollRestoration = 'manual';
 }
 
-SQUEEZE_QUERY.addEventListener('change', () => {
-  history.scrollRestoration = SQUEEZE_QUERY.matches ? 'manual' : 'auto';
+// Responsive CSS can clear an old scroll offset before the media-query
+// callback runs. Compare the viewport width directly to ignore those scroll events.
+document.addEventListener('scroll', ({ target }) => {
+  if ((window.innerWidth >= SQUEEZE_MIN_WIDTH) !== usingWrapper) return;
+  if (usingWrapper ? !(target instanceof Element && target.matches(PAGE_WRAPPER_SELECTOR)) : target !== document) return;
+  lastScrollTop = getScrollTop();
+}, { capture: true, passive: true });
+
+SQUEEZE_QUERY.addEventListener('change', ({ matches }) => {
+  if (matches === usingWrapper || matches !== SQUEEZE_QUERY.matches) return;
+
+  const root = document.scrollingElement ?? document.documentElement;
+  const wrapper = document.querySelector(PAGE_WRAPPER_SELECTOR);
+  usingWrapper = matches;
+  history.scrollRestoration = matches && wrapper ? 'manual' : 'auto';
+  if (!wrapper) return;
+
+  const from = matches ? root : wrapper;
+  const scrollTop = Math.max(0, from.scrollTop || lastScrollTop);
+  restoreSavedScrollTop(scrollTop);
+  lastScrollTop = getScrollTop();
 });
 
 /**
@@ -83,6 +105,9 @@ function restoreSavedScrollTop(savedScrollTop) {
   if (!Number.isFinite(savedScrollTop) || savedScrollTop < 0) return;
 
   const container = getScrollContainer();
+  const root = document.scrollingElement ?? document.documentElement;
+  // The browser can keep a document offset when a narrow history entry returns in the wrapper layout.
+  if (container !== root && root.scrollTop) root.scrollTo({ top: 0, behavior: 'instant' });
   const maxScrollTop = Math.max(0, container.scrollHeight - container.clientHeight);
   const targetScrollTop = Math.min(savedScrollTop, maxScrollTop);
 

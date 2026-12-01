@@ -1,31 +1,59 @@
-<script
-  src="{{ 'gift-card-recipient-form.js' | asset_url }}"
-  type="module"
-  fetchpriority="low"
-></script>
+{% if request.design_mode %}
+  <script
+    src="{{ 'gift-card-recipient-form.js' | asset_url }}"
+    type="module"
+    fetchpriority="low"
+  ></script>
+{% endif %}
 
 {% render 'dialog-styles' %}
 
-<quick-add-dialog id="quick-add-dialog">
+<quick-add-dialog
+  id="quick-add-dialog"
+  data-gift-recipient-module="{{ 'gift-card-recipient-form.js' | asset_url }}"
+>
   <dialog
     class="quick-add-modal dialog-modal color-custom-popover"
     ref="dialog"
     scroll-lock
+    aria-labelledby="lv-native-quick-shop-title"
   >
-    <button
-      ref="closeButton"
-      on:click="/closeDialog"
-      class="button button-unstyled close-button quick-add-modal__close"
-      aria-label="{{ 'accessibility.close_dialog' | t }}"
-    >
-      {{- 'icon-close.svg' | inline_asset_content -}}
-    </button>
+    <header class="lv-quick-shop__header">
+      <h2 id="lv-native-quick-shop-title" class="visually-hidden">{{ 'lavishta.shopping.quick_view' | t }}</h2>
+      <button
+        type="button"
+        ref="closeButton"
+        on:click="/closeDialog"
+        class="button button-unstyled close-button quick-add-modal__close"
+        aria-label="{{ 'accessibility.close_dialog' | t }}"
+      >
+        {{- 'icon-close.svg' | inline_asset_content -}}
+      </button>
+    </header>
 
-    <product-component
-      id="quick-add-modal-content"
-      class="quick-add-modal__content"
-      view-event-trigger="dialog"
-    ></product-component>
+    <div class="lv-quick-shop__panel">
+      <div class="lv-quick-shop__status">
+        <p
+          role="status"
+          ref="status"
+          data-loading="{{ 'lavishta.shopping.load_preview' | t | escape }}"
+          data-error="{{ 'lavishta.shopping.failed_preview' | t | escape }}"
+        ></p>
+      </div>
+
+      <product-component
+        id="quick-add-modal-content"
+        class="quick-add-modal__content"
+        view-event-trigger="dialog"
+      ></product-component>
+
+      <footer class="lv-quick-shop__footer">
+        <a class="lv-quick-shop__product-link" ref="productLink">
+          {{ 'lavishta.shopping.full_product' | t }}
+          {{- 'icon-arrow.svg' | inline_asset_content -}}
+        </a>
+      </footer>
+    </div>
   </dialog>
 </quick-add-dialog>
 

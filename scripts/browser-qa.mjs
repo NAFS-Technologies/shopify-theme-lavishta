@@ -36,6 +36,15 @@ try{
  }
  async function record(name,width){
   await open(name,width,width<750?844:900);
+  if (name === 'search-overlay') {
+   if (width >= 992) {
+    await page.locator('#lv-header-search').focus();
+    await page.locator('[data-search-inline] .lv-search-panel__popup').waitFor();
+   } else {
+    await page.getByRole('button',{name:'Open fixture search'}).click();
+    await page.locator('#search-modal-dialog[open]').waitFor();
+   }
+  }
   const dimensions=await page.evaluate(()=>({viewport:window.innerWidth,documentWidth:document.documentElement.scrollWidth,overflowElements:document.documentElement.scrollWidth>window.innerWidth+2?[...document.querySelectorAll('body, body *')].filter(el=>{const r=el.getBoundingClientRect();if(!r.width||r.right<=window.innerWidth+2||el.closest('[hidden]'))return false; for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){if(/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX)&&p.getBoundingClientRect().right<=window.innerWidth+2)return false;}return true}).slice(0,15).map(el=>({tag:el.tagName,classes:typeof el.className==='string'?el.className:'',parent:typeof el.parentElement?.className==='string'?el.parentElement.className:'',right:Math.round(el.getBoundingClientRect().right)})):[]}));
   if (dimensions.documentWidth>dimensions.viewport+2) {
    dimensions.overflowSources=await page.evaluate(()=>{
@@ -67,27 +76,159 @@ try{
  for(const width of [360,390,768,1440,1920])await record('index',width);
  for(const name of ['empty','product-fixture','brands','faq','ingredients','store','about','offers','cart','collection','search','beauty-finder','beauty-sets','budget','campaign','compare','gifts','ingredient-detail','minis','rankings','routine','shade-finder','wishlist','contact','account-hub','cart-empty','collection-brand','collection-ingredient','search-overlay'])for(const width of [390,1440])await record(name,width);
  for(const name of ['index','product-fixture','cart'])for(const width of [320,360,430,480])await record(name,width);
- async function interaction(name,fn){try{await fn();report.interactions.push({name,passed:true})}catch(error){report.interactions.push({name,passed:false,message:error.message});report.failures.push(name+': '+error.message)}}
- await interaction('V6 home split campaign, photographic discovery and compact product actions',async()=>{
+ for(const width of [320,390,1440])await record('lookbook',width);
+ async function interaction(name,fn){try{await fn();report.interactions.push({name,passed:true})}catch(error){report.interactions.push({name,passed:false,message:error.message});report.failures.push(name+': '+error.message+(error.stack?.split('\n').find(line=>line.includes('browser-qa.mjs'))?.trim()||''))}}
+ await interaction('Lookbook split cover, product mosaic and featured quick view',async()=>{
+  await open('lookbook',1440,960);
+  const desktopCover=await page.locator('.lv-lookbook__cover').boundingBox();
+  const desktopPanel=await page.locator('.lv-lookbook__intro-panel').boundingBox();
+  assert.ok(Math.abs(desktopCover.width-665)<=2&&Math.abs(desktopCover.height-568)<=2);
+  assert.ok(Math.abs(desktopPanel.width-desktopCover.width)<=1&&Math.abs(desktopPanel.y-desktopCover.y)<=1);
+  assert.ok(Math.abs(desktopPanel.x-desktopCover.x-desktopCover.width-10)<=1);
+  assert.equal(await page.locator('.lv-lookbook__scene').count(),3);
+  assert.equal(await page.locator('.lv-lookbook__mosaic-tile').count(),4);
+  const desktopHotspot=page.locator('.lv-lookbook__hotspot:has(.lv-lookbook__preview [data-lv-quick-view]) [popovertarget]').first();
+  await desktopHotspot.press('Enter');
+  const preview=page.locator('.lv-lookbook__preview:popover-open');
+  await preview.waitFor();
+  assert.equal(await preview.locator('.lv-lookbook__price strong').count(),1);
+  await preview.locator('[data-lv-quick-view]').click();
+  const quick=page.locator('#lv-quick-view-dialog');
+  await quick.locator('.lv-quick-view-content').waitFor();
+  await page.keyboard.press('Escape');
+  await desktopHotspot.and(page.locator(':focus')).waitFor();
+  assert.equal(await preview.count(),0);
+  await open('lookbook',390,844);
+  const cover=await page.locator('.lv-lookbook__cover').boundingBox();
+  const panel=await page.locator('.lv-lookbook__intro-panel').boundingBox();
+  assert.ok(Math.abs(cover.width-358)<=2&&Math.abs(cover.height-306)<=2);
+  assert.ok(panel.y>=cover.y+cover.height+7);
+  assert.equal(await page.locator('.lv-lookbook__preview-grid a').count(),4);
+  const chapter = page.getByRole('navigation',{name:'Browse the lookbook'}).getByRole('link',{name:'Hair & body'});
+  const target = await chapter.getAttribute('href');
+  await chapter.click();
+  assert.equal(new URL(page.url()).hash,target);
+  const scene = page.locator(target);
+  assert.equal(await scene.getAttribute('data-scene-layout'),'panorama');
+  assert.ok(await page.locator('.lv-lookbook__products [data-lv-card-layout]').count()>0);
+  const hotspot = scene.locator('.lv-lookbook__visual:visible');
+  await hotspot.focus();
+  await page.keyboard.press('Enter');
+  await quick.locator('.lv-quick-view-content').waitFor();
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>!document.querySelector('#lv-quick-view-dialog')?.open);
+  assert.equal(await hotspot.evaluate(element=>document.activeElement===element),true);
+ });
+ await interaction('Back-to-top progress and image comparison respond to keyboard', async()=>{
+  for (const width of [390,1440]) {
+   await open('index',width,844);
+   const top=page.getByRole('button',{name:'Back to top',exact:true});
+   assert.equal(await top.isVisible(),false);
+   await page.evaluate(()=>{
+    const scroller=innerWidth>=990 ? document.querySelector('.page-wrapper') : document.scrollingElement;
+    scroller.scrollTo({top:250,behavior:'instant'});
+   });
+   await top.waitFor();
+   assert.ok(await top.evaluate(el=>parseFloat(el.style.getPropertyValue('--lv-scroll-progress'))>0));
+   await top.press('Enter');
+   await page.waitForFunction(()=>!(innerWidth>=990 ? document.querySelector('.page-wrapper') : document.scrollingElement).scrollTop);
+   assert.equal(await page.locator('#MainContent').evaluate(el=>el===document.activeElement),true);
+  }
+  await open('comparison-photos',390,844);
+  const slider=page.getByRole('slider',{name:'Compare before and after'});
+  assert.equal(await slider.inputValue(),'50');
+  await slider.press('ArrowRight');
+  assert.equal(await slider.inputValue(),'51');
+  const frame=page.locator('[data-comparison-slider]');
+  assert.equal(await frame.evaluate(el=>el.style.getPropertyValue('--compare')),'51');
+  assert.equal(await frame.evaluate(el=>el.style.getPropertyValue('--transition-duration')),'');
+  assert.ok(Math.abs((await frame.boundingBox()).width-358)<=1);
+  const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+  try {
+   const staticPage=await staticContext.newPage();
+   await staticPage.goto(origin+'/preview/comparison-photos.html');
+   assert.equal(await staticPage.getByRole('slider').count(),0);
+   const images=await staticPage.locator('.comparison-slider__layer:visible').evaluateAll(layers=>layers.map(layer=>({
+    clip:getComputedStyle(layer).clipPath,
+    x:layer.getBoundingClientRect().x,
+    label:layer.innerText.trim(),
+   })));
+   assert.deepEqual(images.map(image=>image.clip),['none','none']);
+   assert.deepEqual(images.map(image=>image.label),['Before','After']);
+   assert.ok(images[0].x<images[1].x);
+  } finally {
+   await staticContext.close();
+  }
+ });
+ await interaction('Short mobile hero and back-to-top clear the Shopify preview bar',async()=>{
+  await open('index',320,568);
+  await page.locator('.qa-banner').evaluate(el=>el.remove());
+  const heroLink=page.locator('lv-hero .is-active .lv-v6-hero-actions a').first();
+  const initialLink=await heroLink.boundingBox();
+  assert.ok(initialLink.y+initialLink.height<=568);
+  await page.evaluate(()=>{
+   const toolbar=document.createElement('div');
+   toolbar.id='PBarNextFrameWrapper';
+   toolbar.style.cssText='position:fixed;inset:auto 0 0;height:68px;z-index:9999';
+   document.body.append(toolbar);
+  });
+  await page.waitForFunction(()=>document.querySelector('lv-hero .is-active .lv-v6-hero-actions a').getBoundingClientRect().bottom<=500);
+  await page.evaluate(()=>document.scrollingElement.scrollTo({top:850,behavior:'instant'}));
+  const top=page.getByRole('button',{name:'Back to top',exact:true});
+  await top.click();
+  await page.waitForFunction(()=>!document.scrollingElement.scrollTop);
+ });
+ await interaction('Home campaign, first product shelf and compact product actions',async()=>{
   await open('index',390,844);
   const hero=page.locator('lv-hero').first();
   assert.equal(await hero.locator('[data-lv-hero-slide]').count(),3);
   assert.equal(await hero.locator('[data-lv-hero-controls]').count(),1);
   assert.ok(await page.locator('.lv-v6-campaign-grid').count());
   assert.ok(await page.locator('main lv-product-tabs').count());
+  const firstShelf=page.locator('.lv-hero-section + .shopify-section lv-product-tabs');
+  assert.equal(await firstShelf.count(),1);
+  assert.match(await firstShelf.locator('[aria-selected="true"]').textContent(), /New arrivals/);
+  const firstSlide=hero.locator('[data-lv-hero-slide]').first();
+  const mobileArt=await firstSlide.locator('.lv-v6-hero-art').boundingBox();
+  const mobileCopy=await firstSlide.locator('.lv-v6-hero-copy').boundingBox();
+  assert.ok(mobileArt&&mobileCopy&&mobileArt.width>=372&&mobileArt.width<=382);
+  assert.ok(mobileArt.height>=590&&mobileArt.height<=610);
+  assert.ok(mobileCopy.y>mobileArt.y&&mobileCopy.y+mobileCopy.height<=mobileArt.y+mobileArt.height+2);
+  assert.equal(await hero.locator('[data-lv-hero-go]').count(),3);
+  assert.ok(await hero.locator('.lv-home-hero__wordmark').isVisible());
+  assert.equal(await firstSlide.locator('picture source[media="(max-width: 767px)"]').count(),1);
+  assert.equal(await firstSlide.locator('.lv-v6-hero-art img').getAttribute('fetchpriority'),'high');
+  assert.equal(await hero.locator('[data-lv-hero-slide]').nth(1).locator('.lv-v6-hero-art img').getAttribute('loading'),'lazy');
   assert.equal(await page.locator('main .lv-card__preview').count(),0);
   assert.ok(await page.locator('main .lv-v6-price-row').count()>0);
   assert.ok(await page.locator('main .lv-category__image img').count()>0);
   assert.equal(await page.locator('.lv-mobile-bar').count(),0);
-  assert.ok(await page.locator('.lv-v6-mobile-search').isVisible());
+  assert.equal(await page.locator('#header-component').getByRole('button',{name:'Search',exact:true}).count(),1);
   assert.equal(await page.locator('.lv-v6-side-campaign').isVisible(),false);
   assert.equal(await page.locator('header-actions [data-lv-open="compare"]').count(),0);
   const action=page.locator('.lv-v6-price-row .lv-card__add').first();
   const hit=await action.boundingBox();assert.ok(hit.width>=44&&hit.height>=44);
   await open('index',1440,900);
-  assert.ok(await page.locator('.lv-v6-side-campaign').isVisible());
-  const grid=await page.locator('.lv-v6-campaign-grid').evaluate(el=>({primary:el.firstElementChild.getBoundingClientRect().width,secondary:el.lastElementChild.getBoundingClientRect().width}));
-  assert.ok(grid.primary>grid.secondary*1.8);
+  assert.equal(await page.locator('.lv-v6-side-campaign').count(),0);
+  const desktopCampaign=await firstSlide.boundingBox();
+  const desktopCopy=await firstSlide.locator('.lv-v6-hero-copy').boundingBox();
+  const desktopArt=await firstSlide.locator('.lv-v6-hero-art').boundingBox();
+  assert.ok(desktopCampaign.width>=1418&&desktopCampaign.width<=1422);
+  assert.ok(desktopArt.height>=810&&desktopArt.height<=830);
+  assert.ok(desktopArt.x<=desktopCopy.x&&desktopArt.y<=desktopCopy.y);
+  assert.ok(desktopCopy.width<=desktopCampaign.width*.6);
+  assert.equal(await hero.locator('[data-lv-hero-go] img:visible').count(),3);
+  const pageHeading=page.getByRole('heading',{level:1});
+  assert.equal(await pageHeading.count(),1);
+  assert.equal((await pageHeading.textContent()).trim(),(await firstSlide.locator('.lv-v6-hero-title').textContent()).trim());
+  assert.ok(await firstSlide.locator('.lv-v6-hero-title').evaluate(async title=>{
+   await document.fonts.ready;
+   return getComputedStyle(title).fontFamily.includes('Epilogue')
+    && [...document.fonts].some(font=>font.family.replaceAll('"','')==='Epilogue'&&font.status==='loaded');
+  }));
+  await hero.locator('[data-lv-hero-go]').nth(1).click();
+  await hero.locator('[data-lv-hero-slide].is-active').getByRole('heading',{level:2}).waitFor();
+  assert.equal(await pageHeading.count(),1);
   await page.locator('.lv-product-rail').first().scrollIntoViewIfNeeded();
   const rail=page.locator('.lv-product-rail').first();
   await rail.focus();
@@ -102,6 +243,12 @@ try{
  await interaction('dedicated collection navigation and native product detail layout',async()=>{
   await open('collection',390);
   assert.ok(await page.locator('.lv-page-catalog-head').isVisible());
+  const categories = page.locator('.lv-catalog-categories');
+  assert.equal(await categories.locator('a').count(), 6);
+  assert.equal(await categories.locator('img').count(), 6);
+  assert.ok(await categories.locator('ul').evaluate(el => el.scrollWidth > el.clientWidth));
+  assert.equal(await page.locator('.lv-page-catalog-shortcuts').count(), 0);
+  await open('collection-brand',390);
   assert.equal((await page.locator('.lv-page-catalog-shortcuts a[aria-current="true"]').textContent()).trim(),'Cleansers');
   assert.match(await page.locator('.lv-page-catalog-shortcuts a').nth(1).getAttribute('href'),/filter\.p\.product_type=Serums/);
   await open('product-fixture',1440);
@@ -109,9 +256,14 @@ try{
   const gallery=await page.locator('.lv-page-pdp-gallery').boundingBox();
   const details=await page.locator('.lv-page-pdp-grid .product-details').boundingBox();
   assert.ok(gallery&&details&&gallery.x<details.x);
+  assert.ok(gallery.width>details.width);
   const link=page.locator('[data-lv-disclosure-jump][href^="#LvUse-"]');
   await link.click();
   assert.equal(await page.locator('details[id^="LvUse-"]').evaluate(el=>el.open),true);
+  await open('search',390);
+  assert.equal(await page.locator('.lv-page-search-heading h1').innerText(),'Search results');
+  assert.match(await page.locator('.lv-breadcrumbs [data-lv-search-summary-text]').innerText(), /"lip colour"/i);
+  assert.equal(await page.locator('.lv-page-search-field input[name=q]').inputValue(),'lip colour');
  });
  await interaction('populated bag, empty bag and support contact layouts',async()=>{
   await open('cart',390);
@@ -127,16 +279,144 @@ try{
   await open('contact',390);
   assert.ok(await page.locator('.lv-page-contact-fields input[type=email]').isVisible());
   assert.equal(await page.locator('.lv-page-contact-fields textarea').getAttribute('name'),'contact[body]');
-  await open('search-overlay',390);
-  assert.ok(await page.locator('.lv-page-search-result').count()>0);
+ });
+ await interaction('Predictive search loading, keyboard, empty and fallback states',async()=>{
+  let serveSlow;
+  const slowResponse = new Promise(resolve=>{serveSlow=resolve});
+  await page.route('**/search/suggest?*',async route=>{
+   const query=new URL(route.request().url()).searchParams.get('q');
+   if(query==='slow') await slowResponse;
+   if(query==='offline'){await route.fulfill({status:503});return}
+   const fixture=query==='unknown'?'search-empty.html':'search-matches.html';
+   await route.fulfill({contentType:'text/html',body:await fs.readFile(path.join(root,'preview','fixtures',fixture),'utf8')});
+  });
+  await page.route('**/search?*',async route=>{
+   const query=new URL(route.request().url()).searchParams;
+   const body=query.has('section_id')?await fs.readFile(path.join(root,'preview','fixtures','search-recent.html'),'utf8'):'<!doctype html><title>Full search QA</title>';
+   await route.fulfill({contentType:'text/html',body});
+  });
+  try{
+   await open('search-overlay',1440);
+   const inline = page.locator('[data-search-inline]');
+   const inlineField = inline.getByRole('combobox');
+   const popup = inline.locator('.lv-search-panel__popup');
+   const fieldBox = await inlineField.boundingBox();
+   await inlineField.click();
+   await popup.waitFor();
+   assert.equal(await popup.locator('.lv-search-panel__discovery').isVisible(),true);
+   await inlineField.fill('serum');
+   await inline.getByRole('option').first().waitFor();
+   assert.deepEqual(await inlineField.boundingBox(),fieldBox);
+   assert.equal(await page.locator('#search-modal-dialog').isVisible(),false);
+   await inlineField.press('ArrowDown');
+   assert.equal(await inlineField.getAttribute('aria-activedescendant'),'lv-search-option-0-inline');
+   await page.keyboard.press('Control+k');
+   assert.equal(await inlineField.inputValue(),'serum');
+   await page.keyboard.press('Escape');
+   await popup.waitFor({state:'hidden'});
+   assert.equal(await inlineField.evaluate(element=>document.activeElement===element),true);
+   assert.equal(await inlineField.inputValue(),'serum');
+
+   await page.evaluate(()=>localStorage.setItem('viewedProducts','["9001"]'));
+   const trigger=page.getByRole('button',{name:'Open fixture search'});
+   const panel=page.locator('#search-modal-dialog');
+   const field=panel.getByRole('combobox');
+   const state=name=>panel.locator(`[data-search-state="${name}"]`).waitFor();
+   await trigger.click();
+   await panel.waitFor();
+   assert.equal(await field.evaluate(element=>document.activeElement===element),true);
+   assert.equal(await panel.evaluate(element=>getComputedStyle(element).animationName),'none');
+   assert.equal(await panel.locator('[data-testid="products-list-default--modal"] .lv-page-search-result').count(),4);
+   await panel.getByRole('heading',{name:'Recently viewed'}).waitFor();
+   await panel.locator('.recently-viewed-wrapper button').click();
+   assert.equal(await page.evaluate(()=>localStorage.getItem('viewedProducts')),null);
+   assert.equal(await field.evaluate(element=>document.activeElement===element),true);
+
+   await field.fill('slow');
+   await state('pending');
+   await page.waitForFunction(()=>document.querySelector('#search-modal [role="status"]')?.textContent.includes('Searching'));
+   await field.fill('serum');
+   await state('results');
+   serveSlow();
+   assert.equal(await field.inputValue(),'serum');
+   assert.equal(await field.getAttribute('aria-expanded'),'true');
+   assert.equal(await panel.getByRole('option').count(),4);
+   await field.press('ArrowDown');
+   assert.equal(await field.getAttribute('aria-activedescendant'),'lv-search-option-0');
+   await page.keyboard.press('Tab');
+   assert.equal(await field.getAttribute('aria-activedescendant'),null);
+   assert.equal(await panel.getByRole('button',{name:'Clear',exact:true}).evaluate(element=>document.activeElement===element),true);
+   await page.keyboard.press('Escape');
+   await panel.waitFor({state:'hidden'});
+   assert.equal(await trigger.evaluate(element=>document.activeElement===element),true);
+
+   await page.setViewportSize({width:390,height:844});
+   await trigger.click();
+   await panel.waitFor();
+   assert.equal(await field.inputValue(),'');
+   assert.equal(Math.round((await panel.boundingBox()).width),390);
+   await page.evaluate(()=>{
+    Object.defineProperty(visualViewport,'height',{configurable:true,value:355});
+    visualViewport.dispatchEvent(new Event('resize'));
+   });
+   await field.fill('serum');
+   await state('results');
+   await page.waitForFunction(()=>{
+    const panel=document.querySelector('#search-modal-dialog');
+    const item=panel.querySelector('.predictive-search-results__card--product .resource-card__title');
+    const submit=panel.querySelector('.lv-search-panel__submit');
+    return item && item.getBoundingClientRect().bottom<submit.getBoundingClientRect().top &&
+      submit.getBoundingClientRect().bottom<=visualViewport.height;
+   });
+   await page.evaluate(()=>{delete visualViewport.height;visualViewport.dispatchEvent(new Event('resize'))});
+   await field.fill('unknown');
+   await state('empty');
+   assert.match(await panel.locator('.predictive-search-results__no-results').textContent(),/No results found/);
+   await field.fill('offline');
+   await state('unavailable');
+   await page.evaluate(()=>{
+    Object.defineProperty(visualViewport,'height',{configurable:true,value:525});
+    visualViewport.dispatchEvent(new Event('resize'));
+   });
+   await page.waitForFunction(()=>{
+    const submit=document.querySelector('.lv-search-panel__submit');
+    return submit.getBoundingClientRect().bottom<=visualViewport.height;
+   });
+   await page.evaluate(()=>{delete visualViewport.height;visualViewport.dispatchEvent(new Event('resize'))});
+   assert.match(await panel.locator('.lv-search-panel__error').textContent(),/Suggestions are unavailable/);
+   await field.press('Enter');
+   await page.waitForURL(url=>url.pathname==='/search'&&url.searchParams.get('q')==='offline');
+   assert.equal(new URL(page.url()).searchParams.get('options[prefix]'),'last');
+   assert.deepEqual(errors,[]);
+  }finally{
+   serveSlow();
+   await page.unroute('**/search/suggest?*');
+   await page.unroute('**/search?*');
+  }
+ });
+ await interaction('Desktop header search submits a native GET without JavaScript',async()=>{
+  const plain = await browser.newPage({viewport:{width:1440,height:900},javaScriptEnabled:false});
+  try{
+   await plain.route('**/search?*',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Search QA</title>'}));
+   await plain.goto(origin+'/preview/search-overlay.html');
+   const field = plain.locator('#lv-header-search');
+   await field.fill('lip colour');
+   await field.press('Enter');
+   await plain.waitForURL(url=>url.pathname==='/search'&&url.searchParams.get('q')==='lip colour');
+   const params=new URL(plain.url()).searchParams;
+   assert.equal(params.get('type'),'product');
+   assert.equal(params.get('options[prefix]'),'last');
+  }finally{
+   await plain.close();
+  }
  });
  await interaction('hero next/previous and reduced motion',async()=>{
   await open('carousel',390,844);
   const hero=page.locator('lv-hero').first();
   assert.ok(await hero.locator('[data-lv-hero-slide]').count()>=4);
-  await hero.locator('[data-lv-hero-next]').click();
+  await hero.locator('[data-lv-hero-go="1"]').click();
   await page.waitForFunction(()=>document.querySelector('[data-lv-hero-go="1"]')?.getAttribute('aria-pressed')==='true');
-  await hero.locator('[data-lv-hero-previous]').click();
+  await hero.locator('[data-lv-hero-go="0"]').click();
   await page.waitForFunction(()=>document.querySelector('[data-lv-hero-go="0"]')?.getAttribute('aria-pressed')==='true');
  });
  await interaction('side menu navigation, brand filter, keyboard and focus restoration',async()=>{
@@ -148,37 +428,85 @@ try{
   assert.equal(await menu.evaluate(el=>el.open),true);
   assert.equal(await trigger.getAttribute('aria-expanded'),'true');
   assert.equal(await menu.locator('[data-lv-sm-close]').evaluate(el=>el===document.activeElement),true);
-  const skincare=menu.locator('#lv-sm-shop [data-lv-sm-push]').first();
+  const shop=menu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-shop"]');
+  await shop.click();
+  const collections=menu.locator('#lv-sm-shop [data-lv-sm-push="lv-sm-collections"]');
+  await collections.click();
+  const skincare=menu.locator('#lv-sm-collections [data-lv-sm-push]').first();
   await skincare.click();
   assert.equal(await menu.locator('#lv-sm-fallback-1').isVisible(),true);
-  assert.equal(await menu.locator('#lv-sm-shop').isVisible(),false);
+  assert.equal(await menu.locator('#lv-sm-collections').isVisible(),false);
   assert.equal(await menu.locator('#lv-sm-fallback-1 h2').evaluate(el=>el===document.activeElement),true);
-  await page.keyboard.press('Escape');
-  assert.equal(await menu.evaluate(el=>el.open),true);
-  assert.equal(await skincare.evaluate(el=>el===document.activeElement),true);
-  await menu.locator('#lv-sm-tab-brands').click();
-  await menu.locator('[data-lv-sm-brand-search]').fill('QA Atelier');
+  const escapeTo=async control=>{
+   await page.keyboard.press('Escape');
+   await control.and(page.locator(':focus')).waitFor({timeout:5000});
+   assert.equal(await menu.evaluate(el=>el.open),true);
+  };
+  await escapeTo(skincare);
+  await escapeTo(collections);
+  await escapeTo(shop);
+  const brands=menu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-brands"]');
+  await brands.click();
+  const brandList=menu.locator('#lv-sm-vendor-list');
+  await brandList.evaluate(list=>{
+   const template=list.querySelector('[data-lv-sm-brand]');
+   for(let index=0;index<34;index++){
+    const row=template.cloneNode(true);
+    row.dataset.lvSmBrand='QA test vendor '+index;
+    row.querySelector('a').textContent=row.dataset.lvSmBrand;
+    list.append(row);
+   }
+   list.closest('[data-lv-sm-scroll]').scrollTop=700;
+  });
+  const brandSearch=menu.locator('[data-lv-sm-brand-search]');
+  assert.ok(await brandSearch.evaluate(input=>{
+   const scroller=input.closest('[data-lv-sm-scroll]');
+   const controls=input.closest('.lv-sm-brand-controls');
+   return scroller.scrollTop>500 && Math.abs(controls.getBoundingClientRect().top-scroller.getBoundingClientRect().top)<=1;
+  }));
+  await brandSearch.fill('QA Atelier');
+  assert.equal(await brandSearch.evaluate(input=>input.closest('[data-lv-sm-scroll]').scrollTop),0);
   assert.equal(await menu.locator('[data-lv-sm-brand]:visible').count(),1);
   await menu.locator('[data-lv-sm-brand-search]').fill('no-such-brand-xyz');
   assert.equal(await menu.locator('[data-lv-sm-no-brands]').isVisible(),true);
   await menu.locator('[data-lv-sm-brand-search]').fill('');
   await menu.locator('[data-lv-sm-letter="E"]').click();
   assert.equal(await menu.locator('[data-lv-sm-brand]:visible').count(),1);
-  await menu.locator('#lv-sm-tab-brands').focus();
-  await page.keyboard.press('ArrowRight');
-  assert.equal(await menu.locator('#lv-sm-tab-concerns').getAttribute('aria-selected'),'true');
+  await escapeTo(brands);
   await page.keyboard.press('Escape');
   await page.waitForFunction(()=>!document.querySelector('#lv-menu-dialog')?.open);
   assert.equal(await trigger.evaluate(el=>el===document.activeElement),true);
   assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+  await trigger.click();
+  await shop.click();
+  await page.setViewportSize({width:1440,height:900});
+  await menu.waitFor({state:'hidden'});
+  assert.equal(await trigger.getAttribute('aria-expanded'),'false');
   await open('index',1440,900);
-  const desktop=page.locator('.lv-side-desktop-trigger');
-  await desktop.click();
-  assert.equal(await menu.evaluate(el=>el.open),true);
-  const width=await menu.evaluate(el=>el.getBoundingClientRect().width);
-  assert.ok(width<=480&&width>=400);
-  await menu.locator('[data-lv-sm-close]').click();
-  await page.waitForFunction(()=>!document.querySelector('#lv-menu-dialog')?.open);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  try {
+   const desktop=page.locator('.lv-nav-list--desktop > li > .lv-nav-disclosure').first();
+   const summary=desktop.locator(':scope > summary');
+   const panel=desktop.locator('.lv-mega-panel');
+   await summary.press('ArrowDown');
+   await page.waitForFunction(()=>document.querySelector('.lv-mega-panel')?.contains(document.activeElement));
+   const panelBox=await panel.locator('.lv-mega-shell').boundingBox();
+   assert.ok(panelBox&&panelBox.width>=1320&&panelBox.width<=1342);
+   await page.keyboard.press('Escape');
+   await page.waitForFunction(()=>!document.querySelector('.lv-nav-list--desktop > li > .lv-nav-disclosure')?.open);
+   assert.equal(await summary.evaluate(el=>el===document.activeElement),true);
+
+   await summary.hover();
+   await page.waitForFunction(()=>document.querySelector('.lv-nav-list--desktop > li > .lv-nav-disclosure')?.open);
+   await page.setViewportSize({width:990,height:900});
+   await page.waitForFunction(()=>!document.querySelector('.lv-nav-list--desktop > li > .lv-nav-disclosure')?.open);
+   assert.equal(await trigger.evaluate(el=>el===document.activeElement),true);
+   await page.mouse.move(700,550);
+   await page.setViewportSize({width:1440,height:900});
+   assert.equal(await panel.isVisible(),false);
+  } finally {
+   await page.emulateMedia({reducedMotion:'reduce'});
+  }
  });
  await interaction('optional mobile cart badge and context-aware overlay visibility',async()=>{
   await open('mobile-bar',390,844);
@@ -264,7 +592,11 @@ try{
   await open('index',1440);
   assert.ok(await page.locator('.lv-card').count()>0,'Populated home fixture must render product cards');
   assert.ok(await page.locator('.lv-card [data-lv-quick-view]').count()>0,'Populated cards must expose quick view');
-  await page.locator('.lv-card__add[data-lv-quick-view]:visible').first().click({timeout:10000});
+  const card=page.locator('.lv-card:visible')
+   .filter({has:page.locator('.lv-card__add[data-lv-quick-view]')}).first();
+  const trigger=card.locator('.lv-card__add[data-lv-quick-view]');
+  await card.locator('.lv-card__image').first().hover();
+  await trigger.click({timeout:10000});
   const dialog=page.locator('#lv-quick-view-dialog');
   await dialog.locator('.lv-quick-view-content').waitFor();
   assert.equal(await dialog.evaluate(el=>el.open),true);
@@ -284,7 +616,7 @@ try{
   await open('index',1440); const card = page.locator('.lv-card:visible').first();
   assert.equal(await card.locator('.lv-card-compare').isVisible(),false);
   assert.equal(await card.locator('[data-lv-save]').isVisible(),true);
-  await page.evaluate(()=>{const b=document.createElement('button');b.dataset.lvCompareMode='';b.textContent='Compare';b.setAttribute('aria-pressed','false');document.querySelector('main').prepend(b)});
+  await page.evaluate(()=>{const b=document.createElement('button');b.dataset.lvCompareMode='';b.textContent='Compare';b.setAttribute('aria-pressed','false');document.querySelector('main lv-product-tabs').before(b)});
   const mode=page.locator('[data-lv-compare-mode]').first(); await mode.click();
   assert.equal(await mode.getAttribute('aria-pressed'),'true'); assert.equal(await card.locator('.lv-card-compare').isVisible(),true);
   await mode.click(); assert.equal(await card.locator('.lv-card-compare').isVisible(),false);
@@ -312,8 +644,9 @@ try{
    sessionStorage.setItem('lavishta:session:search-history:v1','["serum"]');
   });
   await open('interactions',1440);
-  await page.locator('lv-search-history a').filter({hasText:'serum'}).waitFor();
-  await page.locator('[data-lv-clear-history]').click();
+  const searchHistory=page.locator('main lv-search-history');
+  await searchHistory.getByRole('link',{name:'serum',exact:true}).waitFor();
+  await searchHistory.locator('[data-lv-clear-history]').click();
   assert.equal(await page.evaluate(()=>sessionStorage.getItem('lavishta:session:search-history:v1')),null);
   const toggle=page.locator('.lv-comparison-toggle');
   await toggle.waitFor();
@@ -347,8 +680,10 @@ try{
     await menu.waitFor();
     assert.ok(await menu.evaluate(el=>el.open));
     assert.ok(await mobile.evaluate(()=>window.lvQATouchStarts>0),'Menu tap must deliver a touch event');
-    await menu.locator('#lv-sm-shop [data-lv-sm-push]').first().tap();
+    await menu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-shop"]').tap({timeout:6000});
+    await menu.locator('#lv-sm-shop [data-lv-sm-push="lv-sm-collections"]').tap({timeout:6000});
     await menu.locator('[data-lv-sm-back]').tap();
+    assert.equal(await menu.locator('#lv-sm-shop').isVisible(),true);
     await menu.locator('[data-lv-sm-close]').tap();
     await mobile.waitForFunction(()=>!document.querySelector('#lv-menu-dialog')?.open);
     await mobile.locator('.lv-card__add[data-lv-quick-view]:visible').first().tap({timeout:10000});

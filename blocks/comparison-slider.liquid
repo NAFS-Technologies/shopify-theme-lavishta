@@ -1,3 +1,14 @@
+{% doc %}
+  Displays a native slider for comparing two images.
+  @param {boolean} [lv_compare_explore] - Uses the editorial crop and requires both images on the storefront.
+{% enddoc %}
+{%- liquid
+  assign lv_missing_pair = false
+  if block.settings.before_image == blank or block.settings.after_image == blank
+    assign lv_missing_pair = true
+  endif
+-%}
+{%- if request.design_mode or lv_compare_explore != true or lv_missing_pair == false %}
 <script
   src="{{ 'comparison-slider.js' | asset_url }}"
   type="module"
@@ -24,6 +35,28 @@
     assign ratio = 1
   endif
 
+  assign comparison_sizes = 'auto, 100vw'
+  assign before_label = block.settings.before_text
+  assign after_label = block.settings.after_text
+  assign slider_label = 'blocks.slider_label' | t
+  assign show_text = block.settings.show_text
+  if lv_compare_explore
+    assign comparison_sizes = '(min-width: 1440px) 665px, (min-width: 750px) calc(50vw - 29px), calc(100vw - 32px)'
+    assign ratio = '665 / 788'
+    if before_label == blank
+      assign before_label = 'lavishta.actions.before_image' | t
+    endif
+    if after_label == blank
+      assign after_label = 'lavishta.actions.after_image' | t
+    endif
+    assign slider_label = 'lavishta.actions.compare_images' | t
+    if block.settings.before_text != blank and block.settings.after_text != blank
+      assign named_comparison = before_label | append: ' · ' | append: after_label
+      assign slider_label = 'lavishta.shopping.compare_product' | t: title: named_comparison
+    endif
+    assign show_text = true
+  endif
+
   render 'contrast-override', background_color: block.settings.slider_bg_color, section_id: block.id
 %}
 
@@ -47,7 +80,7 @@
       ref="mediaWrapper"
       data-comparison-slider
       data-orientation="{{ block.settings.slider_style }}"
-      {% if block.settings.show_text %}
+      {% if show_text %}
         {% if block.settings.slider_style == 'horizontal' %}
           data-text-position="{{ block.settings.text_position_horizontal }}"
         {% else %}
@@ -64,7 +97,7 @@
               loading: 'lazy',
               class: 'before-image',
               alt: block.settings.before_image.alt,
-              sizes: 'auto, 100vw',
+              sizes: comparison_sizes,
               width: block.settings.before_image.width,
               height: block.settings.before_image.height,
               ref: 'beforeImage'
@@ -78,14 +111,14 @@
           </div>
         {%- endif -%}
 
-        {% if block.settings.show_text and block.settings.before_text != blank %}
+        {% if show_text and before_label != blank %}
           <div
             class="comparison-slider__text comparison-slider__text--before{% if block.settings.text_background %} comparison-slider__text--with-bg{% endif %}"
             {% if block.settings.text_color != blank %}
               style="--color: {{ block.settings.text_color }}; --color-rgb: {{ block.settings.text_color.rgb }}"
             {% endif %}
           >
-            <div class="{{ block.settings.text_preset | default: 'h6' }}">{{ block.settings.before_text }}</div>
+            <div class="{{ block.settings.text_preset | default: 'h6' }}">{{ before_label | escape_once }}</div>
           </div>
         {% endif %}
       </div>
@@ -99,7 +132,7 @@
               loading: 'lazy',
               class: 'after-image',
               alt: block.settings.after_image.alt,
-              sizes: 'auto, 100vw',
+              sizes: comparison_sizes,
               width: block.settings.after_image.width,
               height: block.settings.after_image.height,
               ref: 'afterImage'
@@ -113,14 +146,14 @@
           </div>
         {%- endif -%}
 
-        {% if block.settings.show_text and block.settings.after_text != blank %}
+        {% if show_text and after_label != blank %}
           <div
             class="comparison-slider__text comparison-slider__text--after{% if block.settings.text_background %} comparison-slider__text--with-bg{% endif %}"
             {% if block.settings.text_color != blank %}
               style="--color: {{ block.settings.text_color }}; --color-rgb: {{ block.settings.text_color.rgb }}"
             {% endif %}
           >
-            <div class="{{ block.settings.text_preset | default: 'h6' }}">{{ block.settings.after_text }}</div>
+            <div class="{{ block.settings.text_preset | default: 'h6' }}">{{ after_label | escape_once }}</div>
           </div>
         {% endif %}
       </div>
@@ -141,16 +174,18 @@
         min="0"
         max="100"
         value="50"
-        aria-label="{{ 'blocks.slider_label' | t }}"
+        aria-label="{{ slider_label | escape_once }}"
         {% if block.settings.slider_style == 'vertical' %}
           aria-orientation="vertical"
         {% endif %}
         on:input="/sync"
+        on:focus="/sync"
         on:pointerdown="/sync"
       >
     </div>
   </div>
 </comparison-slider-component>
+{%- endif %}
 
 {% stylesheet %}
   comparison-slider-component {
@@ -184,6 +219,41 @@
     display: grid;
     grid-template: 1fr / 1fr;
     overflow: hidden;
+  }
+
+  comparison-slider-component:not(:defined) :is(.cs-slider, .cs-slider__handle) {
+    display: none;
+  }
+
+  comparison-slider-component:not(:defined) .comparison-slider__media-wrapper::before,
+  comparison-slider-component:not(:defined) .comparison-slider__media-wrapper::after {
+    content: none;
+  }
+
+  comparison-slider-component:not(:defined) .comparison-slider__media-wrapper {
+    grid-template-areas: 'before after';
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  comparison-slider-component:not(:defined) .comparison-slider__media-wrapper[data-orientation='vertical'] {
+    grid-template-areas: 'before' 'after';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  comparison-slider-component:not(:defined) .comparison-slider__layer--before {
+    grid-area: before;
+    clip-path: none;
+  }
+
+  comparison-slider-component:not(:defined) .comparison-slider__layer--after {
+    grid-area: after;
+    clip-path: none;
+  }
+
+  comparison-slider-component:not(:defined) .comparison-slider__layer img {
+    object-fit: contain;
   }
 
   /* Layer Containers */

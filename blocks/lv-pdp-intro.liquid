@@ -1,0 +1,33 @@
+{% liquid
+  assign summary_product = block.settings.summary_product
+  assign summary = block.settings.summary
+  if summary_product != blank and summary_product.id != closest.product.id
+    assign summary = blank
+  endif
+%}
+{% if summary != blank %}
+  <div class="lv-pdp-intro rte" {{ block.shopify_attributes }}>{{ summary }}</div>
+{% elsif request.design_mode %}
+  <p class="lv-editor-note" {{ block.shopify_attributes }}>Enter a short summary or connect a product dynamic source.</p>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Product summary",
+  "tag": null,
+  "settings": [
+    {
+      "type": "product",
+      "id": "summary_product",
+      "label": "Limit summary to this product",
+      "info": "Select a product for one-off copy. Leave blank when using a product dynamic source."
+    },
+    {
+      "type": "richtext",
+      "id": "summary",
+      "label": "Short product summary"
+    }
+  ],
+  "presets": [{ "name": "Product summary" }]
+}
+{% endschema %}

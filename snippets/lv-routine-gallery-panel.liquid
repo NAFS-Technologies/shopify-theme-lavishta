@@ -1,0 +1,35 @@
+{%- doc -%}
+  Renders a photo panel from a gallery block or an available product shade.
+
+  @param {string} routine_id - Shared name for the gallery controls.
+  @param {string} panel_id - Unique ID for this panel.
+  @param {number} index - One-based position among displayed panels.
+  @param {image} image - The photo.
+  @param {string} title - Visible and accessible panel name.
+  @param {string} [text] - Optional panel rich text.
+  @param {string} [link] - Optional destination.
+  @param {string} [link_label] - Visible label for the destination.
+  @param {string} [shopify_attributes] - Theme editor attributes for a manual block.
+{%- enddoc -%}
+<article class="lv-routine-gallery__panel" data-routine-panel {{ shopify_attributes }}>
+  <input type="radio" class="lv-routine-gallery__radio" name="{{ routine_id }}" id="{{ panel_id }}"
+    aria-label="{{ title | escape }}"{% if index == 1 %} checked{% endif %}>
+  <label class="lv-routine-gallery__select" for="{{ panel_id }}" aria-hidden="true"></label>
+  {{ image | image_url: width: 1600 | image_tag:
+    widths: '320, 480, 640, 840, 1080, 1280, 1600',
+    sizes: '(min-width: 1440px) 780px, (min-width: 750px) 60vw, 76vw',
+    class: 'lv-routine-gallery__image',
+    loading: 'lazy'
+  }}
+  <span class="lv-routine-gallery__index" aria-hidden="true">0{{ index }}</span>
+  <div class="lv-routine-gallery__copy">
+    <h3>{{ title | escape }}</h3>
+    {{ text }}
+    {%- if link != blank -%}
+      <a class="lv-routine-gallery__link" href="{{ link | escape }}">
+        <span>{{ link_label | default: title | escape }}</span>
+        {% render 'lv-icon', name: 'arrow' %}
+      </a>
+    {%- endif -%}
+  </div>
+</article>

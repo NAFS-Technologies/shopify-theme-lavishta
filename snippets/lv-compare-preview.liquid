@@ -1,0 +1,44 @@
+{% doc %}
+  Preview the browser-local products selected for comparison.
+  @param {string} section_id - The collection results section ID.
+{% enddoc %}
+
+<lv-compare-preview
+  id="LvComparePreview-{{ section_id }}"
+  class="lv-compare-preview"
+  role="region"
+  aria-label="{{ 'lavishta.shopping.comparison' | t | escape }}"
+  data-skip-node-update
+  hidden
+>
+  <div class="lv-compare-preview__header">
+    <p>{% if request.locale.iso_code == 'bn' %}তুলনা করতে ২–৪টি পণ্য বেছে নিন{% else %}Select 2–4 items{% endif %}</p>
+    <button
+      class="lv-compare-preview__close"
+      type="button"
+      data-lv-compare-preview-close
+      aria-label="{{ 'lavishta.actions.close' | t | escape }}"
+    >{% render 'lv-icon', name: 'close' %}</button>
+    <button
+      class="lv-compare-preview__toggle"
+      type="button"
+      data-lv-compare-preview-toggle
+      aria-label="{% if request.locale.iso_code == 'bn' %}তুলনার তালিকা{% else %}Toggle compare list{% endif %}"
+      aria-expanded="true"
+      aria-controls="LvComparePreviewBody-{{ section_id }}"
+      data-skip-node-update
+    >{% render 'lv-icon', name: 'chevron' %}</button>
+  </div>
+  <p class="visually-hidden" data-lv-compare-preview-status role="status"></p>
+  <div class="lv-compare-preview__body" id="LvComparePreviewBody-{{ section_id }}">
+    <ul class="lv-compare-preview__products" data-lv-compare-preview-products role="list">
+      {% for slot in (1..4) %}<li class="lv-compare-preview__item" aria-hidden="true"></li>{% endfor %}
+    </ul>
+    <div class="lv-compare-preview__actions">
+      <button class="lv-compare-preview__open" type="button" data-lv-open="compare" aria-haspopup="dialog" disabled>
+        {% if request.locale.iso_code == 'bn' %}তুলনা করুন{% else %}Compare{% endif %}
+      </button>
+      <button class="lv-compare-preview__clear" type="button" data-lv-compare-preview-clear disabled>{{ 'actions.clear_all' | t }}</button>
+    </div>
+  </div>
+</lv-compare-preview>

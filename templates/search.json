@@ -16,7 +16,7 @@
             "wrap": "pretty",
             "text": "",
             "read_only": true,
-            "alignment": "left",
+            "alignment": "center",
             "show_alignment": true,
             "padding-block-start": 0,
             "padding-block-end": 0,
@@ -29,15 +29,15 @@
           "type": "_search-input",
           "static": true,
           "settings": {
-            "width": "custom",
-            "custom_width": 50
+            "width": "fill",
+            "custom_width": 100
           },
           "blocks": {}
         }
       },
       "settings": {
-        "alignment": "flex-start",
-        "padding-block-start": 16,
+        "alignment": "center",
+        "padding-block-start": 0,
         "padding-block-end": 0
       }
     },
@@ -49,7 +49,7 @@
           "static": true,
           "settings": {
             "enable_filtering": true,
-            "filter_style": "vertical",
+            "filter_style": "horizontal",
             "filter_width": "centered",
             "text_label_case": "default",
             "show_swatch_label": false,
@@ -156,8 +156,8 @@
         "mobile_product_card_size": "small",
         "product_grid_width": "centered",
         "full_width_on_mobile": false,
-        "columns_gap_horizontal": 16,
-        "columns_gap_vertical": 26,
+        "columns_gap_horizontal": 10,
+        "columns_gap_vertical": 36,
         "padding-inline-start": 0,
         "padding-inline-end": 0,
         "padding-block-start": 16,

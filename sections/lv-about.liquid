@@ -1,14 +1,21 @@
 <section class="lv-section lv-about lv-page-about" aria-labelledby="AboutTitle-{{ section.id }}">
   <div class="lv-container">
-    <div class="lv-page-about-hero{% if section.settings.image != blank %} lv-page-about-hero--image{% endif %}">
-      <header><p class="lv-page-kicker">{{ section.settings.eyebrow | escape }}</p><h1 class="lv-heading" id="AboutTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1><div class="lv-about__story rte">{{ section.settings.story }}</div><a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}{% render 'lv-icon', name: 'arrow' %}</a></header>
-      {% if section.settings.image != blank %}<div class="lv-page-about-image">{{ section.settings.image | image_url: width: 1600 | image_tag: widths: '480, 720, 960, 1200, 1600', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'eager', alt: section.settings.image.alt }}</div>{% endif %}
-    </div>
+    <header class="lv-page-about-hero lv-support-masthead">
+      {% if section.settings.eyebrow != blank %}<p class="lv-support-overline">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+      <h1 class="lv-heading" id="AboutTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
+      <div class="lv-support-story">
+        <div class="lv-about__story rte">{{ section.settings.story }}</div>
+        <a class="lv-button lv-button--secondary" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
+      </div>
+    </header>
+    {% if section.settings.image != blank %}
+      <div class="lv-page-about-image">{{ section.settings.image | image_url: width: 1920 | image_tag: widths: '480, 720, 960, 1340, 1600, 1920', sizes: '(min-width: 1440px) 1340px, (min-width: 990px) calc(100vw - 100px), calc(100vw - 32px)', loading: 'eager' }}</div>
+    {% endif %}
     {% if section.blocks.size > 0 %}
       <div class="lv-page-about-paths">
         {% for block in section.blocks %}
           {% assign path_url = block.settings.link | default: routes.all_products_collection_url %}
-          <article class="lv-about__path" {{ block.shopify_attributes }}><span class="lv-page-step-number">{{ forloop.index | prepend: '0' }}</span><h2>{{ block.settings.heading | escape }}</h2><p>{{ block.settings.text | escape }}</p>{% if block.settings.label != blank %}<a class="lv-text-link" href="{{ path_url }}">{{ block.settings.label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}</article>
+          <article class="lv-about__path" data-lv-reveal {{ block.shopify_attributes }}><h2>{{ block.settings.heading | escape }}</h2><p>{{ block.settings.text | escape }}</p>{% if block.settings.label != blank %}<a class="lv-text-link" href="{{ path_url }}">{{ block.settings.label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}</article>
         {% endfor %}
       </div>
     {% endif %}

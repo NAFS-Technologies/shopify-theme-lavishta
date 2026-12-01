@@ -1,10 +1,14 @@
 {% liquid
   assign beauty = product.metafields.lavishta
   assign has_details = false
-  if section.settings.show_description and product.description != blank
+  if section.blocks.size > 0
     assign has_details = true
-  elsif beauty.skin_types.value != blank or beauty.concerns.value != blank or beauty.key_ingredients.value != blank or beauty.benefits.value != blank or beauty.how_to_use.value != blank or beauty.ingredients.value != blank or beauty.routine_step.value != blank or beauty.origin.value != blank or beauty.texture.value != blank or beauty.volume.value != blank or section.blocks.size > 0
-    assign has_details = true
+  elsif section.settings.show_product_information
+    if section.settings.show_description and product.description != blank
+      assign has_details = true
+    elsif beauty.skin_types.value != blank or beauty.concerns.value != blank or beauty.key_ingredients.value != blank or beauty.benefits.value != blank or beauty.how_to_use.value != blank or beauty.ingredients.value != blank or beauty.routine_step.value != blank or beauty.origin.value != blank or beauty.texture.value != blank or beauty.volume.value != blank
+      assign has_details = true
+    endif
   endif
   assign related_products = beauty.related_products.value | reject: 'id', product.id
 %}
@@ -14,56 +18,24 @@
       <div class="lv-beauty-details__intro lv-page-product-story-nav">
         <h2 class="lv-heading" id="BeautyDetails-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
         {% if product.vendor != blank %}<a href="{{ product.vendor | url_for_vendor | escape }}" class="lv-page-brand-link">{{ product.vendor | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
-        <nav aria-label="{{ section.settings.heading | escape }}">
-          {% if section.settings.show_description and product.description != blank %}<a href="#LvAbout-{{ section.id }}" data-lv-disclosure-jump>{{ 'lavishta.shopping.about' | t }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
-          {% if beauty.benefits.value != blank %}<a href="#LvBenefits-{{ section.id }}" data-lv-disclosure-jump>{{ 'lavishta.shopping.benefits' | t }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
+        {% capture story_links %}
           {% if beauty.how_to_use.value != blank %}<a href="#LvUse-{{ section.id }}" data-lv-disclosure-jump>{{ 'lavishta.shopping.how_to_use' | t }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
           {% if beauty.ingredients.value != blank or beauty.key_ingredients.value != blank %}<a href="#LvIngredients-{{ section.id }}" data-lv-disclosure-jump>{{ 'lavishta.shopping.ingredients' | t }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
-        </nav>
+          {% if beauty.benefits.value != blank %}<a href="#LvBenefits-{{ section.id }}" data-lv-disclosure-jump>{{ 'lavishta.shopping.benefits' | t }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
+        {% endcapture %}
+        {% assign story_links = story_links | strip %}
+        {% if section.settings.show_product_information and story_links != blank %}
+          <nav aria-label="{{ section.settings.heading | escape }}" class="lv-editorial-product-story__links">{{ story_links }}</nav>
+        {% endif %}
       </div>
       <div class="lv-beauty-details__accordions">
-        {% if section.settings.show_description and product.description != blank %}
-          <details class="lv-detail" id="LvAbout-{{ section.id }}" open>
-            <summary>{{ 'lavishta.shopping.about' | t }}<span aria-hidden="true">+</span></summary>
-            <div class="lv-detail__content rte">{{ product.description }}</div>
-          </details>
-        {% endif %}
-        {% if beauty.benefits.value != blank %}
-          <details class="lv-detail" id="LvBenefits-{{ section.id }}">
-            <summary>{{ 'lavishta.shopping.benefits' | t }}<span aria-hidden="true">+</span></summary>
-            <div class="lv-detail__content"><ul>{% for benefit in beauty.benefits.value %}<li>{{ benefit | escape }}</li>{% endfor %}</ul></div>
-          </details>
-        {% endif %}
-        {% if beauty.how_to_use.value != blank %}
-          <details class="lv-detail" id="LvUse-{{ section.id }}">
-            <summary>{{ 'lavishta.shopping.how_to_use' | t }}<span aria-hidden="true">+</span></summary>
-            <div class="lv-detail__content rte">{{ beauty.how_to_use | metafield_tag }}</div>
-          </details>
-        {% endif %}
-        {% if beauty.ingredients.value != blank or beauty.key_ingredients.value != blank %}
-          <details class="lv-detail" id="LvIngredients-{{ section.id }}">
-            <summary>{{ 'lavishta.shopping.ingredients' | t }}<span aria-hidden="true">+</span></summary>
-            <div class="lv-detail__content">
-              {% if beauty.key_ingredients.value != blank %}<p><strong>{{ 'lavishta.shopping.key_ingredients' | t }}</strong></p><p>{{ beauty.key_ingredients.value | join: ', ' | escape }}</p>{% endif %}
-              {% if beauty.ingredients.value != blank %}<p>{{ beauty.ingredients.value | escape | newline_to_br }}</p>{% endif %}
-              {% if section.settings.ingredient_note != blank %}<p class="lv-beauty-details__note">{{ section.settings.ingredient_note | escape }}</p>{% endif %}
-            </div>
-          </details>
-        {% endif %}
-        {% if beauty.skin_types.value != blank or beauty.concerns.value != blank or beauty.routine_step.value != blank or beauty.texture.value != blank or beauty.origin.value != blank or beauty.volume.value != blank %}
-          <details class="lv-detail" id="LvSpecs-{{ section.id }}">
-            <summary>{{ 'lavishta.shopping.details' | t }}<span aria-hidden="true">+</span></summary>
-            <div class="lv-detail__content">
-              <dl class="lv-beauty-specs">
-                {% if beauty.skin_types.value != blank %}<div><dt>{{ 'lavishta.shopping.skin_type' | t }}</dt><dd>{{ beauty.skin_types.value | join: ', ' | escape }}</dd></div>{% endif %}
-                {% if beauty.concerns.value != blank %}<div><dt>{{ 'lavishta.shopping.concern' | t }}</dt><dd>{{ beauty.concerns.value | join: ', ' | escape }}</dd></div>{% endif %}
-                {% if beauty.routine_step.value != blank %}<div><dt>{{ 'lavishta.shopping.routine_step' | t }}</dt><dd>{{ beauty.routine_step.value | escape }}</dd></div>{% endif %}
-                {% if beauty.texture.value != blank %}<div><dt>{{ 'lavishta.shopping.texture' | t }}</dt><dd>{{ beauty.texture.value | escape }}</dd></div>{% endif %}
-                {% if beauty.volume.value != blank %}<div><dt>{{ 'lavishta.shopping.size' | t }}</dt><dd>{{ beauty.volume.value | escape }}</dd></div>{% endif %}
-                {% if beauty.origin.value != blank %}<div><dt>{{ 'lavishta.shopping.origin' | t }}</dt><dd>{{ beauty.origin.value | escape }}</dd></div>{% endif %}
-              </dl>
-            </div>
-          </details>
+        {% if section.settings.show_product_information %}
+          {% render 'lv-product-detail-rows',
+            product: product,
+            detail_id: section.id,
+            show_description: section.settings.show_description,
+            ingredient_note: section.settings.ingredient_note
+          %}
         {% endif %}
         {% for block in section.blocks %}
           {% case block.type %}
@@ -100,6 +72,7 @@
   "disabled_on": { "groups": ["header", "footer"] },
   "settings": [
     { "type": "text", "id": "heading", "label": "Heading", "default": "The details" },
+    { "type": "checkbox", "id": "show_product_information", "label": "Show built-in product information", "default": true },
     { "type": "checkbox", "id": "show_description", "label": "Show product description", "default": true },
     { "type": "checkbox", "id": "show_pairings", "label": "Show curated product pairings", "default": true },
     { "type": "text", "id": "ingredient_note", "label": "Ingredient note", "default": "Refer to the ingredient list on your product packaging for the most current information." }

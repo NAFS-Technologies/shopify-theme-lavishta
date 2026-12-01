@@ -6,7 +6,7 @@ const root = path.resolve(import.meta.dirname, '..');
 const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 const target = path.join(root, 'dist', `Lavishta-${version}.zip`);
 fs.mkdirSync(path.dirname(target), { recursive: true });
-// Only Shopify theme directories and the required upstream license enter the ZIP.
+// Only Shopify theme directories and their license notices enter the ZIP.
 // Python's standard library keeps packaging independent of platform zip binaries.
 execFileSync('python3', ['-c', `
 from pathlib import Path
@@ -21,6 +21,7 @@ with ZipFile(target, 'w', ZIP_DEFLATED, compresslevel=9) as archive:
                     continue
                 archive.write(file, str(file.relative_to(root)))
     archive.write(root / 'LICENSE.md', 'LICENSE.md')
+    archive.write(root / 'FONT-LICENSES.txt', 'FONT-LICENSES.txt')
 with ZipFile(target) as archive:
     assert archive.testzip() is None
     assert 'layout/theme.liquid' in archive.namelist()

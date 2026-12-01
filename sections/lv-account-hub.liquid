@@ -1,12 +1,45 @@
-<section class="lv-container lv-section lv-page-account" aria-labelledby="LvAccountTitle-{{ section.id }}">
-  <header class="lv-page-account-head"><h1 class="lv-heading" id="LvAccountTitle-{{ section.id }}">{{ page.title | default: section.settings.heading | escape }}</h1>{% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}</header>
-  <div class="lv-page-account-layout">
-    {% if shop.customer_accounts_enabled %}<a class="lv-page-account-primary" href="{{ routes.account_url }}">{% render 'lv-icon', name: 'account' %}<div><h2>{{ 'lavishta.navigation.account' | t }}</h2><p>{% if request.locale.iso_code == 'bn' %}অর্ডার এবং প্রোফাইল পরিচালনা করুন।{% else %}Sign in or manage your orders and profile securely.{% endif %}</p></div>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
-    {% if settings.lv_wishlist and pages.wishlist != blank %}<a href="{{ pages.wishlist.url }}">{% render 'lv-icon', name: 'heart' %}<span>{{ 'lavishta.navigation.saved' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
-    {% if settings.lv_compare and pages.compare != blank %}<a href="{{ pages.compare.url }}">{% render 'lv-icon', name: 'compare' %}<span>{% if request.locale.iso_code == 'bn' %}তুলনা{% else %}Compare products{% endif %}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
-    {% if pages.contact != blank %}<a href="{{ pages.contact.url }}">{% render 'lv-icon', name: 'mail' %}<span>{% if request.locale.iso_code == 'bn' %}সহায়তা{% else %}Contact support{% endif %}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
+{% capture account_links %}
+  {% if settings.lv_wishlist and pages.wishlist != blank %}
+    <li><a href="{{ pages.wishlist.url }}">{% render 'lv-icon', name: 'heart' %}<span>{{ 'lavishta.navigation.saved' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a></li>
+  {% endif %}
+  {% if settings.lv_compare and pages.compare != blank %}
+    <li><a href="{{ pages.compare.url }}">{% render 'lv-icon', name: 'compare' %}<span>{{ 'lavishta.shopping.comparison' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a></li>
+  {% endif %}
+  {% if pages.contact != blank %}
+    <li><a href="{{ pages.contact.url }}">{% render 'lv-icon', name: 'mail' %}<span>{% if request.locale.iso_code == 'bn' %}সহায়তা{% else %}Contact support{% endif %}</span>{% render 'lv-icon', name: 'arrow' %}</a></li>
+  {% endif %}
+{% endcapture %}
+{% assign account_links = account_links | strip %}
+<section class="lv-page-account" aria-labelledby="LvAccountTitle-{{ section.id }}">
+  <header class="lv-utility-hero lv-page-account-head">
+    <div class="lv-container">
+      <h1 class="lv-heading" id="LvAccountTitle-{{ section.id }}">{{ page.title | default: section.settings.heading | escape }}</h1>
+      {% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}
+    </div>
+  </header>
+  <div class="lv-container lv-utility-content">
+    <div class="lv-page-account-layout">
+      {% if shop.customer_accounts_enabled %}
+        <a class="lv-page-account-primary" href="{{ routes.account_url }}">
+          <span class="lv-page-account-primary__icon">{% render 'lv-icon', name: 'account' %}</span>
+          <div>
+            <h2>{% if request.locale.iso_code == 'bn' %}অর্ডার ও প্রোফাইল{% else %}Orders and profile{% endif %}</h2>
+            {% unless customer %}
+              <p>{% if request.locale.iso_code == 'bn' %}আপনার লাভিশতা অ্যাকাউন্টে সাইন ইন করুন।{% else %}Sign in to your Lavishta account.{% endif %}</p>
+            {% endunless %}
+          </div>
+          <span class="lv-page-account-arrow">{% render 'lv-icon', name: 'arrow' %}</span>
+        </a>
+      {% endif %}
+      {% if account_links != blank %}
+        <ul class="lv-page-account-links" role="list">{{ account_links }}</ul>
+      {% endif %}
+    </div>
+    {% render 'lv-account-discovery' %}
+    <div class="lv-utility-content__footer">
+      <a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
+    </div>
   </div>
-  <a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
 </section>
 {% schema %}
 {"name":"Lavishta account hub","enabled_on":{"templates":["page"]},"settings":[{"type":"text","id":"heading","label":"Heading","default":"Your beauty space"}],"presets":[{"name":"Lavishta account hub"}]}

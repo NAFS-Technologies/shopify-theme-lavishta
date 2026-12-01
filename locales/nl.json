@@ -382,9 +382,13 @@
   },
   "lavishta": {
     "shopping": {
+      "discount_update_failed": "We konden je kortingen niet bijwerken. Probeer het opnieuw.",
       "quick_view": "Quick view",
       "quick_view_product": "Quick view {{ title }}",
       "choose_options": "Choose options",
+      "refreshing_results": "Updating results",
+      "results_update_failed": "Results couldn’t be updated.",
+      "retry_results": "Try again",
       "add_to_bag": "Add to bag",
       "add_product": "Add {{ title }} to bag",
       "view_product": "View product",
@@ -456,6 +460,7 @@
       "search": "Search",
       "search_placeholder": "Products, brands, ingredients…",
       "account": "My account",
+      "account_hub": "Account en ondersteuning",
       "visit": "Visit the Experience Zone",
       "quick": "Quick navigation",
       "home": "Home",
@@ -464,7 +469,12 @@
       "bag": "Bag"
     },
     "actions": {
-      "close": "Close"
+      "close": "Close",
+      "back_to_top": "Terug naar boven",
+      "download_image": "Afbeelding downloaden",
+      "compare_images": "Voor- en nafoto’s vergelijken",
+      "before_image": "Voor",
+      "after_image": "Na"
     },
     "footer": {
       "email": "Email address",

@@ -2,8 +2,18 @@
 {% assign brand_image = section.settings.image | default: brand_collection.image %}
 {% if brand_image != blank or section.settings.body != blank or request.design_mode %}
   <section class="lv-container lv-section lv-brand-spotlight lv-page-brand-spotlight" aria-labelledby="lv-spotlight-{{ section.id }}">
-    {% if brand_image != blank %}{{ brand_image | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '320, 480, 720, 1000', sizes: '(min-width: 750px) 45vw, 100vw', class: 'lv-brand-spotlight__image', alt: brand_image.alt }}{% endif %}
-    <div><h2 id="lv-spotlight-{{ section.id }}" class="lv-heading">{{ section.settings.heading | default: 'Explore the brand' | escape }}</h2>{% if section.settings.body != blank %}<p class="lv-section-description">{{ section.settings.body | escape }}</p>{% endif %}{% if brand_collection != blank %}<a class="lv-text-link" href="{{ brand_collection.url }}">{{ section.settings.button | escape }}</a>{% elsif request.design_mode %}<p class="lv-editor-note">Select a brand collection.</p>{% endif %}</div>
+    {% if brand_image != blank %}
+      <div class="lv-merch-split__media" data-lv-reveal>
+        {{ brand_image | image_url: width: 1300 | image_tag: loading: 'lazy', widths: '360, 540, 720, 960, 1300', sizes: '(min-width: 1440px) 665px, (min-width: 750px) 46vw, calc(100vw - 32px)', class: 'lv-brand-spotlight__image', alt: brand_image.alt }}
+      </div>
+    {% endif %}
+    <div class="lv-merch-split__copy" data-lv-reveal>
+      <h2 id="lv-spotlight-{{ section.id }}" class="lv-heading">{{ section.settings.heading | default: brand_collection.title | default: 'Explore the brand' | escape }}</h2>
+      {% if section.settings.body != blank %}<p class="lv-section-description">{{ section.settings.body | escape }}</p>{% endif %}
+      {% if brand_collection != blank and section.settings.button != blank %}
+        <a class="lv-merch-pill" href="{{ brand_collection.url }}">{{ section.settings.button | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
+      {% elsif request.design_mode and brand_collection == blank %}<p class="lv-editor-note">Select a brand collection.</p>{% endif %}
+    </div>
   </section>
 {% endif %}
 {% schema %}

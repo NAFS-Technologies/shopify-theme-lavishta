@@ -1,485 +1,485 @@
 import { Component } from '@theme/component';
-import { debounce, onAnimationEnd, prefersReducedMotion } from '@theme/utilities';
-import { sectionRenderer, normalizeSectionId } from '@theme/section-renderer';
-import { morph } from '@theme/morph';
+import { normalizeSectionId } from '@theme/section-renderer';
 import { RecentlyViewed } from '@theme/recently-viewed-products';
-import { DialogCloseEvent, DialogOpenEvent, DialogComponent } from '@theme/dialog';
+import { DialogCloseEvent, DialogOpenEvent } from '@theme/dialog';
 import { SearchUpdateEvent } from '@shopify/events';
 
-/**
- * Storefront answers `/search/suggest` with 417 and a plain-text body when predictive search
- * does not support the buyer's language (for example Arabic or Hebrew).
- */
+const SEARCH_DEBOUNCE = 150;
 const UNSUPPORTED_LOCALE_STATUS = 417;
+const RESULT_SELECTOR = '[ref="resultsItems[]"] a[href]:not([data-lv-quick-view])';
+const RESULTS_ID = 'predictive-search-results';
+const OPTIONS_ID = 'predictive-search-options';
+const INLINE_SELECTOR = 'predictive-search-component[data-search-inline]';
+const INLINE_MEDIA = window.matchMedia('(min-width: 992px) and (hover: hover) and (pointer: fine)');
 
-/**
- * A custom element that allows the user to search for resources available on the store.
- *
- * @typedef {object} Refs
- * @property {HTMLInputElement} searchInput - The search input element.
- * @property {HTMLElement} predictiveSearchResults - The predictive search results container.
- * @property {HTMLElement} resetButton - The reset button element.
- * @property {HTMLElement[]} [resultsItems] - The search results items elements.
- * @property {HTMLElement} [recentlyViewedWrapper] - The recently viewed products wrapper.
- * @property {HTMLElement[]} [recentlyViewedTitle] - The recently viewed title elements.
- * @property {HTMLElement[]} [recentlyViewedItems] - The recently viewed product items.
- * @extends {Component<Refs>}
- */
 class PredictiveSearchComponent extends Component {
-  requiredRefs = ['searchInput', 'predictiveSearchResults', 'resetButton'];
+  requiredRefs = ['searchInput', 'predictiveSearchResults', 'resetButton', 'searchBody', 'searchStatus', 'searchPending', 'searchError', 'searchPopup'];
 
-  #controller = new AbortController();
-
-  /**
-   * @type {AbortController | null}
-   */
-  #activeFetch = null;
-
-  #emptyStateLoaded = false;
-
-  /**
-   * False after `/search/suggest` rejects the buyer's language. The modal then keeps its empty
-   * state, and Enter still opens full search.
-   */
+  #listeners;
+  #request;
+  #recentRequest;
+  #idleResults;
+  #selectedOption;
+  #searchTimer;
+  #announceTimer;
   #predictiveSearchSupported = true;
-
-  /**
-   * Get the dialog component.
-   * @returns {DialogComponent | null} The dialog component.
-   */
-  get dialog() {
-    return this.closest('dialog-component');
-  }
 
   connectedCallback() {
     super.connectedCallback();
 
-    const { dialog } = this;
-    const { signal } = this.#controller;
+    this.#listeners = new AbortController();
+    this.#idleResults = this.#results.cloneNode(true);
 
-    if (this.refs.searchInput.value.length > 0) {
-      this.#showResetButton();
+    const { signal } = this.#listeners;
+    this.addEventListener('scroll', this.#updateProductRail, { signal, capture: true, passive: true });
+
+    if (this.#inline) {
+      this.#connectInline(signal);
+    } else {
+      this.#connectModal(signal);
     }
 
-    if (dialog) {
-      document.addEventListener('keydown', this.#handleKeyboardShortcut, { signal });
-      dialog.addEventListener(DialogCloseEvent.eventName, this.#handleDialogClose, { signal });
-      dialog.addEventListener(DialogOpenEvent.eventName, this.#handleDialogOpen, { signal, once: true });
+    this.refs.searchInput.addEventListener('compositionend', (event) => this.search(event), { signal });
+    this.refs.searchInput.addEventListener('blur', () => this.#selectOption(null), { signal });
+  }
 
-      this.addEventListener('click', this.#handleModalClick, { signal });
-    }
+  get #inline() {
+    return this.hasAttribute('data-search-inline');
+  }
 
-    if (RecentlyViewed.getProducts().length > 0) {
-      requestIdleCallback(() => {
-        this.#loadEmptyState();
-      });
+  get #idSuffix() {
+    return this.#inline ? '-inline' : '';
+  }
+
+  #connectModal(signal) {
+    const dialog = this.closest('dialog-component');
+    if (!dialog) return;
+
+    dialog.addEventListener(DialogOpenEvent.eventName, () => {
+      this.refs.searchInput.focus({ preventScroll: true });
+      this.#syncViewport();
+      this.#loadRecentlyViewed();
+    }, { signal });
+    dialog.addEventListener(DialogCloseEvent.eventName, () => {
+      this.#syncViewport();
+      this.#recentRequest?.abort();
+      this.#recentRequest = undefined;
+      this.#restoreIdle();
+    }, { signal });
+
+    // Safari does not focus a button on pointer activation. Give the dialog an opener to restore.
+    document.addEventListener('click', (event) => {
+      if (this.closest('dialog')?.open || !(event.target instanceof Element)) return;
+      event.target.closest('[aria-controls="search-modal-dialog"], [data-lv-search]')?.focus({ preventScroll: true });
+    }, { signal, capture: true });
+
+    window.visualViewport?.addEventListener('resize', this.#syncViewport, { signal, passive: true });
+    window.visualViewport?.addEventListener('scroll', this.#syncViewport, { signal, passive: true });
+    window.addEventListener('resize', this.#syncViewport, { signal, passive: true });
+  }
+
+  #connectInline(signal) {
+    const { searchInput } = this.refs;
+    searchInput.addEventListener('focus', () => this.#openInline(), { signal });
+    searchInput.addEventListener('click', () => this.#openInline(), { signal });
+    this.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && !this.contains(event.relatedTarget)) this.closeInline();
+    }, { signal });
+    this.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || event.isComposing || this.refs.searchPopup.hidden) return;
+      event.preventDefault();
+      this.dismissInline();
+    }, { signal });
+    document.addEventListener('pointerdown', (event) => {
+      if (!this.contains(event.target)) this.closeInline();
+    }, { signal, capture: true });
+    INLINE_MEDIA.addEventListener('change', ({ matches }) => {
+      if (!matches) this.closeInline();
+    }, { signal });
+
+    // The GET input can be used before the predictive component is upgraded.
+    if (document.activeElement === searchInput && this.#openInline() && searchInput.value.trim()) {
+      this.search();
     }
   }
 
-  /**
-   * Handles clicks within the predictive search modal to maintain focus on the input
-   * @param {MouseEvent} event - The mouse event
-   */
-  #handleModalClick = (event) => {
-    const target = /** @type {HTMLElement} */ (event.target);
-    const isInteractiveElement =
-      target instanceof HTMLButtonElement ||
-      target instanceof HTMLAnchorElement ||
-      target instanceof HTMLInputElement ||
-      target.closest('button') ||
-      target.closest('a') ||
-      target.closest('input');
+  focusSearch() {
+    this.refs.searchInput.focus({ preventScroll: true });
+    this.#openInline();
+  }
 
-    if (!isInteractiveElement && this.refs.searchInput) {
-      this.refs.searchInput.focus();
+  dismissInline() {
+    this.refs.searchInput.focus({ preventScroll: true });
+    this.closeInline();
+  }
+
+  restoreQuickViewFocus(trigger) {
+    if (this.#openInline(false)) {
+      const target = this.contains(trigger) && trigger.getClientRects().length ? trigger : this.refs.searchInput;
+      target.focus({ preventScroll: true });
+      return true;
     }
-  };
+
+    const openers = this.closest('header-component')?.querySelectorAll('[aria-controls="search-modal-dialog"]');
+    const compactOpener = Array.from(openers ?? []).find((button) => button.getClientRects().length);
+    compactOpener?.focus({ preventScroll: true });
+    return Boolean(compactOpener);
+  }
+
+  #openInline(resume = true) {
+    if (!INLINE_MEDIA.matches || !this.getClientRects().length) return false;
+    if (!this.refs.searchPopup.hidden) return true;
+
+    this.closest('header-component')?.querySelectorAll('.lv-nav-disclosure[open]').forEach((menu) => { menu.open = false; });
+    this.refs.searchPopup.hidden = false;
+    this.setAttribute('data-search-open', '');
+    this.#updateCombobox();
+
+    if (resume) {
+      if (this.dataset.searchState === 'pending') this.search();
+      this.#loadRecentlyViewed();
+    }
+    return true;
+  }
+
+  closeInline() {
+    if (this.refs.searchPopup.hidden) return;
+    this.refs.searchPopup.hidden = true;
+    this.removeAttribute('data-search-open');
+    this.#cancelSearch();
+    this.#recentRequest?.abort();
+    this.#recentRequest = undefined;
+    this.#selectOption(null);
+    this.#updateCombobox();
+  }
 
   disconnectedCallback() {
+    this.#listeners?.abort();
+    this.#recentRequest?.abort();
+    this.#cancelSearch();
     super.disconnectedCallback();
-    this.#controller.abort();
   }
 
-  /**
-   * Handles the CMD+K key combination.
-   * @param {KeyboardEvent} event - The keyboard event.
-   */
-  #handleKeyboardShortcut = (event) => {
-    if (event.metaKey && event.key === 'k') {
-      this.dialog?.toggleDialog();
+  #syncViewport = () => {
+    const panel = this.closest('dialog');
+    const viewport = window.visualViewport;
+    if (!panel || !viewport) return;
+    if (!panel.open || viewport.scale !== 1) {
+      panel.style.removeProperty('--lv-search-viewport-height');
+      panel.style.removeProperty('--lv-search-viewport-top');
+      return;
     }
-  };
+    panel.style.setProperty('--lv-search-viewport-height', viewport.height + 'px');
+    panel.style.setProperty('--lv-search-viewport-top', viewport.offsetTop + 'px');
 
-  /**
-   * Handles the dialog close event.
-   */
-  #handleDialogClose = () => {
-    this.#resetSearch();
-  };
+    const header = document.querySelector('#header-component');
+    if (header && INLINE_MEDIA.matches) {
+      const headerBounds = header.getBoundingClientRect();
+      const headerBottom = headerBounds.top < 0 ? headerBounds.height : headerBounds.bottom;
+      panel.style.setProperty('--lv-search-header-bottom', headerBottom + 'px');
+      const trigger = [...header.querySelectorAll('[aria-controls="search-modal-dialog"]')]
+        .map((node) => node.getBoundingClientRect())
+        .find((bounds) => bounds.width >= 100 && bounds.top >= 0);
 
-  #handleDialogOpen = () => {
-    if (!this.#emptyStateLoaded && RecentlyViewed.getProducts().length > 0) {
-      this.#loadEmptyState();
-    }
-  };
-
-  #loadEmptyState() {
-    if (this.#emptyStateLoaded) return;
-    this.#emptyStateLoaded = true;
-    this.resetSearch(false);
-  }
-
-  get #allResultsItems() {
-    const containers = Array.from(
-      this.querySelectorAll(
-        '.predictive-search-results__wrapper-queries, ' +
-          '.predictive-search-results__wrapper-products, ' +
-          '.predictive-search-results__list'
-      )
-    );
-
-    const allItems = containers
-      .flatMap((container) => {
-        if (container.classList.contains('predictive-search-results__wrapper-products')) {
-          return Array.from(container.querySelectorAll('.predictive-search-results__card'));
-        }
-        return Array.from(container.querySelectorAll('[ref="resultsItems[]"], .predictive-search-results__card'));
-      })
-      .filter((item) => item instanceof HTMLElement);
-
-    return /** @type {HTMLElement[]} */ (allItems);
-  }
-
-  /**
-   * Track whether the last interaction was keyboard-based
-   * @type {boolean}
-   */
-  #isKeyboardNavigation = false;
-
-  get #currentIndex() {
-    return this.#allResultsItems?.findIndex((item) => item.getAttribute('aria-selected') === 'true') ?? -1;
-  }
-
-  set #currentIndex(index) {
-    if (!this.#allResultsItems?.length) return;
-
-    let activeItem = null;
-
-    this.#allResultsItems.forEach((item) => {
-      item.classList.remove('keyboard-focus');
-    });
-
-    for (const [itemIndex, item] of this.#allResultsItems.entries()) {
-      if (itemIndex === index) {
-        item.setAttribute('aria-selected', 'true');
-        if (this.#isKeyboardNavigation) {
-          item.classList.add('keyboard-focus');
-        }
-        activeItem = item;
+      if (trigger) {
+        panel.style.setProperty('--lv-search-field-left', trigger.left + 'px');
+        panel.style.setProperty('--lv-search-field-top', (trigger.top + (trigger.height - 44) / 2) + 'px');
+        panel.style.setProperty('--lv-search-field-width', trigger.width + 'px');
       } else {
-        item.removeAttribute('aria-selected');
-      }
-    }
-
-    activeItem?.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'nearest' });
-    this.refs.searchInput.focus();
-  }
-
-  get #currentItem() {
-    return this.#allResultsItems?.[this.#currentIndex];
-  }
-
-  /**
-   * Navigate through the predictive search results using arrow keys or close them with the Escape key.
-   * @param {KeyboardEvent} event - The keyboard event.
-   */
-  onSearchKeyDown = (event) => {
-    if (event.key === 'Escape') {
-      this.#resetSearch();
-      return;
-    }
-
-    // Horizontal arrows fall through to native text-caret movement, which the
-    // browser already mirrors in RTL.
-    if (!this.#allResultsItems?.length || event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      return;
-    }
-
-    const currentIndex = this.#currentIndex;
-    const totalItems = this.#allResultsItems.length;
-
-    switch (event.key) {
-      case 'ArrowDown':
-        this.#isKeyboardNavigation = true;
-        event.preventDefault();
-        this.#currentIndex = currentIndex < totalItems - 1 ? currentIndex + 1 : 0;
-        break;
-
-      case 'Tab':
-        if (event.shiftKey) {
-          this.#isKeyboardNavigation = true;
-          event.preventDefault();
-          this.#currentIndex = currentIndex > 0 ? currentIndex - 1 : totalItems - 1;
-        } else {
-          this.#isKeyboardNavigation = true;
-          event.preventDefault();
-          this.#currentIndex = currentIndex < totalItems - 1 ? currentIndex + 1 : 0;
-        }
-        break;
-
-      case 'ArrowUp':
-        this.#isKeyboardNavigation = true;
-        event.preventDefault();
-        this.#currentIndex = currentIndex > 0 ? currentIndex - 1 : totalItems - 1;
-        break;
-
-      case 'Enter': {
-        const singleResultContainer = this.refs.predictiveSearchResults.querySelector('[data-single-result-url]');
-        if (singleResultContainer instanceof HTMLElement && singleResultContainer.dataset.singleResultUrl) {
-          event.preventDefault();
-          window.location.href = singleResultContainer.dataset.singleResultUrl;
-          return;
-        }
-
-        if (this.#currentIndex >= 0) {
-          event.preventDefault();
-          this.#currentItem?.querySelector('a')?.click();
-        } else {
-          const searchUrl = new URL(Theme.routes.search_url, location.origin);
-          searchUrl.searchParams.set('q', this.refs.searchInput.value);
-          window.location.href = searchUrl.toString();
-        }
-        break;
+        panel.style.removeProperty('--lv-search-field-left');
+        panel.style.removeProperty('--lv-search-field-top');
+        panel.style.removeProperty('--lv-search-field-width');
       }
     }
   };
 
-  /**
-   * Clears the recently viewed products.
-   * @param {Event} event - The event.
-   */
-  clearRecentlyViewedProducts(event) {
-    event.stopPropagation();
+  moveProducts(direction, event) {
+    if (event.target.getAttribute('aria-disabled') === 'true') return;
 
-    RecentlyViewed.clearProducts();
+    const rail = event.target.closest('.predictive-search-results__products')?.querySelector('.predictive-search-results__wrapper-products');
+    const item = rail?.firstElementChild;
+    if (!item) return;
 
-    const { recentlyViewedItems, recentlyViewedTitle, recentlyViewedWrapper } = this.refs;
-
-    const allRecentlyViewedElements = [...(recentlyViewedItems || []), ...(recentlyViewedTitle || [])];
-
-    if (allRecentlyViewedElements.length === 0) {
-      return;
-    }
-
-    if (recentlyViewedWrapper) {
-      recentlyViewedWrapper.classList.add('removing');
-
-      onAnimationEnd(recentlyViewedWrapper, () => {
-        recentlyViewedWrapper.remove();
-      });
-    }
-  }
-
-  /**
-   * Reset the search state.
-   * @param {boolean} [keepFocus=true] - Whether to keep focus on input after reset
-   */
-  resetSearch = debounce((keepFocus = true) => {
-    if (keepFocus) {
-      this.refs.searchInput.focus();
-    }
-    this.#resetSearch();
-  }, 100);
-
-  /**
-   * Debounce the search handler to fetch and display search results based on the input value.
-   * Reset the current selection index and close results if the search term is empty.
-   */
-  search = debounce((event) => {
-    // If the input is not a text input (like using the Escape key), don't search
-    if (!event.inputType) return;
-
-    const searchTerm = this.refs.searchInput.value.trim();
-    this.#currentIndex = -1;
-
-    if (!searchTerm.length) {
-      this.#resetSearch();
-      return;
-    }
-
-    this.#showResetButton();
-    this.#getSearchResults(searchTerm);
-  }, 200);
-
-  /**
-   * Resets scroll positions for search results containers
-   */
-  #resetScrollPositions() {
-    requestAnimationFrame(() => {
-      this.refs.predictiveSearchResults.querySelector('.predictive-search-results__inner')?.scrollTo(0, 0);
-      this.querySelector('.predictive-search-form__content')?.scrollTo(0, 0);
+    const rtl = getComputedStyle(rail).direction === 'rtl';
+    const distance = item.getBoundingClientRect().width + 8;
+    rail.scrollBy({
+      left: direction * distance * (rtl ? -1 : 1),
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
     });
   }
 
-  /**
-   * Fetch predictive search results and update the results container.
-   * @param {string} searchTerm - The term to search for
-   */
-  async #getSearchResults(searchTerm) {
-    if (!this.dataset.sectionId || !this.#predictiveSearchSupported) return;
+  #updateProductRail = ({ target }) => {
+    if (!(target instanceof HTMLElement) || !target.matches('.predictive-search-results__wrapper-products')) return;
 
-    const url = new URL(Theme.routes.predictive_search_url, location.origin);
-    url.searchParams.set('q', searchTerm);
-    url.searchParams.set('resources[limit_scope]', 'each');
-    url.searchParams.set('section_id', normalizeSectionId(this.dataset.sectionId));
-    url.searchParams.sort();
+    const group = target.closest('.predictive-search-results__products');
+    const previous = group?.querySelector('[data-lv-search-prev]');
+    const next = group?.querySelector('[data-lv-search-next]');
+    const position = Math.abs(target.scrollLeft);
 
-    const { predictiveSearchResults } = this.refs;
+    previous?.setAttribute('aria-disabled', String(position < 2));
+    next?.setAttribute('aria-disabled', String(target.scrollWidth - target.clientWidth - position < 2));
+  };
 
-    const abortController = this.#createAbortController();
-
-    const deferredPromise = SearchUpdateEvent.createPromise();
-
-    this.dispatchEvent(
-      new SearchUpdateEvent({
-        search: {
-          query: searchTerm,
-        },
-        promise: deferredPromise.promise,
-      })
-    );
-
-    predictiveSearchResults.setAttribute('aria-busy', 'true');
-    fetch(url, { signal: abortController.signal })
-      .then((response) => {
-        if (response.status === UNSUPPORTED_LOCALE_STATUS) {
-          this.#predictiveSearchSupported = false;
-          return '';
-        }
-
-        if (!response.ok) throw new Error(`Predictive search failed with status ${response.status}`);
-
-        return response.text();
-      })
-      .then((resultsMarkup) => {
-        if (!resultsMarkup) {
-          deferredPromise.resolve({ totalCount: 0 });
-          return;
-        }
-
-        if (abortController.signal.aborted || this.refs.searchInput.value.trim() !== searchTerm) {
-          deferredPromise.reject(new Error('Fetch aborted by user'));
-          return;
-        }
-
-        morph(predictiveSearchResults, resultsMarkup);
-
-        this.#resetScrollPositions();
-
-        // Count all result items (products, collections, pages, articles, queries)
-        const resultCount = predictiveSearchResults.querySelectorAll('[ref="resultsItems[]"]').length;
-        deferredPromise.resolve({ totalCount: resultCount });
-      })
-      .catch((error) => {
-        deferredPromise.reject(error);
-        if (abortController.signal.aborted) return;
-        // Keep the ordinary search form usable after a network error.
-        console.warn('Predictive search unavailable:', error.message);
-      })
-      .finally(() => {
-        if (this.#activeFetch === abortController) predictiveSearchResults.removeAttribute('aria-busy');
-      });
+  get #results() {
+    return this.refs.predictiveSearchResults.querySelector('#' + RESULTS_ID + this.#idSuffix);
   }
 
-  /**
-   * Fetch the markup for the recently viewed products.
-   * @returns {Promise<string | null>} The markup for the recently viewed products.
-   */
-  async #getRecentlyViewedProductsMarkup() {
-    if (!this.dataset.sectionId) return null;
-
-    const viewedProducts = RecentlyViewed.getProducts();
-    if (viewedProducts.length === 0) return null;
-
-    const url = new URL(Theme.routes.search_url, location.origin);
-    url.searchParams.set('q', viewedProducts.map(/** @param {string} id */ (id) => `id:${id}`).join(' OR '));
-    url.searchParams.set('resources[type]', 'product');
-
-    return sectionRenderer.getSectionHTML(this.dataset.sectionId, false, url);
+  get #options() {
+    return Array.from(this.#results.querySelectorAll(RESULT_SELECTOR));
   }
 
-  #hideResetButton() {
-    const { resetButton } = this.refs;
-
-    resetButton.hidden = true;
+  #cancelSearch() {
+    clearTimeout(this.#searchTimer);
+    clearTimeout(this.#announceTimer);
+    this.#request?.abort();
+    this.#request = undefined;
   }
 
-  #showResetButton() {
-    const { resetButton } = this.refs;
-
-    resetButton.hidden = false;
+  #setState(state, status = '') {
+    const { predictiveSearchResults, searchStatus } = this.refs;
+    this.dataset.searchState = state;
+    const pending = state === 'pending';
+    predictiveSearchResults.inert = pending;
+    predictiveSearchResults.setAttribute('aria-busy', String(pending));
+    this.#updateCombobox();
+    searchStatus.textContent = status;
   }
 
-  #createAbortController() {
-    const abortController = new AbortController();
-    if (this.#activeFetch) {
-      this.#activeFetch.abort();
+  #updateCombobox() {
+    const { searchInput, searchPopup } = this.refs;
+    const expanded = this.dataset.searchState === 'results' && !searchPopup.hidden;
+    searchInput.setAttribute('aria-expanded', String(expanded));
+    if (expanded) searchInput.setAttribute('aria-controls', OPTIONS_ID + this.#idSuffix);
+    else searchInput.removeAttribute('aria-controls');
+  }
+
+  #selectOption(option) {
+    this.#selectedOption?.setAttribute('aria-selected', 'false');
+    this.#selectedOption = option;
+
+    if (option) {
+      option.setAttribute('aria-selected', 'true');
+      this.refs.searchInput.setAttribute('aria-activedescendant', option.id);
+      option.scrollIntoView({ block: 'nearest' });
+    } else {
+      this.refs.searchInput.removeAttribute('aria-activedescendant');
     }
-    this.#activeFetch = abortController;
-    return abortController;
   }
 
-  #resetSearch = async () => {
-    const { predictiveSearchResults, searchInput } = this.refs;
-    const emptySectionId = 'predictive-search-empty';
+  onSearchKeyDown(event) {
+    if (event.target !== this.refs.searchInput || event.isComposing) return;
+    if (this.#inline && this.refs.searchPopup.hidden) {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      if (!this.#openInline()) return;
+      event.preventDefault();
+    }
+    if (this.dataset.searchState !== 'results') return;
 
-    this.#currentIndex = -1;
-    searchInput.value = '';
-    searchInput.dispatchEvent(new CustomEvent('lv:search-reset', { bubbles: true }));
-    predictiveSearchResults.removeAttribute('aria-busy');
-    this.#hideResetButton();
+    if (event.key === 'Enter' && this.#selectedOption) {
+      event.preventDefault();
+      this.#selectedOption.click();
+      return;
+    }
 
-    const abortController = this.#createAbortController();
-    const url = new URL(window.location.href);
-    url.searchParams.delete('page');
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
 
-    const emptySectionMarkup = await sectionRenderer.getSectionHTML(emptySectionId, false, url);
-    const parsedEmptySectionMarkup = new DOMParser()
-      .parseFromString(emptySectionMarkup, 'text/html')
-      .querySelector('.predictive-search-empty-section');
+    const options = this.#options;
+    if (!options.length) return;
 
-    if (!parsedEmptySectionMarkup) throw new Error('No empty section markup found');
+    event.preventDefault();
+    const index = options.indexOf(this.#selectedOption);
+    const nextIndex = event.key === 'ArrowDown' ? index + 1 : index > 0 ? index - 1 : options.length - 1;
+    this.#selectOption(options[nextIndex % options.length]);
+  }
 
-    /** This needs to be awaited and not .then so the DOM is already morphed
-     * when #closeResults is called and therefore the height is animated */
-    const viewedProducts = RecentlyViewed.getProducts();
+  resetSearch() {
+    this.#restoreIdle();
+    this.refs.searchInput.focus({ preventScroll: true });
+  }
 
-    if (viewedProducts.length > 0) {
-      const recentlyViewedMarkup = await this.#getRecentlyViewedProductsMarkup();
-      if (!recentlyViewedMarkup) return;
+  #restoreIdle() {
+    this.#cancelSearch();
+    this.#selectOption(null);
+    this.refs.searchInput.value = '';
+    this.refs.resetButton.hidden = true;
+    this.refs.searchInput.dispatchEvent(new CustomEvent('lv:search-reset', { bubbles: true }));
+    if (this.dataset.searchState !== 'idle') this.#results.replaceWith(this.#idleResults.cloneNode(true));
+    this.refs.searchBody.scrollTop = 0;
+    this.#setState('idle');
+  }
 
-      const parsedRecentlyViewedMarkup = new DOMParser().parseFromString(recentlyViewedMarkup, 'text/html');
-      const recentlyViewedProductsHtml = parsedRecentlyViewedMarkup.getElementById('predictive-search-products');
-      if (!recentlyViewedProductsHtml) return;
+  search(event) {
+    if (event?.isComposing) return;
+    if (this.#inline && !this.#openInline(false)) return;
 
-      for (const child of recentlyViewedProductsHtml.children) {
-        if (child instanceof HTMLElement) {
-          child.setAttribute('ref', 'recentlyViewedWrapper');
-        }
+    const query = this.refs.searchInput.value.trim();
+    if (!query) {
+      this.#restoreIdle();
+      return;
+    }
+
+    this.#cancelSearch();
+    this.#selectOption(null);
+    this.refs.resetButton.hidden = false;
+    if (!this.#predictiveSearchSupported) {
+      this.#results.replaceChildren();
+      this.#setState('unavailable', this.refs.searchError.textContent.trim());
+      return;
+    }
+
+    this.#setState('pending');
+    this.#announceTimer = setTimeout(() => {
+      this.refs.searchStatus.textContent = this.refs.searchPending.textContent.trim();
+    }, 300);
+    this.#searchTimer = setTimeout(() => this.#loadResults(query), SEARCH_DEBOUNCE);
+  }
+
+  async #loadResults(query) {
+    const request = new AbortController();
+    this.#request = request;
+
+    const deferred = SearchUpdateEvent.createPromise();
+    // Some storefronts have no listener for this optional analytics event.
+    deferred.promise.catch(() => {});
+    this.dispatchEvent(new SearchUpdateEvent({ search: { query }, promise: deferred.promise }));
+
+    try {
+      const url = new URL(Theme.routes.predictive_search_url, location.origin);
+      url.searchParams.set('q', query);
+      url.searchParams.set('resources[type]', 'query,product,collection,page,article');
+      url.searchParams.set('resources[limit]', '8');
+      url.searchParams.set('resources[limit_scope]', 'each');
+      url.searchParams.set('section_id', normalizeSectionId(this.dataset.sectionId));
+
+      const response = await fetch(url, { signal: request.signal });
+      request.signal.throwIfAborted();
+      if (response.status === UNSUPPORTED_LOCALE_STATUS) this.#predictiveSearchSupported = false;
+      if (!response.ok) throw new Error('Predictive search returned ' + response.status);
+
+      const markup = new DOMParser().parseFromString(await response.text(), 'text/html').getElementById(RESULTS_ID);
+      if (!markup) throw new Error('Predictive search returned no results markup');
+
+      request.signal.throwIfAborted();
+      if (this.refs.searchInput.value.trim() !== query) {
+        deferred.reject(new DOMException('Search input changed', 'AbortError'));
+        return;
       }
 
-      const collectionElement = parsedEmptySectionMarkup.querySelector('#predictive-search-products');
-      if (!collectionElement) return;
-      collectionElement.prepend(...recentlyViewedProductsHtml.children);
+      this.#scopeResults(markup);
+      const options = Array.from(markup.querySelectorAll(RESULT_SELECTOR));
+      const productOptionIds = [];
+      options.forEach((option, index) => {
+        option.id = 'lv-search-option-' + index + this.#idSuffix;
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', 'false');
+        if (option.classList.contains('resource-card__link')) {
+          productOptionIds.push(option.id);
+          option.closest('.resource-card')?.querySelector('.resource-card__media')?.setAttribute('aria-hidden', 'true');
+        } else {
+          option.closest('li').setAttribute('role', 'presentation');
+        }
+        if (option.classList.contains('predictive-search-results__pill')) {
+          const url = new URL(option.href, location.origin);
+          url.searchParams.set('type', 'product');
+          url.searchParams.set('options[prefix]', 'last');
+          option.href = url.href;
+        }
+      });
+      // Own only the product links. Quick Shop stays in the card's regular tab order.
+      markup.querySelector('[data-predictive-product-options]')?.setAttribute('aria-owns', productOptionIds.join(' '));
+      this.#results.replaceWith(markup);
+
+      this.refs.searchBody.scrollTop = 0;
+      const status = markup.querySelector('[data-search-result-status]')?.textContent.trim();
+      this.#setState(options.length ? 'results' : 'empty', status);
+      deferred.resolve({ totalCount: options.length });
+    } catch (error) {
+      deferred.reject(error);
+      if (request.signal.aborted) return;
+
+      this.#results.replaceChildren();
+      this.#setState('unavailable', this.refs.searchError.textContent.trim());
+    } finally {
+      if (this.#request === request) {
+        clearTimeout(this.#announceTimer);
+        this.#request = undefined;
+      }
     }
+  }
 
-    if (abortController.signal.aborted) return;
+  #scopeResults(markup) {
+    if (!this.#inline) return;
+    const idMap = new Map();
+    for (const node of [markup, ...markup.querySelectorAll('[id]')]) {
+      idMap.set(node.id, node.id + this.#idSuffix);
+      node.id = idMap.get(node.id);
+    }
+    for (const node of markup.querySelectorAll('[aria-labelledby]')) {
+      const ids = node.getAttribute('aria-labelledby').split(/\s+/);
+      node.setAttribute('aria-labelledby', ids.map((id) => idMap.get(id) ?? id).join(' '));
+    }
+  }
 
-    morph(predictiveSearchResults, parsedEmptySectionMarkup);
-    this.#resetScrollPositions();
-  };
+  async #loadRecentlyViewed() {
+    let products;
+    try {
+      products = RecentlyViewed.getProducts().slice(0, 4);
+    } catch {
+      return;
+    }
+    if (!products.length || this.#recentRequest || this.#idleResults.querySelector('.recently-viewed-wrapper')) return;
+
+    const request = new AbortController();
+    this.#recentRequest = request;
+
+    try {
+      const url = new URL(Theme.routes.search_url, location.origin);
+      url.searchParams.set('q', products.map((id) => 'id:' + id).join(' OR '));
+      url.searchParams.set('type', 'product');
+      url.searchParams.set('section_id', normalizeSectionId(this.dataset.sectionId));
+      const response = await fetch(url, { signal: request.signal });
+      if (!response.ok) return;
+
+      const document = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const recent = document.querySelector('.recently-viewed-wrapper');
+      if (request.signal.aborted || !recent?.querySelector('a[href]')) return;
+
+      this.#idleResults.querySelector('.predictive-search-results__inner')?.append(recent);
+      if (this.dataset.searchState === 'idle') {
+        this.#results.querySelector('.predictive-search-results__inner')?.append(recent.cloneNode(true));
+      }
+    } catch {
+      // Curated products and links remain available when history cannot load.
+    } finally {
+      if (this.#recentRequest === request) this.#recentRequest = undefined;
+    }
+  }
+
+  clearRecentlyViewedProducts(event) {
+    // Delegated clicks run before the dialog receives them. The clicked button is removed here.
+    event.stopPropagation();
+    RecentlyViewed.clearProducts();
+    this.#idleResults.querySelector('.recently-viewed-wrapper')?.remove();
+    this.refs.searchInput.focus({ preventScroll: true });
+    this.#results.querySelector('.recently-viewed-wrapper')?.remove();
+  }
 }
 
 if (!customElements.get('predictive-search-component')) {
   customElements.define('predictive-search-component', PredictiveSearchComponent);
+
+  document.addEventListener('keydown', (event) => {
+    if (event.repeat || event.isComposing || !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+
+    const inline = document.querySelector(INLINE_SELECTOR);
+    const modal = document.getElementById('search-modal');
+    const activeDialog = document.activeElement?.closest('dialog[open]');
+    if (INLINE_MEDIA.matches && !activeDialog && inline?.getClientRects().length) {
+      event.preventDefault();
+      inline.focusSearch();
+    } else if (modal?.querySelector('predictive-search-component') && typeof modal.toggleDialog === 'function') {
+      event.preventDefault();
+      modal.toggleDialog();
+    }
+  });
 }

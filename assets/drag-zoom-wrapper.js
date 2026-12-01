@@ -62,7 +62,17 @@ export class DragZoomWrapper extends Component {
     this.#initResizeListener();
     window.addEventListener(DialogCloseEvent.eventName, this.#resetZoom);
 
-    if (!isMobileBreakpoint()) return;
+    const viewer = this.closest('.lv-gallery-viewer');
+    if (viewer) {
+      const { signal } = this.#controller;
+      this.addEventListener('pointerdown', this.#startPointerPan, { signal });
+      this.addEventListener('pointermove', this.#movePointerPan, { signal });
+      this.addEventListener('lostpointercapture', this.#endPointerPan, { signal });
+      this.addEventListener('dragstart', preventDefault, { signal });
+    }
+
+    // The fullscreen viewer still receives touch gestures on tablets and landscape phones.
+    if (!viewer && !isMobileBreakpoint()) return;
 
     this.#initEventListeners();
     this.#updateTransform();
@@ -106,6 +116,25 @@ export class DragZoomWrapper extends Component {
   };
 
   #resizeObserver = new ResizeObserver(this.#handleResize);
+
+  /** @param {PointerEvent} event */
+  #startPointerPan = (event) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || this.#scale <= MIN_ZOOM) return;
+    this.#isDragging = true;
+    this.#startPosition = { x: event.clientX, y: event.clientY };
+    this.#startTranslate = { ...this.#translate };
+    this.setPointerCapture(event.pointerId);
+  };
+
+  /** @param {PointerEvent} event */
+  #movePointerPan = (event) => {
+    if (event.pointerType !== 'mouse' || !this.hasPointerCapture(event.pointerId)) return;
+    this.#translate.x = this.#startTranslate.x + (event.clientX - this.#startPosition.x) / this.#scale;
+    this.#translate.y = this.#startTranslate.y + (event.clientY - this.#startPosition.y) / this.#scale;
+    this.#requestUpdateTransform();
+  };
+
+  #endPointerPan = () => { this.#isDragging = false; };
 
   /**
    * @param {TouchEvent} event
@@ -442,7 +471,24 @@ export class DragZoomWrapper extends Component {
     this.style.setProperty('--drag-zoom-scale', this.#scale.toString());
     this.style.setProperty('--drag-zoom-translate-x', `${this.#translate.x}px`);
     this.style.setProperty('--drag-zoom-translate-y', `${this.#translate.y}px`);
+    this.#syncZoomState();
   };
+
+  #syncZoomState() {
+    const zoomed = this.#scale > MIN_ZOOM;
+    if (this.hasAttribute('data-zoomed') === zoomed) return;
+    this.toggleAttribute('data-zoomed', zoomed);
+    this.dispatchEvent(new Event('zoomchange', { bubbles: true }));
+  }
+
+  toggleZoom() {
+    if (this.#scale > MIN_ZOOM) {
+      this.resetZoom();
+      return;
+    }
+    this.#scale = DOUBLE_TAP_ZOOM;
+    this.#updateTransform();
+  }
 
   /**
    * Reset zoom to default state (1.5x scale, centered position)
@@ -469,7 +515,13 @@ export class DragZoomWrapper extends Component {
     this.style.setProperty('--drag-zoom-scale', DEFAULT_ZOOM.toString());
     this.style.setProperty('--drag-zoom-translate-x', '0px');
     this.style.setProperty('--drag-zoom-translate-y', '0px');
+    this.#syncZoomState();
   };
+
+  resetZoom() {
+    this.#cancelAnimationFrame();
+    this.#resetZoom();
+  }
 
   destroy() {
     this.#controller.abort();

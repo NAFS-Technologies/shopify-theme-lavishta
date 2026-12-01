@@ -396,9 +396,13 @@
   },
   "lavishta": {
     "shopping": {
+      "discount_update_failed": "לא הצלחנו לעדכן את ההנחות שלך. נא לנסות שוב.",
       "quick_view": "Quick view",
       "quick_view_product": "Quick view {{ title }}",
       "choose_options": "Choose options",
+      "refreshing_results": "Updating results",
+      "results_update_failed": "Results couldn’t be updated.",
+      "retry_results": "Try again",
       "add_to_bag": "Add to bag",
       "add_product": "Add {{ title }} to bag",
       "view_product": "View product",
@@ -470,6 +474,7 @@
       "search": "Search",
       "search_placeholder": "Products, brands, ingredients…",
       "account": "My account",
+      "account_hub": "חשבון ותמיכה",
       "visit": "Visit the Experience Zone",
       "quick": "Quick navigation",
       "home": "Home",
@@ -478,7 +483,12 @@
       "bag": "Bag"
     },
     "actions": {
-      "close": "Close"
+      "close": "Close",
+      "back_to_top": "חזרה לראש העמוד",
+      "download_image": "הורדת תמונה",
+      "compare_images": "השוואת תמונות לפני ואחרי",
+      "before_image": "לפני",
+      "after_image": "אחרי"
     },
     "footer": {
       "email": "Email address",

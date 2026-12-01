@@ -12,11 +12,12 @@
 
 {%- liquid
   assign is_horizontal = false
-  assign is_vertical = false
+  assign open_by_default = false
+  assign currency_symbol = cart.currency.symbol | default: localization.country.currency.symbol | default: localization.country.currency.iso_code
   if filter_style == 'horizontal'
     assign is_horizontal = true
-  elsif filter_style == 'vertical'
-    assign is_vertical = true
+  else
+    assign open_by_default = true
   endif
 -%}
 {% capture accordion_children %}
@@ -25,7 +26,7 @@
     {% if filter_style == 'horizontal' %}
       data-auto-close-details="desktop"
     {% endif %}
-    {% if filter_style == 'vertical' %}
+    {% if open_by_default %}
       open
     {% endif %}
   >
@@ -75,11 +76,34 @@
             price-facet--horizontal
           {%- endif %}
         "
-        id="facet-inputs-{{ filter.param_name | escape | replace: '.', '-' }}"
+        id="facet-price-{{ id_prefix }}"
         data-money-format="{{ shop.money_format | strip_html }}"
         data-currency="{{ localization.country.currency.iso_code }}"
         on:change="/updatePriceFilterAndResults"
       >
+        <div class="lv-price-slider" ref="priceSlider" hidden>
+          <span class="lv-price-slider__track" aria-hidden="true"></span>
+          <input
+            class="lv-price-slider__control"
+            type="range"
+            min="0"
+            max="{{ filter.range_max }}"
+            value="{{ filter.min_value.value | default: 0 }}"
+            aria-label="{{ 'accessibility.price_filter_low' | t }}"
+            ref="minRange"
+            on:input="/updatePriceRangePreview"
+          >
+          <input
+            class="lv-price-slider__control"
+            type="range"
+            min="0"
+            max="{{ filter.range_max }}"
+            value="{{ filter.max_value.value | default: filter.range_max }}"
+            aria-label="{{ 'accessibility.price_filter_high' | t }}"
+            ref="maxRange"
+            on:input="/updatePriceRangePreview"
+          >
+        </div>
         <div class="facets__inputs-wrapper facets__inputs-wrapper--row">
           <div
             class="price-facet__inputs-wrapper"
@@ -88,7 +112,7 @@
               <input
                 class="field__input price-facet__input"
                 name="{{ filter.min_value.param_name }}"
-                id="{{ filter.label | escape }}-GTE-{{ id_prefix }}"
+                id="Filter-Price-GTE-{{ id_prefix }}"
                 {%- if filter.min_value.value -%}
                   value="{{ filter.min_value.value | money_without_currency }}"
                 {%- endif -%}
@@ -104,9 +128,9 @@
 
               <label
                 class="field__label price-facet__label"
-                for="{{ filter.label | escape }}-GTE-{{ id_prefix }}"
+                for="Filter-Price-GTE-{{ id_prefix }}"
               >
-                {{ cart.currency.symbol }}
+                {{ currency_symbol | escape }}
               </label>
             </div>
 
@@ -116,7 +140,7 @@
               <input
                 class="field__input price-facet__input"
                 name="{{ filter.max_value.param_name }}"
-                id="{{ filter.label | escape }}-LTE-{{ id_prefix }}"
+                id="Filter-Price-LTE-{{ id_prefix }}"
                 {%- if filter.max_value.value -%}
                   value="{{ filter.max_value.value | money_without_currency }}"
                 {%- endif -%}
@@ -131,9 +155,9 @@
               >
               <label
                 class="field__label price-facet__label"
-                for="{{ filter.label | escape }}-LTE-{{ id_prefix }}"
+                for="Filter-Price-LTE-{{ id_prefix }}"
               >
-                {{ cart.currency.symbol }}
+                {{ currency_symbol | escape }}
               </label>
             </div>
           </div>
@@ -177,9 +201,9 @@
 {% render 'accordion-custom-component',
   children: accordion_children,
   class: 'facets__item',
-  open: is_vertical,
-  open_by_default_on_desktop: is_vertical,
-  open_by_default_on_mobile: is_vertical,
+  open: open_by_default,
+  open_by_default_on_desktop: open_by_default,
+  open_by_default_on_mobile: open_by_default,
   disable_animation_on_desktop: is_horizontal,
   close_with_escape: is_horizontal
 %}

@@ -1,0 +1,54 @@
+{% liquid
+  assign beauty = product.metafields.lavishta
+  assign benefits = beauty.benefits.value
+  assign ingredients = beauty.key_ingredients.value
+  assign heading = 'Product highlights'
+  if request.locale.iso_code == 'bn'
+    assign heading = 'পণ্যের বিশেষত্ব'
+  endif
+%}
+
+{% if benefits != blank or ingredients != blank %}
+  <section class="lv-pdp-highlights" aria-labelledby="ProductHighlights-{{ section.id }}">
+    {% if section.settings.show_product_image and product.featured_image != blank %}
+      <div class="lv-pdp-highlights__media">
+        {{ product.featured_image | image_url: width: 1040 | image_tag:
+          widths: '360, 540, 720, 900, 1040', sizes: '(min-width: 750px) 42vw, 100vw', loading: 'lazy' }}
+      </div>
+    {% endif %}
+    <div class="lv-pdp-highlights__content">
+      <h2 id="ProductHighlights-{{ section.id }}">{{ section.settings.heading | default: heading | escape }}</h2>
+      {% if benefits != blank %}
+        <ul class="lv-pdp-highlights__cards" role="list">
+          {% for benefit in benefits limit: 6 %}
+            <li>{% render 'lv-icon', name: 'check' %}<span>{{ benefit | escape }}</span></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% if ingredients != blank %}
+        <div class="lv-pdp-highlights__ingredients">
+          <h3>{{ 'lavishta.shopping.key_ingredients' | t }}</h3>
+          <ul role="list">
+            {% for ingredient in ingredients %}
+              <li>{{ ingredient | escape }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% elsif request.design_mode %}
+  <p class="lv-editor-note">Add benefits or key ingredients to the product's metafields to show this section.</p>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Product highlights",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading" },
+    { "type": "checkbox", "id": "show_product_image", "label": "Show featured product image", "default": true }
+  ],
+  "presets": [{ "name": "Product highlights" }]
+}
+{% endschema %}

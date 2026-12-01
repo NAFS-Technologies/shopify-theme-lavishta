@@ -21,6 +21,10 @@
   endif
 %}
 
+{% unless request.design_mode %}
+  <script src="{{ 'layered-slideshow.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% endunless %}
+
 <div
   class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
 ></div>

@@ -1,0 +1,169 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { JSDOM } from 'jsdom';
+
+const dataURL = (source) => `data:text/javascript,${encodeURIComponent(source)}`;
+
+async function loadAsset(name, redirects) {
+  let source = await readFile(new URL(`../assets/${name}.js`, import.meta.url), 'utf8');
+  for (const [from, to] of Object.entries(redirects)) source = source.replace(`'${from}'`, JSON.stringify(to));
+  return import(dataURL(source));
+}
+
+async function withGlobals(values, testBody) {
+  const originals = new Map(Object.keys(values).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  try {
+    for (const [key, value] of Object.entries(values)) {
+      Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
+    }
+    await testBody();
+  } finally {
+    for (const [key, descriptor] of originals) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
+    }
+  }
+}
+
+test('a rejected section response is fetched again before a successful response can be cached', async () => {
+  let attempts = 0;
+  await withGlobals({
+    window: { addEventListener() {} },
+    fetch: async () => {
+      attempts++;
+      return attempts === 1
+        ? new Response('Temporary error', { status: 503 })
+        : new Response('<section id="shopify-section-fixture">Recovered</section>');
+    },
+  }, async () => {
+    const { sectionRenderer } = await loadAsset('section-renderer', {
+      '@theme/morph': dataURL('export const MORPH_OPTIONS={}; export function morph(){}'),
+    });
+    const url = new URL('https://lavishta.test/collections/all?sort_by=price-descending');
+    await assert.rejects(sectionRenderer.getSectionHTML('fixture', true, new URL(url)), /503/);
+    assert.match(await sectionRenderer.getSectionHTML('fixture', true, new URL(url)), /Recovered/);
+    assert.match(await sectionRenderer.getSectionHTML('fixture', true, new URL(url)), /Recovered/);
+    assert.equal(attempts, 2);
+  });
+});
+
+test('facet updates preserve search type, native option values and in-drawer focus', async () => {
+  const dom = new JSDOM(`
+    <button id="outside">Outside</button>
+    <results-list section-id="fixture">
+    <theme-drawer id="filters-drawer" open><dialog open>
+    <facets-form-component section-id="fixture" data-page-type="search" data-currency="BDT">
+      <form ref="facetsForm">
+        <details>
+          <facet-status-component><span ref="facetStatus"></span></facet-status-component>
+          <facet-inputs-component>
+            <input type="checkbox" name="filter.v.availability" value="In stock" checked>
+            <input type="checkbox" name="filter.v.availability" id="out-of-stock" value="Out of stock">
+            <facet-clear-component><button ref="clearButton">Clear</button></facet-clear-component>
+          </facet-inputs-component>
+        </details>
+        <price-facet-component>
+          <input type="text" name="filter.v.price.gte" ref="minInput">
+          <input type="text" name="filter.v.price.lte" ref="maxInput">
+        </price-facet-component>
+      </form>
+    </facets-form-component>
+    </dialog></theme-drawer>
+    </results-list>
+  `, { url: 'https://lavishta.test/search?q=blush&type=product&options%5Bprefix%5D=last' });
+  const { window } = dom;
+  window.matchMedia = () => ({ matches: true });
+  window.HTMLElement.prototype.getClientRects = () => [{ width: 1, height: 1 }];
+  const globals = Object.fromEntries(
+    ['Element', 'HTMLElement', 'HTMLInputElement', 'FormData', 'customElements', 'document', 'history', 'getComputedStyle', 'KeyboardEvent'].map(key => [key, window[key]])
+  );
+  let finishRender;
+  const render = (_id, { shouldRender }) => new Promise((resolve) => {
+    finishRender = () => {
+      if (shouldRender()) {
+        const current = window.document.getElementById('out-of-stock');
+        current.replaceWith(current.cloneNode(true));
+      }
+      resolve();
+    };
+  });
+  try {
+    await withGlobals({ window, ...globals, CSS: { escape: value => value }, __lvCatalogRender: render }, async () => {
+      await loadAsset('facets', {
+        '@theme/section-renderer': dataURL('export const sectionRenderer={renderSection:globalThis.__lvCatalogRender};'),
+        '@theme/component': dataURL(`
+          export class Component extends HTMLElement {
+            get refs() { return Object.fromEntries([...this.querySelectorAll('[ref]')].map(node => [node.getAttribute('ref'), node])); }
+            connectedCallback() {}
+            disconnectedCallback() {}
+          }
+        `),
+        '@theme/utilities': dataURL('export const mediaQueryLarge = {addEventListener(){},removeEventListener(){}}; export const debounce=fn=>fn;'),
+        '@theme/money-formatting': new URL('../assets/money-formatting.js', import.meta.url).href,
+        '@shopify/events': dataURL(`
+          export const StandardEvents={collectionUpdate:'shopify:collection:update',searchUpdate:'shopify:search:update'};
+          export class SearchUpdateEvent extends window.CustomEvent {
+            constructor(detail) { super(StandardEvents.searchUpdate, {detail,bubbles:true}); }
+            static createPromise() { return Promise.withResolvers(); }
+            static parseProductFilters() {}
+            static getSortKey() {}
+          }
+          export class CollectionUpdateEvent extends SearchUpdateEvent {}
+        `),
+      });
+      const form = window.document.querySelector('facets-form-component');
+      assert.equal(form.createURLParameters().get('type'), 'product');
+      assert.equal(form.createURLParameters().get('q'), 'blush');
+
+      let updates = 0;
+      const updateFilters = form.updateFilters;
+      form.updateFilters = () => updates++;
+      form.querySelector('facet-clear-component').clearFilter({ target: form.querySelector('button') });
+      const [inStock, outOfStock] = form.querySelectorAll('[name="filter.v.availability"]');
+      assert.deepEqual([inStock.checked, inStock.value, outOfStock.value], [false, 'In stock', 'Out of stock']);
+      assert.equal(updates, 1);
+      outOfStock.checked = true;
+      assert.equal(form.createURLParameters().get('filter.v.availability'), 'Out of stock');
+
+      const lowerPrice = form.querySelector('[ref="minInput"]');
+      const upperPrice = form.querySelector('[ref="maxInput"]');
+      lowerPrice.value = '1,250.50';
+      upperPrice.value = '3.500,75';
+      const priceParameters = form.createURLParameters();
+      assert.equal(priceParameters.get('filter.v.price.gte'), '1250.5');
+      assert.equal(priceParameters.get('filter.v.price.lte'), '3500.75');
+      lowerPrice.value = '.50';
+      upperPrice.value = ',75';
+      const subunitParameters = form.createURLParameters();
+      assert.equal(subunitParameters.get('filter.v.price.gte'), '0.5');
+      assert.equal(subunitParameters.get('filter.v.price.lte'), '0.75');
+      lowerPrice.value = '0';
+      upperPrice.value = ' ';
+      assert.equal(form.createURLParameters().get('filter.v.price.gte'), '0');
+      assert.equal(form.createURLParameters().has('filter.v.price.lte'), false);
+      const selectAll = new window.KeyboardEvent('keydown', { key: 'a', ctrlKey: true, bubbles: true, cancelable: true });
+      assert.equal(lowerPrice.dispatchEvent(selectAll), true);
+      const text = new window.KeyboardEvent('keydown', { key: 'a', bubbles: true, cancelable: true });
+      assert.equal(lowerPrice.dispatchEvent(text), false);
+
+      form.updateFilters = updateFilters;
+      outOfStock.focus();
+      form.updateFilters();
+      finishRender();
+      await new Promise(resolve => setImmediate(resolve));
+      const replacement = window.document.getElementById('out-of-stock');
+      assert.equal(outOfStock.isConnected, false);
+      assert.equal(window.document.activeElement, replacement);
+
+      form.updateFilters();
+      const outside = window.document.getElementById('outside');
+      outside.focus();
+      finishRender();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(window.document.activeElement, outside);
+    });
+  } finally {
+    window.close();
+  }
+});

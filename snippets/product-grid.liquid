@@ -7,11 +7,19 @@
   @param {string} [title] - Header of the collection or search results
   @param {string} children - List or grid of product cards
   @param {boolean} [enable_infinite_scroll] - Whether to enable infinite scroll (default: true)
+  @param {string} [empty_content] - Custom empty state markup
 {%- enddoc -%}
 
 {%- liquid
+  if enable_infinite_scroll == nil
+    assign enable_infinite_scroll = true
+  endif
   if section.settings.background_color != blank
     render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+  assign show_compare_preview = false
+  if settings.lv_compare and request.page_type == 'collection'
+    assign show_compare_preview = true
   endif
 -%}
 
@@ -77,6 +85,7 @@
 {% endstyle %}
 <div
   id="ResultsList"
+  tabindex="-1"
   class="
     grid main-collection-grid
     {%- if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}
@@ -93,11 +102,22 @@
     --padding-inline-end: {{ section.settings.padding-inline-end }}px;
   "
 >
+  <div class="lv-results-progress" role="status">
+    <span class="visually-hidden">{{ 'lavishta.shopping.refreshing_results' | t }}</span>
+  </div>
+  <p class="lv-results-retry" role="status">
+    {{ 'lavishta.shopping.results_update_failed' | t }}
+    <a href="{{ request.path }}">{{ 'lavishta.shopping.retry_results' | t }}</a>
+  </p>
+  {% if show_compare_preview %}<div class="lv-compare-layout">{% endif %}
   <div
     style="
-      grid-column: var(--full-width);
+      grid-column: var(--lv-compare-grid-column, var(--full-width));
       --product-grid-gap-mobile: {{ section.settings.columns_gap_vertical | at_most: 12 }}px {{ section.settings.columns_gap_horizontal | at_most: 12 }}px;
       --product-grid-gap-desktop: {{ section.settings.columns_gap_vertical }}px {{ section.settings.columns_gap_horizontal }}px;
+      --lv-catalog-card-row-gap: {{ section.settings.columns_gap_vertical }}px;
+      --lv-catalog-card-row-gap-mobile: {{ section.settings.columns_gap_vertical | at_most: 28 }}px;
+      --lv-catalog-card-column-gap: {{ section.settings.columns_gap_horizontal }}px;
       container-type: inline-size;
       container-name: product-grid;
     "
@@ -108,12 +128,35 @@
       {% render 'price-styles' %}
       {% render 'product-card-gallery-zoom-details-styles' %}
       <div class="main-collection-grid__empty">
-        <h2 class="main-collection-grid__empty-title h2">
-          {{ 'content.no_products_found' | t }}
-        </h2>
-        <p>
-          {{ 'content.use_fewer_filters_html' | t: link: collection.url, class: 'main-collection-grid__empty-link' }}
-        </p>
+        {% if empty_content != blank %}
+          {{ empty_content }}
+        {% else %}
+          <h2 class="main-collection-grid__empty-title h2">
+            {{ 'content.no_products_found' | t }}
+          </h2>
+          {% if collection.all_products_count == 0 %}
+            {% liquid
+              assign browse_url = routes.all_products_collection_url
+              if collection.handle == 'all'
+                assign browse_url = routes.collections_url | default: routes.root_url
+              endif
+            %}
+            <p>
+              <a class="main-collection-grid__empty-link" href="{{ browse_url | escape }}">{{ 'actions.continue_shopping' | t }}</a>
+            </p>
+          {% else %}
+            {% liquid
+              assign empty_url = collection.url | default: routes.all_products_collection_url
+              if collection.sort_by != blank
+                assign encoded_sort = collection.sort_by | url_encode
+                assign empty_url = empty_url | append: '?sort_by=' | append: encoded_sort
+              endif
+            %}
+            <p>
+              {{ 'content.use_fewer_filters_html' | t: link: empty_url, class: 'main-collection-grid__empty-link' }}
+            </p>
+          {% endif %}
+        {% endif %}
       </div>
     {% else %}
       {% if enable_infinite_scroll %}
@@ -139,39 +182,37 @@
         {% unless request.design_mode %}
           <script>
             (() => {
-              const grid = document.querySelector('.product-grid');
+              const grid = document.currentScript?.closest('.product-grid');
               if (!grid) return;
 
-              const storedLayoutMobile = sessionStorage.getItem('product-grid-view-mobile') || 'default';
-              const storedLayoutDesktop = sessionStorage.getItem('product-grid-view-desktop') || 'default';
-
-              // No need to read the window width if no custom layouts were saved.
-              if (storedLayoutMobile === 'default' && storedLayoutDesktop === 'default') return;
-
-              const storedLayout = window.innerWidth >= 750 ? storedLayoutDesktop : storedLayoutMobile;
+              const desktop = window.matchMedia('(min-width: 750px)').matches;
+              let storedLayout = 'default';
+              try { storedLayout = sessionStorage.getItem(desktop ? 'product-grid-view-desktop' : 'product-grid-view-mobile') || 'default'; } catch {}
               if (storedLayout === 'default') return;
-
+              const option = Array.from(grid.closest('results-list')?.querySelectorAll(
+                desktop ? 'input[type="radio"][name="grid"]' : 'input[type="radio"][name="grid-mobile"]'
+              ) ?? []).find(({ value }) => value === storedLayout);
+              if (!option) return;
               grid.setAttribute('product-grid-view', storedLayout);
-
-              const options = document.querySelectorAll(
-                'input[type="radio"][name="grid"], input[type="radio"][name="grid-mobile"]'
-              );
-              for (const option of options) {
-                option.checked = option.value === storedLayout;
-              }
+              option.checked = true;
             })();
           </script>
         {% endunless %}
 
         {{ children }}
       </ul>
-      {% if enable_infinite_scroll != false %}
+      {% if enable_infinite_scroll %}
         <span ref="viewMoreNext"></span>
+        <noscript>{% render 'pagination-controls', paginate: paginate %}</noscript>
       {% else %}
         {% render 'pagination-controls', paginate: paginate %}
       {% endif %}
     {% endif %}
   </div>
+  {% if show_compare_preview %}
+    {% render 'lv-compare-preview', section_id: section.id %}
+    </div>
+  {% endif %}
 </div>
 
 {% stylesheet %}
@@ -292,8 +333,8 @@
     animation-timing-function: var(--animation-easing);
   }
 
-  results-list[initialized] {
-    .product-grid__item {
+  @media (prefers-reduced-motion: no-preference) {
+    results-list[initialized] .product-grid__item {
       transition: opacity var(--animation-speed) var(--animation-easing),
         transform var(--animation-speed) var(--animation-easing);
 

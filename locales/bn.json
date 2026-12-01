@@ -382,9 +382,13 @@
   },
   "lavishta": {
     "shopping": {
+      "discount_update_failed": "ছাড়ের তথ্য আপডেট করা যায়নি। আবার চেষ্টা করুন।",
       "quick_view": "দ্রুত দেখুন",
       "quick_view_product": "{{ title }} দ্রুত দেখুন",
       "choose_options": "অপশন বেছে নিন",
+      "refreshing_results": "ফলাফল আপডেট হচ্ছে",
+      "results_update_failed": "ফলাফল আপডেট করা যায়নি।",
+      "retry_results": "আবার চেষ্টা করুন",
       "add_to_bag": "ব্যাগে যোগ করুন",
       "add_product": "{{ title }} ব্যাগে যোগ করুন",
       "view_product": "পণ্য দেখুন",
@@ -456,6 +460,7 @@
       "search": "খুঁজুন",
       "search_placeholder": "পণ্য, ব্র্যান্ড, উপাদান…",
       "account": "আমার অ্যাকাউন্ট",
+      "account_hub": "অ্যাকাউন্ট ও সহায়তা",
       "visit": "এক্সপেরিয়েন্স জোনে আসুন",
       "quick": "দ্রুত নেভিগেশন",
       "home": "হোম",
@@ -464,7 +469,12 @@
       "bag": "ব্যাগ"
     },
     "actions": {
-      "close": "বন্ধ করুন"
+      "close": "বন্ধ করুন",
+      "back_to_top": "উপরে ফিরুন",
+      "download_image": "ছবি ডাউনলোড করুন",
+      "compare_images": "আগের ও পরের ছবি তুলনা করুন",
+      "before_image": "আগে",
+      "after_image": "পরে"
     },
     "footer": {
       "email": "ইমেইল ঠিকানা",

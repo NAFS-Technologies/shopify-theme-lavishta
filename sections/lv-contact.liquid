@@ -1,20 +1,23 @@
 <section class="lv-container lv-section lv-page-contact" aria-labelledby="LvContactTitle-{{ section.id }}">
-  <header class="lv-page-contact-head"><h1 class="lv-heading" id="LvContactTitle-{{ section.id }}">{{ page.title | escape }}</h1>{% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}</header>
+  <header class="lv-page-contact-head lv-support-masthead"><h1 class="lv-heading" id="LvContactTitle-{{ section.id }}">{{ page.title | escape }}</h1>{% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}</header>
   <div class="lv-page-contact-layout">
-    <aside class="lv-page-contact-help">
-      <h2>{% if request.locale.iso_code == 'bn' %}কীভাবে সাহায্য করতে পারি?{% else %}How can we help?{% endif %}</h2>
+    {% capture support_links %}
       {% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">{% render 'lv-icon', name: 'account' %}<span>{% if request.locale.iso_code == 'bn' %}অর্ডার ও অ্যাকাউন্ট{% else %}Orders and account{% endif %}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
       {% if pages.faq != blank %}<a href="{{ pages.faq.url }}">{% render 'lv-icon', name: 'sparkle' %}<span>{% if request.locale.iso_code == 'bn' %}সাধারণ প্রশ্ন{% else %}FAQs{% endif %}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
       {% if shop.shipping_policy != blank %}<a href="{{ shop.shipping_policy.url }}">{% render 'lv-icon', name: 'truck' %}<span>{{ 'lavishta.footer.delivery' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
       {% if shop.refund_policy != blank %}<a href="{{ shop.refund_policy.url }}">{% render 'lv-icon', name: 'check' %}<span>{{ 'lavishta.footer.returns' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
       {% if settings.lv_store_page != blank %}<a href="{{ settings.lv_store_page.url }}">{% render 'lv-icon', name: 'pin' %}<span>{{ 'lavishta.navigation.visit' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
-    </aside>
+    {% endcapture %}
+    {% assign support_links = support_links | strip %}
+    {% if support_links != blank %}
+      <nav class="lv-page-contact-help" aria-label="{% if request.locale.iso_code == 'bn' %}সহায়তার লিংক{% else %}Support links{% endif %}">{{ support_links }}</nav>
+    {% endif %}
     <div class="lv-page-contact-form">
       <h2>{% if request.locale.iso_code == 'bn' %}বার্তা পাঠান{% else %}Send us a message{% endif %}</h2>
       {% assign form_id = 'LvContact-' | append: section.id %}
       {% form 'contact', id: form_id, class: 'lv-page-contact-fields' %}
         {% if form.posted_successfully? %}<p role="status" class="lv-page-contact-success">{{ 'blocks.contact_form.post_success' | t }}</p>{% endif %}
-        {% if form.errors %}<div role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+        {% if form.errors %}<div role="alert" class="lv-page-contact-error">{{ form.errors | default_errors }}</div>{% endif %}
         <div class="lv-page-contact-field-pair"><label for="{{ form_id }}-name">{{ 'blocks.contact_form.name' | t }}<input id="{{ form_id }}-name" name="contact[name]" autocomplete="name" value="{{ form.name | default: customer.name | escape }}"></label>
         <label for="{{ form_id }}-email">{{ 'blocks.contact_form.email' | t }} *<input id="{{ form_id }}-email" name="contact[email]" type="email" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"></label></div>
         <label for="{{ form_id }}-phone">{{ 'blocks.contact_form.phone' | t }}<input id="{{ form_id }}-phone" name="contact[phone]" type="tel" autocomplete="tel" value="{{ form.phone | default: customer.phone | escape }}"></label>

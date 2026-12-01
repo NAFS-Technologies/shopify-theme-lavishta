@@ -1,3 +1,6 @@
+{% doc %}
+  Renders product imagery and media overlays inside a product card.
+{% enddoc %}
 {% assign product = closest.product %}
 
 {% capture children %}
@@ -19,11 +22,24 @@
         {% render 'lv-card-badge', product: product, class_name: 'product-badges__badge product-badges__badge--rectangle', sold_class: 'color-custom-badge-sold-out', sale_class: 'color-custom-badge-sale' %}
       </div>
     {%- endif -%}
-    {% if settings.lv_wishlist or settings.lv_compare %}{% render 'lv-product-actions', product: product, mode: 'card' %}{% endif %}
+    {% if settings.lv_quick_view and product.available %}
+      <a
+        class="lv-pv-card-preview"
+        href="{{ product.url }}"
+        aria-haspopup="dialog"
+        aria-label="{{ 'lavishta.shopping.quick_view_product' | t: title: product.title | escape_once }}"
+        {% if settings.quick_add %}on:click="product-card/openQuickShop"{% else %}data-lv-quick-view="{{ product.handle | escape }}"{% endif %}
+      >
+        {% render 'lv-icon', name: 'search' %}
+      </a>
+    {% endif %}
   {% endunless %}
 {% endcapture %}
 
-{% render 'card-gallery', children: children %}
+<div class="lv-card-gallery-frame">
+  {% render 'card-gallery', children: children, decorative_link: true %}
+  {% if settings.lv_wishlist or settings.lv_compare %}{% render 'lv-product-actions', product: product, mode: 'card' %}{% endif %}
+</div>
 
 {% # Title for the zoomed out grid view %}
 <h3 class="product-grid-view-zoom-out--details">

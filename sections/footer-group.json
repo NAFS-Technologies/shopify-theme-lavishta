@@ -13,6 +13,30 @@
   "sections": {
     "footer": {
       "type": "lv-footer",
+      "blocks": {
+        "footer_skincare": {
+          "type": "gallery_image",
+          "settings": {
+            "collection": "lavishta-skincare",
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
+          }
+        },
+        "footer_makeup": {
+          "type": "gallery_image",
+          "settings": {
+            "collection": "lavishta-makeup",
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg"
+          }
+        },
+        "footer_hair_body": {
+          "type": "gallery_image",
+          "settings": {
+            "collection": "lavishta-hair-body",
+            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg"
+          }
+        }
+      },
+      "block_order": ["footer_skincare", "footer_makeup", "footer_hair_body"],
       "settings": {
         "newsletter": true,
         "newsletter_heading": "Beauty updates",

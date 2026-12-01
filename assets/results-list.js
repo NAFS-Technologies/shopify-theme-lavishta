@@ -1,14 +1,18 @@
-import { mediaQueryLarge, requestIdleCallback, startViewTransition } from '@theme/utilities';
+import { mediaQueryLarge, startViewTransition } from '@theme/utilities';
 import PaginatedList from '@theme/paginated-list';
 
 const PRODUCT_CARD_IMAGE_SELECTOR = '.product-media__image';
 
 /**
- * A custom element that renders a pagniated results list
+ * A custom element that renders a paginated results list.
  */
 export default class ResultsList extends PaginatedList {
   /** @type {WeakMap<HTMLImageElement, string>} */
   #defaultImageSizes = new WeakMap();
+
+  /** @type {string | undefined} */
+  #layout;
+  #layoutRevision = 0;
 
   #gridObserver = new MutationObserver(() => this.#syncProductCardImageSizes());
 
@@ -27,6 +31,7 @@ export default class ResultsList extends PaginatedList {
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this.#layoutRevision += 1;
     mediaQueryLarge.removeEventListener('change', this.#handleMediaQueryChange);
     this.#gridObserver.disconnect();
     this.#defaultImageSizes = new WeakMap();
@@ -38,39 +43,36 @@ export default class ResultsList extends PaginatedList {
    * @param {Event} event
    */
   updateLayout({ target }) {
-    if (!(target instanceof HTMLInputElement)) return;
+    if (!(target instanceof HTMLInputElement) || !target.checked) return;
 
-    this.#animateLayoutChange(target.value);
+    const viewport = mediaQueryLarge.matches ? 'desktop' : 'mobile';
+    const value = target.value;
+    try { sessionStorage.setItem(`product-grid-view-${viewport}`, value); } catch {}
+
+    const revision = ++this.#layoutRevision;
+    const applyLayout = () => {
+      if (revision === this.#layoutRevision && this.isConnected) this.#setLayout(value);
+    };
+    if (this.refs.grid) startViewTransition(applyLayout, ['product-grid']);
+    else applyLayout();
   }
 
   /**
-   * Sets the layout.
-   *
-   * @param {string} value
-   */
-  #animateLayoutChange = async (value) => {
-    const { grid } = this.refs;
-
-    if (!grid) return;
-
-    await startViewTransition(() => this.#setLayout(value), ['product-grid']);
-
-    requestIdleCallback(() => {
-      const viewport = mediaQueryLarge.matches ? 'desktop' : 'mobile';
-      sessionStorage.setItem(`product-grid-view-${viewport}`, value);
-    });
-  };
-
-  /**
-   * Animates the layout change.
+   * Keeps the selected control in sync when Shopify replaces a results fragment.
    *
    * @param {string} value
    */
   #setLayout(value) {
+    const name = mediaQueryLarge.matches ? 'grid' : 'grid-mobile';
+    const controls = this.querySelectorAll(`input[type="radio"][name="${name}"]`);
+    const option = Array.from(controls).find((control) => control.value === value);
+    this.#layout = option ? value : 'default';
+    const selected = option ?? Array.from(controls).find((control) => control.value === 'default');
+    if (selected instanceof HTMLInputElement) selected.checked = true;
+
     const { grid } = this.refs;
     if (!grid) return;
-
-    grid.setAttribute('product-grid-view', value);
+    grid.setAttribute('product-grid-view', this.#layout);
     this.#syncProductCardImageSizes();
   }
 
@@ -80,39 +82,36 @@ export default class ResultsList extends PaginatedList {
     const { grid } = this.refs;
     if (!grid) return;
 
+    this.#setLayout(this.#layout ?? this.#storedLayout() ?? grid.getAttribute('product-grid-view') ?? 'default');
     this.#gridObserver.observe(grid, { childList: true, subtree: true });
-    this.#syncProductCardImageSizes();
   }
 
   #syncProductCardImageSizes = () => {
     const { grid } = this.refs;
     if (!grid) return;
 
-    const useSingleColumnSize = !mediaQueryLarge.matches && grid.getAttribute('product-grid-view') === 'mobile-single';
+    const view = grid.getAttribute('product-grid-view');
+    const displaySize = view === 'list'
+      ? (mediaQueryLarge.matches ? '215px' : '150px')
+      : (view === 'mobile-single' ? '100vw' : undefined);
     const images = /** @type {NodeListOf<HTMLImageElement>} */ (grid.querySelectorAll(PRODUCT_CARD_IMAGE_SELECTOR));
 
     for (const image of images) {
       if (!this.#defaultImageSizes.has(image)) this.#defaultImageSizes.set(image, image.sizes);
 
-      const sizes = useSingleColumnSize ? '100vw' : this.#defaultImageSizes.get(image);
+      const sizes = displaySize ?? this.#defaultImageSizes.get(image);
       if (sizes !== undefined && image.sizes !== sizes) image.sizes = sizes;
     }
   };
 
-  /**
-   * Handles the media query change event.
-   *
-   * @param {MediaQueryListEvent} event
-   */
-  #handleMediaQueryChange = (event) => {
-    const targetElement = event.matches
-      ? this.querySelector('[data-grid-layout="desktop-default-option"]')
-      : this.querySelector('[data-grid-layout="mobile-option"]');
+  #storedLayout() {
+    const viewport = mediaQueryLarge.matches ? 'desktop' : 'mobile';
+    try { return sessionStorage.getItem(`product-grid-view-${viewport}`); } catch { return null; }
+  }
 
-    if (!(targetElement instanceof HTMLInputElement)) return;
-
-    targetElement.checked = true;
-    this.#setLayout('default');
+  #handleMediaQueryChange = () => {
+    this.#layoutRevision += 1;
+    this.#setLayout(this.#storedLayout() ?? 'default');
   };
 }
 

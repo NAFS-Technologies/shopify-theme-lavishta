@@ -1,0 +1,10 @@
+{%- if recommendations.performed and recommendations.intent == 'complementary' and recommendations.products_count > 0 -%}
+  {% render 'lv-pdp-pairing-list', products: recommendations.products %}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Complementary feed",
+  "tag": "div"
+}
+{% endschema %}

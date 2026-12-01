@@ -382,9 +382,13 @@
   },
   "lavishta": {
     "shopping": {
+      "discount_update_failed": "तुमच्या सवलती अपडेट करता आल्या नाहीत. कृपया पुन्हा प्रयत्न करा.",
       "quick_view": "Quick view",
       "quick_view_product": "Quick view {{ title }}",
       "choose_options": "Choose options",
+      "refreshing_results": "Updating results",
+      "results_update_failed": "Results couldn’t be updated.",
+      "retry_results": "Try again",
       "add_to_bag": "Add to bag",
       "add_product": "Add {{ title }} to bag",
       "view_product": "View product",
@@ -456,6 +460,7 @@
       "search": "Search",
       "search_placeholder": "Products, brands, ingredients…",
       "account": "My account",
+      "account_hub": "खाते आणि सहाय्य",
       "visit": "Visit the Experience Zone",
       "quick": "Quick navigation",
       "home": "Home",
@@ -464,7 +469,12 @@
       "bag": "Bag"
     },
     "actions": {
-      "close": "Close"
+      "close": "Close",
+      "back_to_top": "पृष्ठाच्या सुरुवातीला जा",
+      "download_image": "प्रतिमा डाउनलोड करा",
+      "compare_images": "आधीच्या आणि नंतरच्या प्रतिमांची तुलना करा",
+      "before_image": "आधी",
+      "after_image": "नंतर"
     },
     "footer": {
       "email": "Email address",

@@ -1,0 +1,67 @@
+{% doc %}
+  Renders available long-form product information as accessible disclosure rows.
+
+  @param {product} product - Source of the description and verified beauty data.
+  @param {string} detail_id - Unique suffix for disclosure anchors.
+  @param {boolean} show_description - Include the merchant description.
+  @param {string} [ingredient_note] - Optional ingredient list note.
+  @param {boolean} [purchase_rail] - Start with the overview closed and label it for the product rail.
+  @param {boolean} [hide_benefits] - Omit the benefits disclosure when displayed separately.
+{% enddoc %}
+{% liquid
+  assign beauty = product.metafields.lavishta
+  assign overview_label = 'lavishta.shopping.about' | t
+  assign ingredients_label = 'lavishta.shopping.ingredients' | t
+  if purchase_rail
+    if request.locale.iso_code == 'bn'
+      assign overview_label = 'সংক্ষিপ্ত বিবরণ'
+      assign ingredients_label = 'উপাদান'
+    else
+      assign overview_label = 'Overview'
+      assign ingredients_label = 'Ingredients'
+    endif
+  endif
+%}
+{% if show_description and product.description != blank %}
+  <details class="lv-detail lv-editorial-product-story__lead" id="LvAbout-{{ detail_id }}"{% unless purchase_rail %} open{% endunless %}>
+    <summary>{{ overview_label }}<span aria-hidden="true">+</span></summary>
+    <div class="lv-detail__content rte">{{ product.description }}</div>
+  </details>
+{% endif %}
+{% if beauty.how_to_use.value != blank %}
+  <details class="lv-detail" id="LvUse-{{ detail_id }}">
+    <summary>{{ 'lavishta.shopping.how_to_use' | t }}<span aria-hidden="true">+</span></summary>
+    <div class="lv-detail__content rte">{{ beauty.how_to_use | metafield_tag }}</div>
+  </details>
+{% endif %}
+{% if beauty.ingredients.value != blank or beauty.key_ingredients.value != blank %}
+  <details class="lv-detail" id="LvIngredients-{{ detail_id }}">
+    <summary>{{ ingredients_label }}<span aria-hidden="true">+</span></summary>
+    <div class="lv-detail__content">
+      {% if beauty.key_ingredients.value != blank %}<p><strong>{{ 'lavishta.shopping.key_ingredients' | t }}</strong></p><p>{{ beauty.key_ingredients.value | join: ', ' | escape }}</p>{% endif %}
+      {% if beauty.ingredients.value != blank %}<p>{{ beauty.ingredients.value | escape | newline_to_br }}</p>{% endif %}
+      {% if ingredient_note != blank %}<p class="lv-beauty-details__note">{{ ingredient_note | escape }}</p>{% endif %}
+    </div>
+  </details>
+{% endif %}
+{% if beauty.benefits.value != blank and hide_benefits != true %}
+  <details class="lv-detail" id="LvBenefits-{{ detail_id }}">
+    <summary>{{ 'lavishta.shopping.benefits' | t }}<span aria-hidden="true">+</span></summary>
+    <div class="lv-detail__content"><ul>{% for benefit in beauty.benefits.value %}<li>{{ benefit | escape }}</li>{% endfor %}</ul></div>
+  </details>
+{% endif %}
+{% if beauty.skin_types.value != blank or beauty.concerns.value != blank or beauty.routine_step.value != blank or beauty.texture.value != blank or beauty.origin.value != blank or beauty.volume.value != blank %}
+  <details class="lv-detail" id="LvSpecs-{{ detail_id }}">
+    <summary>{{ 'lavishta.shopping.details' | t }}<span aria-hidden="true">+</span></summary>
+    <div class="lv-detail__content">
+      <dl class="lv-beauty-specs">
+        {% if beauty.skin_types.value != blank %}<div><dt>{{ 'lavishta.shopping.skin_type' | t }}</dt><dd>{{ beauty.skin_types.value | join: ', ' | escape }}</dd></div>{% endif %}
+        {% if beauty.concerns.value != blank %}<div><dt>{{ 'lavishta.shopping.concern' | t }}</dt><dd>{{ beauty.concerns.value | join: ', ' | escape }}</dd></div>{% endif %}
+        {% if beauty.routine_step.value != blank %}<div><dt>{{ 'lavishta.shopping.routine_step' | t }}</dt><dd>{{ beauty.routine_step.value | escape }}</dd></div>{% endif %}
+        {% if beauty.texture.value != blank %}<div><dt>{{ 'lavishta.shopping.texture' | t }}</dt><dd>{{ beauty.texture.value | escape }}</dd></div>{% endif %}
+        {% if beauty.volume.value != blank %}<div><dt>{{ 'lavishta.shopping.size' | t }}</dt><dd>{{ beauty.volume.value | escape }}</dd></div>{% endif %}
+        {% if beauty.origin.value != blank %}<div><dt>{{ 'lavishta.shopping.origin' | t }}</dt><dd>{{ beauty.origin.value | escape }}</dd></div>{% endif %}
+      </dl>
+    </div>
+  </details>
+{% endif %}

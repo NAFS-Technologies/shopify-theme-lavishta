@@ -8,9 +8,9 @@
 {% enddoc %}
 {% capture row_content %}
   {% liquid
-    assign menu_art = blank
+    assign menu_art = ''
     if settings.lv_drawer_images != false and link.type == 'collection_link'
-      assign menu_art = link.object.image | default: link.object.products.first.featured_image
+      assign menu_art = link.object.image | default: ''
     endif
   %}
   {% if menu_art != blank %}<span class="lv-page-nav-art">{{ menu_art | image_url: width: 240 | image_tag: widths: '96, 144, 240', sizes: '96px', loading: 'lazy', class: 'lv-sm-thumb', alt: '' }}</span>{% endif %}
@@ -19,7 +19,7 @@
 {% endcapture %}
 <li class="lv-sm-row">
   {% if panel != blank %}
-    <button type="button" class="lv-sm-row__control" data-lv-sm-push="{{ panel | escape }}" aria-controls="{{ panel | escape }}">{{ row_content }}</button>
+    <button type="button" class="lv-sm-row__control" data-lv-sm-push="{{ panel | escape }}" aria-controls="{{ panel | escape }}" aria-expanded="false">{{ row_content }}</button>
   {% else %}
     <a class="lv-sm-row__control" href="{{ url | escape }}"{% if current %} aria-current="page"{% endif %}>{{ row_content }}</a>
   {% endif %}

@@ -86,12 +86,31 @@ class HeaderComponent extends Component {
     }
   });
 
+  get #hasTransparentNavigation() {
+    return this.matches('[data-lv-navigation][transparent="not-sticky"]');
+  }
+
+  /** @param {number} scrollTop */
+  #syncTransparentStickyState(scrollTop) {
+    const stickyState = scrollTop > 1 ? 'active' : 'inactive';
+    if (this.dataset.stickyState === stickyState) return;
+
+    this.dataset.stickyState = stickyState;
+    if (this.dataset.themeColor) changeMetaThemeColor(this.dataset.themeColor);
+  }
+
   /**
    * Observes the header while scrolling the viewport to track when its actively sticky
    * @param {Boolean} alwaysSticky - Determines if we need to observe when the header is offscreen
    */
   #observeStickyPosition = (alwaysSticky = true) => {
     if (this.#intersectionObserver) return;
+
+    // The overlay is absolutely positioned, so its intersection does not mark its sticky boundary.
+    if (alwaysSticky && this.#hasTransparentNavigation) {
+      this.#syncTransparentStickyState(getScrollTop());
+      return;
+    }
 
     const config = {
       threshold: alwaysSticky ? 1 : 0,
@@ -191,9 +210,12 @@ class HeaderComponent extends Component {
     }
 
     if (stickyMode === 'always') {
+      const hasTransparentNavigation = this.#hasTransparentNavigation;
+      if (hasTransparentNavigation) this.#syncTransparentStickyState(scrollTop);
+
       if (this.dataset.lvCompactEnabled === 'true') {
         const next = compactHeaderState(this.#lvScrollState, scrollTop);
-        if (next.direction === 'down' && this.#lvScrollState.direction !== 'down') {
+        if (!hasTransparentNavigation && next.direction === 'down' && this.#lvScrollState.direction !== 'down') {
           this.parentElement?.style.setProperty('--lv-expanded-header-height', Math.ceil(this.getBoundingClientRect().height) + 'px');
         }
         this.#lvScrollState = next;

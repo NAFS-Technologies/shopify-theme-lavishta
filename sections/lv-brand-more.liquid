@@ -16,8 +16,15 @@
   {% assign vendor_url = product.vendor | url_for_vendor %}
   {% if count > 0 or request.design_mode %}
   <section class="lv-container lv-section lv-more-brand" aria-labelledby="lv-more-brand-{{ section.id }}">
-    <div class="lv-section-heading"><h2 class="lv-heading" id="lv-more-brand-{{ section.id }}">{% if request.locale.iso_code == 'bn' %}{{ product.vendor | escape }} থেকে আরও{% else %}More from {{ product.vendor | escape }}{% endif %}</h2><a class="lv-text-link" href="{{ vendor_url }}">{{ 'actions.view_all' | t }}</a></div>
-    {% if count > 0 %}<div class="lv-product-rail lv-merch-rail" style="--lv-rail-desktop:5;--lv-rail-mobile:2.25">{{ brand_products }}</div>{% else %}<a class="lv-button lv-button--secondary" href="{{ vendor_url }}">{% if request.locale.iso_code == 'bn' %}ব্র্যান্ডের সব পণ্য{% else %}Explore the brand{% endif %}</a>{% endif %}
+    <div class="lv-section-heading">
+      <h2 class="lv-heading" id="lv-more-brand-{{ section.id }}">{% if request.locale.iso_code == 'bn' %}{{ product.vendor | escape }} থেকে আরও{% else %}More from {{ product.vendor | escape }}{% endif %}</h2>
+      <div class="lv-more-brand__controls" data-lv-rail-controls>
+        <a class="lv-merch-pill lv-merch-pill--secondary" href="{{ vendor_url }}">{{ 'actions.view_all' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
+      </div>
+    </div>
+    {% if count > 0 %}
+      <div class="lv-product-rail lv-merch-rail" role="region" tabindex="0" aria-labelledby="lv-more-brand-{{ section.id }}">{{ brand_products }}</div>
+    {% endif %}
   </section>
   {% endif %}
 {% endif %}

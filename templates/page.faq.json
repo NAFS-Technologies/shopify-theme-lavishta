@@ -12,6 +12,7 @@
           "type": "question",
           "settings": {
             "question": "How do I find a specific product?",
+            "topic": "Products",
             "answer": "<p>Open search and enter the brand or product name. On collection pages, use the available filters to narrow your results.</p>"
           }
         },
@@ -19,6 +20,7 @@
           "type": "question",
           "settings": {
             "question": "How do I choose a size or shade?",
+            "topic": "Products",
             "answer": "<p>Open the product page, choose the available size or shade, and check the selected variant before adding it to your bag. Product images and price update for the selected variant when that information is available.</p>"
           }
         },
@@ -26,13 +28,15 @@
           "type": "question",
           "settings": {
             "question": "Where can I find ingredients and directions?",
-            "answer": "<p>Open The details on the product page to see the ingredient list and instructions supplied for that product. Always refer to the product packaging for the current information.</p>"
+            "topic": "Products",
+            "answer": "<p>On the product page, open Ingredients or How to use when available. Always refer to the product packaging for the current information.</p>"
           }
         },
         "question_4": {
           "type": "question",
           "settings": {
             "question": "Where do I check delivery and returns?",
+            "topic": "Delivery and returns",
             "answer": "<p>Use the store policy links on this page or in the footer. Available delivery options and final charges are shown at checkout before you place an order.</p>"
           }
         }

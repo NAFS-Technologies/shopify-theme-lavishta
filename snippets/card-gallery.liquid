@@ -6,12 +6,17 @@
   @param [children] - Additional content rendered below the card gallery
   @param [section] - The section object the snippet is rendered in
   @param [block] - The block object the snippet is rendered in
+  @param {boolean} [decorative_link] - Whether the card already provides its own keyboard link to the product.
 {%- enddoc -%}
 
 {% liquid
   assign product = closest.product
   assign block_settings = block.settings
   assign image_sizes = '(min-width: 750px) 50vw, 100vw'
+  assign catalog_card = false
+  if section.settings.product_card_size and request.page_type == 'collection' or section.settings.product_card_size and request.page_type == 'search'
+    assign catalog_card = true
+  endif
 
   # Check if product has badges and determine position
   assign has_badges = false
@@ -32,7 +37,13 @@
   #
   # if section has section.settings.columns:
   # assume grid-template repeat(column-count, 1fr) and calculate the sizes attribute based on the number of columns
-  if section.settings.product_card_size
+  if catalog_card and section.settings.layout_type == 'grid' and section.settings.product_card_size == 'medium'
+    assign mobile_image_size = 'calc(100vw - 32px)'
+    if section.settings.mobile_product_card_size == 'small'
+      assign mobile_image_size = 'calc((100vw - 40px) / 2)'
+    endif
+    assign image_sizes = '(min-width: 1440px) 328px, (min-width: 990px) calc((100vw - 130px) / 4), (min-width: 750px) calc((100vw - 68px) / 3), ' | append: mobile_image_size
+  elsif section.settings.product_card_size
     assign mobile_image_size = '100vw'
     if section.settings.mobile_product_card_size == 'small'
       assign mobile_image_size = '50vw'
@@ -96,14 +107,20 @@
       class="contents"
       ref="cardGalleryLink"
       href="{{ product.url }}"
-      aria-label="{{- product.title -}}"
+      aria-label="{{ product.title | escape }}"
+      {% if decorative_link %}
+        tabindex="-1"
+        aria-hidden="true"
+      {% endif %}
     >
       {% liquid
         assign featured_media = product.featured_media
 
         assign featured_media_loading = 'lazy'
         assign featured_media_sizes = 'auto, ' | append: image_sizes
-        if section.index == null or section.index < 5
+        if catalog_card
+          assign featured_media_sizes = image_sizes
+        elsif section.index == null or section.index < 5
           assign featured_media_loading = 'eager'
           assign featured_media_sizes = image_sizes
         endif
@@ -123,12 +140,22 @@
           class="{{ featured_media_class }}"
           style="--product-media-fit: {{ media_fit | default: 'cover' }};"
         >
-          {% render 'product-media',
-            media: featured_media,
-            sizes: featured_media_sizes,
-            loading: featured_media_loading,
-            preview_image_only: true
-          %}
+          {% capture featured_media_html %}
+            {% render 'product-media',
+              media: featured_media,
+              sizes: featured_media_sizes,
+              loading: featured_media_loading,
+              preview_image_only: true
+            %}
+          {% endcapture %}
+          {% if catalog_card %}
+            {{ featured_media_html
+              | replace_first: 'loading="lazy"', 'data-lv-result-primary loading="lazy"'
+              | replace_first: 'fetchpriority="auto"', 'data-lv-result-priority fetchpriority="auto"'
+            }}
+          {% else %}
+            {{ featured_media_html }}
+          {% endif %}
         </div>
       {%- else -%}
         {% liquid
@@ -144,10 +171,9 @@
 
           # Don't overfetch media if we don't need to
           assign max_visible_slide_count = 1
+          assign hover_media = nil
           if settings.product_card_carousel
             assign max_visible_slide_count = 5
-          elsif settings.show_second_image_on_hover
-            assign max_visible_slide_count = 2
           endif
 
           capture slides
@@ -171,6 +197,9 @@
               unless hidden
                 assign visible_slide_count = visible_slide_count | plus: 1
               endunless
+              if settings.show_second_image_on_hover and settings.product_card_carousel == false and hover_media == nil and hidden == false and forloop.first == false and media.id != featured_media.id and media.media_type == 'image'
+                assign hover_media = media
+              endif
               if hidden == false and visible_slide_count > max_visible_slide_count
                 continue
               endif
@@ -188,6 +217,9 @@
               capture slideshow_children
                 render 'product-media', media: media, sizes: sizes, loading: loading, preview_image_only: true
               endcapture
+              if catalog_card and forloop.first
+                assign slideshow_children = slideshow_children | replace_first: 'loading="lazy"', 'data-lv-result-primary loading="lazy"' | replace_first: 'fetchpriority="auto"', 'data-lv-result-priority fetchpriority="auto"'
+              endif
 
               render 'slideshow-slide', slide_id: media.id, index: forloop.index0, hidden: hidden, class: class, attributes: attributes, children: slideshow_children, media_fit: media_fit
             endfor
@@ -213,6 +245,25 @@
           show_arrows: show_arrows,
           attributes: slideshow_attributes
         %}
+        {%- if hover_media != nil -%}
+          {% assign hover_image = hover_media.preview_image %}
+          <picture class="lv-card-rollover" aria-hidden="true">
+            <source
+              media="(hover: hover) and (pointer: fine)"
+              srcset="{{ hover_image | image_url: width: 240 }} 240w, {{ hover_image | image_url: width: 352 }} 352w, {{ hover_image | image_url: width: 640 }} 640w, {{ hover_image | image_url: width: 832 }} 832w"
+              sizes="{{ image_sizes }}"
+            >
+            <img
+              ref="rolloverImage"
+              src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+              width="{{ hover_image.width }}"
+              height="{{ hover_image.height }}"
+              loading="lazy"
+              decoding="async"
+              alt=""
+            >
+          </picture>
+        {%- endif -%}
       {%- endif -%}
     </a>
   {% elsif product != blank and product.media.size == 0 %}
@@ -221,8 +272,12 @@
         class="contents"
         ref="cardGalleryLink"
         href="{{ product.url }}"
+        {% if decorative_link %}
+          tabindex="-1"
+          aria-hidden="true"
+        {% endif %}
       >
-        <span class="title-text">{{- product.title -}}</span>
+        <span class="title-text">{{- product.title | escape -}}</span>
       </a>
     </div>
   {% elsif product == blank %}
@@ -424,7 +479,7 @@
     min-width: auto;
   }
 
-  ul[product-grid-view='zoom-out'] .product-grid__card .card-gallery {
+  ul[product-grid-view='zoom-out'] .product-grid__card :is(.lv-card-gallery-frame, .card-gallery) {
     display: block;
   }
 

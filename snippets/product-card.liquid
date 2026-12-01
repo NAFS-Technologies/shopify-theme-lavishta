@@ -8,6 +8,7 @@
   @param {object} [block] - The block object
   @param {number} [product_card_gap] - The gap between the product card children (overrides block settings)
   @param {string} [product_view_context] - The context in which the product card is being rendered. Used for standard events.
+  @param {string} [card_layout] - Overrides the theme's Lavishta card layout.
 {%- enddoc -%}
 
 {% assign block_settings = block.settings %}
@@ -22,6 +23,10 @@
 {% endif %}
 
 {% liquid
+  if card_layout == blank or card_layout == 'theme'
+    assign card_layout = settings.lv_product_card_layout | default: 'standard'
+  endif
+
   assign has_quick_add = false
   if settings.quick_add and product.available
     assign has_quick_add = true
@@ -54,6 +59,11 @@
     assign onboarding = true
   endif
 
+  assign catalog_list_card = false
+  if product_view_context == 'collection' or product_view_context == 'search'
+    assign catalog_list_card = true
+  endif
+
   if block_settings.background_color != blank
     render 'contrast-override', background_color: block_settings.background_color, text_color: block_settings.text_color, section_id: block.id
   endif
@@ -61,6 +71,7 @@
 
 <product-card
   class="product-card lv-retail-native-card size-style{% if product != blank and product.available == false %} lv-card--sold-out{% endif %}"
+  data-lv-card-layout="{{ card_layout | escape }}"
   style="{% render 'size-style', settings: block_settings %}"
   data-product-id="{{ product.id }}"
   id="product-card-{{ block.id }}"
@@ -86,6 +97,10 @@
     class="product-card__link"
     ref="productCardLink"
     aria-label="{{ product.title | escape }}"
+    {% if children contains 'ref="productTitleLink"' %}
+      tabindex="-1"
+      aria-hidden="true"
+    {% endif %}
   ></a>
   <div
     class="
@@ -116,12 +131,31 @@
     {% if product != blank %}
       {% unless children contains 'lv-card__rating' or children contains 'rating-count' or children contains 'rating-wrapper' %}{% render 'lv-card-rating', product: product %}{% endunless %}
       {% render 'lv-product-promo-label', product: product %}
+      {% if catalog_list_card and product.description != blank %}
+        {% assign description_excerpt = product.description | replace: '</p>', '</p> ' | replace: '</li>', '</li> ' | strip_html | strip | truncatewords: 32 %}
+        {% if description_excerpt != blank %}
+          <p class="lv-native-list-description">{{ description_excerpt | escape_once }}</p>
+        {% endif %}
+      {% endif %}
       {% if product.available and settings.quick_add %}
         <div class="lv-card-native-cta lv-v6-native-action" data-mobile-enabled="{{ settings.mobile_quick_add }}">{% render 'quick-add', product: product, section_id: section.id, block: block, lv_card: true %}</div>
       {% elsif product.available and settings.lv_quick_view %}
-        <a class="lv-card__add lv-native-preview lv-v6-native-action lv-js-only" data-lv-quick-view="{{ product.handle | escape }}" href="{{ product.url }}" aria-haspopup="dialog" aria-label="{{ 'lavishta.shopping.choose_options' | t }}: {{ product.title | escape }}">{% render 'lv-icon', name: 'plus' %}</a>
+        <a class="lv-card__add lv-native-preview lv-v6-native-action lv-js-only" data-lv-quick-view="{{ product.handle | escape }}" href="{{ product.url }}" aria-haspopup="dialog" aria-label="{{ 'lavishta.shopping.choose_options' | t }}: {{ product.title | escape }}">
+          <span class="svg-wrapper" aria-hidden="true">{{ 'icon-add-to-cart.svg' | inline_asset_content }}</span>
+          <span class="lv-card-action-label" aria-hidden="true">{{ 'lavishta.shopping.choose_options' | t }}</span>
+        </a>
       {% elsif product.available == false %}
-        <a class="lv-card__add" href="{{ product.url }}">{{ 'lavishta.shopping.view_product' | t }}</a>
+        <a class="lv-card__add lv-card__view lv-v6-native-action" href="{{ product.url }}">
+          {% render 'lv-icon', name: 'arrow' %}
+          <span>{{ 'lavishta.shopping.view_product' | t }}</span>
+        </a>
+      {% endif %}
+      {% if catalog_list_card and product.available %}
+        <a
+          class="lv-native-list-detail"
+          href="{{ product.url }}"
+          aria-label="{{ 'lavishta.shopping.view_product' | t | escape }}: {{ product.title | escape }}"
+        >{{ 'lavishta.shopping.view_product' | t }}</a>
       {% endif %}
     {% endif %}
   </div>

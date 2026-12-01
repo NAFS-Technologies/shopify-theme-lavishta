@@ -9,6 +9,8 @@
   @param {string} block_shopify_attributes - Block shopify attributes
   @param {block} block - The current block object
   @param {section} section - The current section object
+  @param {boolean} [full_product_page] - Whether this is the primary product gallery
+  @param {boolean} [lv_quick_shop] - Whether to show independent Quick Shop carousel controls
 
   @example
   {% render 'product-media-gallery-content',
@@ -38,39 +40,24 @@
     assign variant_images = selected_product.images | where: 'attached_to_variant?', true | map: 'src'
   endif
 
-  if block_settings.slideshow_controls_style == 'thumbnails'
+  assign slideshow_mobile_controls_style = block_settings.slideshow_mobile_controls_style
+  if lv_quick_shop
+    assign slideshow_mobile_controls_style = 'dots'
+  endif
+
+  if block_settings.slideshow_controls_style == 'thumbnails' or lv_quick_shop
     assign controls_on_media = false
   else
     assign controls_on_media = true
   endif
 
-  if block_settings.slideshow_mobile_controls_style == 'thumbnails'
+  if slideshow_mobile_controls_style == 'thumbnails' or full_product_page and slideshow_mobile_controls_style == 'dots' or lv_quick_shop
     assign mobile_controls_on_media = false
   else
     assign mobile_controls_on_media = true
   endif
 
-  assign render_slideshow_controls = false
-
-  if media_presentation == 'carousel' or block_settings.slideshow_controls_style == block_settings.slideshow_mobile_controls_style
-    assign render_slideshow_controls = true
-  endif
-
-  assign render_mobile_slideshow_controls = false
-
-  if block_settings.slideshow_controls_style != block_settings.slideshow_mobile_controls_style
-    assign slideshow_controls_class = 'mobile:hidden'
-
-    if block_settings.slideshow_mobile_controls_style != 'hint'
-      assign render_mobile_slideshow_controls = true
-    endif
-  endif
-
   assign slideshow_controls_style = block_settings.slideshow_controls_style
-  # Use a counter instead of dots when there are many images to avoid cropping/overflow.
-  if slideshow_controls_style == 'dots' and selected_product.media.size > 15
-    assign slideshow_controls_style = 'counter'
-  endif
 
   assign render_slideshow_arrows = false
 
@@ -79,15 +66,20 @@
   else
     assign slideshow_class = ''
 
-    if media_presentation == 'carousel'
+    if media_presentation == 'carousel' or lv_quick_shop
       assign render_slideshow_arrows = true
     endif
   endif
 
   # Carousel arrows are always visible, so they don't animate in on hover
   assign animate_arrows = true
-  if media_presentation == 'carousel'
+  if media_presentation == 'carousel' or lv_quick_shop
     assign animate_arrows = false
+  endif
+
+  assign slideshow_arrows_class = 'mobile:hidden'
+  if lv_quick_shop
+    assign slideshow_arrows_class = ''
   endif
 
   if slideshow_controls_style == 'thumbnails'
@@ -141,7 +133,53 @@
   else
     assign sorted_media = selected_product.media
   endif
+
+  # Use a counter when the displayed images would produce too many dots.
+  if sorted_media.size > 15
+    if slideshow_controls_style == 'dots'
+      assign slideshow_controls_style = 'counter'
+    endif
+    if slideshow_mobile_controls_style == 'dots'
+      assign slideshow_mobile_controls_style = 'counter'
+    endif
+  endif
+
+  # Keep the full-page gallery navigable without swipe when there are too many thumbnails for dots.
+  if full_product_page
+    if sorted_media.size > 12 and slideshow_mobile_controls_style == 'dots'
+      assign slideshow_mobile_controls_style = 'counter'
+    endif
+    if slideshow_mobile_controls_style == 'counter'
+      assign mobile_counter_arrows = true
+      assign mobile_controls_on_media = false
+      if slideshow_controls_style == 'counter'
+        assign counter_arrows = true
+        assign controls_on_media = false
+        assign render_slideshow_arrows = false
+      endif
+    endif
+  endif
+
+  if media_presentation == 'carousel' or slideshow_controls_style == slideshow_mobile_controls_style
+    assign render_slideshow_controls = true
+  endif
+
+  if slideshow_controls_style != slideshow_mobile_controls_style
+    assign slideshow_controls_class = 'mobile:hidden'
+    if slideshow_mobile_controls_style != 'hint'
+      assign render_mobile_slideshow_controls = true
+    endif
+  endif
+
   assign has_image_drop = sorted_media | has: 'media_type', 'image'
+  assign lv_gallery_zoom = false
+  if block_settings.zoom and sorted_media.size > 0
+    assign lv_gallery_zoom = true
+  endif
+  assign lv_detail_zoom = false
+  if full_product_page and has_image_drop and lv_gallery_zoom and block_settings.lv_zoom_style == 'detail'
+    assign lv_detail_zoom = true
+  endif
 
   # Determine if we're in single column mode (carousel or grid with one column)
   assign is_single_column = false
@@ -169,6 +207,25 @@
     render 'util-product-media-sizes-attr', block: block, section: section, settings: settings, is_first_image: false, is_single_column: is_single_column, needs_both_sizes: needs_both_sizes
   endcapture
   assign sizes = sizes | strip
+  assign lv_product_grid = false
+  assign lv_split_gallery = false
+  if full_product_page and media_presentation == 'grid' and block_settings.media_columns == 'two' and block_settings.large_first_image == false and block_settings.lv_split_gallery and sorted_media.size >= 2
+    assign lv_split_gallery = true
+  endif
+  if full_product_page and media_presentation == 'grid' and block_settings.media_columns == 'two' and block_settings.large_first_image == false and block_settings.extend_media == false and section.settings.content_width == 'content-center-aligned'
+    assign lv_product_grid = true
+    if is_single_column
+      assign sizes = '(min-width: 1600px) 880px, (min-width: 990px) calc(61vw - 60px), (min-width: 750px) calc(56vw - 28px), 100vw'
+    else
+      assign sizes = '(min-width: 1440px) 365px, (min-width: 750px) calc(29vw - 54px), calc(100vw - 90px)'
+      if lv_split_gallery
+        assign lv_lead_sizes = '(min-width: 1600px) 570px, (min-width: 990px) calc(40vw - 40px), (min-width: 750px) calc(37vw - 20px), 100vw'
+        assign lv_detail_sizes = '(min-width: 1600px) 310px, (min-width: 990px) calc(22vw - 20px), (min-width: 750px) calc(19vw - 10px), 100vw'
+        assign lv_wide_sizes = '(min-width: 1600px) 880px, (min-width: 990px) calc(61vw - 60px), (min-width: 750px) calc(56vw - 28px), 100vw'
+      endif
+    endif
+    assign gallery_widths = '240, 352, 480, 640, 832, 1200, 1600'
+  endif
 
   assign product_media_container_class = 'product-media-container'
   if block_settings.constrain_to_viewport
@@ -229,7 +286,7 @@
     endif
   endif
 -%}
-{%- if has_image_drop -%}
+{%- if has_image_drop and lv_gallery_zoom -%}
   <script
     src="{{ 'drag-zoom-wrapper.js' | asset_url }}"
     type="module"
@@ -393,6 +450,7 @@
     {{ 'product-apparel-1' | placeholder_svg_tag: 'product-media-gallery__placeholder-image' }}
   </div>
 {% else %}
+  {% if lv_detail_zoom %}<script src="{{ 'lv-inline-zoom.js' | asset_url }}" type="module"></script>{% endif %}
   <media-gallery
     class="
       spacing-style
@@ -414,13 +472,18 @@
     "
     style="{% render 'spacing-style', settings: block_settings %} --thumbnail-width: {{ block_settings.thumbnail_width }}px; --media-radius: {{ block_settings.media_radius }}px;{% if icons_style contains 'large' %} --slideshow-icon-padding: 0px;{% endif %}--image-gap: {{ block_settings.image_gap }}px;{% unless block_settings.aspect_ratio == 'adapt' %} --gallery-aspect-ratio: {{ block_settings.aspect_ratio }};{% endunless %}{% if constrained_gallery_extra_height != blank %} --constrained-gallery-extra-height: calc({{ constrained_gallery_extra_height }});{% endif %}"
     data-presentation="{{ media_presentation }}"
+    {% if full_product_page %}data-lv-product-gallery data-lv-media-count="{{ sorted_media.size }}"{% endif %}
+    {% if lv_product_grid %}data-lv-main-gallery{% endif %}
+    {% if lv_split_gallery %}data-lv-split-gallery{% endif %}
     {{ block_shopify_attributes }}
   >
     {% capture slides %}
       {% for media in sorted_media %}
         {% capture children %}
           {%- liquid
-              if needs_both_sizes and forloop.first
+              if lv_lead_sizes != blank and forloop.first
+                assign media_sizes = lv_lead_sizes
+              elsif needs_both_sizes and forloop.first
                 assign media_sizes = sizes_single
               else
                 assign media_sizes = sizes
@@ -429,13 +492,16 @@
           {% if block_settings.aspect_ratio != 'adapt' and block_settings.constrain_to_viewport %}
             <div
               class="product-media-constraint-wrapper">
-              {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first -%}
+              {%- render 'product-media', media: media, sizes: media_sizes, widths: gallery_widths, is_main_product_media: forloop.first, block: block, selected_product: selected_product -%}
             </div>
           {% else %}
-            {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first -%}
+            {%- render 'product-media', media: media, sizes: media_sizes, widths: gallery_widths, is_main_product_media: forloop.first, block: block, selected_product: selected_product -%}
           {% endif %}
-          {% if block_settings.zoom and media.media_type == 'image' %}
-            <button type="button" class="button button-unstyled lv-gallery-zoom-button" aria-label="{{ 'actions.zoom_media' | t: index: forloop.index | escape }}" on:click="#zoom-dialog-{{ block_id }}/open/{{ forloop.index0 }}">{% render 'lv-icon', name: 'search' %}</button>
+          {% if lv_gallery_zoom and media.media_type == 'image' %}
+            <button type="button" class="button button-unstyled lv-gallery-zoom-button" aria-haspopup="dialog" aria-label="{{ 'actions.zoom_media' | t: index: forloop.index | escape }}" data-lv-zoom-opener on:click="#zoom-dialog-{{ block_id }}/open/{{ forloop.index0 }}">
+              {% render 'lv-icon', name: 'search' %}
+            </button>
+            {% if lv_detail_zoom %}{% render 'lv-inline-zoom', media: media, index: forloop.index %}{% endif %}
           {% endif %}
         {% endcapture %}
         {% capture class %}
@@ -446,11 +512,11 @@
             --media-preview-ratio: {{ media.preview_image.aspect_ratio | default: 1.0 }};
           {% endcapture %}
         {% endif %}
-        {% if block_settings.zoom and media.media_type == 'model' %}
-          {%- capture attributes -%}"{% if settings.transition_to_main_product and forloop.first %} data-view-transition-type="product-image-transition"{% endif %}{% endcapture -%}
-        {% elsif block_settings.zoom %}
-          {%- capture attributes -%}on:click="#zoom-dialog-{{ block_id }}/open/{{ forloop.index0 }}"{% if settings.transition_to_main_product and forloop.first %} data-view-transition-type="product-image-transition"{% endif %}{% endcapture -%}
-        {% endif %}
+        {%- capture attributes -%}
+          {% if lv_gallery_zoom and media.media_type == 'image' %}data-lv-zoom-opener on:click="#zoom-dialog-{{ block_id }}/open/{{ forloop.index0 }}"{% endif %}
+          {% if settings.transition_to_main_product and forloop.first %} data-view-transition-type="product-image-transition"{% endif %}
+          {% if media.presentation.focal_point != blank %} data-focal-point="{{ media.presentation.focal_point | escape }}"{% endif %}
+        {%- endcapture -%}
 
         {% render 'slideshow-slide',
           index: forloop.index0,
@@ -458,6 +524,7 @@
           class: class,
           style: style,
           attributes: attributes,
+          slide_id: media.id,
           media_fit: block_settings.media_fit,
         %}
       {% endfor %}
@@ -471,23 +538,29 @@
             style: slideshow_controls_style,
             item_count: sorted_media.size,
             thumbnails: sorted_media,
+            show_arrows: counter_arrows,
+            icon_style: icons_style,
             controls_on_media: controls_on_media,
             pagination_position: pagination_position,
             aspect_ratio: block_settings.aspect_ratio,
-            thumbnail_radius: block_settings.thumbnail_radius
+            thumbnail_radius: block_settings.thumbnail_radius,
+            current_marker: full_product_page
           -%}
         {% endif %}
 
         {% if render_mobile_slideshow_controls %}
           {%- render 'slideshow-controls',
             class: 'desktop:hidden media-gallery__mobile-controls',
-            style: block_settings.slideshow_mobile_controls_style,
+            style: slideshow_mobile_controls_style,
             item_count: sorted_media.size,
             thumbnails: sorted_media,
+            show_arrows: mobile_counter_arrows,
+            icon_style: icons_style,
             controls_on_media: mobile_controls_on_media,
             pagination_position: 'center',
             aspect_ratio: block_settings.aspect_ratio,
-            thumbnail_radius: block_settings.thumbnail_radius
+            thumbnail_radius: block_settings.thumbnail_radius,
+            current_marker: full_product_page
           -%}
         {% endif %}
       {% endcapture %}
@@ -495,7 +568,7 @@
 
     {% if render_slideshow_arrows %}
       {% capture slideshow_arrows %}
-        {% render 'slideshow-arrows', class: 'mobile:hidden', icon_style: icons_style %}
+        {% render 'slideshow-arrows', class: slideshow_arrows_class, icon_style: icons_style %}
       {% endcapture %}
     {% endif %}
 
@@ -509,6 +582,12 @@
       animate_arrows: animate_arrows,
       controls: controls
     %}
+
+    {% if full_product_page and sorted_media.size > 1 and block_settings.slideshow_mobile_controls_style != 'counter' %}
+      <span class="lv-gallery-mobile-count" aria-hidden="true">
+        <span ref="mobileMediaCount">1</span><span class="lv-gallery-count-divider">/</span>{{ sorted_media.size }}
+      </span>
+    {% endif %}
 
     {% if media_presentation == 'grid' %}
       <ul
@@ -527,19 +606,28 @@
               data-focal-point="{{ media.presentation.focal_point }}"
             {% endif %}
           >
-            {%- if block_settings.zoom and media.media_type == 'image' -%}
+            {%- if lv_gallery_zoom and media.media_type == 'image' -%}
               <button
                 type="button"
                 class="button button-unstyled product-media-container__zoom-button"
+                aria-haspopup="dialog"
                 aria-label="{{ 'actions.zoom_media' | t: index: forloop.index }}"
+                data-lv-zoom-opener
                 on:click="/zoom/{{ forloop.index0 }}"
-                {% if block_settings.zoom %}
+                {% unless lv_product_grid %}
                   on:pointerenter="/preloadImage/{{ forloop.index0 }}"
-                {% endif %}
-              ></button>
+                {% endunless %}
+              >{% if full_product_page %}<span class="lv-gallery-grid-zoom">{% render 'lv-icon', name: 'search' %}</span>{% endif %}</button>
             {%- endif -%}
             {%- liquid
-              if needs_both_sizes and forloop.first
+              assign grid_index_parity = forloop.index | modulo: 2
+              if lv_lead_sizes != blank and forloop.first
+                assign media_sizes = lv_lead_sizes
+              elsif lv_detail_sizes != blank and forloop.index <= 3
+                assign media_sizes = lv_detail_sizes
+              elsif lv_wide_sizes != blank and forloop.last and grid_index_parity == 0
+                assign media_sizes = lv_wide_sizes
+              elsif needs_both_sizes and forloop.first
                 assign media_sizes = sizes_single
               else
                 assign media_sizes = sizes
@@ -547,37 +635,85 @@
             -%}
             {% if block_settings.aspect_ratio != 'adapt' and block_settings.constrain_to_viewport %}
               <div class="product-media-constraint-wrapper">
-                {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first -%}
+                {%- render 'product-media', media: media, sizes: media_sizes, widths: gallery_widths, is_main_product_media: forloop.first, block: block, selected_product: selected_product -%}
               </div>
             {% else %}
-              {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first -%}
+              {%- render 'product-media', media: media, sizes: media_sizes, widths: gallery_widths, is_main_product_media: forloop.first, block: block, selected_product: selected_product -%}
+            {% endif %}
+            {% if lv_detail_zoom and media.media_type == 'image' %}
+              {% render 'lv-inline-zoom', media: media, index: forloop.index %}
             {% endif %}
           </li>
         {% endfor %}
       </ul>
     {% endif %}
 
-    {%- if block_settings.zoom -%}
+    {%- if lv_gallery_zoom -%}
+      {% assign viewer_sizes = '100vw' %}
+      {% if full_product_page %}
+        {% assign viewer_sizes = '(min-width: 1440px) 1020px, (min-width: 750px) calc(88vw - 60px), calc(100vw - 20px)' %}
+      {% endif %}
       <zoom-dialog
         ref="zoomDialogComponent"
         id="zoom-dialog-{{ block_id }}"
       >
         <dialog
-          class="dialog-zoomed-gallery__dialog"
+          class="dialog-zoomed-gallery__dialog{% if full_product_page %} lv-gallery-viewer{% endif %}"
           ref="dialog"
           on:keydown="/handleKeyDown"
           scroll-lock
+          aria-label="{{ selected_product.title | escape }}"
         >
-          <button
-            type="button"
-            class="button button-unstyled close-button dialog-zoomed-gallery__close-button"
-            aria-label="{{ 'actions.close' | t }}"
-            on:click="/close"
-          >
-            <span class="visually-hidden">{{ 'actions.close' | t }}</span>
-            {{ 'icon-close.svg' | inline_asset_content }}
-          </button>
-          <div class="dialog-thumbnails-list-container">
+          <div class="lv-gallery-viewer__bar">
+            {% if full_product_page %}
+              {% if sorted_media.size > 1 %}
+                <span class="lv-gallery-viewer__count" role="status">
+                  <span ref="viewerCount">1</span>/{{ sorted_media.size }}
+                </span>
+              {% endif %}
+              <button type="button" class="button-unstyled lv-gallery-viewer__zoom" aria-label="{{ 'actions.zoom' | t | escape }}" aria-pressed="false" ref="viewerZoom" on:click="/toggleZoom">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <circle cx="10.5" cy="10.5" r="6.5"/>
+                  <path d="m15.1 15.1 4.4 4.4M7.5 10.5h6"/>
+                  <path class="lv-gallery-viewer__zoom-plus" d="M10.5 7.5v6"/>
+                </svg>
+              </button>
+              <a
+                class="lv-gallery-viewer__download"
+                aria-label="{{ 'lavishta.actions.download_image' | t | escape }}"
+                ref="viewerDownload"
+                download
+                target="_blank"
+                rel="noopener"
+                hidden
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/>
+                </svg>
+              </a>
+            {% endif %}
+            <button
+              type="button"
+              class="button button-unstyled close-button dialog-zoomed-gallery__close-button"
+              aria-label="{{ 'actions.close' | t }}"
+              on:click="/close"
+            >
+              {{ 'icon-close.svg' | inline_asset_content }}
+            </button>
+          </div>
+          {% if full_product_page %}
+            {% if sorted_media.size > 1 %}
+              <div class="lv-gallery-viewer__arrows">
+                <button type="button" class="button-unstyled lv-gallery-viewer__step" ref="viewerPrevious" aria-label="{{ 'accessibility.slideshow_previous' | t | escape }}" aria-disabled="true" on:click="/move/-1">
+                  {% render 'lv-icon', name: 'left' %}
+                </button>
+                <button type="button" class="button-unstyled lv-gallery-viewer__step" ref="viewerNext" aria-label="{{ 'accessibility.slideshow_next' | t | escape }}" aria-disabled="false" on:click="/move/1">
+                  {% render 'lv-icon', name: 'arrow' %}
+                </button>
+              </div>
+            {% endif %}
+          {% endif %}
+          <div class="dialog-thumbnails-list-container"{% if full_product_page and sorted_media.size == 1 %} hidden{% endif %}>
             <scroll-hint
               class="dialog-thumbnails-list list-unstyled"
               ref="thumbnails"
@@ -593,11 +729,13 @@
                   <button
                     type="button"
                     class="button button-unstyled dialog-thumbnails-list__thumbnail"
-                    aria-label="{{ 'accessibility.scroll_to' | t: title: media.alt | default: media.media_type }}"
+                    aria-label="{{ 'accessibility.slide_status' | t: index: forloop.index, length: forloop.length | escape }}"
                     on:click="/handleThumbnailClick/{{ forloop.index0 }}"
                     on:pointerenter="/handleThumbnailPointerEnter/{{ forloop.index0 }}"
                     style="--aspect-ratio: {{ aspect_ratio }}; --gallery-aspect-ratio: {{ aspect_ratio }};"
-                    {% if forloop.first %}
+                    {% if full_product_page %}
+                      aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+                    {% elsif forloop.first %}
                       aria-selected="true"
                     {% endif %}
                   >
@@ -609,14 +747,13 @@
                     %}
                     {{
                       media.preview_image
-                      | image_url: width: 1024
+                      | image_url: width: 240
                       | image_tag:
                         loading: 'lazy',
-                        sizes: 'auto, 110, (min-width: 750px) 160',
-                        widths: '240, 352, 832, 1200',
-                        alt: media.alt,
+                        sizes: 'auto, (min-width: 750px) 96px, 56px',
+                        widths: '72, 112, 168, 240',
+                        alt: '',
                         style: focal_point_style
-                      | escape
                     }}
                   </button>
                 {%- endfor -%}
@@ -625,6 +762,7 @@
           </div>
           <ul
             class="dialog-zoomed-gallery list-unstyled"
+            {% if full_product_page %}ref="viewerStage"{% endif %}
           >
             {%- for media in sorted_media -%}
               <li
@@ -632,7 +770,9 @@
                 class="{{ product_media_container_class | remove: 'media-fit-cover' }} product-media-container--{{ media.media_type }}{% if media.media_type == 'image' %} product-media-container--zoomable{% endif %}"
                 style="{% if block_settings.aspect_ratio == 'adapt' %} --media-preview-ratio: {{ media.preview_image.aspect_ratio | default: 1.0 }};{% endif %}"
                 ref="media[]"
-                {% if media.media_type == 'image' %}
+                {% if full_product_page %}
+                  {% unless forloop.first %}hidden{% endunless %}
+                {% elsif media.media_type == 'image' %}
                   on:click="/close"
                 {% endif %}
               >
@@ -640,7 +780,7 @@
                   <drag-zoom-wrapper class="product-media__drag-zoom-wrapper">
                     {%- render 'product-media',
                       media: media,
-                      sizes: '100vw',
+                      sizes: viewer_sizes,
                       loading: 'lazy',
                       is_main_product_media: forloop.first,
                       image_ref: 'image'
@@ -649,9 +789,11 @@
                 {% else %}
                   {%- render 'product-media',
                     media: media,
-                    sizes: '100vw',
+                    sizes: viewer_sizes,
                     loading: 'lazy',
-                    is_main_product_media: forloop.first
+                    is_main_product_media: forloop.first,
+                    block: block,
+                    selected_product: selected_product
                   -%}
                 {% endif %}
               </li>
@@ -662,6 +804,9 @@
     {%- endif -%}
 
     {%- if first_3d_model -%}
+      <script type="application/json" id="ProductModelJSON-{{ selected_product.id }}-{{ block_id }}">
+        {{ selected_product.media | where: 'media_type', 'model' | json }}
+      </script>
       <link
         id="ModelViewerStyle"
         rel="stylesheet"

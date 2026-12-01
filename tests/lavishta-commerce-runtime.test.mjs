@@ -172,6 +172,84 @@ test('saved fragment forms have distinct IDs across wishlist and recent sections
   } finally { await page.dispose(); }
 });
 
+test('removing saved or compared products keeps keyboard focus in the list', async () => {
+  for (const mode of ['wishlist', 'compare']) {
+    const control = mode === 'wishlist' ? 'data-lv-save' : 'data-lv-compare';
+    const page = await mount(
+      `<lv-saved-products data-mode="${mode}"><p data-lv-list-status></p><div data-lv-list-content></div><div data-lv-list-empty hidden><a href="/collections/all">Shop all</a></div></lv-saved-products>`,
+      {
+        storage: { ['lavishta:v1:' + mode]: '["serum","cream","balm"]' },
+        fetch: async (url) => {
+          const handle = new URL(url).pathname.split('/').at(-1);
+          const button = `<button ${control}="${handle}">Remove</button>`;
+          const card = `<div data-lv-product-card><article>${button}</article></div>`;
+          const compare = `<template data-lv-comparison><div data-lv-product-heading>${button}</div></template>`;
+          return { ok: true, text: async () => `<div data-lv-product-fragment data-handle="${handle}">${card}${compare}</div>` };
+        },
+      },
+    );
+    try {
+      const remove = async (handle) => {
+        const button = page.document.querySelector(`[${control}="${handle}"]`);
+        button.focus();
+        button.click();
+        await tick();
+      };
+      await remove('cream');
+      assert.equal(page.document.activeElement.getAttribute(control), 'balm');
+      await remove('balm');
+      assert.equal(page.document.activeElement.getAttribute(control), 'serum');
+      await remove('serum');
+      assert.equal(page.document.activeElement, page.document.querySelector('[data-lv-list-empty] a'));
+    } finally { await page.dispose(); }
+  }
+});
+
+test('comparison preview stays closed when a delayed product resolves and clears only comparison', async () => {
+  const delayed = Promise.withResolvers();
+  const fragment = (handle) => `<div data-lv-product-fragment data-handle="${handle}"><template data-lv-comparison><a class="lv-comparison-product" href="/products/${handle}"><img src="/${handle}.jpg" alt=""><span>${handle}</span></a></template></div>`;
+  const controls = '<lv-compare-preview hidden><button data-lv-compare-preview-close>Close</button><button data-lv-compare-preview-toggle>Toggle</button><p data-lv-compare-preview-status></p><ul data-lv-compare-preview-products></ul><button data-lv-open="compare" disabled>Compare</button><button data-lv-compare-preview-clear disabled>Clear</button></lv-compare-preview>';
+  let pendingSignal;
+  const page = await mount(controls, {
+    storage: { 'lavishta:v1:compare': '["serum","cream"]', 'lavishta:v1:wishlist': '["cream"]' },
+    fetch: async (url, { signal }) => {
+      const handle = new URL(url).pathname.split('/').at(-1);
+      if (handle === 'serum') {
+        pendingSignal = signal;
+        await delayed.promise;
+      }
+      return { ok: true, text: async () => fragment(handle) };
+    },
+  });
+  try {
+    const preview = page.document.querySelector('lv-compare-preview');
+    const compareMode = (value) => {
+      page.document.body.toggleAttribute('data-lv-comparing', value);
+      page.document.dispatchEvent(new page.window.Event('lv:compare-mode-change'));
+    };
+    compareMode(true);
+    assert.equal(preview.hidden, false);
+    assert.equal(preview.querySelector('[data-lv-open]').disabled, false);
+    compareMode(false);
+    assert.ok(pendingSignal.aborted);
+    delayed.resolve();
+    await tick();
+    assert.equal(preview.hidden, true);
+    assert.equal(preview.querySelectorAll('img').length, 0);
+    compareMode(true);
+    await tick();
+    assert.equal(preview.querySelectorAll('img').length, 2);
+    preview.querySelector('[data-lv-compare-preview-clear]').click();
+    assert.equal(preview.querySelector('[data-lv-open]').disabled, true);
+    assert.equal(preview.querySelectorAll('li[aria-hidden]').length, 4);
+    assert.equal(page.window.localStorage.getItem('lavishta:v1:compare'), '[]');
+    assert.equal(page.window.localStorage.getItem('lavishta:v1:wishlist'), '["cream"]');
+  } finally {
+    delayed.resolve();
+    await page.dispose();
+  }
+});
+
 test('localized product redirects keep saved products and canonical button state', async () => {
   const urls = [];
   const fragment = '<div data-lv-product-fragment data-handle="localized-serum"><div data-lv-product-card><article><a href="/bn/products/localized-serum">Serum</a><button data-lv-save="localized-serum" aria-pressed="false">Save</button></article></div></div>';

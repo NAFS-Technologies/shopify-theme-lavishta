@@ -14,11 +14,9 @@
 
 {% render 'theme-drawer-styles' %}
 
-<script
-  type="module"
-  src="{{ 'theme-drawer.js' | asset_url }}"
-  fetchpriority="low"
-></script>
+{% unless template.name == 'collection' or template.name == 'search' %}
+  <script src="{{ 'theme-drawer.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% endunless %}
 
 <script>
   /* Runs synchronously during HTML parsing — opens the correct drawer on first
@@ -35,7 +33,7 @@
     var dialogs = [];
     for (var i = 0; i < drawerIds.length; i++) {
       var drawer = document.getElementById(drawerIds[i]);
-      if (!drawer) continue;
+      if (!drawer || drawer.hasAttribute('overlay') || drawer.hasAttribute('no-persist')) continue;
 
       drawer.setAttribute('open', '');
 
@@ -87,29 +85,19 @@
 
   // ── Squeeze coordination ──
   // Listens to all drawers. Only squeezes on wide viewports.
-  document.addEventListener('theme-drawer:open', () => {
-    if (squeezeQuery.matches) {
-      pageWrapper?.classList.add('page-wrapper--drawer-open');
-    }
-  });
-
-  document.addEventListener('theme-drawer:close', () => {
-    const openDrawer = document.querySelector('theme-drawer[open]');
-    if (!openDrawer) {
-      pageWrapper?.classList.remove('page-wrapper--drawer-open');
-    }
-  });
-
-  squeezeQuery.addEventListener('change', () => {
-    const openDrawer = document.querySelector('theme-drawer[open]');
+  function updateSqueeze() {
+    const openDrawer = document.querySelector('theme-drawer[open]:not([overlay])');
     pageWrapper?.classList.toggle('page-wrapper--drawer-open', Boolean(openDrawer) && squeezeQuery.matches);
-  });
+  }
+  document.addEventListener('theme-drawer:open', updateSqueeze);
+  document.addEventListener('theme-drawer:close', updateSqueeze);
+  squeezeQuery.addEventListener('change', updateSqueeze);
 
   // ── State persistence ──
   // Store open drawer IDs sorted by their visual stack order so
   // the restore script can recreate the same z-index layering.
   function persistDrawerState() {
-    const openDrawers = Array.from(document.querySelectorAll('theme-drawer[open]:not([no-persist])'));
+    const openDrawers = Array.from(document.querySelectorAll('theme-drawer[open]:not([overlay]):not([no-persist])'));
     if (!openDrawers.length) {
       sessionStorage.removeItem('theme-drawer-open');
       return;

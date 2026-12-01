@@ -1,0 +1,328 @@
+{% if template.suffix != 'lookbook' and request.design_mode == false %}
+  {{ 'lavishta-editorial-lookbook.css' | asset_url | stylesheet_tag }}
+{% endif %}
+
+{% liquid
+  assign cover = section.settings.image | default: section.settings.mobile_image
+  assign heading = section.settings.heading | default: page.title
+  assign scene_prefix = 'Lookbook-' | append: section.id | append: '-'
+  assign chapter_label = 'Browse the lookbook'
+  assign shop_label = 'Shop the look'
+  if request.locale.iso_code == 'bn'
+    assign chapter_label = 'লুকবুক দেখুন'
+    assign shop_label = 'এই লুকটি কিনুন'
+  endif
+
+  assign spotlight = section.settings.spotlight_product
+  if spotlight == blank
+    for block in section.blocks
+      if block.settings.featured_product != blank
+        assign spotlight = block.settings.featured_product
+        break
+      endif
+    endfor
+  endif
+  assign spotlight_art = section.settings.spotlight_image | default: spotlight.featured_image
+  assign related_heading = section.settings.related_heading | default: heading
+%}
+
+{% capture hero_tiles %}
+  {% assign hero_tile_count = 0 %}
+  {% for block in section.blocks %}
+    {% if block.settings.featured_product.featured_image != blank %}
+      <li>{% render 'lv-lookbook-product-action', product: block.settings.featured_product, appearance: 'tile' %}</li>
+      {% assign hero_tile_count = hero_tile_count | plus: 1 %}
+      {% if hero_tile_count == 4 %}{% break %}{% endif %}
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% assign hero_tiles = hero_tiles | strip %}
+
+<div class="lv-lookbook">
+  <header class="lv-lookbook__intro lv-lookbook__width{% if cover == blank %} lv-lookbook__intro--text{% endif %}">
+    {% if cover != blank %}
+      <picture class="lv-lookbook__cover">
+        {% if section.settings.mobile_image != blank and section.settings.image != blank %}
+          <source
+            media="(max-width: 749px)"
+            srcset="{{ section.settings.mobile_image | image_url: width: 360 }} 360w, {{ section.settings.mobile_image | image_url: width: 540 }} 540w, {{ section.settings.mobile_image | image_url: width: 750 }} 750w"
+            sizes="calc(100vw - 32px)"
+            width="{{ section.settings.mobile_image.width }}"
+            height="{{ section.settings.mobile_image.height }}"
+          >
+        {% endif %}
+        {{ cover | image_url: width: 1440 | image_tag: widths: '360, 540, 750, 1000, 1200, 1440', sizes: '(min-width: 1440px) 665px, (min-width: 750px) 47vw, calc(100vw - 32px)', loading: 'eager', fetchpriority: 'high' }}
+      </picture>
+    {% endif %}
+    <div class="lv-lookbook__intro-panel">
+      {% if section.settings.eyebrow != blank %}<p class="lv-lookbook__eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+      <h1>{{ heading | escape }}</h1>
+      {% if hero_tiles != blank %}<ul class="lv-lookbook__preview-grid" role="list">{{ hero_tiles }}</ul>{% endif %}
+    </div>
+  </header>
+
+  {% if section.blocks.size > 0 or section.settings.description != blank %}
+    <div class="lv-lookbook__stack-area">
+      {% if section.settings.description != blank %}
+        <div class="lv-lookbook__ribbon lv-lookbook__width">
+          <span class="lv-lookbook__sparkle" aria-hidden="true"></span>
+          <p>{{ section.settings.description | escape }}</p>
+          {% if spotlight.featured_image != blank %}
+            {{ spotlight.featured_image | image_url: width: 144 | image_tag: widths: '64, 96, 144', sizes: '64px', loading: 'lazy', alt: '' }}
+          {% endif %}
+          <span class="lv-lookbook__sparkle" aria-hidden="true"></span>
+        </div>
+      {% endif %}
+
+      {% capture scene_cards %}
+        {% assign has_priority_image = false %}
+        {% if cover != blank %}{% assign has_priority_image = true %}{% endif %}
+        {% for block in section.blocks limit: 3 %}
+          {% assign featured = block.settings.featured_product %}
+          {% if featured != blank %}
+            {% liquid
+              assign art = block.settings.image | default: featured.featured_image
+              assign scene_name = block.settings.heading | default: featured.type | default: featured.vendor
+              assign scene_description = block.settings.description | default: featured.description | strip_html | strip | truncatewords: 22
+              assign image_loading = 'lazy'
+              assign image_priority = 'auto'
+              if art != blank and has_priority_image == false
+                assign image_loading = 'eager'
+                assign image_priority = 'high'
+                assign has_priority_image = true
+              endif
+            %}
+            <article
+              id="{{ scene_prefix }}{{ block.id }}"
+              class="lv-lookbook__scene{% if art == blank %} lv-lookbook__scene--text{% endif %}"
+              data-scene-layout="{{ block.settings.scene_layout }}"
+              {{ block.shopify_attributes }}
+            >
+              {% if art != blank %}
+                <a class="lv-lookbook__scene-photo" href="{{ featured.url }}" aria-label="{{ featured.title | escape }}">
+                  {{ art | image_url: width: 1000 | image_tag: widths: '320, 480, 640, 820, 1000', sizes: '(min-width: 750px) 325px, calc(100vw - 48px)', loading: image_loading, fetchpriority: image_priority }}
+                </a>
+              {% endif %}
+              <div class="lv-lookbook__scene-copy">
+                {% if scene_name != blank %}<p class="lv-lookbook__eyebrow">{{ scene_name | escape }}</p>{% endif %}
+                <h2><a href="{{ featured.url }}">{% render 'lv-display-title', product: featured %}</a></h2>
+                <p class="lv-lookbook__price">
+                  {% if featured.price_varies %}{{ 'lavishta.shopping.from' | t }}{% endif %}
+                  {% if featured.price_varies == false and featured.compare_at_price_varies == false and featured.compare_at_price > featured.price -%}
+                    <s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: featured.compare_at_price %}</s>
+                  {%- endif %}
+                  <strong>{% render 'lv-money', amount: featured.price %}</strong>
+                  {% unless featured.available %}<span>{{ 'lavishta.shopping.sold_out' | t }}</span>{% endunless %}
+                </p>
+                {% if scene_description != blank %}<p class="lv-lookbook__scene-description">{{ scene_description | escape }}</p>{% endif %}
+                {% render 'lv-lookbook-product-action', product: featured, appearance: 'pill', label: shop_label %}
+              </div>
+            </article>
+          {% elsif request.design_mode %}
+            <p class="lv-editor-note" {{ block.shopify_attributes }}>Select a featured product for this look.</p>
+          {% endif %}
+        {% endfor %}
+      {% endcapture %}
+      {% assign scene_cards = scene_cards | strip %}
+      {% if scene_cards != blank %}<div class="lv-lookbook__stack lv-lookbook__width">{{ scene_cards }}</div>{% endif %}
+    </div>
+  {% endif %}
+
+  {% liquid
+    assign related_handles = '|'
+    assign related_count = 0
+  %}
+  {% capture related_cards %}
+    {% for block in section.blocks %}
+      {% assign related = block.settings.products %}
+      {% if related == blank %}{% assign related = block.settings.collection.products %}{% endif %}
+      {% for product in related limit: 8 %}
+        {% assign handle_key = product.handle | prepend: '|' | append: '|' %}
+        {% if product != blank and related_count < 8 %}
+          {% unless related_handles contains handle_key %}
+            {% assign related_count = related_count | plus: 1 %}
+            {% assign related_handles = related_handles | append: product.handle | append: '|' %}
+            {% assign card_index = section.id | append: '-look-' | append: related_count %}
+            <li>{% render 'lv-product-card', product: product, index: card_index, card_layout: block.settings.card_layout %}</li>
+          {% endunless %}
+        {% endif %}
+      {% endfor %}
+      {% if related_count >= 8 %}{% break %}{% endif %}
+    {% endfor %}
+  {% endcapture %}
+  {% assign related_cards = related_cards | strip %}
+  {% if related_cards != blank %}
+    <section class="lv-lookbook__rail-section lv-lookbook__width" aria-labelledby="LookbookRail-{{ section.id }}">
+      <div class="lv-lookbook__rail-heading">
+        <h2 id="LookbookRail-{{ section.id }}">{{ related_heading | escape }}</h2>
+        <div data-lv-rail-controls></div>
+      </div>
+      <ul class="lv-lookbook__products lv-product-rail" role="list" aria-labelledby="LookbookRail-{{ section.id }}" tabindex="0">{{ related_cards }}</ul>
+    </section>
+  {% endif %}
+
+  {% if spotlight != blank and spotlight_art != blank %}
+    <section class="lv-lookbook__spotlight lv-lookbook__width" aria-labelledby="LookbookSpotlight-{{ section.id }}">
+      <div class="lv-lookbook__spotlight-media">
+        {{ spotlight_art | image_url: width: 1800 | image_tag: widths: '360, 540, 750, 1000, 1340, 1800', sizes: '(min-width: 1440px) 1340px, calc(100vw - 32px)', loading: 'lazy', alt: '' }}
+        <div class="lv-lookbook__spotlight-copy">
+          <h2 id="LookbookSpotlight-{{ section.id }}">{{ section.settings.spotlight_heading | default: spotlight.title | escape }}</h2>
+          {% if section.settings.spotlight_collection != blank %}
+            <a class="lv-lookbook__collection" href="{{ section.settings.spotlight_collection.url }}">
+              {{ section.settings.spotlight_collection.title | escape }}{% render 'lv-icon', name: 'arrow' %}
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="lv-lookbook__spotlight-product">
+        {% if spotlight.featured_image != blank %}
+          {{ spotlight.featured_image | image_url: width: 180 | image_tag: widths: '80, 120, 160, 180', sizes: '80px', loading: 'lazy', alt: '' }}
+        {% endif %}
+        <div>
+          {% if spotlight.vendor != blank %}<p class="lv-lookbook__eyebrow">{{ spotlight.vendor | escape }}</p>{% endif %}
+          <a class="lv-lookbook__spotlight-title" href="{{ spotlight.url }}">{% render 'lv-display-title', product: spotlight %}</a>
+          <p class="lv-lookbook__price"><strong>{% render 'lv-money', amount: spotlight.price %}</strong></p>
+        </div>
+        {% render 'lv-lookbook-product-action', product: spotlight, appearance: 'bag' %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% capture mosaic_items %}
+    {% for block in section.blocks offset: 2 %}
+      {% assign featured = block.settings.featured_product %}
+      {% assign art = block.settings.image | default: featured.featured_image %}
+      {% if featured != blank and art != blank %}
+        {% assign tile_id = scene_prefix | append: 'tile-' | append: block.id %}
+        <article
+          id="{{ tile_id }}"
+          class="lv-lookbook__mosaic-tile"
+          data-scene-layout="{{ block.settings.scene_layout }}"
+          style="anchor-name: --{{ tile_id }};"
+          {% unless forloop.first %}{{ block.shopify_attributes }}{% endunless %}
+        >
+          {{ art | image_url: width: 1100 | image_tag: widths: '320, 480, 640, 820, 1100', sizes: '(min-width: 1440px) 440px, (min-width: 750px) 32vw, 73vw', loading: 'lazy' }}
+          {% if block.settings.heading != blank %}<span class="lv-lookbook__mosaic-label">{{ block.settings.heading | escape }}</span>{% endif %}
+          {% render 'lv-lookbook-hotspot', product: featured, tile_id: tile_id, position_x: block.settings.hotspot_x, position_y: block.settings.hotspot_y %}
+        </article>
+      {% elsif request.design_mode and forloop.first == false %}
+        <p class="lv-editor-note" {{ block.shopify_attributes }}>Select a featured product with an image.</p>
+      {% endif %}
+    {% endfor %}
+  {% endcapture %}
+  {% assign mosaic_items = mosaic_items | strip %}
+  {% if mosaic_items != blank %}
+    <section class="lv-lookbook__mosaic-area" aria-labelledby="LookbookMosaic-{{ section.id }}">
+      <div class="lv-lookbook__width">
+        {% capture chapters %}
+          {% for block in section.blocks offset: 2 limit: 3 %}
+            {% assign featured = block.settings.featured_product %}
+            {% assign art = block.settings.image | default: featured.featured_image %}
+            {% if featured != blank and art != blank %}
+              <li>
+                <a href="#{{ scene_prefix }}tile-{{ block.id }}" aria-label="{{ block.settings.heading | default: featured.title | escape }}">
+                  {{ art | image_url: width: 160 | image_tag: widths: '64, 96, 160', sizes: '68px', loading: 'lazy', alt: '' }}
+                </a>
+              </li>
+            {% endif %}
+          {% endfor %}
+        {% endcapture %}
+        {% assign chapters = chapters | strip %}
+        {% if chapters != blank %}
+          <nav class="lv-lookbook__chapters" aria-label="{{ chapter_label }}"><ul role="list">{{ chapters }}</ul></nav>
+        {% endif %}
+        <div class="lv-lookbook__mosaic-heading">
+          <span class="lv-lookbook__sparkle" aria-hidden="true"></span>
+          <h2 id="LookbookMosaic-{{ section.id }}">{{ section.settings.mosaic_heading | default: heading | escape }}</h2>
+          <span class="lv-lookbook__sparkle" aria-hidden="true"></span>
+        </div>
+        <div class="lv-lookbook__mosaic">{{ mosaic_items }}</div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if section.settings.edit_image != blank and section.settings.edit_products.size > 0 %}
+    <section class="lv-lookbook__edit lv-lookbook__width" aria-labelledby="LookbookEdit-{{ section.id }}">
+      <div class="lv-lookbook__edit-photo">
+        {{ section.settings.edit_image | image_url: width: 1440 | image_tag: widths: '360, 540, 750, 1000, 1440', sizes: '(min-width: 750px) 47vw, calc(100vw - 32px)', loading: 'lazy' }}
+      </div>
+      <div class="lv-lookbook__edit-copy">
+        <h2 id="LookbookEdit-{{ section.id }}">{{ section.settings.edit_heading | default: related_heading | escape }}</h2>
+        <ul class="lv-lookbook__edit-products" role="list">
+          {% for product in section.settings.edit_products limit: 4 %}
+            {% assign card_index = section.id | append: '-edit-' | append: forloop.index %}
+            <li>{% render 'lv-product-card', product: product, index: card_index %}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Lavishta lookbook",
+  "tag": "section",
+  "enabled_on": { "templates": ["page"] },
+  "max_blocks": 8,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Cover label" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Beauty lookbook" },
+    { "type": "text", "id": "description", "label": "Introduction" },
+    { "type": "image_picker", "id": "image", "label": "Cover image" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobile cover image" },
+    { "type": "text", "id": "related_heading", "label": "Product rail heading" },
+    { "type": "text", "id": "spotlight_heading", "label": "Spotlight heading" },
+    { "type": "image_picker", "id": "spotlight_image", "label": "Spotlight image" },
+    { "type": "product", "id": "spotlight_product", "label": "Spotlight product" },
+    { "type": "collection", "id": "spotlight_collection", "label": "Spotlight collection" },
+    { "type": "text", "id": "mosaic_heading", "label": "Mosaic heading" },
+    { "type": "text", "id": "edit_heading", "label": "Product edit heading" },
+    { "type": "image_picker", "id": "edit_image", "label": "Product edit image" },
+    { "type": "product_list", "id": "edit_products", "label": "Product edit items", "limit": 4 }
+  ],
+  "blocks": [
+    {
+      "type": "look",
+      "name": "Look",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading" },
+        { "type": "textarea", "id": "description", "label": "Description" },
+        { "type": "product", "id": "featured_product", "label": "Featured product" },
+        { "type": "image_picker", "id": "image", "label": "Editorial image", "info": "Defaults to the featured product image." },
+        {
+          "type": "select",
+          "id": "scene_layout",
+          "label": "Scene crop",
+          "default": "split",
+          "options": [
+            { "value": "split", "label": "Centered" },
+            { "value": "portrait", "label": "Portrait focus" },
+            { "value": "panorama", "label": "Wide focus" }
+          ]
+        },
+        { "type": "range", "id": "hotspot_x", "label": "Hotspot horizontal position", "min": 10, "max": 95, "step": 1, "unit": "%", "default": 91 },
+        { "type": "range", "id": "hotspot_y", "label": "Hotspot vertical position", "min": 10, "max": 95, "step": 1, "unit": "%", "default": 94 },
+        { "type": "product_list", "id": "products", "label": "Products to show alongside", "limit": 4 },
+        { "type": "collection", "id": "collection", "label": "Related collection" },
+        {
+          "type": "select",
+          "id": "card_layout",
+          "label": "Product card layout",
+          "default": "standard",
+          "options": [
+            { "value": "standard", "label": "Standard" },
+            { "value": "framed", "label": "Framed" },
+            { "value": "editorial", "label": "Editorial" },
+            { "value": "centered", "label": "Centered" },
+            { "value": "tonal", "label": "Tonal" },
+            { "value": "action", "label": "Quick buy" },
+            { "value": "compact", "label": "Compact" }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Lavishta lookbook" }]
+}
+{% endschema %}

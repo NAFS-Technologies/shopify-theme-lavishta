@@ -1,9 +1,10 @@
 import { Component } from '@theme/component';
-import { fetchConfig, preloadImage, onAnimationEnd, yieldToMainThread, parseIntOrDefault } from '@theme/utilities';
+import { fetchConfig, preloadImage, parseIntOrDefault } from '@theme/utilities';
 import { cartPerformance } from '@theme/performance';
 import { morph } from '@theme/morph';
 import { CartLinesUpdateEvent, CartErrorEvent, ProductSelectEvent, StandardEvents } from '@shopify/events';
 import { resolveVariantId } from '@theme/variant-resolution';
+import { showCartAddFeedback } from '@theme/fly-to-cart';
 
 // Error message display duration - gives users time to read the message
 const ERROR_MESSAGE_DISPLAY_DURATION = 10000;
@@ -15,11 +16,7 @@ const ERROR_BUTTON_REENABLE_DELAY = 1000;
 const SUCCESS_MESSAGE_DISPLAY_DURATION = 5000;
 
 /**
- * @typedef {HTMLElement & {
- *   source: Element,
- *   destination: Element,
- *   useSourceSize: string | boolean
- * }} FlyToCart
+ * @typedef {Parameters<typeof showCartAddFeedback>[0]} CartAddFeedback
  */
 
 /**
@@ -32,9 +29,6 @@ const SUCCESS_MESSAGE_DISPLAY_DURATION = 5000;
 export class AddToCartComponent extends Component {
   requiredRefs = ['addToCartButton'];
 
-  /** @type {number[] | undefined} */
-  #resetTimeouts = /** @type {number[]} */ ([]);
-
   connectedCallback() {
     super.connectedCallback();
 
@@ -44,9 +38,6 @@ export class AddToCartComponent extends Component {
   disconnectedCallback() {
     super.disconnectedCallback();
 
-    if (this.#resetTimeouts) {
-      this.#resetTimeouts.forEach(/** @param {number} timeoutId */ (timeoutId) => clearTimeout(timeoutId));
-    }
     this.removeEventListener('pointerenter', this.#preloadImage);
   }
 
@@ -64,102 +55,12 @@ export class AddToCartComponent extends Component {
     this.refs.addToCartButton.disabled = false;
   }
 
-  /**
-   * Handles the click event for the add to cart button.
-   * @param {MouseEvent & {target: HTMLElement}} event - The click event.
-   */
-  handleClick(event) {
-    const form = this.closest('form');
-    if (!form?.checkValidity()) return;
-
-    // Check if adding would exceed max before animating
-    const productForm = /** @type {ProductFormComponent | null} */ (this.closest('product-form-component'));
-    const quantitySelector = productForm?.refs.quantitySelector;
-    if (quantitySelector?.canAddToCart) {
-      const validation = quantitySelector.canAddToCart();
-      // Don't animate if it would exceed max
-      if (!validation.canAdd) {
-        return;
-      }
-    }
-    if (this.refs.addToCartButton.dataset.puppet !== 'true') {
-      const animationEnabled = this.dataset.addToCartAnimation === 'true';
-      if (animationEnabled && !event.target.closest('.quick-add-modal')) {
-        this.#animateFlyToCart();
-      }
-      this.animateAddToCart();
-    }
-  }
-
   #preloadImage = () => {
     const image = this.dataset.productVariantMedia;
 
     if (!image) return;
 
     preloadImage(image);
-  };
-
-  /**
-   * Animates the fly to cart animation.
-   */
-  #animateFlyToCart() {
-    const { addToCartButton } = this.refs;
-    const cartIcon = document.querySelector('.header-actions__cart-icon');
-
-    const image = this.dataset.productVariantMedia;
-
-    if (!cartIcon || !addToCartButton || !image) return;
-
-    const flyToCartElement = /** @type {FlyToCart} */ (document.createElement('fly-to-cart'));
-
-    let flyToCartClass = addToCartButton.classList.contains('quick-add__button')
-      ? 'fly-to-cart--quick'
-      : 'fly-to-cart--main';
-
-    flyToCartElement.classList.add(flyToCartClass);
-    flyToCartElement.style.setProperty('background-image', `url(${image})`);
-    flyToCartElement.style.setProperty('--start-opacity', '0');
-    flyToCartElement.source = addToCartButton;
-    flyToCartElement.destination = cartIcon;
-
-    document.body.appendChild(flyToCartElement);
-  }
-
-  /**
-   * Animates the add to cart button.
-   */
-  animateAddToCart = async function () {
-    const { addToCartButton } = this.refs;
-
-    // Initialize the array if it doesn't exist
-    if (!this.#resetTimeouts) {
-      this.#resetTimeouts = [];
-    }
-
-    // Clear all existing timeouts
-    this.#resetTimeouts.forEach(/** @param {number} timeoutId */ (timeoutId) => clearTimeout(timeoutId));
-    this.#resetTimeouts = [];
-
-    if (addToCartButton.dataset.added !== 'true') {
-      addToCartButton.dataset.added = 'true';
-    }
-
-    // The onAnimationEnd can trigger a style recalculation so we yield to the main thread first.
-    await yieldToMainThread();
-    await onAnimationEnd(addToCartButton);
-
-    // Create new timeout and store it in the array
-    const timeoutId = setTimeout(() => {
-      addToCartButton.removeAttribute('data-added');
-
-      // Remove this timeout from the array
-      const index = this.#resetTimeouts.indexOf(timeoutId);
-      if (index > -1) {
-        this.#resetTimeouts.splice(index, 1);
-      }
-    }, 800);
-
-    this.#resetTimeouts.push(timeoutId);
   };
 }
 
@@ -193,6 +94,7 @@ if (!customElements.get('add-to-cart-component')) {
  * @property {string | null} intendedVariantId - The selected option's data-variant-id, when present.
  * @property {Promise<unknown> | null} pendingVariantChange - The server-side section fetch for the clicked selection.
  * @property {string | null} variantResolutionUrl - A section-rendering URL that resolves the clicked selection.
+ * @property {CartAddFeedback | null} feedback - The control that submitted this add.
  *
  * @typedef {object} QuantityConstraints
  * @property {string} min
@@ -202,9 +104,12 @@ if (!customElements.get('add-to-cart-component')) {
  *
  * @extends Component<ProductFormRefs>
  */
-class ProductFormComponent extends Component {
+export class ProductFormComponent extends Component {
   requiredRefs = ['variantId', 'liveRegion'];
   #abortController = new AbortController();
+
+  /** @type {CartAddFeedback | null} */
+  #stickyFeedback = null;
 
   /** @type {number | undefined} */
   #timeout;
@@ -320,17 +225,53 @@ class ProductFormComponent extends Component {
       });
   };
 
+  /**
+   * Submits through the real purchase form while keeping confirmation on the sticky button.
+   * @param {HTMLButtonElement} submitter
+   * @param {HTMLButtonElement} stickyButton
+   * @param {HTMLImageElement | null} stickyImage
+   */
+  submitFromSticky(submitter, stickyButton, stickyImage) {
+    const form = submitter.form;
+    if (!form || !this.contains(form) || submitter.disabled) return;
+    const container = submitter.closest('add-to-cart-component');
+    this.#stickyFeedback = {
+      button: stickyButton,
+      image: stickyImage?.currentSrc || stickyImage?.src || '',
+      flightSource: stickyImage,
+      kind: 'sticky',
+      motionEnabled: container?.getAttribute('data-add-to-cart-animation') === 'true',
+    };
+    try {
+      form.requestSubmit(submitter);
+    } finally {
+      this.#stickyFeedback = null;
+    }
+  }
+
   /** @param {Event} event */
   handleSubmit(event) {
     event.preventDefault();
 
+    let feedback = this.#stickyFeedback;
+    const button = event instanceof SubmitEvent ? event.submitter : null;
+    const container = button?.closest('add-to-cart-component');
+    if (!feedback && button instanceof HTMLButtonElement && container instanceof AddToCartComponent) {
+      feedback = {
+        button,
+        image: container.dataset.productVariantMedia || '',
+        kind: button.classList.contains('quick-add__button') ? 'quick' : 'main',
+        motionEnabled: container.dataset.addToCartAnimation === 'true',
+      };
+    }
+
     if (this.#variantChangeInProgress) {
-      this.#addToCartQueue.push(this.#createQueuedAddToCartItem());
-      this.refs.addToCartButtonContainer?.animateAddToCart?.();
+      // The image represents the previous variant until the picker has settled.
+      this.#addToCartQueue.push(this.#createQueuedAddToCartItem(feedback && { ...feedback, image: '' }));
       return;
     }
 
-    this.#processAddToCart(undefined, undefined, event);
+    this.#processAddToCart(undefined, undefined, event, feedback);
   }
 
   /** @returns {number} */
@@ -338,8 +279,8 @@ class ProductFormComponent extends Component {
     return Number(this.refs.quantitySelector?.getValue?.()) || Number(this.dataset.quantityDefault) || 1;
   }
 
-  /** @returns {QueuedAddToCartItem} */
-  #createQueuedAddToCartItem() {
+  /** @param {CartAddFeedback | null} feedback @returns {QueuedAddToCartItem} */
+  #createQueuedAddToCartItem(feedback) {
     const picker = this.#getVariantPicker();
     const selectedOption = picker?.selectedOption;
 
@@ -349,6 +290,7 @@ class ProductFormComponent extends Component {
       intendedVariantId: selectedOption?.dataset.variantId ?? null,
       pendingVariantChange: this.#pendingVariantChange,
       variantResolutionUrl: picker && selectedOption ? picker.buildRequestUrl(selectedOption) : null,
+      feedback,
     };
   }
 
@@ -356,8 +298,9 @@ class ProductFormComponent extends Component {
    * @param {string} [overrideVariantId]
    * @param {number} [overrideQuantity]
    * @param {Event} [event]
+   * @param {CartAddFeedback | null} [feedback]
    */
-  #processAddToCart(overrideVariantId, overrideQuantity, event) {
+  #processAddToCart(overrideVariantId, overrideQuantity, event, feedback) {
     const { addToCartTextError } = this.refs;
 
     if (this.#timeout) clearTimeout(this.#timeout);
@@ -461,7 +404,11 @@ class ProductFormComponent extends Component {
         Accept: 'text/html',
       },
     })
-      .then((response) => response.json())
+      .then(async (httpResponse) => {
+        const response = await httpResponse.json();
+        if (!httpResponse.ok && !response.status) throw new Error('Add to cart failed');
+        return response;
+      })
       .then(async (response) => {
         if (response.status) {
           this.dispatchEvent(
@@ -541,10 +488,12 @@ class ProductFormComponent extends Component {
           }
 
           // Fetch the updated cart to get the actual total quantity for this variant
-          const cart = await this.#refreshCart()
+          await this.#refreshCart()
             .then((ajaxCart) => {
+              const cart = CartLinesUpdateEvent.createCartFromAjaxResponse(ajaxCart);
+              const cartFeedbackShown = feedback ? showCartAddFeedback(feedback) : false;
               deferredEventPromise.resolve({
-                cart: CartLinesUpdateEvent.createCartFromAjaxResponse(ajaxCart),
+                cart,
                 detail: {
                   items: ajaxCart.items,
                   source: 'product-form-component',
@@ -552,6 +501,7 @@ class ProductFormComponent extends Component {
                   itemCount,
                   productId: this.dataset.productId,
                   sections: response.sections,
+                  cartFeedbackShown,
                   didError: false,
                 },
               });
@@ -583,8 +533,11 @@ class ProductFormComponent extends Component {
       });
   }
 
-  /** @param {Array<{variantId: string, quantity: number}>} items */
-  #processBatchAddToCart(items) {
+  /**
+   * @param {Array<{variantId: string, quantity: number}>} items
+   * @param {CartAddFeedback | null} feedback
+   */
+  #processBatchAddToCart(items, feedback) {
     if (items.length === 0) return;
 
     const { addToCartTextError } = this.refs;
@@ -630,7 +583,11 @@ class ProductFormComponent extends Component {
       },
       body: JSON.stringify(payload),
     })
-      .then((response) => response.json())
+      .then(async (httpResponse) => {
+        const response = await httpResponse.json();
+        if (!httpResponse.ok && !response.status) throw new Error('Add to cart failed');
+        return response;
+      })
       .then(async (response) => {
         if (response.status) {
           this.dispatchEvent(
@@ -695,8 +652,10 @@ class ProductFormComponent extends Component {
         }
 
         const cart = await this.#refreshCart();
+        const authoritativeCart = CartLinesUpdateEvent.createCartFromAjaxResponse(cart);
+        const cartFeedbackShown = feedback ? showCartAddFeedback(feedback) : false;
         deferredEventPromise.resolve({
-          cart: CartLinesUpdateEvent.createCartFromAjaxResponse(cart),
+          cart: authoritativeCart,
           detail: {
             items: cart.items,
             source: 'product-form-component',
@@ -704,6 +663,7 @@ class ProductFormComponent extends Component {
             itemCount: totalQuantity,
             productId: this.dataset.productId,
             sections: response.sections,
+            cartFeedbackShown,
             didError: false,
           },
         });
@@ -958,14 +918,16 @@ class ProductFormComponent extends Component {
 
     /** @type {Array<{variantId: string, quantity: number}>} */
     const resolvedItems = [];
+    let feedback = null;
     for (const item of queuedItems) {
       const resolvedItem = await this.#resolveQueuedAddToCartItem(item);
       if (resolvedItem) {
         resolvedItems.push(resolvedItem);
+        feedback = item.feedback ?? feedback;
       }
     }
 
-    this.#processBatchAddToCart(resolvedItems);
+    this.#processBatchAddToCart(resolvedItems, feedback);
   }
 
   /**

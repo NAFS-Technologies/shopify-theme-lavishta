@@ -12,13 +12,19 @@ import { CartDiscountUpdateEvent, CartErrorEvent } from '@shopify/events';
  * @property {HTMLElement} cartDiscountError - The error element.
  * @property {HTMLElement} cartDiscountErrorDiscountCode - The discount code error element.
  * @property {HTMLElement} cartDiscountErrorShipping - The shipping error element.
+ * @property {HTMLElement} cartDiscountErrorService - The service error element.
  */
 
 /**
  * @extends {Component<CartDiscountComponentRefs>}
  */
 class CartDiscount extends Component {
-  requiredRefs = ['cartDiscountError', 'cartDiscountErrorDiscountCode', 'cartDiscountErrorShipping'];
+  requiredRefs = [
+    'cartDiscountError',
+    'cartDiscountErrorDiscountCode',
+    'cartDiscountErrorShipping',
+    'cartDiscountErrorService',
+  ];
 
   /** @type {AbortController | null} */
   #activeFetch = null;
@@ -99,14 +105,7 @@ class CartDiscount extends Component {
 
       if (validated) this.#needsRefresh = false;
     } catch (error) {
-      if (error?.name === 'AbortError') return;
-
-      this.dispatchEvent(
-        new CartErrorEvent({
-          error: error?.message || 'Failed to refresh cart discounts',
-          code: 'SERVICE_UNAVAILABLE',
-        })
-      );
+      this.#reportServiceError(error, 'Failed to refresh cart discounts');
     }
   }
 
@@ -114,6 +113,7 @@ class CartDiscount extends Component {
    * Replaces stale pills before accepting another action against the refreshed controls.
    */
   async #refreshStaleDiscounts() {
+    this.#showDiscountError(null);
     this.#pending = true;
     const restoreControls = this.#disableControls();
 
@@ -139,8 +139,6 @@ class CartDiscount extends Component {
       return;
     }
 
-    const { cartDiscountError, cartDiscountErrorDiscountCode, cartDiscountErrorShipping } = this.refs;
-
     const form = event.target;
     if (!(form instanceof HTMLFormElement)) return;
 
@@ -155,9 +153,7 @@ class CartDiscount extends Component {
     sectionRenderer.abortRender(this.dataset.sectionId);
     const abortController = this.#createAbortController();
 
-    cartDiscountError.classList.add('hidden');
-    cartDiscountErrorDiscountCode.classList.add('hidden');
-    cartDiscountErrorShipping.classList.add('hidden');
+    this.#showDiscountError(null);
 
     const allDiscountCodes = [...existingDiscounts, discountCodeValue];
     const deferredPromise = CartDiscountUpdateEvent.createPromise();
@@ -184,6 +180,7 @@ class CartDiscount extends Component {
         ...config,
         signal: abortController.signal,
       });
+      if (!response.ok) throw new Error(`Cart discount update failed (${response.status})`);
 
       const data = await response.json();
 
@@ -261,14 +258,7 @@ class CartDiscount extends Component {
       });
     } catch (error) {
       deferredPromise.reject(error);
-      if (error instanceof Error && error.name !== 'AbortError') {
-        this.dispatchEvent(
-          new CartErrorEvent({
-            error: error.message || 'Failed to apply discount',
-            code: 'SERVICE_UNAVAILABLE',
-          })
-        );
-      }
+      this.#reportServiceError(error, 'Failed to apply discount');
     } finally {
       this.#activeFetch = null;
       this.#pending = false;
@@ -316,6 +306,7 @@ class CartDiscount extends Component {
     const abortController = this.#createAbortController();
     const deferredPromise = CartDiscountUpdateEvent.createPromise();
 
+    this.#showDiscountError(null);
     this.#pending = true;
     const restoreControls = this.#disableControls();
 
@@ -335,6 +326,7 @@ class CartDiscount extends Component {
         ...config,
         signal: abortController.signal,
       });
+      if (!response.ok) throw new Error(`Cart discount update failed (${response.status})`);
 
       const data = await response.json();
 
@@ -356,14 +348,7 @@ class CartDiscount extends Component {
       });
     } catch (error) {
       deferredPromise.reject(error);
-      if (error instanceof Error && error.name !== 'AbortError') {
-        this.dispatchEvent(
-          new CartErrorEvent({
-            error: error.message || 'Failed to remove discount',
-            code: 'SERVICE_UNAVAILABLE',
-          })
-        );
-      }
+      this.#reportServiceError(error, 'Failed to remove discount');
     } finally {
       this.#activeFetch = null;
       this.#pending = false;
@@ -371,16 +356,41 @@ class CartDiscount extends Component {
     }
   };
 
+  /** @param {HTMLElement | null} target - The message to show, or null to clear the alert. */
+  #showDiscountError(target) {
+    const { cartDiscountError, cartDiscountErrorDiscountCode, cartDiscountErrorShipping, cartDiscountErrorService } =
+      this.refs;
+
+    for (const message of [cartDiscountErrorDiscountCode, cartDiscountErrorShipping, cartDiscountErrorService]) {
+      message.classList.toggle('hidden', message !== target);
+    }
+    cartDiscountError.classList.toggle('hidden', target === null);
+  }
+
+  /**
+   * @param {unknown} error
+   * @param {string} fallback - The diagnostic message when the request supplies none.
+   */
+  #reportServiceError(error, fallback) {
+    if (!this.isConnected || (error instanceof Error && error.name === 'AbortError')) return;
+
+    this.#showDiscountError(this.refs.cartDiscountErrorService);
+    this.dispatchEvent(
+      new CartErrorEvent({
+        error: (error instanceof Error && error.message) || fallback,
+        code: 'SERVICE_UNAVAILABLE',
+      })
+    );
+  }
+
   /**
    * Handles the discount error.
    *
    * @param {'discount_code' | 'shipping'} type - The type of discount error.
    */
   #handleDiscountError(type) {
-    const { cartDiscountError, cartDiscountErrorDiscountCode, cartDiscountErrorShipping } = this.refs;
-    const target = type === 'discount_code' ? cartDiscountErrorDiscountCode : cartDiscountErrorShipping;
-    cartDiscountError.classList.remove('hidden');
-    target.classList.remove('hidden');
+    const { cartDiscountErrorDiscountCode, cartDiscountErrorShipping } = this.refs;
+    this.#showDiscountError(type === 'discount_code' ? cartDiscountErrorDiscountCode : cartDiscountErrorShipping);
 
     const errorMessage = type === 'discount_code' ? 'Invalid discount code' : 'Discount not applicable for shipping';
     this.dispatchEvent(

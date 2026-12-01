@@ -53,6 +53,32 @@
       },
       {
         "type": "select",
+        "id": "lv_product_card_layout",
+        "label": "Product card layout",
+        "default": "standard",
+        "options": [
+          { "value": "standard", "label": "Standard" },
+          { "value": "framed", "label": "Framed" },
+          { "value": "editorial", "label": "Editorial" },
+          { "value": "centered", "label": "Centered" },
+          { "value": "tonal", "label": "Tonal" },
+          { "value": "action", "label": "Quick buy" },
+          { "value": "compact", "label": "Compact" }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "lv_section_motion_style",
+        "label": "Section entrance style",
+        "default": "lift",
+        "options": [
+          { "value": "lift", "label": "Fade and lift" },
+          { "value": "fade", "label": "Fade" }
+        ],
+        "visible_if": "{{ settings.lv_section_motion }}"
+      },
+      {
+        "type": "select",
         "id": "lv_section_spacing",
         "label": "Section spacing",
         "default": "balanced",

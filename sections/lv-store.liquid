@@ -1,21 +1,27 @@
 <section class="lv-section lv-store lv-page-store" aria-labelledby="StoreTitle-{{ section.id }}">
   <div class="lv-container">
-    <header class="lv-store__hero lv-retail-store-title">
+    <header class="lv-store__hero lv-retail-store-title lv-support-masthead">
       <div class="lv-store__intro">
-        <p class="lv-eyebrow">{% if request.locale.iso_code == 'bn' %}আমাদের সাথে দেখা করুন{% else %}Come say hello{% endif %}</p>
         <h1 class="lv-heading" id="StoreTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
         <div class="rte">{{ section.settings.intro }}</div>
       </div>
     </header>
-      {% if section.settings.image != blank %}
-        <div class="lv-store__image">{{ section.settings.image | image_url: width: 1600 | image_tag: widths: '600, 900, 1200, 1600', sizes: '(min-width: 990px) 55vw, 100vw', loading: 'eager' }}</div>
+      {% if section.settings.image != blank and section.blocks.size != 1 %}
+        <div class="lv-store__image">{{ section.settings.image | image_url: width: 1600 | image_tag: widths: '600, 900, 1200, 1600', sizes: '(min-width: 1440px) 1340px, 100vw', loading: 'eager' }}</div>
       {% endif %}
     <div class="lv-retail-store-content lv-page-store-locations">
     <div class="lv-store__locations">
       {% for block in section.blocks %}
         <article class="lv-store-location" {{ block.shopify_attributes }}>
-          <div class="lv-store-location__identity"><span class="lv-page-store-marker">{% render 'lv-icon', name: 'pin' %}</span>
-            <p class="lv-eyebrow">{{ block.settings.area | escape }}</p>
+          {%- assign location_image = block.settings.image -%}
+          {%- if location_image == blank and section.blocks.size == 1 -%}
+            {%- assign location_image = section.settings.image -%}
+          {%- endif -%}
+          {% if location_image != blank %}
+            <div class="lv-store-location__image">{{ location_image | image_url: width: 1400 | image_tag: widths: '480, 720, 960, 1200, 1400', sizes: '(min-width: 1440px) 645px, (min-width: 750px) 50vw, 100vw', loading: 'lazy' }}</div>
+          {% endif %}
+          <div class="lv-store-location__identity">
+            {% if block.settings.area != blank %}<p class="lv-support-overline">{{ block.settings.area | escape }}</p>{% endif %}
             <h2>{{ block.settings.name | escape }}</h2>
             {% if block.settings.note != blank %}<p>{{ block.settings.note | escape }}</p>{% endif %}
           </div>
@@ -29,7 +35,7 @@
               </div>
             {% endif %}
             <div class="lv-store-location__actions">
-              {% if block.settings.map_url != blank %}<a class="lv-button" href="{{ block.settings.map_url }}" target="_blank" rel="noopener noreferrer">{% if request.locale.iso_code == 'bn' %}যাওয়ার পথ দেখুন{% else %}Get directions{% endif %}<span class="visually-hidden">{% if request.locale.iso_code == 'bn' %} (নতুন ট্যাবে খুলবে){% else %} (opens in a new tab){% endif %}</span></a>{% endif %}
+              {% if block.settings.map_url != blank %}<a class="lv-button" href="{{ block.settings.map_url }}" target="_blank" rel="noopener noreferrer">{% if request.locale.iso_code == 'bn' %}যাওয়ার পথ দেখুন{% else %}Get directions{% endif %}{% render 'lv-icon', name: 'arrow' %}<span class="visually-hidden">{% if request.locale.iso_code == 'bn' %} (নতুন ট্যাবে খুলবে){% else %} (opens in a new tab){% endif %}</span></a>{% endif %}
               {% if block.settings.contact_url != blank %}<a class="lv-button lv-button--secondary" href="{{ block.settings.contact_url }}">{% if request.locale.iso_code == 'bn' %}ভিজিট সম্পর্কে জানতে যোগাযোগ করুন{% else %}Ask about your visit{% endif %}</a>{% endif %}
             </div>
             {% if request.design_mode and block.settings.address == blank %}<p class="lv-editor-note">Add the verified street address, opening hours, map link, and contact details before publishing this page.</p>{% endif %}
@@ -55,6 +61,7 @@
   "blocks": [{ "type": "location", "name": "Location", "settings": [
     { "type": "text", "id": "name", "label": "Location name", "default": "Gulshan Experience Zone" },
     { "type": "text", "id": "area", "label": "Area", "default": "Gulshan, Dhaka" },
+    { "type": "image_picker", "id": "image", "label": "Location photograph" },
     { "type": "richtext", "id": "address", "label": "Verified street address" },
     { "type": "richtext", "id": "hours", "label": "Opening hours" },
     { "type": "text", "id": "phone", "label": "Phone" },

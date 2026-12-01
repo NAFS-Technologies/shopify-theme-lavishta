@@ -1,0 +1,110 @@
+{% liquid
+  assign product = closest.product
+  assign native_details_id = section.id | append: '-' | append: block.id
+  assign shipping_policy = shop.shipping_policy.url
+  assign refund_policy = shop.refund_policy.url
+  assign faq_label = 'Shipping & returns'
+  assign pairings_label = 'Pair it with'
+  if request.locale.iso_code == 'bn'
+    assign faq_label = 'ডেলিভারি ও রিটার্ন'
+    assign pairings_label = 'এর সাথে ব্যবহার করুন'
+  endif
+%}
+
+{% if product != blank %}
+  <div class="lv-pdp-details" {{ block.shopify_attributes }}>
+    {% capture detail_rows %}
+      {% render 'lv-product-detail-rows',
+        product: product,
+        detail_id: native_details_id,
+        show_description: block.settings.show_description,
+        ingredient_note: block.settings.ingredient_note,
+        hide_benefits: block.settings.hide_benefits,
+        purchase_rail: true
+      %}
+      {% if block.settings.show_policies %}
+        {% if shipping_policy != blank or refund_policy != blank %}
+          <details class="lv-detail">
+            <summary>{{ faq_label | escape }}<span aria-hidden="true">+</span></summary>
+            <div class="lv-detail__content lv-pdp-details__policies">
+              {% if shipping_policy != blank %}
+                <a href="{{ shipping_policy }}">{% render 'lv-icon', name: 'truck' %}{{ 'lavishta.footer.delivery' | t }}</a>
+              {% endif %}
+              {% if refund_policy != blank %}
+                <a href="{{ refund_policy }}">{% render 'lv-icon', name: 'left' %}{{ 'lavishta.footer.returns' | t }}</a>
+              {% endif %}
+            </div>
+          </details>
+        {% endif %}
+      {% endif %}
+    {% endcapture %}
+    {% assign detail_rows = detail_rows | strip %}
+    {% if detail_rows != blank %}
+      <div class="lv-pdp-details__rows">{{ detail_rows }}</div>
+    {% endif %}
+
+    {% if block.settings.show_pairings %}
+      {% assign related_products = product.metafields.lavishta.related_products.value | reject: 'id', product.id %}
+      {% if related_products.size > 0 %}
+        <section class="lv-pdp-pairings" aria-labelledby="Pairings-{{ native_details_id }}">
+          <h2 id="Pairings-{{ native_details_id }}">{{ pairings_label | escape }}</h2>
+          <ul class="lv-pdp-pairings__list list-unstyled">
+            {% for pairing in related_products limit: 4 %}
+              <li class="lv-pdp-pairings__row">
+                <a class="lv-pdp-pairings__photo" href="{{ pairing.url }}" aria-label="{{ pairing.title | escape }}">
+                  {% if pairing.featured_image %}
+                    {{ pairing.featured_image | image_url: width: 270 | image_tag: widths: '90, 180, 270', sizes: '90px', loading: 'lazy', alt: '' }}
+                  {% else %}
+                    {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                  {% endif %}
+                </a>
+                <div class="lv-pdp-pairings__details">
+                  <a href="{{ pairing.url }}">{{ pairing.title | escape }}</a>
+                  <div class="lv-pdp-pairings__price">{% render 'price', product_resource: pairing %}</div>
+                </div>
+                {% if pairing.available %}
+                  <a class="lv-pdp-pairings__action" href="{{ pairing.url }}"
+                    {% if settings.lv_quick_view %}data-lv-quick-view="{{ pairing.handle | escape }}" aria-haspopup="dialog"{% endif %}
+                    aria-label="{{ 'lavishta.shopping.choose_options' | t | escape }}: {{ pairing.title | escape }}">
+                    {% render 'lv-icon', name: 'bag' %}
+                  </a>
+                {% else %}
+                  <span class="lv-pdp-pairings__sold">{{ 'blocks.sold_out' | t }}</span>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+    {% endif %}
+
+    {% if block.settings.show_share_links or block.settings.show_question %}
+      <div class="lv-pdp-details__actions">
+        {% if block.settings.show_share_links %}
+          {% render 'lv-pdp-share', product: product, share_id: native_details_id %}
+        {% endif %}
+        {% if block.settings.show_question %}
+          {% render 'lv-pdp-question', product: product, dialog_id: native_details_id, contact_page: block.settings.contact_page %}
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Details and support",
+  "tag": null,
+  "settings": [
+    { "type": "checkbox", "id": "show_description", "label": "Show overview", "default": true },
+    { "type": "checkbox", "id": "hide_benefits", "label": "Hide benefits accordion", "info": "Use when benefits are shown in the Product highlights section." },
+    { "type": "text", "id": "ingredient_note", "label": "Ingredient note" },
+    { "type": "checkbox", "id": "show_policies", "label": "Show published shipping and returns policies", "default": true },
+    { "type": "checkbox", "id": "show_pairings", "label": "Show curated pairings", "default": true },
+    { "type": "checkbox", "id": "show_question", "label": "Show product question form", "default": true },
+    { "type": "checkbox", "id": "show_share_links", "label": "Show share links", "default": true },
+    { "type": "page", "id": "contact_page", "label": "Contact page fallback" }
+  ],
+  "presets": [{ "name": "Details and support" }]
+}
+{% endschema %}

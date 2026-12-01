@@ -16,6 +16,7 @@
 
 {% liquid
   assign block_settings = block.settings
+  assign escaped_comma = '%5C%2C' | url_decode
 %}
 
 {%- if block_settings.input_style == 'custom' -%}
@@ -58,6 +59,9 @@
   "
 >
   {% if cart.empty? or force_empty %}
+    {% if context != 'drawer' %}
+      {% render 'lv-cart-collection-cards' %}
+    {% endif %}
     {%- if shop.customer_accounts_enabled and customer == null -%}
       <p>
         {{ 'actions.log_in_html' | t: link: routes.account_login_url }}
@@ -69,8 +73,9 @@
       href="{{ settings.empty_cart_button_link | default: routes.all_products_collection_url }}"
     >
       <span class="button-text">
-        {{ 'actions.continue_shopping' | t }}
+        {{ 'lavishta.navigation.shop_all' | t }}
       </span>
+      {% render 'lv-icon', name: 'arrow' %}
     </a>
   {%- else -%}
     <span
@@ -184,7 +189,11 @@
                       style="--ratio:{{ ratio }};"
                     >
                       {%- liquid
-                        echo item.image | image_url: width: 250 | image_tag: class: 'cart-items__media-image border-style', style: border_override
+                        if context == 'drawer'
+                          echo item.image | image_url: width: 250 | image_tag: class: 'cart-items__media-image border-style', style: border_override, loading: 'lazy', widths: '64, 112, 168, 224, 250', sizes: 'auto, 72px'
+                        else
+                          echo item.image | image_url: width: 250 | image_tag: class: 'cart-items__media-image border-style', style: border_override
+                        endif
                       -%}
                     </a>
                   {%- endif %}
@@ -246,9 +255,9 @@
                         <dl class="cart-items__variants">
                           {%- for option in item.options_with_values -%}
                             <div class="cart-items__variant">
-                              <dt class="visually-hidden">{{ option.name }}:</dt>
+                              <dt class="visually-hidden">{{ option.name | escape }}:</dt>
                               <dd>
-                                {{- option.value -}}
+                                {{- option.value | replace: escaped_comma, ', ' | escape -}}
                                 {%- if forloop.last != true %},&nbsp;{% endif -%}
                               </dd>
                             </div>

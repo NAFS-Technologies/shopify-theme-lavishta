@@ -1,10 +1,11 @@
 <section class="lv-section lv-ingredients lv-page-ingredient-directory" aria-labelledby="IngredientsTitle-{{ section.id }}">
-  <div class="lv-container">
-    <div class="lv-page-intro">
-      <p class="lv-eyebrow">{% if request.locale.iso_code == 'bn' %}উপাদান অনুযায়ী খুঁজুন{% else %}Explore your ingredients{% endif %}</p>
+  <header class="lv-merch-masthead">
+    <div class="lv-container">
       <h1 class="lv-heading" id="IngredientsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
-      <p>{{ section.settings.intro | escape }}</p>
+      {% if section.settings.intro != blank %}<p>{{ section.settings.intro | escape }}</p>{% endif %}
     </div>
+  </header>
+  <div class="lv-container">
     <div class="lv-ingredient-grid lv-retail-ingredient-list lv-page-ingredient-grid">
       {% for block in section.blocks %}
         {% liquid
@@ -13,17 +14,22 @@
           if ingredient_url == blank
             assign ingredient_url = routes.search_url | append: '?type=product&q=' | append: ingredient_query
           endif
+          assign ingredient_image = block.settings.image | default: block.settings.collection.featured_image
         %}
         <article class="lv-ingredient lv-retail-ingredient" {{ block.shopify_attributes }}>
-          {% if block.settings.image != blank %}
-            <div class="lv-ingredient__image">{{ block.settings.image | image_url: width: 700 | image_tag: widths: '350, 500, 700', sizes: '(min-width: 990px) 33vw, 100vw', loading: 'lazy' }}</div>
+          {% if ingredient_image != blank %}
+            <div class="lv-ingredient__image{% if block.settings.image == blank and block.settings.collection.image == blank %} lv-ingredient__image--product{% endif %}">
+              {{ ingredient_image | image_url: width: 900 | image_tag: widths: '360, 540, 720, 900', sizes: '(min-width: 1440px) 430px, (min-width: 990px) 30vw, (min-width: 750px) 45vw, calc(100vw - 52px)', loading: 'lazy', alt: '' }}
+            </div>
           {% endif %}
           <div class="lv-ingredient__content">
             {% if block.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
             <h2>{{ block.settings.name | escape }}</h2>
             {% if block.settings.description != blank %}<p>{{ block.settings.description | escape }}</p>{% endif %}
-            {% if block.settings.detail_page != blank %}<a class="lv-text-link" href="{{ block.settings.detail_page.url }}">{% if request.locale.iso_code == 'bn' %}উপাদান সম্পর্কে জানুন{% else %}Ingredient guide{% endif %}<span class="visually-hidden"> — {{ block.settings.name | escape }}</span></a>{% endif %}
-            <a class="lv-text-link" href="{{ ingredient_url | escape }}">{% if request.locale.iso_code == 'bn' %}পণ্য দেখুন{% else %}Explore products{% endif %}<span class="visually-hidden"> — {{ block.settings.name | escape }}</span></a>
+            <div class="lv-ingredient__actions">
+              <a class="lv-merch-pill" href="{{ ingredient_url | escape }}">{% if request.locale.iso_code == 'bn' %}পণ্য দেখুন{% else %}Explore products{% endif %}<span class="visually-hidden"> — {{ block.settings.name | escape }}</span>{% render 'lv-icon', name: 'arrow' %}</a>
+              {% if block.settings.detail_page != blank %}<a class="lv-merch-pill lv-merch-pill--secondary" href="{{ block.settings.detail_page.url }}">{% if request.locale.iso_code == 'bn' %}উপাদান সম্পর্কে জানুন{% else %}Ingredient guide{% endif %}<span class="visually-hidden"> — {{ block.settings.name | escape }}</span></a>{% endif %}
+            </div>
           </div>
         </article>
       {% endfor %}

@@ -1,0 +1,150 @@
+{
+  "sections": {
+    "lookbook": {
+      "type": "lv-lookbook",
+      "settings": {
+        "eyebrow": "Skincare, makeup & fragrance",
+        "heading": "Shop the Lavishta lookbook",
+        "description": "Shop the skincare, makeup and fragrance featured in each look.",
+        "image": "shopify://shop_images/lavishta-homepage-hero.jpg",
+        "mobile_image": "shopify://shop_images/lavishta-hero-mobile.webp",
+        "related_heading": "Shop the lookbook",
+        "spotlight_heading": "Sun care",
+        "spotlight_image": "shopify://shop_images/c36e4f57-Birch-Juice-Mild-up-Sunscreen-50ml-50ml.webp",
+        "spotlight_product": "round-lab-birch-juice-mild-up-sunscreen-50ml",
+        "spotlight_collection": "lavishta-sunscreen",
+        "mosaic_heading": "More beauty looks",
+        "edit_heading": "The makeup edit",
+        "edit_image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
+        "edit_products": [
+          "sheglam-mauve-mood-palette",
+          "mac-matte-lipstick",
+          "sheglam-true-stain-liquid-lip-liner"
+        ]
+      },
+      "blocks": {
+        "skincare": {
+          "type": "look",
+          "settings": {
+            "heading": "Skincare",
+            "featured_product": "byoma-hydrating-milky-toner-150ml",
+            "products": [
+              "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml",
+              "purito-retinol-retinal-2000-nad-serum-30ml"
+            ],
+            "collection": "lavishta-skincare",
+            "card_layout": "editorial",
+            "scene_layout": "split"
+          }
+        },
+        "makeup": {
+          "type": "look",
+          "settings": {
+            "heading": "Makeup",
+            "featured_product": "sheglam-mauve-mood-palette",
+            "products": [
+              "mac-matte-lipstick",
+              "sheglam-true-stain-liquid-lip-liner"
+            ],
+            "collection": "lavishta-makeup",
+            "card_layout": "framed",
+            "scene_layout": "portrait"
+          }
+        },
+        "hair_and_body": {
+          "type": "look",
+          "settings": {
+            "heading": "Hair & body",
+            "featured_product": "aromatica-rosemary-pdrn-scalp-serum-100ml",
+            "products": [
+              "olaplex-moisturize-and-mend-leave-in-conditioner-30ml",
+              "saltair-santal-bloom-5-aha-serum-deodorant-50ml"
+            ],
+            "collection": "lavishta-hair-body",
+            "card_layout": "action",
+            "scene_layout": "panorama"
+          }
+        },
+        "fragrance": {
+          "type": "look",
+          "settings": {
+            "heading": "Fragrance",
+            "featured_product": "kitsch-warm-sugar-hair-body-perfume-mist-50ml",
+            "products": [
+              "kitsch-pistachio-latte-hair-body-perfume-mist-50ml"
+            ],
+            "collection": "lavishta-fragrance",
+            "card_layout": "compact",
+            "scene_layout": "portrait"
+          }
+        },
+        "sun_care": {
+          "type": "look",
+          "settings": {
+            "heading": "Sun care",
+            "featured_product": "round-lab-birch-juice-mild-up-sunscreen-50ml",
+            "collection": "lavishta-sunscreen",
+            "card_layout": "centered",
+            "scene_layout": "split"
+          }
+        },
+        "night_care": {
+          "type": "look",
+          "settings": {
+            "heading": "Night care",
+            "featured_product": "purito-retinol-retinal-2000-nad-serum-30ml",
+            "products": [
+              "byoma-hydrating-milky-toner-150ml",
+              "numbuzin-no-5-vitamin-glutathione-dark-spot-laser-50ml"
+            ],
+            "collection": "lavishta-skincare",
+            "card_layout": "tonal",
+            "scene_layout": "portrait"
+          }
+        }
+      },
+      "block_order": [
+        "skincare",
+        "makeup",
+        "hair_and_body",
+        "fragrance",
+        "sun_care",
+        "night_care"
+      ]
+    },
+    "video": {
+      "type": "lv-shoppable-video",
+      "settings": {
+        "heading": "Skincare in motion"
+      },
+      "blocks": {
+        "cleanser": {
+          "type": "video",
+          "settings": {
+            "title": "Numbuzin No. 2 Deep Clean Fresh Cream Cleanser",
+            "video": "shopify://files/videos/lavishta-pilot-numbuzin-cleanser.mp4",
+            "product": "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml",
+            "transcript": "A product photo of the Numbuzin cleanser appears centered on screen. The clip is silent."
+          }
+        },
+        "toner": {
+          "type": "video",
+          "settings": {
+            "title": "BYOMA Hydrating Milky Toner",
+            "video": "shopify://files/videos/lavishta-pilot-byoma-toner.mp4",
+            "product": "byoma-hydrating-milky-toner-150ml",
+            "transcript": "A product photo of the BYOMA toner appears centered on screen. The clip is silent."
+          }
+        }
+      },
+      "block_order": [
+        "cleanser",
+        "toner"
+      ]
+    }
+  },
+  "order": [
+    "lookbook",
+    "video"
+  ]
+}

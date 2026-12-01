@@ -15,8 +15,12 @@
     ref="productTitleLink"
     href="{{ closest.product.url }}"
   >
-    {% if request.page_type != 'product' or closest.product.id != product.id %}{% render 'lv-card-vendor', product: closest.product %}{% endif %}
+    {% if request.page_type != 'product' or closest.product.id != product.id %}
+      {% render 'lv-card-vendor', product: closest.product %}
+      {%- capture fixed_shade -%}{% render 'lv-card-shade', product: closest.product %}{%- endcapture -%}
+    {% endif %}
     {% render 'text', fallback_text: product_title, block: block %}
+    {% if fixed_shade != blank %}<span class="lv-card__shade">{{ fixed_shade }}</span>{% endif %}
   </a>
 {% endif %}
 

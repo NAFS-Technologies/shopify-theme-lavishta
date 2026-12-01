@@ -382,9 +382,13 @@
   },
   "lavishta": {
     "shopping": {
+      "discount_update_failed": "Dine rabatter kunne ikke opdateres. Prøv igen.",
       "quick_view": "Quick view",
       "quick_view_product": "Quick view {{ title }}",
       "choose_options": "Choose options",
+      "refreshing_results": "Updating results",
+      "results_update_failed": "Results couldn’t be updated.",
+      "retry_results": "Try again",
       "add_to_bag": "Add to bag",
       "add_product": "Add {{ title }} to bag",
       "view_product": "View product",
@@ -456,6 +460,7 @@
       "search": "Search",
       "search_placeholder": "Products, brands, ingredients…",
       "account": "My account",
+      "account_hub": "Konto og support",
       "visit": "Visit the Experience Zone",
       "quick": "Quick navigation",
       "home": "Home",
@@ -464,7 +469,12 @@
       "bag": "Bag"
     },
     "actions": {
-      "close": "Close"
+      "close": "Close",
+      "back_to_top": "Tilbage til toppen",
+      "download_image": "Download billede",
+      "compare_images": "Sammenlign før- og efterbilleder",
+      "before_image": "Før",
+      "after_image": "Efter"
     },
     "footer": {
       "email": "Email address",

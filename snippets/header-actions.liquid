@@ -21,6 +21,8 @@
 {% capture cart_icon %}
   <cart-icon
     class="header-actions__cart-icon{% if display_style == 'text' %} header-actions__cart-icon--text{% endif %}{% unless cart == empty %} header-actions__cart-icon--has-cart{% endunless %}"
+    data-add-to-cart-animation="{{ settings.add_to_cart_animation }}"
+    data-show-empty-count
     data-testid="cart-icon"
   >
     <span class="{% if display_style == 'icon' %}hidden{% else %}mobile:hidden{% endif %}">
@@ -34,7 +36,7 @@
       {{ 'icon-cart.svg' | inline_asset_content }}
     </span>
 
-    {% render 'cart-bubble', limit: 100 %}
+    {% render 'cart-bubble', limit: 100, show_empty: true %}
   </cart-icon>
 {% endcapture %}
 
@@ -63,6 +65,13 @@
   {% endif %}
   {{- block.shopify_attributes -}}
 >
+  {% if section.settings.show_search and settings.lv_custom_navigation %}
+    <noscript class="lv-header-search-fallback">
+      <a class="header-actions__action" href="{{ routes.search_url }}" aria-label="{{ 'content.search_input_label' | t }}">
+        {% render 'lv-icon', name: 'search' %}
+      </a>
+    </noscript>
+  {% endif %}
   {% if settings.lv_wishlist %}
     <button class="lv-icon-button lv-header-extra lv-header-extra--wishlist lv-js-only" type="button" data-lv-open="wishlist" aria-label="{{ 'lavishta.navigation.saved' | t }}" aria-haspopup="dialog">
       {% render 'lv-icon', name: 'heart' %}<span data-lv-count="wishlist" aria-hidden="true"></span>
@@ -125,7 +134,7 @@
 
   {% if settings.cart_type == 'drawer' and template.name != 'cart' %}
     <button
-      class="header-actions__action button-unstyled{% if display_style == 'text' %} header-actions__text-style{% endif %}"
+      class="header-actions__action button-unstyled lv-js-only{% if display_style == 'text' %} header-actions__text-style{% endif %}"
       on:click="#cart-drawer/toggle"
       aria-haspopup="dialog"
       aria-expanded="false"
@@ -136,6 +145,15 @@
     >
       {{ cart_icon }}
     </button>
+    <noscript>
+      <a
+        href="{{ routes.cart_url }}"
+        class="header-actions__action action__cart{% if display_style == 'text' %} header-actions__text-style{% endif %}"
+        aria-label="{{ 'accessibility.cart' | t | escape }}{% if cart.item_count > 0 %} ({{ cart.item_count }}){% endif %}"
+      >
+        {{ cart_icon | replace_first: 'id="cart-bubble-text"', 'id="cart-bubble-text-no-js"' }}
+      </a>
+    </noscript>
   {% else %}
     <a
       href="{{ routes.cart_url }}"
@@ -294,17 +312,18 @@
     );
   }
 
-  .cart-bubble.cart-bubble--animating .cart-bubble__background {
-    animation: grow var(--animation-speed) var(--animation-easing);
-  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cart-bubble.cart-bubble--animating .cart-bubble__background {
+      animation: grow var(--animation-speed) var(--animation-easing);
+    }
 
-  .cart-bubble--animating .cart-bubble__text {
-    --start-y: -1em;
-    --start-opacity: 1;
-    /* Set initial transform state before animation starts */
-    transform: translate(0, var(--start-y, -1em));
-    opacity: var(--start-opacity, 1);
-    animation: move-and-fade var(--animation-speed) var(--animation-easing);
+    .cart-bubble--animating .cart-bubble__text {
+      --start-y: -1em;
+      --start-opacity: 1;
+      transform: translate(0, var(--start-y, -1em));
+      opacity: var(--start-opacity, 1);
+      animation: move-and-fade var(--animation-speed) var(--animation-easing);
+    }
   }
 
   cart-icon:has(.cart-bubble__text-count:empty) {

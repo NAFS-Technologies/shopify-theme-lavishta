@@ -1,0 +1,50 @@
+{% doc %}
+  Renders the inline product feature for a homepage campaign.
+  @param {product} product - Product from the campaign or its collection.
+  @param {string} section_id - Homepage section identifier.
+  @param {string} block_id - Campaign block identifier.
+{% enddoc %}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign simple_add = false
+  if variant.available and product.has_only_default_variant and product.requires_selling_plan == false and product.gift_card? == false and product.selling_plan_groups.size == 0
+    assign simple_add = true
+  endif
+  assign form_id = 'lv-hero-product-' | append: section_id | append: '-' | append: block_id
+  assign action_label = 'lavishta.shopping.view_product' | t
+  if product.available
+    assign action_label = 'lavishta.shopping.choose_options' | t
+  endif
+-%}
+<article class="lv-home-feature">
+  {% if product.featured_image != blank %}
+    <a href="{{ product.url }}" class="lv-home-feature__media" aria-hidden="true" tabindex="-1">
+      {{ product.featured_image | image_url: width: 168 | image_tag: widths: '64, 96, 128, 168', sizes: '76px', loading: 'lazy', alt: '' }}
+    </a>
+  {% endif %}
+  <div class="lv-home-feature__details">
+    {% if product.type != blank %}<span class="lv-home-feature__type">{{ product.type | escape }}</span>{% endif %}
+    <a class="lv-home-feature__name" href="{{ product.url }}">{% render 'lv-display-title', product: product %}</a>
+    <div class="lv-home-feature__price">
+      {% if product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price %}
+        <s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: product.compare_at_price %}</s>
+      {% endif %}
+      <span>{% if product.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}{% render 'lv-money', amount: product.price %}</span>
+    </div>
+  </div>
+  {%- if simple_add -%}
+    {% form 'product', product, id: form_id, data-lv-product-form: '', class: 'lv-home-feature__form' %}
+      <input type="hidden" name="id" value="{{ variant.id }}">
+      <input type="hidden" name="quantity" value="{{ variant.quantity_rule.min | default: 1 }}">
+      <button type="submit" name="add" class="lv-home-feature__action" aria-label="{{ 'lavishta.shopping.add_product' | t: title: product.title | escape_once }}">
+        {% render 'lv-icon', name: 'bag' %}
+      </button>
+      <p data-lv-form-error class="lv-home-feature__error" role="alert" hidden></p>
+    {% endform %}
+  {%- else -%}
+    <a class="lv-home-feature__action" href="{{ product.url }}" aria-label="{{ action_label | escape }}: {{ product.title | escape }}"{% if settings.lv_quick_view and product.available %} data-lv-quick-view="{{ product.handle | escape }}" aria-haspopup="dialog"{% endif %}>
+      {% render 'lv-icon', name: 'bag' %}
+    </a>
+  {%- endif -%}
+</article>

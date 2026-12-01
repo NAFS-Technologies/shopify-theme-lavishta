@@ -1,0 +1,170 @@
+{% liquid
+  assign pairing_product = closest.product
+  assign pairing_id = 'LavishtaPairings-' | append: section.id | append: '-' | append: block.id | append: '-' | append: pairing_product.id
+  assign heading = 'Pair it with'
+  assign setup_note = 'Assign complementary products in Shopify Search & Discovery.'
+  assign excluded_note = 'Preview a product selected in this block to see its complementary products.'
+  if request.locale.iso_code == 'bn'
+    assign heading = 'এর সাথে ব্যবহার করুন'
+    assign setup_note = 'Shopify Search & Discovery-তে এই পণ্যের সঙ্গে ব্যবহারের জন্য পণ্য নির্বাচন করুন।'
+    assign excluded_note = 'এই ব্লকে নির্বাচিত কোনো পণ্যের প্রিভিউ খুলে তার সঙ্গে ব্যবহারের পণ্য দেখুন।'
+  endif
+
+  assign permitted_ids = block.settings.only_products | map: 'id'
+  assign show_pairings = false
+  if pairing_product != blank
+    if permitted_ids == blank or permitted_ids contains pairing_product.id
+      assign show_pairings = true
+    endif
+  endif
+%}
+
+{% if show_pairings or request.design_mode %}
+  {% if show_pairings %}
+    <script src="{{ 'lavishta-pdp-pairings.js' | asset_url }}" type="module" fetchpriority="low"></script>
+  {% endif %}
+  <lv-pdp-pairings
+    id="{{ pairing_id }}"
+    {% if show_pairings %}
+      data-url="{{ routes.product_recommendations_url }}?product_id={{ pairing_product.id }}&amp;section_id=lv-pdp-pairings&amp;intent=complementary&amp;limit={{ block.settings.max_products }}"
+    {% endif %}
+    {% unless request.design_mode %}
+      data-skip-node-update
+      data-skip-subtree-update
+    {% endunless %}
+    {{ block.shopify_attributes }}
+  >
+    <section class="lv-pdp-pairings lv-pdp-pairings--native" aria-labelledby="{{ pairing_id }}-title"{% unless request.design_mode %} hidden{% endunless %}>
+      <h2 id="{{ pairing_id }}-title">{{ block.settings.heading | default: heading | escape }}</h2>
+      {% if request.design_mode %}
+        <p class="lv-editor-note" data-lv-pairings-editor-note>{% if show_pairings %}{{ setup_note | escape }}{% else %}{{ excluded_note | escape }}{% endif %}</p>
+      {% endif %}
+    </section>
+  </lv-pdp-pairings>
+{% endif %}
+
+{% stylesheet %}
+  lv-pdp-pairings {
+    display: block;
+    inline-size: 100%;
+  }
+
+  lv-pdp-pairings:empty,
+  lv-pdp-pairings:not(:has(> :not([hidden]))) {
+    display: none;
+  }
+
+  body.lv-purevea .lv-pdp-pairings.lv-pdp-pairings--native {
+    --lv-pairing-photo: 90px;
+    display: block;
+    padding-inline: 0;
+  }
+
+  body.lv-purevea .lv-pdp-pairings--native[hidden] { display: none; }
+
+  body.lv-purevea .lv-pdp-pairings--native .lv-pdp-pairings__list {
+    gap: 10px;
+    padding: 0;
+    list-style: none;
+  }
+
+  body.lv-purevea .lv-pdp-pairings--native .lv-pdp-pairings__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 10px;
+    min-block-size: calc(var(--lv-pairing-photo) * 4 / 3);
+  }
+
+  body.lv-purevea .lv-pdp-pairings__product {
+    display: grid;
+    grid-template-columns: var(--lv-pairing-photo) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    color: var(--lv-pdp-ink, #000);
+    text-decoration: none;
+  }
+
+  body.lv-purevea .lv-pdp-pairings__product:not(:has(.lv-pdp-pairings__photo)) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline-start: 14px;
+  }
+
+  body.lv-purevea .lv-pdp-pairings__product:is(:hover, :focus-visible) .lv-pdp-pairings__name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  body.lv-purevea .lv-pdp-pairings__product .lv-pdp-pairings__photo img { display: block; }
+  body.lv-purevea .lv-pdp-pairings__name { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+  body.lv-purevea .lv-pdp-pairings__form { display: contents; }
+  body.lv-purevea .lv-pdp-pairings__control {
+    --icon-stroke-width: 1.4;
+    position: relative;
+    color: var(--lv-pdp-ink, #000);
+  }
+
+  body.lv-purevea .lv-pdp-pairings--native .lv-pdp-pairings__action {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    font-size: 0;
+    cursor: pointer;
+  }
+
+  body.lv-purevea .lv-pdp-pairings__action:disabled { cursor: progress; }
+  body.lv-purevea .lv-pdp-pairings__control:has(button:disabled) { opacity: .62; }
+
+  body.lv-purevea .lv-pdp-pairings__control svg {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 20px;
+    height: 20px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  body.lv-purevea .lv-pdp-pairings__action svg { width: 20px; height: 20px; }
+  body.lv-purevea .lv-pdp-pairings__control:has(button:is(:hover, :focus-visible)) { color: #fff; }
+
+  body.lv-purevea .lv-pdp-pairings__error {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 8px 12px 12px;
+    color: var(--color-error, #8d1822);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 749px) {
+    body.lv-purevea .lv-pdp-pairings.lv-pdp-pairings--native { --lv-pairing-photo: 72px; }
+    body.lv-purevea .lv-pdp-pairings__product { gap: 9px; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    body.lv-purevea[data-lv-motion='true'] .lv-pdp-pairings--native:not([hidden]) .lv-pdp-pairings__list {
+      animation: lv-pdp-pairings-enter 240ms var(--lv-store-ease, ease) both;
+    }
+
+    @keyframes lv-pdp-pairings-enter {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Pair it with",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Custom heading" },
+    { "type": "range", "id": "max_products", "label": "Products", "min": 1, "max": 4, "step": 1, "default": 2 },
+    {
+      "type": "product_list",
+      "id": "only_products",
+      "label": "Only show for these products",
+      "info": "Leave blank to show on any product with complementary recommendations."
+    }
+  ],
+  "presets": [{ "name": "Pair it with" }]
+}
+{% endschema %}

@@ -18,8 +18,11 @@
         {% render 'input-custom-styles', block_settings: block.settings %}
         --style-border-width-inputs: {{ block.settings.border_width }}px;
         --style-border-radius-inputs: {{ block.settings.border_radius }}px;
+        --lv-search-field-border: {{ block.settings.border_width }}px;
+        --lv-search-field-radius: {{ block.settings.border_radius }}px;
       {% endif %}
     "
+    {% if block.settings.input_style == 'custom' %}data-lv-custom-search{% endif %}
     {{ block.shopify_attributes }}
   >
     <label
@@ -28,14 +31,15 @@
     >
       {{ 'content.search_input_label' | t }}
     </label>
-    <span class="svg-wrapper search__icon">
-      {{ 'icon-search.svg' | inline_asset_content }}
-    </span>
+    <button type="submit" class="button-unstyled search__icon lv-search-page-submit" aria-label="{{ 'content.search' | t }}">
+      <span class="svg-wrapper" aria-hidden="true">{% render 'lv-icon', name: 'search' %}</span>
+    </button>
     <input
       name="type"
       value="product"
       type="hidden"
     >
+    <input type="hidden" name="options[prefix]" value="last">
     <input
       class="search-page-input"
       id="SearchPageInput--{{ block.id }}"
@@ -44,7 +48,8 @@
       ref="searchPageInput"
       on:keydown="/handleKeyDown"
       value="{{ search.terms | escape }}"
-      placeholder="{{ 'content.search_input_placeholder' | t }}"
+      placeholder="{{ 'content.search_input_placeholder' | t | escape }}"
+      enterkeyhint="search"
     >
     <a
       href="{{ routes.search_url }}?type=product&q="
@@ -52,21 +57,13 @@
       aria-label="{{ 'accessibility.reset_search' | t }}"
     >
       <span class="svg-wrapper search__reset-button-icon">
-        {{ 'icon-reset.svg' | inline_asset_content }}
+        {{ 'icon-close.svg' | inline_asset_content }}
       </span>
       <span class="search__reset-button-text">
         {{ 'actions.clear' | t }}
       </span>
     </a>
   </search-page-input-component>
-
-  {% if search.results.size == 0 and search.terms != blank %}
-    <div class="search-results__no-results">
-      <p>
-        {{ 'content.search_results_no_results_check_spelling' | t: terms: search.terms }}
-      </p>
-    </div>
-  {% endif %}
 </form>
 
 {% stylesheet %}
@@ -94,10 +91,6 @@
     display: flex;
     flex-direction: column;
     align-items: var(--horizontal-alignment);
-  }
-
-  .search-results__no-results {
-    opacity: var(--opacity-subdued-text);
   }
 
   search-page-input-component {

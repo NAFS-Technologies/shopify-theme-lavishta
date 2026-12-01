@@ -4,11 +4,12 @@ import {readFile} from 'node:fs/promises';
 import {parse} from 'jsonc-parser';
 const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
 const json=async p=>parse(await read(p));
-test('home retains optional features while enabling the V6 retail composition',async()=>{
+test('home retains optional features around the editorial campaign',async()=>{
  const t=await json('templates/index.json');
- assert.equal(t.sections.hero.settings.layout,'split');assert.equal(t.sections.hero.settings.visible_slides,3);assert.ok(t.sections.hero.block_order.length>=4);
+ assert.equal(t.sections.hero.settings.show_side_campaign,false);assert.equal(t.sections.hero.settings.visible_slides,3);assert.ok(t.sections.hero.block_order.length>=4);
  const enabled=t.order.filter(id=>!t.sections[id].disabled);assert.ok(enabled.length<=13);
- for(const id of ['routine','concerns','recent','lv_v2_discovery','lv_video_edit'])assert.equal(t.sections[id].disabled,true);
+ for(const id of ['routine','concerns','recent','lv_v2_discovery','lv_v2_store'])assert.equal(t.sections[id].disabled,true);
+ assert.ok(Object.keys(t.sections).length<=25);
  assert.ok(t.sections.categories.blocks);assert.equal(t.sections.categories.settings.image_style,'photos');
 });
 test('PDP prioritizes purchase and retains merchant metadata, reviews and native checkout',async()=>{
@@ -23,5 +24,5 @@ test('native catalog remains authoritative and compact BDT formatting is currenc
  const [card,price,money,listing,search]=await Promise.all(['snippets/lv-product-card.liquid','snippets/price.liquid','snippets/lv-money.liquid','templates/collection.json','templates/search.json'].map(read));
  assert.match(card,/chosen_variant.available and product.variants_count == 1/);assert.match(card,/product.gift_card\? == false/);assert.match(card,/chosen_variant.quantity_rule.min/);
  assert.match(money,/currency == 'BDT'/);assert.match(money,/money_without_trailing_zeros/);assert.match(money,/amount \| money -/);assert.match(price,/money_with_currency/);
- for(const raw of [listing,search]){const t=parse(raw);assert.equal(t.sections.main.blocks.filters.settings.filter_style,'vertical');assert.equal(t.sections.main.settings.mobile_product_card_size,'small');}
+ for(const raw of [listing,search]){const t=parse(raw);assert.equal(t.sections.main.blocks.filters.settings.filter_style,'horizontal');assert.equal(t.sections.main.settings.mobile_product_card_size,'small');}
 });

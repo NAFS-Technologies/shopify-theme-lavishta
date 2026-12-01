@@ -1,0 +1,39 @@
+{% doc %}
+  Renders an actionable lookbook preview or product control with a product link as its fallback.
+
+  @param {product} product - Product opened in Quick Shop or on its product page.
+  @param {string} appearance - 'tile', 'pill', 'bag', or 'hotspot'.
+  @param {string} [label] - Visible pill text.
+  @param {number} [position_x] - Hotspot offset from the left as a percentage.
+  @param {number} [position_y] - Hotspot offset from the top as a percentage.
+  @param {string} [return_id] - ID of the control that restores focus after Quick Shop.
+{% enddoc %}
+
+{% liquid
+  assign quick_shop = false
+  assign action_label = 'lavishta.shopping.view_product' | t
+  if settings.lv_quick_view and product.available
+    assign quick_shop = true
+    assign action_label = 'lavishta.shopping.quick_view' | t
+  endif
+%}
+<a
+  class="lv-lookbook__action lv-lookbook__action--{{ appearance }}{% if appearance == 'hotspot' %} lv-lookbook__visual{% endif %}"
+  href="{{ product.url }}"
+  {% if quick_shop -%}
+    data-lv-quick-view="{{ product.handle | escape }}" aria-haspopup="dialog"
+    {% if return_id != blank %}data-lv-quick-return="{{ return_id | escape }}"{% endif %}
+  {%- endif %}
+  aria-label="{{ label | default: action_label | escape }}: {{ product.title | escape }}"
+  {% if appearance == 'hotspot' %}style="--lv-look-x: {{ position_x | default: 91 }}%; --lv-look-y: {{ position_y | default: 94 }}%;"{% endif %}
+>
+  {% case appearance %}
+    {% when 'tile' %}
+      {{ product.featured_image | image_url: width: 280 | image_tag: widths: '80, 120, 160, 200, 280', sizes: '(min-width: 750px) 134px, 72px', loading: 'eager', alt: '' }}
+    {% when 'pill' %}
+      <span>{{ label | default: action_label | escape }}</span>
+      {% render 'lv-icon', name: 'arrow' %}
+    {% else %}
+      {{ 'icon-cart.svg' | inline_asset_content }}
+  {% endcase %}
+</a>

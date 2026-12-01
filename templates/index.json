@@ -16,14 +16,14 @@
           "type": "slide",
           "settings": {
             "eyebrow": "",
-            "heading": "Beauty, all in one place.",
-            "body": "Discover skincare, makeup and everyday favorites from the brands you love.",
-            "button_label": "Shop beauty",
+            "heading": "Beauty at\nLavishta",
+            "body": "",
+            "button_label": "Shop all beauty",
             "link": "/collections/all",
             "secondary_label": "Find your skincare",
             "secondary_link": "/search?type=product&q=skincare",
             "caption": "",
-            "collection": "",
+            "collection": "lavishta-new-arrivals",
             "product_offset": 0,
             "visual_label": "",
             "tone": "rose",
@@ -36,8 +36,8 @@
           "type": "slide",
           "settings": {
             "eyebrow": "",
-            "heading": "Skincare essentials.",
-            "body": "Find cleansers, serums and moisturizers to make your routine your own.",
+            "heading": "Skincare\nessentials",
+            "body": "",
             "button_label": "Shop skincare",
             "link": "",
             "secondary_label": "",
@@ -47,15 +47,16 @@
             "product_offset": 3,
             "visual_label": "",
             "tone": "lilac",
-            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
+            "featured_product": "byoma-hydrating-milky-toner-150ml"
           }
         },
         "slide_3": {
           "type": "slide",
           "settings": {
             "eyebrow": "",
-            "heading": "Makeup favorites.",
-            "body": "Find your next lip color, everyday base and finishing touch.",
+            "heading": "Makeup\nfavourites",
+            "body": "",
             "button_label": "Shop makeup",
             "link": "",
             "secondary_label": "",
@@ -65,7 +66,8 @@
             "product_offset": 6,
             "visual_label": "",
             "tone": "peach",
-            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg"
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
+            "featured_product": "sheglam-mauve-mood-palette"
           }
         },
         "slide_4": {
@@ -83,7 +85,8 @@
             "product_offset": 9,
             "visual_label": "",
             "tone": "white",
-            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg"
+            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
+            "featured_product": "kitsch-pistachio-latte-hair-body-perfume-mist-50ml"
           }
         }
       },
@@ -95,14 +98,14 @@
       ],
       "settings": {
         "accessible_name": "Discover Lavishta beauty",
-        "autoplay": false,
-        "interval": 7,
+        "autoplay": true,
+        "interval": 5,
         "layout": "split",
         "show_eyebrow": true,
         "show_secondary": false,
         "campaign_artwork": false,
         "visible_slides": 3,
-        "show_side_campaign": true,
+        "show_side_campaign": false,
         "side_heading": "More beauty. Better value.",
         "side_label": "Explore offers",
         "side_collection": "lavishta-current-offers"
@@ -142,7 +145,7 @@
         "benefit_3"
       ],
       "settings": {},
-      "disabled": false
+      "disabled": true
     },
     "categories": {
       "type": "lv-categories",
@@ -260,6 +263,14 @@
     "discover": {
       "type": "lv-product-tabs",
       "blocks": {
+        "new_arrivals": {
+          "type": "collection",
+          "settings": {
+            "label": "New arrivals",
+            "collection": "lavishta-new-arrivals",
+            "link_label": "View all new arrivals"
+          }
+        },
         "collection_1": {
           "type": "collection",
           "settings": {
@@ -294,6 +305,7 @@
         }
       },
       "block_order": [
+        "new_arrivals",
         "collection_1",
         "collection_2",
         "collection_3",
@@ -301,10 +313,11 @@
       ],
       "settings": {
         "eyebrow": "",
-        "heading": "Explore skincare and makeup",
+        "heading": "Shop beauty",
         "body": "",
-        "desktop_cards": 5,
-        "mobile_cards": "2.25",
+        "visible_tabs": 2,
+        "desktop_cards": 4,
+        "mobile_cards": "1.4",
         "product_limit": 8,
         "empty_heading": "Your next beauty favorite is on the way.",
         "empty_text": "Check back as we add more beauty discoveries."
@@ -473,7 +486,7 @@
         "caption": "",
         "tone": "peach"
       },
-      "disabled": false
+      "disabled": true
     },
     "routine": {
       "type": "lv-routine",
@@ -637,7 +650,7 @@
       "settings": {
         "heading": "Shop by ingredient",
         "description": "",
-        "columns": 6
+        "columns": 3
       },
       "disabled": false
     },
@@ -647,32 +660,45 @@
         "first": {
           "type": "hotspot",
           "settings": {
-            "product": "purito-retinol-retinal-2000-nad-serum-30ml",
-            "x": 72,
-            "y": 48
+            "product": "sheglam-mauve-mood-palette",
+            "x": 59,
+            "y": 62,
+            "show_marker": true
           }
         },
         "second": {
           "type": "hotspot",
           "settings": {
-            "product": "",
+            "product": "mac-matte-lipstick",
             "x": 75,
-            "y": 50
+            "y": 50,
+            "show_marker": false
+          }
+        },
+        "third": {
+          "type": "hotspot",
+          "settings": {
+            "product": "sheglam-true-stain-liquid-lip-liner",
+            "x": 50,
+            "y": 50,
+            "show_marker": false
           }
         }
       },
       "block_order": [
         "first",
-        "second"
+        "second",
+        "third"
       ],
       "settings": {
-        "heading": "Shop the edit",
-        "image": "shopify://shop_images/6e758c3a-Retinol-Retinal-2000-Nad-Serum-30ml-30ml.webp"
+        "heading": "The makeup edit",
+        "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
+        "show_lookbook": true
       },
-      "disabled": true
+      "disabled": false
     },
     "lv_video_edit": {
-      "type": "lv-shoppable-video",
+      "type": "lv-home-shoppable-videos",
       "blocks": {
         "first": {
           "type": "video",
@@ -702,9 +728,9 @@
         "second"
       ],
       "settings": {
-        "heading": "Watch & shop"
-      },
-      "disabled": true
+        "heading": "Watch & shop",
+        "show_lookbook": true
+      }
     },
     "lv_guides": {
       "type": "lv-beauty-guides",
@@ -730,6 +756,7 @@
     },
     "lv_v2_bestsellers": {
       "type": "lv-merch-rail",
+      "disabled": true,
       "settings": {
         "heading": "Discover beauty",
         "desktop_cards": 5,
@@ -741,6 +768,7 @@
     },
     "lv_v2_new": {
       "type": "lv-merch-rail",
+      "disabled": true,
       "settings": {
         "heading": "New arrivals",
         "desktop_cards": 5,
@@ -813,12 +841,14 @@
       "type": "lv-store-teaser",
       "settings": {
         "heading": "Visit our Experience Zone",
-        "page": "store",
-        "description": ""
-      }
+        "description": "",
+        "page": "store"
+      },
+      "disabled": true
     },
     "lv_v6_edits": {
       "type": "lv-promo-grid",
+      "disabled": true,
       "settings": {
         "heading": "Explore beauty edits",
         "columns": 3
@@ -863,6 +893,7 @@
     },
     "lv_v6_makeup": {
       "type": "lv-merch-rail",
+      "disabled": true,
       "settings": {
         "heading": "Makeup favourites",
         "collection": "lavishta-makeup",
@@ -871,29 +902,195 @@
         "product_limit": 8,
         "link_label": "View all"
       }
+    },
+    "lv_home_story_stack": {
+      "type": "lv-home-editorial-stack",
+      "blocks": {
+        "skin": {
+          "type": "story",
+          "settings": {
+            "heading": "Build a skincare routine",
+            "body": "Explore steps by your skin type and concerns.",
+            "image": "shopify://shop_images/8094143b-No.5-Vitamin-Glutathione-Dark-Spot-Laser-50ml-50ml.jpg",
+            "link": "shopify://pages/routine",
+            "link_label": "Plan a routine"
+          }
+        },
+        "makeup": {
+          "type": "story",
+          "settings": {
+            "heading": "Find your makeup shade",
+            "body": "Browse by finish and coverage, then check the available shades.",
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
+            "link": "shopify://pages/shade-finder",
+            "link_label": "Find your shade"
+          }
+        },
+        "hair_body": {
+          "type": "story",
+          "settings": {
+            "heading": "Shop hair and body",
+            "body": "Explore haircare, body care and fragrance in one place.",
+            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
+            "link": "shopify://collections/lavishta-hair-body",
+            "link_label": "Shop hair and body"
+          }
+        }
+      },
+      "block_order": [
+        "skin",
+        "makeup",
+        "hair_body"
+      ],
+      "settings": {}
+    },
+    "lv_home_collection_tabs": {
+      "type": "lv-home-collection-tabs",
+      "blocks": {
+        "skin": {
+          "type": "collection",
+          "settings": {
+            "collection": "lavishta-skincare",
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
+          }
+        },
+        "makeup": {
+          "type": "collection",
+          "settings": {
+            "collection": "lavishta-makeup",
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg"
+          }
+        },
+        "hair": {
+          "type": "collection",
+          "settings": {
+            "collection": "lavishta-haircare",
+            "image": "shopify://shop_images/782c551c-Rosemary-Pdrn-Scalp-Serum-100ml-100ml.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "skin",
+        "makeup",
+        "hair"
+      ],
+      "settings": {
+        "heading": "Explore the collections",
+        "product_limit": 4
+      }
+    },
+    "lv_home_faq": {
+      "type": "lv-home-faq",
+      "blocks": {
+        "delivery": {
+          "type": "question",
+          "settings": {
+            "question": "Where can I see delivery rates?",
+            "answer": "<p><a href=\"/policies/shipping-policy\">Delivery information</a> lists delivery areas and current rates. Your final shipping charge is shown at checkout.</p>"
+          }
+        },
+        "shade": {
+          "type": "question",
+          "settings": {
+            "question": "How do I find my shade?",
+            "answer": "<p>Use <a href=\"/pages/shade-finder\">Find Your Shade</a> to browse by finish and coverage. On the product page, check the shade name and photos.</p>"
+          }
+        },
+        "returns": {
+          "type": "question",
+          "settings": {
+            "question": "Where do I find the returns policy?",
+            "answer": "<p>Read <a href=\"/policies/refund-policy\">Returns &amp; refunds</a> for eligibility and the steps to request a return.</p>"
+          }
+        },
+        "visit": {
+          "type": "question",
+          "settings": {
+            "question": "Can I visit Lavishta in person?",
+            "answer": "<p>Yes. Our <a href=\"/pages/store\">Experience Zone</a> is in Gulshan, Dhaka. The store page has the address and directions.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "delivery",
+        "shade",
+        "returns",
+        "visit"
+      ],
+      "settings": {
+        "heading": "Shopping questions",
+        "intro": "<p>Delivery, returns, shade selection, and visiting the Lavishta Experience Zone.</p>",
+        "button_label": "Read all FAQs",
+        "button_link": "shopify://pages/faq",
+        "open_first": true
+      }
+    },
+    "lv_home_destinations": {
+      "type": "lv-home-destinations",
+      "blocks": {
+        "about": {
+          "type": "destination",
+          "settings": {
+            "title": "About Lavishta",
+            "eyebrow": "",
+            "image": "shopify://shop_images/lavishta-homepage-hero.jpg",
+            "link": "shopify://pages/about"
+          }
+        },
+        "journal": {
+          "type": "destination",
+          "settings": {
+            "title": "Read the Lavishta Journal",
+            "eyebrow": "",
+            "image": "shopify://shop_images/8094143b-No.5-Vitamin-Glutathione-Dark-Spot-Laser-50ml-50ml.jpg",
+            "link": "shopify://blogs/news"
+          }
+        },
+        "store": {
+          "type": "destination",
+          "settings": {
+            "title": "Visit our Experience Zone",
+            "eyebrow": "Gulshan, Dhaka",
+            "image": "shopify://shop_images/c36e4f57-Birch-Juice-Mild-up-Sunscreen-50ml-50ml.webp",
+            "link": "shopify://pages/store"
+          }
+        }
+      },
+      "block_order": [
+        "about",
+        "journal",
+        "store"
+      ],
+      "settings": {
+        "heading": "About, journal and store"
+      }
     }
   },
   "order": [
     "hero",
-    "categories",
-    "lv_offers_rail",
-    "lv_v6_edits",
     "discover",
-    "brands",
+    "lv_home_story_stack",
+    "categories",
     "campaign",
-    "lv_v6_makeup",
+    "lv_offers_rail",
+    "brands",
     "lv_ingredient_links",
-    "lv_v2_new",
-    "lv_v2_bestsellers",
+    "lv_video_edit",
+    "lv_shoppable_edit",
+    "lv_home_collection_tabs",
+    "lv_home_faq",
+    "lv_home_destinations",
     "lv_v2_store",
     "services",
-    "lv_video_edit",
+    "lv_v6_edits",
+    "lv_v6_makeup",
+    "lv_v2_new",
+    "lv_v2_bestsellers",
     "lv_timed_campaign",
     "concerns",
     "lv_v2_discovery",
     "lv_guides",
     "recent",
-    "routine",
-    "lv_shoppable_edit"
+    "routine"
   ]
 }

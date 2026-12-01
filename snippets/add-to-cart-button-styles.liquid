@@ -197,6 +197,31 @@
     clip-path: circle(100% at 50% 50%);
   }
 
+  [data-add-to-cart-animation='false'] .add-to-cart-button,
+  .add-to-cart-button[data-added='true'][data-lv-static-cart-feedback],
+  .add-to-cart-button[data-added='true'][data-lv-static-cart-feedback] :where(*) {
+    animation: none;
+    transition: none;
+  }
+
+  [data-add-to-cart-animation='false'] .add-to-cart-button:active {
+    scale: none;
+    translate: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .add-to-cart-button,
+    .add-to-cart-button[data-added='true'] :is(.add-to-cart-text, .add-to-cart__added) {
+      animation: none;
+      transition: none;
+    }
+
+    .add-to-cart-button:active {
+      scale: none;
+      translate: none;
+    }
+  }
+
   @keyframes atc-slide {
     to {
       opacity: var(--atc-opacity, 1);

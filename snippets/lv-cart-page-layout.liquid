@@ -7,12 +7,27 @@
   @param {boolean} [cart_is_empty] - Empty cart state
 {% enddoc %}
 <div class="cart-page lv-retail-cart lv-page-bag{% if cart_is_empty %} cart-page--empty{% endif %}">
+  <nav class="lv-purevea-cart__breadcrumb" aria-label="{% if request.locale.iso_code == 'bn' %}অবস্থান{% else %}Breadcrumb{% endif %}">
+    <a href="{{ routes.root_url }}">{{ 'lavishta.navigation.home' | t }}</a>
+    {% render 'lv-icon', name: 'chevron' %}
+    <span aria-current="page">{{ 'content.your_cart' | t }}</span>
+  </nav>
   <header class="cart-page__title lv-page-bag-heading">
     <div>{{ title }}</div>
-    {% unless cart_is_empty %}<a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{% render 'lv-icon', name: 'left' %}{% if request.locale.iso_code == 'bn' %}কেনাকাটা চালিয়ে যান{% else %}Continue shopping{% endif %}</a>{% endunless %}
+    {% if cart_is_empty %}
+      <p>{% if request.locale.iso_code == 'bn' %}আপনার পছন্দের পণ্য কার্টে যোগ করুন।{% else %}Add your favorite items to your cart.{% endif %}</p>
+    {% else %}
+      <a class="lv-text-link" href="{{ routes.all_products_collection_url }}">
+        {% render 'lv-icon', name: 'left' %}
+        {{ 'actions.continue_shopping' | t }}
+      </a>
+    {% endif %}
   </header>
   <div class="cart-page__items lv-page-bag-items">
-    {% unless cart_is_empty %}<div class="lv-page-bag-caption"><span>{% if request.locale.iso_code == 'bn' %}আপনার পণ্য{% else %}Your items{% endif %}</span><span>{% if request.locale.iso_code == 'bn' %}পরিমাণ ও মূল্য{% else %}Quantity &amp; price{% endif %}</span></div>{% endunless %}
+    {% unless cart_is_empty %}
+      {% render 'lv-shipping-goal' %}
+      <div class="lv-page-bag-caption"><span>{% if request.locale.iso_code == 'bn' %}আপনার পণ্য{% else %}Your items{% endif %}</span><span>{% if request.locale.iso_code == 'bn' %}পরিমাণ ও মূল্য{% else %}Quantity &amp; price{% endif %}</span></div>
+    {% endunless %}
     {{ items }}
   </div>
   {% unless cart_is_empty %}<aside class="cart-page__summary lv-page-bag-summary" aria-label="{% if request.locale.iso_code == 'bn' %}অর্ডারের সারাংশ{% else %}Order summary{% endif %}"><h2>{% if request.locale.iso_code == 'bn' %}অর্ডারের সারাংশ{% else %}Order summary{% endif %}</h2>{{ summary }}</aside>{% endunless %}

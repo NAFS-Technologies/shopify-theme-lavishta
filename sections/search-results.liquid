@@ -11,72 +11,155 @@
 %}
 
 {% render 'collection-wrapper-styles' %}
-{% render 'lv-compare-toolbar' %}
 
-<div
-  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-></div>
+{% liquid
+  assign search_collection = settings.empty_state_collection
+  assign render_results = false
+  if search.performed or search_collection.products.size > 0
+    assign render_results = true
+  endif
+  assign infinite_scroll = false
+  if section.settings.enable_infinite_scroll and search.results_count > 0 and search.types.size == 1 and search.types contains 'product'
+    assign infinite_scroll = true
+  endif
+%}
 
-<results-list
-  class="section product-grid-container spacing-style{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-  style="--padding-block-start: {{ section.settings.padding-block-start }}px; --padding-block-end: {{ section.settings.padding-block-end }}px;"
-  section-id="{{ section.id }}"
-  infinite-scroll="{{ section.settings.enable_infinite_scroll }}"
->
-  {% render 'skip-to-content-link', href: '#ResultsList', text: 'accessibility.skip_to_results_list' %}
+{% if render_results %}
+  <div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
 
-  <div
-    class="collection-wrapper lv-page-catalog-results lv-page-search-results grid gap-style"
-  >
-    {% assign products_per_page = 24 %}
-
-    {% if section.settings.enable_infinite_scroll == false %}
-      {% assign products_per_page = section.settings.products_per_page %}
+  <results-list
+    class="section product-grid-container spacing-style lv-search-section-results{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+    style="--padding-block-start: {{ section.settings.padding-block-start }}px; --padding-block-end: {{ section.settings.padding-block-end }}px;"
+    section-id="{{ section.id }}"
+    infinite-scroll="{{ infinite_scroll }}"
+    {% if search.performed and search.terms != blank %}
+      data-lv-search-summary="{{ 'accessibility.search_results_count' | t: count: search.results_count, query: search.terms | escape_once }}"
     {% endif %}
+  >
+    {% render 'skip-to-content-link', href: '#ResultsList', text: 'accessibility.skip_to_results_list' %}
 
-    {% paginate search.results by products_per_page %}
-      {% if search.results_count > 0 %}
-        {% render 'lv-catalog-shortcuts', results: search %}
-        {% content_for 'block', type: 'filters', id: 'filters', results: search, results_size: search.results_count %}
-        {% assign products = search.results | where: 'object_type', 'product' %}
-      {% else %}
-        {% if search.performed %}<div class="lv-page-search-empty"><h2>{% if request.locale.iso_code == 'bn' %}কোনো পণ্য পাওয়া যায়নি{% else %}No results for “{{ search.terms | escape }}”{% endif %}</h2><p>{% if request.locale.iso_code == 'bn' %}অন্য শব্দ দিয়ে খুঁজুন বা সব পণ্য দেখুন।{% else %}Try a shorter product name, brand or ingredient, or explore the selection below.{% endif %}</p><a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}{% render 'lv-icon', name: 'arrow' %}</a></div>{% endif %}
-        {% assign collection = settings.empty_state_collection | default: collections.all %}
-        {% assign default_title = 'content.search_results_resource_products' | t %}
-        {% assign title = settings.empty_state_collection.title | default: default_title %}
-        {% assign products = collection.products %}
-      {% endif %}
+    <div class="collection-wrapper lv-page-catalog-results lv-page-search-results grid gap-style">
+      {%- liquid
+        assign products_per_page = 24
+        if section.settings.enable_infinite_scroll == false
+          assign products_per_page = section.settings.products_per_page
+        endif
 
-      {% capture children %}
-        {% for product in products %}
-          <li
-            id="{{ section.id }}-{{ product.id }}"
-            class="product-grid__item product-grid__item--{{ forloop.index0 }}"
-            data-page="{{ paginate.current_page }}"
-            data-product-id="{{ product.id }}"
-            ref="cards[]"
-          >
-            {% content_for 'block',
-              type: '_product-card',
-              id: 'product-card',
-              closest.product: product,
-              product_view_context: 'search'
-            %}
-          </li>
-        {% endfor %}
+        assign active_filters = false
+        for filter in search.filters
+          if filter.active_values.size > 0
+            assign active_filters = true
+            break
+          endif
+          if filter.type == 'price_range'
+            if filter.min_value.value != nil or filter.max_value.value != nil
+              assign active_filters = true
+              break
+            endif
+          endif
+        endfor
+
+        assign reset_query = search.terms | url_encode
+        assign escaped_query = search.terms | escape
+        assign reset_url = routes.search_url | append: '?type=product&q=' | append: reset_query | append: '&options%5Bprefix%5D=last'
+      -%}
+
+      {% capture empty_content %}
+        <div class="lv-page-search-empty">
+          <h2>
+            {% if active_filters %}
+              {{ 'content.no_products_found' | t }}
+            {% else %}
+              {{ 'content.no_results_found' | t }}
+            {% endif %}
+          </h2>
+          {% if active_filters %}
+            <p>{{ 'content.use_fewer_filters_html' | t: link: reset_url, class: 'main-collection-grid__empty-link' }}</p>
+          {% elsif search.terms != blank %}
+            <p>{{ 'content.search_results_no_results_check_spelling' | t: terms: escaped_query }}</p>
+          {% endif %}
+          <a class="lv-text-link" href="{{ routes.all_products_collection_url }}">
+            {{ 'lavishta.navigation.shop_all' | t }}
+            {% render 'lv-icon', name: 'arrow' %}
+          </a>
+        </div>
       {% endcapture %}
 
-      {% render 'product-grid',
-        section: section,
-        children: children,
-        products: products,
-        paginate: paginate,
-        enable_infinite_scroll: section.settings.enable_infinite_scroll,
-        title: title
-      %}
-    {% endpaginate %}
-  </div>
-</results-list>
+      {% paginate search.results by products_per_page %}
+        {% liquid
+          assign products = search.results | where: 'object_type', 'product'
+          assign resources = search.results | reject: 'object_type', 'product'
+          if search.performed == false and search_collection.products.size > 0
+            assign products = search_collection.products | slice: 0, 8
+            assign title = search_collection.title | escape
+          endif
+        %}
+
+        {% if active_filters or search.results_count > 0 and products.size > 0 %}
+          {% content_for 'block', type: 'filters', id: 'filters', results: search, results_size: search.results_count %}
+        {% endif %}
+
+        {% if products.size > 0 or resources.size == 0 or active_filters %}
+          {% capture children %}
+            {% for product in products %}
+              <li
+                id="{{ section.id }}-{{ product.id }}"
+                class="product-grid__item product-grid__item--{{ forloop.index0 }}"
+                data-page="{{ paginate.current_page }}"
+                data-product-id="{{ product.id }}"
+                ref="cards[]"
+              >
+                {% content_for 'block',
+                  type: '_product-card',
+                  id: 'product-card',
+                  closest.product: product,
+                  product_view_context: 'search',
+                  lv_card_index: forloop.index
+                %}
+              </li>
+            {% endfor %}
+          {% endcapture %}
+
+          {% render 'product-grid',
+            section: section,
+            children: children,
+            products: products,
+            paginate: paginate,
+            enable_infinite_scroll: infinite_scroll,
+            title: title,
+            empty_content: empty_content
+          %}
+        {% endif %}
+
+        {% if resources.size > 0 %}
+          <div class="lv-search-page-resources"{% if products.size == 0 and active_filters == false %} id="ResultsList"{% endif %}>
+            {% assign search_resource_types = 'page,article' | split: ',' %}
+            {% for resource_type in search_resource_types %}
+              {% assign resource_group = resources | where: 'object_type', resource_type %}
+              {% if resource_group.size > 0 %}
+                {% assign group_title = 'content.search_results_resource_' | append: resource_type | append: 's' %}
+                <h2>{{ group_title | t }}</h2>
+                <ul role="list">
+                  {% for item in resource_group %}
+                    <li>
+                      <a href="{{ item.url }}">
+                        {{ item.title | escape }}
+                        {% render 'lv-icon', name: 'arrow' %}
+                      </a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            {% endfor %}
+            {% if products.size == 0 %}
+              {% render 'pagination-controls', paginate: paginate %}
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endpaginate %}
+    </div>
+  </results-list>
+{% endif %}
 
 {% schema %}
 {

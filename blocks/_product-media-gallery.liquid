@@ -1,10 +1,18 @@
+{% doc %}
+  Renders the product gallery using the configured media layout.
+  @param {boolean} [full_product_page] - Whether this is the primary gallery on a product page.
+  @param {boolean} [lv_quick_shop] - Whether to show independent Quick Shop carousel controls.
+{% enddoc %}
+
 {% render 'product-media-gallery-content',
   media_presentation: block.settings.media_presentation,
   block_settings: block.settings,
   block_id: block.id,
   block_shopify_attributes: block.shopify_attributes,
   block: block,
-  section: section
+  section: section,
+  full_product_page: full_product_page,
+  lv_quick_shop: lv_quick_shop
 %}
 
 {% schema %}
@@ -68,6 +76,13 @@
       "label": "t:settings.full_width_first_image",
       "default": false,
       "visible_if": "{{ block.settings.media_presentation == 'grid' and block.settings.media_columns == 'two' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "lv_split_gallery",
+      "label": "Lead image with supporting media",
+      "default": false,
+      "visible_if": "{{ block.settings.media_presentation == 'grid' and block.settings.media_columns == 'two' and block.settings.large_first_image == false }}"
     },
     {
       "type": "header",
@@ -207,6 +222,10 @@
           "label": "t:options.portrait"
         },
         {
+          "value": "3/4",
+          "label": "Portrait (3:4)"
+        },
+        {
           "value": "1",
           "label": "t:options.square"
         },
@@ -262,6 +281,18 @@
       "id": "zoom",
       "label": "t:settings.enable_zoom",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "lv_zoom_style",
+      "label": "Product image zoom",
+      "default": "fullscreen",
+      "info": "Detail zoom adds a desktop magnifier. Full screen zoom stays available on all devices.",
+      "options": [
+        { "value": "fullscreen", "label": "Full screen" },
+        { "value": "detail", "label": "Detail and full screen" }
+      ],
+      "visible_if": "{{ block.settings.zoom }}"
     },
     {
       "type": "checkbox",

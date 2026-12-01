@@ -1,0 +1,15 @@
+{% doc %}
+  Links to the published Lookbook, with the campaign page as a fallback.
+  @param {string} [class] - Optional navigation class
+{% enddoc %}
+{%- liquid
+  assign lookbook_url = pages['lookbook'].url
+  if lookbook_url == blank and pages['campaigns'] != blank
+    assign lookbook_url = pages['campaigns'].url | append: '?view=lookbook'
+  endif
+-%}
+{%- if lookbook_url != blank -%}
+  <a href="{{ lookbook_url | escape }}"{% if class != blank %} class="{{ class | escape }}"{% endif %}{% if template.suffix == 'lookbook' %} aria-current="page"{% endif %}>
+    {%- if request.locale.iso_code == 'bn' %}লুকবুক{% else %}Lookbook{% endif -%}
+  </a>
+{%- endif -%}

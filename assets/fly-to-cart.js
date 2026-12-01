@@ -1,78 +1,74 @@
-import { yieldToMainThread } from '@theme/utilities';
-import { Component } from '@theme/component';
+import { prefersReducedMotion, yieldToMainThread } from '@theme/utilities';
+
+const feedbackTimeouts = new WeakMap();
+
+/** @param {Element | null} element */
+function visibleRect(element) {
+  if (!element?.isConnected || element.closest('[hidden], [inert], dialog:not([open])')) return null;
+  if (element.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) === false) return null;
+  if (getComputedStyle(element).visibility !== 'visible') return null;
+  const rect = element.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  if (rect.right <= 0 || rect.bottom <= 0 || rect.left >= innerWidth || rect.top >= innerHeight) return null;
+  return rect;
+}
 
 /**
- * FlyToCart custom element for animating product images to cart
- * This component creates a visual effect of a product "flying" to the cart when added
+ * Shows one acknowledgement for a confirmed add. Returns whether a visible source handled it.
+ * @param {object} feedback
+ * @param {HTMLButtonElement} feedback.button
+ * @param {string} feedback.image
+ * @param {'main' | 'quick' | 'sticky'} feedback.kind
+ * @param {boolean} feedback.motionEnabled
+ * @param {Element | null} [feedback.flightSource]
  */
-class FlyToCart extends Component {
-  /** @type {Element} */
-  source;
+export function showCartAddFeedback({ button, image, kind, motionEnabled, flightSource = button }) {
+  const buttonRect = visibleRect(button);
+  if (!buttonRect) return false;
 
-  /** @type {boolean} */
-  useSourceSize = false;
-
-  /** @type {Element} */
-  destination;
-
-  connectedCallback() {
-    super.connectedCallback();
-    const intersectionObserver = new IntersectionObserver((entries) => {
-      /** @type {DOMRectReadOnly | null} */
-      let sourceRect = null;
-      /** @type {DOMRectReadOnly | null} */
-      let destinationRect = null;
-
-      entries.forEach((entry) => {
-        if (entry.target === this.source) {
-          sourceRect = entry.boundingClientRect;
-        } else if (entry.target === this.destination) {
-          destinationRect = entry.boundingClientRect;
-        }
-      });
-
-      if (sourceRect && destinationRect) {
-        this.#animate(sourceRect, destinationRect);
+  const animate = motionEnabled && !prefersReducedMotion();
+  if (animate && image && !button.closest('dialog:modal')) {
+    const source = flightSource === button ? buttonRect : visibleRect(flightSource);
+    const destination = visibleRect(document.querySelector('.header-actions__cart-icon'));
+    if (source && destination) {
+      const flight = document.createElement('fly-to-cart');
+      const startX = source.left + source.width / 2;
+      const startY = source.top + source.height / 2;
+      flight.className = `fly-to-cart--${kind}`;
+      flight.setAttribute('aria-hidden', 'true');
+      flight.style.setProperty('background-image', `url("${image}")`);
+      flight.style.setProperty('--start-x', `${startX}px`);
+      flight.style.setProperty('--start-y', `${startY}px`);
+      flight.style.setProperty('--travel-x', `${destination.left + destination.width / 2 - startX}px`);
+      flight.style.setProperty('--travel-y', `${destination.top + destination.height / 2 - startY}px`);
+      if (kind === 'sticky') {
+        flight.style.setProperty('--width', `${source.width}px`);
+        flight.style.setProperty('--height', `${source.height}px`);
+      } else {
+        flight.style.setProperty('--start-opacity', '0');
       }
-
-      intersectionObserver.disconnect();
-    });
-    intersectionObserver.observe(this.source);
-    intersectionObserver.observe(this.destination);
+      document.body.append(flight);
+      return true;
+    }
   }
 
-  /**
-   * Animates the flying thingy along the bezier curve.
-   * @param {DOMRectReadOnly} sourceRect - The bounding client rect of the source.
-   * @param {DOMRectReadOnly} destinationRect - The bounding client rect of the destination.
-   */
-  #animate = async (sourceRect, destinationRect) => {
-    //Define bezier curve points
-    const startPoint = {
-      x: sourceRect.left + sourceRect.width / 2,
-      y: sourceRect.top + sourceRect.height / 2,
-    };
+  clearTimeout(feedbackTimeouts.get(button));
+  button.toggleAttribute('data-lv-static-cart-feedback', !animate);
+  button.dataset.added = 'true';
+  feedbackTimeouts.set(button, setTimeout(() => {
+    delete button.dataset.added;
+    button.removeAttribute('data-lv-static-cart-feedback');
+    feedbackTimeouts.delete(button);
+  }, 1000));
+  return true;
+}
 
-    const endPoint = {
-      x: destinationRect.left + destinationRect.width / 2,
-      y: destinationRect.top + destinationRect.height / 2,
-    };
-
-    // Position the flying thingy back to the start point
-    if (this.useSourceSize) {
-      this.style.setProperty('--width', `${sourceRect.width}px`);
-      this.style.setProperty('--height', `${sourceRect.height}px`);
-    }
-    this.style.setProperty('--start-x', `${startPoint.x}px`);
-    this.style.setProperty('--start-y', `${startPoint.y}px`);
-    this.style.setProperty('--travel-x', `${endPoint.x - startPoint.x}px`);
-    this.style.setProperty('--travel-y', `${endPoint.y - startPoint.y}px`);
-
+class FlyToCart extends HTMLElement {
+  async connectedCallback() {
     await yieldToMainThread();
-
-    await Promise.allSettled(this.getAnimations().map((a) => a.finished));
+    await Promise.allSettled(this.getAnimations().map((animation) => animation.finished));
     this.remove();
-  };
+  }
 }
 
 if (!customElements.get('fly-to-cart')) {

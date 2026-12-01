@@ -1,5 +1,5 @@
 import { Component } from '@theme/component';
-import { oncePerEditorSession } from '@theme/utilities';
+import { oncePerEditorSession, prefersReducedMotion } from '@theme/utilities';
 
 /**
  * Comparison slider component for comparing two images
@@ -15,6 +15,7 @@ import { oncePerEditorSession } from '@theme/utilities';
  */
 export class ComparisonSliderComponent extends Component {
   requiredRefs = ['mediaWrapper', 'slider', 'afterImage'];
+  #hintTimers = [];
 
   constructor() {
     super();
@@ -45,8 +46,7 @@ export class ComparisonSliderComponent extends Component {
    */
   sync() {
     const { mediaWrapper, slider } = this.refs;
-    // Skip sync during animation to prevent lag
-    if (this.isAnimating) return;
+    this.#stopHint();
 
     const val = (Number(slider.value) - Number(slider.min)) / (Number(slider.max) - Number(slider.min));
     const compareValue = Math.round(val * 100);
@@ -59,10 +59,16 @@ export class ComparisonSliderComponent extends Component {
    * Clean up when component is removed
    */
   disconnectedCallback() {
-    // Clean up intersection observer
-    if (this.intersectionObserver) {
-      this.intersectionObserver.disconnect();
-    }
+    this.intersectionObserver?.disconnect();
+    this.#stopHint();
+    super.disconnectedCallback();
+  }
+
+  #stopHint() {
+    if (!this.#hintTimers.length) return;
+    this.#hintTimers.forEach(clearTimeout);
+    this.#hintTimers = [];
+    this.refs.mediaWrapper?.style.removeProperty('--transition-duration');
   }
 
   /**
@@ -82,41 +88,23 @@ export class ComparisonSliderComponent extends Component {
    */
   animateSlider() {
     const { mediaWrapper, slider } = this.refs;
-    if (this.hasAnimated) return;
-
+    if (this.hasAnimated || !this.isConnected || slider.matches(':focus, :active') || prefersReducedMotion()) return;
     this.hasAnimated = true;
-    this.isAnimating = true;
 
-    // Enable transition for smooth animation
     mediaWrapper.style.setProperty('--transition-duration', '0.5s');
-
-    // Create a subtle sliding animation by only setting CSS property
-    setTimeout(() => {
-      mediaWrapper.style.setProperty('--compare', '40');
-    }, 100);
-
-    setTimeout(() => {
-      mediaWrapper.style.setProperty('--compare', '60');
-    }, 600);
-
-    setTimeout(() => {
-      mediaWrapper.style.setProperty('--compare', '50');
-    }, 1100);
-
-    setTimeout(() => {
-      // Remove transition after animation and sync slider value
-      mediaWrapper.style.setProperty('--transition-duration', '0s');
-      // Sync the slider value to match the final position
-      slider.value = '50';
-      this.isAnimating = false;
-    }, 1600);
+    const resting = Number(slider.value);
+    const positions = [[100, Math.max(0, resting - 10)], [600, Math.min(100, resting + 10)], [1100, resting]];
+    for (const [delay, position] of positions) {
+      this.#hintTimers.push(setTimeout(() => mediaWrapper.style.setProperty('--compare', String(position)), delay));
+    }
+    this.#hintTimers.push(setTimeout(() => this.sync(), 1600));
   }
 
   /**
    * Set up intersection observer to detect when section comes into view
    */
   setupIntersectionObserver() {
-    if (!window.IntersectionObserver) return;
+    if (!window.IntersectionObserver || prefersReducedMotion() || document.body.dataset.lvMotion === 'false') return;
 
     const options = {
       root: null,
@@ -136,11 +124,11 @@ export class ComparisonSliderComponent extends Component {
     entries.forEach((entry) => {
       if (entry.isIntersecting && !this.hasAnimated) {
         // Add a small delay to ensure everything is rendered
-        setTimeout(() => {
+        this.#hintTimers.push(setTimeout(() => {
           oncePerEditorSession(this, `comparison-slider-animated`, () => {
             this.animateSlider();
           });
-        }, 300);
+        }, 300));
 
         // Disconnect observer after first animation
         if (this.intersectionObserver) {

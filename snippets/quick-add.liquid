@@ -62,6 +62,7 @@
 %}
 
 {% render 'fly-to-cart-styles' %}
+{% capture quick_shop_title %}{% render 'lv-display-title', product: product %}{% endcapture %}
 
 {% comment %}
   Only the button(s) a card can actually use are rendered in the DOM (gated by render_add / render_choose).
@@ -85,7 +86,10 @@
 <quick-add-component
   class="quick-add custom-color-quick-add"
   ref="quickAdd"
-  data-product-title="{{ product.title }}"
+  data-product-title="{{ quick_shop_title | strip }}"
+  {% if settings.lv_card_vendor and product.vendor != blank %}
+    data-product-vendor="{{ product.vendor | escape }}"
+  {% endif %}
   data-product-id="{{ product.id }}"
   data-quick-add-button="{{ initial_button }}"
   data-product-options-count="{{ product.options.size }}"
@@ -136,6 +140,7 @@
   {% if render_choose %}
     <button
       class="button quick-add__button quick-add__button--choose add-to-cart-button"
+      {% unless uses_selling_plans %}aria-haspopup="dialog"{% endunless %}
       aria-label="{{ choose_options_text | escape }}: {{ product.title | escape }}"
       name="add"
       on:click="quick-add-component/handleClick"
@@ -146,7 +151,11 @@
       >
         {{- 'icon-add-to-cart.svg' | inline_asset_content -}}
       </span>
-      {{- choose_options_text -}}
+      {% if lv_card %}
+        <span class="lv-card-action-label">{{ choose_options_text }}</span>
+      {% else %}
+        {{ choose_options_text }}
+      {% endif %}
     </button>
   {% endif %}
 </quick-add-component>

@@ -30,13 +30,13 @@ Review stars use Horizon’s existing `reviews.rating` and `reviews.rating_count
 
 The default product template includes:
 
-- Native Horizon gallery, left desktop thumbnails, mobile pagination, zoom, variant image selection, and sticky purchase bar.
+- Native Horizon two-column gallery, optional desktop carousel with left thumbnails, mobile pagination, zoom, variant image selection, and sticky purchase bar.
 - Linked product brand, native title and prices, real review data when present, and the beauty summary.
 - Native variant swatches, quantity selector, product form, accelerated checkout, and selling plan behavior.
-- Description and populated beauty data in separate accessible disclosure panels.
+- Overview and populated beauty data in accessible disclosure panels within the purchase column.
 - Optional merchant-curated product pairings and native Shopify product recommendations.
 
-The long product description is rendered once in “About this product,” so the purchase column remains compact. Additional detail blocks and compatible app blocks can be inserted into the beauty-details section. The gallery and main product controls remain owned by Horizon.
+The long product description appears in “Overview” in the Details and support block. That block also shows curated pairings when the product has related products, links to published Shopify policies, and offers Shopify’s native product question form. Select a published Contact page in the block settings if you want it as the no-JavaScript fallback. Additional detail blocks and compatible app blocks can still be inserted into the beauty-details section below the gallery.
 
 ## Storefront discovery pages
 

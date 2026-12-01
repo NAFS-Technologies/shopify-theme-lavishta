@@ -104,13 +104,13 @@
           "static": true,
           "settings": {
             "enable_filtering": true,
-            "filter_style": "vertical",
+            "filter_style": "horizontal",
             "filter_width": "centered",
             "text_label_case": "default",
             "show_swatch_label": true,
             "show_filter_label": true,
             "enable_sorting": true,
-            "enable_grid_density": false,
+            "enable_grid_density": true,
             "padding-block-start": 8,
             "padding-block-end": 8,
             "padding-inline-start": 0,
@@ -138,7 +138,7 @@
             "card-gallery": {
               "type": "_product-card-gallery",
               "settings": {
-                "image_ratio": "square",
+                "image_ratio": "portrait",
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
@@ -219,14 +219,16 @@
         "layout_type": "grid",
         "product_card_size": "medium",
         "mobile_product_card_size": "small",
+        "enable_infinite_scroll": false,
+        "products_per_page": 24,
         "product_grid_width": "centered",
         "full_width_on_mobile": false,
-        "columns_gap_horizontal": 16,
-        "columns_gap_vertical": 26,
+        "columns_gap_horizontal": 10,
+        "columns_gap_vertical": 36,
         "padding-inline-start": 0,
         "padding-inline-end": 0,
         "padding-block-start": 0,
-        "padding-block-end": 32
+        "padding-block-end": 56
       }
     },
     "lv_collection_campaign": {
@@ -242,8 +244,68 @@
     },
     "lv_catalog_heading": {
       "type": "lv-catalog-heading",
+      "blocks": {
+        "skincare_photo": {
+          "type": "category_photo",
+          "settings": {
+            "collection": "lavishta-skincare",
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
+          }
+        },
+        "makeup_photo": {
+          "type": "category_photo",
+          "settings": {
+            "collection": "lavishta-makeup",
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg"
+          }
+        },
+        "sunscreen_photo": {
+          "type": "category_photo",
+          "settings": {
+            "collection": "lavishta-sunscreen",
+            "image": "shopify://shop_images/2bd5e7e2-anua-heartleaf-silky-moisture-sun-cream-50ml-anoa-hart-lyf-sylky-moystshr-krym-alshms-6040725.webp"
+          }
+        },
+        "haircare_photo": {
+          "type": "category_photo",
+          "settings": {
+            "collection": "lavishta-haircare",
+            "image": "shopify://shop_images/782c551c-Rosemary-Pdrn-Scalp-Serum-100ml-100ml.jpg"
+          }
+        },
+        "bath_body_photo": {
+          "type": "category_photo",
+          "settings": {
+            "collection": "lavishta-bath-body",
+            "image": "shopify://shop_images/3ed18a94-Vanilla-Screnade-Body-Shower-Gel-400ml-400ml.jpg"
+          }
+        },
+        "fragrance_photo": {
+          "type": "category_photo",
+          "settings": {
+            "collection": "lavishta-fragrance",
+            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "skincare_photo",
+        "makeup_photo",
+        "sunscreen_photo",
+        "haircare_photo",
+        "bath_body_photo",
+        "fragrance_photo"
+      ],
       "settings": {
-        "open_description": false
+        "open_description": false,
+        "browse_collections": [
+          "lavishta-skincare",
+          "lavishta-makeup",
+          "lavishta-sunscreen",
+          "lavishta-haircare",
+          "lavishta-bath-body",
+          "lavishta-fragrance"
+        ]
       }
     }
   },

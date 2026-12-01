@@ -1,23 +1,56 @@
+{%- liquid
+  assign routine_section_key = section.id | split: '__' | last
+  assign step_numbers = '01,02,03,04,05,06' | split: ','
+  if request.locale.iso_code == 'bn'
+    assign step_numbers = '০১,০২,০৩,০৪,০৫,০৬' | split: ','
+  endif
+-%}
+{%- if template.suffix == 'routine' and routine_section_key == 'main' -%}
+  <div class="lv-discovery-masthead">
+    <div class="lv-container lv-discovery-masthead__inner">
+      <div class="lv-discovery-intro__content">
+        <h1 class="lv-heading lv-retail-routine-title">{{ page.title | default: section.settings.heading | escape }}</h1>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
 <div class="lv-container lv-section lv-routine lv-retail-routine{% if template.name == 'page' %} lv-page-routine{% endif %}">
-  {%- assign routine_section_key = section.id | split: '__' | last -%}
-  {%- if template.suffix == 'routine' and routine_section_key == 'main' -%}
-    <h1 class="lv-heading lv-retail-routine-title">{{ page.title | escape }}</h1>
-  {%- endif -%}
   <header class="lv-section-heading">
     <div>
-      <p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
       <h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>
     </div>
   </header>
-  <div class="lv-routine__intro"><p>{{ section.settings.description | escape }}</p><span class="lv-routine__label">{{ section.settings.routine_label | escape }}</span></div>
+  {% if section.settings.description != blank or section.settings.routine_label != blank %}
+    <div class="lv-routine__intro">
+      {% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}
+      {% if section.settings.routine_label != blank %}<span class="lv-routine__label">{{ section.settings.routine_label | escape }}</span>{% endif %}
+    </div>
+  {% endif %}
   <lv-routine-flow class="lv-routine-flow" {% if request.design_mode %}data-lv-editor{% endif %}>
   <lv-beauty-bundle data-currency="{{ cart.currency.iso_code | escape }}">
     {%- assign routine_product_count = 0 -%}
-    {% if template.name == 'page' %}<div class="lv-page-routine-layout"><div class="lv-page-routine-overview"><ol role="list">{% for step in section.blocks %}<li><span>{{ forloop.index | prepend: '0' }}</span>{{ step.settings.heading | escape }}</li>{% endfor %}</ol></div><div class="lv-page-routine-main">{% endif %}
+    {% if template.name == 'page' %}
+      <div class="lv-page-routine-layout">
+        {% if section.blocks.size > 1 %}
+          <nav class="lv-page-routine-overview" aria-label="{{ section.settings.heading | escape }}">
+            <ol role="list">
+              {% for step in section.blocks %}
+                <li>
+                  <a href="#LvRoutineStep-{{ section.id }}-{{ step.id }}" data-lv-step-jump>
+                    <span aria-hidden="true">{{ step_numbers[forloop.index0] }}</span>{{ step.settings.heading | escape }}
+                  </a>
+                </li>
+              {% endfor %}
+            </ol>
+          </nav>
+        {% endif %}
+        <div class="lv-page-routine-main">
+    {% endif %}
     <div class="lv-routine__steps">
       {%- for block in section.blocks -%}
-        <div class="lv-routine__step" data-lv-step {{ block.shopify_attributes }}>
-          <div class="lv-routine__step-heading">{% if template.name == 'page' %}<span class="lv-page-step-number">{{ forloop.index | prepend: '0' }}</span>{% endif %}<h3>{{ block.settings.heading | escape }}</h3><p>{{ block.settings.description | escape }}</p></div>
+        <div class="lv-routine__step" id="LvRoutineStep-{{ section.id }}-{{ block.id }}" data-lv-step {{ block.shopify_attributes }}>
+          <div class="lv-routine__step-heading">{% if template.name == 'page' %}<span class="lv-page-step-number">{{ step_numbers[forloop.index0] }}</span>{% endif %}<h3>{{ block.settings.heading | escape }}</h3><p>{{ block.settings.description | escape }}</p></div>
           {%- if block.settings.products != blank -%}
             {% capture group_name %}lv-routine-{{ section.id }}-{{ block.id }}{% endcapture %}
             <div class="lv-routine__choices">
@@ -48,8 +81,8 @@
       <p class="lv-commerce-error" data-lv-bundle-error role="alert" tabindex="-1" hidden></p>
     {%- endif -%}
     {% if template.name == 'page' %}</div></div>{% endif %}
-    <p class="lv-routine__note">Follow each product’s directions. Introduce new products gradually and patch test before use.</p>
-    <noscript><p>Visit each product or category to build your routine.</p></noscript>
+    <p class="lv-routine__note">{% if request.locale.iso_code == 'bn' %}প্রতিটি পণ্যের ব্যবহারবিধি অনুসরণ করুন। নতুন পণ্য ধীরে ধীরে ব্যবহার শুরু করুন এবং ব্যবহারের আগে ত্বকের ছোট একটি অংশে পরীক্ষা করে নিন।{% else %}Follow each product’s directions. Introduce new products gradually and patch test before use.{% endif %}</p>
+    <noscript><p>{% if request.locale.iso_code == 'bn' %}রুটিন তৈরি করতে প্রতিটি পণ্য বা বিভাগের পৃষ্ঠায় যান।{% else %}Visit each product or category to build your routine.{% endif %}</p></noscript>
   </lv-beauty-bundle>
   </lv-routine-flow>
 </div>
@@ -62,8 +95,7 @@
     {
       "type": "text",
       "id": "eyebrow",
-      "label": "Eyebrow",
-      "default": "Make it your routine"
+      "label": "Eyebrow"
     },
     {
       "type": "text",
@@ -74,8 +106,7 @@
     {
       "type": "text",
       "id": "description",
-      "label": "Description",
-      "default": "Build a considered routine around the products that work for you."
+      "label": "Description"
     },
     {
       "type": "text",

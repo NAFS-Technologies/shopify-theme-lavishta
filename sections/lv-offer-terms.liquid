@@ -1,8 +1,15 @@
 {% assign offer_collection = section.settings.collection %}
 {% if section.settings.content != blank or request.design_mode %}
 <section class="lv-container lv-section lv-offer-terms" aria-labelledby="lv-offer-terms-{{ section.id }}">
-  <div><h2 class="lv-heading" id="lv-offer-terms-{{ section.id }}">{{ section.settings.heading | escape }}</h2><div class="rte">{{ section.settings.content }}</div>{% assign target = section.settings.link | default: offer_collection.url %}{% if target != blank %}<a class="lv-button" href="{{ target }}">{{ section.settings.button | escape }}</a>{% endif %}</div>
-  {% if section.settings.image != blank %}{{ section.settings.image | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '320, 640, 1000', sizes: '(min-width: 750px) 40vw, 100vw' }}{% endif %}
+  <div class="lv-offer-terms__panel" data-lv-reveal>
+    <div class="lv-offer-terms__copy">
+      <h2 class="lv-heading" id="lv-offer-terms-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      <div class="rte">{{ section.settings.content }}</div>
+      {% assign target = section.settings.link | default: offer_collection.url %}
+      {% if target != blank and section.settings.button != blank %}<a class="lv-button lv-button--secondary" href="{{ target }}">{{ section.settings.button | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
+    </div>
+    {% if section.settings.image != blank %}<div class="lv-offer-terms__image">{{ section.settings.image | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '320, 640, 1000', sizes: '(min-width: 750px) 40vw, 100vw' }}</div>{% endif %}
+  </div>
 </section>
 {% endif %}
 {% schema %}

@@ -1,4 +1,4 @@
-{% unless request.design_mode %}<script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>{% endunless %}
+<script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>
 {% liquid
   assign visible_slides = section.settings.visible_slides | default: 3 | at_most: section.blocks.size
   if request.design_mode
@@ -12,11 +12,28 @@
   if section.settings.show_side_campaign and side_url != blank
     assign show_side = true
   endif
+  assign editorial_layout = false
+  if section.settings.layout == 'split' and show_side == false
+    assign editorial_layout = true
+  endif
+  assign immersive_layout = false
+  if request.page_type == 'index' and show_side == false
+    if section.index == 1 or section.index == nil
+      assign immersive_layout = true
+    endif
+  endif
 %}
 {% if visible_slides > 0 %}
-<div class="lv-container lv-v6-campaign-area">
+<div class="lv-container lv-v6-campaign-area lv-home-hero{% if editorial_layout %} lv-v6-campaign-area--editorial{% endif %}{% if immersive_layout %} lv-home-hero--immersive{% endif %}">
+  {% if immersive_layout %}
+    {% assign page_heading = section.blocks.first.settings.heading | default: section.settings.accessible_name %}
+    <h1 class="visually-hidden">{{ page_heading | escape | newline_to_br }}</h1>
+  {% endif %}
   <div class="lv-v6-campaign-grid{% if show_side %} lv-v6-campaign-grid--split{% endif %}">
-    <lv-hero class="lv-hero lv-v6-hero lv-hero--{{ section.settings.layout }}" data-autoplay="{{ section.settings.autoplay }}" data-interval="{{ section.settings.interval | times: 1000 }}" aria-roledescription="carousel" aria-label="{{ section.settings.accessible_name | escape }}" role="region">
+    <lv-hero class="lv-hero lv-v6-hero lv-hero--{{ section.settings.layout }}" data-autoplay="{{ section.settings.autoplay }}" data-interval="{{ section.settings.interval | times: 1000 }}"{% if immersive_layout %} data-lv-hero-effect="fade" style="--lv-home-slide-period: {{ section.settings.interval }}s"{% endif %} aria-roledescription="{{ 'accessibility.slideshow' | t | escape }}" aria-label="{{ section.settings.accessible_name | escape }}" role="region">
+      {% if immersive_layout %}
+        <div class="lv-home-hero__wordmark" aria-hidden="true" data-wordmark="{{ settings.lv_wordmark | default: shop.name | downcase | escape }}"></div>
+      {% endif %}
       <div class="lv-hero__track" id="lv-hero-track-{{ section.id }}" data-lv-hero-track>
         {% for block in section.blocks limit: visible_slides %}
           {% liquid
@@ -33,8 +50,12 @@
             assign loading = 'lazy'
             assign priority = 'auto'
             if forloop.first
-              assign loading = 'eager'
-              assign priority = 'high'
+              if section.index == 1 or section.index == nil
+                assign loading = 'eager'
+                assign priority = 'high'
+              elsif section.index <= 3
+                assign loading = 'eager'
+              endif
             endif
             assign finished_artwork = false
             if section.settings.layout == 'banner' or block.settings.full_artwork
@@ -43,23 +64,45 @@
             if art == blank and mobile_art == blank
               assign finished_artwork = false
             endif
+            assign desktop_art = art | default: mobile_art
+            assign desktop_alt = block.settings.visual_label | default: desktop_art.alt
+            assign desktop_sizes = '(min-width: 750px) 58vw, 100vw'
+            if finished_artwork or immersive_layout
+              assign desktop_sizes = '100vw'
+            endif
+            assign feature_product = block.settings.featured_product | default: hero_product
           %}
-          <div class="lv-hero__slide lv-v6-slide lv-v6-tone--{{ block.settings.tone }}{% if finished_artwork %} lv-v6-slide--artwork{% endif %}{% if art == blank and mobile_art == blank %} lv-v6-slide--no-art{% endif %}" data-lv-hero-slide role="group" aria-roledescription="slide" aria-label="{{ forloop.index }} of {{ visible_slides }}" {{ block.shopify_attributes }}>
+          <div class="lv-hero__slide lv-v6-slide lv-v6-tone--{{ block.settings.tone }}{% if finished_artwork %} lv-v6-slide--artwork{% endif %}{% if art == blank and mobile_art == blank %} lv-v6-slide--no-art{% endif %}{% if forloop.first %} is-active{% endif %}" data-lv-hero-slide role="group" aria-label="{{ 'accessibility.slide_status' | t: index: forloop.index, length: visible_slides | escape }}" {{ block.shopify_attributes }}>
+            {% if desktop_art != blank %}
+              <div class="lv-v6-hero-art">
+                <picture>
+                  {% if block.settings.mobile_image != blank %}
+                    <source media="(max-width: {% if immersive_layout %}767{% else %}749{% endif %}px)" srcset="{{ mobile_art | image_url: width: 480 }} 480w, {{ mobile_art | image_url: width: 720 }} 720w, {{ mobile_art | image_url: width: 960 }} 960w" sizes="100vw">
+                  {% endif %}
+                  {{ desktop_art | image_url: width: 2400 | image_tag: widths: '360, 480, 720, 960, 1200, 1440, 1920, 2400', sizes: desktop_sizes, loading: loading, fetchpriority: priority, class: 'lv-v6-hero-image', alt: desktop_alt }}
+                </picture>
+              </div>
+            {% endif %}
             <div class="lv-v6-hero-copy">
               {% if section.settings.show_eyebrow and block.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
-              {% if forloop.first %}<h1 class="lv-v6-hero-title">{{ block.settings.heading | escape | newline_to_br }}</h1>{% else %}<h2 class="lv-v6-hero-title">{{ block.settings.heading | escape | newline_to_br }}</h2>{% endif %}
-              {% if block.settings.body != blank and finished_artwork == false %}<p class="lv-v6-hero-description">{{ block.settings.body | escape }}</p>{% endif %}
-              <div class="lv-v6-hero-actions"><a class="lv-button" href="{{ target }}">{{ block.settings.button_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% if section.settings.show_secondary and block.settings.secondary_link != blank and block.settings.secondary_label != blank %}<a class="lv-text-link" href="{{ block.settings.secondary_link }}">{{ block.settings.secondary_label | escape }}</a>{% endif %}</div>
-              {% if block.settings.caption != blank and finished_artwork == false %}<small>{{ block.settings.caption | escape }}</small>{% endif %}
+              {% if forloop.first and immersive_layout == false %}
+                <h1 class="lv-v6-hero-title">{{ block.settings.heading | escape | newline_to_br }}</h1>
+              {% else %}
+                <h2 class="lv-v6-hero-title"{% if forloop.first %} aria-hidden="true"{% endif %}>{{ block.settings.heading | escape | newline_to_br }}</h2>
+              {% endif %}
+              {% if block.settings.body != blank %}<p class="lv-v6-hero-description">{{ block.settings.body | escape }}</p>{% endif %}
+              <div class="lv-v6-hero-actions">
+                {% if block.settings.button_label != blank %}
+                  <a class="lv-button" href="{{ target }}">{{ block.settings.button_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
+                {% endif %}
+                {% if section.settings.show_secondary and block.settings.secondary_link != blank and block.settings.secondary_label != blank %}
+                  <a class="lv-text-link" href="{{ block.settings.secondary_link }}">{{ block.settings.secondary_label | escape }}</a>
+                {% endif %}
+              </div>
+              {% if block.settings.caption != blank %}<small>{{ block.settings.caption | escape }}</small>{% endif %}
             </div>
-            {% if art != blank or mobile_art != blank %}
-              <a class="lv-v6-hero-art" href="{{ target }}" tabindex="-1" aria-hidden="true">
-                {% assign desktop_art = art | default: mobile_art %}
-                <picture>
-                  {% if block.settings.mobile_image != blank %}<source media="(max-width: 749px)" srcset="{{ mobile_art | image_url: width: 480 }} 480w, {{ mobile_art | image_url: width: 720 }} 720w, {{ mobile_art | image_url: width: 960 }} 960w" sizes="100vw">{% endif %}
-                  {{ desktop_art | image_url: width: 1440 | image_tag: widths: '360, 480, 720, 960, 1200, 1440', sizes: '(min-width: 990px) 60vw, 100vw', loading: loading, fetchpriority: priority, class: 'lv-v6-hero-image', alt: desktop_art.alt }}
-                </picture>
-              </a>
+            {% if immersive_layout and feature_product != blank %}
+              {% render 'lv-home-feature-product', product: feature_product, section_id: section.id, block_id: block.id %}
             {% endif %}
           </div>
         {% endfor %}
@@ -68,7 +111,18 @@
         <div class="lv-hero__controls lv-v6-hero-controls" data-lv-hero-controls hidden>
           <button type="button" class="lv-icon-button" data-lv-hero-previous aria-label="{{ 'accessibility.slideshow_previous' | t }}" aria-controls="lv-hero-track-{{ section.id }}">{% render 'lv-icon', name: 'left' %}</button>
           <div class="lv-hero__dots">
-            {% for block in section.blocks limit: visible_slides %}<button type="button" data-lv-hero-go="{{ forloop.index0 }}" aria-label="{{ forloop.index }}: {{ block.settings.heading | strip_newlines | escape }}" aria-controls="lv-hero-track-{{ section.id }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"><span></span></button>{% endfor %}
+            {% for block in section.blocks limit: visible_slides %}
+              <button type="button" data-lv-hero-go="{{ forloop.index0 }}" aria-label="{{ forloop.index }}: {{ block.settings.heading | escape }}" aria-controls="lv-hero-track-{{ section.id }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+                <span></span>
+                {% if immersive_layout %}
+                  {% assign thumb = block.settings.image | default: block.settings.mobile_image | default: block.settings.collection.image | default: block.settings.collection.products.first.featured_image %}
+                  {% if thumb != blank %}
+                    {{ thumb | image_url: width: 128 | image_tag: widths: '64, 96, 128', sizes: '64px', loading: 'lazy', alt: '', class: 'lv-home-hero__thumb' }}
+                  {% endif %}
+                  <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" class="lv-home-hero__progress"><circle cx="32" cy="32" r="31" pathLength="1" /></svg>
+                {% endif %}
+              </button>
+            {% endfor %}
           </div>
           <button type="button" class="lv-icon-button" data-lv-hero-next aria-label="{{ 'accessibility.slideshow_next' | t }}" aria-controls="lv-hero-track-{{ section.id }}">{% render 'lv-icon', name: 'arrow' %}</button>
           {% if section.settings.autoplay %}<button type="button" class="lv-icon-button lv-hero__pause" data-lv-hero-pause aria-label="{{ 'accessibility.slideshow_pause' | t }}" data-play-label="{{ 'accessibility.slideshow_play' | t | escape }}" data-pause-label="{{ 'accessibility.slideshow_pause' | t | escape }}" aria-pressed="false"><span data-lv-pause-icon aria-hidden="true">Ⅱ</span></button>{% endif %}
@@ -259,6 +313,12 @@
           "id": "collection",
           "label": "Featured collection",
           "info": "Used for the link and product imagery when no campaign image is selected."
+        },
+        {
+          "type": "product",
+          "id": "featured_product",
+          "label": "Product shown with this campaign",
+          "info": "When empty, uses an available product from the featured collection."
         },
         {
           "type": "range",

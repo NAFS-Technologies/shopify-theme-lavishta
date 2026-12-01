@@ -11,6 +11,38 @@
   "type": "header",
   "name": "t:names.header",
   "sections": {
+    "lv_store_announcements": {
+      "type": "lv-campaign-bar",
+      "blocks": {
+        "delivery": {
+          "type": "message",
+          "settings": {
+            "text": "Free standard delivery on eligible orders of ৳3,000 or more in Bangladesh.",
+            "link": "/policies/shipping-policy",
+            "starts_at": "",
+            "ends_at": ""
+          }
+        },
+        "campaigns": {
+          "type": "message",
+          "settings": {
+            "text": "Explore Lavishta’s skincare, makeup, hair and body edits.",
+            "link": "/pages/campaigns",
+            "starts_at": "",
+            "ends_at": ""
+          }
+        }
+      },
+      "block_order": [
+        "delivery",
+        "campaigns"
+      ],
+      "settings": {
+        "single_message": true,
+        "autoplay": false,
+        "interval": 8
+      }
+    },
     "header_section": {
       "type": "header",
       "blocks": {
@@ -29,6 +61,8 @@
           "static": true,
           "settings": {
             "menu": "main-menu",
+            "background_color": "{{ settings.color_palette.background }}",
+            "text_color": "",
             "type_font_primary_size": "0.875rem",
             "menu_font_style": "inverse",
             "type_font_primary_link": "body",
@@ -38,17 +72,21 @@
             "featured_collections_aspect_ratio": "16 / 9",
             "image_border_radius": 0,
             "navigation_bar": false,
+            "background_color_navigation_bar": "{{ settings.color_palette.background }}",
+            "text_color_navigation_bar": "",
             "drawer_accordion": false,
             "drawer_accordion_expand_first": false,
-            "drawer_dividers": false
+            "drawer_dividers": false,
+            "drawer_divider_color": ""
           },
           "blocks": {}
         }
       },
       "settings": {
-        "logo_position": "left",
+        "logo_position": "center",
         "menu_position": "left",
-        "menu_row": "bottom",
+        "menu_row": "top",
+        "customer_account_menu": "customer-account-main-menu",
         "show_search": true,
         "search_position": "right",
         "search_row": "top",
@@ -60,48 +98,35 @@
         "localization_position": "right",
         "localization_row": "top",
         "section_width": "page-width",
-        "section_height": "compact",
+        "section_height": "standard",
         "enable_sticky_header": "always",
         "divider_width": 0,
         "divider_size": "page-width",
+        "divider_color": "",
         "border_width": 0,
-        "enable_transparent_header_home": false,
-        "enable_transparent_header_product": false,
-        "enable_transparent_header_collection": false,
+        "bottom_border_color": "",
         "actions_display_style": "icon",
+        "actions_font_size": "0.875rem",
+        "actions_font": "body",
+        "actions_text_case": "none",
+        "background_color_top": "",
+        "text_color_top": "",
+        "background_color_bottom": "",
+        "text_color_bottom": "",
         "bubble_style": "custom",
-        "bubble_background_color": "#D90063",
-        "bubble_text_color": "#FFFFFF"
+        "bubble_background_color": "#000000",
+        "bubble_text_color": "#ffffff",
+        "enable_transparent_header_home": true,
+        "home_inverse_logo": false,
+        "text_color_transparent_home": "#ffffff",
+        "enable_transparent_header_product": false,
+        "product_inverse_logo": false,
+        "text_color_transparent_product": "",
+        "enable_transparent_header_collection": false,
+        "collection_inverse_logo": false,
+        "text_color_transparent_collection": "",
+        "enable_transparent_header_directory": true
       }
-    },
-    "lv_store_announcements": {
-      "type": "lv-campaign-bar",
-      "settings": {
-        "autoplay": false,
-        "interval": 8,
-        "single_message": true
-      },
-      "blocks": {
-        "delivery": {
-          "type": "message",
-          "settings": {
-            "text": "Free standard delivery on eligible orders of ৳3,000 or more in Bangladesh.",
-            "link": "/policies/shipping-policy"
-          }
-        },
-        "campaigns": {
-          "type": "message",
-          "settings": {
-            "text": "Explore Lavishta’s skincare, makeup, hair and body edits.",
-            "link": "/pages/campaigns"
-          }
-        }
-      },
-      "block_order": [
-        "delivery",
-        "campaigns"
-      ],
-      "disabled": true
     }
   },
   "order": [

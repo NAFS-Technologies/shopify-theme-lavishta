@@ -1,35 +1,93 @@
 {% liquid
+  assign heading_key = 'content.search'
+  if search.performed and search.terms != blank
+    assign heading_key = 'content.search_results'
+    assign search_summary = 'accessibility.search_results_count' | t: count: search.results_count, query: search.terms
+  endif
   if section.settings.background_color != blank
     render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
   endif
 %}
 
 <div
-  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  class="section-background lv-search-head-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
 ></div>
-<div class="section section--page-width{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}">
+{% if settings.lv_breadcrumbs %}{% render 'lv-breadcrumbs', search_summary: search_summary %}{% endif %}
+<div class="section section--full-width lv-search-section-head{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}">
   <div
     class="spacing-style search-page__header lv-retail-search lv-page-search-head"
+    data-lv-search-alignment="{{ section.settings.alignment }}"
     style="
       --horizontal-alignment: {{ section.settings.alignment }};
       {% render 'spacing-style', settings: section.settings %}
     "
   >
-    {% assign heading_text = 'content.search' | t %}
-
-    {% if search.performed %}
-      {% assign heading_text = 'content.search_results' | t %}
-    {% endif %}
-
     {% capture heading_text %}
-      <h1>{{ heading_text }}</h1>
+      <h1>{{ heading_key | t }}</h1>
     {% endcapture %}
 
-    <div class="lv-page-search-heading">{% content_for 'block', id: 'heading', type: '_heading', text: heading_text %}{% if search.performed %}<p class="lv-page-search-query">{% if request.locale.iso_code == 'bn' %}অনুসন্ধান{% else %}Results for{% endif %} <strong>“{{ search.terms | escape }}”</strong></p>{% endif %}</div>
-    <div class="lv-page-search-field">{% content_for 'block', id: 'search', type: '_search-input' %}</div>
-    {% unless search.performed %}<nav class="lv-page-search-discover" aria-label="{{ 'lavishta.navigation.discover' | t }}"><a href="{{ routes.all_products_collection_url }}?sort_by=best-selling">{{ 'lavishta.navigation.bestsellers' | t }}</a><a href="{{ routes.all_products_collection_url }}?sort_by=created-descending">{{ 'lavishta.navigation.new' | t }}</a>{% if settings.lv_brands_page != blank %}<a href="{{ settings.lv_brands_page.url }}">{{ 'lavishta.navigation.brands' | t }}</a>{% endif %}</nav>{% endunless %}
+    <lv-search-heading class="lv-page-search-heading">
+      {% content_for 'block', id: 'heading', type: '_heading', text: heading_text %}
+      {% if settings.lv_breadcrumbs == false and search_summary != blank %}
+        <p class="lv-page-search-summary" data-lv-search-summary-text role="status">{{ search_summary | escape_once }}</p>
+      {% endif %}
+    </lv-search-heading>
+    <div class="lv-page-search-field">
+      {% content_for 'block', id: 'search', type: '_search-input' %}
+    </div>
+    {% unless search.performed %}
+      <nav class="lv-page-search-discover" aria-label="{{ 'lavishta.navigation.discover' | t }}">
+        {% render 'lv-search-shortcuts' %}
+      </nav>
+    {% endunless %}
   </div>
 </div>
+
+{% stylesheet %}
+  .lv-page-search-heading {
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .lv-page-search-heading h1 {
+    overflow-wrap: anywhere;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  class LavishtaSearchHeading extends HTMLElement {
+    #observer;
+
+    connectedCallback() {
+      const main = this.closest('main');
+      const summary = main?.querySelector('[data-lv-search-summary-text]');
+      const selector = 'results-list[data-lv-search-summary]';
+      const section = main?.querySelector(selector)?.closest('.shopify-section');
+      if (!summary || !section) return;
+
+      // Observe the native results fragment, including when filters leave no product cards.
+      const refresh = () => {
+        const label = section.querySelector(selector)?.dataset.lvSearchSummary;
+        if (label && summary.textContent !== label) summary.textContent = label;
+      };
+      this.#observer = new MutationObserver(refresh);
+      this.#observer.observe(section, {
+        attributes: true,
+        attributeFilter: ['data-lv-search-summary'],
+        childList: true,
+        subtree: true,
+      });
+      refresh();
+    }
+
+    disconnectedCallback() {
+      this.#observer?.disconnect();
+    }
+  }
+
+  if (!customElements.get('lv-search-heading')) customElements.define('lv-search-heading', LavishtaSearchHeading);
+{% endjavascript %}
 
 {% schema %}
 {
@@ -53,7 +111,7 @@
           "label": "t:options.direction_end"
         }
       ],
-      "default": "flex-start"
+      "default": "center"
     },
     {
       "type": "color",

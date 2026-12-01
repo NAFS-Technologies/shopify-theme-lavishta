@@ -1,36 +1,177 @@
-{% assign footer_brand_name = settings.lv_wordmark | default: shop.name %}
+{% liquid
+  assign footer_brand_name = settings.lv_wordmark | default: shop.name
+  assign form_id = 'lv-newsletter-' | append: section.id
+  assign store_url = settings.lv_store_page.url | remove_first: request.origin
+  assign account_url = routes.account_url | remove_first: request.origin
+  assign search_url = routes.search_url | remove_first: request.origin
+  assign instagram_in_gallery = false
+  if section.settings.instagram != blank and section.blocks.size > 0
+    assign instagram_in_gallery = true
+  endif
+%}
 <div class="lv-footer lv-retail-footer lv-page-footer">
-<div class="lv-container lv-page-footer-services">
-  {% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">{% render 'lv-icon', name: 'account' %}<span><strong>{% if request.locale.iso_code == 'bn' %}আপনার অর্ডার{% else %}Your orders{% endif %}</strong><small>{{ 'lavishta.navigation.account' | t }}</small></span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
-  {% if shop.shipping_policy != blank %}<a href="{{ shop.shipping_policy.url }}">{% render 'lv-icon', name: 'truck' %}<span><strong>{{ 'lavishta.footer.delivery' | t }}</strong><small>{% if request.locale.iso_code == 'bn' %}ডেলিভারি নীতি{% else %}Shipping information{% endif %}</small></span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
-  {% if shop.refund_policy != blank %}<a href="{{ shop.refund_policy.url }}">{% render 'lv-icon', name: 'check' %}<span><strong>{{ 'lavishta.footer.returns' | t }}</strong><small>{% if request.locale.iso_code == 'bn' %}রিটার্ন নীতি{% else %}Return policy{% endif %}</small></span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
-  {% if settings.lv_store_page != blank %}<a href="{{ settings.lv_store_page.url }}">{% render 'lv-icon', name: 'pin' %}<span><strong>{{ 'lavishta.navigation.visit' | t }}</strong><small>{% if request.locale.iso_code == 'bn' %}স্টোরের তথ্য{% else %}Store information{% endif %}</small></span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
-</div>
-{% if section.settings.newsletter %}
-  <div class="lv-newsletter">
-    <div class="lv-container lv-newsletter-inner">
-      <div><h2 class="lv-heading">{{ section.settings.newsletter_heading | escape }}</h2><p>{{ section.settings.newsletter_text | escape }}</p></div>
-      {% assign form_id = 'lv-newsletter-' | append: section.id %}
-      {% form 'customer', id: form_id %}
-        <input type="hidden" name="contact[tags]" value="newsletter">
-        <label class="visually-hidden" for="lv-email-{{ section.id }}">{{ 'lavishta.footer.email' | t }}</label>
-        <div class="lv-newsletter-row"><input id="lv-email-{{ section.id }}" name="contact[email]" type="email" value="{{ form.email | escape }}" autocomplete="email" placeholder="{{ 'lavishta.footer.email' | t }}" required {% if form.errors %}aria-invalid="true" aria-describedby="lv-newsletter-feedback-{{ section.id }}"{% endif %}><button class="lv-button" type="submit">{{ 'lavishta.footer.subscribe' | t }}</button></div>
-        {% if form.posted_successfully? %}<p class="lv-form-feedback" role="status">{{ 'lavishta.footer.subscribed' | t }}</p>{% endif %}
-        {% if form.errors %}<div id="lv-newsletter-feedback-{{ section.id }}" class="lv-form-feedback" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
-        {% if shop.privacy_policy != blank %}<p><a href="{{ shop.privacy_policy.url }}">{{ 'lavishta.footer.privacy' | t }}</a></p>{% endif %}
-      {% endform %}
-    </div>
-  </div>
-{% endif %}
+  <div class="lv-purevea-footer__inner">
+    {% if section.settings.newsletter %}
+      <div class="lv-newsletter lv-purevea-footer__newsletter">
+        <div class="lv-newsletter-inner">
+          <div>
+            <h2>{{ section.settings.newsletter_heading | escape }}</h2>
+            {% if section.settings.newsletter_text != blank %}
+              <p>{{ section.settings.newsletter_text | escape }}</p>
+            {% endif %}
+          </div>
+          {% form 'customer', id: form_id %}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <label class="visually-hidden" for="lv-email-{{ section.id }}">{{ 'lavishta.footer.email' | t }}</label>
+            <div class="lv-newsletter-row">
+              <input
+                id="lv-email-{{ section.id }}"
+                name="contact[email]"
+                type="email"
+                value="{{ form.email | escape }}"
+                autocomplete="email"
+                placeholder="{{ 'lavishta.footer.email' | t }}"
+                required
+                {% if form.errors %}aria-invalid="true" aria-describedby="lv-newsletter-feedback-{{ section.id }}"{% endif %}
+              >
+              <button type="submit">
+                <span class="visually-hidden">{{ 'lavishta.footer.subscribe' | t }}</span>
+                {% render 'lv-icon', name: 'arrow' %}
+              </button>
+            </div>
+            {% if form.posted_successfully? %}
+              <p class="lv-form-feedback" role="status">{{ 'lavishta.footer.subscribed' | t }}</p>
+            {% endif %}
+            {% if form.errors %}
+              <div id="lv-newsletter-feedback-{{ section.id }}" class="lv-form-feedback" role="alert">{{ form.errors | default_errors }}</div>
+            {% endif %}
+            {% if shop.privacy_policy != blank %}
+              <p class="lv-newsletter-privacy"><a href="{{ shop.privacy_policy.url }}">{{ 'lavishta.footer.privacy' | t }}</a></p>
+            {% endif %}
+          {% endform %}
+        </div>
+      </div>
+    {% endif %}
 
-  <div class="lv-container">
-    <lv-footer-links class="lv-footer-top lv-page-footer-directory" data-collapse="{{ settings.lv_footer_collapse }}">
-      <div class="lv-footer-intro"><a class="lv-wordmark" href="{{ routes.root_url }}">{% if settings.logo != blank %}{{ settings.logo | image_url: width: 320 | image_tag: widths: '160, 320', sizes: '160px', alt: footer_brand_name, loading: 'lazy' }}{% else %}{{ footer_brand_name | escape }}{% endif %}</a><p class="lv-footer-description">{{ section.settings.description | escape }}</p><div class="lv-social-links">{% if section.settings.instagram != blank %}<a href="{{ section.settings.instagram }}" rel="noopener" target="_blank">Instagram</a>{% endif %}{% if section.settings.facebook != blank %}<a href="{{ section.settings.facebook }}" rel="noopener" target="_blank">Facebook</a>{% endif %}</div></div>
-      <details class="lv-footer-group" open><summary>{{ 'lavishta.footer.discover' | t }}{% render 'lv-icon', name: 'chevron' %}</summary><ul role="list">{% if section.settings.shop_menu.links.size > 0 %}{% for link in section.settings.shop_menu.links %}<li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>{% endfor %}{% else %}<li><a href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a></li><li><a href="{{ routes.all_products_collection_url }}?sort_by=created-descending">{{ 'lavishta.navigation.new' | t }}</a></li><li><a href="{{ routes.all_products_collection_url }}?sort_by=best-selling">{{ 'lavishta.navigation.bestsellers' | t }}</a></li>{% if settings.lv_brands_page != blank %}<li><a href="{{ settings.lv_brands_page.url }}">{{ 'lavishta.navigation.brands' | t }}</a></li>{% endif %}{% endif %}</ul></details>
-      <details class="lv-footer-group" open><summary>{{ 'lavishta.footer.help' | t }}{% render 'lv-icon', name: 'chevron' %}</summary><ul role="list">{% for link in section.settings.help_menu.links %}<li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>{% endfor %}{% if shop.shipping_policy != blank %}<li><a href="{{ shop.shipping_policy.url }}">{{ 'lavishta.footer.delivery' | t }}</a></li>{% endif %}{% if shop.refund_policy != blank %}<li><a href="{{ shop.refund_policy.url }}">{{ 'lavishta.footer.returns' | t }}</a></li>{% endif %}{% if shop.customer_accounts_enabled %}<li><a href="{{ routes.account_url }}">{{ 'lavishta.navigation.account' | t }}</a></li>{% endif %}<li><a href="{{ routes.search_url }}">{{ 'lavishta.navigation.search' | t }}</a></li></ul>{% render 'lv-account-discovery' %}</details>
-      <details class="lv-footer-group" open><summary>{{ section.settings.store_heading | escape }}{% render 'lv-icon', name: 'chevron' %}</summary><div class="lv-footer-contact">{{ section.settings.store_text | escape | newline_to_br }}{% if section.settings.contact_email != blank %}<p><a href="mailto:{{ section.settings.contact_email | escape }}">{{ section.settings.contact_email | escape }}</a></p>{% endif %}{% if settings.lv_store_page != blank %}<p><a href="{{ settings.lv_store_page.url }}">{{ 'lavishta.navigation.visit' | t }}</a></p>{% endif %}</div></details>
-    </lv-footer-links>
-    <div class="lv-footer-bottom"><p>&copy; {{ 'now' | date: '%Y' }} {{ footer_brand_name | escape }}.</p><div class="lv-footer-policies">{% for policy in shop.policies %}{% if policy != blank %}<a href="{{ policy.url }}">{{ policy.title | escape }}</a>{% endif %}{% endfor %}</div>{% if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 %}<ul class="lv-payment-icons" role="list" aria-label="{{ 'lavishta.footer.payments' | t }}">{% for payment in shop.enabled_payment_types %}<li>{{ payment | payment_type_svg_tag }}</li>{% endfor %}</ul>{% endif %}</div>
+    <div class="lv-purevea-footer__main">
+      <lv-footer-links class="lv-footer-top lv-page-footer-directory" data-collapse="{{ settings.lv_footer_collapse }}">
+        <details class="lv-footer-group" open>
+          <summary>{{ 'lavishta.footer.discover' | t }}{% render 'lv-icon', name: 'plus' %}</summary>
+          <ul role="list">
+            {% if section.settings.shop_menu.links.size > 0 %}
+              {% for link in section.settings.shop_menu.links %}
+                <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+              {% endfor %}
+            {% else %}
+              <li><a href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a></li>
+              <li><a href="{{ routes.all_products_collection_url }}?sort_by=created-descending">{{ 'lavishta.navigation.new' | t }}</a></li>
+              <li><a href="{{ routes.all_products_collection_url }}?sort_by=best-selling">{{ 'lavishta.navigation.bestsellers' | t }}</a></li>
+              {% if settings.lv_brands_page != blank %}
+                <li><a href="{{ settings.lv_brands_page.url }}">{{ 'lavishta.navigation.brands' | t }}</a></li>
+              {% endif %}
+            {% endif %}
+          </ul>
+        </details>
+        <details class="lv-footer-group" open>
+          <summary>{{ section.settings.store_heading | escape }}{% render 'lv-icon', name: 'plus' %}</summary>
+          <div class="lv-footer-contact">
+            {{ section.settings.store_text | escape | newline_to_br }}
+            {% if section.settings.contact_email != blank %}
+              <p><a href="mailto:{{ section.settings.contact_email | escape }}">{{ section.settings.contact_email | escape }}</a></p>
+            {% endif %}
+            {% if settings.lv_store_page != blank %}
+              <p><a href="{{ settings.lv_store_page.url }}">{{ 'lavishta.navigation.visit' | t }}</a></p>
+            {% endif %}
+          </div>
+        </details>
+        <details class="lv-footer-group" open>
+          <summary>{{ 'lavishta.footer.help' | t }}{% render 'lv-icon', name: 'plus' %}</summary>
+          <ul role="list">
+            {% assign has_account_link = false %}
+            {% assign has_search_link = false %}
+            {% for link in section.settings.help_menu.links %}
+              {% assign destination = link.url | remove_first: request.origin %}
+              {% if store_url != blank and destination == store_url %}
+                {% continue %}
+              {% endif %}
+              {% if destination == account_url %}{% assign has_account_link = true %}{% endif %}
+              {% if destination == search_url %}{% assign has_search_link = true %}{% endif %}
+              <li><a href="{{ link.url | escape }}">{{ link.title | escape }}</a></li>
+            {% endfor %}
+            {% if shop.customer_accounts_enabled and has_account_link == false %}
+              <li><a href="{{ routes.account_url }}">{{ 'lavishta.navigation.account' | t }}</a></li>
+            {% endif %}
+            {% unless has_search_link %}<li><a href="{{ routes.search_url }}">{{ 'lavishta.navigation.search' | t }}</a></li>{% endunless %}
+            {% render 'lv-account-discovery', links_only: true %}
+          </ul>
+        </details>
+      </lv-footer-links>
+
+      {% if section.blocks.size > 0 %}
+        <div class="lv-purevea-footer__gallery">
+          <div class="lv-purevea-footer__photos">
+            {% for block in section.blocks %}
+              {% liquid
+                assign linked_collection = block.settings.collection
+                assign tile_image = block.settings.image | default: linked_collection.featured_image | default: linked_collection.products.first.featured_image
+              %}
+              {% if tile_image != blank %}
+                <div {{ block.shopify_attributes }}>
+                  {% if linked_collection != blank %}
+                    <a href="{{ linked_collection.url }}" aria-label="{{ linked_collection.title | escape }}">
+                  {% endif %}
+                  {{ tile_image | image_url: width: 640 | image_tag: widths: '160, 320, 480, 640', sizes: '(min-width: 750px) 14vw, 30vw', loading: 'lazy', alt: '' }}
+                  {% if linked_collection != blank %}</a>{% endif %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% if instagram_in_gallery %}
+            <a class="lv-purevea-footer__instagram" href="{{ section.settings.instagram | escape }}" rel="noopener" target="_blank" aria-label="Instagram">
+              <span class="lv-purevea-footer__instagram-track" aria-hidden="true">
+                {% for group in (1..2) %}
+                  <span class="lv-purevea-footer__instagram-group">
+                    {% for label in (1..3) %}
+                      {% render 'lv-icon', name: 'sparkle' %}
+                      <span>Instagram</span>
+                    {% endfor %}
+                  </span>
+                {% endfor %}
+              </span>
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div
+      class="lv-purevea-footer__wordmark"
+      aria-hidden="true"
+      data-wordmark="{{ footer_brand_name | escape }}"
+      style="--lv-footer-wordmark-length: {{ footer_brand_name.size | at_least: 8 }};"
+    ></div>
+    {% if section.settings.description != blank %}
+      <p class="lv-footer-description">{{ section.settings.description | escape }}</p>
+    {% endif %}
+    {% if section.settings.facebook != blank or section.settings.instagram != blank and instagram_in_gallery == false %}
+      <div class="lv-social-links">
+        {% if section.settings.instagram != blank and instagram_in_gallery == false %}<a href="{{ section.settings.instagram | escape }}" rel="noopener" target="_blank">Instagram</a>{% endif %}
+        {% if section.settings.facebook != blank %}<a href="{{ section.settings.facebook }}" rel="noopener" target="_blank">Facebook</a>{% endif %}
+      </div>
+    {% endif %}
+    <div class="lv-footer-bottom">
+      <p>&copy; {{ 'now' | date: '%Y' }} {{ footer_brand_name | escape }}.</p>
+      <div class="lv-footer-policies">
+        {% for policy in shop.policies %}
+          {% if policy != blank %}<a href="{{ policy.url }}">{{ policy.title | escape }}</a>{% endif %}
+        {% endfor %}
+      </div>
+      {% if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 %}
+        <ul class="lv-payment-icons" role="list" aria-label="{{ 'lavishta.footer.payments' | t }}">
+          {% for payment in shop.enabled_payment_types %}<li>{{ payment | payment_type_svg_tag }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </div>
   </div>
 </div>
 {% schema %}
@@ -50,6 +191,17 @@
     {"type":"url","id":"instagram","label":"Instagram URL"},
     {"type":"url","id":"facebook","label":"Facebook URL"},
     {"type":"checkbox","id":"show_payment_icons","label":"Show enabled payment methods","default":true}
+  ],
+  "max_blocks": 3,
+  "blocks": [
+    {
+      "type": "gallery_image",
+      "name": "Collection image",
+      "settings": [
+        {"type":"collection","id":"collection","label":"Collection"},
+        {"type":"image_picker","id":"image","label":"Image","info":"Uses the collection image when blank."}
+      ]
+    }
   ],
   "presets": [{"name":"Lavishta footer"}]
 }

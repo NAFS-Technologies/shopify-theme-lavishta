@@ -74,10 +74,10 @@ export const viewTransition = {
 
 /**
  * Functions to run when a view transition of a given type is started
- * @type {{ [key: string]: () => Promise<(() => void) | undefined> }}
+ * @type {{ [key: string]: () => (() => void) | undefined }}
  */
 const viewTransitionTypes = {
-  'product-grid': async () => {
+  'product-grid': () => {
     const grid = document.querySelector('.product-grid');
     const productCards = /** @type {HTMLElement[]} */ ([
       ...document.querySelectorAll('.product-grid .product-grid__item'),
@@ -85,37 +85,35 @@ const viewTransitionTypes = {
 
     if (!grid || !productCards.length) return;
 
-    await new Promise((resolve) =>
-      requestIdleCallback(() => {
-        const cardsToAnimate = getCardsToAnimate(grid, productCards);
+    const cardsToAnimate = getCardsToAnimate(grid, productCards);
+    if (!cardsToAnimate) return;
 
-        productCards.forEach((card, index) => {
-          if (index < cardsToAnimate) {
-            card.style.setProperty('view-transition-name', `product-card-${card.dataset.productId}`);
-          } else {
-            card.style.setProperty('content-visibility', 'hidden');
-          }
-        });
+    const restoreCards = productCards.map((card, index) => {
+      const animate = index < cardsToAnimate;
+      const property = animate ? 'view-transition-name' : 'content-visibility';
+      const previousValue = card.style.getPropertyValue(property);
+      const previousPriority = card.style.getPropertyPriority(property);
+      card.style.setProperty(property, animate ? `product-card-${card.dataset.productId}` : 'hidden');
+      return () => card.style.setProperty(property, previousValue, previousPriority);
+    });
 
-        resolve(null);
-      })
-    );
-
-    return () =>
-      productCards.forEach((card) => {
-        card.style.removeProperty('view-transition-name');
-        card.style.removeProperty('content-visibility');
-      });
+    return () => restoreCards.forEach((restore) => restore());
   },
 };
 
+/** @type {(() => void) | undefined} */
+let cleanupActiveTransition;
+
 /**
  * Starts a view transition
- * @param {() => void} callback The callback to call when the view transition starts
+ * @param {() => void | Promise<void>} callback The callback to call when the view transition starts
  * @param {string[]} [types] The types of view transition to use
  * @returns {Promise<void>} A promise that resolves when the view transition finishes
  */
-export function startViewTransition(callback, types) {
+export async function startViewTransition(callback, types = []) {
+  // The next snapshot needs the grid's actual styles, even if a prior animation is still finishing.
+  cleanupActiveTransition?.();
+
   // Check if the API is supported and transitions are desired
   if (
     !supportsViewTransitions() ||
@@ -123,36 +121,41 @@ export function startViewTransition(callback, types) {
     prefersReducedMotion() ||
     shouldDisableCrossDocumentViewTransitions()
   ) {
-    return Promise.resolve(callback());
+    return callback();
   }
 
-  // eslint-disable-next-line no-async-promise-executor
-  return new Promise(async (resolve) => {
-    let cleanupFunctions = [];
+  const cleanupFunctions = [];
+  const cleanup = () => {
+    for (const restore of cleanupFunctions.splice(0)) restore();
+    if (cleanupActiveTransition === cleanup) cleanupActiveTransition = undefined;
+  };
+  cleanupActiveTransition = cleanup;
 
-    if (types) {
-      for (const type of types) {
-        if (viewTransitionTypes[type]) {
-          const cleanupFunction = await viewTransitionTypes[type]();
-          if (cleanupFunction) cleanupFunctions.push(cleanupFunction);
-        }
-      }
+  /** @type {Promise<void> | undefined} */
+  let current;
+
+  try {
+    for (const type of types) {
+      const restore = viewTransitionTypes[type]?.();
+      if (restore) cleanupFunctions.push(restore);
     }
 
     const transition = document.startViewTransition(callback);
+    for (const type of types) transition.types?.add(type);
 
-    if (!viewTransition.current) {
-      viewTransition.current = transition.finished;
-    }
+    // Native start and update promises also reject when a transition is skipped or fails.
+    // Report updater failures through finished once, where callers await them.
+    transition.ready.catch(() => {});
+    transition.updateCallbackDone.catch(() => {});
 
-    if (types) types.forEach((type) => transition.types.add(type));
-
-    transition.finished.then(() => {
-      viewTransition.current = undefined;
-      cleanupFunctions.forEach((cleanupFunction) => cleanupFunction());
-      resolve();
-    });
-  });
+    // Waiters such as slideshows can resume even if the transition's updater rejects.
+    current = transition.finished.catch(() => {});
+    viewTransition.current = current;
+    await transition.finished;
+  } finally {
+    cleanup();
+    if (current && viewTransition.current === current) viewTransition.current = undefined;
+  }
 }
 
 /**
@@ -822,7 +825,9 @@ export function setHeaderMenuStyle() {
     window.requestAnimationFrame(() => {
       const overflowList = headerComponent?.querySelector('overflow-list');
       const hasReachedMinimum = overflowList && overflowList.hasAttribute('minimum-reached');
-      headerComponent.dataset.menuStyle = isTouchDevice() || hasReachedMinimum ? 'drawer' : 'menu';
+      const editorial = headerComponent.hasAttribute('data-lv-navigation') && document.body.classList.contains('lv-purevea');
+      const useDrawer = editorial ? matchMedia('(hover: none)').matches : isTouchDevice();
+      headerComponent.dataset.menuStyle = useDrawer || hasReachedMinimum ? 'drawer' : 'menu';
     });
   }
 }

@@ -78,6 +78,7 @@
   # product.selected_variant is automatically set in filtered collection, filtered search and some unfiltered search contexts based on result relevance.
   # Applying a filter updates the displayed image, so a swatch can help communicate the change.
   assign allow_preselection = false
+  assign escaped_comma = '%5C%2C' | url_decode
 
   if product_resource.selected_variant or has_option_selected
     assign allow_preselection = true
@@ -185,7 +186,7 @@
                   type="radio"
                   name="{{ product_option.name | escape }}-{{ product_resource.id }}-swatch"
                   value="{{ product_option_value | escape }}"
-                  aria-label="{{ product_option_value.name }}"
+                  aria-label="{{ product_option_value.name | replace: escaped_comma, ', ' | escape }}"
                   data-input-id="{{ product_option.position }}-{{ forloop.index0 }}"
                   data-option-name="{{ product_option.name | escape }}"
                   data-option-media-id="{{ featured_media.id }}"

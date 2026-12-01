@@ -50,16 +50,23 @@ test('keyboard state reacts only to mobile text entry and a shrunken visual view
   const {dom,doc,win,media}=fixture('<input type="search"><button type="button">Close</button>');
   try {
     let listener;
-    const viewport={height:win.innerHeight,addEventListener(type,callback){if(type==='resize')listener=callback;}};
+    const viewport={height:win.innerHeight,scale:1,offsetTop:0,addEventListener(type,callback){if(type==='resize')listener=callback;}};
     Object.defineProperty(win,'visualViewport',{value:viewport});
     initMobileExperience(doc,win);
     doc.querySelector('input').focus();
     assert.equal(doc.body.hasAttribute('data-lv-keyboard-open'),false);
     viewport.height=win.innerHeight-220;
+    viewport.offsetTop=12;
     listener();
     assert.equal(doc.body.hasAttribute('data-lv-keyboard-open'),true);
+    assert.equal(doc.body.style.getPropertyValue('--lv-visible-height'),viewport.height+'px');
+    assert.equal(doc.body.style.getPropertyValue('--lv-visible-top'),'12px');
     doc.querySelector('button').focus();
     assert.equal(doc.body.hasAttribute('data-lv-keyboard-open'),false);
+    assert.equal(doc.body.style.getPropertyValue('--lv-visible-height'),viewport.height+'px');
+    viewport.scale=1.5;listener();
+    assert.equal(doc.body.style.getPropertyValue('--lv-visible-height'),'');
+    viewport.scale=1;
     media.matches=false;doc.querySelector('input').focus();listener();
     assert.equal(doc.body.hasAttribute('data-lv-keyboard-open'),false);
   }finally{dom.window.close();}

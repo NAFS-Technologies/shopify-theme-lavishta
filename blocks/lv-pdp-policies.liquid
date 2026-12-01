@@ -1,0 +1,31 @@
+{% liquid
+  assign shipping_label = 'Shipping policy'
+  assign returns_label = 'Returns policy'
+  assign cards_label = 'Shipping and returns'
+  if request.locale.iso_code == 'bn'
+    assign shipping_label = 'ডেলিভারি নীতি'
+    assign returns_label = 'রিটার্ন নীতি'
+    assign cards_label = 'ডেলিভারি ও রিটার্ন'
+  endif
+%}
+
+{% if shop.shipping_policy.url != blank or shop.refund_policy.url != blank %}
+  <nav class="lv-pdp-policy-cards" aria-label="{{ cards_label | escape }}" {{ block.shopify_attributes }}>
+    {% if shop.shipping_policy.url != blank %}
+      <a href="{{ shop.shipping_policy.url }}">{% render 'lv-icon', name: 'truck' %}{{ shipping_label | escape }}</a>
+    {% endif %}
+    {% if shop.refund_policy.url != blank %}
+      <a href="{{ shop.refund_policy.url }}">{% render 'lv-icon', name: 'left' %}{{ returns_label | escape }}</a>
+    {% endif %}
+  </nav>
+{% elsif request.design_mode %}
+  <p class="lv-editor-note" {{ block.shopify_attributes }}>Publish a shipping or returns policy in Shopify to show these links.</p>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Shipping and returns",
+  "tag": null,
+  "presets": [{ "name": "Shipping and returns" }]
+}
+{% endschema %}

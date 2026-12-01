@@ -1,9 +1,16 @@
-{% assign configured_count = 0 %}
+{% liquid
+  assign configured_count = 0
+  assign playback_unavailable = 'This video couldn’t play.'
+  if request.locale.iso_code == 'bn'
+    assign playback_unavailable = 'ভিডিওটি চালানো যায়নি।'
+  endif
+%}
 {% for block in section.blocks %}
   {% if block.settings.video != blank and block.settings.product != blank %}{% assign configured_count = configured_count | plus: 1 %}{% endif %}
 {% endfor %}
 {% if configured_count > 0 or request.design_mode %}
-<section class="lv-container lv-section lv-video-section" aria-labelledby="lv-video-{{ section.id }}">
+<script src="{{ 'lavishta-shoppable-video.js' | asset_url }}" type="module"></script>
+<section class="lv-container lv-section lv-video-section" aria-labelledby="lv-video-{{ section.id }}" data-lv-shoppable-videos>
   <div class="lv-section-heading"><h2 id="lv-video-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2></div>
   <div class="lv-video-rail">
     {% for block in section.blocks %}
@@ -15,10 +22,25 @@
               {% for source in block.settings.video.sources %}<source src="{{ source.url | escape }}" type="{{ source.mime_type | escape }}">{% endfor %}
               {% if block.settings.captions != blank %}<track kind="captions" src="{{ block.settings.captions }}" srclang="{{ block.settings.language | escape }}" label="{{ block.settings.language | escape }}" default>{% endif %}
             </video>
+            <p class="lv-video-transcript" role="status" data-lv-video-status hidden>{{ playback_unavailable }}</p>
           {% else %}<p class="lv-editor-note">Select a Shopify-hosted video.</p>{% endif %}
           {% if block.settings.title != blank %}<h3>{{ block.settings.title | escape }}</h3>{% endif %}
-          {% if block.settings.transcript != blank %}<details class="lv-video-transcript"><summary>Transcript</summary><p>{{ block.settings.transcript | escape | newline_to_br }}</p></details>{% endif %}
-          {% if featured_product != blank %}<a class="lv-video-product" href="{{ featured_product.url }}">{% if featured_product.featured_image %}{{ featured_product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80, 160', sizes: '64px', alt: '' }}{% endif %}<span>{{ featured_product.title | escape }}<strong>{{ featured_product.price | money }}</strong></span></a>{% elsif request.design_mode %}<p class="lv-editor-note">Select a product to link.</p>{% endif %}
+          {% if block.settings.transcript != blank %}<details class="lv-video-transcript"><summary>{% if request.locale.iso_code == 'bn' %}ভিডিওর লিখিত বিবরণ{% else %}Transcript{% endif %}</summary><p>{{ block.settings.transcript | escape | newline_to_br }}</p></details>{% endif %}
+          {% if featured_product != blank %}
+            {% if template.suffix == 'lookbook' %}<div class="lv-video-product-row">{% endif %}
+            <a class="lv-video-product" href="{{ featured_product.url }}">
+              {% if featured_product.featured_image -%}
+                {{ featured_product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80, 160', sizes: '64px', alt: '' }}
+              {%- endif %}
+              <span>{{ featured_product.title | escape }}<strong>{{ featured_product.price | money }}</strong></span>
+            </a>
+            {% if template.suffix == 'lookbook' %}
+              {% render 'lv-lookbook-product-action', product: featured_product, appearance: 'bag' %}
+              </div>
+            {% endif %}
+          {% elsif request.design_mode %}
+            <p class="lv-editor-note">Select a product to link.</p>
+          {% endif %}
         </article>
       {% endif %}
     {% endfor %}

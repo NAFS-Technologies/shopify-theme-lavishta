@@ -1,18 +1,37 @@
+{% doc %}
+  Renders the storefront breadcrumb for the current page.
+  @param {string} [search_summary] - Result count and query shown on search pages.
+{% enddoc %}
+
 {%- liquid
   assign current_title = blank
   assign parent_title = blank
   assign parent_path = blank
+  assign current_url = canonical_url
   case request.page_type
     when 'product'
       assign current_title = product.title
-      if collection != blank
-        assign parent_title = collection.title
-        assign parent_path = collection.url
+      assign breadcrumb_collection = collection
+      if breadcrumb_collection == blank and product.collections.size == 1
+        assign breadcrumb_collection = product.collections.first
+      endif
+      if breadcrumb_collection != blank
+        assign parent_title = breadcrumb_collection.title
+        assign parent_path = breadcrumb_collection.url
       endif
     when 'collection'
       assign current_title = collection.title
     when 'page'
       assign current_title = page.title
+      if template.suffix == 'lookbook' and page.handle == 'campaigns'
+        assign parent_title = page.title
+        assign parent_path = page.url
+        assign current_title = 'Lookbook'
+        if request.locale.iso_code == 'bn'
+          assign current_title = 'লুকবুক'
+        endif
+        assign current_url = request.origin | append: page.url | append: '?view=lookbook'
+      endif
     when 'blog'
       assign current_title = blog.title
     when 'article'
@@ -20,7 +39,8 @@
       assign parent_title = blog.title
       assign parent_path = blog.url
     when 'search'
-      assign current_title = 'content.search_results' | t
+      assign search_title = 'content.search' | t
+      assign current_title = search_summary | default: search_title
   endcase
   assign root_title = 'lavishta.navigation.home' | t
   assign root_path = request.origin | append: routes.root_url
@@ -30,8 +50,14 @@
   <nav class="lv-container lv-breadcrumbs" aria-label="{% if request.locale.iso_code == 'bn' %}অবস্থান{% else %}Breadcrumb{% endif %}">
     <ol role="list">
       <li><a href="{{ routes.root_url }}">{{ root_title | escape }}</a></li>
-      {% if parent_title != blank and parent_path != blank %}<li><a href="{{ parent_path }}">{{ parent_title | escape }}</a></li>{% endif %}
-      <li aria-current="page"><span>{{ current_title | escape }}</span></li>
+      {% if request.page_type != 'search' and parent_title != blank and parent_path != blank %}<li><a href="{{ parent_path }}">{{ parent_title | escape }}</a></li>{% endif %}
+      <li aria-current="page">
+        {% if request.page_type == 'search' and search_summary != blank %}
+          <span data-lv-search-summary-text role="status">{{ search_summary | escape_once }}</span>
+        {% else %}
+          <span>{{ current_title | escape }}</span>
+        {% endif %}
+      </li>
     </ol>
   </nav>
   {% unless request.page_type == 'search' %}
@@ -39,7 +65,7 @@
       {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
         {"@type":"ListItem","position":1,"name":{{ root_title | json | replace: '</', '<\/' }},"item":{{ root_path | json | replace: '</', '<\/' }}},
         {% if parent_title != blank and parent_path != blank %}{"@type":"ListItem","position":2,"name":{{ parent_title | json | replace: '</', '<\/' }},"item":{{ parent_url | json | replace: '</', '<\/' }}},{% endif %}
-        {"@type":"ListItem","position":{% if parent_title != blank and parent_path != blank %}3{% else %}2{% endif %},"name":{{ current_title | json | replace: '</', '<\/' }},"item":{{ canonical_url | json | replace: '</', '<\/' }}}
+        {"@type":"ListItem","position":{% if parent_title != blank and parent_path != blank %}3{% else %}2{% endif %},"name":{{ current_title | json | replace: '</', '<\/' }},"item":{{ current_url | json | replace: '</', '<\/' }}}
       ]}
     </script>
   {% endunless %}

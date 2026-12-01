@@ -4,10 +4,21 @@
     {% assign selected_collection = block.settings.collection %}
     {% if selected_collection != blank %}
       {% assign count = count | plus: 1 %}
-      {% assign art = block.settings.image | default: selected_collection.image %}
+      {% assign art = block.settings.image | default: selected_collection.featured_image | default: selected_collection.products.first.featured_image %}
       <a class="lv-curated-edit" href="{{ selected_collection.url }}" {{ block.shopify_attributes }}>
-        {% if art != blank %}{{ art | image_url: width: 720 | image_tag: loading: 'lazy', widths: '240, 360, 480, 720', sizes: '(min-width: 990px) 25vw, 70vw', alt: '' }}{% endif %}
-        <div class="lv-page-edit-copy">{% if block.settings.category != blank %}<small>{{ block.settings.category | escape }}</small>{% endif %}<h3>{{ block.settings.title | default: selected_collection.title | escape }}</h3>{% if block.settings.description != blank %}<p>{{ block.settings.description | escape }}</p>{% endif %}<span>{{ 'actions.view_all' | t }} {% render 'lv-icon', name: 'chevron' %}</span></div>
+        {% if art != blank %}
+          <div class="lv-curated-edit__media">
+            {{ art | image_url: width: 900 | image_tag: loading: 'lazy', widths: '240, 360, 480, 720, 900', sizes: '(min-width: 1440px) 438px, (min-width: 750px) 31vw, calc(100vw - 32px)', alt: '' }}
+          </div>
+        {% endif %}
+        <div class="lv-page-edit-copy">
+          <div>
+            {% if block.settings.category != blank %}<small>{{ block.settings.category | escape }}</small>{% endif %}
+            <h3>{{ block.settings.title | default: selected_collection.title | escape }}</h3>
+            {% if block.settings.description != blank %}<p>{{ block.settings.description | escape }}</p>{% endif %}
+          </div>
+          <span class="lv-curated-edit__arrow" aria-hidden="true">{% render 'lv-icon', name: 'arrow' %}</span>
+        </div>
       </a>
     {% endif %}
   {% endfor %}

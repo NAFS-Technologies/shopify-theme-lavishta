@@ -1,3 +1,8 @@
+{% doc %}
+  Renders Shopify product pricing and the configured tax and shipping information.
+  @param {boolean} [lv_quick_shop] - Whether to show tax and shipping information in Quick Shop.
+{% enddoc %}
+
 {% render 'text-block-styles' %}
 
 {%- liquid
@@ -57,20 +62,27 @@
     show_sale_price_first: block_settings.show_sale_price_first
   %}
 
-  {% if block_settings.show_tax_info %}
-    <div class="tax-note">
-      {%- if cart.duties_included and cart.taxes_included -%}
-        {{ 'content.duties_and_taxes_included' | t }}
-      {%- elsif cart.taxes_included -%}
-        {{ 'content.taxes_included' | t }}
-      {%- elsif cart.duties_included -%}
-        {{ 'content.duties_included' | t }}
-      {%- endif -%}
+  {% if block_settings.show_tax_info or lv_quick_shop %}
+    {% if cart.duties_included or cart.taxes_included or shop.shipping_policy.body != blank %}
+      <div class="tax-note">
+        {%- if cart.duties_included and cart.taxes_included -%}
+          {{ 'content.duties_and_taxes_included' | t }}
+        {%- elsif cart.taxes_included -%}
+          {{ 'content.taxes_included' | t }}
+        {%- elsif cart.duties_included -%}
+          {{ 'content.duties_included' | t }}
+        {%- endif -%}
 
-      {%- if shop.shipping_policy.body != blank -%}
-        {{ 'content.shipping_policy' | t }}
-      {%- endif -%}
-    </div>
+        {%- if shop.shipping_policy.body != blank -%}
+          {%- if cart.duties_included or cart.taxes_included -%}{{ ' ' }}{%- endif -%}
+          {%- if shop.shipping_policy.url != blank -%}
+            {{ 'content.shipping_policy_html' | t: link: shop.shipping_policy.url }}
+          {%- else -%}
+            {{ 'content.shipping_policy' | t }}
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+    {% endif %}
   {% endif %}
 
   {%- if selected_variant != blank and block_settings.show_installments -%}

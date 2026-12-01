@@ -1,0 +1,22 @@
+{% doc %}
+  Featured destination card shared by the desktop and mobile menus.
+  @param {image} [image] - Merchant collection or campaign image
+  @param {boolean} [product_image] - Fit a product photo inside the tile rather than cropping it
+  @param {string} url - Collection or campaign destination
+  @param {string} title - Destination title
+  @param {number} [count] - Number of products in the collection
+{% enddoc %}
+<a class="lv-mega-feature--image lv-mega-tile{% if image == blank %} lv-mega-tile--text{% endif %}" href="{{ url | escape }}">
+  {% if image != blank %}
+    <div class="lv-mega-tile__media{% if product_image %} lv-mega-tile__media--product{% endif %}">
+      {{ image | image_url: width: 720 | image_tag: widths: '240, 360, 540, 720', sizes: '(min-width: 1440px) 312px, (min-width: 992px) 24vw, 285px', loading: 'lazy', alt: '' }}
+    </div>
+  {% endif %}
+  <div class="lv-mega-tile__label">
+    <span class="lv-mega-tile__text">
+      <strong>{{ title | escape }}</strong>
+      {% if count != nil %}<small>{{ 'content.item_count' | t: count: count }}</small>{% endif %}
+    </span>
+    <span class="lv-mega-tile__arrow" aria-hidden="true">{% render 'lv-icon', name: 'arrow' %}</span>
+  </div>
+</a>

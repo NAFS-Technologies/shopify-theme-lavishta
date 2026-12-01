@@ -1,3 +1,17 @@
+{% liquid
+  assign hidden_product_ids = section.settings.hide_for_products | map: 'id'
+  assign hide_complementary_shelf = false
+  if request.page_type == 'product' and section.settings.recommendation_type == 'complementary'
+    if hidden_product_ids contains product.id
+      assign hide_complementary_shelf = true
+    endif
+  endif
+%}
+{% if hide_complementary_shelf %}
+  {% if request.design_mode %}
+    <p class="lv-container">This recommendation shelf is hidden on the selected product.</p>
+  {% endif %}
+{% else %}
 <script
   src="{{ 'product-recommendations.js' | asset_url }}"
   type="module"
@@ -188,6 +202,7 @@
     {%- endif -%}
   </div>
 </product-recommendations>
+{% endif %}
 
 {% schema %}
 {
@@ -252,6 +267,12 @@
     {
       "type": "paragraph",
       "content": "t:content.complementary_products"
+    },
+    {
+      "type": "product_list",
+      "id": "hide_for_products",
+      "label": "Hide complementary shelf on selected products",
+      "info": "Use when Pair it with already appears in Product details."
     },
     {
       "type": "header",

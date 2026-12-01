@@ -42,6 +42,14 @@
   }
 </script>
 
+<script>
+  {{- 'lv-panel-first-action.js' | inline_asset_content -}}
+</script>
+
+{% if template.name == 'collection' or template.name == 'search' %}
+  <script src="{{ 'theme-drawer.js' | asset_url }}" type="module" fetchpriority="high"></script>
+{% endif %}
+
 {%- comment -%}
   Registers Horizon's cart-drawer behaviour against the standard-actions
   bundle (loaded separately into <head>). Module scripts execute in
@@ -83,11 +91,13 @@
   href="{{ 'section-renderer.js' | asset_url }}"
   fetchpriority="low"
 >
-<link
-  rel="modulepreload"
-  href="{{ 'section-hydration.js' | asset_url }}"
-  fetchpriority="low"
->
+{% unless request.design_mode or settings.lv_custom_navigation %}
+  <link
+    rel="modulepreload"
+    href="{{ 'section-hydration.js' | asset_url }}"
+    fetchpriority="low"
+  >
+{% endunless %}
 <link
   rel="modulepreload"
   href="{{ 'morph.js' | asset_url }}"
@@ -95,11 +105,6 @@
 >
 
 {% if template.name == 'collection' or template.name == 'search' %}
-  <link
-    rel="modulepreload"
-    href="{{ 'paginated-list-aspect-ratio.js' | asset_url }}"
-    fetchpriority="low"
-  >
   <link
     rel="modulepreload"
     href="{{ 'paginated-list.js' | asset_url }}"
@@ -204,31 +209,33 @@
   type="module"
   fetchpriority="low"
 ></script>
-<script
-  src="{{ 'show-more.js' | asset_url }}"
-  type="module"
-  fetchpriority="low"
-></script>
+{% if request.design_mode or template.name == 'collection' or template.name == 'search' %}
+  <script
+    src="{{ 'show-more.js' | asset_url }}"
+    type="module"
+    fetchpriority="low"
+  ></script>
+{% endif %}
 <script
   src="{{ 'slideshow.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
-<script
-  src="{{ 'layered-slideshow.js' | asset_url }}"
-  type="module"
-  fetchpriority="low"
-></script>
+{% if request.design_mode %}
+  <script src="{{ 'layered-slideshow.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% endif %}
 <script
   src="{{ 'anchored-popover.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
-<script
-  src="{{ 'floating-panel.js' | asset_url }}"
-  type="module"
-  fetchpriority="low"
-></script>
+{% if request.design_mode or template.name == 'collection' or template.name == 'search' %}
+  <script
+    src="{{ 'floating-panel.js' | asset_url }}"
+    type="module"
+    fetchpriority="low"
+  ></script>
+{% endif %}
 <script
   src="{{ 'video-background.js' | asset_url }}"
   type="module"

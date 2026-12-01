@@ -1,0 +1,56 @@
+{% liquid
+  assign product = closest.product
+  assign featured_product = block.settings.featured_product
+  assign heading = 'See it in use'
+  if request.locale.iso_code == 'bn'
+    assign heading = 'ব্যবহার দেখুন'
+  endif
+%}
+
+{% capture videos %}
+  {% if featured_product == blank or featured_product.id == product.id %}
+    {% assign video_settings = 'video_1,video_2,video_3' | split: ',' %}
+    {% for key in video_settings %}
+      {% assign video = block.settings[key] %}
+      {% if video != blank %}
+        <li>{{ video | video_tag: image_size: '360x', controls: true, playsinline: true, preload: 'none' }}</li>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+{% endcapture %}
+{% assign videos = videos | strip %}
+
+{% if videos == blank and block.settings.use_product_media %}
+  {% assign product_videos = product.media | where: 'media_type', 'video' %}
+  {% capture videos %}
+    {% for video in product_videos limit: 4 %}
+      <li>{{ video | video_tag: image_size: '360x', controls: true, playsinline: true, preload: 'none' }}</li>
+    {% endfor %}
+  {% endcapture %}
+  {% assign videos = videos | strip %}
+{% endif %}
+
+{% if videos != blank %}
+  <section class="lv-pdp-videos" aria-labelledby="ProductVideos-{{ block.id }}" {{ block.shopify_attributes }}>
+    <h2 id="ProductVideos-{{ block.id }}">{{ block.settings.heading | default: heading | escape }}</h2>
+    <ul class="lv-pdp-videos__rail" role="list" tabindex="0" aria-labelledby="ProductVideos-{{ block.id }}">{{ videos }}</ul>
+  </section>
+{% elsif request.design_mode %}
+  <p class="lv-editor-note" {{ block.shopify_attributes }}>Add a video to the product's media or select a product and videos in this block.</p>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Product video rail",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading" },
+    { "type": "checkbox", "id": "use_product_media", "label": "Use Shopify-hosted product videos", "default": true },
+    { "type": "product", "id": "featured_product", "label": "Product for selected videos", "info": "Select a product for one-off videos. Leave blank when using product dynamic sources." },
+    { "type": "video", "id": "video_1", "label": "First video" },
+    { "type": "video", "id": "video_2", "label": "Second video" },
+    { "type": "video", "id": "video_3", "label": "Third video" }
+  ],
+  "presets": [{ "name": "Product video rail" }]
+}
+{% endschema %}

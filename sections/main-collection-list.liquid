@@ -1,10 +1,18 @@
 {% liquid
-  assign section_collections = collections
-  assign max_items = 20
+  assign directory_art = section.settings.banner_image | default: settings.lv_menu_feature_image
+  assign finder_art = section.settings.finder_image
+  assign directory_title = 'accessibility.link_to_collections' | t
+  assign category_title = 'lavishta.navigation.category' | t
+  assign directory_index = section.settings.directory_index
   if section.settings.background_color != blank
     render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
   endif
 %}
+
+{{ 'lavishta-purevea-collection-directory.css' | asset_url | stylesheet_tag }}
+{% if request.design_mode or section.settings.show_category_rail %}
+  <script type="module" src="{{ 'lavishta-catalog-carousel.js' | asset_url }}" fetchpriority="low"></script>
+{% endif %}
 
 <div
   class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
@@ -15,52 +23,184 @@
     section
     section--{{ section.settings.section_width }}
     {% if section.settings.background_color != blank %}color-custom-{{ section.id }}{% endif %}
-    section-resource-list lv-retail-collection-list
+    section-resource-list lv-retail-collection-list lv-native-collections lv-directory-editorial
     spacing-style
     gap-style
   "
   style="
     {% render 'spacing-style', settings: section.settings %}
-    {% render 'gap-style', value: section.settings.gap %}
+    {% render 'gap-style', value: section.settings.gap, disable_scaling: true %}
   "
 >
-  <div class="section-resource-list__content">
-    {%- content_for 'blocks' -%}
-  </div>
+  <header class="section-resource-list__content lv-native-collections__hero{% if directory_art != blank %} lv-native-collections__hero--photo{% endif %}">
+    {% if directory_art != blank %}
+      <picture class="lv-directory-hero__picture">
+        {% if section.settings.banner_mobile_image != blank %}
+          <source
+            media="(max-width: 767px)"
+            srcset="{{ section.settings.banner_mobile_image | image_url: width: 390 }} 390w, {{ section.settings.banner_mobile_image | image_url: width: 750 }} 750w"
+            sizes="100vw"
+          >
+        {% endif %}
+        {{ directory_art | image_url: width: 2000 | image_tag: widths: '390, 750, 1100, 1440, 2000', sizes: '100vw', alt: '', loading: 'eager', fetchpriority: 'high', class: 'lv-native-collections__hero-image' }}
+      </picture>
+    {% endif %}
+    <div class="lv-native-collections__hero-copy">
+      {%- content_for 'blocks' -%}
+      <a class="lv-native-pill" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a>
+    </div>
+  </header>
 
-  {% if section_collections == null %}
-    {% for i in (1..max_items) %}
-      {% assign section_collections = section_collections | append: ', ' %}
-    {% endfor %}
+  {% paginate collections by 20 %}
+    {% if paginate.current_page == 1 or directory_index != blank %}
+      {%- capture category_links -%}
+        {%- for category in section.settings.directory_categories -%}
+          {% liquid
+            assign category_photo_key = 'directory_category_image_' | append: forloop.index
+            assign category_image = section.settings[category_photo_key] | default: category.image | default: category.featured_image
+          %}
+          {% if category != blank %}
+            <li>
+              <a href="{{ category.url }}" class="lv-directory-category">
+                {% if category_image != blank %}
+                  <span class="lv-directory-category__image">
+                    {{ category_image | image_url: width: 640 | image_tag: widths: '120, 200, 320, 480, 640', sizes: '(min-width: 750px) 260px, 200px', loading: 'lazy', alt: '' }}
+                  </span>
+                {% endif %}
+                <span>{{ category.title | escape }}</span>
+              </a>
+            </li>
+          {% endif %}
+        {%- endfor -%}
+      {%- endcapture -%}
 
-    {% assign section_collections = section_collections | split: ',' %}
-  {% endif %}
+      {% for row_index in (1..3) %}
+        {% liquid
+          assign collection_key = 'editorial_collection_' | append: row_index
+          assign image_key = 'editorial_image_' | append: row_index
+          assign collection_url = section.settings[collection_key]
+          assign featured_collection = nil
+          if collection_url contains '/collections/'
+            assign collection_handle = collection_url | split: '/collections/' | last | split: '?' | first | split: '#' | first | split: '/' | first
+            assign featured_collection = collections[collection_handle]
+          endif
+          assign feature_image = section.settings[image_key] | default: featured_collection.image | default: featured_collection.featured_image
+          assign row_heading_id = 'DirectoryFeature-' | append: section.id | append: '-' | append: row_index
+        %}
+        {% if featured_collection.products.size > 0 %}
+          <section class="lv-directory-row{% if row_index == 2 %} lv-directory-row--reverse{% endif %}" aria-labelledby="{{ row_heading_id }}">
+            <h2 class="lv-directory-title" id="{{ row_heading_id }}">{{ featured_collection.title | escape }}</h2>
+            <div class="lv-directory-row__content{% if feature_image == blank %} lv-directory-row__content--products-only{% endif %}">
+              {% if feature_image != blank %}
+                <a
+                  class="lv-directory-row__art"
+                  href="{{ featured_collection.url }}"
+                  aria-label="{{ 'actions.view_all' | t | escape }} {{ featured_collection.title | escape }}"
+                >
+                  {{ feature_image | image_url: width: 1100 | image_tag: widths: '360, 480, 640, 800, 1100', sizes: '(max-width: 767px) calc(100vw - 32px), (max-width: 1023px) 40vw, (max-width: 1439px) 33vw, 442px', loading: 'lazy', alt: '' }}
+                  <span class="lv-directory-row__art-link">{{ 'actions.view_all' | t }}</span>
+                </a>
+              {% endif %}
+              <div class="lv-directory-row__products">
+                {% for item in featured_collection.products limit: 6 %}
+                  {% assign card_index = row_index | times: 6 | plus: forloop.index0 %}
+                  {% render 'lv-product-card', product: item, index: card_index %}
+                {% endfor %}
+              </div>
+            </div>
+            {% if feature_image == blank %}
+              <a class="lv-native-pill" href="{{ featured_collection.url }}" aria-label="{{ 'actions.view_all' | t | escape }} {{ featured_collection.title | escape }}">{{ 'actions.view_all' | t }}</a>
+            {% endif %}
+          </section>
+        {% endif %}
 
-  {% capture list_items %}
-    {% for collection in section_collections limit: max_items %}
-      <div class="resource-list__item">
-        {% content_for 'block', type: '_collection-card', id: 'static-collection-card', closest.collection: collection %}
-      </div>
-      {% unless forloop.last %}
-        <!--@list/split-->
-      {% endunless %}
-    {% endfor %}
-  {% endcapture %}
+        {% if row_index == 1 and category_links != blank %}
+          <section class="lv-directory-finder" aria-labelledby="DirectoryFinder-{{ section.id }}">
+            {% if finder_art != blank %}
+              <div class="lv-directory-finder__art">
+                {{ finder_art | image_url: width: 1300 | image_tag: widths: '360, 480, 640, 800, 1000, 1300', sizes: '(max-width: 767px) calc(100vw - 32px), (max-width: 1439px) 44vw, 600px', loading: 'lazy', alt: '' }}
+              </div>
+            {% endif %}
+            <div class="lv-directory-finder__body">
+              <h2 class="lv-directory-title" id="DirectoryFinder-{{ section.id }}">{{ category_title | escape }}</h2>
+              <ul class="lv-directory-finder__links" role="list">{{ category_links }}</ul>
+            </div>
+          </section>
+        {% endif %}
 
-  {% liquid
-    # Create an array from the list items to be used for different layout types
-    assign list_items_array = list_items | strip | split: '<!--@list/split-->'
-  %}
+        {% if row_index == 2 and category_links != blank and section.settings.show_category_rail %}
+          <lv-catalog-carousel class="lv-directory-marquee">
+            <nav aria-label="{{ category_title | escape }}">
+              <ul id="DirectoryRail-{{ section.id }}" role="list" data-lv-catalog-scroll>{{ category_links }}</ul>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="0"
+                class="lv-directory-marquee__position"
+                data-lv-catalog-position
+                aria-label="{{ category_title | escape }}"
+                aria-controls="DirectoryRail-{{ section.id }}"
+                hidden
+              >
+              <button
+                type="button"
+                class="lv-directory-marquee__playback"
+                aria-label="{{ 'accessibility.slideshow_pause' | t | escape }}"
+                data-lv-catalog-playback
+                data-play-label="{{ 'accessibility.slideshow_play' | t | escape }}"
+                data-pause-label="{{ 'accessibility.slideshow_pause' | t | escape }}"
+                hidden
+              >
+                <span aria-hidden="true">{{ 'icon-pause.svg' | inline_asset_content }}</span>
+                <span aria-hidden="true">{{ 'icon-play.svg' | inline_asset_content }}</span>
+              </button>
+            </nav>
+          </lv-catalog-carousel>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
 
-  {% render 'resource-list',
-    list_items: list_items,
-    list_items_array: list_items_array,
-    settings: section.settings,
-    carousel_ref: 'mainCollectionList',
-    slide_count: max_items,
-    content_type: 'collections',
-    test_id: 'collections-list-grid'
-  %}
+    {% liquid
+      assign section_collections = collections
+      if directory_index != blank
+        assign section_collections = directory_index
+      elsif section_collections == blank and request.design_mode
+        assign section_collections = 'placeholder' | split: ','
+      endif
+    %}
+
+    {%- capture list_items -%}
+      {%- for collection in section_collections -%}
+        {%- if collection == 'placeholder' -%}
+          {%- assign collection = nil -%}
+        {%- endif -%}
+        <div class="resource-list__item">
+          {% content_for 'block', type: '_collection-card', id: 'static-collection-card', closest.collection: collection %}
+        </div>
+        {%- unless forloop.last -%}<!--@list/split-->{%- endunless -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+
+    {% if list_items != blank %}
+      {% assign list_items_array = list_items | strip | split: '<!--@list/split-->' %}
+      <section class="lv-directory-all" aria-labelledby="DirectoryAll-{{ section.id }}">
+        <h2 class="lv-directory-title" id="DirectoryAll-{{ section.id }}">{{ directory_title | escape }}</h2>
+        {% render 'resource-list',
+          list_items: list_items,
+          list_items_array: list_items_array,
+          settings: section.settings,
+          carousel_ref: 'mainCollectionList',
+          slide_count: list_items_array.size,
+          content_type: 'collections',
+          test_id: 'collections-list-grid'
+        %}
+        {% if directory_index == blank %}
+          {% render 'pagination-controls', paginate: paginate %}
+        {% endif %}
+      </section>
+    {% endif %}
+  {% endpaginate %}
 </div>
 
 {% schema %}
@@ -106,6 +246,13 @@
     {
       "type": "header",
       "content": "t:content.cards_layout"
+    },
+    {
+      "type": "collection_list",
+      "id": "directory_index",
+      "label": "Collections in the directory",
+      "info": "Select the collections shown under All collections. Leave empty to list every published collection.",
+      "limit": 50
     },
     {
       "type": "select",
@@ -291,13 +438,115 @@
       "max": 100,
       "step": 1,
       "unit": "px",
-      "default": 12
+      "default": 86
     },
     {
       "type": "color",
       "id": "background_color",
       "label": "t:settings.background_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image",
+      "label": "Collection directory banner"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_mobile_image",
+      "label": "Collection directory banner on mobile"
+    },
+    {
+      "type": "header",
+      "content": "Collection editorial"
+    },
+    {
+      "type": "url",
+      "id": "editorial_collection_1",
+      "label": "First featured collection",
+      "info": "Select a collection from the link picker."
+    },
+    {
+      "type": "image_picker",
+      "id": "editorial_image_1",
+      "label": "First featured image",
+      "visible_if": "{{ section.settings.editorial_collection_1 != blank }}"
+    },
+    {
+      "type": "url",
+      "id": "editorial_collection_2",
+      "label": "Second featured collection",
+      "info": "Select a collection from the link picker."
+    },
+    {
+      "type": "image_picker",
+      "id": "editorial_image_2",
+      "label": "Second featured image",
+      "visible_if": "{{ section.settings.editorial_collection_2 != blank }}"
+    },
+    {
+      "type": "url",
+      "id": "editorial_collection_3",
+      "label": "Third featured collection",
+      "info": "Select a collection from the link picker."
+    },
+    {
+      "type": "image_picker",
+      "id": "editorial_image_3",
+      "label": "Third featured image",
+      "visible_if": "{{ section.settings.editorial_collection_3 != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Category finder and rail"
+    },
+    {
+      "type": "collection_list",
+      "id": "directory_categories",
+      "label": "Categories",
+      "info": "The numbered images below follow the order of the selected collections.",
+      "limit": 6
+    },
+    {
+      "type": "image_picker",
+      "id": "directory_category_image_1",
+      "label": "Category 1 image"
+    },
+    {
+      "type": "image_picker",
+      "id": "directory_category_image_2",
+      "label": "Category 2 image"
+    },
+    {
+      "type": "image_picker",
+      "id": "directory_category_image_3",
+      "label": "Category 3 image"
+    },
+    {
+      "type": "image_picker",
+      "id": "directory_category_image_4",
+      "label": "Category 4 image"
+    },
+    {
+      "type": "image_picker",
+      "id": "directory_category_image_5",
+      "label": "Category 5 image"
+    },
+    {
+      "type": "image_picker",
+      "id": "directory_category_image_6",
+      "label": "Category 6 image"
+    },
+    {
+      "type": "image_picker",
+      "id": "finder_image",
+      "label": "Category finder image"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_category_rail",
+      "label": "Show scrolling category rail",
+      "default": true
     },
     {
       "type": "header",

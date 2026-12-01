@@ -382,9 +382,13 @@
   },
   "lavishta": {
     "shopping": {
+      "discount_update_failed": "உங்கள் தள்ளுபடிகளைப் புதுப்பிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
       "quick_view": "Quick view",
       "quick_view_product": "Quick view {{ title }}",
       "choose_options": "Choose options",
+      "refreshing_results": "Updating results",
+      "results_update_failed": "Results couldn’t be updated.",
+      "retry_results": "Try again",
       "add_to_bag": "Add to bag",
       "add_product": "Add {{ title }} to bag",
       "view_product": "View product",
@@ -456,6 +460,7 @@
       "search": "Search",
       "search_placeholder": "Products, brands, ingredients…",
       "account": "My account",
+      "account_hub": "கணக்கு மற்றும் ஆதரவு",
       "visit": "Visit the Experience Zone",
       "quick": "Quick navigation",
       "home": "Home",
@@ -464,7 +469,12 @@
       "bag": "Bag"
     },
     "actions": {
-      "close": "Close"
+      "close": "Close",
+      "back_to_top": "பக்கத்தின் மேலே செல்லவும்",
+      "download_image": "படத்தைப் பதிவிறக்கவும்",
+      "compare_images": "முன் மற்றும் பின் படங்களை ஒப்பிடவும்",
+      "before_image": "முன்",
+      "after_image": "பின்"
     },
     "footer": {
       "email": "Email address",

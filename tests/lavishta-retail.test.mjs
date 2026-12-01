@@ -2,14 +2,30 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {parse} from 'jsonc-parser';
+import {Liquid} from 'liquidjs';
 const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
 const json=async p=>parse(await read(p));
 test('retail homepage places browsing and products first and preserves configured sections',async()=>{
  const t=await json('templates/index.json');
- assert.deepEqual(t.order.filter(id=>!t.sections[id].disabled).slice(0,6),['hero','categories','lv_offers_rail','lv_v6_edits','discover','brands']);
+ assert.deepEqual(t.order.filter(id=>!t.sections[id].disabled),[
+   'hero','discover','lv_home_story_stack','categories','lv_offers_rail','brands',
+   'lv_ingredient_links','lv_video_edit','lv_shoppable_edit','lv_home_collection_tabs','lv_home_faq','lv_home_destinations'
+ ]);
+ assert.equal(t.sections.campaign.disabled,true);
+ assert.equal(t.sections.services.disabled,true);
+ assert.equal(t.sections.lv_v6_edits.disabled,true);
+ assert.equal(t.sections.lv_v2_bestsellers.disabled,true);
+ assert.equal(t.sections.lv_v6_makeup.disabled,true);
+ const firstTab=t.sections.discover.blocks[t.sections.discover.block_order[0]];
+ assert.equal(firstTab.settings.collection,'lavishta-new-arrivals');
+ assert.equal(t.sections.lv_v2_new.disabled,true);
  assert.equal(t.sections.lv_v2_bestsellers.settings.collection,'all');
- assert.ok(t.sections.lv_video_edit.blocks);
- assert.equal(t.sections.lv_video_edit.disabled,true);
+ assert.equal(t.sections.lv_video_edit.type,'lv-home-shoppable-videos');
+ assert.ok(t.sections.lv_video_edit.block_order.every(id=>t.sections.lv_video_edit.blocks[id].settings.video));
+ const edit=t.sections.lv_shoppable_edit;
+ assert.equal(edit.type,'lv-shoppable-image');
+ assert.ok(edit.settings.image);
+ assert.ok(edit.block_order.every(id=>edit.blocks[id].settings.product));
 });
 test('each catalog template uses an authoritative collection heading before native results',async()=>{
  for(const file of ['collection','collection.brand','collection.ingredient']){
@@ -20,6 +36,38 @@ test('each catalog template uses an authoritative collection heading before nati
    assert.ok(t.sections.main.blocks.filters);
  }
 });
+test('search breadcrumbs escape the translated summary once',async()=>{
+ const engine=new Liquid();
+ engine.registerFilter('t',key=>key);
+ const source=(await read('snippets/lv-breadcrumbs.liquid')).replace(/{% doc %}[\s\S]*?{% enddoc %}/,'');
+ const html=await engine.parseAndRender(source,{
+  request:{page_type:'search',locale:{iso_code:'en'}},
+  routes:{root_url:'/'},
+  search_summary:'6 results for &#34;lip &amp; gloss&#34; <img src=x>'
+ });
+ assert.match(html,/data-lv-search-summary-text role="status">6 results for &#34;lip &amp; gloss&#34; &lt;img src=x&gt;<\/span>/);
+ assert.doesNotMatch(html,/<img/);
+});
+test('account navigation hides aliases of the account link and keeps real reorder destinations',async()=>{
+ const engine=new Liquid();
+ engine.registerFilter('t',key=>key);
+ const source=(await read('snippets/lv-account-discovery.liquid')).replace(/{% doc %}[\s\S]*?{% enddoc %}/,'');
+ const origin='https://example.test';
+ const context={
+  shop:{customer_accounts_enabled:true},
+  routes:{account_url:'/bn/account'},
+  request:{origin,locale:{iso_code:'en'}},
+  pages:{'account-hub':{url:'/pages/account-hub'}},
+  links_only:true
+ };
+ for(const url of ['/account','/bn/account',origin+'/bn/account']){
+  const result=await engine.parseAndRender(source,{...context,settings:{lv_account_reorder_url:url}});
+  assert.match(result,/href="\/pages\/account-hub"/);
+  assert.doesNotMatch(result,/Reorder previous purchases|<ul/);
+ }
+ const result=await engine.parseAndRender(source,{...context,settings:{lv_account_reorder_url:'/bn/account/orders'}});
+ assert.match(result,/href="\/bn\/account\/orders">Reorder previous purchases/);
+});
 test('retail markup preserves native forms, accessible drawer controls and real product URLs',async()=>{
  const card=await read('snippets/lv-product-card.liquid');
  assert.match(card,/lv-retail-card-action/);
@@ -27,7 +75,10 @@ test('retail markup preserves native forms, accessible drawer controls and real 
  assert.match(card,/chosen_variant\.quantity_rule\.min/);
  assert.match(card,/data-lv-quick-view/);
  const shell=await read('snippets/lv-side-menu.liquid');
- assert.ok(shell.includes('lv-page-nav-grid')); assert.ok(shell.indexOf('lv-sm-shortcuts')<shell.indexOf('lv-page-nav-grid'));
+ assert.match(shell,/id="lv-sm-home"/);
+ assert.match(shell,/render 'lv-side-menu-row', title: shop_label, panel: 'lv-sm-shop'/);
+ assert.match(await read('snippets/lv-side-menu-row.liquid'),/data-lv-sm-push="{{ panel \| escape }}"/);
+ assert.match(shell,/id="lv-sm-collections"/);
  assert.match(shell,/aria-labelledby="lv-menu-title"/);
  const layout=await read('layout/theme.liquid');
  assert.match(layout,/lavishta-retail\.css/);
@@ -43,9 +94,11 @@ test('V6 retail components use live Shopify media and preserve native navigation
  assert.match(hero,/side_collection.products/);
  assert.match(hero,/image_url/);
  assert.match(hero,/data-lv-hero-slide/);
+ assert.match(hero,/<source media="\(max-width: {% if immersive_layout %}767{% else %}749{% endif %}px\)"/);
  const card=await read('snippets/lv-product-card.liquid');
  assert.match(card,/lv-v6-price-row/);
- assert.match(card,/name: 'plus'/);
+ assert.match(card,/icon-add-to-cart\.svg/);
+ assert.match(card,/name: 'search'/);
  assert.match(card,/aria-label=/);
  const native=await read('snippets/product-card.liquid');
  assert.match(native,/render 'quick-add'/);

@@ -1,7 +1,8 @@
 {%- doc -%}
   @param [limit] - {number}
+  @param {boolean} [show_empty] - Whether to display the cart count when it is zero.
 
-  The maximum number of items to display. Anything above shows as "99+".
+  Counts at the limit use the overflow state.
 
   Colors: reads --cart-bubble-background / --cart-bubble-text from an ancestor. Falls back to a contrasting pair
   computed from the palette foreground when unset.
@@ -14,7 +15,7 @@
 
 <div
   ref="cartBubble"
-  class="cart-bubble{% if cart == empty %} visually-hidden{% endif %}"
+  class="cart-bubble{% if cart == empty and show_empty != true %} visually-hidden{% endif %}"
   style="--cart-bubble-background-fallback: {{ bubble_bg_fallback }}; --cart-bubble-text-fallback: {{ bubble_text_fallback }};"
   {% assign item_count = cart.item_count %}
   {% if item_count <= 99 %}
@@ -28,8 +29,9 @@
     class="cart-bubble__text"
   >
     <span
-      class="cart-bubble__text-count{% if cart == empty %} hidden{% endif %}"
+      class="cart-bubble__text-count{% if cart == empty and show_empty != true %} hidden{% endif %}"
       ref="cartBubbleCount"
+      data-cart-count="{{ item_count }}"
       aria-hidden="true"
       data-testid="cart-bubble"
     >
@@ -37,6 +39,13 @@
         {{- cart.item_count -}}
       {%- endif -%}
     </span>
+    {% if show_empty %}
+      <span
+        ref="cartBubbleAccessibleCount"
+        class="visually-hidden"
+        data-count-label="{{ 'accessibility.cart_count' | t | escape }}"
+      >{{ 'accessibility.cart_count' | t }}: {{ item_count }}</span>
+    {% endif %}
   </span>
 </div>
 

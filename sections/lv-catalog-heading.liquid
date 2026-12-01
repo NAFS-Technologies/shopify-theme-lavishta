@@ -1,24 +1,160 @@
 {% liquid
   assign catalog_image = collection.image
+  if section.settings.show_collection_image == false
+    assign catalog_image = ''
+  endif
   assign catalog_kind = template.suffix
+  assign browse_collections = section.settings.browse_collections
+  assign brands_page = settings.lv_brands_page
+  assign show_brands_link = false
+  if catalog_kind == 'brand' and brands_page != blank
+    assign show_brands_link = true
+  endif
+
+  assign show_catalog_context = false
+  if collection.description != blank or show_brands_link
+    assign show_catalog_context = true
+  endif
+
+  assign image_loading = 'eager'
+  assign image_priority = 'auto'
+  if section.index == 1
+    assign image_priority = 'high'
+  elsif section.index != nil and section.index > 3
+    assign image_loading = 'lazy'
+  endif
 %}
-<header class="lv-container lv-retail-catalog-heading lv-page-catalog-head">
-  <div class="lv-page-catalog-intro{% if catalog_image != blank %} lv-page-catalog-intro--image{% endif %}{% if catalog_kind == 'brand' %} lv-page-catalog-intro--brand{% endif %}">
-    <div class="lv-page-catalog-copy">
-      {% if catalog_kind == 'brand' %}<p class="lv-page-kicker">{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড স্টোর{% else %}Brand store{% endif %}</p>{% elsif catalog_kind == 'ingredient' %}<p class="lv-page-kicker">{% if request.locale.iso_code == 'bn' %}উপাদান অনুযায়ী{% else %}Shop by ingredient{% endif %}</p>{% endif %}
-      <h1>{{ collection.title | escape }}</h1>
-      {% if collection.description != blank %}
-        {% if section.settings.open_description %}
-          <div class="lv-page-catalog-description rte">{{ collection.description }}</div>
-        {% else %}
-          <details class="lv-page-catalog-description"><summary>{% if request.locale.iso_code == 'bn' %}বিস্তারিত{% else %}About this collection{% endif %}{% render 'lv-icon', name: 'chevron' %}</summary><div class="rte">{{ collection.description }}</div></details>
+{% capture category_links %}
+  {% for category in browse_collections %}
+    {% unless category.id == collection.id or category.all_products_count == 0 %}
+      {% assign category_image = category.featured_image | default: category.image %}
+      {% assign category_photo = nil %}
+      {% for block in section.blocks %}
+        {% if block.settings.collection.id == category.id %}
+          {% assign category_photo = block %}
+          {% assign category_image = block.settings.image | default: category_image %}
+          {% break %}
         {% endif %}
+      {% endfor %}
+      <li {{ category_photo.shopify_attributes }}>
+        <a class="lv-catalog-category lv-catalog-directory__link" href="{{ category.url }}">
+          <span class="lv-catalog-directory__photo">
+            {% if category_image != blank %}
+              {% assign category_loading = 'lazy' %}
+              {% if image_loading == 'eager' and forloop.index < 3 %}
+                {% assign category_loading = 'eager' %}
+              {% endif %}
+              {{ category_image | image_url: width: 640 | image_tag: widths: '250, 320, 480, 640', sizes: '(min-width: 750px) 244px, min(240px, calc(100vw - 96px))', loading: category_loading, alt: '', class: 'lv-catalog-category__image' }}
+            {% endif %}
+          </span>
+          <span class="lv-catalog-directory__caption">
+            <span class="lv-catalog-directory__metadata">
+              <span class="lv-catalog-category__label">{{ category.title | escape }}</span>
+              <span class="lv-catalog-directory__count">{{ 'content.item_count' | t: count: category.all_products_count }}</span>
+            </span>
+            <span class="lv-catalog-directory__arrow" aria-hidden="true">
+              {% render 'lv-icon', name: 'arrow' %}
+            </span>
+          </span>
+        </a>
+      </li>
+    {% endunless %}
+  {% endfor %}
+{% endcapture %}
+{% if request.design_mode or category_links != blank %}
+  <script type="module" src="{{ 'lavishta-catalog-carousel.js' | asset_url }}" fetchpriority="low"></script>
+{% endif %}
+{% assign category_links = category_links | strip %}
+
+<header class="lv-retail-catalog-heading lv-page-catalog-head lv-catalog-masthead{% if category_links != blank %} lv-page-catalog-head--browse{% endif %}">
+  <div class="lv-container lv-catalog-masthead__body">
+    <div class="lv-page-catalog-intro lv-catalog-masthead__intro{% if catalog_image != blank %} lv-page-catalog-intro--image{% endif %}{% if show_catalog_context %} lv-catalog-masthead__intro--context{% endif %}">
+      <div class="lv-page-catalog-copy">
+        {% if catalog_kind == 'brand' %}<p class="lv-page-kicker">{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড স্টোর{% else %}Brand store{% endif %}</p>{% elsif catalog_kind == 'ingredient' %}<p class="lv-page-kicker">{% if request.locale.iso_code == 'bn' %}উপাদান অনুযায়ী{% else %}Shop by ingredient{% endif %}</p>{% endif %}
+        <h1>{{ collection.title | escape }}</h1>
+      </div>
+      {% if show_catalog_context %}
+        <div class="lv-catalog-masthead__context">
+          {% if collection.description != blank %}
+            {% if section.settings.open_description %}
+              <div class="lv-page-catalog-description rte">{{ collection.description }}</div>
+            {% else %}
+              <details class="lv-page-catalog-description">
+                <summary>
+                  {% if request.locale.iso_code == 'bn' %}বিস্তারিত{% else %}About this collection{% endif %}
+                  {% render 'lv-icon', name: 'chevron' %}
+                </summary>
+                <div class="rte">{{ collection.description }}</div>
+              </details>
+            {% endif %}
+          {% endif %}
+          {% if show_brands_link %}
+            <a class="lv-text-link lv-catalog-masthead__brands" href="{{ brands_page.url }}">
+              {% if request.locale.iso_code == 'bn' %}সব ব্র্যান্ড{% else %}All brands{% endif %}
+              {% render 'lv-icon', name: 'arrow' %}
+            </a>
+          {% endif %}
+        </div>
       {% endif %}
-      {% if catalog_kind == 'brand' and settings.lv_brands_page != blank %}<a class="lv-text-link" href="{{ settings.lv_brands_page.url }}">{% if request.locale.iso_code == 'bn' %}সব ব্র্যান্ড{% else %}All brands{% endif %}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
+      {% if catalog_image != blank %}
+        <div class="lv-page-catalog-art lv-catalog-masthead__art{% if catalog_image.aspect_ratio < 1.1 %} lv-catalog-masthead__art--portrait{% endif %}">
+          {{ catalog_image | image_url: width: 1100 | image_tag: widths: '240, 320, 480, 640, 840, 1100', sizes: '(max-width: 749px) calc(100vw - 32px), (max-width: 1079px) calc(100vw - 100px), 980px', loading: image_loading, fetchpriority: image_priority, alt: '' }}
+        </div>
+      {% endif %}
     </div>
-    {% if catalog_image != blank %}<div class="lv-page-catalog-art">{{ catalog_image | image_url: width: 960 | image_tag: widths: '320, 480, 720, 960', sizes: '(min-width: 750px) 360px, 35vw', loading: 'eager', alt: '' }}</div>{% endif %}
   </div>
+  {% if category_links != blank %}
+    <lv-catalog-carousel>
+      <nav class="lv-catalog-categories lv-catalog-directory" aria-label="{{ 'lavishta.navigation.category' | t }}">
+        <ul id="CatalogCategories-{{ section.id }}" role="list" data-lv-catalog-scroll>{{ category_links }}</ul>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value="0"
+          class="lv-catalog-directory__position"
+          data-lv-catalog-position
+          aria-label="{{ 'lavishta.navigation.category' | t | escape }}"
+          aria-controls="CatalogCategories-{{ section.id }}"
+          hidden
+        >
+        <button
+          type="button"
+          class="lv-catalog-directory__playback"
+          aria-label="{{ 'accessibility.slideshow_pause' | t | escape }}"
+          data-lv-catalog-playback
+          data-play-label="{{ 'accessibility.slideshow_play' | t | escape }}"
+          data-pause-label="{{ 'accessibility.slideshow_pause' | t | escape }}"
+          hidden
+        >
+          <span aria-hidden="true">{{ 'icon-pause.svg' | inline_asset_content }}</span>
+          <span aria-hidden="true">{{ 'icon-play.svg' | inline_asset_content }}</span>
+        </button>
+      </nav>
+    </lv-catalog-carousel>
+  {% endif %}
 </header>
+
 {% schema %}
-{"name":"Collection heading","enabled_on":{"templates":["collection"]},"settings":[{"type":"checkbox","id":"open_description","label":"Show collection description","default":false}],"presets":[{"name":"Collection heading"}]}
+{
+  "name": "Collection heading",
+  "enabled_on": { "templates": ["collection"] },
+  "settings": [
+    { "type": "checkbox", "id": "open_description", "label": "Show collection description", "default": false },
+    { "type": "checkbox", "id": "show_collection_image", "label": "Show the collection image", "default": true },
+    { "type": "collection_list", "id": "browse_collections", "label": "Collections to browse", "limit": 8 }
+  ],
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "category_photo",
+      "name": "Category photo",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "image", "label": "Photo" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Collection heading" }]
+}
 {% endschema %}

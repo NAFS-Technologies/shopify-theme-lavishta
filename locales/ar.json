@@ -410,9 +410,13 @@
   },
   "lavishta": {
     "shopping": {
+      "discount_update_failed": "تعذّر تحديث خصوماتك. يُرجى المحاولة مرة أخرى.",
       "quick_view": "Quick view",
       "quick_view_product": "Quick view {{ title }}",
       "choose_options": "Choose options",
+      "refreshing_results": "Updating results",
+      "results_update_failed": "Results couldn’t be updated.",
+      "retry_results": "Try again",
       "add_to_bag": "Add to bag",
       "add_product": "Add {{ title }} to bag",
       "view_product": "View product",
@@ -484,6 +488,7 @@
       "search": "Search",
       "search_placeholder": "Products, brands, ingredients…",
       "account": "My account",
+      "account_hub": "الحساب والدعم",
       "visit": "Visit the Experience Zone",
       "quick": "Quick navigation",
       "home": "Home",
@@ -492,7 +497,12 @@
       "bag": "Bag"
     },
     "actions": {
-      "close": "Close"
+      "close": "Close",
+      "back_to_top": "العودة إلى الأعلى",
+      "download_image": "تنزيل الصورة",
+      "compare_images": "مقارنة الصورتين قبل وبعد",
+      "before_image": "قبل",
+      "after_image": "بعد"
     },
     "footer": {
       "email": "Email address",

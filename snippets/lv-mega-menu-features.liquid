@@ -1,0 +1,74 @@
+{% doc %}
+  Renders a limited set of real collection or campaign cards for navigation.
+  @param {object} menu - Shop categories menu
+  @param {number} limit - Maximum number of featured cards
+  @param {boolean} [with_campaign] - Display the configured campaign first
+{% enddoc %}
+{% liquid
+  assign tile_count = 0
+  assign campaign_link = ''
+  assign used_handles = '|'
+  assign fallback_handles = settings.empty_state_collection.handle | append: ',lavishta-new-arrivals,lavishta-skincare,lavishta-makeup' | split: ','
+  if with_campaign
+    assign campaign_link = settings.lv_menu_feature_link
+    assign campaign_art = settings.lv_menu_feature_image
+    assign campaign_title = settings.lv_menu_feature_label
+    if campaign_link == blank or campaign_art == blank or campaign_title == blank
+      assign campaign_link = settings.lv_drawer_campaign_link
+      assign campaign_art = settings.lv_drawer_campaign_image
+      assign campaign_title = settings.lv_drawer_campaign_label
+    endif
+    if campaign_link != blank and campaign_art != blank and campaign_title != blank
+      render 'lv-mega-menu-tile', image: campaign_art, url: campaign_link, title: campaign_title
+      assign tile_count = 1
+    else
+      assign campaign_link = ''
+    endif
+  endif
+  for link in menu.links
+    if tile_count >= limit
+      break
+    endif
+    if link.type != 'collection_link' or link.url == campaign_link
+      continue
+    endif
+    assign tile_collection = link.object
+    if tile_collection == blank or tile_collection.url == campaign_link
+      continue
+    endif
+    assign handle_key = tile_collection.handle | prepend: '|' | append: '|'
+    if used_handles contains handle_key
+      continue
+    endif
+    assign tile_image = tile_collection.featured_image | default: tile_collection.image
+    if tile_image != blank
+      render 'lv-mega-menu-tile', image: tile_image, url: link.url, title: link.title, count: tile_collection.all_products_count
+      assign tile_count = tile_count | plus: 1
+      assign used_handles = used_handles | append: tile_collection.handle | append: '|'
+    endif
+  endfor
+  for handle in fallback_handles
+    if tile_count >= limit
+      break
+    endif
+    if handle == blank
+      continue
+    endif
+    assign tile_collection = collections[handle]
+    assign handle_key = handle | prepend: '|' | append: '|'
+    if tile_collection == blank or used_handles contains handle_key or tile_collection.url == campaign_link
+      continue
+    endif
+    assign tile_image = tile_collection.image | default: tile_collection.featured_image
+    assign product_image = false
+    if tile_image == blank
+      assign tile_image = tile_collection.products.first.featured_image
+      assign product_image = true
+    endif
+    if tile_image != blank
+      render 'lv-mega-menu-tile', image: tile_image, product_image: product_image, url: tile_collection.url, title: tile_collection.title, count: tile_collection.all_products_count
+      assign tile_count = tile_count | plus: 1
+      assign used_handles = used_handles | append: handle | append: '|'
+    endif
+  endfor
+%}

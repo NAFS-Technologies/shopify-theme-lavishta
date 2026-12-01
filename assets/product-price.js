@@ -18,6 +18,8 @@ import { StandardEvents, ProductSelectEvent } from '@shopify/events';
  * @extends {Component<ProductPriceRefs>}
  */
 class ProductPrice extends Component {
+  #variantRevision = 0;
+
   connectedCallback() {
     super.connectedCallback();
     const closestSection = this.closest('.shopify-section, dialog');
@@ -39,9 +41,10 @@ class ProductPrice extends Component {
   #handleProductSelect = (event) => {
     if (!(event.target instanceof Element) || event.target.closest('product-card')) return;
 
+    const revision = ++this.#variantRevision;
     event.promise
       .then(({ detail }) => {
-        if (!detail?.html) return;
+        if (!detail?.html || revision !== this.#variantRevision || !this.isConnected) return;
 
         const { html, newProduct } = detail;
 
@@ -61,6 +64,11 @@ class ProductPrice extends Component {
         if (newPrice && priceContainer) {
           priceContainer.replaceWith(newPrice);
         }
+
+        const details = this.closest('.lv-page-pdp .product-details');
+        const saleBadge = details?.querySelector('[data-lv-pdp-discount]');
+        const newSaleBadge = saleBadge && html.querySelector('.lv-page-pdp .product-details [data-lv-pdp-discount]');
+        if (newSaleBadge) saleBadge.replaceWith(newSaleBadge);
 
         // Update volume pricing note
         const newNote = newProductPrice.querySelector('[ref="volumePricingNote"]');
@@ -83,7 +91,9 @@ class ProductPrice extends Component {
         }
       })
       .catch((error) => {
-        if (error?.name !== 'AbortError') console.warn('[product-price] Event promise rejected:', error);
+        if (revision === this.#variantRevision && error?.name !== 'AbortError') {
+          console.warn('[product-price] Event promise rejected:', error);
+        }
       });
   };
 }

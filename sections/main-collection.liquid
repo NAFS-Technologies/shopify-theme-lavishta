@@ -28,7 +28,6 @@
 %}
 
 {% render 'collection-wrapper-styles' %}
-{% render 'lv-compare-toolbar' %}
 
 <div
   class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
@@ -45,7 +44,7 @@
     <div
       class="collection-wrapper lv-page-catalog-results grid gap-style{% if section.settings.product_grid_width == 'full-width' %} collection-wrapper--grid-full-width{% endif %}"
     >
-      {% render 'lv-catalog-shortcuts', results: collection %}
+      {% if template.suffix != blank %}{% render 'lv-catalog-shortcuts', results: collection %}{% endif %}
       {% content_for 'block',
         type: 'filters',
         id: 'filters',
@@ -73,7 +72,8 @@
                 type: '_product-card',
                 id: 'product-card',
                 closest.product: product,
-                product_view_context: 'collection'
+                product_view_context: 'collection',
+                lv_card_index: forloop.index
               %}
             </li>
           {% endfor %}

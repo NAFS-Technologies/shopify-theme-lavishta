@@ -6,6 +6,8 @@ import {
   prefersReducedMotion,
   debounce,
   isLowPowerDevice,
+  lockScroll,
+  unlockScroll,
 } from '@theme/utilities';
 import { scrollIntoView } from '@theme/scrolling';
 import { ZoomMediaSelectedEvent } from '@theme/events';
@@ -17,6 +19,12 @@ import { DialogCloseEvent } from '@theme/dialog';
  * @property {HTMLDialogElement} dialog - The dialog element.
  * @property {HTMLElement[]} media - The media elements.
  * @property {HTMLElement} thumbnails - The thumbnails elements.
+ * @property {HTMLElement} [viewerStage] - The editorial viewer's image area.
+ * @property {HTMLElement} [viewerCount] - The current image number.
+ * @property {HTMLButtonElement} [viewerPrevious] - The previous media control.
+ * @property {HTMLButtonElement} [viewerNext] - The next media control.
+ * @property {HTMLButtonElement} [viewerZoom] - The zoom toggle.
+ * @property {HTMLAnchorElement} [viewerDownload] - Downloads the current image.
  *
  * @extends Component<Refs>
  */
@@ -25,17 +33,34 @@ export class ZoomDialog extends Component {
 
   #highResImagesLoaded = new WeakSet();
   #highResImagesPending = new WeakSet();
+  #listeners;
+  #viewerIndex = 0;
+  #openedIndex = 0;
+  #returnFocus;
+  #swipeStart;
 
   connectedCallback() {
     super.connectedCallback();
-    this.refs.dialog.addEventListener('scroll', this.handleScroll);
-    this.refs.dialog.addEventListener('close', this.#onDialogClose);
+    this.#listeners = new AbortController();
+    const { signal } = this.#listeners;
+    const { dialog, viewerStage } = this.refs;
+    dialog.addEventListener('close', this.#onDialogClose, { signal });
+
+    if (viewerStage) {
+      dialog.addEventListener('keydown', this.#handleViewerKeys, { signal });
+      viewerStage.addEventListener('touchstart', this.#startSwipe, { signal, passive: true });
+      viewerStage.addEventListener('touchend', this.#finishSwipe, { signal, passive: true });
+      viewerStage.addEventListener('touchcancel', this.#clearSwipe, { signal, passive: true });
+      viewerStage.addEventListener('zoomchange', this.#syncViewerZoom, { signal });
+    } else {
+      dialog.addEventListener('scroll', this.handleScroll, { signal });
+    }
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    this.refs.dialog.removeEventListener('scroll', this.handleScroll);
-    this.refs.dialog.removeEventListener('close', this.#onDialogClose);
+    unlockScroll(this.refs.dialog);
+    this.#listeners?.abort();
   }
 
   /**
@@ -43,6 +68,8 @@ export class ZoomDialog extends Component {
    * browser closing it on a close request such as the Android Back button.
    */
   #onDialogClose = () => {
+    unlockScroll(this.refs.dialog);
+    if (this.refs.viewerStage) this.#restoreViewerFocus();
     window.dispatchEvent(new DialogCloseEvent());
   };
 
@@ -53,6 +80,8 @@ export class ZoomDialog extends Component {
    * @param {PointerEvent} event - The pointer event.
    */
   async open(index, event) {
+    const origin = event.composedPath()[0];
+    if (origin instanceof Element && origin.closest('lv-inline-zoom')) return;
     event.preventDefault();
 
     const { dialog, media, thumbnails } = this.refs;
@@ -60,9 +89,22 @@ export class ZoomDialog extends Component {
     const targetThumbnail = thumbnails.children[index];
     if (!targetImage || dialog.open) return;
 
+    if (this.refs.viewerStage) {
+      this.#openedIndex = index;
+      this.#returnFocus = origin instanceof Element
+        ? origin.closest('button') || origin.closest('slideshow-slide')?.querySelector('.lv-gallery-zoom-button')
+        : null;
+      dialog.showModal();
+      lockScroll(dialog);
+      this.#showMedia(index);
+      dialog.querySelector('.dialog-zoomed-gallery__close-button')?.focus({ preventScroll: true });
+      return;
+    }
+
     const open = () => {
       if (dialog.open) return;
       dialog.showModal();
+      lockScroll(dialog);
       this.loadHighResolutionImage(targetImage);
       dialog.querySelector('.dialog-zoomed-gallery__close-button')?.focus({preventScroll:true});
 
@@ -96,6 +138,138 @@ export class ZoomDialog extends Component {
     this.selectThumbnail(index, { behavior: 'instant' });
   }
 
+  /** @param {number} index */
+  #showMedia(index) {
+    const { media, thumbnails, viewerCount, viewerPrevious, viewerNext, viewerZoom, viewerDownload } = this.refs;
+    if (!Number.isInteger(index) || !media[index]) return;
+
+    const previous = media[this.#viewerIndex];
+    previous?.querySelector('drag-zoom-wrapper')?.resetZoom?.();
+    if (index !== this.#viewerIndex) previous?.querySelector('deferred-media, product-model')?.pauseMedia?.();
+    this.#viewerIndex = index;
+    media.forEach((item, i) => { item.hidden = i !== index; });
+
+    const buttons = thumbnails.querySelectorAll('button');
+    buttons.forEach((button, i) => button.setAttribute('aria-current', String(i === index)));
+    if (buttons[index]) {
+      scrollIntoView(buttons[index], { ancestor: thumbnails, behavior: 'instant', inline: 'center' });
+    }
+
+    if (viewerCount) viewerCount.textContent = String(index + 1);
+    viewerPrevious?.setAttribute('aria-disabled', String(index === 0));
+    viewerNext?.setAttribute('aria-disabled', String(index === media.length - 1));
+    if (viewerZoom) viewerZoom.hidden = !media[index].querySelector('drag-zoom-wrapper');
+    if (viewerDownload) {
+      const source = media[index].querySelector('drag-zoom-wrapper img')?.getAttribute('data_max_resolution');
+      viewerDownload.hidden = !source;
+      if (source) viewerDownload.href = source;
+      else viewerDownload.removeAttribute('href');
+    }
+    this.#syncViewerZoom();
+    this.#showLoadedPreview(media[index]);
+    this.loadHighResolutionImage(media[index]);
+  }
+
+  get #currentZoom() {
+    return /** @type {import('./drag-zoom-wrapper').DragZoomWrapper | null} */ (
+      this.refs.media[this.#viewerIndex]?.querySelector('drag-zoom-wrapper')
+    );
+  }
+
+  #syncViewerZoom = () => {
+    this.refs.viewerZoom?.setAttribute('aria-pressed', String(this.#currentZoom?.hasAttribute('data-zoomed') ?? false));
+  };
+
+  toggleZoom() {
+    this.#currentZoom?.toggleZoom();
+  }
+
+  /** @param {HTMLElement} item */
+  #showLoadedPreview(item) {
+    const media = item.querySelector('.product-media[data-media-id]');
+    const image = media?.querySelector('.product-media__image');
+    if (!(image instanceof HTMLImageElement) || image.naturalWidth) return;
+    const gallery = this.closest('media-gallery');
+    const existing = [...(gallery?.querySelectorAll('.product-media[data-media-id]') || [])].find((candidate) => {
+      if (candidate.getAttribute('data-media-id') !== media?.getAttribute('data-media-id') || this.contains(candidate)) return false;
+      const img = candidate.querySelector('img');
+      return img?.naturalWidth && img.currentSrc;
+    })?.querySelector('img');
+    if (!existing?.currentSrc) return;
+    image.removeAttribute('srcset');
+    image.removeAttribute('sizes');
+    image.src = existing.currentSrc;
+  }
+
+  #restoreViewerFocus() {
+    const gallery = /** @type {import('./media-gallery').MediaGallery | null} */ (this.closest('media-gallery'));
+    const index = this.#viewerIndex;
+    const origin = this.#returnFocus;
+    this.#returnFocus = null;
+    this.dispatchEvent(new ZoomMediaSelectedEvent(index));
+
+    requestAnimationFrame(() => {
+      if (!gallery?.isConnected || this.refs.dialog.open) return;
+      if (index === this.#openedIndex && origin instanceof HTMLElement && origin.isConnected && origin.getClientRects().length) {
+        origin.focus({ preventScroll: true });
+        return;
+      }
+
+      const gridItem = gallery.media?.[index];
+      const isGrid = Boolean(gridItem?.getClientRects().length);
+      const item = isGrid ? gridItem : gallery.slideshow?.slides?.[index];
+      const target = item?.querySelector('.product-media-container__zoom-button, .lv-gallery-zoom-button, button');
+      if (isGrid) item?.scrollIntoView({ behavior: 'instant', block: 'nearest', inline: 'nearest' });
+      const focusTarget = target || (origin instanceof HTMLElement && origin.getClientRects().length ? origin : gallery);
+      if (focusTarget === gallery) gallery.tabIndex = -1;
+      if (focusTarget instanceof HTMLElement) focusTarget.focus({ preventScroll: true });
+    });
+  }
+
+  /** @param {number} direction */
+  move(direction) {
+    if (!this.refs.dialog.open || !this.refs.viewerStage) return;
+    this.#showMedia(this.#viewerIndex + direction);
+  }
+
+  /** @param {KeyboardEvent} event */
+  #handleViewerKeys = (event) => {
+    if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
+    if (event.target instanceof Element && event.target.closest('input, textarea, select, video, product-model')) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    this.#movePhysically(event.key === 'ArrowRight' ? 1 : -1);
+  };
+
+  #movePhysically(direction) {
+    const rtl = getComputedStyle(this.refs.dialog).direction === 'rtl';
+    this.move(rtl ? -direction : direction);
+  }
+
+  /** @param {TouchEvent} event */
+  #startSwipe = (event) => {
+    this.#clearSwipe();
+    const touch = event.touches[0];
+    if (!touch || event.touches.length !== 1 || !(event.target instanceof Element)) return;
+    const zoom = event.target.closest('drag-zoom-wrapper');
+    if (!zoom || Number(zoom.style.getPropertyValue('--drag-zoom-scale')) > 1) return;
+    this.#swipeStart = { x: touch.clientX, y: touch.clientY, zoom };
+  };
+
+  #clearSwipe = () => { this.#swipeStart = null; };
+
+  /** @param {TouchEvent} event */
+  #finishSwipe = (event) => {
+    const start = this.#swipeStart;
+    this.#clearSwipe();
+    const touch = event.changedTouches[0];
+    if (!start || !touch || event.touches.length || Number(start.zoom.style.getPropertyValue('--drag-zoom-scale')) > 1) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 44 || Math.abs(dx) <= Math.abs(dy) * 1.5) return;
+    this.#movePhysically(dx < 0 ? 1 : -1);
+  };
+
   /**
    * Loads a high-resolution image for a specific media container
    * @param {HTMLElement} mediaContainer - The media container element
@@ -126,8 +300,10 @@ export class ZoomDialog extends Component {
    */
   handleScroll = debounce(async () => {
     const { media, thumbnails } = this.refs;
+    if (!this.refs.dialog.open) return;
 
     const mostVisibleElement = await getMostVisibleElement(media);
+    if (!this.refs.dialog.open) return;
     const activeIndex = media.indexOf(mostVisibleElement);
     const targetThumbnail = thumbnails.children[activeIndex];
 
@@ -146,6 +322,8 @@ export class ZoomDialog extends Component {
    */
   async close() {
     const { dialog, media } = this.refs;
+    if (!dialog.open) return;
+    if (this.refs.viewerStage) return this.closeDialog();
 
     if (!supportsViewTransitions() || prefersReducedMotion() || isLowPowerDevice()) return this.closeDialog();
 
@@ -209,6 +387,7 @@ export class ZoomDialog extends Component {
    * @param {number} index - The index of the thumbnail to select.
    */
   async handleThumbnailClick(index) {
+    if (this.refs.viewerStage) return this.#showMedia(index);
     const behavior = prefersReducedMotion() ? 'instant' : 'smooth';
     this.selectThumbnail(index, { behavior });
   }
@@ -219,7 +398,7 @@ export class ZoomDialog extends Component {
    */
   async handleThumbnailPointerEnter(index) {
     const { media } = this.refs;
-    if (!media[index]) return;
+    if (this.refs.viewerStage || !media[index]) return;
 
     this.loadHighResolutionImage(media[index]);
   }

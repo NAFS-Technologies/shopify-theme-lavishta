@@ -2,7 +2,7 @@ import { catalogReturn } from './lavishta-shopping-model.js';
 import { OverflowList } from '@theme/overflow-list';
 import VariantPicker from '@theme/variant-picker';
 import { ProductComponent } from '@theme/view-event-elements';
-import { debounce, isDesktopBreakpoint, mediaQueryLarge, yieldToMainThread } from '@theme/utilities';
+import { debounce, isDesktopBreakpoint, mediaQueryLarge } from '@theme/utilities';
 import { SlideshowSelectEvent } from '@theme/events';
 import { morph } from '@theme/morph';
 import { StandardEvents, ProductSelectEvent } from '@shopify/events';
@@ -38,6 +38,7 @@ export class ProductCardLink extends ProductComponent {
   handleViewTransition(event) {
     // If the event has been prevented, don't do anything, another component is handling the click
     if (event.defaultPrevented) return;
+    if (event instanceof MouseEvent && (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
 
     // If the event was on an interactive element, don't do anything, this is not a navigation
     if (event.target instanceof Element) {
@@ -58,7 +59,10 @@ export class ProductCardLink extends ProductComponent {
           image.closest('slideshow-slide')?.getAttribute('aria-hidden') === 'false'
       ) || imagesToTransition?.[imagesToTransition.length - 1];
 
-    if (activeImage instanceof HTMLImageElement) this.#setImageSrcset(activeImage);
+    if (activeImage instanceof HTMLImageElement) {
+      if (!activeImage.currentSrc || !activeImage.naturalWidth) return;
+      this.#setImageSrcset(activeImage);
+    }
 
     cardGallery.setAttribute('data-view-transition-type', 'product-image-transition');
     cardGallery.setAttribute('data-view-transition-triggered', 'true');
@@ -102,6 +106,7 @@ if (!customElements.get('product-card-link')) {
  * @property {import('slideshow').Slideshow} [slideshow] - The slideshow component.
  * @property {import('quick-add').QuickAddComponent} [quickAdd] - The quick add component.
  * @property {HTMLElement} [cardGallery] - The card gallery component.
+ * @property {HTMLImageElement} [rolloverImage] - The alternate card image.
  * @property {HTMLImageElement[]} [imagesToTransition] - The images to transition.
  * @extends {ProductCardLink<ProductCardRefs>}
  */
@@ -167,8 +172,14 @@ export class ProductCard extends ProductCardLink {
     return this.refs.productCardLink || null;
   }
 
+  /** @param {MouseEvent} event */
+  openQuickShop(event) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    this.refs.quickAdd?.handleClick(event);
+  }
+
   #fetchProductPageHandler = () => {
-    this.refs.quickAdd?.fetchProductPage(this.productPageUrl);
+    this.refs.quickAdd?.prefetchQuickShop(this.productPageUrl);
   };
 
   /**
@@ -203,23 +214,12 @@ export class ProductCard extends ProductCardLink {
     mediaQueryLarge.addEventListener('change', this.#handleQuickAdd);
 
     this.addEventListener('click', this.navigateToProduct);
-
-    // Preload the next image on the slideshow to avoid white flashes on previewImage
-    setTimeout(() => {
-      if (this.refs.slideshow?.isNested) {
-        this.#preloadNextPreviewImage();
-      }
-    });
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this.removeEventListener('click', this.navigateToProduct);
-  }
-
-  #preloadNextPreviewImage() {
-    const currentSlide = this.refs.slideshow?.slides?.[this.refs.slideshow?.current];
-    currentSlide?.nextElementSibling?.querySelector('img[loading="lazy"]')?.removeAttribute('loading');
+    mediaQueryLarge.removeEventListener('change', this.#handleQuickAdd);
   }
 
   /**
@@ -262,7 +262,7 @@ export class ProductCard extends ProductCardLink {
         this.updatePrice(html);
         this.#isUnavailableVariantSelected(html);
         this.#updateProductUrl(html, typeof variantId === 'string' ? variantId : undefined);
-        this.refs.quickAdd?.fetchProductPage(this.productPageUrl);
+        this.refs.quickAdd?.prefetchQuickShop(this.productPageUrl);
 
         if (event.target !== this.variantPicker) {
           this.variantPicker?.updateVariantPicker(html);
@@ -309,11 +309,11 @@ export class ProductCard extends ProductCardLink {
    * @param {Document} html - The parsed HTML document with updated variant data.
    */
   updatePrice(html) {
-    const priceContainer = this.querySelectorAll(`product-price [ref='priceContainer']`)[1];
     const newPriceElement = html.querySelector(`product-price [ref='priceContainer']`);
+    if (!newPriceElement) return;
 
-    if (newPriceElement && priceContainer) {
-      morph(priceContainer, newPriceElement);
+    for (const priceContainer of this.querySelectorAll(`product-price [ref='priceContainer']`)) {
+      morph(priceContainer, newPriceElement.cloneNode(true));
     }
   }
 
@@ -477,12 +477,25 @@ export class ProductCard extends ProductCardLink {
    * Previews the next image.
    * @param {PointerEvent} event - The pointer event.
    */
-  previewImage(event) {
+  async previewImage(event) {
     if (event.pointerType !== 'mouse') return;
 
-    const { slideshow } = this.refs;
+    const { cardGallery, rolloverImage, slideshow } = this.refs;
 
-    if (!slideshow) return;
+    if (rolloverImage && cardGallery) {
+      rolloverImage.loading = 'eager';
+      try {
+        await rolloverImage.decode();
+        if (rolloverImage.isConnected && cardGallery.matches(':hover') && !rolloverImage.currentSrc.startsWith('data:')) {
+          cardGallery.setAttribute('data-lv-rollover-visible', '');
+        }
+      } catch {
+        // Keep the current image visible if the alternate image fails to load.
+      }
+      return;
+    }
+
+    if (!slideshow || slideshow.hasAttribute('disabled')) return;
 
     this.resetVariant.cancel();
 
@@ -490,7 +503,6 @@ export class ProductCard extends ProductCardLink {
       slideshow.select(this.#previousSlideIndex, undefined, { animate: false });
     } else {
       slideshow.next(undefined, { animate: false });
-      setTimeout(() => this.#preloadNextPreviewImage());
     }
   }
 
@@ -501,10 +513,16 @@ export class ProductCard extends ProductCardLink {
   resetImage(event) {
     if (event.pointerType !== 'mouse') return;
 
-    const { slideshow } = this.refs;
+    const { cardGallery, rolloverImage, slideshow } = this.refs;
+
+    if (rolloverImage) {
+      cardGallery?.removeAttribute('data-lv-rollover-visible');
+      return;
+    }
+
+    if (!slideshow || slideshow.hasAttribute('disabled')) return;
 
     if (!this.variantPicker) {
-      if (!slideshow) return;
       slideshow.previous(undefined, { animate: false });
     } else {
       this.#resetVariant();
@@ -554,7 +572,7 @@ export class ProductCard extends ProductCardLink {
    * @param {Event} event
    */
   navigateToProduct = (event) => {
-    if (!(event.target instanceof Element)) return;
+    if (event.defaultPrevented || !(event.target instanceof Element)) return;
 
     // Don't navigate if this product card is marked as no-navigation (e.g., in theme editor)
     if (this.hasAttribute('data-no-navigation')) return;
@@ -570,35 +588,28 @@ export class ProductCard extends ProductCardLink {
     if (!link.href) return;
     const linkURL = new URL(link.href);
 
-    const productCardAnchor = link.getAttribute('id');
-    if (!productCardAnchor) return;
-
-    const infiniteResultsList = this.closest('results-list[infinite-scroll="true"]');
-    if (!window.Shopify.designMode && (infiniteResultsList || (window.matchMedia('(max-width: 749px)').matches && this.closest('results-list')))) {
-      const url = new URL(window.location.href);
-      const parent = this.closest('li');
-      url.hash = productCardAnchor;
-      if (parent && parent.dataset.page) {
-        url.searchParams.set('page', parent.dataset.page);
-      }
-
-      if (window.matchMedia('(max-width: 749px)').matches) {
-        // Record synchronously before native navigation, including taps on the card
-        // body rather than just its link. Do not overwrite state asynchronously.
-        const targetLink = event.target.closest('a[href]');
-        const destination = new URL(targetLink?.href || link.href,location.href);
-        if (parent && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && (!targetLink || targetLink.target !== '_blank') && destination.origin === location.origin && /\/products\/[^/]+\/?$/.test(destination.pathname)) {
-          const next = catalogReturn(location.href,parent.dataset.productId,Number(parent.dataset.page),parent.getBoundingClientRect().top);
-          if (next) {
-            try { history.replaceState({...((history.state && typeof history.state==='object')?history.state:{}),lvCatalogAnchor:next.anchor,scrollTop:document.scrollingElement?.scrollTop || 0},'',next.url); } catch { /* native navigation remains available */ }
-          }
+    const targetLink = event.target.closest('a');
+    const opensSameTab = event instanceof MouseEvent && event.button === 0 &&
+      !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey &&
+      (!targetLink?.target || targetLink.target === '_self') &&
+      !targetLink?.hasAttribute('download') && !targetLink?.hasAttribute('data-lv-quick-view');
+    const resultCard = this.closest('results-list li[data-product-id][data-page]');
+    if (opensSameTab && resultCard instanceof HTMLElement && !window.Shopify?.designMode) {
+      const destination = targetLink?.href ? new URL(targetLink.href) : linkURL;
+      if (destination.origin === location.origin && /\/products\/[^/]+\/?$/.test(destination.pathname)) {
+        const next = catalogReturn(location.href, resultCard.dataset.productId, Number(resultCard.dataset.page), resultCard.getBoundingClientRect().top);
+        if (next) {
+          try {
+            history.replaceState({
+              ...(history.state && typeof history.state === 'object' ? history.state : {}),
+              lvCatalogAnchor: next.anchor,
+              scrollTop: document.scrollingElement?.scrollTop || 0,
+            }, '', next.url);
+          } catch { /* native navigation remains available */ }
         }
-      } else {
-        yieldToMainThread().then(() => { history.replaceState({}, '', url.toString()); });
       }
     }
 
-    const targetLink = event.target.closest('a');
     // Let the native navigation handle the click if it was on a link.
     if (!targetLink) {
       this.#navigateToURL(event, linkURL);
@@ -613,6 +624,25 @@ export class ProductCard extends ProductCardLink {
 
 if (!customElements.get('product-card')) {
   customElements.define('product-card', ProductCard);
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerover', (event) => {
+    if (event.pointerType === 'touch' || !(event.target instanceof Element)) return;
+    const card = event.target.closest('.lv-retail-card');
+    if (!card || (event.relatedTarget instanceof Node && card.contains(event.relatedTarget))) return;
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const picture = card.querySelector('.lv-retail-card__rollover');
+    const image = picture?.querySelector('img');
+    if (!picture || picture.hasAttribute('data-lv-rollover-ready') || !(image instanceof HTMLImageElement)) return;
+
+    image.loading = 'eager';
+    image.decode().then(() => {
+      if (image.isConnected && image.currentSrc && !image.currentSrc.startsWith('data:')) {
+        picture.setAttribute('data-lv-rollover-ready', '');
+      }
+    }).catch(() => {});
+  });
 }
 
 /**

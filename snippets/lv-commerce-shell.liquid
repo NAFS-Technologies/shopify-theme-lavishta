@@ -20,18 +20,40 @@
   data-product="{{ product.handle | escape }}"
 ></div>
 {%- if settings.lv_wishlist -%}
-  <dialog id="lv-wishlist-dialog" class="lv-commerce-dialog" aria-labelledby="lv-wishlist-title">
-    <div class="lv-commerce-dialog__top"><div><p class="lv-eyebrow">{{ 'lavishta.shopping.wishlist_eyebrow' | t }}</p><h2 id="lv-wishlist-title">{{ 'lavishta.shopping.wishlist' | t }}</h2></div><button type="button" class="lv-icon-button" data-lv-close aria-label="{{ 'lavishta.actions.close' | t | escape }}">{{ 'icon-close.svg' | inline_asset_content }}</button></div>
+  <dialog id="lv-wishlist-dialog" class="lv-commerce-dialog lv-utility-dialog lv-utility-dialog--saved" aria-labelledby="lv-wishlist-title">
+    <div class="lv-commerce-dialog__top">
+      <h2 id="lv-wishlist-title">{{ 'lavishta.shopping.wishlist' | t }}</h2>
+      <button type="button" class="lv-icon-button" data-lv-close autofocus aria-label="{{ 'lavishta.actions.close' | t | escape }}">{{ 'icon-close.svg' | inline_asset_content }}</button>
+    </div>
     <p class="lv-commerce-dialog__intro">{{ 'lavishta.shopping.wishlist_intro' | t }}</p>
-    {% if settings.lv_account_wishlist_url != blank %}<a class="lv-text-link" href="{{ settings.lv_account_wishlist_url }}">{% if request.locale.iso_code == 'bn' %}অ্যাকাউন্টের পছন্দের তালিকা দেখুন{% else %}Open your account wishlist{% endif %}</a>{% endif %}
-    <lv-saved-products data-mode="wishlist"><p data-lv-list-status role="status"></p><div data-lv-list-content class="lv-saved-grid"></div><div data-lv-list-empty class="lv-saved-empty" hidden><h3>{{ 'lavishta.shopping.wishlist_empty' | t }}</h3><p>{{ 'lavishta.shopping.wishlist_hint' | t }}</p><a class="lv-button" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.shopping.explore' | t }}</a></div></lv-saved-products>
+    {% if settings.lv_account_wishlist_url != blank %}<a class="lv-text-link" href="{{ settings.lv_account_wishlist_url | escape }}">{% if request.locale.iso_code == 'bn' %}অ্যাকাউন্টের পছন্দের তালিকা দেখুন{% else %}Open your account wishlist{% endif %}</a>{% endif %}
+    <lv-saved-products data-mode="wishlist">
+      <p data-lv-list-status role="status"></p>
+      <div data-lv-list-content class="lv-saved-grid"></div>
+      <div data-lv-list-empty class="lv-saved-empty" hidden>
+        <h3>{{ 'lavishta.shopping.wishlist_empty' | t }}</h3>
+        <p>{{ 'lavishta.shopping.wishlist_hint' | t }}</p>
+        <a class="lv-button" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.shopping.explore' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
+      </div>
+    </lv-saved-products>
   </dialog>
 {%- endif -%}
 {%- if settings.lv_compare -%}
-  <dialog id="lv-compare-dialog" class="lv-commerce-dialog lv-commerce-dialog--compare" aria-labelledby="lv-compare-title">
-    <div class="lv-commerce-dialog__top"><div><p class="lv-eyebrow">{{ 'lavishta.shopping.compare_eyebrow' | t }}</p><h2 id="lv-compare-title">{{ 'lavishta.shopping.compare_title' | t }}</h2></div><button type="button" class="lv-icon-button" data-lv-close aria-label="{{ 'lavishta.actions.close' | t | escape }}">{{ 'icon-close.svg' | inline_asset_content }}</button></div>
+  <dialog id="lv-compare-dialog" class="lv-commerce-dialog lv-commerce-dialog--compare lv-utility-dialog lv-utility-dialog--compare" aria-labelledby="lv-compare-title">
+    <div class="lv-commerce-dialog__top">
+      <h2 id="lv-compare-title">{{ 'lavishta.shopping.compare_title' | t }}</h2>
+      <button type="button" class="lv-icon-button" data-lv-close autofocus aria-label="{{ 'lavishta.actions.close' | t | escape }}">{{ 'icon-close.svg' | inline_asset_content }}</button>
+    </div>
     <p class="lv-commerce-dialog__intro">{{ 'lavishta.shopping.compare_intro' | t }}</p>
-    <lv-saved-products data-mode="compare"><p data-lv-list-status role="status"></p><div data-lv-list-content class="lv-comparison-scroll" tabindex="0" aria-label="{{ 'lavishta.shopping.comparison' | t | escape }}"></div><div data-lv-list-empty class="lv-saved-empty" hidden><h3>{{ 'lavishta.shopping.compare_empty' | t }}</h3><p>{{ 'lavishta.shopping.compare_hint' | t }}</p><a class="lv-button" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.shopping.explore' | t }}</a></div></lv-saved-products>
+    <lv-saved-products data-mode="compare">
+      <p data-lv-list-status role="status"></p>
+      <div data-lv-list-content class="lv-comparison-scroll" tabindex="0" role="region" aria-label="{{ 'lavishta.shopping.comparison' | t | escape }}"></div>
+      <div data-lv-list-empty class="lv-saved-empty" hidden>
+        <h3>{{ 'lavishta.shopping.compare_empty' | t }}</h3>
+        <p>{{ 'lavishta.shopping.compare_hint' | t }}</p>
+        <a class="lv-button" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.shopping.explore' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
+      </div>
+    </lv-saved-products>
   </dialog>
 {%- endif -%}
 {% if settings.lv_quick_view %}<dialog id="lv-quick-view-dialog" class="lv-commerce-dialog lv-quick-view-dialog" aria-labelledby="lv-quick-view-title"><div class="lv-commerce-dialog__top"><h2 id="lv-quick-view-title">{{ 'lavishta.shopping.quick_view' | t }}</h2><button class="lv-icon-button" type="button" data-lv-close aria-label="{{ 'lavishta.actions.close' | t }}">{{ 'icon-close.svg' | inline_asset_content }}</button></div><p data-lv-quick-status role="status"></p><div data-lv-quick-body></div></dialog>{% endif %}

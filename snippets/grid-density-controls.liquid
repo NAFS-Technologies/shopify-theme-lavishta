@@ -7,76 +7,47 @@
   {% render 'grid-density-controls', viewport: 'desktop' %}
 {%- enddoc -%}
 
-<div class="column-options-wrapper">
+{% assign list_label = 'List view' %}
+{% if request.locale.iso_code == 'bn' %}{% assign list_label = 'তালিকা' %}{% endif %}
+
+<div class="column-options-wrapper" data-lv-density-viewport="{{ viewport }}">
   <fieldset class="column-options">
     <legend class="column-options__legend visually-hidden">
       {{ 'content.grid_view.grid_fieldset' | t }}
     </legend>
 
+    {% assign input_name = 'grid' %}
     {% if viewport == 'mobile' %}
-      <label class="column-options__option">
-        <input
-          type="radio"
-          name="grid-mobile"
-          value="mobile-single"
-          class="column-options__option-input"
-          aria-label="{{ 'content.grid_view.single_item' | t }}"
-          on:change="results-list/updateLayout"
-        >
-        <span class="column-picker column-picker-mobile--single">
-          {{- 'icon-one-col-mobile.svg' | inline_asset_content -}}
-        </span>
-      </label>
-
-      <label class="column-options__option">
-        <input
-          type="radio"
-          class="column-options__option-input"
-          name="grid-mobile"
-          value="default"
-          checked
-          aria-label="{{ 'content.grid_view.default_view' | t }}"
-          data-grid-layout="mobile-option"
-          on:change="results-list/updateLayout"
-        >
-        <span class="column-picker column-picker-mobile--double">
-          {{- 'icon-grid-default.svg' | inline_asset_content -}}
-        </span>
-      </label>
-
-    {% elsif viewport == 'desktop' %}
-      <label class="column-options__option">
-        <input
-          type="radio"
-          name="grid"
-          value="default"
-          class="column-options__option-input"
-          checked
-          aria-label="{{ 'content.grid_view.default_view' | t }}"
-          data-grid-layout="desktop-default-option"
-          on:change="results-list/updateLayout"
-          data-skip-node-update
-        >
-        <span class="column-picker column-picker--default">
-          {{- 'icon-grid-default.svg' | inline_asset_content -}}
-        </span>
-      </label>
-
-      <label class="column-options__option">
-        <input
-          type="radio"
-          name="grid"
-          value="zoom-out"
-          class="column-options__option-input"
-          aria-label="{{ 'content.grid_view.zoom_out' | t }}"
-          on:change="results-list/updateLayout"
-          data-skip-node-update
-        >
-        <span class="column-picker column-picker--zoom-out">
-          {{- 'icon-grid-dense.svg' | inline_asset_content -}}
-        </span>
-      </label>
+      {% assign input_name = 'grid-mobile' %}
     {% endif %}
+
+    <label class="column-options__option">
+      <input
+        type="radio"
+        name="{{ input_name }}"
+        value="default"
+        class="column-options__option-input"
+        checked
+        aria-label="{{ 'content.grid_view.default_view' | t }}"
+        data-grid-layout="{% if viewport == 'mobile' %}mobile-option{% else %}desktop-default-option{% endif %}"
+        on:change="results-list/updateLayout"
+        data-skip-node-update
+      >
+      <span class="column-picker" aria-hidden="true">{{- 'icon-grid-default.svg' | inline_asset_content -}}</span>
+    </label>
+
+    <label class="column-options__option">
+      <input
+        type="radio"
+        name="{{ input_name }}"
+        value="list"
+        class="column-options__option-input"
+        aria-label="{{ list_label | escape }}"
+        on:change="results-list/updateLayout"
+        data-skip-node-update
+      >
+      <span class="column-picker" aria-hidden="true">{%- render 'lv-icon', name: 'menu' -%}</span>
+    </label>
   </fieldset>
 </div>
 
@@ -170,5 +141,10 @@
   .column-options__option-input:checked ~ .column-picker {
     color: rgb(var(--color-rgb, var(--color-foreground-rgb)));
     background-color: rgb(var(--color-foreground-rgb) / var(--opacity-5));
+  }
+
+  .column-options__option-input:focus-visible ~ .column-picker {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
   }
 {% endstylesheet %}

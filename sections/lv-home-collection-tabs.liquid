@@ -1,0 +1,441 @@
+{%- liquid
+  assign tabs = section.blocks
+  unless request.design_mode
+    assign tabs = '' | split: ','
+    for block in section.blocks
+      if block.settings.collection != blank
+        assign configured_tab = section.blocks | slice: forloop.index0, 1
+        assign tabs = tabs | concat: configured_tab
+      endif
+    endfor
+  endunless
+-%}
+
+{%- if tabs.size > 0 -%}
+  <script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>
+  <lv-product-tabs class="lv-home-collection-tabs">
+    <div class="lv-home-collection-tabs__controls">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="lv-home-collection-tabs__heading" id="HomeCollections-{{ section.id }}">
+          {{ section.settings.heading | escape }}
+        </h2>
+      {%- endif -%}
+      <div
+        class="lv-home-collection-tabs__tabs"
+        data-lv-tabs
+        role="tablist"
+        {% if section.settings.heading != blank %}
+          aria-labelledby="HomeCollections-{{ section.id }}"
+        {% else %}
+          aria-label="{{ 'lavishta.navigation.category' | t | escape }}"
+        {% endif %}
+        hidden
+      >
+        {%- for block in tabs -%}
+          <button
+            type="button"
+            class="lv-home-collection-tabs__tab"
+            id="HomeCollectionTab-{{ section.id }}-{{ block.id }}"
+            role="tab"
+            aria-controls="HomeCollectionPanel-{{ section.id }}-{{ block.id }}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+            data-lv-tab="{{ block.id }}"
+          >
+            {{ block.settings.heading | default: block.settings.collection.title | default: 'Collection' | escape }}
+          </button>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    {%- for block in tabs -%}
+      {%- liquid
+        assign tab_collection = block.settings.collection
+        assign tab_heading = block.settings.heading | default: tab_collection.title | default: 'Collection'
+        assign tab_image = block.settings.image | default: tab_collection.image | default: tab_collection.featured_image
+      -%}
+      <div
+        class="lv-home-collection-tabs__panel"
+        id="HomeCollectionPanel-{{ section.id }}-{{ block.id }}"
+        data-lv-tab-panel="{{ block.id }}"
+        role="tabpanel"
+        aria-labelledby="HomeCollectionTab-{{ section.id }}-{{ block.id }}"
+        {{ block.shopify_attributes }}
+      >
+        <div class="lv-home-collection-tabs__photo">
+          {%- if tab_image != blank -%}
+            {{
+              tab_image
+              | image_url: width: 1500
+              | image_tag:
+                widths: '390, 540, 720, 900, 1120, 1500',
+                sizes: '(min-width: 750px) 51vw, 100vw',
+                loading: 'lazy',
+                alt: ''
+            }}
+          {%- elsif request.design_mode -%}
+            {{ 'collection-1' | placeholder_svg_tag }}
+          {%- endif -%}
+        </div>
+        <div class="lv-home-collection-tabs__inventory">
+          <h3 class="lv-home-collection-tabs__fallback">{{ tab_heading | escape }}</h3>
+          {%- if tab_collection.products.size > 0 -%}
+            <ul class="lv-home-collection-tabs__products" role="list">
+              {%- for product in tab_collection.products limit: section.settings.product_limit -%}
+                <li>
+                  <a class="lv-home-collection-tabs__product" href="{{ product.url }}">
+                    <span class="lv-home-collection-tabs__media">
+                      {%- if product.featured_image != blank -%}
+                        {{
+                          product.featured_image
+                          | image_url: width: 450
+                          | image_tag:
+                            widths: '96, 147, 196, 294, 450',
+                            sizes: '(min-width: 1170px) 147px, (min-width: 750px) calc(16.7vw - 47px), (min-width: 436px) 96px, 22vw',
+                            loading: 'lazy',
+                            alt: ''
+                        }}
+                      {%- endif -%}
+                    </span>
+                    <span class="lv-home-collection-tabs__details">
+                      {%- if settings.lv_card_vendor and product.vendor != blank -%}
+                        <span class="lv-home-collection-tabs__vendor">{{ product.vendor | escape }}</span>
+                      {%- endif -%}
+                      <span class="lv-home-collection-tabs__name">{% render 'lv-display-title', product: product %}</span>
+                      <span class="lv-home-collection-tabs__price">
+                        {%- if product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price -%}
+                          <s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: product.compare_at_price %}</s>
+                        {%- endif -%}
+                        <span>{% if product.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}{% render 'lv-money', amount: product.price %}</span>
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- elsif tab_collection != blank -%}
+            <p>{{ 'content.no_products_found' | t }}</p>
+          {%- elsif request.design_mode -%}
+            <p>Select a collection for this tab.</p>
+          {%- endif -%}
+          {%- if tab_collection != blank -%}
+            <a class="lv-home-collection-tabs__all" href="{{ tab_collection.url }}">
+              {{ 'actions.view_all' | t }}
+              <span class="visually-hidden">{{ tab_collection.title | escape }}</span>
+              {% render 'lv-icon', name: 'arrow' %}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </lv-product-tabs>
+{%- endif -%}
+
+{% stylesheet %}
+  .lv-home-collection-tabs {
+    --lv-collection-tabs-split: minmax(0, 50.833%) minmax(0, 1fr);
+    --lv-collection-tabs-inset: var(--lv-purevea-gutter, 16px);
+    --lv-collection-tabs-media: clamp(72px, 22vw, 96px);
+    display: block;
+    color: var(--lv-store-ink, #111);
+    background: #fff;
+  }
+
+  .lv-home-collection-tabs [hidden] { display: none; }
+
+  .lv-home-collection-tabs__controls {
+    min-inline-size: 0;
+    padding: 26px var(--lv-collection-tabs-inset) 0;
+  }
+
+  .lv-home-collection-tabs__heading {
+    margin: 0;
+    font: 600 clamp(27px, 2.8vw, 40px) / 1.15 var(--lv-store-display, system-ui);
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+  }
+
+  .lv-home-collection-tabs__controls:has(.lv-home-collection-tabs__heading) .lv-home-collection-tabs__tabs {
+    margin-block-start: 12px;
+  }
+
+  .lv-home-collection-tabs__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 2px 20px;
+  }
+
+  .lv-home-collection-tabs__tab {
+    min-block-size: 44px;
+    max-inline-size: 100%;
+    padding: 8px 0;
+    border: 0;
+    border-block-end: 1px solid transparent;
+    color: #666;
+    background: transparent;
+    font: 500 15px / 1.22 var(--lv-store-font, system-ui);
+    text-align: start;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .lv-home-collection-tabs__tab:is([aria-selected='true'], :hover) {
+    color: #111;
+    border-block-end-color: currentColor;
+  }
+
+  .lv-home-collection-tabs__panel {
+    min-inline-size: 0;
+  }
+
+  .lv-home-collection-tabs__photo {
+    display: grid;
+    aspect-ratio: 1.08;
+    inline-size: 100%;
+    min-inline-size: 0;
+    overflow: clip;
+    background: #f4eff0;
+  }
+
+  .lv-home-collection-tabs__photo:empty { display: none; }
+
+  .lv-home-collection-tabs__photo > :is(img, svg),
+  .lv-home-collection-tabs__media img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .lv-home-collection-tabs__photo > :is(img, svg) { grid-area: 1 / 1; min-block-size: 0; }
+
+  .lv-home-collection-tabs__inventory {
+    min-inline-size: 0;
+    padding: 22px var(--lv-collection-tabs-inset) 30px;
+  }
+
+  .lv-home-collection-tabs[data-lv-enhanced] .lv-home-collection-tabs__fallback { display: none; }
+
+  .lv-home-collection-tabs__fallback {
+    margin-block: 0 16px;
+    font: 600 24px / 1.2 var(--lv-store-display, system-ui);
+  }
+
+  .lv-home-collection-tabs__products {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lv-home-collection-tabs__product {
+    display: grid;
+    grid-template-columns: var(--lv-collection-tabs-media) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(12px, 1.45vw, 21px);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .lv-home-collection-tabs__media {
+    display: block;
+    aspect-ratio: 1;
+    overflow: clip;
+    border-radius: 10px;
+    background: #f7f5f5;
+  }
+
+  .lv-home-collection-tabs__details {
+    display: grid;
+    min-inline-size: 0;
+    gap: 6px;
+    overflow-wrap: anywhere;
+  }
+
+  .lv-home-collection-tabs__vendor {
+    color: #626260;
+    font-size: 12px;
+  }
+
+  .lv-home-collection-tabs__name {
+    font: 600 clamp(14px, 1.2vw, 17px) / 1.3 var(--lv-store-display, system-ui);
+    letter-spacing: -.015em;
+  }
+
+  .lv-home-collection-tabs__price {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    font-size: 14px;
+  }
+
+  .lv-home-collection-tabs__price s { color: #6b6b6b; }
+
+  .lv-home-collection-tabs__all {
+    display: inline-flex;
+    min-block-size: 44px;
+    align-items: center;
+    gap: 9px;
+    margin-block-start: 10px;
+    color: inherit;
+    text-underline-offset: .2em;
+  }
+
+  .lv-home-collection-tabs__all .lv-icon { inline-size: 16px; block-size: 16px; }
+  .lv-home-collection-tabs__product:is(:hover, :focus-visible) .lv-home-collection-tabs__name { text-decoration: underline; }
+
+  @media (min-width: 750px) {
+    .lv-home-collection-tabs {
+      --lv-collection-tabs-inset: clamp(24px, 4.167vw, 72px);
+      --lv-collection-tabs-media: clamp(76px, 16.7vw - 47px, 147px);
+    }
+
+    .lv-home-collection-tabs__panel:not([hidden]) {
+      display: grid;
+      grid-template-columns: var(--lv-collection-tabs-split);
+    }
+
+    .lv-home-collection-tabs__photo { aspect-ratio: 732 / 946; align-self: stretch; }
+    .lv-home-collection-tabs__inventory { align-self: center; padding-block: 28px 34px; }
+    .lv-home-collection-tabs__controls { padding-block-start: 34px; }
+    .lv-home-collection-tabs__tabs { gap: 2px 22px; }
+  }
+
+  @supports (grid-template-rows: subgrid) {
+    .lv-home-collection-tabs[data-lv-enhanced] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto;
+    }
+
+    .lv-home-collection-tabs[data-lv-enhanced] .lv-home-collection-tabs__controls {
+      z-index: 1;
+      grid-area: 2 / 1;
+    }
+
+    .lv-home-collection-tabs[data-lv-enhanced] .lv-home-collection-tabs__panel {
+      grid-area: 1 / 1 / 4 / -1;
+      grid-template: subgrid / subgrid;
+    }
+
+    .lv-home-collection-tabs[data-lv-enhanced] .lv-home-collection-tabs__panel:not([hidden]) { display: grid; }
+    .lv-home-collection-tabs[data-lv-enhanced] .lv-home-collection-tabs__photo { grid-area: 1 / 1; }
+    .lv-home-collection-tabs[data-lv-enhanced] .lv-home-collection-tabs__inventory { grid-area: 3 / 1; }
+
+    @media (min-width: 750px) {
+      .lv-home-collection-tabs[data-lv-enhanced] {
+        grid-template-columns: var(--lv-collection-tabs-split);
+        grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
+      }
+
+      .lv-home-collection-tabs[data-lv-enhanced] .lv-home-collection-tabs__controls { grid-area: 2 / 2; }
+      .lv-home-collection-tabs[data-lv-enhanced] .lv-home-collection-tabs__inventory { grid-area: 3 / 2; }
+      .lv-home-collection-tabs[data-lv-enhanced] .lv-home-collection-tabs__panel {
+        grid-row: 1 / 5;
+      }
+
+      .lv-home-collection-tabs[data-lv-enhanced] .lv-home-collection-tabs__photo { grid-area: 1 / 1 / 5; }
+    }
+
+    @media (min-width: 750px) and (max-width: 1199px) {
+      .lv-home-collection-tabs[data-lv-enhanced] {
+        grid-template-rows: 0 auto auto minmax(0, 1fr);
+      }
+
+      /* Inactive panel text sizes the shared rows while its images stay lazy. */
+      .lv-home-collection-tabs[data-lv-enhanced] .lv-home-collection-tabs__panel[hidden] {
+        display: grid !important;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .lv-home-collection-tabs[data-lv-enhanced] .lv-home-collection-tabs__panel[hidden]:not([inert]) { visibility: hidden; }
+      .lv-home-collection-tabs[data-lv-enhanced] .lv-home-collection-tabs__panel[hidden] img { display: none; }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.shopify-design-mode) body[data-lv-motion='true'] .lv-home-collection-tabs[data-lv-tab-changed] .lv-home-collection-tabs__panel:not([hidden]) .lv-home-collection-tabs__photo img {
+      animation: lv-collection-tabs-photo 480ms var(--lv-store-ease, ease-out) both;
+    }
+
+    html:not(.shopify-design-mode) body[data-lv-motion='true'] .lv-home-collection-tabs[data-lv-tab-changed] .lv-home-collection-tabs__panel:not([hidden]) .lv-home-collection-tabs__inventory {
+      animation: lv-collection-tabs-inventory 360ms var(--lv-store-ease, ease-out) both;
+    }
+
+    html:not(.shopify-design-mode) body[data-lv-motion='true'] .lv-home-collection-tabs__media img {
+      transition: scale 380ms var(--lv-store-ease, ease-out);
+    }
+
+    html:not(.shopify-design-mode) body[data-lv-motion='true'] .lv-home-collection-tabs__product:is(:hover, :focus-visible) .lv-home-collection-tabs__media img {
+      scale: 1.055;
+    }
+  }
+
+  @keyframes lv-collection-tabs-photo {
+    from { opacity: .35; scale: 1.035; }
+    to { opacity: 1; scale: 1; }
+  }
+
+  @keyframes lv-collection-tabs-inventory {
+    from { opacity: 0; translate: 0 9px; }
+    to { opacity: 1; translate: 0; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  function syncHomeCollectionPanels(tabs) {
+    for (const panel of tabs.querySelectorAll('[data-lv-tab-panel]')) {
+      panel.inert = panel.hidden;
+      panel.setAttribute('aria-hidden', String(panel.hidden));
+    }
+  }
+
+  customElements.whenDefined('lv-product-tabs').then(() => {
+    document.querySelectorAll('.lv-home-collection-tabs').forEach(syncHomeCollectionPanels);
+  });
+
+  document.addEventListener('lv:tab-change', ({ target }) => {
+    if (target.matches('.lv-home-collection-tabs')) syncHomeCollectionPanels(target);
+  });
+
+  document.addEventListener('shopify:section:load', ({ target }) => {
+    target.querySelectorAll('.lv-home-collection-tabs').forEach(syncHomeCollectionPanels);
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Editorial collection tabs",
+  "tag": "section",
+  "enabled_on": { "templates": ["index"] },
+  "max_blocks": 6,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Featured collections" },
+    { "type": "range", "id": "product_limit", "label": "Products per tab", "min": 2, "max": 6, "step": 1, "default": 4 }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection tab",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "heading", "label": "Tab label" },
+        { "type": "image_picker", "id": "image", "label": "Collection photo" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Editorial collection tabs",
+      "blocks": [
+        { "type": "collection" },
+        { "type": "collection" }
+      ]
+    }
+  ]
+}
+{% endschema %}

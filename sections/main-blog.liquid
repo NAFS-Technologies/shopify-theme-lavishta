@@ -1,153 +1,47 @@
-<script
-  src="{{ 'blog-posts-list.js' | asset_url }}"
-  type="module"
-  fetchpriority="low"
-></script>
-
 {% liquid
   if section.settings.background_color != blank
     render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
   endif
 %}
 
-<blog-posts-list section-id="{{ section.id }}">
-  <div
-    class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-  ></div>
-  <div
-    class="
-      section
-      {% if section.settings.background_color != blank %}color-custom-{{ section.id }}{% endif %}
-      blog-posts lv-retail-journal lv-page-journal
-      spacing-style
-      size-style
-    "
-    data-testid="blog-posts"
-    style="{% render 'spacing-style', settings: section.settings %}"
-  >
-    <header class="lv-page-journal-head">{% content_for 'blocks' %}{% if blog.tags.size > 0 %}<nav class="lv-page-journal-tags" aria-label="{% if request.locale.iso_code == 'bn' %}বিষয়{% else %}Topics{% endif %}"><a href="{{ blog.url }}"{% if current_tags == blank %} aria-current="page"{% endif %}>{% if request.locale.iso_code == 'bn' %}সব{% else %}All{% endif %}</a>{% for tag in blog.tags limit: 12 %}{{ tag | link_to_tag: tag }}{% endfor %}</nav>{% endif %}</header>
-
-    <div
-      ref="grid"
-      class="blog-posts-container"
-    >
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<div
+  class="lv-retail-journal lv-page-journal lv-native-journal spacing-style{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  data-testid="blog-posts"
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
+  {% paginate blog.articles by 12 %}
+    {% liquid
+      assign featured_count = 0
+      if paginate.current_page == 1 and current_tags == blank
+        assign featured_count = blog.articles.size | at_most: 4
+      endif
+      assign featured_cards = ''
+      assign article_cards = ''
+      assign image_index = 0
+    %}
+    {% for article in blog.articles %}
       {% liquid
-        assign items_on_page = blog.articles.size
-        assign image_index = 0
-
-        # The first two images reach the initial mobile viewport; later images use native lazy-loading.
-        assign eager_image_count = 2
-
-        # These sizes mirror --narrow-page-width in theme-styles-variables.liquid,
-        # --page-margin in base.css, and --columns-gap plus the mobile breakpoint below.
-        # Desktop content uses a 40px page margin on each side, with 36px column gaps.
-        # Compact cards use three columns and two gaps, standard cards use two columns and one gap,
-        # and the hero image uses 70% of the full-width card after its image-content gap.
-        assign compact_image_sizes = '(min-width: 1520px) 456px, (min-width: 750px) calc(33.33vw - 51px), calc(100vw - 32px)'
-        assign standard_image_sizes = '(min-width: 1520px) 702px, (min-width: 750px) calc(50vw - 58px), calc(100vw - 32px)'
-        assign hero_image_sizes = '(min-width: 1520px) 983px, (min-width: 750px) calc(70vw - 81px), calc(100vw - 32px)'
-      %}
-      {% for article in blog.articles %}
-        {% liquid
-          # Defaults for compact layout
-          assign col_span = 2
-          assign scale = 0.6
-          assign is_horizontal = false
-
-          case items_on_page
-            when 1
-              # Single post: full width hero
-              assign col_span = 6
-              assign scale = 1
-              assign is_horizontal = true
-            when 2
-              # Two posts: both standard side by side
-              assign col_span = 3
-              assign scale = 0.8
-            when 3
-              # Three posts: hero + 2 standard
-              if forloop.index == 1
-                assign col_span = 6
-                assign scale = 1
-                assign is_horizontal = true
-              else
-                assign col_span = 3
-                assign scale = 0.8
-              endif
-            when 4
-              # Four posts: all standard in 2x2 grid
-              assign col_span = 3
-              assign scale = 0.8
-            when 5
-              # Five posts: hero + 4 standard
-              if forloop.index == 1
-                assign col_span = 6
-                assign scale = 1
-                assign is_horizontal = true
-              else
-                assign col_span = 3
-                assign scale = 0.8
-              endif
-            else
-              # 6+ posts: hero, 2 standard, rest compact
-              if forloop.index == 1
-                assign col_span = 6
-                assign scale = 1
-                assign is_horizontal = true
-              elsif forloop.index <= 3
-                assign col_span = 3
-                assign scale = 0.8
-              else
-                assign col_span = 2
-                assign scale = 0.6
-              endif
-          endcase
-
-          case col_span
-            when 2
-              assign image_sizes = compact_image_sizes
-            when 3
-              assign image_sizes = standard_image_sizes
-            when 6
-              assign image_sizes = hero_image_sizes
-            else
-              # Safe fallback for a future span; add a matching sizes value with any new layout.
-              assign image_sizes = '100vw'
-          endcase
-
-          assign image_loading = 'lazy'
-          assign image_fetch_priority = 'auto'
-          if article.image
-            assign image_index = image_index | plus: 1
-
-            if image_index <= eager_image_count
-              assign image_loading = 'eager'
-            endif
-
-            if image_index == 1
-              assign image_fetch_priority = 'high'
-            endif
+        assign featured = false
+        assign image_sizes = '(min-width: 1440px) 440px, (min-width: 750px) 32vw, calc(100vw - 32px)'
+        if forloop.index <= featured_count
+          assign featured = true
+          assign image_sizes = '(min-width: 768px) 325px, min(269px, calc(100vw - 48px))'
+        endif
+        assign image_loading = 'lazy'
+        assign image_fetch_priority = 'auto'
+        if article.image != blank
+          assign image_index = image_index | plus: 1
+          if image_index <= 2
+            assign image_loading = 'eager'
           endif
-        %}
-        {% # Keep the mobile breakpoint in the style block below in sync with the responsive image sizes above. %}
-        {% style %}
-          [data-blog-index="{{ section.id }}-{{ forloop.index }}"] {
-            --col-span: {{ col_span }};
-            --blog-post-card-scale: {{ scale }};
-          }
-
-          @media screen and (max-width: 749px) {
-            [data-blog-index="{{ section.id }}-{{ forloop.index }}"] {
-              --col-span: 6;
-              --blog-post-card-scale: 0.5;
-            }
-          }
-        {% endstyle %}
-        <div
-          class="blog-post-item"
-          data-testid="blog-post-item"
-          data-blog-index="{{ section.id }}-{{ forloop.index }}"
-        >
+          if image_index == 1
+            assign image_fetch_priority = 'high'
+          endif
+        endif
+      %}
+      {%- capture card -%}
+        <div class="blog-post-item" data-testid="blog-post-item">
           {% content_for 'block',
             id: 'static-blog-post-card',
             type: '_blog-post-card',
@@ -155,59 +49,124 @@
             image_sizes: image_sizes,
             image_loading: image_loading,
             image_fetch_priority: image_fetch_priority,
-            is_horizontal: is_horizontal
+            is_horizontal: featured
           %}
         </div>
-      {% endfor %}
+      {%- endcapture -%}
+      {% liquid
+        if featured
+          assign featured_cards = featured_cards | append: card
+        else
+          assign article_cards = article_cards | append: card
+        endif
+      %}
+    {% endfor %}
+
+    <div class="lv-native-journal__masthead{% if featured_cards != blank %} lv-native-journal__masthead--featured{% endif %}">
+      <header class="lv-page-journal-head lv-container">
+        {% content_for 'blocks' %}
+        {% if blog.all_tags.size > 0 %}
+          <nav class="lv-page-journal-tags" aria-label="{% if request.locale.iso_code == 'bn' %}বিষয়{% else %}Topics{% endif %}">
+            <a href="{{ blog.url }}"{% if current_tags == blank %} aria-current="page"{% endif %}>{% if request.locale.iso_code == 'bn' %}সব{% else %}All{% endif %}</a>
+            {% for tag in blog.all_tags limit: 12 %}
+              {% assign topic_link = tag | link_to_tag: tag %}
+              {% if current_tags contains tag %}
+                {{ topic_link | replace_first: '<a ', '<a aria-current="page" ' }}
+              {% else %}
+                {{ topic_link }}
+              {% endif %}
+            {% endfor %}
+          </nav>
+        {% endif %}
+      </header>
+      {% if featured_cards != blank %}
+        <lv-journal-rail>
+          <div
+            id="LvJournalFeatured-{{ section.id }}"
+            class="lv-native-journal__featured"
+            {% if featured_count > 1 %}
+              tabindex="0"
+              role="region"
+              aria-label="{{ 'content.search_results_resource_articles' | t }}"
+            {% endif %}
+          >
+            {{ featured_cards }}
+          </div>
+          {% if featured_count > 1 %}
+            <input
+              type="range"
+              class="lv-native-journal__position"
+              min="0"
+              max="100"
+              value="0"
+              style="--lv-journal-thumb-width: {{ 100.0 | divided_by: featured_count }}%;"
+              aria-label="{% if request.locale.iso_code == 'bn' %}নির্বাচিত লেখার অবস্থান{% else %}Featured posts position{% endif %}"
+              aria-controls="LvJournalFeatured-{{ section.id }}"
+              hidden
+            >
+          {% endif %}
+        </lv-journal-rail>
+      {% endif %}
     </div>
-  </div>
-</blog-posts-list>
 
-{% stylesheet %}
-  /**
-   * Blog posts page layout
-   */
-  .blog-posts {
-    --page-content-width: var(--narrow-page-width);
-    --page-width: calc(var(--page-content-width) + (var(--page-margin) * 2));
+    {% if article_cards != blank %}
+      <div class="lv-container">
+        <div class="blog-posts-container">{{ article_cards }}</div>
+      </div>
+    {% elsif featured_cards == blank %}
+      <p class="lv-native-journal__empty lv-container">
+        {% if request.locale.iso_code == 'bn' %}এখনও কোনো লেখা নেই।{% else %}No posts yet.{% endif %}
+      </p>
+    {% endif %}
 
-    /* Keep the responsive image sizes above in sync with this gap. */
-    --columns-gap: 36px;
-    --rows-gap: 36px;
+    {% if paginate.pages > 1 %}
+      <nav class="lv-native-journal__pagination lv-container" aria-label="{{ 'content.pagination.nav_label' | t }}">
+        {{ paginate | default_pagination }}
+      </nav>
+    {% endif %}
+  {% endpaginate %}
+</div>
+
+{% javascript %}
+  class LavishtaJournalRail extends HTMLElement {
+    #disconnect;
+
+    connectedCallback() {
+      this.#disconnect?.();
+      const rail = this.querySelector('.lv-native-journal__featured');
+      const position = this.querySelector('.lv-native-journal__position');
+      if (!rail || !position) return;
+
+      const controller = new AbortController();
+      const { signal } = controller;
+      const extent = () => Math.max(0, rail.scrollWidth - rail.clientWidth);
+      const reflectScroll = () => {
+        const distance = extent();
+        position.hidden = distance <= 1;
+        position.valueAsNumber = distance > 1 ? Math.min(100, Math.round(100 * Math.abs(rail.scrollLeft) / distance)) : 0;
+      };
+
+      rail.addEventListener('scroll', reflectScroll, { passive: true, signal });
+      position.addEventListener('input', () => {
+        const direction = getComputedStyle(rail).direction === 'rtl' ? -1 : 1;
+        rail.scrollTo({ left: direction * extent() * position.valueAsNumber / 100, behavior: 'instant' });
+      }, { signal });
+      const observer = new ResizeObserver(reflectScroll);
+      observer.observe(rail);
+      this.#disconnect = () => {
+        controller.abort();
+        observer.disconnect();
+      };
+      reflectScroll();
+    }
+
+    disconnectedCallback() {
+      this.#disconnect?.();
+    }
   }
 
-  .blog-posts-container {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 1rem;
-    width: 100%;
-    column-gap: var(--columns-gap);
-    row-gap: var(--rows-gap);
-  }
-
-  /**
-   * Blog post item grid positioning and scaling.
-   * Layout is calculated in Liquid based on total article count.
-   * Mobile overrides are applied per-item in inline styles for proper specificity.
-   */
-  .blog-post-item {
-    grid-column: span var(--col-span);
-    background-color: var(--color-background);
-  }
-
-  /**
-   * When there's no image, the blog post item has a border.
-   */
-  .blog-post-item {
-    border: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-20));
-    padding: 0 1rem 1rem;
-  }
-
-  .blog-post-item:has(.blog-post-card__image-container) {
-    border: none;
-    padding: 0;
-  }
-{% endstylesheet %}
+  if (!customElements.get('lv-journal-rail')) customElements.define('lv-journal-rail', LavishtaJournalRail);
+{% endjavascript %}
 
 {% schema %}
 {

@@ -1,7 +1,6 @@
 import { Component } from '@theme/component';
 import { StandardEvents } from '@shopify/events';
 import { DrawerOpenEvent } from '@theme/theme-drawer';
-import { ThemeEvents } from '@theme/events';
 
 /**
  * A custom element that manages cart drawer behavior within a `<theme-drawer>`.
@@ -16,8 +15,17 @@ import { ThemeEvents } from '@theme/events';
  * @extends {Component}
  */
 class CartDrawerComponent extends Component {
-  /** @type {number} */
-  #summaryThreshold = 0.5;
+  /** @type {HTMLElement | null} */
+  #summary = null;
+  #resizeFrame = 0;
+  #resizeObserver = new ResizeObserver(() => {
+    if (this.#resizeFrame) return;
+    this.#resizeFrame = requestAnimationFrame(() => {
+      this.#resizeFrame = 0;
+      this.#updateStickyState();
+    });
+  });
+  #contentObserver = new MutationObserver(() => this.#observeSummary());
 
   /** @type {import('@theme/theme-drawer').ThemeDrawer | null} */
   get #themeDrawer() {
@@ -32,43 +40,37 @@ class CartDrawerComponent extends Component {
   connectedCallback() {
     super.connectedCallback();
     document.addEventListener(StandardEvents.cartLinesUpdate, this.#handleCartLinesUpdate);
-    this.#themeDrawer?.addEventListener(DrawerOpenEvent.eventName, this.#handleDrawerOpen);
-    this.addEventListener(ThemeEvents.cartSectionRestored, this.#handleCartSectionRestored);
+    this.#themeDrawer?.addEventListener(DrawerOpenEvent.eventName, this.#updateStickyState);
     this.addEventListener('click', this.#handleInstallmentsClick, true);
 
-    // The restore path sets [open] before this module loads, so the
-    // theme-drawer:open event will have already fired. Use the attribute
-    // check so this works even before <theme-drawer> upgrades.
-    if (this.#themeDrawer?.hasAttribute('open')) {
-      this.#handleDrawerOpen();
+    const dialog = this.#dialog;
+    if (dialog) {
+      this.#resizeObserver.observe(dialog);
+      this.#contentObserver.observe(this, { childList: true, subtree: true });
+      this.#observeSummary();
     }
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     document.removeEventListener(StandardEvents.cartLinesUpdate, this.#handleCartLinesUpdate);
-    this.#themeDrawer?.removeEventListener(DrawerOpenEvent.eventName, this.#handleDrawerOpen);
-    this.removeEventListener(ThemeEvents.cartSectionRestored, this.#handleCartSectionRestored);
+    this.#themeDrawer?.removeEventListener(DrawerOpenEvent.eventName, this.#updateStickyState);
     this.removeEventListener('click', this.#handleInstallmentsClick, true);
+    this.#contentObserver.disconnect();
+    this.#resizeObserver.disconnect();
+    cancelAnimationFrame(this.#resizeFrame);
+    this.#resizeFrame = 0;
+    this.#summary = null;
   }
 
-  /**
-   * Recomputes the sticky summary after a back/forward cache restore re-renders the cart items.
-   *
-   * On viewports at or above 990px an open drawer survives a navigation and is reopened during
-   * parsing (see the restore script in `snippets/theme-drawer.liquid`), so no open event fires
-   * on the way back and the measurement taken before the shopper left is the one still applied.
-   * An empty drawer measured as unpinned would keep the checkout CTA scrolling away once the
-   * restore fills it with line items.
-   */
-  #handleCartSectionRestored = () => {
-    requestAnimationFrame(() => this.#updateStickyState());
-  };
-
-  /** Handles the theme-drawer opening by updating its sticky state. */
-  #handleDrawerOpen = () => {
+  #observeSummary() {
+    const summary = this.querySelector('.cart-drawer__summary');
+    if (summary === this.#summary) return;
+    if (this.#summary) this.#resizeObserver.unobserve(this.#summary);
+    this.#summary = summary instanceof HTMLElement ? summary : null;
+    if (this.#summary) this.#resizeObserver.observe(this.#summary);
     this.#updateStickyState();
-  };
+  }
 
   /**
    * Closes the cart drawer before the installments dialog opens.
@@ -96,6 +98,7 @@ class CartDrawerComponent extends Component {
    */
   #handleCartLinesUpdate = (event) => {
     const shouldAutoOpen = this.hasAttribute('auto-open') && event.action === 'add' && !this.#themeDrawer?.isOpen;
+    if (!shouldAutoOpen) return;
 
     // When the event originates inside an open MODAL <dialog> (e.g. quick-add),
     // defer the auto-open until that dialog's native `close` fires so its focus
@@ -106,28 +109,18 @@ class CartDrawerComponent extends Component {
       event.target instanceof Element ? event.target.closest('dialog:modal') : null
     );
 
-    if (shouldAutoOpen && !sourceModal && !this.#isCartEmpty()) {
-      this.#themeDrawer?.open();
-    }
-
     event.promise
-      ?.then(({ detail }) => {
-        const settle = () => requestAnimationFrame(() => this.#updateStickyState());
+      ?.then(({ cart, detail }) => {
+        if (!cart || detail?.didError) return;
 
-        if (!shouldAutoOpen || detail?.didError) {
-          settle();
-          return;
-        }
-
-        const openAndSettle = () => {
+        const open = () => {
           if (!this.#themeDrawer?.isOpen) this.#themeDrawer?.open();
-          settle();
         };
 
         if (sourceModal?.open) {
-          sourceModal.addEventListener('close', openAndSettle, { once: true });
+          sourceModal.addEventListener('close', open, { once: true });
         } else {
-          openAndSettle();
+          open();
         }
       })
       .catch((error) => {
@@ -135,29 +128,29 @@ class CartDrawerComponent extends Component {
       });
   };
 
-  #isCartEmpty() {
-    return Boolean(this.querySelector('.cart-drawer--empty'));
-  }
-
-  #updateStickyState() {
+  #updateStickyState = () => {
     const dialog = this.#dialog;
-    if (!dialog) return;
+    if (!dialog?.open) return;
 
-    // Refs do not cross nested `*-component` boundaries (e.g., `cart-items-component`), so we query within the dialog.
-    const content = dialog.querySelector('.cart-drawer__content');
-    const summary = dialog.querySelector('.cart-drawer__summary');
+    // Reserve room for the items when pinning Checkout. Short viewports and
+    // expanded cart notes use one shared scroll area below the drawer header.
+    const summary = this.#summary;
+    const content = summary?.parentElement;
+    const items = content?.querySelector('.cart-drawer__items');
+    const pinned = Boolean(summary && content && content.clientHeight - summary.offsetHeight >= 144);
+    const wasPinned = dialog.getAttribute('cart-summary-sticky') === 'true';
+    if (pinned === wasPinned) return;
 
-    if (!content || !summary) {
-      // Ensure the dialog doesn't get stuck in "unsticky" mode when summary disappears (e.g., empty cart).
-      dialog.setAttribute('cart-summary-sticky', 'false');
-      return;
+    const scrollTop = (wasPinned ? items : content)?.scrollTop ?? 0;
+    dialog.setAttribute('cart-summary-sticky', String(pinned));
+    const scrollport = pinned ? items : content;
+    if (scrollport) scrollport.scrollTop = scrollTop;
+
+    const focused = document.activeElement;
+    if (!pinned && focused && summary?.contains(focused)) {
+      focused.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     }
-
-    const drawerHeight = dialog.getBoundingClientRect().height;
-    const summaryHeight = summary.getBoundingClientRect().height;
-    const ratio = summaryHeight / drawerHeight;
-    dialog.setAttribute('cart-summary-sticky', ratio > this.#summaryThreshold ? 'false' : 'true');
-  }
+  };
 }
 
 if (!customElements.get('cart-drawer-component')) {

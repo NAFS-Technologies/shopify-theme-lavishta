@@ -1,0 +1,28 @@
+{%- doc -%}
+  Renders real Shopify filter groups for a facet toolbar, sidebar or drawer.
+
+  @param {object} filters - The filter objects
+  @param {string} filter_style - Horizontal or vertical
+  @param {boolean} show_swatch_label - Whether to display swatch labels
+  @param {string} section_id - Section containing the filters
+  @param {boolean} [in_drawer] - Whether these controls belong to the drawer
+{%- enddoc -%}
+
+{%- liquid
+  assign show_clear = false
+  if filter_style == 'horizontal'
+    assign show_clear = true
+  endif
+  assign id_prefix = section_id | append: '-' | append: filter_style
+  if in_drawer
+    assign id_prefix = section_id | append: '-drawer'
+  endif
+-%}
+{%- for filter in filters -%}
+  {%- if filter.type == 'price_range' -%}
+    {% render 'price-filter', filter: filter, filter_style: filter_style, should_render_clear: show_clear, id_prefix: id_prefix %}
+  {%- else -%}
+    {%- assign active_value_count = filter.active_values | size -%}
+    {% render 'list-filter', filter: filter, filter_style: filter_style, active_value_count: active_value_count, should_render_clear: show_clear, show_swatch_label: show_swatch_label, in_drawer: in_drawer, sectionId: section_id %}
+  {%- endif -%}
+{%- endfor -%}

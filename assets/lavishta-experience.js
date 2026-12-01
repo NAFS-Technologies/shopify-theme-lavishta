@@ -73,27 +73,61 @@ function guideSteps(root, panels, signal, { onChange = () => {}, reset = null } 
   const next = nav.querySelector('[data-lv-step-next]');
   const all = nav.querySelector('[data-lv-step-all]');
   const status = nav.querySelector('[data-lv-steps-progress]');
+  const stepLinks = [...root.querySelectorAll('[data-lv-step-jump]')];
   const bn = document.documentElement.lang.startsWith('bn');
-  let current = 0, expanded = false;
-  const show = () => {
-    panels.forEach((panel, index) => { panel.hidden = !expanded && index !== current; });
+  const formatStep = new Intl.NumberFormat(bn ? 'bn-BD' : 'en', { useGrouping: false });
+  let current = Math.max(0, stepLinks.findIndex(link => link.hash === location.hash));
+  let expanded = false;
+  const show = (animate = false) => {
+    panels.forEach((panel, index) => {
+      const active = !expanded && index === current;
+      panel.hidden = !expanded && !active;
+      panel.toggleAttribute('data-lv-step-enter', animate && active);
+    });
+    stepLinks.forEach((link, index) => {
+      if (!expanded && index === current) link.setAttribute('aria-current', 'step');
+      else link.removeAttribute('aria-current');
+    });
     back.disabled = expanded || current === 0;
     next.disabled = expanded || current === panels.length - 1;
     all.setAttribute('aria-pressed', String(expanded));
     all.textContent = expanded ? (bn ? 'একটি ধাপ দেখুন' : 'One step at a time') : (bn ? 'সব ধাপ দেখুন' : 'View all steps');
-    status.textContent = expanded ? (bn ? 'সব ধাপ' : 'All steps') : (bn ? 'ধাপ ' : 'Step ') + (current + 1) + ' / ' + panels.length;
+    status.textContent = expanded
+      ? (bn ? 'সব ধাপ' : 'All steps')
+      : `${bn ? 'ধাপ' : 'Step'} ${formatStep.format(current + 1)} / ${formatStep.format(panels.length)}`;
     onChange(expanded ? null : panels[current]);
   };
-  const move = delta => {
-    current = Math.max(0, Math.min(panels.length - 1, current + delta)); show();
+  const moveTo = index => {
+    const animate = expanded || current !== index;
+    current = index;
+    expanded = false;
+    show(animate);
     const heading = panels[current].querySelector('h3, select, input, a');
-    if (heading) { if (heading.tagName === 'H3') heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+    if (!heading) return;
+    if (heading.tagName === 'H3') heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+
+    const { top, bottom } = heading.getBoundingClientRect();
+    const headerBottom = document.getElementById('header-component')?.getBoundingClientRect().bottom ?? 0;
+    if (top < Math.max(0, headerBottom) || bottom > window.innerHeight) {
+      heading.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    }
   };
-  back.addEventListener('click', () => move(-1), { signal });
-  next.addEventListener('click', () => move(1), { signal });
-  all.addEventListener('click', () => { expanded = !expanded; show(); }, { signal });
+  back.addEventListener('click', () => moveTo(Math.max(0, current - 1)), { signal });
+  next.addEventListener('click', () => moveTo(Math.min(panels.length - 1, current + 1)), { signal });
+  stepLinks.forEach((link, index) => link.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    moveTo(index);
+  }, { signal }));
+  all.addEventListener('click', () => { expanded = !expanded; show(!expanded); }, { signal });
   reset?.addEventListener('reset', () => queueMicrotask(() => { current = 0; expanded = false; show(); }), { signal });
-  signal.addEventListener('abort', () => { panels.forEach(panel => { panel.hidden = false; }); nav.hidden = true; onChange(null); }, { once: true });
+  signal.addEventListener('abort', () => {
+    panels.forEach(panel => { panel.hidden = false; panel.removeAttribute('data-lv-step-enter'); });
+    stepLinks.forEach(link => link.removeAttribute('aria-current'));
+    nav.hidden = true;
+    onChange(null);
+  }, { once: true });
   nav.hidden = false; show();
 }
 class RoutineFlow extends HTMLElement {
@@ -119,6 +153,8 @@ class DiscoveryFinder extends HTMLElement {
   }
   disconnectedCallback() { this.controller?.abort(); }
   async loadFilters(form, signal) {
+    const loading = this.querySelector('[data-lv-finder-loading]');
+    if (loading) loading.hidden = false;
     try {
       const url = new URL(form.action, location.origin);
       if (url.origin !== location.origin) return;
@@ -147,6 +183,9 @@ class DiscoveryFinder extends HTMLElement {
       if (fallback !== document.activeElement) fallback?.remove();
       this.bindForm(form, signal);
     } catch { /* Keep the collection link available when filters cannot load. */ }
+    finally {
+      if (loading && !signal.aborted) loading.hidden = true;
+    }
   }
   bindForm(form, signal) {
     form.addEventListener('submit', event => {

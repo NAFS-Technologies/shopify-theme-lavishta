@@ -10,7 +10,9 @@ test('dedicated page layout remains attached to Shopify native components',async
  assert.match(cart,/render 'cart-items-component'/);assert.match(cart,/empty-cart-template/);assert.match(cart,/render 'lv-cart-page-layout'/);
  assert.match(bag,/cart-page__summary/);assert.match(bag,/unless cart_is_empty/);
  assert.match(collection,/render 'lv-catalog-shortcuts'/);assert.match(collection,/content_for 'block'/);
- assert.match(search,/render 'lv-catalog-shortcuts'/);
+ assert.match(search,/<results-list/);
+ assert.match(search,/content_for 'block', type: 'filters', id: 'filters', results: search/);
+ assert.match(search,/render 'product-grid'/);
  assert.match(contact,/{% form 'contact'/);assert.match(contact,/contact\[email\]/);
  assert.match(layout,/lavishta-page-experiences\.css/);assert.match(layout,/lavishta-pages\.js/);
 });

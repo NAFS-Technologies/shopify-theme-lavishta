@@ -1,5 +1,5 @@
 import { lockScroll, unlockScroll } from '@theme/utilities';
-import { brandMatches, edgeGesture, nextTab } from './lavishta-side-menu-model.js';
+import { brandMatches, edgeGesture } from './lavishta-side-menu-model.js';
 
 const instances = new WeakMap();
 const focus = (node) => node?.focus({ preventScroll: true });
@@ -8,25 +8,34 @@ export class SideMenu {
   constructor(dialog) {
     this.dialog = dialog;
     this.scroll = dialog.querySelector('[data-lv-sm-scroll]');
-    this.tabs = [...dialog.querySelectorAll('[data-lv-sm-tab]')];
     this.panels = [...dialog.querySelectorAll('[data-lv-sm-panel]')];
-    this.tablist = dialog.querySelector('[data-lv-sm-tabs]');
+    this.rootPanel = dialog.querySelector('[data-lv-sm-root]') || this.panels[0];
     this.backButton = dialog.querySelector('[data-lv-sm-back]');
     this.closeButton = dialog.querySelector('[data-lv-sm-close]');
+    this.currentLabel = dialog.querySelector('[data-lv-sm-current]');
+    this.brandSearch = dialog.querySelector('[data-lv-sm-brand-search]');
+    this.featuredBrands = dialog.querySelector('[data-lv-sm-featured-brands]');
     this.stack = [];
-    this.positions = new Map();
-    this.activeTab = this.tabs[0];
-    this.active = this.panels.find(panel => panel.id === this.activeTab?.dataset.lvSmTab);
+    this.active = this.rootPanel;
     this.brandLetter = 'all';
     dialog.addEventListener('click', (event) => this.click(event));
-    dialog.addEventListener('keydown', (event) => this.keydown(event));
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !this.stack.length) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.back();
+    });
     dialog.addEventListener('cancel', (event) => {
       event.preventDefault();
-      if (this.stack.length && window.matchMedia('(max-width: 749px)').matches) this.back();
+      if (this.stack.length) this.back();
       else this.close();
     });
     dialog.addEventListener('close', () => this.finish());
-    dialog.addEventListener('input', (event) => { if (event.target.matches('[data-lv-sm-brand-search]')) this.filterBrands(); });
+    dialog.addEventListener('input', (event) => {
+      if (event.target !== this.brandSearch) return;
+      this.filterBrands();
+      this.scroll.scrollTop = 0;
+    });
     dialog.addEventListener('touchstart', (event) => this.touchStart(event), { passive: true });
     dialog.addEventListener('touchend', (event) => this.touchEnd(event), { passive: true });
     dialog.addEventListener('touchcancel', () => { this.touch = null; });
@@ -62,20 +71,19 @@ export class SideMenu {
   }
 
   reset() {
+    this.stack.forEach(({ trigger }) => trigger.setAttribute('aria-expanded', 'false'));
     this.stack = [];
-    this.positions.clear();
-    this.activeTab = this.tabs[0];
-    this.tabs.forEach(tab => {
-      tab.setAttribute('aria-selected', String(tab === this.activeTab));
-      tab.tabIndex = tab === this.activeTab ? 0 : -1;
-    });
-    this.tablist.hidden = false;
-    this.backButton.hidden = true;
-    this.show(this.activeTab.dataset.lvSmTab, 'none', 0);
-    const search = this.dialog.querySelector('[data-lv-sm-brand-search]');
-    if (search) search.value = '';
+    this.syncDepth();
+    this.show(this.rootPanel.id, 'none', 0);
+    if (this.brandSearch) this.brandSearch.value = '';
     this.brandLetter = 'all';
     this.filterBrands();
+  }
+
+  syncDepth() {
+    const drillDown = this.stack.length > 0;
+    this.backButton.hidden = !drillDown;
+    this.dialog.toggleAttribute('data-lv-sm-child', drillDown);
   }
 
   show(id, direction, top = 0) {
@@ -84,35 +92,27 @@ export class SideMenu {
     this.animation?.cancel();
     this.panels.forEach(item => { item.hidden = item !== panel; });
     this.active = panel;
+    if (this.currentLabel) {
+      this.currentLabel.textContent = this.stack.at(-1)?.trigger.textContent.trim() ?? '';
+    }
     this.scroll.scrollTop = top;
     if (this.motion && direction !== 'none' && typeof panel.animate === 'function') {
       const multiplier = this.rtl ? -1 : 1;
-      const shift = direction === 'forward' ? 38 * multiplier : direction === 'back' ? -28 * multiplier : 0;
+      const shift = direction === 'forward' ? 44 * multiplier : direction === 'back' ? -44 * multiplier : 0;
       this.animation = panel.animate(
         [{ opacity: 0, transform: 'translateX(' + shift + 'px)' }, { opacity: 1, transform: 'translateX(0)' }],
-        { duration: direction === 'tab' ? 200 : 280, easing: 'cubic-bezier(.22,.68,0,1)' }
+        { duration: 260, easing: 'cubic-bezier(.2,.7,.24,1)' }
       );
     }
     return true;
-  }
-
-  selectTab(tab) {
-    if (!tab || this.stack.length || tab === this.activeTab) return;
-    this.positions.set(this.active.id, this.scroll.scrollTop);
-    this.activeTab = tab;
-    this.tabs.forEach(item => {
-      item.setAttribute('aria-selected', String(item === tab));
-      item.tabIndex = item === tab ? 0 : -1;
-    });
-    this.show(tab.dataset.lvSmTab, 'tab', this.positions.get(tab.dataset.lvSmTab) || 0);
   }
 
   push(button) {
     const id = button.dataset.lvSmPush;
     if (!this.panels.some(panel => panel.id === id) || this.stack.some(frame => frame.id === id)) return;
     this.stack.push({ id: this.active.id, top: this.scroll.scrollTop, trigger: button });
-    this.tablist.hidden = true;
-    this.backButton.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    this.syncDepth();
     this.show(id, 'forward');
     focus(this.active.querySelector('h2'));
   }
@@ -120,8 +120,8 @@ export class SideMenu {
   back() {
     const frame = this.stack.pop();
     if (!frame) return;
-    this.tablist.hidden = this.stack.length > 0;
-    this.backButton.hidden = this.stack.length === 0;
+    frame.trigger.setAttribute('aria-expanded', 'false');
+    this.syncDepth();
     this.show(frame.id, 'back', frame.top);
     focus(frame.trigger);
   }
@@ -168,26 +168,20 @@ export class SideMenu {
     }
     if (target.closest('[data-lv-sm-close]')) { this.close(); return; }
     if (target.closest('[data-lv-sm-back]')) { this.back(); return; }
-    const tab = target.closest('[data-lv-sm-tab]');
-    if (tab) { this.selectTab(tab); return; }
     const child = target.closest('[data-lv-sm-push]');
     if (child) { this.push(child); return; }
     const letter = target.closest('[data-lv-sm-letter]');
-    if (letter) { this.brandLetter = letter.dataset.lvSmLetter; this.filterBrands(); }
-    // Search and saved-items use their existing modal handlers, keeping the menu underneath.
-  }
-
-  keydown(event) {
-    const tab = event.target.closest?.('[data-lv-sm-tab]');
-    if (!tab || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
-    event.preventDefault();
-    const index = nextTab(this.tabs.indexOf(tab), this.tabs.length, event.key, this.rtl);
-    this.selectTab(this.tabs[index]);
-    focus(this.tabs[index]);
+    if (letter) {
+      this.brandLetter = letter.dataset.lvSmLetter;
+      this.filterBrands();
+      this.scroll.scrollTop = 0;
+    }
+    // Saved-items uses its existing modal handler, keeping the menu underneath.
   }
 
   filterBrands() {
-    const query = this.dialog.querySelector('[data-lv-sm-brand-search]')?.value || '';
+    const query = this.brandSearch?.value.trim() || '';
+    this.featuredBrands?.toggleAttribute('hidden', Boolean(query) || this.brandLetter !== 'all');
     let count = 0;
     this.dialog.querySelectorAll('[data-lv-sm-brand]').forEach(item => {
       item.hidden = !brandMatches(item.dataset.lvSmBrand, query, this.brandLetter);
@@ -200,7 +194,7 @@ export class SideMenu {
 
   touchStart(event) {
     this.touch = null;
-    if (this.dialog.dataset.swipe === 'false' || event.touches.length !== 1 || event.target.closest?.('input, textarea, select')) return;
+    if (this.dialog.dataset.swipe === 'false' || event.touches.length !== 1 || event.target.closest?.('input, textarea, select, .lv-sm-alphabet, .lv-sm-features')) return;
     const t = event.touches[0], bounds = this.dialog.getBoundingClientRect();
     const x = t.clientX - bounds.left;
     if (x > 32 && x < bounds.width - 32) return;
@@ -234,6 +228,13 @@ function initialize(root = document) {
 if (typeof document !== 'undefined') {
   initialize();
   document.addEventListener('shopify:section:load', () => initialize());
+  window.addEventListener('resize', () => {
+    const dialog = document.getElementById('lv-menu-dialog');
+    const menu = instances.get(dialog);
+    if (!dialog?.open || menu?.trigger?.getClientRects().length !== 0) return;
+    dialog.close();
+    menu.finish();
+  });
   document.addEventListener('click', (event) => {
     const trigger = event.target.closest?.('[data-lv-dialog="lv-menu-dialog"]');
     if (!trigger || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

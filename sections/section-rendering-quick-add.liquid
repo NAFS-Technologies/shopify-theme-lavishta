@@ -1,10 +1,6 @@
 {% comment %}
-  Quick add modals default to using the dedicated product page's markup, including product-price,
-  product-form-component, and variant-picker when the product has multiple variants. When required
-  elements are missing, this section provides a complete modal using default block settings.
-
-  Request this section through the Section Rendering API on a product URL. Its product grid structure
-  supports both the initial modal content and subsequent variant updates.
+  The Quick Shop product section provides a consistent gallery and details across product templates.
+  Its product grid supports initial renders and subsequent variant updates through the Section Rendering API.
 {% endcomment %}
 
 {% liquid
@@ -26,7 +22,7 @@
       class="product-information__media"
       data-testid="product-information-media"
     >
-      {% content_for 'block', type: '_product-media-gallery', id: 'media-gallery', closest.product: product_resource %}
+      {% content_for 'block', type: '_product-media-gallery', id: 'media-gallery', closest.product: product_resource, lv_quick_shop: true %}
     </div>
   {% endif %}
 
@@ -40,11 +36,16 @@
         style="--flex-direction: column; --flex-wrap: nowrap; {% render 'gap-style', value: 12 %}"
       >
         <div class="view-product-title">
+          {% render 'lv-card-badge', product: product_resource, class_name: 'lv-quick-shop__badge', sold_class: 'lv-quick-shop__badge--unavailable' %}
           <a href="{{ product_resource.selected_or_first_available_variant.url }}">
             {{- product_resource.title -}}
           </a>
         </div>
-        {% content_for 'block', type: 'price', id: 'price', closest.product: product_resource %}
+        {% content_for 'block', type: 'price', id: 'price', closest.product: product_resource, lv_quick_shop: true %}
+        {% if product_resource.description != blank %}
+          <p class="lv-quick-shop__description">{{ product_resource.description | strip_html | strip_newlines | truncate: 240 | escape }}</p>
+        {% endif %}
+        {% content_for 'block', type: 'product-inventory', id: 'inventory', closest.product: product_resource %}
         {% content_for 'block', type: 'variant-picker', id: 'variant-picker', closest.product: product_resource %}
         {% content_for 'block', type: 'buy-buttons', id: 'buy-buttons', closest.product: product_resource %}
       </div>
