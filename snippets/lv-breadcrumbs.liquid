@@ -47,6 +47,7 @@
   assign parent_url = request.origin | append: parent_path
 -%}
 {% if current_title != blank %}
+  {% unless template.suffix == 'lookbook' and page.handle == 'lookbook' %}
   <nav class="lv-container lv-breadcrumbs" aria-label="{% if request.locale.iso_code == 'bn' %}অবস্থান{% else %}Breadcrumb{% endif %}">
     <ol role="list">
       <li><a href="{{ routes.root_url }}">{{ root_title | escape }}</a></li>
@@ -60,6 +61,7 @@
       </li>
     </ol>
   </nav>
+  {% endunless %}
   {% unless request.page_type == 'search' %}
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[

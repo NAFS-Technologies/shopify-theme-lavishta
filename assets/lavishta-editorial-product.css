@@ -464,6 +464,12 @@ body.lv-purevea .lv-pdp-videos__rail li {
   scroll-snap-align: start;
 }
 
+body.lv-purevea .lv-pdp-videos__rail p {
+  margin: 8px 0 0;
+  color: var(--lv-pdp-muted);
+  font-size: .875rem;
+}
+
 body.lv-purevea .lv-pdp-videos__rail video {
   display: block;
   inline-size: 100%;

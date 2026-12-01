@@ -175,6 +175,43 @@
       },
       "block_order": ["skincare", "makeup", "hair_and_body"]
     },
+    "press": {
+      "type": "lv-press-quotes",
+      "blocks": {
+        "allure": {
+          "type": "quote",
+          "settings": {
+            "publisher": "Allure",
+            "product": "cosrx-advanced-snail-96-mucin-power-essence-100ml",
+            "quote": "surprisingly not tacky after a few seconds",
+            "source": "https://www.allure.com/story/best-korean-essences"
+          }
+        },
+        "glamour": {
+          "type": "quote",
+          "settings": {
+            "publisher": "Glamour UK",
+            "product": "beauty-of-joseon-relief-sun-rice-probiotics-spf50-pa",
+            "quote": "The lightweight texture absorbs quickly",
+            "source": "https://www.glamourmagazine.co.uk/article/beauty-of-joseon-sunscreen-review"
+          }
+        },
+        "nbc": {
+          "type": "quote",
+          "settings": {
+            "publisher": "NBC Selected",
+            "product": "laneige-lip-sleeping-mask-3-g",
+            "quote": "Our testers’ lips were noticeably softer by morning",
+            "source": "https://www.nbcnews.com/select/shopping/laneige-brand-review-rcna611336"
+          }
+        }
+      },
+      "block_order": ["allure", "glamour", "nbc"],
+      "settings": {
+        "heading": "Beauty in the press",
+        "autoplay": false
+      }
+    },
     "product_closeups": {
       "type": "lv-product-routine-gallery",
       "settings": {
@@ -257,6 +294,7 @@
   "order": [
     "lookbook",
     "shoppable_looks",
+    "press",
     "product_closeups",
     "video"
   ]

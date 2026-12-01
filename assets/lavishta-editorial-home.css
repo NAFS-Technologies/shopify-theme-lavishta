@@ -104,7 +104,7 @@ body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero
   background:
     linear-gradient(0deg, rgb(0 0 0 / .18), transparent 44%),
     linear-gradient(90deg, rgb(0 0 0 / .34), transparent 68%),
-    linear-gradient(180deg, rgb(0 0 0 / .14), transparent 18%);
+    linear-gradient(180deg, rgb(0 0 0 / .56) 70px, transparent 190px);
 }
 
 body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero-image {
@@ -681,7 +681,9 @@ body.lv-purevea main[data-template='index'] .lv-trust-strip__list svg {
   }
 
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero-art::after {
-    background: linear-gradient(0deg, rgb(0 0 0 / .61), transparent 68%, rgb(0 0 0 / .1));
+    background:
+      linear-gradient(0deg, rgb(0 0 0 / .61), transparent 68%),
+      linear-gradient(180deg, rgb(0 0 0 / .56) 64px, transparent 140px);
   }
 
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-slide:not(.lv-v6-slide--artwork) .lv-v6-hero-image {

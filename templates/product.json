@@ -328,7 +328,15 @@
             "lv_pdp_videos": {
               "type": "lv-pdp-videos",
               "settings": {
-                "use_product_media": true
+                "use_product_media": true,
+                "heading": "Shade close-ups",
+                "featured_product": "mac-matte-lipstick",
+                "video_1": "shopify://files/videos/lavishta-mac-lady-danger.mp4",
+                "video_label_1": "Lady Danger",
+                "video_2": "shopify://files/videos/lavishta-mac-so-chaud.mp4",
+                "video_label_2": "So Chaud",
+                "video_3": "shopify://files/videos/lavishta-mac-tropic-tonic.mp4",
+                "video_label_3": "Tropic Tonic"
               }
             },
             "lv_pdp_policies": {

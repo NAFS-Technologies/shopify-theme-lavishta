@@ -598,10 +598,18 @@
     }
 
     .lv-search-inline [data-search-open] .lv-search-panel__popup {
-      animation: lv-search-appear 210ms var(--lv-search-ease) both;
+      animation: lv-search-panel-enter 260ms var(--lv-search-ease) both;
     }
   }
 
+  .lv-search-panel mark {
+    border-radius: 3px;
+    background: var(--lv-store-tint, #fff3f7);
+    color: inherit;
+    font-weight: 650;
+  }
+
+  @keyframes lv-search-panel-enter { from { translate: 0 -8px; } }
   @keyframes lv-search-drawer-in { from { translate: var(--lv-search-drawer-distance, 100%) 0; } }
   @keyframes lv-search-drawer-out { to { translate: var(--lv-search-drawer-distance, 100%) 0; } }
   @keyframes lv-search-appear { from { opacity: 0; } }

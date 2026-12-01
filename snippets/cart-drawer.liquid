@@ -157,9 +157,29 @@
   }
 
   .cart-drawer__items .cart-items__table-row {
-    padding-bottom: var(--gap-xl);
+    grid-template-columns: clamp(48px, 21cqi, 76px) minmax(0, 1fr) auto;
+    padding-bottom: 14px;
     border-bottom: var(--style-border-width) solid rgb(var(--color-foreground-rgb) / var(--opacity-10-25));
-    margin-bottom: var(--gap-xl);
+    margin-bottom: 14px;
+  }
+
+  .cart-drawer__items .cart-items__media-container {
+    aspect-ratio: 3 / 4;
+    border-radius: 6px;
+    background: var(--lv-store-paper, #f4f1f3);
+  }
+
+  .cart-drawer__items .cart-items__media-image {
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+
+  #cart-drawer :is(.cart-items__price, .cart-totals__total-label, .cart-totals__total-value) {
+    font-weight: 650;
+  }
+
+  #cart-drawer .theme-drawer__close-button:focus-visible {
+    outline-offset: -3px;
   }
 
   .cart-drawer__items .cart-items__table-row:has(+ .cart-items__nested-line) {

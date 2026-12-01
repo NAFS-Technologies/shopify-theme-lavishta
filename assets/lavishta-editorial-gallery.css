@@ -503,9 +503,9 @@ body.lv-purevea .lv-gallery-viewer .dialog-thumbnails-list__thumbnail[aria-curre
     padding-inline: 8px;
   }
 
-  body.lv-purevea .lv-gallery-viewer .dialog-thumbnails-list__thumbnail {
-    inline-size: clamp(44px, 14vw, 60px);
-    block-size: clamp(44px, 14vw, 60px);
+  body.lv-purevea .lv-gallery-viewer .dialog-thumbnails-list-container {
+    justify-content: flex-start;
+    padding: 5px 0 max(5px, env(safe-area-inset-bottom));
   }
 }
 

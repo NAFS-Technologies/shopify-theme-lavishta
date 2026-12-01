@@ -377,14 +377,32 @@ body.lv-purevea #filters-drawer .theme-drawer__dialog {
   --theme-drawer-width: min(100vw, 400px);
   --theme-drawer-padding: 16px;
   --animation-speed: 300ms;
+  --lv-filter-entry: -100%;
   margin: 0;
-  margin-inline-start: auto;
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
   overflow: clip;
   border: 0;
   background: var(--lv-store-white);
   color: var(--lv-store-ink);
+}
+
+body.lv-purevea #filters-drawer .theme-drawer__dialog:dir(rtl) { --lv-filter-entry: 100%; }
+
+body.lv-purevea #filters-drawer .theme-drawer__dialog[open] {
+  inset-inline: 0 auto;
+}
+
+body.lv-purevea #filters-drawer .theme-drawer__dialog--opening {
+  animation: lv-filter-slide-in var(--animation-speed) var(--lv-store-ease, ease-out) both;
+}
+
+body.lv-purevea #filters-drawer .theme-drawer__dialog--closing {
+  animation: lv-filter-slide-in var(--animation-speed) var(--lv-store-ease, ease-out) reverse both;
+}
+
+@keyframes lv-filter-slide-in {
+  from { translate: var(--lv-filter-entry) 0; }
 }
 
 body.lv-purevea #filters-drawer .theme-drawer__dialog::backdrop { background: #0005; }

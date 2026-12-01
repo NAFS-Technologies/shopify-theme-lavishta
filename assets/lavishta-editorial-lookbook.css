@@ -5,7 +5,7 @@ body.lv-purevea .lv-lookbook {
   --lv-lookbook-surface: var(--lv-store-paper);
   --lv-lookbook-gap: 10px;
   --lv-lookbook-gutter: var(--lv-purevea-gutter, 16px);
-  padding-block: 10px clamp(40px, 5vw, 80px);
+  padding-block-end: clamp(40px, 5vw, 80px);
   background: var(--lv-store-white);
   color: var(--lv-lookbook-ink);
   font-family: var(--lv-store-font, Arial, sans-serif);
