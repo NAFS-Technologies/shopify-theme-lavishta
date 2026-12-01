@@ -149,8 +149,11 @@ function observeStorefrontReveals() {
     if (!pending.size || frame) return;
     frame = requestAnimationFrame(() => {
       frame = undefined;
-      if (motionEnabled()) pending.forEach((element) => { if (element.isConnected) collect(element); });
+      const roots = [...pending].filter(element => element.isConnected);
       pending.clear();
+      if (motionEnabled()) for (const element of roots) {
+        if (!roots.some(parent => parent !== element && parent.contains(element))) collect(element);
+      }
     });
   });
 

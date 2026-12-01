@@ -3,7 +3,7 @@
  * Mouse dragging activates only after horizontal intent, then suppresses the
  * resulting accidental click. No interception of form buttons or touch scroll.
  */
-import { frameTask } from './lavishta-frame.js';
+import { subscribeRail } from './lavishta-frame.js';
 const selector = '.lv-product-rail,.lv-categories__rail,.lv-v6-edits,.lv-discovery-links__rail,.lv-beauty-pairings__grid';
 const rails = new Map();
 const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : {matches:true};
@@ -15,8 +15,7 @@ function dispose(rail) {
   const state = rails.get(rail);
   if (!state) return;
   state.controller.abort();
-  state.schedule.cancel();
-  state.observer?.disconnect();
+  state.release();
   state.meter.remove();
   rails.delete(rail);
 }
@@ -30,20 +29,15 @@ function mount(rail) {
   const indicator = document.createElement('i');
   meter.append(indicator);
   rail.after(meter);
-  const update = () => {
-    const range = rail.scrollWidth - rail.clientWidth;
-    meter.hidden = range < 4 || rail.clientWidth === 0;
-    const visible = rail.scrollWidth ? Math.min(1,rail.clientWidth / rail.scrollWidth) : 1;
-    const progress = railProgress(rail.scrollLeft,rail.scrollWidth,rail.clientWidth);
+  const update = ({ max: range, clientWidth, scrollWidth, scrollLeft }) => {
+    meter.hidden = range < 4 || clientWidth === 0;
+    const visible = scrollWidth ? Math.min(1,clientWidth / scrollWidth) : 1;
+    const progress = railProgress(scrollLeft,scrollWidth,clientWidth);
     indicator.style.width = (visible * 100) + '%';
     indicator.style.transform = 'translateX(' + ((1-visible) * progress / Math.max(visible,.01) * 100) + '%)';
   };
-  const schedule = frameTask(update);
-  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
-  observer?.observe(rail);
-  for (const child of rail.children) observer?.observe(child);
-  rails.set(rail,{controller,observer,meter,schedule});
-  rail.addEventListener('scroll',schedule,{passive:true,signal});
+  const release = subscribeRail(rail, update, {children:true});
+  rails.set(rail,{controller,meter,release});
   if (!rail.hasAttribute('tabindex')) rail.tabIndex=0;
   let pointer=null, suppress=false;
   rail.addEventListener('pointerdown',e=>{
@@ -87,10 +81,9 @@ function mount(rail) {
     if(e.key==='Home'||e.key==='End')rail.scrollTo({left:e.key==='Home'?0:range*(rtl?-1:1),behavior});
     else rail.scrollBy({left:(e.key==='ArrowRight'?1:-1)*rail.clientWidth*.8,behavior});
   },{signal});
-  update();
 }
 function refresh(root=document){
-  for(const rail of rails.keys())if(!rail.isConnected)dispose(rail);
+  for(const rail of rails.keys())if(!rail.isConnected||rail.closest('[data-lv-tab-panel][hidden]'))dispose(rail);
   root.querySelectorAll(selector).forEach(mount);
 }
 if(typeof document!=='undefined'&&document.body?.classList.contains('lv-v6')){

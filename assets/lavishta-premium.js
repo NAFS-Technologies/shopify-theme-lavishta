@@ -1,5 +1,5 @@
 import { recentSearches } from './lavishta-premium-model.js';
-import { frameTask } from './lavishta-frame.js';
+import { subscribeRail } from './lavishta-frame.js';
 
 const historyKey = 'lavishta:session:search-history:v1';
 const readHistory = () => { try { return recentSearches(sessionStorage.getItem(historyKey)); } catch { return []; } };
@@ -80,16 +80,16 @@ const railViewport = window.matchMedia('(min-width: 750px)');
 function releaseRail(rail) {
   const entry=enhancedRails.get(rail);
   if (!entry) return;
-  entry.controller.abort();entry.schedule?.cancel();entry.resize?.disconnect();entry.controls?.remove();enhancedRails.delete(rail);
+  entry.controller.abort();entry.release?.();entry.controls?.remove();enhancedRails.delete(rail);
 }
 function enhanceRails(root = document) {
   if (!railViewport.matches || document.body.dataset.lvRailNavigation !== 'true') return;
-  for (const rail of enhancedRails.keys()) if (!rail.isConnected) releaseRail(rail);
+  for (const rail of enhancedRails.keys()) if (!rail.isConnected || rail.closest('[data-lv-tab-panel][hidden]')) releaseRail(rail);
   root.querySelectorAll('.lv-product-rail,.lv-brands__rail,.lv-categories__rail,.lv-video-rail').forEach(rail => {
     if(enhancedRails.has(rail) || rail.closest('[data-lv-tab-panel][hidden]'))return;
     const controller = new AbortController();
     const {signal} = controller;
-    const cleanup = {controller,resize:null,controls:null};
+    const cleanup = {controller,release:null,controls:null};
     enhancedRails.set(rail,cleanup);
     const controls=document.createElement('div');
     controls.className='lv-rail-controls';
@@ -104,12 +104,8 @@ function enhanceRails(root = document) {
     const controlsTarget=rail.parentElement?.querySelector('[data-lv-rail-controls]');
     if(controlsTarget)controlsTarget.append(controls);
     else rail.before(controls);
-    const update=()=>{const max=rail.scrollWidth-rail.clientWidth;const pos=Math.abs(rail.scrollLeft);controls.hidden=max<4;prev.disabled=pos<3;next.disabled=max-pos<3;};
-    cleanup.schedule = frameTask(update);
-    rail.addEventListener('scroll',cleanup.schedule,{passive:true,signal});
-    // A shared resize listener is not needed: ResizeObserver is tied to the actual rail.
-    if ('ResizeObserver' in window) { cleanup.resize=new ResizeObserver(cleanup.schedule);cleanup.resize.observe(rail); }
-    update();
+    const update=({max,scrollLeft})=>{const pos=Math.abs(scrollLeft);controls.hidden=max<4;prev.disabled=pos<3;next.disabled=max-pos<3;};
+    cleanup.release = subscribeRail(rail,update);
   });
 }
 enhanceRails();
