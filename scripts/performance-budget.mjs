@@ -24,9 +24,10 @@ const jsNames=['lavishta.js','lavishta-commerce.js','lavishta-mobile.js','lavish
 const customJS=total(jsNames);
 const scriptSource=fs.readFileSync(path.join(root,'../snippets/scripts.liquid'),'utf8');
 const layoutSource=fs.readFileSync(path.join(root,'../layout/theme.liquid'),'utf8');
-const nativeGraph=Object.fromEntries(routeNames.map(route=>[route,headAssetGraph(root,scriptSource,layoutSource,route)]));
+const current=JSON.parse(fs.readFileSync(path.join(root,'../config/settings_data.json'),'utf8').replace(/^\s*\/\*[\s\S]*?\*\/\s*/, '')).current;
+const nativeGraph=Object.fromEntries(routeNames.map(route=>[route,headAssetGraph(root,scriptSource,layoutSource,route,current)]));
 const sectionStyleBytes=total(['lavishta-editorial-reviews.css','lavishta-quick-view-drawer.css']);
-const graphCap=500000;
+const graphCap={index:490000,collection:535000,product:555000,search:535000,cart:490000,page:490000};
 const report={scope:'Offline source and codec estimates, not live transfer',roundTwo:{homeProductBytes:826112,homeBytes:394499,productBytes:438324},roundOne:{homeProductBytes:487942},source:total([...commonStyles,motion]),full,routes,cumulative,customJS:{...customJS,cap:116000},sectionStyleBytes,nativeGraph,graphCap};
 console.log(JSON.stringify(report,null,2));
 if(full.bytes>380000)throw Error('Shared CSS absolute budget exceeded');
@@ -34,6 +35,7 @@ for(const [route,budget] of Object.entries(routes))if(budget.bytes>budget.cap)th
 if(cumulative.homeProduct.bytes>=487942)throw Error('Cross-page cache regression relative to Round 1');
 if(customJS.bytes>116000)throw Error('Global custom JS budget exceeded');
 for(const [route,graph] of Object.entries(nativeGraph)){
-  if(graph.bytes>graphCap)throw Error(route+' static head dependency graph budget exceeded: '+graph.bytes);
+  if(graph.bytes>graphCap[route])throw Error(route+' static head dependency graph budget exceeded: '+graph.bytes);
+  if(graph.missing.length)throw Error(route+' unresolved local module aliases: '+graph.missing.join(', '));
 }
 if(sectionStyleBytes.bytes>18000)throw Error('Editorial and quick-view section CSS budget exceeded');

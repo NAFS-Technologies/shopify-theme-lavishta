@@ -36,7 +36,7 @@ try{
   });
   const page=await context.newPage();
   const visit=async(target,kind)=>{
-    const response=await page.goto(target,{waitUntil:'domcontentloaded',timeout:60000});
+    const response=await page.goto(target,{waitUntil:'domcontentloaded',timeout:25000});
     await page.waitForTimeout(3000);
     const result=await page.evaluate(()=>{
       const domains={};

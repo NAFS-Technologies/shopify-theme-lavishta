@@ -212,3 +212,13 @@ test('source consolidation removes repeated identical declarations without disca
   assert.match(css,/color:blue/);assert.match(css,/color:red;margin:1px/);
   assert.match(css,/@media\(min-width:750px\)/);
 });
+
+test('head graph respects inline and route conditions and resolves module aliases',async()=>{
+  const {headAssetGraph}=await import('../scripts/asset-graph.mjs');
+  const {fileURLToPath}=await import('node:url');
+  const root=fileURLToPath(new URL('../assets/',import.meta.url));
+  const scriptSource="{% if request.page_type == 'product' %}<script src=\"{{ 'lavishta-fragment-cache.js' | asset_url }}\"></script>{% endif %}";
+  const layout="<head>{% if request.design_mode %}<script src=\"{{ 'lavishta-home.js' | asset_url }}\"></script>{% endif %}<script src=\"{{ 'lavishta-frame.js' | asset_url }}\"></script></head>";
+  assert.deepEqual(headAssetGraph(root,scriptSource,layout,'index').entries,['lavishta-frame.js']);
+  assert.deepEqual(headAssetGraph(root,scriptSource,layout,'product').entries,['lavishta-fragment-cache.js','lavishta-frame.js']);
+});
