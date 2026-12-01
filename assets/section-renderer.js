@@ -6,9 +6,46 @@ import { morph, MORPH_OPTIONS } from '@theme/morph';
 class SectionRenderer {
   /**
    * The cache of section HTML
-   * @type {Map<string, string>}
+   * @type {Map<string, {html: string, expires: number}>}
    */
   #cache = new Map();
+  #cacheBytes = 0;
+  #cacheLimit = 32;
+  #cacheByteLimit = 2 * 1024 * 1024;
+  #cacheTTL = 30_000;
+  #cacheGeneration = 0;
+
+  #deleteCache(key) {
+    const entry = this.#cache.get(key);
+    if (entry) this.#cacheBytes -= entry.html.length * 2;
+    this.#cache.delete(key);
+  }
+
+  #readCache(key) {
+    const entry = this.#cache.get(key);
+    if (!entry) return;
+    if (entry.expires <= Date.now()) { this.#deleteCache(key); return; }
+    this.#cache.delete(key);
+    this.#cache.set(key, entry);
+    return entry.html;
+  }
+
+  #writeCache(key, html) {
+    this.#deleteCache(key);
+    const bytes = html.length * 2; // conservative UTF-16 memory estimate
+    if (bytes > this.#cacheByteLimit) return;
+    this.#cache.set(key, { html, expires: Date.now() + this.#cacheTTL });
+    this.#cacheBytes += bytes;
+    while (this.#cache.size > this.#cacheLimit || this.#cacheBytes > this.#cacheByteLimit) {
+      this.#deleteCache(this.#cache.keys().next().value);
+    }
+  }
+
+  #clearCache() {
+    this.#cache.clear();
+    this.#cacheBytes = 0;
+    this.#cacheGeneration++;
+  }
 
   /**
    * The abort controllers by section ID
@@ -29,7 +66,13 @@ class SectionRenderer {
   #pendingPromises = new Map();
 
   constructor() {
+    // Cache only result sections where history restoration can reuse them.
     window.addEventListener('load', this.#cachePageSections.bind(this));
+    window.addEventListener('pageshow', event => { if (event.persisted) this.#clearCache(); });
+    // Do not reuse cart-dependent HTML across confirmed commerce changes.
+    if (typeof document !== 'undefined') document.addEventListener('shopify:cart:lines-update', event => {
+      event.promise?.then(() => this.#clearCache()).catch(() => {});
+    });
   }
 
   /**
@@ -139,32 +182,33 @@ class SectionRenderer {
   async getSectionHTML(sectionId, useCache = true, url = new URL(window.location.href), signal) {
     const sectionUrl = buildSectionRenderingURL(sectionId, url);
 
-    const shouldSharePendingPromise = !signal;
-    let pendingPromise = this.#pendingPromises.get(sectionUrl);
+    const generation = this.#cacheGeneration;
+    const shouldSharePendingPromise = useCache && !signal;
+    const pendingKey = generation + ':' + sectionUrl;
+    let pendingPromise = shouldSharePendingPromise ? this.#pendingPromises.get(pendingKey) : undefined;
     if (pendingPromise) return pendingPromise;
 
     if (useCache) {
-      const cachedHTML = this.#cache.get(sectionUrl);
-
-      if (cachedHTML) return cachedHTML;
+      const cachedHTML = this.#readCache(sectionUrl);
+      if (cachedHTML !== undefined) return cachedHTML;
     }
 
-    pendingPromise = fetch(sectionUrl, { signal }).then((response) => {
+    pendingPromise = fetch(sectionUrl, { signal, ...(useCache ? {} : { cache: 'no-store' }) }).then((response) => {
       if (!response.ok) throw new Error(`Section request failed (${response.status})`);
       return response.text();
     });
 
     if (shouldSharePendingPromise) {
       pendingPromise = pendingPromise.finally(() => {
-        this.#pendingPromises.delete(sectionUrl);
+        this.#pendingPromises.delete(pendingKey);
       });
 
-      this.#pendingPromises.set(sectionUrl, pendingPromise);
+      this.#pendingPromises.set(pendingKey, pendingPromise);
     }
 
     const sectionHTML = await pendingPromise;
 
-    this.#cache.set(sectionUrl, sectionHTML);
+    if (useCache && !signal?.aborted && generation === this.#cacheGeneration) this.#writeCache(sectionUrl, sectionHTML);
     return sectionHTML;
   }
 
@@ -174,10 +218,8 @@ class SectionRenderer {
   #cachePageSections() {
     for (const section of document.querySelectorAll('.shopify-section')) {
       const url = buildSectionRenderingURL(section.id);
-      if (this.#cache.get(url)) return;
-      if (containsShadowRoot(section)) return;
-
-      this.#cache.set(url, section.outerHTML);
+      if (!section.querySelector('results-list') || this.#readCache(url) !== undefined || containsShadowRoot(section)) continue;
+      this.#writeCache(url, section.outerHTML);
     }
   }
 }

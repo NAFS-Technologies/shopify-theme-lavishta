@@ -15,14 +15,17 @@ function updateDeadlines() {
       continue;
     }
     active = true;
-    section.hidden = false;
+    if (section.hidden) section.hidden = false;
     if (clock) {
-      clock.hidden = false;
-      clock.querySelectorAll('[data-lv-deadline-unit]').forEach((node, index) => { node.textContent = String(remaining[index]).padStart(2, '0'); });
+      if (clock.hidden) clock.hidden = false;
+      clock.querySelectorAll('[data-lv-deadline-unit]').forEach((node, index) => {
+        const value = String(remaining[index]).padStart(2, '0');
+        if (node.textContent !== value) node.textContent = value;
+      });
     }
   }
   clearTimeout(timer);
-  if (active) timer = setTimeout(updateDeadlines, 1000);
+  if (active && !document.hidden) timer = setTimeout(updateDeadlines, 1000);
 }
 updateDeadlines();
 document.addEventListener('shopify:section:load', updateDeadlines);

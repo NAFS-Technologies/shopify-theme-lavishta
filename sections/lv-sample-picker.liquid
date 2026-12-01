@@ -12,7 +12,7 @@
     assign show_picker = true
   endif
 %}
-<div class="lv-container lv-section lv-sample-picker" data-lv-cart-samples="{{ section.id }}" {% if show_picker == false and request.design_mode == false %}hidden{% endif %}>
+<div class="lv-container lv-section lv-sample-picker" {% if section.settings.enabled %}data-lv-cart-samples="{{ section.id }}"{% endif %} {% if show_picker == false and request.design_mode == false %}hidden{% endif %}>
   {% if show_picker or request.design_mode %}
     <div class="lv-section-heading"><div><h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div></div>
     {% if show_picker %}

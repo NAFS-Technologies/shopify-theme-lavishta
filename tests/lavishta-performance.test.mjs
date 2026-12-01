@@ -74,3 +74,13 @@ test('frame task runs once for a burst of events and cancels pending work', () =
   task(); callback();
   assert.equal(calls, 2);
 });
+
+test('campaign scheduling wakes only at valid eligibility boundaries', async () => {
+  const { nextCampaignDelay } = await import('../assets/lavishta-refinement-model.js');
+  const now = Date.parse('2026-12-01T12:00:00Z');
+  assert.equal(nextCampaignDelay([{start:'',end:''}], now), null);
+  assert.equal(nextCampaignDelay([{start:'invalid',end:'2026-12-01T12:01:00Z'}],now),null);
+  assert.equal(nextCampaignDelay([{start:'2026-12-01T12:01:00Z',end:'2026-12-01T12:02:00Z'}],now),60000);
+  assert.equal(nextCampaignDelay([{start:'',end:'2026-12-01T12:00:00Z'}],now),null);
+  assert.equal(nextCampaignDelay([{start:'2030-01-01T00:00:00Z'}],now),2147483647);
+});

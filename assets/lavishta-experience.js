@@ -1,5 +1,5 @@
 import { facetMatches, buildDiscoveryURL, isFinderFilter } from './lavishta-experience-model.js';
-import { campaignActive } from './lavishta-refinement-model.js';
+import { campaignActive, nextCampaignDelay } from './lavishta-refinement-model.js';
 
 class FacetSearch extends HTMLElement {
   connectedCallback() {
@@ -227,7 +227,7 @@ class CampaignBar extends HTMLElement {
   connectedCallback() {
     this.controller?.abort();
     clearTimeout(this.rotation);
-    clearInterval(this.poll);
+    clearTimeout(this.poll);
     this.controller = new AbortController();
     const { signal } = this.controller;
     this.messages = [...this.querySelectorAll('[data-lv-bar-message]')];
@@ -248,10 +248,10 @@ class CampaignBar extends HTMLElement {
     this.addEventListener('focusout', event => { if (!this.contains(event.relatedTarget)) { this.focused = false; this.schedule(); } }, { signal });
     document.addEventListener('visibilitychange', () => this.refresh(), { signal });
     this.motion.addEventListener('change', () => this.refresh(), { signal });
-    this.poll = setInterval(() => this.refresh(false), 1000);
+    window.addEventListener('pageshow', () => this.refresh(), { signal });
     this.refresh();
   }
-  disconnectedCallback() { this.controller?.abort(); clearTimeout(this.rotation); clearInterval(this.poll); }
+  disconnectedCallback() { this.controller?.abort(); clearTimeout(this.rotation); clearTimeout(this.poll); }
   eligible() { return this.messages.filter(message => campaignActive(message.dataset.start, message.dataset.end, Date.now())); }
   refresh(reschedule = true) {
     const available = this.eligible();
@@ -277,6 +277,9 @@ class CampaignBar extends HTMLElement {
       if (icon && icon.textContent !== symbol) icon.textContent = symbol;
     }
     if (reschedule || changed) this.schedule();
+    clearTimeout(this.poll);
+    const delay = nextCampaignDelay(this.messages.map(message => ({ start: message.dataset.start, end: message.dataset.end })), Date.now());
+    if (delay !== null && !document.hidden) this.poll = setTimeout(() => this.refresh(false), delay);
   }
   move(delta) {
     if (this.dataset.singleMessage === 'true') return;
@@ -293,13 +296,15 @@ class CampaignBar extends HTMLElement {
 }
 class ScheduledPromotions extends HTMLElement {
   connectedCallback() {
-    clearInterval(this.timer);
+    this.controller?.abort();
+    clearTimeout(this.timer);
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+    document.addEventListener('visibilitychange', () => this.refresh(), { signal });
+    window.addEventListener('pageshow', () => this.refresh(), { signal });
     this.refresh();
-    if (this.querySelector('[data-lv-promo-start]:not([data-lv-promo-start=""]),[data-lv-promo-end]:not([data-lv-promo-end=""])')) {
-      this.timer = setInterval(() => this.refresh(), 1000);
-    }
   }
-  disconnectedCallback() { clearInterval(this.timer); }
+  disconnectedCallback() { this.controller?.abort(); clearTimeout(this.timer); }
   refresh() {
     const now = Date.now();
     const designMode = Boolean(window.Shopify?.designMode);
@@ -310,6 +315,10 @@ class ScheduledPromotions extends HTMLElement {
       if (visible) active++;
     }
     this.hidden = active === 0 && !designMode;
+    clearTimeout(this.timer);
+    const windows = [...this.querySelectorAll('[data-lv-promo-tile]')].map(tile => ({ start: tile.dataset.lvPromoStart, end: tile.dataset.lvPromoEnd }));
+    const delay = nextCampaignDelay(windows, now);
+    if (delay !== null && !document.hidden) this.timer = setTimeout(() => this.refresh(), delay);
   }
 }
 for (const [name, ctor] of [['lv-routine-flow',RoutineFlow],['lv-scheduled-promotions',ScheduledPromotions],['lv-campaign-bar',CampaignBar],['lv-facet-search',FacetSearch],['lv-search-shortcuts',SearchShortcuts],['lv-discovery-finder',DiscoveryFinder],['lv-campaign-shortcut',CampaignShortcut]]) {
