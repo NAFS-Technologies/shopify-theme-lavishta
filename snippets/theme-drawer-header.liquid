@@ -7,6 +7,7 @@
   @param {string} drawer_id - The ID of the parent theme-drawer element (for the close button target)
   @param {string} [heading_id] - Optional ID for the heading element (for aria-labelledby)
   @param {string} [title_append] - Optional HTML to render after the title text (e.g., cart bubble, filter count)
+  @param {boolean} [native_close] - Use a native dialog submission for the close button.
 
   @example
   {% render 'theme-drawer-header',
@@ -28,10 +29,18 @@
     {{ title_append }}
   </h2>
 
+  {% if native_close %}
+    <form id="{{ drawer_id }}-close-form" method="dialog" data-theme-drawer-close hidden></form>
+  {% endif %}
   <button
     class="theme-drawer__close-button"
-    on:click="#{{ drawer_id }}/close"
-    type="button"
+    {% if native_close %}
+      type="submit"
+      form="{{ drawer_id }}-close-form"
+    {% else %}
+      on:click="#{{ drawer_id }}/close"
+      type="button"
+    {% endif %}
     aria-label="{{ 'actions.close' | t }}"
   >
     <span class="svg-wrapper">
