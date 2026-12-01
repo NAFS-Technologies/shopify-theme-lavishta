@@ -9,6 +9,7 @@ import { StandardEvents, ProductSelectEvent, CartLinesUpdateEvent } from '@shopi
 /** The section that quick add renders when the product page cannot fill the modal. */
 const QUICK_ADD_SECTION_ID = 'section-rendering-quick-add';
 const quickShopCache = createPreviewCache({ttlMs:15_000,maxEntries:24});
+if (typeof document !== 'undefined') document.addEventListener(StandardEvents.cartLinesUpdate,()=>quickShopCache.clear());
 if (typeof window !== 'undefined') window.addEventListener('pageshow',event=>{if(event.persisted)quickShopCache.clear()});
 
 /** @type {Promise<unknown> | undefined} */

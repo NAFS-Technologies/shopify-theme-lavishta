@@ -24,9 +24,11 @@ jobs:
       - run: npm run package
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -35,6 +37,13 @@ jobs:
       - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.58.2 axe-core@4.10.3
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run check:browser
+      - name: Compare cold and warm journeys against Round 2
+        run: |
+          baseline="$RUNNER_TEMP/lavishta-round2"
+          git worktree add --detach "$baseline" 1248beaa24f4b739bfd1222feb897e5908ee8701
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$baseline/node_modules"
+          node "$baseline/scripts/render-preview.mjs"
+          npm run check:journeys -- "$baseline"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

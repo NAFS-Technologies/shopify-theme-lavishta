@@ -214,8 +214,8 @@ export class ZoomDialog extends Component {
       return img?.naturalWidth && img.currentSrc;
     })?.querySelector('img');
     if (!existing?.currentSrc) return;
-    image.removeAttribute('srcset');
-    image.removeAttribute('sizes');
+    // Use the already-decoded image as a fallback, but keep the viewer's
+    // responsive candidates so a larger viewport never stays thumbnail-sized.
     image.src = existing.currentSrc;
   }
 
