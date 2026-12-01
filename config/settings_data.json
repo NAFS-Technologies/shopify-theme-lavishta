@@ -31,6 +31,7 @@
     "lv_free_shipping_threshold": 3000,
     "lv_free_shipping_currency": "BDT",
     "lv_cart_upsell_collection": "lavishta-minis-travel",
+    "lv_gift_wrap_product": "lavishta-gift-wrapping",
     "lv_promo_frequency": "day",
     "lv_promo_image": "shopify://shop_images/lavishta-homepage-hero.jpg",
     "lv_promo_enabled": false,

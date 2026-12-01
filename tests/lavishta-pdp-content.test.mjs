@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Liquid } from 'liquidjs';
+import { campaignActive } from '../assets/lavishta-refinement-model.js';
 
 const clean = (source) => source
   .replace(/{%-?\s*(doc|schema|stylesheet)\s*-?%}[\s\S]*?{%-?\s*end\1\s*-?%}/g, '');
@@ -90,21 +91,22 @@ test('study results require a source, method and product-specific complete resul
   assert.equal((await render(path, { product: product({}, 8), section: section(settings, results) })).trim(), '');
 });
 
-test('purchase-panel countdown is emitted only for an active, available product', async () => {
+test('purchase-panel countdown starts hidden with the available product’s sale window', async () => {
   const path = 'blocks/lv-pdp-sale-countdown.liquid';
   const at = (days) => new Date(Date.now() + days * 86_400_000).toISOString();
   const renderOffer = (start, end, available = true) => render(path, {
     closest: { product: { ...product({ flash_sale_starts_at: field(start), flash_sale_ends_at: field(end) }), available } },
     block: block('sale'),
   });
-  const active = await renderOffer(at(-1), at(1));
-  const timestamp = active.match(/data-lv-deadline="([^"]+)" hidden/)?.[1];
-  assert.ok(timestamp?.match(/(?:Z|[+-][0-9]{2}:[0-9]{2})$/));
-  assert.ok(Math.abs(Date.parse(timestamp) - Date.parse(at(1))) < 2000);
-  assert.equal((active.match(/data-lv-deadline-unit/g) ?? []).length, 4);
+  for (const [start, end, expected] of [[-1, 1, true], [1, 2, false], [-2, -1, false]]) {
+    const html = await renderOffer(at(start), at(end));
+    const window = html.match(/data-lv-deadline-start="([^"]+)" data-lv-deadline="([^"]+)" hidden/);
+    assert.ok(window);
+    assert.ok(Math.abs(Date.parse(window[2]) - Date.parse(at(end))) < 2000);
+    assert.equal(campaignActive(window[1], window[2], Date.now()), expected);
+    assert.equal((html.match(/data-lv-deadline-unit/g) ?? []).length, 4);
+  }
   for (const html of await Promise.all([
-    renderOffer(at(1), at(2)),
-    renderOffer(at(-2), at(-1)),
     renderOffer(at(-2), null),
     renderOffer(at(-1), at(1), false),
   ])) assert.equal(html.trim(), '');

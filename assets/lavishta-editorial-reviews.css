@@ -156,6 +156,14 @@
   font-weight: 650;
 }
 
+.lv-review-card__quote figcaption a,
+.lv-customer-grid figcaption a,
+.lv-customer-grid__video-content > a,
+.lv-press-quote a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
 .lv-review-card__product {
   display: flex;
   align-items: center;
@@ -288,11 +296,14 @@
 }
 
 .lv-press-quote {
-  display: grid;
-  grid-template-rows: 62px 1fr;
-  gap: clamp(16px, 3.2vw, 36px);
-  align-items: start;
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(18px, 2.4vw, 32px);
+  border: 1px solid var(--lv-store-line, #e9e3e6);
+  border-radius: var(--lv-review-radius);
+  background: var(--lv-store-white, #fff);
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -304,11 +315,6 @@
   font: 600 clamp(19px, 2.4vw, 30px) / 1.15 var(--lv-store-display, sans-serif);
 }
 
-.lv-press-quote__publisher a {
-  color: inherit;
-  text-underline-offset: 4px;
-}
-
 .lv-press-quote__publisher img {
   display: block;
   inline-size: min(100%, 198px);
@@ -316,10 +322,24 @@
   object-fit: contain;
 }
 
+.lv-press-quote__product {
+  font-size: .875rem;
+  font-weight: 650;
+}
+
 .lv-press-quote blockquote {
+  flex: 1;
   font-size: clamp(17px, 1.75vw, 24px);
   line-height: 1.42;
   text-wrap: pretty;
+}
+
+.lv-press-quote__source,
+.lv-customer-grid__video-content > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-size: .875rem;
 }
 
 .lv-customer-grid {

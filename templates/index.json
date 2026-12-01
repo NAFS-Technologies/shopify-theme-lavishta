@@ -903,15 +903,114 @@
     },
     "lv_reviews_spotlight": {
       "type": "lv-reviews-spotlight",
-      "settings": {}
+      "blocks": {
+        "cosrx": {
+          "type": "review",
+          "settings": {
+            "product": "cosrx-advanced-snail-96-mucin-power-essence-100ml",
+            "portrait": "shopify://shop_images/0e1bd11b-Snail96Essence_8_1080x_8f13b95d-00a7-4fd1-9efc-74dcb3ab0b39.webp"
+          }
+        },
+        "mac": {
+          "type": "review",
+          "settings": {
+            "product": "mac-matte-lipstick",
+            "portrait": "shopify://shop_images/903195f3-aa80367a54c85d9f38b4b4ea72998501-jpg.webp"
+          }
+        },
+        "technic": {
+          "type": "review",
+          "settings": {
+            "product": "technic-colour-correcting-setting-powder-20g",
+            "portrait": "shopify://shop_images/9e086fc3-technic-colour-correcting-setting-powder.jpg"
+          }
+        }
+      },
+      "block_order": ["cosrx", "mac", "technic"],
+      "settings": {
+        "heading": "Shop the reviews",
+        "autoplay": false
+      }
     },
     "lv_trusted_customers": {
       "type": "lv-trusted-by-customers",
-      "settings": {}
+      "blocks": {
+        "experience": {
+          "type": "quote",
+          "settings": {
+            "story_key": "experience_zone",
+            "featured": true
+          }
+        },
+        "essence": {
+          "type": "video",
+          "settings": {
+            "title": "COSRX Snail 96 Essence",
+            "reviewer": "Lavishta product film",
+            "video": "shopify://files/videos/lavishta-editorial-cosrx-snail-96.mp4",
+            "product": "cosrx-advanced-snail-96-mucin-power-essence-100ml",
+            "transcript": "A COSRX Snail 96 bottle rests on a warm golden gel background. The film cuts to a close-up of the label. There is no audio."
+          }
+        },
+        "berry": {
+          "type": "video",
+          "settings": {
+            "title": "Laneige Berry Lip Sleeping Mask",
+            "reviewer": "Lavishta product film",
+            "video": "shopify://files/videos/lavishta-editorial-laneige-berry.mp4",
+            "product": "laneige-lip-sleeping-mask-3-g",
+            "transcript": "The pink Laneige Berry jar sits among pink and red sprinkles. The film cuts to a close-up of the jar label. There is no audio."
+          }
+        },
+        "quality": {
+          "type": "quote",
+          "settings": {
+            "story_key": "beauty_finds",
+            "featured": true
+          }
+        }
+      },
+      "block_order": ["experience", "essence", "berry", "quality"],
+      "settings": {
+        "heading": "The Lavishta experience"
+      }
     },
     "lv_press_quotes": {
       "type": "lv-press-quotes",
-      "settings": {}
+      "blocks": {
+        "allure": {
+          "type": "quote",
+          "settings": {
+            "publisher": "Allure",
+            "product": "cosrx-advanced-snail-96-mucin-power-essence-100ml",
+            "quote": "surprisingly not tacky after a few seconds",
+            "source": "https://www.allure.com/story/best-korean-essences"
+          }
+        },
+        "glamour": {
+          "type": "quote",
+          "settings": {
+            "publisher": "Glamour UK",
+            "product": "beauty-of-joseon-relief-sun-rice-probiotics-spf50-pa",
+            "quote": "The lightweight texture absorbs quickly",
+            "source": "https://www.glamourmagazine.co.uk/article/beauty-of-joseon-sunscreen-review"
+          }
+        },
+        "nbc": {
+          "type": "quote",
+          "settings": {
+            "publisher": "NBC Selected",
+            "product": "laneige-lip-sleeping-mask-3-g",
+            "quote": "Our testers’ lips were noticeably softer by morning",
+            "source": "https://www.nbcnews.com/select/shopping/laneige-brand-review-rcna611336"
+          }
+        }
+      },
+      "block_order": ["allure", "glamour", "nbc"],
+      "settings": {
+        "heading": "Beauty in the press",
+        "autoplay": false
+      }
     }
   },
   "order": [

@@ -1,30 +1,24 @@
 {% liquid
-  assign product = closest.product
-  assign campaign = product.metafields.lavishta
+  assign offer_product = closest.product | default: product
+  assign campaign = offer_product.metafields.lavishta
   assign starts_at = campaign.flash_sale_starts_at.value
   assign ends_at = campaign.flash_sale_ends_at.value
   assign heading = campaign.flash_sale_label.value | default: 'Offer ends in'
   if request.locale.iso_code == 'bn' and campaign.flash_sale_label.value == blank
     assign heading = 'অফার শেষ হতে বাকি'
   endif
-  if block.settings.product.id == product.id and block.settings.ends_at != blank
+  if block.settings.product.id == offer_product.id and block.settings.ends_at != blank
     assign starts_at = block.settings.starts_at
     assign ends_at = block.settings.ends_at
     assign heading = block.settings.heading | default: heading
   endif
 
-  assign now = 'now' | date: '%s' | plus: 0
-  assign start_epoch = starts_at | date: '%s' | plus: 0
-  assign end_epoch = ends_at | date: '%s' | plus: 0
+  assign start = starts_at | date: '%Y-%m-%dT%H:%M:%S%:z'
   assign deadline = ends_at | date: '%Y-%m-%dT%H:%M:%S%:z'
-  assign has_started = false
-  if starts_at == blank or start_epoch > 0 and start_epoch <= now
-    assign has_started = true
-  endif
   assign units = 'days,hours,minutes,seconds' | split: ','
 %}
-{% if product.available and end_epoch > now and has_started %}
-  <div class="lv-pdp-sale-countdown" data-lv-deadline="{{ deadline | escape }}" hidden {{ block.shopify_attributes }}>
+{% if offer_product.available and ends_at != blank %}
+  <div class="lv-pdp-sale-countdown" data-lv-deadline-start="{{ start | escape }}" data-lv-deadline="{{ deadline | escape }}" hidden {{ block.shopify_attributes }}>
     <p>{{ heading | escape }}</p>
     <div class="lv-pdp-sale-countdown__clock" data-lv-deadline-clock hidden aria-label="{{ heading | escape }}">
       {% for unit in units %}

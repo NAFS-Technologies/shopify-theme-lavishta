@@ -9,9 +9,16 @@
 {%- capture slides -%}
   {%- for block in section.blocks -%}
     {%- liquid
+      assign reviewed_product = block.settings.product
       assign quote = block.settings.quote | strip
       assign name = block.settings.reviewer | strip
-      assign reviewed_product = block.settings.product
+      assign source = block.settings.source
+      if quote == blank
+        assign published_review = reviewed_product.metafields.lavishta.spotlight_review.value
+        assign quote = published_review.quote | strip
+        assign name = published_review.reviewer | strip
+        assign source = source | default: published_review.source
+      endif
     -%}
     {%- if quote != blank and name != blank and reviewed_product != blank and reviewed_product.url != blank -%}
       {%- assign count = count | plus: 1 -%}
@@ -29,7 +36,13 @@
                 <h3>{{ block.settings.title | escape }}</h3>
               {%- endif -%}
               <blockquote>{{ quote | escape | newline_to_br }}</blockquote>
-              <figcaption>{{ name | escape }}</figcaption>
+              <figcaption>
+                {%- if source != blank -%}
+                  <a href="{{ source | escape }}">{{ name | escape }}</a>
+                {%- else -%}
+                  {{ name | escape }}
+                {%- endif -%}
+              </figcaption>
             </figure>
             <div class="lv-review-card__product">
               <a href="{{ reviewed_product.url | escape }}" class="lv-review-card__product-link">
@@ -102,8 +115,9 @@
         { "type": "text", "id": "reviewer", "label": "Approved customer attribution" },
         { "type": "text", "id": "title", "label": "Review title" },
         { "type": "textarea", "id": "quote", "label": "Customer quote" },
-        { "type": "image_picker", "id": "portrait", "label": "Approved photo" },
-        { "type": "product", "id": "product", "label": "Reviewed product" }
+        { "type": "url", "id": "source", "label": "Original review URL" },
+        { "type": "image_picker", "id": "portrait", "label": "Approved editorial photo" },
+        { "type": "product", "id": "product", "label": "Reviewed product", "info": "Uses the product’s spotlight review metafield when no manual quote is entered." }
       ]
     }
   ],

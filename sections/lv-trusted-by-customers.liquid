@@ -19,9 +19,16 @@
       assign media = block.settings.video
       assign title = block.settings.title | strip
       assign portrait = block.settings.portrait
+      assign source = block.settings.source
     -%}
     {%- case block.type -%}
       {%- when 'quote' -%}
+        {%- if quote == blank and block.settings.story_key != blank -%}
+          {%- assign published_story = shop.metafields.lavishta.customer_stories.value[block.settings.story_key] -%}
+          {%- assign quote = published_story.quote | strip -%}
+          {%- assign reviewer = published_story.reviewer | strip -%}
+          {%- assign source = source | default: published_story.source -%}
+        {%- endif -%}
         {%- if reviewer != blank and quote != blank -%}
           {%- assign count = count | plus: 1 -%}
           <li class="lv-customer-grid__tile lv-customer-grid__tile--quote{% if block.settings.featured %} lv-customer-grid__tile--featured{% endif %}" {{ block.shopify_attributes }}>
@@ -32,7 +39,11 @@
                 {%- if portrait != blank -%}
                   {{ portrait | image_url: width: 96 | image_tag: widths: '48, 96', sizes: '48px', loading: 'lazy', alt: '' }}
                 {%- endif -%}
-                <span>{{ reviewer | escape }}</span>
+                {%- if source != blank -%}
+                  <a href="{{ source | escape }}">{{ reviewer | escape }}</a>
+                {%- else -%}
+                  <span>{{ reviewer | escape }}</span>
+                {%- endif -%}
               </figcaption>
             </figure>
           </li>
@@ -81,10 +92,13 @@
                   <p>{{ block.settings.transcript | escape | newline_to_br }}</p>
                 </details>
               {%- endif -%}
+              {%- if block.settings.product != blank -%}
+                <a href="{{ block.settings.product.url | escape }}">{{ 'lavishta.shopping.view_product' | t }}</a>
+              {%- endif -%}
             </div>
           </li>
         {%- elsif request.design_mode -%}
-          <li class="lv-customer-grid__tile lv-editor-note" {{ block.shopify_attributes }}>Select an approved Shopify-hosted customer video and enter an accessible title.</li>
+          <li class="lv-customer-grid__tile lv-editor-note" {{ block.shopify_attributes }}>Select a Shopify-hosted video and enter an accessible title.</li>
         {%- endif -%}
     {%- endcase -%}
   {%- endfor -%}
@@ -126,21 +140,24 @@
         { "type": "text", "id": "reviewer", "label": "Approved customer attribution" },
         { "type": "text", "id": "title", "label": "Quote title" },
         { "type": "textarea", "id": "quote", "label": "Customer quote" },
+        { "type": "url", "id": "source", "label": "Original review URL" },
+        { "type": "text", "id": "story_key", "label": "Approved store review key", "info": "Optional key in the store’s customer stories metafield when no manual quote is entered." },
         { "type": "image_picker", "id": "portrait", "label": "Approved customer photo" },
         { "type": "checkbox", "id": "featured", "label": "Span two columns on desktop", "default": false }
       ]
     },
     {
       "type": "video",
-      "name": "Customer video",
+      "name": "Story or product video",
       "settings": [
         { "type": "text", "id": "title", "label": "Accessible video title" },
-        { "type": "text", "id": "reviewer", "label": "Approved customer attribution" },
+        { "type": "text", "id": "reviewer", "label": "Video attribution" },
         { "type": "video", "id": "video", "label": "Shopify-hosted video" },
         { "type": "image_picker", "id": "poster", "label": "Optional poster image" },
         { "type": "url", "id": "captions", "label": "WebVTT captions URL" },
         { "type": "text", "id": "language", "label": "Caption language code", "default": "en" },
         { "type": "textarea", "id": "transcript", "label": "Transcript or visual description" },
+        { "type": "product", "id": "product", "label": "Featured product" },
         { "type": "checkbox", "id": "featured", "label": "Span two columns on desktop", "default": false }
       ]
     }

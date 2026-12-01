@@ -15,9 +15,10 @@ test('retail homepage places browsing and products first and preserves configure
  ]);
  assert.equal(t.sections.lv_pinned_edit.settings.collection,'lavishta-skincare');
  assert.equal(t.sections.lv_social_photos.block_order.length,4);
- for(const id of ['lv_reviews_spotlight','lv_trusted_customers','lv_press_quotes']) {
-   assert.equal(Object.keys(t.sections[id].blocks??{}).length,0);
- }
+ const { lv_reviews_spotlight: reviews, lv_trusted_customers: stories, lv_press_quotes: press } = t.sections;
+ assert.ok(reviews.block_order.every(id=>reviews.blocks[id].settings.product));
+ assert.equal(stories.block_order.filter(id=>stories.blocks[id].settings.video).length,2);
+ assert.ok(press.block_order.every(id=>press.blocks[id].settings.source && press.blocks[id].settings.product));
  const firstTab=t.sections.discover.blocks[t.sections.discover.block_order[0]];
  assert.equal(firstTab.settings.collection,'lavishta-new-arrivals');
  assert.ok(t.order.length < 25, 'Shopify editor must have room to add a homepage section');

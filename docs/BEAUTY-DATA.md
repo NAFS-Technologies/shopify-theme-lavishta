@@ -42,11 +42,13 @@ The long product description appears in “Overview” in the Details and suppor
 
 Use the product editor for scheduled offers and the theme editor for editorial content. Use substantiated product or campaign information.
 
-- A timed offer uses `lavishta.flash_sale_label` (single-line text), `lavishta.flash_sale_starts_at` (optional date and time), and `lavishta.flash_sale_ends_at` (date and time). Set the corresponding sale in Shopify before publishing the label or dates. The product timer and approved card ribbon disappear when the offer ends.
+- A timed offer uses `lavishta.flash_sale_label` (single-line text), `lavishta.flash_sale_starts_at` (optional date and time), and `lavishta.flash_sale_ends_at` (date and time). Set the corresponding sale in Shopify before publishing the label or dates. Choose the same product under **Lavishta announcements → Timed offer product** to share that schedule with the header ribbon. Update the product dates if the Shopify discount changes.
 - **Product highlights** can use the product’s existing benefits with catalog images or product-specific cards with approved images and descriptions.
 - **Ingredient carousel** allows product-specific ingredient cards. Choose the exact product, use approved ingredient images, and describe the ingredient based on verified packaging or brand materials.
 - **Consumer study results** requires product-specific results, a source, and study details. Only enter published or approved results. Include the sample, duration, and measurement behind each percentage.
 - Product metafields can also hold reusable editorial entries. The theme reads `lavishta.editorial_benefits` and `lavishta.ingredient_profiles` as lists with `title`, `image`, and `description` fields. It reads `lavishta.consumer_study` as a reference with `title`, `image`, `source`, `source_url`, `methodology`, and a `results` list with `percent` and `statement` fields. The theme editor can supply these sections on individual products using a product selector and blocks.
+- **Reviews spotlight** looks up `lavishta.spotlight_review` (product JSON) when a selected product’s block has no manual quote. Store `quote`, `reviewer`, and the original `source` URL. **Trusted by customers** can read quote blocks by key from `lavishta.customer_stories` (shop JSON, with the same three fields per entry) and pair them with Shopify-hosted editorial videos.
+- **Gift wrapping** uses the unlisted `LV-GIFT-WRAP` variant from **Theme settings → Gift wrapping product**. The order contains a wrapping line and, when provided, the `Gift message` order attribute. Fulfil the wrapping with the associated merchandise.
 
 ## Storefront discovery pages
 

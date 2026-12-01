@@ -2,11 +2,30 @@
 {% assign unscheduled_count = 0 %}
 {% capture messages %}
   {% for block in section.blocks %}
-    {% if block.settings.text != blank %}
+    {% liquid
+      assign text = block.settings.text
+      assign link = block.settings.link
+      assign starts_at = block.settings.starts_at
+      assign ends_at = block.settings.ends_at
+      assign campaign_product = block.settings.campaign_product
+      if campaign_product != blank
+        assign sale = campaign_product.metafields.lavishta
+        assign offer = sale.flash_sale_label.value
+        if campaign_product.available == false or sale.flash_sale_ends_at.value == blank or offer == blank
+          continue
+        endif
+        assign product_label = offer | append: ' · ' | append: campaign_product.title
+        assign text = text | default: product_label
+        assign link = link | default: campaign_product.url
+        assign starts_at = sale.flash_sale_starts_at.value | date: '%Y-%m-%dT%H:%M:%S%:z'
+        assign ends_at = sale.flash_sale_ends_at.value | date: '%Y-%m-%dT%H:%M:%S%:z'
+      endif
+    %}
+    {% if text != blank %}
       {% assign message_count = message_count | plus: 1 %}
-      {% if block.settings.starts_at == blank and block.settings.ends_at == blank %}{% assign unscheduled_count = unscheduled_count | plus: 1 %}{% endif %}
-      <div data-lv-bar-message data-start="{{ block.settings.starts_at | escape }}" data-end="{{ block.settings.ends_at | escape }}" {% if block.settings.starts_at != blank or block.settings.ends_at != blank %}hidden{% endif %} {{ block.shopify_attributes }}>
-        {% if block.settings.link != blank %}<a href="{{ block.settings.link }}">{{ block.settings.text | escape }}</a>{% else %}<span>{{ block.settings.text | escape }}</span>{% endif %}
+      {% if starts_at == blank and ends_at == blank %}{% assign unscheduled_count = unscheduled_count | plus: 1 %}{% endif %}
+      <div data-lv-bar-message data-start="{{ starts_at | escape }}" data-end="{{ ends_at | escape }}" {% if starts_at != blank or ends_at != blank %}hidden{% endif %} {{ block.shopify_attributes }}>
+        {% if link != blank %}<a href="{{ link | escape }}">{{ text | escape }}</a>{% else %}<span>{{ text | escape }}</span>{% endif %}
       </div>
     {% endif %}
   {% endfor %}
@@ -63,7 +82,7 @@
     background: currentColor;
     clip-path: polygon(50% 0%, 65% 35%, 100% 50%, 65% 65%, 50% 100%, 35% 65%, 0% 50%, 35% 35%);
   }
-  body.lv-purevea .lv-campaign-bar[data-ticker] [data-lv-bar-pause] {
+  body.lv-purevea .lv-campaign-bar[data-ticker] [data-lv-bar-pause]:not([hidden]) {
     display: grid;
     flex: none;
   }
@@ -94,7 +113,7 @@
   "enabled_on":{"groups":["header"]},
   "settings":[{"type":"checkbox","id":"single_message","label":"Show only the first currently eligible message","default":true},{"type":"checkbox","id":"scroll_continuously","label":"Scroll continuously when multiple announcements are active","default":false},{"type":"checkbox","id":"autoplay","label":"Rotate announcements","default":false},{"type":"range","id":"interval","label":"Rotation interval","min":5,"max":15,"step":1,"unit":"s","default":8}],
   "max_blocks":6,
-  "blocks":[{"type":"message","name":"Announcement","settings":[{"type":"text","id":"text","label":"Approved message"},{"type":"url","id":"link","label":"Destination"},{"type":"text","id":"starts_at","label":"Optional start (ISO 8601 with timezone)"},{"type":"text","id":"ends_at","label":"Optional end (ISO 8601 with timezone)"}]}],
+  "blocks":[{"type":"message","name":"Announcement","settings":[{"type":"text","id":"text","label":"Approved message"},{"type":"url","id":"link","label":"Destination"},{"type":"product","id":"campaign_product","label":"Timed offer product","info":"Uses the product’s sale metafields for the schedule. Leave the message and destination blank to use the offer and product link."},{"type":"text","id":"starts_at","label":"Optional start (ISO 8601 with timezone)"},{"type":"text","id":"ends_at","label":"Optional end (ISO 8601 with timezone)"}]}],
   "presets":[{"name":"Lavishta announcements","blocks":[{"type":"message"},{"type":"message"}]}]
 }
 {% endschema %}

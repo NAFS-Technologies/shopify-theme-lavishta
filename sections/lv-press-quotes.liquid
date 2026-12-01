@@ -18,15 +18,20 @@
       <li class="lv-review-slide" data-lv-editorial-slide {{ block.shopify_attributes }}>
         <figure class="lv-press-quote">
           <figcaption class="lv-press-quote__publisher">
-            {%- if block.settings.source != blank -%}<a href="{{ block.settings.source | escape }}">{%- endif -%}
             {%- if logo != blank -%}
               {{ logo | image_url: width: 396 | image_tag: widths: '110, 160, 220, 320, 396', sizes: '(min-width: 750px) 198px, 144px', loading: 'lazy', alt: publisher }}
             {%- else -%}
               <span>{{ publisher | escape }}</span>
             {%- endif -%}
-            {%- if block.settings.source != blank -%}</a>{%- endif -%}
           </figcaption>
+          {%- if block.settings.product != blank -%}
+            <a class="lv-press-quote__product" href="{{ block.settings.product.url | escape }}">{% render 'lv-display-title', product: block.settings.product %}</a>
+          {%- endif -%}
           <blockquote>“{{ quote | escape | newline_to_br }}”</blockquote>
+          {%- if block.settings.source != blank -%}
+            {%- assign read_more = 'content.read_more' | t | remove: '...' | remove: '…' -%}
+            <a class="lv-press-quote__source" href="{{ block.settings.source | escape }}" aria-label="{{ read_more | escape }} · {{ publisher | escape }}">{{ read_more | escape }}</a>
+          {%- endif -%}
         </figure>
       </li>
     {%- elsif request.design_mode -%}
@@ -71,6 +76,7 @@
         { "type": "text", "id": "publisher", "label": "Publication name" },
         { "type": "image_picker", "id": "logo", "label": "Approved publication logo" },
         { "type": "textarea", "id": "quote", "label": "Published excerpt" },
+        { "type": "product", "id": "product", "label": "Product featured in the article" },
         { "type": "url", "id": "source", "label": "Original coverage URL" }
       ]
     }

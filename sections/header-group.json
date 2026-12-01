@@ -14,6 +14,12 @@
     "lv_store_announcements": {
       "type": "lv-campaign-bar",
       "blocks": {
+        "purito_offer": {
+          "type": "message",
+          "settings": {
+            "campaign_product": "purito-wonder-releaf-centella-spot-patch"
+          }
+        },
         "delivery": {
           "type": "message",
           "settings": {
@@ -34,6 +40,7 @@
         }
       },
       "block_order": [
+        "purito_offer",
         "delivery",
         "campaigns"
       ],
