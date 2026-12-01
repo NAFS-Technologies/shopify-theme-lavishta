@@ -182,6 +182,22 @@
         "default": true
       },
       {
+        "type": "select",
+        "id": "lv_quick_view_layout",
+        "label": "Desktop quick view layout",
+        "default": "modal",
+        "options": [
+          {
+            "value": "modal",
+            "label": "Centered dialog"
+          },
+          {
+            "value": "drawer",
+            "label": "Side drawer"
+          }
+        ]
+      },
+      {
         "type": "checkbox",
         "id": "lv_wishlist",
         "label": "Wishlist on this browser",
@@ -231,6 +247,12 @@
         "type": "collection",
         "id": "lv_cart_upsell_collection",
         "label": "Cart recommendations collection"
+      },
+      {
+        "type": "product",
+        "id": "lv_gift_wrap_product",
+        "label": "Gift wrapping product",
+        "info": "Select a dedicated Online Store product with one purchasable paid variant. Its Shopify price is charged once per cart."
       }
     ]
   },
@@ -2194,6 +2216,37 @@
         "type": "checkbox",
         "id": "show_second_image_on_hover",
         "label": "t:settings.show_second_image_on_hover",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "lv_card_rollover_motion",
+        "label": "Second image motion",
+        "default": "fade",
+        "options": [
+          {
+            "value": "fade",
+            "label": "Fade"
+          },
+          {
+            "value": "slide-left",
+            "label": "Slide left"
+          },
+          {
+            "value": "slide-right",
+            "label": "Slide right"
+          },
+          {
+            "value": "slide-up",
+            "label": "Slide up"
+          }
+        ],
+        "visible_if": "{{ settings.show_second_image_on_hover }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_card_sale_ribbon",
+        "label": "Show scheduled product sale ribbons",
         "default": true
       },
       {

@@ -1,0 +1,82 @@
+{%- liquid
+  assign count = 0
+  assign heading_id = 'PressQuotes-' | append: section.id
+  assign fallback_title = 'In the press'
+  if request.locale.iso_code == 'bn'
+    assign fallback_title = 'সংবাদমাধ্যমে'
+  endif
+-%}
+{%- capture slides -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign quote = block.settings.quote | strip
+      assign publisher = block.settings.publisher | strip
+      assign logo = block.settings.logo
+    -%}
+    {%- if quote != blank and publisher != blank -%}
+      {%- assign count = count | plus: 1 -%}
+      <li class="lv-review-slide" data-lv-editorial-slide {{ block.shopify_attributes }}>
+        <figure class="lv-press-quote">
+          <figcaption class="lv-press-quote__publisher">
+            {%- if block.settings.source != blank -%}<a href="{{ block.settings.source | escape }}">{%- endif -%}
+            {%- if logo != blank -%}
+              {{ logo | image_url: width: 396 | image_tag: widths: '110, 160, 220, 320, 396', sizes: '(min-width: 750px) 198px, 144px', loading: 'lazy', alt: publisher }}
+            {%- else -%}
+              <span>{{ publisher | escape }}</span>
+            {%- endif -%}
+            {%- if block.settings.source != blank -%}</a>{%- endif -%}
+          </figcaption>
+          <blockquote>“{{ quote | escape | newline_to_br }}”</blockquote>
+        </figure>
+      </li>
+    {%- elsif request.design_mode -%}
+      <li class="lv-review-slide lv-editor-note" {{ block.shopify_attributes }}>Add an approved excerpt and its publication name.</li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if count > 0 or request.design_mode -%}
+  {{ 'lavishta-editorial-reviews.css' | asset_url | stylesheet_tag }}
+  <section class="lv-editorial-reviews lv-editorial-reviews--press" aria-labelledby="{{ heading_id }}">
+    {% render 'lv-editorial-carousel',
+      slides: slides,
+      count: count,
+      heading: section.settings.heading,
+      heading_id: heading_id,
+      fallback_title: fallback_title,
+      autoplay: section.settings.autoplay,
+      interval: section.settings.interval
+    %}
+    {%- if section.blocks.size == 0 and request.design_mode -%}
+      <p class="lv-editor-note lv-editorial-reviews__empty">Add a press quote block to get started.</p>
+    {%- endif -%}
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Press quotes",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "In the press" },
+    { "type": "checkbox", "id": "autoplay", "label": "Advance automatically", "default": true },
+    { "type": "range", "id": "interval", "label": "Seconds between slides", "min": 3, "max": 10, "step": 1, "unit": "s", "default": 5, "visible_if": "{{ section.settings.autoplay }}" }
+  ],
+  "max_blocks": 12,
+  "blocks": [
+    {
+      "type": "quote",
+      "name": "Press quote",
+      "settings": [
+        { "type": "text", "id": "publisher", "label": "Publication name" },
+        { "type": "image_picker", "id": "logo", "label": "Approved publication logo" },
+        { "type": "textarea", "id": "quote", "label": "Published excerpt" },
+        { "type": "url", "id": "source", "label": "Original coverage URL" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Press quotes", "blocks": [{ "type": "quote" }, { "type": "quote" }, { "type": "quote" }] }
+  ]
+}
+{% endschema %}

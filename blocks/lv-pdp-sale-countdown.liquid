@@ -1,0 +1,98 @@
+{% liquid
+  assign product = closest.product
+  assign campaign = product.metafields.lavishta
+  assign starts_at = campaign.flash_sale_starts_at.value
+  assign ends_at = campaign.flash_sale_ends_at.value
+  assign heading = campaign.flash_sale_label.value | default: 'Offer ends in'
+  if request.locale.iso_code == 'bn' and campaign.flash_sale_label.value == blank
+    assign heading = 'অফার শেষ হতে বাকি'
+  endif
+  if block.settings.product.id == product.id and block.settings.ends_at != blank
+    assign starts_at = block.settings.starts_at
+    assign ends_at = block.settings.ends_at
+    assign heading = block.settings.heading | default: heading
+  endif
+
+  assign now = 'now' | date: '%s' | plus: 0
+  assign start_epoch = starts_at | date: '%s' | plus: 0
+  assign end_epoch = ends_at | date: '%s' | plus: 0
+  assign deadline = ends_at | date: '%Y-%m-%dT%H:%M:%S%:z'
+  assign has_started = false
+  if starts_at == blank or start_epoch > 0 and start_epoch <= now
+    assign has_started = true
+  endif
+  assign units = 'days,hours,minutes,seconds' | split: ','
+%}
+{% if product.available and end_epoch > now and has_started %}
+  <div class="lv-pdp-sale-countdown" data-lv-deadline="{{ deadline | escape }}" hidden {{ block.shopify_attributes }}>
+    <p>{{ heading | escape }}</p>
+    <div class="lv-pdp-sale-countdown__clock" data-lv-deadline-clock hidden aria-label="{{ heading | escape }}">
+      {% for unit in units %}
+        {% assign label = 'lavishta.promotion.' | append: unit %}
+        <div><b data-lv-deadline-unit>00</b><span>{{ label | t }}</span></div>
+      {% endfor %}
+    </div>
+  </div>
+{% elsif request.design_mode %}
+  <p class="lv-editor-note" {{ block.shopify_attributes }}>Configure an active, product-specific sale to preview the countdown.</p>
+{% endif %}
+
+{% stylesheet %}
+  .lv-pdp-sale-countdown {
+    display: grid;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--lv-pink-soft, #fbf2f5);
+    color: var(--lv-pdp-ink, #201c1e);
+  }
+
+  .lv-pdp-sale-countdown p {
+    margin: 0;
+    font-weight: 650;
+  }
+
+  .lv-pdp-sale-countdown__clock {
+    display: flex;
+    gap: clamp(6px, 2vw, 12px);
+  }
+
+  .lv-pdp-sale-countdown[hidden],
+  .lv-pdp-sale-countdown__clock[hidden] { display: none; }
+
+  .lv-pdp-sale-countdown__clock > div {
+    display: grid;
+    min-inline-size: 0;
+    inline-size: clamp(54px, 14vw, 72px);
+    gap: 3px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    background: var(--lv-store-white, #fff);
+    text-align: center;
+  }
+
+  .lv-pdp-sale-countdown__clock b {
+    font-size: clamp(18px, 4vw, 24px);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lv-pdp-sale-countdown__clock span {
+    font-size: .75rem;
+    overflow-wrap: anywhere;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product offer countdown",
+  "tag": null,
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product for manual override" },
+    { "type": "text", "id": "heading", "label": "Override heading" },
+    { "type": "text", "id": "starts_at", "label": "Start (ISO 8601 with timezone)" },
+    { "type": "text", "id": "ends_at", "label": "End (ISO 8601 with timezone)", "info": "Configure the corresponding sale in Shopify. Example: 2027-01-31T23:59:00+06:00." }
+  ],
+  "presets": [{ "name": "Product offer countdown" }]
+}
+{% endschema %}

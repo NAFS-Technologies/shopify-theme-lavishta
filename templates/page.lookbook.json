@@ -14,6 +14,7 @@
         "spotlight_product": "round-lab-birch-juice-mild-up-sunscreen-50ml",
         "spotlight_collection": "lavishta-sunscreen",
         "mosaic_heading": "More beauty looks",
+        "mosaic_parallax": true,
         "edit_heading": "The makeup edit",
         "edit_image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
         "edit_products": [
@@ -112,6 +113,107 @@
         "night_care"
       ]
     },
+    "shoppable_looks": {
+      "type": "lv-lookbook-accordions",
+      "settings": {
+        "heading": "Shop the looks",
+        "open_first": true,
+        "product_limit": 4
+      },
+      "blocks": {
+        "skincare": {
+          "type": "look",
+          "settings": {
+            "heading": "Everyday skincare",
+            "description": "Cleanser, toner and sunscreen.",
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
+            "collection": "lavishta-skincare",
+            "products": [
+              "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml",
+              "byoma-hydrating-milky-toner-150ml",
+              "round-lab-birch-juice-mild-up-sunscreen-50ml"
+            ]
+          }
+        },
+        "makeup": {
+          "type": "look",
+          "settings": {
+            "heading": "Colour for lips and eyes",
+            "description": "Lipstick, lip liner and an eyeshadow palette.",
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
+            "collection": "lavishta-makeup",
+            "products": [
+              "sheglam-mauve-mood-palette",
+              "mac-matte-lipstick",
+              "sheglam-true-stain-liquid-lip-liner"
+            ]
+          }
+        },
+        "hair_and_body": {
+          "type": "look",
+          "settings": {
+            "heading": "Hair & body",
+            "description": "Scalp serum, leave-in conditioner and body mist.",
+            "image": "shopify://shop_images/782c551c-Rosemary-Pdrn-Scalp-Serum-100ml-100ml.jpg",
+            "collection": "lavishta-hair-body",
+            "products": [
+              "aromatica-rosemary-pdrn-scalp-serum-100ml",
+              "olaplex-moisturize-and-mend-leave-in-conditioner-30ml",
+              "kitsch-pistachio-latte-hair-body-perfume-mist-50ml"
+            ]
+          }
+        }
+      },
+      "block_order": ["skincare", "makeup", "hair_and_body"]
+    },
+    "product_closeups": {
+      "type": "lv-product-routine-gallery",
+      "settings": {
+        "heading": "Product close-ups",
+        "panel_source": "blocks",
+        "panel_trigger": "hover",
+        "auto_advance": false
+      },
+      "blocks": {
+        "toner": {
+          "type": "panel",
+          "settings": {
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
+            "title": "Hydrating Milky Toner",
+            "link": "/products/byoma-hydrating-milky-toner-150ml",
+            "link_label": "View product"
+          }
+        },
+        "palette": {
+          "type": "panel",
+          "settings": {
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
+            "title": "Mauve Mood Palette",
+            "link": "/products/sheglam-mauve-mood-palette",
+            "link_label": "View product"
+          }
+        },
+        "serum": {
+          "type": "panel",
+          "settings": {
+            "image": "shopify://shop_images/6e758c3a-Retinol-Retinal-2000-Nad-Serum-30ml-30ml.webp",
+            "title": "Retinol Retinal Serum",
+            "link": "/products/purito-retinol-retinal-2000-nad-serum-30ml",
+            "link_label": "View product"
+          }
+        },
+        "mist": {
+          "type": "panel",
+          "settings": {
+            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
+            "title": "Pistachio Latte Mist",
+            "link": "/products/kitsch-pistachio-latte-hair-body-perfume-mist-50ml",
+            "link_label": "View product"
+          }
+        }
+      },
+      "block_order": ["toner", "palette", "serum", "mist"]
+    },
     "video": {
       "type": "lv-shoppable-video",
       "settings": {
@@ -145,6 +247,8 @@
   },
   "order": [
     "lookbook",
+    "shoppable_looks",
+    "product_closeups",
     "video"
   ]
 }

@@ -579,6 +579,7 @@ async function openQuickView(trigger, dialog) {
     if (!content) throw new Error(copy("Preview unavailable.","প্রিভিউ পাওয়া যাচ্ছে না।"));
     body.replaceChildren(uniqueClone(content.content));
     status.textContent = '';
+    body.scrollTop = 0;
     syncQuickVariant(body, true);
   } catch (error) {
     if (error.name === 'AbortError' || revision !== quickRevision || !dialog.open) return;

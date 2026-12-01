@@ -1,0 +1,60 @@
+{% doc %}
+  Native scrolling carousel shared by review and press sections.
+
+  @param {string} slides - Rendered list items.
+  @param {number} count - Number of fully configured slides.
+  @param {string} [heading] - Visible section title.
+  @param {string} [eyebrow] - Optional text above the title.
+  @param {string} heading_id - Unique heading ID.
+  @param {string} fallback_title - Accessible name when the heading is empty.
+  @param {boolean} autoplay - Whether to advance automatically.
+  @param {number} interval - Seconds between automatic steps.
+  @param {boolean} [show_dots] - Display numbered destinations as dots.
+{% enddoc %}
+{%- assign track_id = heading_id | append: '-track' -%}
+{%- if count > 1 -%}
+  <script type="module" src="{{ 'lavishta-editorial-reviews.js' | asset_url }}"></script>
+{%- endif -%}
+<lv-editorial-carousel{% if autoplay and count > 1 %} data-interval="{{ interval | times: 1000 }}"{% endif %}{% if show_dots %} data-center-slides{% endif %}>
+  <header class="lv-editorial-reviews__header{% if heading == blank and eyebrow == blank %} visually-hidden{% endif %}">
+    {%- if eyebrow != blank -%}<p>{{ eyebrow | escape }}</p>{%- endif -%}
+    <h2 id="{{ heading_id }}"{% if heading == blank %} class="visually-hidden"{% endif %}>{{ heading | default: fallback_title | escape }}</h2>
+  </header>
+  {%- if slides != blank -%}
+    <ul id="{{ track_id }}" class="lv-review-track" role="list" data-lv-editorial-track{% if count > 1 %} tabindex="0" aria-labelledby="{{ heading_id }}"{% endif %}>
+      {{ slides }}
+    </ul>
+  {%- endif -%}
+  {%- if count > 1 -%}
+    <div class="lv-review-controls" data-lv-editorial-controls hidden>
+      <button type="button" data-lv-editorial-prev aria-label="{{ 'accessibility.slideshow_previous' | t | escape }}" aria-controls="{{ track_id }}">
+        {% render 'lv-icon', name: 'arrow' %}
+      </button>
+      {%- if show_dots and request.design_mode == false -%}
+        <div class="lv-review-controls__dots">
+          {%- for index in (1..count) -%}
+            <button type="button" data-lv-editorial-dot="{{ forloop.index0 }}" aria-label="{{ 'accessibility.slide_status' | t: index: index, length: count | escape }}" aria-controls="{{ track_id }}"></button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+      <button type="button" data-lv-editorial-next aria-label="{{ 'accessibility.slideshow_next' | t | escape }}" aria-controls="{{ track_id }}">
+        {% render 'lv-icon', name: 'arrow' %}
+      </button>
+      {%- if autoplay and request.design_mode == false -%}
+        <button
+          type="button"
+          data-lv-editorial-pause
+          data-play-label="{{ 'accessibility.slideshow_play' | t | escape }}"
+          data-pause-label="{{ 'accessibility.slideshow_pause' | t | escape }}"
+          aria-label="{{ 'accessibility.slideshow_pause' | t | escape }}"
+          aria-controls="{{ track_id }}"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path class="lv-review-controls__pause-icon" d="M4 3h3v10H4zm5 0h3v10H9z"/>
+            <path class="lv-review-controls__play-icon" d="M5 3v10l8-5z"/>
+          </svg>
+        </button>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</lv-editorial-carousel>

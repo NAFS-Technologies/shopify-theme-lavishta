@@ -76,8 +76,12 @@
                 </div>
 
                 <div class="cart-drawer__summary">
-                  <div class="lv-page-drawer-summary-heading"><a class="lv-text-link" href="{{ routes.cart_url }}">{{ 'content.view_cart' | t }}{% render 'lv-icon', name: 'arrow' %}</a></div>
-                  {% render 'cart-summary', section_id: 'cart-drawer-section' %}
+                  {% render 'cart-summary', section_id: 'cart-drawer-section', is_drawer: true %}
+                  <div class="lv-page-drawer-summary-heading">
+                    <a class="lv-text-link" href="{{ routes.cart_url }}">
+                      {{ 'content.view_cart' | t }}{% render 'lv-icon', name: 'arrow' %}
+                    </a>
+                  </div>
                 </div>
               </div>
             {%- endif -%}
@@ -182,6 +186,103 @@
 
     @media screen and (min-width: 750px) {
       --cart-drawer-summary-padding: var(--padding-2xl);
+    }
+  }
+
+  #cart-drawer .cart-totals,
+  #cart-drawer .cart-totals:not(:has(.cart-totals__original-container:empty)) {
+    gap: 10px;
+    margin-block: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  #cart-drawer .cart-actions {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    border: 0;
+  }
+
+  #cart-drawer .cart-actions__divider {
+    display: none;
+  }
+
+  #cart-drawer .cart-note__summary {
+    border-block-end: 1px solid rgb(var(--color-foreground-rgb) / 0.12);
+  }
+
+  #cart-drawer .cart-discount__content {
+    height: auto;
+  }
+
+  #cart-drawer .cart-discount__form {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding-block: 0;
+    padding-inline: 16px 8px;
+    border-radius: 100vmax;
+    background: var(--color-input-background);
+  }
+
+  #cart-drawer .lv-drawer-promo-icon,
+  #cart-drawer .lv-drawer-promo-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  #cart-drawer .cart-discount__input,
+  #cart-drawer .cart-discount__button {
+    min-height: 44px;
+    height: auto;
+    margin: 0;
+    border: 0;
+    color: var(--color-input-text);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  #cart-drawer .cart-discount__input {
+    padding: 8px 4px;
+    border-radius: 4px;
+  }
+
+  #cart-drawer .cart-discount__button {
+    padding: 8px 12px;
+    font-weight: 650;
+  }
+
+  #cart-drawer .cart-discount__button:hover {
+    text-decoration: underline;
+  }
+
+  #cart-drawer .cart-discount__codes:has(.cart-discount__pill) {
+    margin-block-start: 8px;
+  }
+
+  #cart-drawer .lv-page-drawer-summary-heading {
+    align-self: stretch;
+    text-align: center;
+  }
+
+  #cart-drawer .lv-page-drawer-summary-heading .lv-text-link {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  #cart-drawer .cart__checkout-button .lv-icon {
+    display: none;
+  }
+
+  @media (max-width: 749px) {
+    #cart-drawer .cart-drawer__inner .cart-drawer__content > .cart-drawer__summary {
+      gap: 8px;
+      padding-block: 12px calc(10px + env(safe-area-inset-bottom));
     }
   }
 

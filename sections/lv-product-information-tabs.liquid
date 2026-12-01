@@ -1,0 +1,200 @@
+{% liquid
+  assign beauty = product.metafields.lavishta
+  assign heading = section.settings.heading | default: 'lavishta.shopping.details'
+  if section.settings.heading == blank
+    assign heading = heading | t
+  endif
+  assign controls = ''
+  assign first_tab = true
+%}
+{% capture panels %}
+  {% for block in section.blocks %}
+    {% liquid
+      assign source = block.settings.source
+      assign label = block.settings.heading
+      if label == blank
+        case source
+          when 'overview'
+            assign label = 'lavishta.shopping.about' | t
+          when 'usage'
+            assign label = 'lavishta.shopping.how_to_use' | t
+          when 'ingredients'
+            assign label = 'lavishta.shopping.ingredients' | t
+          when 'benefits'
+            assign label = 'lavishta.shopping.benefits' | t
+          when 'specs'
+            assign label = 'lavishta.shopping.details' | t
+        endcase
+      endif
+    %}
+    {% capture content %}
+      {% case source %}
+        {% when 'overview' %}
+          {{ product.description }}
+        {% when 'usage' %}
+          {% if beauty.how_to_use.value != blank %}{{ beauty.how_to_use | metafield_tag }}{% endif %}
+        {% when 'ingredients' %}
+          {% if beauty.key_ingredients.value != blank %}
+            <p><strong>{{ 'lavishta.shopping.key_ingredients' | t }}</strong> {{ beauty.key_ingredients.value | join: ', ' | escape }}</p>
+          {% endif %}
+          {% if beauty.ingredients.value != blank %}
+            <p>{{ beauty.ingredients.value | escape | newline_to_br }}</p>
+          {% endif %}
+        {% when 'benefits' %}
+          {% if beauty.benefits.value != blank %}
+            <ul>{% for benefit in beauty.benefits.value %}<li>{{ benefit | escape }}</li>{% endfor %}</ul>
+          {% endif %}
+        {% when 'specs' %}
+          {% if beauty.skin_types.value != blank or beauty.concerns.value != blank or beauty.routine_step.value != blank or beauty.texture.value != blank or beauty.volume.value != blank or beauty.origin.value != blank %}
+            <dl class="lv-beauty-specs">
+              {% if beauty.skin_types.value != blank %}<div><dt>{{ 'lavishta.shopping.skin_type' | t }}</dt><dd>{{ beauty.skin_types.value | join: ', ' | escape }}</dd></div>{% endif %}
+              {% if beauty.concerns.value != blank %}<div><dt>{{ 'lavishta.shopping.concern' | t }}</dt><dd>{{ beauty.concerns.value | join: ', ' | escape }}</dd></div>{% endif %}
+              {% if beauty.routine_step.value != blank %}<div><dt>{{ 'lavishta.shopping.routine_step' | t }}</dt><dd>{{ beauty.routine_step.value | escape }}</dd></div>{% endif %}
+              {% if beauty.texture.value != blank %}<div><dt>{{ 'lavishta.shopping.texture' | t }}</dt><dd>{{ beauty.texture.value | escape }}</dd></div>{% endif %}
+              {% if beauty.volume.value != blank %}<div><dt>{{ 'lavishta.shopping.size' | t }}</dt><dd>{{ beauty.volume.value | escape }}</dd></div>{% endif %}
+              {% if beauty.origin.value != blank %}<div><dt>{{ 'lavishta.shopping.origin' | t }}</dt><dd>{{ beauty.origin.value | escape }}</dd></div>{% endif %}
+            </dl>
+          {% endif %}
+        {% when 'custom' %}
+          {% if block.settings.product == blank or block.settings.product.id == product.id %}
+            {{ block.settings.content }}
+          {% endif %}
+      {% endcase %}
+    {% endcapture %}
+    {% assign content = content | strip %}
+    {% if content != blank and label != blank %}
+      {% capture control %}
+        <button type="button" id="ProductInfoTab-{{ section.id }}-{{ block.id }}" role="tab" aria-controls="ProductInfoPanel-{{ section.id }}-{{ block.id }}" aria-selected="{{ first_tab }}" tabindex="{% if first_tab %}0{% else %}-1{% endif %}" data-lv-tab="{{ block.id }}">
+          {{ label | escape }}
+        </button>
+      {% endcapture %}
+      {% assign controls = controls | append: control %}
+      {% assign first_tab = false %}
+      <div class="lv-product-info-tabs__panel rte" id="ProductInfoPanel-{{ section.id }}-{{ block.id }}" role="tabpanel" aria-labelledby="ProductInfoTab-{{ section.id }}-{{ block.id }}" tabindex="0" data-lv-tab-panel="{{ block.id }}" {{ block.shopify_attributes }}>
+        <h3>{{ label | escape }}</h3>
+        {{ content }}
+      </div>
+    {% elsif request.design_mode %}
+      <p class="lv-editor-note" {{ block.shopify_attributes }}>This tab appears when its product information and label are available.</p>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% if controls != blank or request.design_mode %}
+  {% if controls != blank %}<script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>{% endif %}
+  <section class="lv-product-info-tabs" aria-labelledby="ProductInfo-{{ section.id }}">
+    <lv-product-tabs>
+      <h2 id="ProductInfo-{{ section.id }}">{{ heading | escape }}</h2>
+      {% if controls != blank %}
+        <div class="lv-product-info-tabs__rail" data-lv-tabs role="tablist" aria-labelledby="ProductInfo-{{ section.id }}" hidden>{{ controls }}</div>
+      {% endif %}
+      {{ panels }}
+    </lv-product-tabs>
+  </section>
+{% endif %}
+
+{% stylesheet %}
+  .lv-product-info-tabs {
+    inline-size: var(--lv-pdp-stage-width, calc(100% - 32px));
+    max-inline-size: 1340px;
+    margin-inline: auto;
+    padding-block: clamp(36px, 5vw, 76px);
+    color: var(--lv-pdp-ink, currentColor);
+  }
+
+  .lv-product-info-tabs > lv-product-tabs { display: block; }
+
+  .lv-product-info-tabs h2 {
+    margin: 0 0 22px;
+    font-size: clamp(26px, 3vw, 40px);
+    line-height: 1.12;
+    letter-spacing: -.035em;
+  }
+
+  .lv-product-info-tabs__rail {
+    display: flex;
+    gap: 6px clamp(12px, 3vw, 34px);
+    overflow-x: auto;
+    border-block-end: 1px solid var(--lv-pdp-line, #e7e0e3);
+  }
+
+  .lv-product-info-tabs__rail button {
+    padding: 11px 2px 12px;
+    flex: 0 0 auto;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    background: transparent;
+    color: var(--lv-pdp-muted, #544e51);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .lv-product-info-tabs__rail button[aria-selected='true'] {
+    border-block-end-color: currentColor;
+    color: var(--lv-pdp-ink, #201c1e);
+  }
+
+  .lv-product-info-tabs__rail button:focus-visible,
+  .lv-product-info-tabs__panel:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+
+  .lv-product-info-tabs__panel {
+    max-inline-size: 75ch;
+    min-block-size: 64px;
+    margin-block-start: 22px;
+    overflow-wrap: anywhere;
+  }
+
+  .lv-product-info-tabs [hidden],
+  .lv-product-info-tabs lv-product-tabs:has([data-lv-tabs]:not([hidden])) .lv-product-info-tabs__panel > h3:first-child {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.shopify-design-mode) body[data-lv-motion='true'] .lv-product-info-tabs lv-product-tabs[data-lv-tab-changed] .lv-product-info-tabs__panel:not([hidden]) {
+      animation: lv-product-tab-reveal 220ms ease-out;
+    }
+
+    @keyframes lv-product-tab-reveal {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: none; }
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product information tabs",
+  "enabled_on": { "templates": ["product"] },
+  "max_blocks": 8,
+  "settings": [{ "type": "text", "id": "heading", "label": "Section heading" }],
+  "blocks": [{
+    "type": "tab",
+    "name": "Information tab",
+    "settings": [
+      { "type": "select", "id": "source", "label": "Content source", "default": "overview", "options": [
+        { "value": "overview", "label": "Product description" },
+        { "value": "usage", "label": "How to use" },
+        { "value": "ingredients", "label": "Ingredients" },
+        { "value": "benefits", "label": "Benefits" },
+        { "value": "specs", "label": "Specifications" },
+        { "value": "custom", "label": "Custom text" }
+      ] },
+      { "type": "text", "id": "heading", "label": "Tab label override" },
+      { "type": "product", "id": "product", "label": "Limit custom text to a product" },
+      { "type": "richtext", "id": "content", "label": "Custom text" }
+    ]
+  }],
+  "presets": [{
+    "name": "Product information tabs",
+    "blocks": [
+      { "type": "tab", "settings": { "source": "overview" } },
+      { "type": "tab", "settings": { "source": "usage" } },
+      { "type": "tab", "settings": { "source": "ingredients" } },
+      { "type": "tab", "settings": { "source": "specs" } }
+    ]
+  }]
+}
+{% endschema %}

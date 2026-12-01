@@ -1,0 +1,16 @@
+{% doc %}
+  Renders a card for an ingredient in a focused product carousel.
+  @param {string} heading - Ingredient name.
+  @param {image} image - Approved image of the ingredient.
+  @param {string} [description] - Merchant-sourced ingredient information.
+  @param {string} [editor_attributes] - Shopify editor block attributes.
+{% enddoc %}
+<li class="lv-product-ingredients__card" {{ editor_attributes }}>
+  <div class="lv-product-ingredients__photo">
+    {{ image | image_url: width: 880 | image_tag: widths: '240, 320, 420, 560, 720, 880', sizes: '(min-width: 1000px) min(26vw, 400px), (min-width: 750px) 40vw, 72vw', loading: 'lazy', alt: '' }}
+  </div>
+  <div class="lv-product-ingredients__copy">
+    <h3>{{ heading | escape }}</h3>
+    {% if description != blank %}<p>{{ description | escape | newline_to_br }}</p>{% endif %}
+  </div>
+</li>

@@ -17,6 +17,8 @@
 {% liquid
   assign block_settings = block.settings
   assign escaped_comma = '%5C%2C' | url_decode
+  assign gift_product = settings.lv_gift_wrap_product
+  assign gift_variant = gift_product.variants.first
 %}
 
 {%- if block_settings.input_style == 'custom' -%}
@@ -44,6 +46,9 @@
   type="module"
   fetchpriority="low"
 ></script>
+{% if gift_product.variants.size == 1 and gift_variant.price > 0 %}
+  <script src="{{ 'lv-cart-gift-wrap.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% endif %}
 
 {% render 'text-component-shimmer-styles' %}
 
@@ -151,6 +156,12 @@
 
           <tbody role="rowgroup">
             {% for item in cart.items %}
+              {% liquid
+                assign is_managed_wrap = false
+                if gift_product.variants.size == 1 and gift_variant.price > 0 and item.variant_id == gift_variant.id and item.properties._lv_gift_wrap == '1'
+                  assign is_managed_wrap = true
+                endif
+              %}
               <tr
                 id="CartItem-{{ item.key }}"
                 role="row"
@@ -158,6 +169,7 @@
                 ref="cartItemRows[]"
                 data-parent-key="{{ item.parent_relationship.parent.key }}"
                 data-key="{{ item.key }}"
+                {% if item.properties._lv_gift_wrap == '1' %}data-lv-gift-wrap-line{% endif %}
                 {% if item.properties.size == 0 and item.selling_plan_allocation == null and item.item_components.size == 0 and item.parent_relationship.parent == null and item.product.gift_card? == false %}
                   data-lv-undo-variant="{{ item.variant.id }}"
                   data-lv-undo-quantity="{{ item.quantity }}"
@@ -359,36 +371,40 @@
                   {% assign can_update_quantity = item.instructions.can_update_quantity
                     | default: true, allow_false: true
                   %}
-                  <div class="cart-items__quantity-controls">
-                    {% render 'volume-pricing-info',
-                      variant: item.variant,
-                      unique_id: item.index,
-                      quantity: item.quantity
-                    %}
+                  {% if is_managed_wrap %}
+                    <input type="hidden" name="updates[]" value="{{ item.quantity }}">
+                  {% else %}
+                    <div class="cart-items__quantity-controls">
+                      {% render 'volume-pricing-info',
+                        variant: item.variant,
+                        unique_id: item.index,
+                        quantity: item.quantity
+                      %}
 
-                    {% render 'quantity-selector',
-                      product: item.product,
-                      variant: item.variant,
-                      in_cart_quantity: item.quantity,
-                      line_index: item.index,
-                      class: 'cart-primary-typography',
-                      can_update_quantity: can_update_quantity
-                    %}
+                      {% render 'quantity-selector',
+                        product: item.product,
+                        variant: item.variant,
+                        in_cart_quantity: item.quantity,
+                        line_index: item.index,
+                        class: 'cart-primary-typography',
+                        can_update_quantity: can_update_quantity
+                      %}
 
-                    <button
-                      class="button cart-items__remove"
-                      type="button"
-                      aria-label="{{ 'accessibility.remove_item' | t: title: item.title | escape }}"
-                      on:click="/onLineItemRemove/{{ item.index | plus: 1 }}"
-                      {% assign can_remove = item.instructions.can_remove | default: true, allow_false: true %}
-                      {% if can_remove == false %}
-                        hidden
-                      {% endif %}
-                    >
-                      {{- 'icon-delete.svg' | inline_asset_content -}}
-                      <span class="visually-hidden">{{ 'accessibility.remove' | t }}</span>
-                    </button>
-                  </div>
+                      <button
+                        class="button cart-items__remove"
+                        type="button"
+                        aria-label="{{ 'accessibility.remove_item' | t: title: item.title | escape }}"
+                        on:click="/onLineItemRemove/{{ item.index | plus: 1 }}"
+                        {% assign can_remove = item.instructions.can_remove | default: true, allow_false: true %}
+                        {% if can_remove == false %}
+                          hidden
+                        {% endif %}
+                      >
+                        {{- 'icon-delete.svg' | inline_asset_content -}}
+                        <span class="visually-hidden">{{ 'accessibility.remove' | t }}</span>
+                      </button>
+                    </div>
+                  {% endif %}
                 </td>
                 <td
                   class="cart-items__error hidden"

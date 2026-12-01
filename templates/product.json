@@ -188,6 +188,10 @@
               },
               "blocks": {}
             },
+            "lv_pdp_sale_countdown": {
+              "type": "lv-pdp-sale-countdown",
+              "settings": {}
+            },
             "variant_picker_R3rGDr": {
               "type": "variant-picker",
               "settings": {
@@ -336,6 +340,7 @@
             "group_icgrde",
             "lv_pdp_intro",
             "lv_product_inventory",
+            "lv_pdp_sale_countdown",
             "variant_picker_R3rGDr",
             "buy_buttons_eYQEYi",
             "lv_pdp_videos",
@@ -370,6 +375,25 @@
         "show_pairings": false,
         "ingredient_note": "Refer to the ingredient list on your product packaging for the most current information."
       }
+    },
+    "lv_product_information_tabs": {
+      "type": "lv-product-information-tabs",
+      "blocks": {
+        "overview": { "type": "tab", "settings": { "source": "overview" } },
+        "usage": { "type": "tab", "settings": { "source": "usage" } },
+        "ingredients": { "type": "tab", "settings": { "source": "ingredients" } },
+        "details": { "type": "tab", "settings": { "source": "specs" } }
+      },
+      "block_order": ["overview", "usage", "ingredients", "details"],
+      "settings": {}
+    },
+    "lv_product_ingredient_carousel": {
+      "type": "lv-product-ingredient-carousel",
+      "settings": {}
+    },
+    "lv_product_study_results": {
+      "type": "lv-product-study-results",
+      "settings": {}
     },
     "lv_compare_explore": {
       "type": "lv-compare-explore",
@@ -882,13 +906,26 @@
       "settings": {
         "show_product_image": true
       }
+    },
+    "lv_pdp_press": {
+      "type": "lv-press-quotes",
+      "settings": {}
+    },
+    "lv_pdp_testimonials": {
+      "type": "lv-reviews-spotlight",
+      "settings": {}
     }
   },
   "order": [
     "main",
     "beauty_details",
+    "lv_product_information_tabs",
     "lv_product_highlights",
     "lv_compare_explore",
+    "lv_product_ingredient_carousel",
+    "lv_product_study_results",
+    "lv_pdp_press",
+    "lv_pdp_testimonials",
     "lv_product_routine",
     "lv_product_faq",
     "lv_product_apps",

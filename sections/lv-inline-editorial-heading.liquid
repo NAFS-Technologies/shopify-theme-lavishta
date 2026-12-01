@@ -1,0 +1,102 @@
+{%- capture heading -%}
+  {%- for block in section.blocks -%}
+    {%- case block.type -%}
+      {%- when 'phrase' -%}
+        {%- if block.settings.text != blank or request.design_mode -%}
+          <span class="lv-inline-editorial-heading__phrase" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</span>
+        {%- endif -%}
+      {%- when 'image' -%}
+        {%- if block.settings.image != blank -%}
+          <span class="lv-inline-editorial-heading__media" {{ block.shopify_attributes }}>
+            {{ block.settings.image | image_url: width: 480 | image_tag: loading: 'lazy', widths: '100, 160, 240, 320, 480', sizes: '(min-width: 990px) 200px, 26vw', alt: '' }}
+          </span>
+        {%- elsif request.design_mode -%}
+          <span class="lv-inline-editorial-heading__media lv-inline-editorial-heading__placeholder" {{ block.shopify_attributes }}>
+            {{ 'image' | placeholder_svg_tag }}
+          </span>
+        {%- endif -%}
+    {%- endcase -%}
+    {% unless forloop.last %} {% endunless %}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign text_blocks = section.blocks | where: 'type', 'phrase' | map: 'settings' | map: 'text' | join: ' ' | strip -%}
+{%- if text_blocks != blank or request.design_mode -%}
+  <div class="lv-container lv-inline-editorial-heading">
+    <h2>{{ heading }}</h2>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .lv-inline-editorial-heading {
+    display: grid;
+    place-items: center;
+    padding-block: clamp(44px, 6vw, 84px);
+    color: var(--lv-store-ink, #201b1e);
+    text-align: center;
+  }
+
+  .lv-inline-editorial-heading h2 {
+    max-inline-size: 23ch;
+    margin: 0;
+    font: 600 clamp(30px, 5.25vw, 76px) / 1.18 var(--lv-store-display, system-ui);
+    letter-spacing: -.045em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .lv-inline-editorial-heading__media {
+    display: inline-block;
+    inline-size: clamp(72px, 13vw, 192px);
+    block-size: .83em;
+    overflow: hidden;
+    border-radius: 999px;
+    vertical-align: -.035em;
+    background: var(--lv-store-paper, #f4f1f3);
+  }
+
+  .lv-inline-editorial-heading__media :is(img, svg) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .lv-inline-editorial-heading__placeholder svg {
+    opacity: .6;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Inline image headline",
+  "tag": "section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "max_blocks": 9,
+  "blocks": [
+    {
+      "type": "phrase",
+      "name": "Headline phrase",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text" }
+      ]
+    },
+    {
+      "type": "image",
+      "name": "Inline image",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Decorative image" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Inline image headline",
+      "blocks": [
+        { "type": "phrase", "settings": { "text": "Find your next" } },
+        { "type": "image" },
+        { "type": "phrase", "settings": { "text": "beauty favorite" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

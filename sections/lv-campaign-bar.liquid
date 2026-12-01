@@ -12,19 +12,87 @@
   {% endfor %}
 {% endcapture %}
 {% if message_count > 0 or request.design_mode %}
-  <lv-campaign-bar {% if unscheduled_count == 0 and request.design_mode == false %}hidden{% endif %} class="lv-campaign-bar" data-single-message="{{ section.settings.single_message }}" data-autoplay="{{ section.settings.autoplay }}" data-interval="{{ section.settings.interval | times: 1000 }}" aria-label="{% if request.locale.iso_code == 'bn' %}ঘোষণা{% else %}Store announcements{% endif %}" role="region">
+  <lv-campaign-bar {% if unscheduled_count == 0 and request.design_mode == false %}hidden{% endif %} class="lv-campaign-bar" data-single-message="{{ section.settings.single_message }}" data-scroll-continuously="{{ section.settings.scroll_continuously }}" data-autoplay="{{ section.settings.autoplay }}" data-interval="{{ section.settings.interval | times: 1000 }}" aria-label="{% if request.locale.iso_code == 'bn' %}ঘোষণা{% else %}Store announcements{% endif %}" role="region">
     <button type="button" data-lv-bar-prev hidden aria-label="{{ 'accessibility.slideshow_previous' | t }}">{% render 'lv-icon', name: 'chevron' %}</button>
-    <div class="lv-campaign-bar__messages">{{ messages }}</div>
+    <div class="lv-campaign-bar__messages">
+      {% if section.settings.scroll_continuously %}
+        <div class="lv-announcements__track" data-lv-announcement-track>
+          <div class="lv-announcements__set" data-lv-announcement-set>{{ messages }}</div>
+        </div>
+      {% else %}
+        {{ messages }}
+      {% endif %}
+    </div>
     <button type="button" data-lv-bar-next hidden aria-label="{{ 'accessibility.slideshow_next' | t }}">{% render 'lv-icon', name: 'chevron' %}</button>
     <button type="button" data-lv-bar-pause hidden aria-label="{{ 'accessibility.slideshow_pause' | t }}" data-play-label="{{ 'accessibility.slideshow_play' | t | escape }}" data-pause-label="{{ 'accessibility.slideshow_pause' | t | escape }}" aria-pressed="false"><span aria-hidden="true">Ⅱ</span></button>
     {% if request.design_mode %}<span data-lv-bar-editor {% if message_count > 0 %}hidden{% endif %}>Add approved announcement messages and optional campaign dates.</span>{% endif %}
   </lv-campaign-bar>
 {% endif %}
+{% stylesheet %}
+  .lv-announcements__set > [data-lv-bar-message] { padding-block: 0; }
+  .lv-campaign-bar:not([data-ticker]) .lv-announcements__set > :not([hidden]) ~ :not([hidden]) { display: none; }
+
+  body.lv-purevea .lv-campaign-bar[data-ticker] { gap: 4px; overflow: hidden; }
+  body.lv-purevea .lv-campaign-bar[data-ticker] .lv-campaign-bar__messages {
+    max-inline-size: none;
+    overflow: hidden;
+    min-inline-size: 0;
+  }
+  .lv-campaign-bar[data-ticker] .lv-announcements__track {
+    display: flex;
+    inline-size: max-content;
+  }
+  .lv-campaign-bar[data-ticker] .lv-announcements__set {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+  .lv-campaign-bar[data-ticker] .lv-announcements__set > :not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 3.8vw, 64px);
+    padding-inline: clamp(20px, 3.8vw, 64px) 0;
+    white-space: nowrap;
+    letter-spacing: .015em;
+  }
+  .lv-campaign-bar[data-ticker] .lv-announcements__set > :not([hidden])::after {
+    content: '';
+    flex: none;
+    inline-size: 14px;
+    block-size: 14px;
+    background: currentColor;
+    clip-path: polygon(50% 0%, 65% 35%, 100% 50%, 65% 65%, 50% 100%, 35% 65%, 0% 50%, 35% 35%);
+  }
+  body.lv-purevea .lv-campaign-bar[data-ticker] [data-lv-bar-pause] {
+    display: grid;
+    flex: none;
+  }
+  html.shopify-design-mode body.lv-purevea .lv-campaign-bar[data-ticker] .lv-campaign-bar__messages,
+  body.lv-purevea .lv-campaign-bar[data-ticker] .lv-campaign-bar__messages:has([data-lv-announcement-set] :focus-visible) { overflow-x: auto; }
+  .lv-campaign-bar[data-ticker] [data-lv-announcement-copy] { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.shopify-design-mode) .lv-campaign-bar[data-ticker][data-ticker-ready] .lv-announcements__track {
+      animation: lv-announcement-scroll var(--lv-announcement-duration) linear infinite;
+    }
+    html:not(.shopify-design-mode) .lv-campaign-bar[data-ticker] [data-lv-announcement-copy] { display: flex; }
+    .lv-campaign-bar[data-ticker-paused] .lv-announcements__track { animation-play-state: paused !important; }
+    .lv-campaign-bar[data-ticker] .lv-campaign-bar__messages:has([data-lv-announcement-set] :focus-visible) .lv-announcements__track { animation: none !important; }
+    .lv-campaign-bar[data-ticker] .lv-campaign-bar__messages:has([data-lv-announcement-set] :focus-visible) [data-lv-announcement-copy] { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body.lv-purevea .lv-campaign-bar[data-ticker] .lv-campaign-bar__messages { overflow-x: auto; }
+  }
+  @keyframes lv-announcement-scroll {
+    to { translate: var(--lv-announcement-shift) 0; }
+  }
+{% endstylesheet %}
+
 {% schema %}
 {
   "name":"Lavishta announcements",
   "enabled_on":{"groups":["header"]},
-  "settings":[{"type":"checkbox","id":"single_message","label":"Show only the first currently eligible message","default":true},{"type":"checkbox","id":"autoplay","label":"Rotate announcements","default":false},{"type":"range","id":"interval","label":"Rotation interval","min":5,"max":15,"step":1,"unit":"s","default":8}],
+  "settings":[{"type":"checkbox","id":"single_message","label":"Show only the first currently eligible message","default":true},{"type":"checkbox","id":"scroll_continuously","label":"Scroll continuously when multiple announcements are active","default":false},{"type":"checkbox","id":"autoplay","label":"Rotate announcements","default":false},{"type":"range","id":"interval","label":"Rotation interval","min":5,"max":15,"step":1,"unit":"s","default":8}],
   "max_blocks":6,
   "blocks":[{"type":"message","name":"Announcement","settings":[{"type":"text","id":"text","label":"Approved message"},{"type":"url","id":"link","label":"Destination"},{"type":"text","id":"starts_at","label":"Optional start (ISO 8601 with timezone)"},{"type":"text","id":"ends_at","label":"Optional end (ISO 8601 with timezone)"}]}],
   "presets":[{"name":"Lavishta announcements","blocks":[{"type":"message"},{"type":"message"}]}]

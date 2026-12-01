@@ -24,12 +24,50 @@
     assign image_loading = 'lazy'
   endif
 %}
+{% assign editorial_count = 0 %}
+{% if section.settings.layout == 'image_cards' %}
+  {% assign editorial_blocks = section.blocks | where: 'type', 'editorial_card' %}
+  {% capture editorial_cards %}
+    {% for block in editorial_blocks %}
+      {% liquid
+        assign featured_collection = block.settings.collection
+        assign card_image = block.settings.image | default: featured_collection.featured_image
+        assign card_loading = 'lazy'
+        assign card_priority = 'auto'
+        if editorial_count == 0
+          assign card_loading = image_loading
+          assign card_priority = image_priority
+        endif
+      %}
+      {% if featured_collection != blank and card_image != blank %}
+        {% assign editorial_count = editorial_count | plus: 1 %}
+        <li class="lv-catalog-editorial__card" {{ block.shopify_attributes }}>
+          <a href="{{ featured_collection.url }}" aria-labelledby="CatalogCardTitle-{{ section.id }}-{{ block.id }}">
+            {{ card_image | image_url: width: 960 | image_tag: widths: '288, 360, 440, 576, 720, 880, 960', sizes: '(max-width: 749px) 73vw, (max-width: 1371px) 33vw, 440px', loading: card_loading, fetchpriority: card_priority, alt: '' }}
+            {% if block.settings.badge != blank %}
+              <span class="lv-catalog-editorial__badge">{{ block.settings.badge | escape }}</span>
+            {% endif %}
+            <span class="lv-catalog-editorial__card-copy">
+              <span id="CatalogCardTitle-{{ section.id }}-{{ block.id }}" class="lv-catalog-editorial__card-title">{{ featured_collection.title | escape }}</span>
+              <span aria-hidden="true" class="lv-catalog-editorial__card-action">
+                {{ 'lavishta.navigation.explore' | t }} {% render 'lv-icon', name: 'arrow' %}
+              </span>
+            </span>
+          </a>
+        </li>
+      {% endif %}
+    {% endfor %}
+  {% endcapture %}
+{% endif %}
+
+{% assign category_photo_blocks = section.blocks | where: 'type', 'category_photo' %}
 {% capture category_links %}
+  {% if editorial_count == 0 %}
   {% for category in browse_collections %}
     {% unless category.id == collection.id or category.all_products_count == 0 %}
       {% assign category_image = category.featured_image | default: category.image %}
       {% assign category_photo = nil %}
-      {% for block in section.blocks %}
+      {% for block in category_photo_blocks %}
         {% if block.settings.collection.id == category.id %}
           {% assign category_photo = block %}
           {% assign category_image = block.settings.image | default: category_image %}
@@ -60,18 +98,39 @@
       </li>
     {% endunless %}
   {% endfor %}
+  {% endif %}
 {% endcapture %}
+{% assign category_links = category_links | strip %}
 {% if request.design_mode or category_links != blank %}
   <script type="module" src="{{ 'lavishta-catalog-carousel.js' | asset_url }}" fetchpriority="low"></script>
 {% endif %}
-{% assign category_links = category_links | strip %}
 
-<header class="lv-retail-catalog-heading lv-page-catalog-head lv-catalog-masthead{% if category_links != blank %} lv-page-catalog-head--browse{% endif %}">
+<header class="lv-retail-catalog-heading lv-page-catalog-head lv-catalog-masthead{% if category_links != blank %} lv-page-catalog-head--browse{% endif %}{% if editorial_count > 0 %} lv-catalog-editorial{% endif %}">
   <div class="lv-container lv-catalog-masthead__body">
-    <div class="lv-page-catalog-intro lv-catalog-masthead__intro{% if catalog_image != blank %} lv-page-catalog-intro--image{% endif %}{% if show_catalog_context %} lv-catalog-masthead__intro--context{% endif %}">
+    <div class="lv-page-catalog-intro lv-catalog-masthead__intro{% if editorial_count == 0 and catalog_image != blank %} lv-page-catalog-intro--image{% endif %}{% if show_catalog_context %} lv-catalog-masthead__intro--context{% endif %}">
+      {% if editorial_count > 0 %}
+        <div class="lv-catalog-editorial__thumbnails" aria-hidden="true">
+          {% for block in editorial_blocks %}
+            {% liquid
+              assign featured_collection = block.settings.collection
+              assign card_image = block.settings.image | default: featured_collection.featured_image
+              assign thumbnail = block.settings.thumbnail | default: card_image
+            %}
+            {% if featured_collection != blank and card_image != blank %}
+              {{ thumbnail | image_url: width: 176 | image_tag: widths: '64, 80, 128, 160, 176', sizes: '(max-width: 749px) 64px, 80px', loading: image_loading, alt: '' }}
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
       <div class="lv-page-catalog-copy">
         {% if catalog_kind == 'brand' %}<p class="lv-page-kicker">{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড স্টোর{% else %}Brand store{% endif %}</p>{% elsif catalog_kind == 'ingredient' %}<p class="lv-page-kicker">{% if request.locale.iso_code == 'bn' %}উপাদান অনুযায়ী{% else %}Shop by ingredient{% endif %}</p>{% endif %}
-        <h1>{{ collection.title | escape }}</h1>
+        <h1 id="CatalogTitle-{{ section.id }}">
+          {%- if editorial_count > 0 -%}
+            {{ section.settings.editorial_heading | default: collection.title | escape }}
+          {%- else -%}
+            {{ collection.title | escape }}
+          {%- endif -%}
+        </h1>
       </div>
       {% if show_catalog_context %}
         <div class="lv-catalog-masthead__context">
@@ -96,14 +155,18 @@
           {% endif %}
         </div>
       {% endif %}
-      {% if catalog_image != blank %}
+      {% if editorial_count == 0 and catalog_image != blank %}
         <div class="lv-page-catalog-art lv-catalog-masthead__art{% if catalog_image.aspect_ratio < 1.1 %} lv-catalog-masthead__art--portrait{% endif %}">
           {{ catalog_image | image_url: width: 1100 | image_tag: widths: '240, 320, 480, 640, 840, 1100', sizes: '(max-width: 749px) calc(100vw - 32px), (max-width: 1079px) calc(100vw - 100px), 980px', loading: image_loading, fetchpriority: image_priority, alt: '' }}
         </div>
       {% endif %}
     </div>
   </div>
-  {% if category_links != blank %}
+  {% if editorial_count > 0 %}
+    <ul class="lv-catalog-editorial__cards" role="list" aria-labelledby="CatalogTitle-{{ section.id }}" style="--lv-editorial-card-count: {{ editorial_count }}">
+      {{ editorial_cards }}
+    </ul>
+  {% elsif category_links != blank %}
     <lv-catalog-carousel>
       <nav class="lv-catalog-categories lv-catalog-directory" aria-label="{{ 'lavishta.navigation.category' | t }}">
         <ul id="CatalogCategories-{{ section.id }}" role="list" data-lv-catalog-scroll>{{ category_links }}</ul>
@@ -135,23 +198,244 @@
   {% endif %}
 </header>
 
+{% stylesheet %}
+  body.lv-purevea .lv-catalog-editorial .lv-catalog-masthead__intro.lv-page-catalog-intro {
+    row-gap: 24px;
+    padding-block: 36px 24px;
+  }
+
+  .lv-catalog-editorial__thumbnails {
+    display: flex;
+    justify-content: center;
+  }
+
+  .lv-catalog-editorial__thumbnails img {
+    box-sizing: content-box;
+    inline-size: 64px;
+    block-size: 64px;
+    border: 4px solid var(--lv-store-white, #fff);
+    border-radius: 50%;
+    background: var(--lv-store-paper, #f6f2f3);
+    object-fit: cover;
+  }
+
+  .lv-catalog-editorial__thumbnails img + img {
+    margin-inline-start: -20px;
+  }
+
+  body.lv-purevea .lv-catalog-editorial .lv-page-catalog-copy {
+    grid-template-columns: 24px minmax(0, 1fr) 24px;
+    column-gap: clamp(8px, 2vw, 20px);
+    align-items: center;
+  }
+
+  body.lv-purevea .lv-catalog-editorial .lv-page-catalog-copy h1 {
+    grid-area: 1 / 2;
+    max-inline-size: 26ch;
+    font-size: clamp(24px, 7.2vw, 28px);
+  }
+
+  .lv-catalog-editorial .lv-page-catalog-copy::before,
+  .lv-catalog-editorial .lv-page-catalog-copy::after {
+    content: '';
+    grid-row: 1;
+    inline-size: 24px;
+    aspect-ratio: 1;
+    background: var(--lv-purevea-lime);
+    clip-path: path('M 12 0 Q 14 10 24 12 Q 14 14 12 24 Q 10 14 0 12 Q 10 10 12 0');
+  }
+
+  .lv-catalog-editorial .lv-page-catalog-copy::before { grid-column: 1; }
+  .lv-catalog-editorial .lv-page-catalog-copy::after { grid-column: 3; }
+  .lv-catalog-editorial .lv-page-kicker { grid-area: 2 / 2; margin-block: 8px 0; }
+
+  .lv-catalog-editorial__cards {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(73vw, 440px);
+    gap: 8px;
+    margin: 0;
+    padding: 0 var(--lv-catalog-gutter, 16px) 4px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline mandatory;
+    scroll-padding-inline: var(--lv-catalog-gutter, 16px);
+    scrollbar-width: thin;
+    list-style: none;
+  }
+
+  .lv-catalog-editorial__card {
+    min-inline-size: 0;
+    scroll-snap-align: start;
+  }
+
+  .lv-catalog-editorial__card a {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    align-items: end;
+    align-content: space-between;
+    aspect-ratio: 440 / 567;
+    gap: 12px;
+    padding: 16px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--lv-store-ink, #252123);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .lv-catalog-editorial__card a::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(0deg, rgb(21 15 18 / .86), rgb(21 15 18 / .56) 26%, transparent 74%);
+    pointer-events: none;
+  }
+
+  .lv-catalog-editorial__card a:focus-visible {
+    outline: 2px solid var(--lv-store-white, #fff);
+    outline-offset: -5px;
+  }
+
+  .lv-catalog-editorial__card img {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .lv-catalog-editorial__badge {
+    align-self: start;
+    justify-self: start;
+    max-inline-size: 100%;
+    padding: 6px 13px;
+    border: 1px solid rgb(255 255 255 / .48);
+    border-radius: 100px;
+    background: rgb(21 15 18 / .62);
+    font-size: .8125rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .lv-catalog-editorial__card-copy {
+    display: grid;
+    grid-row: 2;
+    justify-items: start;
+    gap: 12px;
+    min-inline-size: 0;
+  }
+
+  .lv-catalog-editorial__card-title {
+    font: 600 clamp(20px, 5.7vw, 24px) / 1.18 var(--lv-store-display, system-ui);
+    letter-spacing: -.035em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .lv-catalog-editorial__card-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-block-size: 44px;
+    padding-inline: 16px;
+    border-radius: 100px;
+    background: var(--lv-store-white, #fff);
+    color: var(--lv-store-ink, #111);
+    font-size: .875rem;
+    font-weight: 600;
+  }
+
+  .lv-catalog-editorial__card-action .lv-icon { inline-size: 16px; block-size: 16px; }
+
+  @media (min-width: 750px) {
+    .lv-catalog-editorial__cards {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(var(--lv-editorial-card-count), minmax(0, 1fr));
+      gap: 10px;
+      inline-size: min(100% - 2 * var(--lv-catalog-gutter, 16px), var(--lv-catalog-content, 1340px), var(--lv-editorial-card-count) * 450px - 10px);
+      margin-inline: auto;
+      padding: 0;
+      overflow: visible;
+    }
+
+    body.lv-purevea .lv-catalog-editorial .lv-catalog-masthead__intro.lv-page-catalog-intro {
+      padding-block: 32px 60px;
+    }
+
+    body.lv-purevea .lv-catalog-editorial .lv-page-catalog-copy h1 {
+      font-size: clamp(30px, 3.6vw, 40px);
+    }
+
+    .lv-catalog-editorial__thumbnails img { inline-size: 80px; block-size: 80px; }
+    .lv-catalog-editorial__card a { padding: clamp(16px, 1.5vw, 24px); }
+    .lv-catalog-editorial__card-title { font-size: clamp(22px, 2.6vw, 32px); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    body[data-lv-motion='true']:not(.shopify-design-mode) .lv-catalog-editorial__card {
+      animation: lv-catalog-editorial-arrive 420ms ease-out backwards;
+    }
+
+    body[data-lv-motion='true']:not(.shopify-design-mode) .lv-catalog-editorial__card:nth-child(2) { animation-delay: 55ms; }
+    body[data-lv-motion='true']:not(.shopify-design-mode) .lv-catalog-editorial__card:nth-child(3) { animation-delay: 110ms; }
+
+    @keyframes lv-catalog-editorial-arrive {
+      from { opacity: .88; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    body[data-lv-motion='true'] .lv-catalog-editorial__card img { transition: transform 360ms ease-out; }
+    body[data-lv-motion='true'] .lv-catalog-editorial__card a:is(:hover, :focus-visible) img { transform: scale(1.045); }
+  }
+{% endstylesheet %}
+
 {% schema %}
 {
   "name": "Collection heading",
   "enabled_on": { "templates": ["collection"] },
   "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Heading layout",
+      "default": "standard",
+      "options": [
+        { "value": "standard", "label": "Collection directory" },
+        { "value": "image_cards", "label": "Editorial image cards" }
+      ]
+    },
+    { "type": "text", "id": "editorial_heading", "label": "Editorial heading", "info": "Defaults to the collection title. Add up to three Editorial image card blocks.", "visible_if": "{{ section.settings.layout == 'image_cards' }}" },
     { "type": "checkbox", "id": "open_description", "label": "Show collection description", "default": false },
     { "type": "checkbox", "id": "show_collection_image", "label": "Show the collection image", "default": true },
     { "type": "collection_list", "id": "browse_collections", "label": "Collections to browse", "limit": 8 }
   ],
-  "max_blocks": 8,
+  "max_blocks": 11,
   "blocks": [
     {
       "type": "category_photo",
       "name": "Category photo",
+      "limit": 8,
       "settings": [
         { "type": "collection", "id": "collection", "label": "Collection" },
         { "type": "image_picker", "id": "image", "label": "Photo" }
+      ]
+    },
+    {
+      "type": "editorial_card",
+      "name": "Editorial image card",
+      "limit": 3,
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Featured collection" },
+        { "type": "image_picker", "id": "image", "label": "Card photo", "info": "Defaults to the featured collection image." },
+        { "type": "image_picker", "id": "thumbnail", "label": "Circular thumbnail", "info": "Defaults to the card photo." },
+        { "type": "text", "id": "badge", "label": "Optional card badge" }
       ]
     }
   ],

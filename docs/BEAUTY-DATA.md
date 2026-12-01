@@ -38,6 +38,16 @@ The default product template includes:
 
 The long product description appears in “Overview” in the Details and support block. That block also shows curated pairings when the product has related products, links to published Shopify policies, and offers Shopify’s native product question form. Select a published Contact page in the block settings if you want it as the no-JavaScript fallback. Additional detail blocks and compatible app blocks can still be inserted into the beauty-details section below the gallery.
 
+## Product editorial sections
+
+Use the product editor for scheduled offers and the theme editor for editorial content. Use substantiated product or campaign information.
+
+- A timed offer uses `lavishta.flash_sale_label` (single-line text), `lavishta.flash_sale_starts_at` (optional date and time), and `lavishta.flash_sale_ends_at` (date and time). Set the corresponding sale in Shopify before publishing the label or dates. The product timer and approved card ribbon disappear when the offer ends.
+- **Product highlights** can use the product’s existing benefits with catalog images or product-specific cards with approved images and descriptions.
+- **Ingredient carousel** allows product-specific ingredient cards. Choose the exact product, use approved ingredient images, and describe the ingredient based on verified packaging or brand materials.
+- **Consumer study results** requires product-specific results, a source, and study details. Only enter published or approved results. Include the sample, duration, and measurement behind each percentage.
+- Product metafields can also hold reusable editorial entries. The theme reads `lavishta.editorial_benefits` and `lavishta.ingredient_profiles` as lists with `title`, `image`, and `description` fields. It reads `lavishta.consumer_study` as a reference with `title`, `image`, `source`, `source_url`, `methodology`, and a `results` list with `percent` and `statement` fields. The theme editor can supply these sections on individual products using a product selector and blocks.
+
 ## Storefront discovery pages
 
 These theme templates are supplied. A theme upload does **not** create Shopify page records; create the pages in **Online Store → Pages**, select the named template, then add the page links to navigation.

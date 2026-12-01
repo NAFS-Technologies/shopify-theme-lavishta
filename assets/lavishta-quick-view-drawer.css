@@ -1,0 +1,128 @@
+@media (min-width: 750px) {
+  body.lv-purevea dialog[data-lv-quick-layout='drawer'] {
+    --lv-quick-shop-inset: 24px;
+    --lv-quick-drawer-shift: 100%;
+    --lv-quick-drawer-ease: var(--lv-store-ease, ease);
+    inset: 0;
+    inset-inline-start: auto;
+    inline-size: min(480px, 100%);
+    block-size: 100dvh;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 0;
+    background: var(--lv-store-white, #fff);
+  }
+
+  body.lv-purevea dialog[data-lv-quick-layout='drawer']:dir(rtl) {
+    --lv-quick-drawer-shift: -100%;
+  }
+
+  body.lv-purevea dialog[data-lv-quick-layout='drawer'][open] {
+    display: flex;
+    flex-direction: column;
+    animation: lv-quick-drawer-in 260ms var(--lv-quick-drawer-ease) both;
+  }
+
+  body.lv-purevea .quick-add-modal[data-lv-quick-layout='drawer'].dialog-closing {
+    animation: lv-quick-drawer-out 190ms var(--lv-quick-drawer-ease) both;
+  }
+
+  body.lv-purevea dialog[data-lv-quick-layout='drawer'] :is(.lv-quick-shop__header, .lv-commerce-dialog__top) {
+    position: static;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-block-size: 64px;
+    padding-inline: var(--lv-quick-shop-inset) 12px;
+    border-block-end: 1px solid var(--lv-store-line);
+  }
+
+  body.lv-purevea dialog[data-lv-quick-layout='drawer'] h2:is(#lv-native-quick-shop-title, #lv-quick-view-title) {
+    position: static !important;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    clip: auto;
+    clip-path: none;
+    white-space: normal;
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  body.lv-purevea dialog[data-lv-quick-layout='drawer'] :is(.lv-quick-shop__header, .lv-commerce-dialog__top) button {
+    color: var(--lv-store-ink, #151515);
+  }
+
+  body.lv-purevea dialog[data-lv-quick-layout='drawer'] :is(.lv-quick-shop__panel, [data-lv-quick-body]) {
+    display: block;
+    flex: 1;
+    min-block-size: 0;
+    max-block-size: none;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 16px;
+    border-radius: 0;
+  }
+
+  body.lv-purevea .lv-quick-view-dialog[data-lv-quick-layout='drawer'] [data-lv-quick-body]:empty { display: none; }
+
+  body.lv-purevea dialog[data-lv-quick-layout='drawer'] :is(.quick-add-modal__content, .lv-quick-view-content) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  body.lv-purevea .quick-add-modal[data-lv-quick-layout='drawer'] .product-details { grid-area: auto / 1; }
+
+  body.lv-purevea dialog[data-lv-quick-layout='drawer'] :is(.product-media-container, .product-media__image, .lv-quick-image) {
+    aspect-ratio: 4 / 3;
+  }
+
+  body.lv-purevea dialog[data-lv-quick-layout='drawer'] .lv-quick-shop__footer {
+    margin-inline-start: 0;
+    padding: 0 var(--lv-quick-shop-inset) 16px;
+  }
+
+  @supports (overlay: auto) and (transition-behavior: allow-discrete) {
+    body.lv-purevea .lv-quick-view-dialog[data-lv-quick-layout='drawer'] {
+      transform: translateX(var(--lv-quick-drawer-shift));
+      transition: transform 200ms var(--lv-quick-drawer-ease), display 200ms allow-discrete, overlay 200ms allow-discrete;
+    }
+
+    body.lv-purevea .lv-quick-view-dialog[data-lv-quick-layout='drawer']:not([open]) { pointer-events: none; }
+
+    body.lv-purevea .lv-quick-view-dialog[data-lv-quick-layout='drawer'][open] {
+      transform: none;
+      animation: none;
+    }
+
+    @starting-style {
+      body.lv-purevea .lv-quick-view-dialog[data-lv-quick-layout='drawer'][open] {
+        transform: translateX(var(--lv-quick-drawer-shift));
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body.lv-purevea dialog[data-lv-quick-layout='drawer'][open],
+    body.lv-purevea .quick-add-modal[data-lv-quick-layout='drawer'].dialog-closing { animation: none; }
+    body.lv-purevea .lv-quick-view-dialog[data-lv-quick-layout='drawer'] { transition: none; }
+  }
+}
+
+@keyframes lv-quick-drawer-in {
+  from { transform: translateX(var(--lv-quick-drawer-shift)); }
+  to { transform: none; }
+}
+
+@keyframes lv-quick-drawer-out {
+  from { transform: none; }
+  to { transform: translateX(var(--lv-quick-drawer-shift)); }
+}

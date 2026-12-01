@@ -236,7 +236,9 @@
           <h2 id="LookbookMosaic-{{ section.id }}">{{ section.settings.mosaic_heading | default: heading | escape }}</h2>
           <span class="lv-lookbook__sparkle" aria-hidden="true"></span>
         </div>
-        <div class="lv-lookbook__mosaic">{{ mosaic_items }}</div>
+        <div class="lv-lookbook__mosaic"{% if section.settings.mosaic_parallax != false %} data-parallax{% endif %}>
+          {{ mosaic_items }}
+        </div>
       </div>
     </section>
   {% endif %}
@@ -277,6 +279,7 @@
     { "type": "product", "id": "spotlight_product", "label": "Spotlight product" },
     { "type": "collection", "id": "spotlight_collection", "label": "Spotlight collection" },
     { "type": "text", "id": "mosaic_heading", "label": "Mosaic heading" },
+    { "type": "checkbox", "id": "mosaic_parallax", "label": "Scroll mosaic images at different speeds", "default": true, "info": "Desktop only. Respects reduced motion." },
     { "type": "text", "id": "edit_heading", "label": "Product edit heading" },
     { "type": "image_picker", "id": "edit_image", "label": "Product edit image" },
     { "type": "product_list", "id": "edit_products", "label": "Product edit items", "limit": 4 }

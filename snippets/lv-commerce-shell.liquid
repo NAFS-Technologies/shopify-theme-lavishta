@@ -57,5 +57,24 @@
     </lv-saved-products>
   </dialog>
 {%- endif -%}
-{% if settings.lv_quick_view %}<dialog id="lv-quick-view-dialog" class="lv-commerce-dialog lv-quick-view-dialog" aria-labelledby="lv-quick-view-title"><div class="lv-commerce-dialog__top"><h2 id="lv-quick-view-title">{{ 'lavishta.shopping.quick_view' | t }}</h2><button class="lv-icon-button" type="button" data-lv-close aria-label="{{ 'lavishta.actions.close' | t }}">{{ 'icon-close.svg' | inline_asset_content }}</button></div><p data-lv-quick-status role="status"></p><div data-lv-quick-body></div></dialog>{% endif %}
+{% if settings.lv_quick_view_layout == 'drawer' %}
+  <link rel="stylesheet" href="{{ 'lavishta-quick-view-drawer.css' | asset_url }}" media="(min-width: 750px)">
+{% endif %}
+{% if settings.lv_quick_view %}
+  <dialog
+    id="lv-quick-view-dialog"
+    class="lv-commerce-dialog lv-quick-view-dialog"
+    {% if settings.lv_quick_view_layout == 'drawer' %}data-lv-quick-layout="drawer"{% endif %}
+    aria-labelledby="lv-quick-view-title"
+  >
+    <div class="lv-commerce-dialog__top">
+      <h2 id="lv-quick-view-title">{{ 'lavishta.shopping.quick_view' | t }}</h2>
+      <button class="lv-icon-button" type="button" data-lv-close aria-label="{{ 'lavishta.actions.close' | t }}">
+        {{- 'icon-close.svg' | inline_asset_content -}}
+      </button>
+    </div>
+    <p data-lv-quick-status role="status"></p>
+    <div data-lv-quick-body></div>
+  </dialog>
+{% endif %}
 <div class="lv-commerce-notice" data-lv-notice role="status" aria-live="polite" aria-atomic="true"></div>

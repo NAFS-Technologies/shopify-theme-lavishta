@@ -1,0 +1,85 @@
+{%- doc -%}
+  Renders the campaign image slider associated with a product shelf tab.
+  @param {object[]} promo_blocks - Promotional card blocks on the product tabs section.
+  @param {object[]} tabs - Collection blocks in display order.
+  @param {object} current_tab - The collection block associated with the rendered panel.
+  @param {boolean} first_tab - Whether this tab receives cards without a target collection.
+{%- enddoc -%}
+
+{%- liquid
+  assign slide_count = 0
+  assign tab_collection = current_tab.settings.collection
+-%}
+{%- capture slides -%}
+  {%- for block in promo_blocks -%}
+    {%- liquid
+      assign target = block.settings.target_collection
+      assign show_card = false
+      if target == blank
+        assign show_card = first_tab
+      elsif target.handle == tab_collection.handle
+        for candidate in tabs
+          if candidate.settings.collection.handle == target.handle
+            if candidate.id == current_tab.id
+              assign show_card = true
+            endif
+            break
+          endif
+        endfor
+      endif
+    -%}
+    {%- if show_card and block.settings.image != blank or show_card and request.design_mode -%}
+      {%- liquid
+        assign label = block.settings.heading | default: target.title | default: tab_collection.title
+        assign destination = block.settings.link | default: target.url | default: tab_collection.url
+        assign link_label = block.settings.link_label
+        if link_label == blank
+          assign link_label = 'actions.view_all' | t
+        endif
+      -%}
+      {%- capture card -%}
+        <div class="lv-tab-promo__card" {{ block.shopify_attributes }}>
+          {% if block.settings.image != blank %}
+            {% assign caption_alt = block.settings.image.alt | default: '' %}
+            {% if label != blank %}{% assign caption_alt = '' %}{% endif %}
+            {{ block.settings.image | image_url: width: 960 | image_tag: class: 'lv-tab-promo__image', loading: 'lazy', widths: '240, 360, 480, 640, 800, 960', sizes: '(min-width: 1440px) 465px, (min-width: 990px) 36vw, 100vw', alt: caption_alt }}
+          {% elsif request.design_mode %}
+            {{ 'collection-1' | placeholder_svg_tag: 'lv-tab-promo__image' }}
+          {% endif %}
+          {% if label != blank or destination != blank %}
+            <div class="lv-tab-promo__caption">
+              {% if label != blank %}<p>{{ label | escape }}</p>{% endif %}
+              {% if destination != blank %}
+                <a class="lv-tab-promo__link" href="{{ destination }}">
+                  {{ link_label | escape }}{% render 'lv-icon', name: 'arrow' %}
+                </a>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      {%- endcapture -%}
+      {%- render 'slideshow-slide', index: slide_count, children: card, slide_id: block.id -%}
+      {%- assign slide_count = slide_count | plus: 1 -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if slide_count > 0 -%}
+  {%- liquid
+    assign show_arrows = false
+    if slide_count > 1
+      assign show_arrows = true
+    endif
+  -%}
+  <div class="lv-product-tabs__promo">
+    {% render 'slideshow',
+      class: 'lv-tab-promo',
+      slides: slides,
+      slide_count: slide_count,
+      show_arrows: show_arrows,
+      animate_arrows: false,
+      infinite: false,
+      icon_shape: 'circle',
+      arrows_position: 'right'
+    %}
+  </div>
+{%- endif -%}

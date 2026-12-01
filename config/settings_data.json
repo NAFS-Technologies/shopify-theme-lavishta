@@ -171,7 +171,10 @@
     "lv_compact_bdt": true,
     "palette_secondary_button_background": "#F4F1F3",
     "palette_secondary_button_border": "#F4F1F3",
-    "palette_secondary_button_text": "{{ settings.color_palette.foreground }}"
+    "palette_secondary_button_text": "{{ settings.color_palette.foreground }}",
+    "lv_quick_view_layout": "drawer",
+    "lv_card_rollover_motion": "slide-left",
+    "lv_card_sale_ribbon": true
   },
   "presets": {
     "Lavishta": {

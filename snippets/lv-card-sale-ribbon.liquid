@@ -1,0 +1,21 @@
+{%- doc -%}
+  Displays the merchant's active flash sale message over a product thumbnail.
+  @param {product} product - Product displayed on the card.
+{%- enddoc -%}
+
+{%- if settings.lv_card_sale_ribbon and product.available -%}
+  {%- liquid
+    assign label = product.metafields.lavishta.flash_sale_label.value | strip
+    assign end_time = product.metafields.lavishta.flash_sale_ends_at.value | date: '%s' | plus: 0
+    assign start_time = product.metafields.lavishta.flash_sale_starts_at.value | date: '%s' | plus: 0
+    assign now_time = 'now' | date: '%s' | plus: 0
+  -%}
+  {%- if label != blank and end_time > now_time and start_time <= now_time -%}
+    <lv-card-sale-ribbon class="lv-card-sale-ribbon" data-expires="{{ end_time }}">
+      <span class="visually-hidden">{{ label | escape }}</span>
+      <span class="lv-card-sale-ribbon__track" aria-hidden="true">
+        <span>{{ label | escape }}</span><span>{{ label | escape }}</span>
+      </span>
+    </lv-card-sale-ribbon>
+  {%- endif -%}
+{%- endif -%}

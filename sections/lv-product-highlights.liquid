@@ -2,53 +2,185 @@
   assign beauty = product.metafields.lavishta
   assign benefits = beauty.benefits.value
   assign ingredients = beauty.key_ingredients.value
+  assign profiles = beauty.editorial_benefits.value
   assign heading = 'Product highlights'
+  assign visible_cards = 0
   if request.locale.iso_code == 'bn'
     assign heading = 'পণ্যের বিশেষত্ব'
   endif
 %}
+{% capture cards %}
+  {% if section.settings.product.id == product.id %}
+    {% for block in section.blocks %}
+      {% if block.settings.heading != blank %}
+        {% assign visible_cards = visible_cards | plus: 1 %}
+        {% assign photo = block.settings.image %}
+        {% if photo == blank and section.settings.show_product_image %}{% assign photo = product.featured_image %}{% endif %}
+        {% render 'lv-pdp-benefit-tile', heading: block.settings.heading, image: photo, description: block.settings.description, editor_attributes: block.shopify_attributes %}
+      {% elsif request.design_mode %}
+        <li class="lv-editor-note" {{ block.shopify_attributes }}>Add an approved benefit and an optional image.</li>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  {% if visible_cards == 0 %}
+    {% for profile in profiles limit: 6 %}
+      {% assign photo = profile.image.value %}
+      {% if photo == blank and section.settings.show_product_image %}{% assign photo = product.featured_image %}{% endif %}
+      {% if profile.title.value != blank %}
+        {% assign visible_cards = visible_cards | plus: 1 %}
+        {% render 'lv-pdp-benefit-tile', heading: profile.title.value, image: photo, description: profile.description.value %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  {% if visible_cards == 0 %}
+    {% for benefit in benefits limit: 6 %}
+      {% assign photo = nil %}
+      {% if section.settings.show_product_image %}
+        {% assign photo = product.images[forloop.index0] | default: product.featured_image %}
+      {% endif %}
+      {% assign visible_cards = visible_cards | plus: 1 %}
+      {% render 'lv-pdp-benefit-tile', heading: benefit, image: photo %}
+    {% endfor %}
+  {% endif %}
+{% endcapture %}
 
-{% if benefits != blank or ingredients != blank %}
-  <section class="lv-pdp-highlights" aria-labelledby="ProductHighlights-{{ section.id }}">
-    {% if section.settings.show_product_image and product.featured_image != blank %}
-      <div class="lv-pdp-highlights__media">
-        {{ product.featured_image | image_url: width: 1040 | image_tag:
-          widths: '360, 540, 720, 900, 1040', sizes: '(min-width: 750px) 42vw, 100vw', loading: 'lazy' }}
+{% if visible_cards > 0 or ingredients != blank or request.design_mode %}
+  <section class="lv-pdp-benefits" aria-labelledby="ProductHighlights-{{ section.id }}">
+    <h2 id="ProductHighlights-{{ section.id }}">{{ section.settings.heading | default: heading | escape }}</h2>
+    {% if visible_cards > 0 %}
+      <ul class="lv-pdp-benefits__tiles list-unstyled" role="list" tabindex="0" aria-labelledby="ProductHighlights-{{ section.id }}">
+        {{ cards }}
+      </ul>
+    {% elsif request.design_mode %}
+      {% if cards contains 'lv-editor-note' %}
+        <ul class="list-unstyled" role="list">{{ cards }}</ul>
+      {% else %}
+        <p class="lv-editor-note">Select the product these cards describe, or add verified benefits to its metafields.</p>
+      {% endif %}
+    {% endif %}
+    {% if ingredients != blank %}
+      <div class="lv-pdp-benefits__ingredients">
+        <h3>{{ 'lavishta.shopping.key_ingredients' | t }}</h3>
+        <ul class="list-unstyled" role="list">
+          {% for ingredient in ingredients %}<li>{{ ingredient | escape }}</li>{% endfor %}
+        </ul>
       </div>
     {% endif %}
-    <div class="lv-pdp-highlights__content">
-      <h2 id="ProductHighlights-{{ section.id }}">{{ section.settings.heading | default: heading | escape }}</h2>
-      {% if benefits != blank %}
-        <ul class="lv-pdp-highlights__cards" role="list">
-          {% for benefit in benefits limit: 6 %}
-            <li>{% render 'lv-icon', name: 'check' %}<span>{{ benefit | escape }}</span></li>
-          {% endfor %}
-        </ul>
-      {% endif %}
-      {% if ingredients != blank %}
-        <div class="lv-pdp-highlights__ingredients">
-          <h3>{{ 'lavishta.shopping.key_ingredients' | t }}</h3>
-          <ul role="list">
-            {% for ingredient in ingredients %}
-              <li>{{ ingredient | escape }}</li>
-            {% endfor %}
-          </ul>
-        </div>
-      {% endif %}
-    </div>
   </section>
-{% elsif request.design_mode %}
-  <p class="lv-editor-note">Add benefits or key ingredients to the product's metafields to show this section.</p>
 {% endif %}
+
+{% stylesheet %}
+  .lv-pdp-benefits {
+    inline-size: var(--lv-pdp-stage-width, calc(100% - 32px));
+    max-inline-size: 1340px;
+    margin-inline: auto;
+    padding-block: clamp(36px, 5vw, 76px);
+    color: var(--lv-pdp-ink, currentColor);
+  }
+
+  .lv-pdp-benefits h2 {
+    margin: 0 0 clamp(18px, 3vw, 34px);
+    font-size: clamp(28px, 3.4vw, 50px);
+    line-height: 1.08;
+    letter-spacing: -.045em;
+  }
+
+  .lv-pdp-benefits__tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+    gap: 12px;
+    margin: 0;
+  }
+
+  .lv-pdp-benefits__tile {
+    min-inline-size: 0;
+    max-inline-size: 520px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--lv-pink-soft, #fbf2f5);
+  }
+
+  .lv-pdp-benefits__photo {
+    aspect-ratio: 1.36;
+    overflow: hidden;
+    background: var(--lv-card-media-bg, #f4eff2);
+  }
+
+  .lv-pdp-benefits__photo img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .lv-pdp-benefits__copy { padding: clamp(16px, 2.2vw, 27px); }
+
+  .lv-pdp-benefits__copy h3 {
+    font-size: clamp(17px, 1.5vw, 22px);
+    line-height: 1.24;
+    margin: 0;
+  }
+
+  .lv-pdp-benefits__copy p { margin: 9px 0 0; }
+
+  .lv-pdp-benefits__ingredients { margin-block-start: 26px; }
+
+  .lv-pdp-benefits__ingredients h3 {
+    margin: 0 0 10px;
+    font-size: clamp(17px, 1.6vw, 21px);
+  }
+
+  .lv-pdp-benefits__ingredients ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .lv-pdp-benefits__ingredients li {
+    padding: 5px 12px;
+    border: 1px solid var(--lv-pdp-line, #e7e0e3);
+    border-radius: 999px;
+  }
+
+  @media (max-width: 749px) {
+    .lv-pdp-benefits__tiles:has(li:nth-child(2)) {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: min(78vw, 360px);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+
+    .lv-pdp-benefits__tile { scroll-snap-align: start; }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    html:not(.shopify-design-mode) body[data-lv-motion='true'] .lv-pdp-benefits__photo img { transition: transform 450ms ease; }
+    html:not(.shopify-design-mode) body[data-lv-motion='true'] .lv-pdp-benefits__tile:hover img { transform: scale(1.05); }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
   "name": "Product highlights",
   "enabled_on": { "templates": ["product"] },
+  "max_blocks": 6,
   "settings": [
     { "type": "text", "id": "heading", "label": "Heading" },
-    { "type": "checkbox", "id": "show_product_image", "label": "Show featured product image", "default": true }
+    { "type": "checkbox", "id": "show_product_image", "label": "Show product images for text-only benefits", "default": true },
+    { "type": "product", "id": "product", "label": "Product for the manual cards" }
   ],
+  "blocks": [{
+    "type": "benefit",
+    "name": "Benefit card",
+    "settings": [
+      { "type": "text", "id": "heading", "label": "Approved benefit" },
+      { "type": "textarea", "id": "description", "label": "Supporting details" },
+      { "type": "image_picker", "id": "image", "label": "Photo" }
+    ]
+  }],
   "presets": [{ "name": "Product highlights" }]
 }
 {% endschema %}

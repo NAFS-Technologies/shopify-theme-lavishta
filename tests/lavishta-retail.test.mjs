@@ -8,18 +8,19 @@ const json=async p=>parse(await read(p));
 test('retail homepage places browsing and products first and preserves configured sections',async()=>{
  const t=await json('templates/index.json');
  assert.deepEqual(t.order.filter(id=>!t.sections[id].disabled),[
-   'hero','discover','lv_home_story_stack','categories','lv_offers_rail','brands',
-   'lv_ingredient_links','lv_video_edit','lv_shoppable_edit','lv_home_collection_tabs','lv_home_faq','lv_home_destinations'
+   'hero','discover','lv_inline_heading','lv_home_story_stack','categories','lv_offers_rail',
+   'lv_reviews_spotlight','lv_pinned_edit','lv_press_quotes','brands','lv_ingredient_links',
+   'lv_video_edit','lv_trusted_customers','lv_shoppable_edit','lv_home_collection_tabs',
+   'lv_home_faq','lv_social_photos','lv_home_destinations'
  ]);
- assert.equal(t.sections.campaign.disabled,true);
- assert.equal(t.sections.services.disabled,true);
- assert.equal(t.sections.lv_v6_edits.disabled,true);
- assert.equal(t.sections.lv_v2_bestsellers.disabled,true);
- assert.equal(t.sections.lv_v6_makeup.disabled,true);
+ assert.equal(t.sections.lv_pinned_edit.settings.collection,'lavishta-skincare');
+ assert.equal(t.sections.lv_social_photos.block_order.length,4);
+ for(const id of ['lv_reviews_spotlight','lv_trusted_customers','lv_press_quotes']) {
+   assert.equal(Object.keys(t.sections[id].blocks??{}).length,0);
+ }
  const firstTab=t.sections.discover.blocks[t.sections.discover.block_order[0]];
  assert.equal(firstTab.settings.collection,'lavishta-new-arrivals');
- assert.equal(t.sections.lv_v2_new.disabled,true);
- assert.equal(t.sections.lv_v2_bestsellers.settings.collection,'all');
+ assert.ok(t.order.length < 25, 'Shopify editor must have room to add a homepage section');
  assert.equal(t.sections.lv_video_edit.type,'lv-home-shoppable-videos');
  assert.ok(t.sections.lv_video_edit.block_order.every(id=>t.sections.lv_video_edit.blocks[id].settings.video));
  const edit=t.sections.lv_shoppable_edit;

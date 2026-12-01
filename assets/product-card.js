@@ -478,7 +478,7 @@ export class ProductCard extends ProductCardLink {
    * @param {PointerEvent} event - The pointer event.
    */
   async previewImage(event) {
-    if (event.pointerType !== 'mouse') return;
+    if (event.pointerType !== 'mouse' || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
     const { cardGallery, rolloverImage, slideshow } = this.refs;
 
@@ -628,11 +628,11 @@ if (!customElements.get('product-card')) {
 
 if (typeof document !== 'undefined') {
   document.addEventListener('pointerover', (event) => {
-    if (event.pointerType === 'touch' || !(event.target instanceof Element)) return;
-    const card = event.target.closest('.lv-retail-card');
+    if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
+    const card = event.target.closest('.lv-retail-card, .resource-card[data-resource-type="product"]');
     if (!card || (event.relatedTarget instanceof Node && card.contains(event.relatedTarget))) return;
     if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const picture = card.querySelector('.lv-retail-card__rollover');
+    const picture = card.querySelector('.lv-retail-card__rollover, .lv-resource-card-rollover');
     const image = picture?.querySelector('img');
     if (!picture || picture.hasAttribute('data-lv-rollover-ready') || !(image instanceof HTMLImageElement)) return;
 
@@ -643,6 +643,51 @@ if (typeof document !== 'undefined') {
       }
     }).catch(() => {});
   });
+}
+
+let ribbonObserver;
+
+class CardSaleRibbon extends HTMLElement {
+  static observedAttributes = ['data-expires'];
+  #expiryTimer;
+
+  connectedCallback() {
+    this.#updateExpiry();
+  }
+
+  attributeChangedCallback() {
+    if (this.isConnected) this.#updateExpiry();
+  }
+
+  disconnectedCallback() {
+    clearTimeout(this.#expiryTimer);
+    ribbonObserver?.unobserve(this);
+  }
+
+  #updateExpiry = () => {
+    clearTimeout(this.#expiryTimer);
+    const remaining = Number(this.dataset.expires) * 1000 - Date.now();
+    if (!(remaining > 0)) {
+      this.hidden = true;
+      ribbonObserver?.unobserve(this);
+      return;
+    }
+    this.hidden = false;
+    this.#expiryTimer = setTimeout(this.#updateExpiry, Math.min(remaining, 2_147_483_647));
+    if (this.hasAttribute('data-entered') || !('IntersectionObserver' in window)) return;
+    ribbonObserver ??= new IntersectionObserver((entries, observer) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        target.setAttribute('data-entered', '');
+        observer.unobserve(target);
+      }
+    }, { threshold: 0.6 });
+    ribbonObserver.observe(this);
+  };
+}
+
+if (!customElements.get('lv-card-sale-ribbon')) {
+  customElements.define('lv-card-sale-ribbon', CardSaleRibbon);
 }
 
 /**

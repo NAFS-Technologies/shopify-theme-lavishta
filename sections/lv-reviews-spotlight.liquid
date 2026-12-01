@@ -1,0 +1,114 @@
+{%- liquid
+  assign count = 0
+  assign heading_id = 'ReviewsSpotlight-' | append: section.id
+  assign fallback_title = 'Customer reviews'
+  if request.locale.iso_code == 'bn'
+    assign fallback_title = 'ক্রেতাদের পর্যালোচনা'
+  endif
+-%}
+{%- capture slides -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign quote = block.settings.quote | strip
+      assign name = block.settings.reviewer | strip
+      assign reviewed_product = block.settings.product
+    -%}
+    {%- if quote != blank and name != blank and reviewed_product != blank and reviewed_product.url != blank -%}
+      {%- assign count = count | plus: 1 -%}
+      <li class="lv-review-slide" data-lv-editorial-slide {{ block.shopify_attributes }}>
+        <article class="lv-review-card{% if block.settings.portrait != blank %} lv-review-card--portrait{% endif %}">
+          {%- if block.settings.portrait != blank -%}
+            {%- assign portrait = block.settings.portrait -%}
+            <div class="lv-review-card__portrait">
+              {{ portrait | image_url: width: 800 | image_tag: widths: '240, 360, 480, 640, 800', sizes: '(min-width: 750px) 290px, calc(100vw - 64px)', loading: 'lazy', alt: '' }}
+            </div>
+          {%- endif -%}
+          <div class="lv-review-card__body">
+            <figure class="lv-review-card__quote">
+              {%- if block.settings.title != blank -%}
+                <h3>{{ block.settings.title | escape }}</h3>
+              {%- endif -%}
+              <blockquote>{{ quote | escape | newline_to_br }}</blockquote>
+              <figcaption>{{ name | escape }}</figcaption>
+            </figure>
+            <div class="lv-review-card__product">
+              <a href="{{ reviewed_product.url | escape }}" class="lv-review-card__product-link">
+                {%- if reviewed_product.featured_image != blank -%}
+                  {{ reviewed_product.featured_image | image_url: width: 160 | image_tag: widths: '56, 112, 160', sizes: '56px', loading: 'lazy', alt: '' }}
+                {%- endif -%}
+                <span>
+                  <strong>{% render 'lv-display-title', product: reviewed_product %}</strong>
+                  <span>
+                    {%- if reviewed_product.available -%}
+                      {% if reviewed_product.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}
+                      {% render 'lv-money', amount: reviewed_product.price %}
+                    {%- else -%}
+                      {{ 'lavishta.shopping.sold_out' | t }}
+                    {%- endif -%}
+                  </span>
+                </span>
+              </a>
+              {%- if reviewed_product.available and settings.lv_quick_view -%}
+                {% render 'lv-lookbook-product-action', product: reviewed_product, appearance: 'bag' %}
+              {%- endif -%}
+            </div>
+          </div>
+        </article>
+      </li>
+    {%- elsif request.design_mode -%}
+      <li class="lv-review-slide lv-editor-note" {{ block.shopify_attributes }}>
+        Add an approved customer quote and attribution, then select the reviewed product.
+      </li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if count > 0 or request.design_mode -%}
+  {{ 'lavishta-editorial-reviews.css' | asset_url | stylesheet_tag }}
+  <section class="lv-editorial-reviews lv-editorial-reviews--spotlight" aria-labelledby="{{ heading_id }}">
+    {% render 'lv-editorial-carousel',
+      slides: slides,
+      count: count,
+      heading: section.settings.heading,
+      eyebrow: section.settings.eyebrow,
+      heading_id: heading_id,
+      fallback_title: fallback_title,
+      autoplay: section.settings.autoplay,
+      interval: section.settings.interval,
+      show_dots: true
+    %}
+    {%- if section.blocks.size == 0 and request.design_mode -%}
+      <p class="lv-editor-note lv-editorial-reviews__empty">Add a customer review block to get started.</p>
+    {%- endif -%}
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Reviews spotlight",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Customer reviews" },
+    { "type": "checkbox", "id": "autoplay", "label": "Advance automatically", "default": true },
+    { "type": "range", "id": "interval", "label": "Seconds between slides", "min": 3, "max": 10, "step": 1, "unit": "s", "default": 5, "visible_if": "{{ section.settings.autoplay }}" }
+  ],
+  "max_blocks": 10,
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Customer review",
+      "settings": [
+        { "type": "text", "id": "reviewer", "label": "Approved customer attribution" },
+        { "type": "text", "id": "title", "label": "Review title" },
+        { "type": "textarea", "id": "quote", "label": "Customer quote" },
+        { "type": "image_picker", "id": "portrait", "label": "Approved photo" },
+        { "type": "product", "id": "product", "label": "Reviewed product" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Reviews spotlight", "blocks": [{ "type": "review" }, { "type": "review" }, { "type": "review" }] }
+  ]
+}
+{% endschema %}

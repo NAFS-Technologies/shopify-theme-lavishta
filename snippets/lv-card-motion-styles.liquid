@@ -1,0 +1,107 @@
+{% doc %}
+  Shared styles for product card rollover and scheduled sale ribbons.
+{% enddoc %}
+{% stylesheet %}
+  .resource-card__media[data-lv-card-motion] {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--resource-card-corner-radius);
+  }
+
+  .lv-resource-card-rollover {
+    position: absolute;
+    inset: 0;
+    background: var(--lv-card-surface, var(--lv-store-paper, #f4f1f3));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .lv-resource-card-rollover img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .resource-card:hover .lv-resource-card-rollover[data-lv-rollover-ready] { opacity: 1; }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .lv-resource-card-rollover { transition: opacity 220ms ease-out; }
+
+    [data-lv-card-motion='slide-left'] { --lv-card-slide-x: 100%; }
+    [data-lv-card-motion='slide-right'] { --lv-card-slide-x: -100%; }
+    [data-lv-card-motion='slide-up'] { --lv-card-slide-y: 100%; }
+
+    :is(.lv-retail-card .lv-card__media, .card-gallery, .resource-card__media)[data-lv-card-motion^='slide-'] :is(.lv-card-rollover, .lv-retail-card__rollover, .lv-resource-card-rollover) {
+      translate: var(--lv-card-slide-x, 0) var(--lv-card-slide-y, 0);
+      transition: translate 330ms cubic-bezier(.22, .68, .3, 1), opacity 0s 330ms;
+    }
+
+    .card-gallery[data-lv-card-motion^='slide-'][data-lv-rollover-visible] .lv-card-rollover,
+    .lv-retail-card:hover [data-lv-card-motion^='slide-'] .lv-retail-card__rollover[data-lv-rollover-ready],
+    .resource-card:hover [data-lv-card-motion^='slide-'] .lv-resource-card-rollover[data-lv-rollover-ready] {
+      translate: 0 0;
+      transition-delay: 0s;
+    }
+  }
+
+  .lv-card-sale-ribbon {
+    position: absolute;
+    z-index: 2;
+    inset: auto 0 0;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--lv-store-sale, #d9e9a7);
+    color: var(--lv-store-ink, #151515);
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1rem;
+    text-align: center;
+  }
+
+  .lv-card-sale-ribbon[hidden] { display: none; }
+
+  .lv-card-sale-ribbon__track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    inline-size: 200%;
+  }
+
+  .lv-card-sale-ribbon__track > span {
+    display: block;
+    padding: 4px 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    body[data-lv-motion='true'] .lv-card-sale-ribbon[data-entered] .lv-card-sale-ribbon__track {
+      animation: lv-card-sale-scroll 4s ease-in-out both;
+    }
+
+    .lv-card-sale-ribbon:dir(rtl) { --lv-card-sale-travel: 50%; }
+  }
+
+  @keyframes lv-card-sale-scroll {
+    to { translate: var(--lv-card-sale-travel, -50%) 0; }
+  }
+
+  /* Keep the buy action clear of the ribbon within grid-card imagery. */
+  body.lv-v6.lv-purevea :is(.lv-retail-card, .lv-retail-native-card):where([data-lv-card-layout='standard'], [data-lv-card-layout='editorial']):not([product-grid-view='list'] *, [product-grid-view='zoom-out'] *):has(.lv-card-sale-ribbon:not([hidden])) :is(.lv-retail-card-action, .lv-v6-native-action) {
+    margin-block-end: calc(var(--lv-card-action-inset, 12px) + 24px);
+  }
+
+  .lv-search-panel .predictive-search-results__card:has(.lv-card-sale-ribbon:not([hidden])) .lv-search-card__shop {
+    inset-block-start: calc(100cqw * 4 / 3 - 76px);
+  }
+
+  @container lv-search-drawer (max-height: 480px) {
+    .lv-search-panel .predictive-search-results__card:has(.lv-card-sale-ribbon:not([hidden])) .lv-search-card__shop {
+      inset-block-start: 50%;
+    }
+  }
+{% endstylesheet %}

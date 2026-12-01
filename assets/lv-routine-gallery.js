@@ -20,6 +20,10 @@ class LavishtaRoutineGallery extends HTMLElement {
     this.#radios = [...this.querySelectorAll('.lv-routine-gallery__radio')];
     if (!this.#track) return;
 
+    if (this.hasAttribute('data-expand-on-hover') && this.#radios.length > 1) {
+      this.#track.addEventListener('pointermove', this.#expandHoveredPanel, { signal });
+    }
+
     if (this.hasAttribute('data-shopify-editor')) {
       this.addEventListener('shopify:block:select', this.#selectEditorPanel, { signal });
       return;
@@ -87,6 +91,14 @@ class LavishtaRoutineGallery extends HTMLElement {
     const { playLabel, pauseLabel } = this.#controls.dataset;
     this.#controls.setAttribute('aria-label', this.#paused ? playLabel : pauseLabel);
     this.#sync();
+  };
+
+  #expandHoveredPanel = (event) => {
+    if (event.pointerType !== 'mouse' || !this.#desktop.matches || this.#track.querySelector(':focus-visible')) return;
+
+    const panel = event.target.closest?.('[data-routine-panel]');
+    const control = panel?.querySelector('.lv-routine-gallery__radio');
+    if (control && !control.checked) control.checked = true;
   };
 
   #selectEditorPanel = (event) => {

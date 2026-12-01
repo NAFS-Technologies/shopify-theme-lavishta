@@ -68,3 +68,13 @@ Use an unpublished theme with real catalog data:
 - Migration: product/customer/order/review reconciliation, redirects and canonical URLs in the separate migration project.
 
 Automated checks verify code/schema and component behavior. This initial repository implementation has no authenticated Shopify store context; store rendering, live inventory, payment gateways and checkout still require this verification.
+
+
+## Editorial and shopping settings
+
+- In **Theme settings → Lavishta boosters**, select a centered dialog or side drawer for desktop Quick View. Mobile uses the compact sheet. Select a dedicated paid gift-wrap product only after confirming the price and fulfillment process. The product must be active on the Online Store with one purchasable paid variant. The cart records the gift message on the order.
+- In **Theme settings → Product cards**, select how the alternate image enters and whether eligible products show scheduled sale ribbons. See [product editorial data](BEAUTY-DATA.md#product-editorial-sections) for campaign fields.
+- Select **Editorial** in the collection’s theme template menu to use the three-image masthead. The alternate also previews at `/collections/all?view=editorial`. Adjust the imagery in **Collection heading**.
+- **Spotlight Picks** lives in the footer group. Product picks pull actual prices. Add a code only after creating and verifying the matching discount. **Lavishta announcements** supports a continuous ticker when two or more announcements are active.
+- **Shoppable looks**, **Expandable gallery**, **Social gallery**, and the home editorial sections are managed in the theme editor. Choose real collections, products, links, and licensed images.
+- **Reviews Spotlight**, **Trusted by customers**, and **Press quotes** render only with approved names, statements, products, videos, or press attribution. Add them in the theme editor when those materials are available.

@@ -39,6 +39,7 @@
       ],
       "settings": {
         "single_message": true,
+        "scroll_continuously": true,
         "autoplay": false,
         "interval": 8
       }
