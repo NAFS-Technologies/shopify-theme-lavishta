@@ -423,8 +423,8 @@ body.lv-purevea #filters-drawer .theme-drawer__header {
 body.lv-purevea #filters-drawer .theme-drawer__title {
   margin: 0;
   color: inherit;
-  font: 650 1.125rem/1.35 var(--lv-store-font, sans-serif);
-  letter-spacing: 0;
+  font: 600 var(--lv-type-h3)/1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
 }
 
 body.lv-purevea #filters-drawer .theme-drawer__close-button {
@@ -466,9 +466,9 @@ body.lv-purevea #filters-drawer :is(.lv-facet-sort__trigger, .facets__item .face
   margin: 0;
   padding: 10px 0 3px;
   color: inherit;
-  font: 650 1rem/1.2 var(--lv-store-font, sans-serif);
-  letter-spacing: .015em;
-  text-transform: uppercase;
+  font: 600 1rem/1.5 var(--lv-store-font, sans-serif);
+  letter-spacing: -.02em;
+  text-transform: none;
   opacity: 1;
   cursor: pointer;
 }
@@ -577,6 +577,8 @@ body.lv-purevea #filters-drawer .lv-filter-drawer__apply {
   border-color: var(--lv-store-primary);
   background: var(--lv-store-primary);
   color: var(--lv-store-primary-text);
+  line-height: 1.5;
+  letter-spacing: -.02em;
 }
 
 body.lv-purevea #filters-drawer .lv-filter-drawer__clear:is(:hover, :focus-visible) {
