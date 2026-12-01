@@ -49,7 +49,7 @@
         {% endif %}
         {% unless forloop.first or request.design_mode %}
           </template>
-          <a data-lv-tab-fallback class="lv-text-link" href="{{ product_url }}">{{ block.settings.label | default: block.settings.collection.title | escape }} {% render 'lv-icon', name: 'arrow' %}</a>
+          <a data-lv-tab-fallback class="lv-text-link" href="{{ product_url }}">{{ block.settings.label | default: block.settings.collection.title | escape }}</a>
         {% endunless %}
       </div>
     {% endif %}

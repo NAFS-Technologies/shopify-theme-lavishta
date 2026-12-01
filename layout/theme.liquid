@@ -20,7 +20,6 @@
     {%- render 'meta-tags' -%}
     {%- render 'stylesheets' -%}
     {%- render 'card-hover-effect-styles' -%}
-    {%- render 'scripts' -%}
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
     {%- assign lv_common_bundle = 'lavishta-common.bundle.css' -%}
@@ -62,6 +61,8 @@
       {{ 'lavishta-editorial-lookbook.css' | asset_url | stylesheet_tag }}
     {% endif %}
     {{ 'lavishta-purevea-motion.css' | asset_url | stylesheet_tag }}
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ 'lv-instrument-sans.woff2' | asset_url }}" fetchpriority="low">
+    {%- render 'scripts' -%}
     {% style %}:root { --lv-accent: {{ settings.lv_accent | default: '#D90063' }}; }{% endstyle %}
     <script src="{{ 'lavishta.js' | asset_url }}" type="module"></script>
     {% if request.design_mode %}<script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>{% endif %}

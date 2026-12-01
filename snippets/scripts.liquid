@@ -237,22 +237,12 @@
   ></script>
 {% endif %}
 <script
-  src="{{ 'video-background.js' | asset_url }}"
-  type="module"
-  fetchpriority="low"
-></script>
-<script
   src="{{ 'component-quantity-selector.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
 <script
   src="{{ 'media-gallery.js' | asset_url }}"
-  type="module"
-  fetchpriority="low"
-></script>
-<script
-  src="{{ 'rte-formatter.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
@@ -271,6 +261,13 @@
   type="module"
   fetchpriority="low"
 ></script>
+
+<script type="application/json" id="lv-component-modules">
+  [{"selector":"video-background-component","url":{{ 'video-background.js' | asset_url | json }}},
+   {"selector":"rte-formatter","url":{{ 'rte-formatter.js' | asset_url | json }}},
+   {"selector":"lv-routine-flow,lv-discovery-finder","url":{{ 'lavishta-discovery.js' | asset_url | json }}}]
+</script>
+<script src="{{ 'lavishta-component-loader.js' | asset_url }}" type="module"></script>
 
 {% if localization.available_countries.size > 1 or localization.available_languages.size > 1 %}
   <script

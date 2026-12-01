@@ -34,7 +34,9 @@ async function mount(markup = '', options = {}) {
   // Keep the actual runtime and model. Only Horizon's shared scroll owner dependency is isolated.
   const utilityURL = `data:text/javascript,${encodeURIComponent('export const lockScroll = owner => globalThis.__lvLocks.add(owner); export const unlockScroll = owner => globalThis.__lvLocks.delete(owner);')}`;
   source = source.replace("'@theme/utilities'", JSON.stringify(utilityURL));
-  await import(`data:text/javascript;base64,${Buffer.from(`${source}\n// runtime case ${++caseNumber}`).toString('base64')}`);
+  source = source.replace("'./lavishta-bundle.js'", JSON.stringify(new URL('../assets/lavishta-bundle.js', import.meta.url).href));
+  const runtime = await import(`data:text/javascript;base64,${Buffer.from(`${source}\n// runtime case ${++caseNumber}`).toString('base64')}`);
+  await runtime.initialBundleReady;
   await tick();
   return {
     window: dom.window,

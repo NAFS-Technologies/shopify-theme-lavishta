@@ -14,9 +14,11 @@ async function mount(markup, reduced = false, language = 'en') {
   }
   dom.window.Shopify = {designMode:false};
   dom.window.matchMedia = () => ({matches:reduced,addEventListener(){}});
-  let source=await readFile(new URL('../assets/lavishta-experience.js',import.meta.url),'utf8');
-  for (const name of ['lavishta-experience-model.js','lavishta-refinement-model.js']) source=source.replace("'./"+name+"'",JSON.stringify(new URL('../assets/'+name,import.meta.url).href));
-  await import('data:text/javascript;base64,'+Buffer.from(source+'\n// runtime case '+(++serial)).toString('base64'));
+  for(const asset of ['lavishta-experience.js','lavishta-discovery.js']){
+    let source=await readFile(new URL('../assets/'+asset,import.meta.url),'utf8');
+    for (const name of ['lavishta-experience-model.js','lavishta-refinement-model.js']) source=source.replace("'./"+name+"'",JSON.stringify(new URL('../assets/'+name,import.meta.url).href));
+    await import('data:text/javascript;base64,'+Buffer.from(source+'\n// runtime case '+(++serial)).toString('base64'));
+  }
   await tick();
   return {window:dom.window,document:dom.window.document,async dispose(){
     dom.window.document.body.replaceChildren();

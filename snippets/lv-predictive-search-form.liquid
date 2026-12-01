@@ -103,6 +103,7 @@
             <div class="predictive-search-form__content" ref="predictiveSearchResults">
               {% render 'predictive-search-empty-state',
                 load_empty_state: true,
+                defer_products: true,
                 shadow_opacity: 0.1,
                 products_test_id: products_test_id,
                 result_id: result_id

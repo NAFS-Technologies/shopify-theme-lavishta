@@ -60,6 +60,7 @@ class PredictiveSearchComponent extends Component {
     if (!dialog) return;
 
     dialog.addEventListener(DialogOpenEvent.eventName, () => {
+      this.#hydrateIdleProducts();
       this.refs.searchInput.focus({ preventScroll: true });
       this.#syncViewport();
       this.#loadRecentlyViewed();
@@ -135,6 +136,7 @@ class PredictiveSearchComponent extends Component {
     if (!this.refs.searchPopup.hidden) return true;
 
     this.closest('header-component')?.querySelectorAll('.lv-nav-disclosure[open]').forEach((menu) => { menu.open = false; });
+    this.#hydrateIdleProducts();
     this.refs.searchPopup.hidden = false;
     this.setAttribute('data-search-open', '');
     this.#updateCombobox();
@@ -301,6 +303,11 @@ class PredictiveSearchComponent extends Component {
     this.refs.searchInput.focus({ preventScroll: true });
   }
 
+  #hydrateIdleProducts() {
+    const deferred = this.#results?.querySelector('template[data-lv-search-idle-template]');
+    if (deferred) deferred.replaceWith(deferred.content);
+  }
+
   #restoreIdle() {
     this.#cancelSearch();
     this.#selectOption(null);
@@ -308,6 +315,7 @@ class PredictiveSearchComponent extends Component {
     this.refs.resetButton.hidden = true;
     this.refs.searchInput.dispatchEvent(new CustomEvent('lv:search-reset', { bubbles: true }));
     if (this.dataset.searchState !== 'idle') this.#results.replaceWith(this.#idleResults.cloneNode(true));
+    if (this.#inline ? !this.refs.searchPopup.hidden : this.closest('dialog')?.open) this.#hydrateIdleProducts();
     this.refs.searchBody.scrollTop = 0;
     this.#setState('idle');
   }

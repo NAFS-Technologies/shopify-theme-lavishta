@@ -129,7 +129,7 @@
         </div>
         {% unless forloop.first or request.design_mode %}
           </template>
-          <a data-lv-tab-fallback class="lv-text-link" href="{{ tab_collection.url }}">{{ tab_heading | escape }} {% render 'lv-icon', name: 'arrow' %}</a>
+          <a data-lv-tab-fallback class="lv-text-link" href="{{ tab_collection.url }}">{{ tab_heading | escape }}</a>
         {% endunless %}
       </div>
     {%- endfor -%}
