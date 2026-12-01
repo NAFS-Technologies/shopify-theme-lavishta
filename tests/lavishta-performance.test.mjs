@@ -20,3 +20,13 @@ test('fragment byte ceiling, invalidation and stale in-flight reads remain bound
   cache.clear();resolve('old');await pending;
   assert.equal(cache.peek('stale'),undefined);assert.equal(cache.peek('b'),undefined);
 });
+
+test('source consolidation removes repeated identical declarations without discarding fallback values',async()=>{
+  const {planSharedStyles}=await import('../scripts/shared-styles.mjs');
+  const source='.item{color:red;padding:2px;} .item{color:blue;} .item{color:red;margin:1px;} @media(min-width:750px){.item{color:red;}}';
+  const plan=planSharedStyles(source),css=plan.chunks.map(c=>c.css).join('');
+  assert.equal(plan.duplicateDeclarations,1);
+  assert.match(css,/\.item\{padding:2px;/);
+  assert.match(css,/color:blue/);assert.match(css,/color:red;margin:1px/);
+  assert.match(css,/@media\(min-width:750px\)/);
+});

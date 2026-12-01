@@ -19,7 +19,7 @@
         <figure class="lv-press-quote">
           <figcaption class="lv-press-quote__publisher">
             {%- if logo != blank -%}
-              {{ logo | image_url: width: 396 | image_tag: widths: '110, 160, 220, 320, 396', sizes: '(min-width: 750px) 198px, 144px', loading: 'lazy', alt: publisher }}
+              {{ logo | image_url: width: 396 | image_tag: widths: '110, 160, 220, 320, 396', sizes: '(min-width: 750px) 198px, 144px', loading: 'lazy', decoding: 'async', alt: publisher }}
             {%- else -%}
               <span>{{ publisher | escape }}</span>
             {%- endif -%}
