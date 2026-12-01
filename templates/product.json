@@ -414,11 +414,54 @@
     },
     "lv_product_ingredient_carousel": {
       "type": "lv-product-ingredient-carousel",
-      "settings": {}
+      "settings": {
+        "product": "purito-wonder-releaf-centella-spot-patch"
+      },
+      "blocks": {
+        "centella": {
+          "type": "ingredient",
+          "settings": {
+            "heading": "Korean centella asiatica",
+            "image": "shopify://shop_images/117e540c-Purito-Seoul-Spot-Patch-51-Patches-700x700-1.webp",
+            "description": "The formula contains extract from Korean centella asiatica."
+          }
+        },
+        "actives": {
+          "type": "ingredient",
+          "settings": {
+            "heading": "Centella actives",
+            "image": "shopify://shop_images/b6d566b3-Wonder-Releaf-Centella-Spot-Patch.jpg",
+            "description": "The patch formula lists madecassic acid, asiaticoside and asiatic acid."
+          }
+        }
+      },
+      "block_order": [
+        "centella",
+        "actives"
+      ]
     },
     "lv_product_study_results": {
       "type": "lv-product-study-results",
-      "settings": {}
+      "settings": {
+        "product": "purito-wonder-releaf-centella-spot-patch",
+        "heading": "Purito clinical study results",
+        "image": "shopify://shop_images/405d7fc3-Centella-Spot-Patch-proven1.jpg",
+        "source": "Korea Institute of Dermatological Sciences, reported by Purito Seoul",
+        "source_url": "https://purito.com/product/wonder-releaf-centella-spot-patch/?sort=product",
+        "methodology": "The institute studied 21 adults between 22 December 2023 and 8 February 2024. It compared measured skin sebum before use and after four weeks. Individual results can vary."
+      },
+      "blocks": {
+        "sebum": {
+          "type": "result",
+          "settings": {
+            "percent": 23.25,
+            "statement": "Lower measured sebum after four weeks compared with baseline, as reported by Purito."
+          }
+        }
+      },
+      "block_order": [
+        "sebum"
+      ]
     },
     "lv_compare_explore": {
       "type": "lv-compare-explore",
