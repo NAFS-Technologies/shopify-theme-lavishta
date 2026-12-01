@@ -84,3 +84,16 @@ test('campaign scheduling wakes only at valid eligibility boundaries', async () 
   assert.equal(nextCampaignDelay([{start:'',end:'2026-12-01T12:00:00Z'}],now),null);
   assert.equal(nextCampaignDelay([{start:'2030-01-01T00:00:00Z'}],now),2147483647);
 });
+
+test('inactive tab panels and the fullscreen product viewer are inert until activated', async () => {
+  const [tabs, collections, home, gallery, viewer] = await Promise.all([
+    'sections/lv-product-tabs.liquid','sections/lv-home-collection-tabs.liquid','assets/lavishta-home.js','snippets/product-media-gallery-content.liquid','assets/zoom-dialog.js'
+  ].map(name => readFile(new URL('../'+name,import.meta.url),'utf8')));
+  for (const source of [tabs,collections]) {
+    assert.match(source,/template data-lv-tab-template/);
+    assert.match(source,/data-lv-tab-fallback/);
+  }
+  assert.match(home,/deferred\.replaceWith\(deferred\.content\)/);
+  assert.match(gallery,/template data-lv-viewer-template/);
+  assert.match(viewer,/#ensureViewer\(\)/);
+});

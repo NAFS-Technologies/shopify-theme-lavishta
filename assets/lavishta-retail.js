@@ -21,7 +21,7 @@ function dispose(rail) {
   rails.delete(rail);
 }
 function mount(rail) {
-  if (rails.has(rail)) return;
+  if (rails.has(rail) || rail.closest('[data-lv-tab-panel][hidden]')) return;
   const controller = new AbortController();
   const {signal} = controller;
   const meter = document.createElement('div');
@@ -97,5 +97,5 @@ if(typeof document!=='undefined'&&document.body?.classList.contains('lv-v6')){
   refresh();
   document.addEventListener('shopify:section:load',e=>refresh(e.target));
   document.addEventListener('shopify:section:unload',e=>e.target.querySelectorAll(selector).forEach(dispose));
-  document.addEventListener('lv:tab-change',()=>refresh());
+  document.addEventListener('lv:tab-change',event=>refresh(event.target));
 }

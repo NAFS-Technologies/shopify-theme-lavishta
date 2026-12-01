@@ -28,6 +28,7 @@
         assign product_url = block.settings.collection.url | default: routes.all_products_collection_url
       %}
       <div id="lv-panel-{{ section.id }}-{{ block.id }}" class="lv-tab-panel" data-lv-tab-panel="{{ block.id }}" role="tabpanel" aria-labelledby="lv-tab-{{ section.id }}-{{ block.id }}" tabindex="0" {{ block.shopify_attributes }}>
+        {% unless forloop.first or request.design_mode %}<template data-lv-tab-template>{% endunless %}
         <h3 class="lv-tab-panel__fallback-title">{{ block.settings.label | escape }}</h3>
         {% if products.size > 0 %}
           {% if section.settings.available_first %}
@@ -46,6 +47,10 @@
             <a href="{{ routes.all_products_collection_url }}" class="lv-text-link">{{ 'lavishta.navigation.shop_all' | t }}</a>
           </div>
         {% endif %}
+        {% unless forloop.first or request.design_mode %}
+          </template>
+          <a data-lv-tab-fallback class="lv-text-link" href="{{ product_url }}">{{ block.settings.label | default: block.settings.collection.title | escape }} {% render 'lv-icon', name: 'arrow' %}</a>
+        {% endunless %}
       </div>
     {% endif %}
   {% endfor %}

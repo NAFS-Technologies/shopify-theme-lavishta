@@ -190,7 +190,7 @@ export class MediaGallery extends Component {
    * @param {number} index - The index of the media to preload.
    */
   preloadImage(index) {
-    const zoomDialogMedia = this.refs.zoomDialogComponent?.refs?.media[index];
+    const zoomDialogMedia = this.refs.zoomDialogComponent?.refs?.media?.[index];
     if (!zoomDialogMedia) return;
 
     this.refs.zoomDialogComponent?.loadHighResolutionImage(zoomDialogMedia);
