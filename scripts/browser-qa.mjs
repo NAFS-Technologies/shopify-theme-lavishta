@@ -157,15 +157,21 @@ try{
  });
  await interaction('Inactive homepage tabs materialize their real cards on activation',async()=>{
   await open('index',390);
-  const tabs=page.locator('lv-product-tabs').filter({has:page.locator('template[data-lv-tab-template]')}).first();
-  const inactive=tabs.locator('[data-lv-tab-panel][hidden]').first();
-  if(await inactive.count()){
-   assert.equal(await inactive.locator('.lv-card,.lv-home-collection-tabs__product').count(),0);
-   const id=await inactive.getAttribute('id');
-   await tabs.locator('[aria-controls="'+id+'"]').click();
-   assert.equal(await inactive.locator('template[data-lv-tab-template]').count(),0);
-   assert.ok(await inactive.isVisible());
-  }
+  const pending=page.locator('[data-lv-tab-panel][hidden]').filter({has:page.locator('template[data-lv-tab-template]')}).first();
+  // Locators re-resolve on each action. Keep the panel's stable ID rather
+  // than querying the first hidden panel again after activating it.
+  assert.ok(await pending.count(),'Fixture must contain an inactive deferred panel');
+  const id=await pending.getAttribute('id');
+  assert.ok(id,'Deferred panel must have an accessible control relationship');
+  const panel=page.locator('[id="'+id+'"]');
+  const control=page.locator('[aria-controls="'+id+'"]');
+  assert.equal(await panel.locator('.lv-card,.lv-home-collection-tabs__product').count(),0);
+  assert.equal(await panel.locator('template[data-lv-tab-template]').count(),1);
+  await control.click();
+  await panel.waitFor({state:'visible'});
+  assert.equal(await panel.locator('template[data-lv-tab-template]').count(),0);
+  assert.equal(await control.getAttribute('aria-selected'),'true');
+  assert.ok(await panel.locator('.lv-card,.lv-home-collection-tabs__product').count()>0,'Deferred fixture products must render on activation');
  });
  await interaction('Throttled mobile fixture retains motion and interaction responsiveness',async()=>{
   const slow=await browser.newContext({...devices['Pixel 7'],reducedMotion:'no-preference'});
