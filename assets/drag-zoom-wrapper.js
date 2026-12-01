@@ -1,6 +1,6 @@
 import { pointFromCenter } from './lavishta-shopping-model.js';
 import { DialogCloseEvent } from '@theme/dialog';
-import { clamp, preventDefault, isMobileBreakpoint } from '@theme/utilities';
+import { clamp, preventDefault, isMobileBreakpoint, prefersReducedMotion } from '@theme/utilities';
 import { Component } from '@theme/component';
 
 const MIN_ZOOM = 1;
@@ -38,6 +38,8 @@ export class DragZoomWrapper extends Component {
   #initialized = false;
   /** @type {number | null} */
   #animationFrame = null;
+  /** @type {Animation | undefined} */
+  #buttonZoomAnimation;
   /** @type {number} */
   #lastTapTime = 0;
   /** @type {Point | null} */
@@ -103,6 +105,7 @@ export class DragZoomWrapper extends Component {
     this.#controller.abort();
     this.#resizeObserver.disconnect();
     this.#cancelAnimationFrame();
+    this.#buttonZoomAnimation?.cancel();
   }
 
   #handleResize = () => {
@@ -119,7 +122,9 @@ export class DragZoomWrapper extends Component {
 
   /** @param {PointerEvent} event */
   #startPointerPan = (event) => {
-    if (event.pointerType !== 'mouse' || event.button !== 0 || this.#scale <= MIN_ZOOM) return;
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    this.#buttonZoomAnimation?.cancel();
+    if (this.#scale <= MIN_ZOOM) return;
     this.#isDragging = true;
     this.#startPosition = { x: event.clientX, y: event.clientY };
     this.#startTranslate = { ...this.#translate };
@@ -140,6 +145,7 @@ export class DragZoomWrapper extends Component {
    * @param {TouchEvent} event
    */
   #handleTouchStart = (event) => {
+    this.#buttonZoomAnimation?.cancel();
     preventDefault(event);
 
     const touchCount = event.touches.length;
@@ -486,12 +492,26 @@ export class DragZoomWrapper extends Component {
   }
 
   toggleZoom() {
+    const image = this.#image;
+    const animate = typeof image?.animate === 'function' && !prefersReducedMotion();
+    const from = animate ? getComputedStyle(image).transform : null;
     if (this.#scale > MIN_ZOOM) {
       this.resetZoom();
-      return;
+    } else {
+      this.#buttonZoomAnimation?.cancel();
+      this.#cancelAnimationFrame();
+      this.#scale = DOUBLE_TAP_ZOOM;
+      this.#updateTransform();
     }
-    this.#scale = DOUBLE_TAP_ZOOM;
-    this.#updateTransform();
+
+    if (from === null) return;
+    const to = getComputedStyle(image).transform;
+    if (from !== to) {
+      this.#buttonZoomAnimation = image.animate(
+        [{ transform: from }, { transform: to }],
+        { duration: 500, easing: 'cubic-bezier(.12, .415, .01, 1.19)' }
+      );
+    }
   }
 
   /**
@@ -499,6 +519,7 @@ export class DragZoomWrapper extends Component {
    * Called when zoom is exited/closed
    */
   #resetZoom = () => {
+    this.#buttonZoomAnimation?.cancel();
     // Reset scale and translation to defaults
     this.#scale = DEFAULT_ZOOM;
     this.#startScale = DEFAULT_ZOOM;
@@ -530,6 +551,7 @@ export class DragZoomWrapper extends Component {
   destroy() {
     this.#controller.abort();
     this.#cancelAnimationFrame();
+    this.#buttonZoomAnimation?.cancel();
   }
 }
 
