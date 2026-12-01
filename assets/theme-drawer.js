@@ -60,6 +60,7 @@ export class ThemeDrawer extends Component {
 
   connectedCallback() {
     super.connectedCallback();
+    this.addEventListener('submit', this.#onCloseSubmit);
     this.#modalQuery.addEventListener('change', this.#onModalBreakpointChange);
 
     // Sync the static stack counter with any --drawer-stack-order set by the
@@ -95,12 +96,26 @@ export class ThemeDrawer extends Component {
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this.removeEventListener('submit', this.#onCloseSubmit);
     unlockScroll(this.refs.panel);
     this.#modalQuery.removeEventListener('change', this.#onModalBreakpointChange);
     this.#removeEventListeners();
     removeTrapFocus();
     this.#deferredOpen = false;
   }
+
+  /**
+   * Preserve the close animation for drawers using a native dialog form.
+   * @param {SubmitEvent} event
+   */
+  #onCloseSubmit = (event) => {
+    const { target } = event;
+    if (!(target instanceof HTMLFormElement) || !target.hasAttribute('data-theme-drawer-close')) return;
+    if (target.closest('dialog') !== this.refs.panel || !this.isOpen) return;
+
+    event.preventDefault();
+    this.close();
+  };
 
   /**
    * Closes the drawer when the user clicks the backdrop (outside the dialog
