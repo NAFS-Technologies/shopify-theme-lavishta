@@ -331,6 +331,10 @@ const compareImagesData = {
 };
 await savePage('comparison-photos.html', await renderSection('qa-compare-photos', compareImagesData, productContext),
   { ...productContext, nativeComparison: true }, 'Before-and-after photo controls');
+await fs.mkdir(path.join(output,'fixtures'),{recursive:true});
+for (const id of ['lv-tab-card-fragment','lv-tab-available-fragment','lv-tab-editorial-fragment']) {
+  await fs.writeFile(path.join(output,'fixtures',id+'.html'),await renderFixture(id,{...base,collection:collections.all,section:{id}}));
+}
 // Static, clearly labelled QA versions of the actual fragment section allow
 // wishlist/comparison layouts to exercise their unmodified frontend fetch path.
 // This does not emulate Shopify's Section Rendering service or cart endpoints.

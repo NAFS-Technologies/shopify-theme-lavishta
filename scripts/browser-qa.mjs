@@ -12,7 +12,8 @@ const server=createServer(async(req,res)=>{
  try {
   const url=new URL(req.url,'http://localhost');
   if(req.method!=='GET'||!/^\/(assets|preview)\//.test(url.pathname)){res.writeHead(404);res.end();return}
-  let file=path.resolve(root,'.'+decodeURIComponent(url.pathname));
+  const tabSection=url.searchParams.get('section_id');
+  let file=/^lv-tab-(card|available|editorial)-fragment$/.test(tabSection||'')?path.join(root,'preview','fixtures',tabSection+'.html'):path.resolve(root,'.'+decodeURIComponent(url.pathname));
   if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return}
   if((await fs.stat(file)).isDirectory()){
    const id=url.searchParams.get('section_id');
@@ -172,6 +173,8 @@ try{
   await panel.waitFor({state:'visible'});
   assert.equal(await panel.locator('template[data-lv-tab-template]').count(),0);
   assert.equal(await control.getAttribute('aria-selected'),'true');
+  await panel.locator('.lv-card,.lv-home-collection-tabs__product').first().waitFor();
+  assert.equal(await panel.locator('[data-lv-tab-url]').count(),0,'Successful collection fetch clears the deferred marker');
   assert.ok(await panel.locator('.lv-card,.lv-home-collection-tabs__product').count()>0,'Deferred fixture products must render on activation');
  });
  await interaction('Throttled mobile fixture retains motion and interaction responsiveness',async()=>{

@@ -36,8 +36,10 @@
             {% assign unavailable_products = products | where: 'available', false %}
             {% assign products = available_products | concat: unavailable_products %}
           {% endif %}
-          <div class="lv-product-rail" aria-label="{{ block.settings.label | default: block.settings.collection.title | escape }}">
-            {% for product in products limit: section.settings.product_limit %}{% assign card_index = block.id | append: '-' | append: forloop.index %}{% render 'lv-product-card', product: product, index: card_index %}{% endfor %}
+          {% assign defer_cards = false %}
+          {% unless forloop.first or request.design_mode %}{% if block.settings.collection != blank %}{% assign defer_cards = true %}{% endif %}{% endunless %}
+          <div class="lv-product-rail" aria-label="{{ block.settings.label | default: block.settings.collection.title | escape }}"{% if defer_cards %} data-lv-tab-url="{{ product_url | escape }}" data-lv-tab-section="{% if section.settings.available_first %}lv-tab-available-fragment{% else %}lv-tab-card-fragment{% endif %}" data-lv-tab-limit="{{ section.settings.product_limit }}"{% endif %}>
+            {% unless defer_cards %}{% for product in products limit: section.settings.product_limit %}{% assign card_index = block.id | append: '-' | append: forloop.index %}{% render 'lv-product-card', product: product, index: card_index %}{% endfor %}{% endunless %}
           </div>
           <div class="lv-product-tabs__footer" data-lv-rail-controls><a href="{{ product_url }}" class="lv-text-link">{{ block.settings.link_label | default: 'Explore the collection' | escape }}{% render 'lv-icon', name: 'arrow' %}</a></div>
         {% else %}

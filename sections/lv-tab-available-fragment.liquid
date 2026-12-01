@@ -1,0 +1,12 @@
+{%- comment -%}Internal, locale-aware Collection Section Rendering endpoint; no merchant preset.{%- endcomment -%}
+{%- if collection != blank -%}
+  <div data-lv-tab-fragment>
+    {% assign available = collection.products | where: 'available', true %}
+    {% assign unavailable = collection.products | where: 'available', false %}
+    {% assign products = available | concat: unavailable %}
+    {% for product in products limit: 12 %}{% render 'lv-product-card', product: product, index: forloop.index %}{% endfor %}
+  </div>
+{%- endif -%}
+{% schema %}
+{"name":"Available tab fragment","settings":[]}
+{% endschema %}

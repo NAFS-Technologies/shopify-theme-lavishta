@@ -81,38 +81,12 @@
         <div class="lv-home-collection-tabs__inventory">
           <h3 class="lv-home-collection-tabs__fallback">{{ tab_heading | escape }}</h3>
           {%- if tab_collection.products.size > 0 -%}
-            <ul class="lv-home-collection-tabs__products" role="list">
-              {%- for product in tab_collection.products limit: section.settings.product_limit -%}
-                <li>
-                  <a class="lv-home-collection-tabs__product" href="{{ product.url }}">
-                    <span class="lv-home-collection-tabs__media">
-                      {%- if product.featured_image != blank -%}
-                        {{
-                          product.featured_image
-                          | image_url: width: 450
-                          | image_tag:
-                            widths: '96, 147, 196, 294, 450',
-                            sizes: '(min-width: 1170px) 147px, (min-width: 750px) calc(16.7vw - 47px), (min-width: 436px) 96px, 22vw',
-                            loading: 'lazy',
-                            alt: ''
-                        }}
-                      {%- endif -%}
-                    </span>
-                    <span class="lv-home-collection-tabs__details">
-                      {%- if settings.lv_card_vendor and product.vendor != blank -%}
-                        <span class="lv-home-collection-tabs__vendor">{{ product.vendor | escape }}</span>
-                      {%- endif -%}
-                      <span class="lv-home-collection-tabs__name">{% render 'lv-display-title', product: product %}</span>
-                      <span class="lv-home-collection-tabs__price">
-                        {%- if product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price -%}
-                          <s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: product.compare_at_price %}</s>
-                        {%- endif -%}
-                        <span>{% if product.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}{% render 'lv-money', amount: product.price %}</span>
-                      </span>
-                    </span>
-                  </a>
-                </li>
-              {%- endfor -%}
+            <ul class="lv-home-collection-tabs__products" role="list"{% unless forloop.first or request.design_mode %} data-lv-tab-url="{{ tab_collection.url | escape }}" data-lv-tab-section="lv-tab-editorial-fragment" data-lv-tab-limit="{{ section.settings.product_limit }}"{% endunless %}>
+              {% if forloop.first or request.design_mode %}
+                {%- for product in tab_collection.products limit: section.settings.product_limit -%}
+                  {% render 'lv-home-collection-product', product: product %}
+                {%- endfor -%}
+              {% endif %}
             </ul>
           {%- elsif tab_collection != blank -%}
             <p>{{ 'content.no_products_found' | t }}</p>
