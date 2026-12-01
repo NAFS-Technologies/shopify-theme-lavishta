@@ -101,7 +101,8 @@ try{
     return {domNodes:document.querySelectorAll('*').length,assets:grouped,ttfb:navigation?.responseStart??null,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime??null,lcp:observations.lcp,cls:observations.cls,longTaskCount:observations.longTasks.length,longTaskMs:observations.longTasks.reduce((a,b)=>a+b,0)};
    });
    report.performance.push({name,width,mode:'local-fixture',...sample});
-   if(sample.domNodes>8000)report.failures.push(name+' '+width+': fixture DOM budget exceeded');
+   const caps={index:2500,'product-fixture':1600,collection:1450,search:1450,cart:1100};
+   if(sample.domNodes>caps[name])report.failures.push(name+' '+width+': fixture DOM budget exceeded');
   }
  }
  for(const width of [360,390,768,1440,1920])await record('index',width);

@@ -36,3 +36,27 @@ Inactive merchandising panels fetch only the products of the selected collection
 No setting or template changes. Store access remains necessary to verify section rendering against the live catalog, installed apps, checkout, first-interaction latency on actual devices, production Lighthouse scores and field CWV. The 100–150 KB global CSS stretch goal is not claimed; unrestricted merchant components and cascade constraints require further evidence before more aggressive pruning.
 
 Concurrent native section requests now share a read with independent consumer cancellation. Confirmed cart updates reuse bundled suggestion HTML before issuing any missing read-only section requests. No mutation is retried automatically.
+
+## Round 4
+
+Stabilization restores explicit valid product guards and separate generic,
+product-specific and empty ingredient fixtures. Server-side active countdown
+markup reserves the existing layout at first paint; the client verifies and
+updates eligibility on variant insertion and visibility changes. Tab requests
+use fixed smaller endpoint variants, cancel superseded work, and preserve
+temporary rail space. The shared rail monitor tracks asynchronously inserted
+children, and fragment caches have byte ceilings and invalidation. Quick-shop
+cart handling shares a document listener. Comparison tables and cart suggestions
+load only when used. Optional native components are discovered by markup while
+purchase controls remain eager. Editorial carousel observers initialize near
+viewport or on input. The ordered CSS generator removes only identical
+declarations in identical selector and conditional contexts, preserving all
+fallbacks and original stylesheets for reference. No design redesign or template
+changes are included in this PR.
+
+The isolated benchmark now records layout shift source categories and session
+CLS, route DOM/JS budgets, local timing regression ceilings, and cross-page
+cache reuse. Static import graphs include head dependencies and report dynamic
+imports separately. See [Round 4 release verification](ROUND-4-RELEASE.md).
+Aggressive CSS deletion and live app/device performance targets are not
+certified by local fixtures.

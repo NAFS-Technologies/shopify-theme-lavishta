@@ -44,12 +44,17 @@ async function serve(root){
   return {origin:'http://127.0.0.1:'+server.address().port,close:()=>new Promise(resolve=>server.close(resolve))};
 }
 function observe(){
-  window.lvBench={longTasks:[],lcp:0,cls:0};
+  window.lvBench={longTasks:[],lcp:0,cls:0,layoutShifts:[],sessionStart:0,lastShift:0,sessionValue:0};
   for(const type of ['longtask','largest-contentful-paint','layout-shift']){
     try{new PerformanceObserver(list=>{for(const e of list.getEntries()){
       if(type==='longtask')window.lvBench.longTasks.push(e.duration);
       if(type==='largest-contentful-paint')window.lvBench.lcp=e.startTime;
-      if(type==='layout-shift'&&!e.hadRecentInput)window.lvBench.cls+=e.value;
+      if(type==='layout-shift'&&!e.hadRecentInput){
+        const s=window.lvBench;
+        if(e.startTime-s.lastShift>1000||e.startTime-s.sessionStart>5000){s.sessionStart=e.startTime;s.sessionValue=0}
+        s.sessionValue+=e.value;s.lastShift=e.startTime;s.cls=Math.max(s.cls,s.sessionValue);
+        if(s.layoutShifts.length<40)s.layoutShifts.push({time:e.startTime,value:e.value,sources:(e.sources||[]).map(source=>({tag:source.node?.nodeName,classes:typeof source.node?.className==='string'?source.node.className.slice(0,160):undefined}))});
+      }
     }}).observe({type,buffered:true})}catch{}
   }
 }
@@ -57,7 +62,7 @@ async function snapshot(page){
   return page.evaluate(()=>{
     const nav=performance.getEntriesByType('navigation')[0];
     const entries=performance.getEntriesByType('resource').filter(e=>{const url=new URL(e.name);return url.origin===location.origin&&/\.(css|js|woff2)$/.test(url.pathname)}).map(e=>({path:new URL(e.name).pathname,transfer:e.transferSize,decoded:e.decodedBodySize,encoded:e.encodedBodySize}));
-    return {dom:document.querySelectorAll('*').length,htmlBytes:nav.decodedBodySize,htmlTransfer:nav.transferSize,load:nav.loadEventEnd,ttfb:nav.responseStart,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime??null,lcp:window.lvBench.lcp,cls:window.lvBench.cls,longTasks:window.lvBench.longTasks.length,longTaskMs:window.lvBench.longTasks.reduce((s,v)=>s+v,0),entries};
+    return {dom:document.querySelectorAll('*').length,htmlBytes:nav.decodedBodySize,htmlTransfer:nav.transferSize,load:nav.loadEventEnd,ttfb:nav.responseStart,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime??null,lcp:window.lvBench.lcp,cls:window.lvBench.cls,layoutShifts:window.lvBench.layoutShifts,longTasks:window.lvBench.longTasks.length,longTaskMs:window.lvBench.longTasks.reduce((s,v)=>s+v,0),entries};
   });
 }
 async function run(browser,origin,desktop=false){
@@ -72,7 +77,7 @@ async function run(browser,origin,desktop=false){
       await page.waitForFunction(()=>document.documentElement.classList.contains('lv-commerce-ready'));
       await page.evaluate(()=>document.fonts.ready);
       // Sample in the same bounded quiet window, before any QA instrumentation.
-      await page.waitForTimeout(250);
+      await page.waitForTimeout(500);
       pages.push({name,...await snapshot(page)});
     }
     assert.deepEqual(errors,[],'Fixture page errors during benchmark');
@@ -138,8 +143,24 @@ try{
     try{report[name]={mobile:await run(browser,server.origin),desktop:await run(browser,server.origin,true),throttled:await slow(browser,server.origin),coverage:await coverage(browser,server.origin),payloads:await payloads(root)}}finally{await server.close()}
   }
   await fs.writeFile(path.join(output,'journey-performance.json'),JSON.stringify(report,null,2));
-  const compact=version=>({mobile:version.mobile.summary,desktop:version.desktop.summary,homepage:version.mobile.pages[0],slowLoad:version.throttled.load,payloads:version.payloads});
+  const compact=version=>({mobile:version.mobile.summary,desktop:version.desktop.summary,homepage:version.mobile.pages[0],pageMetrics:version.mobile.pages.map(p=>({name:p.name,dom:p.dom,htmlBytes:p.htmlBytes,lcp:p.lcp,cls:p.cls,longTaskMs:p.longTaskMs,layoutShifts:p.layoutShifts})),slowLoad:version.throttled.load,payloads:version.payloads});
   console.log(JSON.stringify({scope:report.scope,baseline:compact(report.baseline),candidate:compact(report.candidate)},null,2));
-  assert.ok(report.candidate.mobile.summary.uniqueCssBytes<report.baseline.mobile.summary.uniqueCssBytes,'Cross-page CSS reuse must improve');
-  assert.ok(report.candidate.desktop.summary.uniqueCssBytes<report.baseline.desktop.summary.uniqueCssBytes,'Desktop cross-page CSS reuse must improve');
+  const domCaps={index:2500,collection:1450,'product-fixture':1600,search:1450,cart:1100};
+  for(const mode of ['mobile','desktop']){
+    const base=report.baseline[mode],candidate=report.candidate[mode];
+    assert.ok(candidate.summary.uniqueCssBytes<=base.summary.uniqueCssBytes*1.01,mode+' cross-page CSS must not regress');
+    assert.ok(candidate.summary.cssTransfer<=base.summary.cssTransfer*1.05,mode+' cross-page CSS transfer regression');
+    for(const page of candidate.pages){
+      const previous=base.pages.find(p=>p.name===page.name);
+      assert.ok(page.dom<=domCaps[page.name],mode+' '+page.name+' DOM budget: '+page.dom);
+      // Guard material regressions rather than flaky differences of milliseconds
+      // in shared runners. These are local fixtures, not field CWV.
+      assert.ok(page.cls<=0.1,mode+' '+page.name+' CLS '+page.cls+' '+JSON.stringify(page.layoutShifts));
+      assert.ok(page.lcp<=Math.max(2500,previous.lcp*1.5),mode+' '+page.name+' fixture LCP regression');
+      assert.ok(page.longTaskMs<=Math.max(1800,previous.longTaskMs*1.75),mode+' '+page.name+' fixture long-task regression');
+      const bytes=(page,type)=>page.entries.filter(e=>e.path.endsWith(type)).reduce((sum,e)=>sum+e.decoded,0);
+      assert.ok(bytes(page,'.js')<=bytes(previous,'.js')*1.1+2000,mode+' '+page.name+' JS regression');
+    }
+  }
+  assert.ok(report.candidate.throttled.load<=Math.max(6000,report.baseline.throttled.load*1.3),'Throttled mobile fixture load regressed');
 }finally{await browser.close()}

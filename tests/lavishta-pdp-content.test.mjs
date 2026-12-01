@@ -6,7 +6,9 @@ import { Liquid } from 'liquidjs';
 import { campaignActive } from '../assets/lavishta-refinement-model.js';
 
 const clean = (source) => source
-  .replace(/{%-?\s*(doc|schema|stylesheet)\s*-?%}[\s\S]*?{%-?\s*end\1\s*-?%}/g, '');
+  .replace(/{%-?\s*(doc|schema|stylesheet)\s*-?%}[\s\S]*?{%-?\s*end\1\s*-?%}/g, '')
+  .replace(/{%-?\s*form\s+[^%]*%-?}/g,'<form>')
+  .replace(/{%-?\s*endform\s*-?%}/g,'</form>');
 const fs = new Liquid().options.fs;
 const root = new URL('../', import.meta.url);
 const liquid = new Liquid({
