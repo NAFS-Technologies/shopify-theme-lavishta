@@ -35,21 +35,24 @@ function announce(message) {
 function refreshControls(scope = document) {
   for (const [kind, attribute] of [['wishlist', 'data-lv-save'], ['compare', 'data-lv-compare']]) {
     const handles = saved.read(kind);
+    const activeHandles = new Set(handles);
     scope.querySelectorAll(`[${attribute}]`).forEach((button) => {
-      const active = handles.includes(button.getAttribute(attribute));
-      button.setAttribute('aria-pressed', String(active));
-      button.classList.toggle('is-saved', active);
+      const active = activeHandles.has(button.getAttribute(attribute));
+      if (button.getAttribute('aria-pressed') !== String(active)) button.setAttribute('aria-pressed', String(active));
+      if (button.classList.contains('is-saved') !== active) button.classList.toggle('is-saved', active);
       if (!button.dataset.lvOriginalLabel) button.dataset.lvOriginalLabel = button.getAttribute('aria-label') || '';
       const original = button.dataset.lvOriginalLabel;
       if (kind === 'wishlist' && button.dataset.lvRemoveLabel) {
-        button.setAttribute('aria-label', active ? button.dataset.lvRemoveLabel : original);
+        const label = active ? button.dataset.lvRemoveLabel : original;
+        if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
       } else if (kind === 'wishlist' && original.startsWith('Save ')) {
-        button.setAttribute('aria-label', active ? original.replace(/^Save /, 'Remove ').replace(/ to wishlist$/, ' from wishlist') : original);
+        const label = active ? original.replace(/^Save /, 'Remove ').replace(/ to wishlist$/, ' from wishlist') : original;
+        if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
       }
     });
     document.querySelectorAll(`[data-lv-count="${kind}"]`).forEach((counter) => {
-      counter.textContent = String(handles.length);
-      counter.hidden = handles.length === 0;
+      if (counter.textContent !== String(handles.length)) counter.textContent = String(handles.length);
+      if (counter.hidden !== (handles.length === 0)) counter.hidden = handles.length === 0;
     });
   }
 }
@@ -877,22 +880,34 @@ if (mainContent) {
 document.addEventListener('shopify:cart:lines-update', (event) => {
   event.promise?.then(() => {
     clearTimeout(suggestionsTimer);
+    suggestionsController?.abort();
+    const controller = new AbortController();
+    suggestionsController = controller;
     suggestionsTimer = setTimeout(async () => {
-      suggestionsController?.abort();
-      suggestionsController = new AbortController();
-      const suggestions = document.querySelectorAll('[data-lv-cart-recommendations], [data-lv-cart-samples]');
-      await Promise.allSettled([...suggestions].map(async (section) => {
-        const id = section.dataset.lvCartRecommendations || section.dataset.lvCartSamples;
-        const url = new URL(location.pathname, location.origin);
-        url.searchParams.set('section_id', id);
-        const response = await fetch(url, { signal: suggestionsController.signal, credentials: 'same-origin', cache: 'no-store' });
-        if (!response.ok) return;
-        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
-        const replacement = html.querySelector(section.hasAttribute('data-lv-cart-samples') ? '[data-lv-cart-samples]' : '[data-lv-cart-recommendations]');
-        if (!section.isConnected) return;
-        if (replacement) { section.replaceWith(replacement); refreshControls(replacement); }
-        else section.hidden = true;
-      }));
+      const suggestions = [...document.querySelectorAll('[data-lv-cart-recommendations], [data-lv-cart-samples]')];
+      const sectionId = node => node.dataset.lvCartRecommendations || node.dataset.lvCartSamples;
+      const ids = [...new Set(suggestions.map(sectionId).filter(Boolean))];
+      // Shopify Section Rendering API supports up to five sections per request.
+      // Only refresh read-only suggestions, never retry or batch cart mutations.
+      for (let offset = 0; offset < ids.length && !controller.signal.aborted; offset += 5) {
+        const batch = ids.slice(offset, offset + 5);
+        try {
+          const url = new URL(location.pathname, location.origin);
+          url.searchParams.set('sections', batch.join(','));
+          const response = await fetch(url, { signal: controller.signal, credentials: 'same-origin', cache: 'no-store' });
+          if (!response.ok || controller.signal.aborted) continue;
+          const sections = await response.json();
+          if (controller.signal.aborted) return;
+          for (const section of suggestions) {
+            const id = sectionId(section);
+            if (!section.isConnected || !batch.includes(id) || typeof sections?.[id] !== 'string') continue;
+            const html = new DOMParser().parseFromString(sections[id], 'text/html');
+            const replacement = html.querySelector(section.hasAttribute('data-lv-cart-samples') ? '[data-lv-cart-samples]' : '[data-lv-cart-recommendations]');
+            if (replacement) { section.replaceWith(replacement); refreshControls(replacement); }
+            else section.hidden = true;
+          }
+        } catch { /* Keep the previous suggestions on a read failure. */ }
+      }
     }, 180);
   }).catch(() => {});
 });

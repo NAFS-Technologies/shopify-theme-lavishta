@@ -349,3 +349,23 @@ test('sample picker does not add another sample already in the current cart',asy
  let calls=0;const page=await mount(markup,{fetch:async()=>({ok:true,json:async()=>({items:[{product_id:11,variant_id:99,quantity:1}]})}),actions:{updateCart:async()=>{calls++;return{}},openCart:async()=>{}}});
  try{page.document.querySelector('[data-lv-bundle-add]').click();await tick();assert.equal(calls,0);assert.match(page.document.querySelector('[data-lv-bundle-error]').textContent,/already in your bag/);}finally{await page.dispose()}
 });
+
+
+test('confirmed cart updates batch read-only suggestion sections into one request', async () => {
+  const requests = [];
+  const markup = '<div data-lv-cart-recommendations="recommendations">Old picks</div><div data-lv-cart-samples="samples">Old samples</div>';
+  const page = await mount(markup, { fetch: async url => {
+    requests.push(new URL(url));
+    return { ok: true, json: async () => ({ recommendations: '<div data-lv-cart-recommendations="recommendations">New picks</div>', samples: '<div data-lv-cart-samples="samples">New samples</div>' }) };
+  } });
+  try {
+    const event = new page.window.Event('shopify:cart:lines-update');
+    event.promise = Promise.resolve({});
+    page.document.dispatchEvent(event);
+    await new Promise(resolve => setTimeout(resolve, 260));
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].searchParams.get('sections'), 'recommendations,samples');
+    assert.equal(page.document.querySelector('[data-lv-cart-recommendations]').textContent, 'New picks');
+    assert.equal(page.document.querySelector('[data-lv-cart-samples]').textContent, 'New samples');
+  } finally { await page.dispose(); }
+});
