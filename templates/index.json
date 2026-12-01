@@ -43,7 +43,6 @@
             "secondary_label": "",
             "secondary_link": "",
             "caption": "",
-            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
             "collection": "lavishta-skincare",
             "featured_product": "byoma-hydrating-milky-toner-150ml",
             "product_offset": 3,
@@ -62,7 +61,6 @@
             "secondary_label": "",
             "secondary_link": "",
             "caption": "",
-            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
             "collection": "lavishta-makeup",
             "featured_product": "sheglam-mauve-mood-palette",
             "product_offset": 6,
@@ -595,34 +593,18 @@
       }
     },
     "lv_video_edit": {
-      "type": "lv-home-shoppable-videos",
+      "type": "lv-vizup-reels",
       "blocks": {
-        "first": {
-          "type": "video",
+        "vizup_videos_videos_block_wYfdwB": {
+          "type": "shopify://apps/vizup-videos/blocks/videos-block/eaecaa7b-ab6b-40ae-8ddf-50daa867f3eb",
           "settings": {
-            "title": "Numbuzin No. 2 Deep Clean Fresh Cream Cleanser",
-            "video": "shopify://files/videos/lavishta-pilot-numbuzin-cleanser.mp4",
-            "product": "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml",
-            "captions": "",
-            "language": "en",
-            "transcript": "A product photo of Numbuzin No. 2 Deep Clean Fresh Cream Cleanser appears centered on screen. The clip is silent."
-          }
-        },
-        "second": {
-          "type": "video",
-          "settings": {
-            "title": "BYOMA Hydrating Milky Toner",
-            "video": "shopify://files/videos/lavishta-pilot-byoma-toner.mp4",
-            "product": "byoma-hydrating-milky-toner-150ml",
-            "captions": "",
-            "language": "en",
-            "transcript": "A product photo of BYOMA Hydrating Milky Toner appears centered on screen. The clip is silent."
+            "videoc_widget_id": "Lavishta makeup reels",
+            "custom_css": ""
           }
         }
       },
       "block_order": [
-        "first",
-        "second"
+        "vizup_videos_videos_block_wYfdwB"
       ],
       "settings": {
         "heading": "Watch & shop",

@@ -24,7 +24,7 @@ function createFixture(t) {
   return { window, transition, finished, send, input };
 }
 
-function tapThroughSnapshot(t, { window, send }, hit) {
+function tapThroughSnapshot(t, { window, send }, hit, { clickTarget, nativeClick = true } = {}) {
   const { document } = window;
   const listeners = t.mock.method(document, 'addEventListener');
   document.elementFromPoint = () => hit;
@@ -39,12 +39,13 @@ function tapThroughSnapshot(t, { window, send }, hit) {
     clientY: 20,
   };
   send('pagereveal');
-  // jsdom cannot generate trusted pointer events. Dispatch the three capture
-  // callbacks in the order reported by Chromium for a tap on the snapshot.
-  for (const type of ['pointerdown', 'pointerup', 'click']) {
+  // jsdom cannot generate trusted pointer events. Invoke the capture callbacks
+  // in the order Chromium reports them for a tap on the snapshot.
+  for (const type of nativeClick ? ['pointerdown', 'pointerup', 'click'] : ['pointerdown', 'pointerup']) {
     for (const { arguments: [name, callback, options] } of listeners.mock.calls) {
       if (name === type && options?.signal && !options.signal.aborted) {
-        callback(type === 'pointerup' ? { ...event, target: hit } : event);
+        const target = type === 'pointerup' ? hit : type === 'click' ? clickTarget ?? event.target : event.target;
+        callback({ ...event, target });
       }
     }
   }
@@ -101,4 +102,28 @@ test('an incoming transition does not replay a tap on an unavailable shade', (t)
   tapThroughSnapshot(t, fixture, document.querySelector('label span'));
   assert.equal(input.checked, false);
   assert.equal(fixture.transition.skips, 1);
+});
+
+test('the gallery image opens even when a touch on the snapshot has no native click', async (t) => {
+  const fixture = createFixture(t);
+  const { document } = fixture.window;
+  document.body.innerHTML = '<slideshow-slide data-lv-zoom-opener><img alt="Lipstick"></slideshow-slide>';
+  const image = document.querySelector('img');
+  const open = t.mock.fn();
+  image.parentElement.addEventListener('click', open);
+  tapThroughSnapshot(t, fixture, image, { nativeClick: false });
+  await new Promise(resolve => fixture.window.setTimeout(resolve, 0));
+  assert.equal(open.mock.callCount(), 1);
+});
+
+test('a click retargeted to body opens zoom once and cancels the fallback', async (t) => {
+  const fixture = createFixture(t);
+  const { document } = fixture.window;
+  document.body.innerHTML = '<button data-lv-zoom-opener>Zoom</button>';
+  const button = document.querySelector('button');
+  const open = t.mock.fn();
+  button.addEventListener('click', open);
+  tapThroughSnapshot(t, fixture, button, { clickTarget: document.body });
+  await new Promise(resolve => fixture.window.setTimeout(resolve, 0));
+  assert.equal(open.mock.callCount(), 1);
 });

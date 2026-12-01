@@ -22,8 +22,11 @@ test('retail homepage places browsing and products first and preserves configure
  const firstTab=t.sections.discover.blocks[t.sections.discover.block_order[0]];
  assert.equal(firstTab.settings.collection,'lavishta-new-arrivals');
  assert.ok(t.order.length < 25, 'Shopify editor must have room to add a homepage section');
- assert.equal(t.sections.lv_video_edit.type,'lv-home-shoppable-videos');
- assert.ok(t.sections.lv_video_edit.block_order.every(id=>t.sections.lv_video_edit.blocks[id].settings.video));
+ const videoSection=t.sections.lv_video_edit;
+ const videoBlock=videoSection.blocks[videoSection.block_order[0]];
+ assert.equal(videoSection.type,'lv-vizup-reels');
+ assert.match(videoBlock.type,/^shopify:\/\/apps\/vizup-videos\/blocks\/videos-block\//);
+ assert.equal(videoBlock.settings.videoc_widget_id,'Lavishta makeup reels');
  const edit=t.sections.lv_shoppable_edit;
  assert.equal(edit.type,'lv-shoppable-image');
  assert.ok(edit.settings.image);

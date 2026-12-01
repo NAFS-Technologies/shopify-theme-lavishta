@@ -9,7 +9,7 @@
 
   const idleCallback = typeof requestIdleCallback === 'function' ? requestIdleCallback : setTimeout;
   const transitionControls = [
-    'button[data-lv-zoom-opener]',
+    '[data-lv-zoom-opener]',
     'button[on\\:click="#filters-drawer/open"]',
     'button[on\\:click="#cart-drawer/toggle"]',
     'button[on\\:click="#search-modal/showDialog"]',
@@ -134,9 +134,11 @@
     const options = { capture: true, signal: controller.signal };
     const release = () => {
       clearTimeout(timeout);
+      clearTimeout(zoomFallback);
       controller.abort();
     };
     const timeout = setTimeout(release, 600);
+    let zoomFallback;
     /** @type {HTMLElement | undefined} */
     let control;
 
@@ -153,7 +155,18 @@
           shade.control?.matches('input[type="radio"]:enabled:not([aria-disabled="true"])')) {
         return shade;
       }
-      return hit?.closest(`:is(${transitionControls}):enabled:not([aria-disabled="true"])`);
+      return hit?.closest(`:is(${transitionControls}):is(:enabled, [data-lv-zoom-opener]:not(:disabled)):not([aria-disabled="true"])`);
+    };
+    const activate = () => {
+      release();
+      if (!control?.isConnected || control !== controlAt(start)) return;
+      if (control instanceof HTMLLabelElement) {
+        control.control?.focus({ preventScroll: true });
+        control.click();
+      } else {
+        control.focus({ preventScroll: true });
+        if (control instanceof HTMLButtonElement || control.hasAttribute('data-lv-zoom-opener')) control.click();
+      }
     };
 
     // Hit testing returns to the page after the transition skips, but the browser
@@ -169,19 +182,17 @@
         return;
       }
       control = hit;
+      // A touch that began on the snapshot can end without a native click.
+      if (start.pointerType === 'touch' && control.hasAttribute('data-lv-zoom-opener')) {
+        zoomFallback = setTimeout(activate, 0);
+      }
     }, options);
     document.addEventListener('click', (event) => {
-      if (!samePointer(event)) return;
+      if (!event.isTrusted || !stayedInPlace(event)) return;
       release();
-      if (event.target === document.documentElement && !event.defaultPrevented &&
-          control?.isConnected && stayedInPlace(event) && control === controlAt(event)) {
-        if (control instanceof HTMLLabelElement) {
-          control.control?.focus({ preventScroll: true });
-          control.click();
-        } else {
-          control.focus({ preventScroll: true });
-          if (control instanceof HTMLButtonElement) control.click();
-        }
+      if (!event.defaultPrevented && (event.target === document.documentElement || event.target === document.body) &&
+          control === controlAt(event)) {
+        activate();
       }
     }, options);
     for (const name of ['pointerdown', 'pointercancel', 'keydown', 'contextmenu']) {

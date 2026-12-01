@@ -117,6 +117,10 @@ body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero
   mix-blend-mode: normal;
 }
 
+body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-slide:not(.lv-v6-slide--artwork) .lv-v6-hero-art {
+  background: radial-gradient(ellipse at 75% 42%, #f1e4eb, #ad8099 85%);
+}
+
 body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-slide:not(.lv-v6-slide--artwork) .lv-v6-hero-image {
   position: absolute;
   inset-inline-end: 0;

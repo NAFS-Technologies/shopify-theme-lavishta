@@ -1,0 +1,36 @@
+{% if section.blocks.size > 0 or request.design_mode %}
+  <section class="lv-container lv-vizup-reels"{% if section.settings.heading != blank %} aria-labelledby="lv-reels-{{ section.id }}"{% endif %}>
+    {% if section.settings.heading != blank or section.settings.show_lookbook %}
+      <header class="lv-section-heading">
+        {% if section.settings.heading != blank %}
+          <h2 class="lv-heading" id="lv-reels-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+        {% endif %}
+        {% if section.settings.show_lookbook %}{% render 'lv-lookbook-link', class: 'lv-text-link' %}{% endif %}
+      </header>
+    {% endif %}
+    {% content_for 'blocks' %}
+  </section>
+{% endif %}
+
+{% stylesheet %}
+  .lv-vizup-reels {
+    padding-block: clamp(32px, 4vw, 64px);
+  }
+
+  .lv-vizup-reels .lv-section-heading {
+    align-items: baseline;
+    margin-block-end: 20px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Lavishta shoppable reels",
+  "blocks": [{ "type": "@app" }],
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Watch & shop" },
+    { "type": "checkbox", "id": "show_lookbook", "label": "Show lookbook link", "default": true }
+  ],
+  "presets": [{ "name": "Lavishta shoppable reels" }]
+}
+{% endschema %}

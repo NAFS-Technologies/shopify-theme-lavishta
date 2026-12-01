@@ -41,7 +41,7 @@
         {% for block in section.blocks limit: visible_slides %}
           {% liquid
             assign selected_collection = block.settings.collection
-            assign art = block.settings.image | default: selected_collection.image
+            assign art = block.settings.image | default: block.settings.featured_product.featured_image | default: selected_collection.image
             assign hero_product = nil
             assign needs_hero_product = false
             if art == blank
@@ -129,7 +129,7 @@
               <button type="button" data-lv-hero-go="{{ forloop.index0 }}" aria-label="{{ forloop.index }}: {{ block.settings.heading | escape }}" aria-controls="lv-hero-track-{{ section.id }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
                 <span></span>
                 {% if immersive_layout %}
-                  {% assign thumb = block.settings.image | default: block.settings.mobile_image | default: block.settings.collection.image | default: block.settings.collection.products.first.featured_image %}
+                  {% assign thumb = block.settings.image | default: block.settings.mobile_image | default: block.settings.featured_product.featured_image | default: block.settings.collection.image | default: block.settings.collection.products.first.featured_image %}
                   {% if thumb != blank %}
                     {{ thumb | image_url: width: 128 | image_tag: widths: '64, 96, 128', sizes: '64px', loading: 'lazy', decoding: 'async', alt: '', class: 'lv-home-hero__thumb' }}
                   {% endif %}
