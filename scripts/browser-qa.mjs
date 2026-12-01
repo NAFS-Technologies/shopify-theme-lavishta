@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, webkit, devices } from 'playwright';
+import { commonStyles, commonBundle, compactCss } from './build-style-bundle.mjs';
 const root=path.resolve(import.meta.dirname,'..'), output=path.join(root,'preview','browser-report');
 await fs.mkdir(output,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.woff2':'font/woff2'};
@@ -78,6 +79,53 @@ try{
  for(const name of ['index','product-fixture','cart'])for(const width of [320,360,430,480])await record(name,width);
  for(const width of [320,390,1440])await record('lookbook',width);
  async function interaction(name,fn){try{await fn();report.interactions.push({name,passed:true})}catch(error){report.interactions.push({name,passed:false,message:error.message});report.failures.push(name+': '+error.message+(error.stack?.split('\n').find(line=>line.includes('browser-qa.mjs'))?.trim()||''))}}
+ // Verify browser-parsed CSS rules, in their original order, before checking
+ // representative fixture layouts against the original unbundled CSS.
+ await interaction('Common stylesheet preserves the original CSSOM cascade', async()=>{
+  await open('index',390);
+  const rules = await page.evaluate(async ({commonStyles,commonBundle})=>{
+   const parse = async name => {
+    const response = await fetch('/assets/'+name);
+    if(!response.ok) throw new Error(name+' could not be loaded');
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(await response.text());
+    return [...sheet.cssRules].map(rule=>rule.cssText);
+   };
+   return {original:(await Promise.all(commonStyles.map(parse))).flat(),bundle:await parse(commonBundle)};
+  },{commonStyles,commonBundle});
+  assert.equal(rules.bundle.length,rules.original.length,'CSS rule count');
+  for(let i=0;i<rules.original.length;i++) assert.equal(compactCss(rules.bundle[i]),compactCss(rules.original[i]),'CSSOM rule '+i);
+ });
+ await interaction('Original and bundled CSS preserve mobile and desktop layout',async()=>{
+  for(const name of ['index','product-fixture','collection','cart','search']){
+   for(const width of [390,1440]){
+    await open(name,width,width<750?844:900);
+    await page.evaluate(()=>document.fonts.ready);
+    const snapshot = ()=>page.evaluate(()=>{
+     const props=['display','position','fontFamily','fontSize','fontWeight','lineHeight','color','backgroundColor','borderRadius','padding','margin','opacity','visibility','transform'];
+     return [...document.querySelectorAll('body, body *')].filter(el=>el.getClientRects().length&&!el.closest('[hidden]')).map(el=>{
+      const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
+      return [el.tagName,...['x','y','width','height'].map(k=>Math.round(rect[k]*100)/100),...props.map(key=>style[key])];
+     });
+    });
+    const bundled=await snapshot();
+    await page.screenshot({path:path.join(output,'parity-'+name+'-'+width+'-bundle.png'),animations:'disabled'});
+    await page.evaluate(async ({commonStyles,commonBundle})=>{
+     const original=document.querySelector('link[href="/assets/'+commonBundle+'"]');
+     if(!original)throw new Error('Missing common bundle');
+     await Promise.all(commonStyles.map(name=>new Promise((resolve,reject)=>{
+      const link=document.createElement('link');link.rel='stylesheet';link.href='/assets/'+name;
+      link.onload=resolve;link.onerror=reject;original.before(link);
+     })));
+     original.remove();
+     await document.fonts.ready;
+    },{commonStyles,commonBundle});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert.deepEqual(await snapshot(),bundled,name+' '+width+' computed visual parity');
+    await page.screenshot({path:path.join(output,'parity-'+name+'-'+width+'-original.png'),animations:'disabled'});
+   }
+  }
+ });
  await interaction('Lookbook split cover, product mosaic and featured quick view',async()=>{
   await open('lookbook',1440,960);
   const desktopCover=await page.locator('.lv-lookbook__cover').boundingBox();

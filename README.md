@@ -96,3 +96,7 @@ WooCommerce migration remains a separate operation. This repository contains no 
 Baseline: `c531fd5` (repository main before customization), Horizon 4.5.0. The original [license](LICENSE.md) is retained. This derivative is for Lavishta's own Shopify store under a merchant services engagement, not a marketplace theme product.
 
 See [ASSETS.md](docs/ASSETS.md) for the bundled original decorative image and generation prompt. Product photography comes from the merchant's catalog.
+
+### Stylesheet performance
+
+The storefront loads `assets/lavishta-common.bundle.css` in place of the ten common source stylesheets. Route-specific CSS retains its original order, and the password and gift-card layouts retain their original assets. Edit the source stylesheets, run `npm run build:styles`, and commit the generated bundle. `npm run check` rejects a stale bundle. Browser QA compares the original and bundled CSSOM and representative mobile/desktop fixture layouts. No merchant setup changes are needed.
