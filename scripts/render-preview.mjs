@@ -190,7 +190,19 @@ function normalizeResources(definitions, input, context) {
     const value = values[def.id];
     switch (def.type) {
       case 'collection': values[def.id]=context.collections.all; break;
-      case 'product': values[def.id]=catalog[0] || null; break;
+      case 'product': {
+        // Keep configured product identity distinct from the generic PDP.
+        // An unresolved real handle must not be mistaken for the current item.
+        if (!catalog.length) { values[def.id]=null; break; }
+        if (value?.id) { values[def.id]=value; break; }
+        const named=catalog.find(item=>item.handle===value);
+        if(named){values[def.id]=named;break}
+        let hash=0;
+        for(const char of String(value))hash=(hash*31+char.charCodeAt(0))>>>0;
+        const sample=catalog[hash%catalog.length];
+        values[def.id]={...sample,id:100000+hash,handle:String(value)};
+        break;
+      }
       case 'product_list': values[def.id]=catalog.slice(0,Math.min(Array.isArray(value)?value.length:1,3)); break;
       case 'image_picker': values[def.id]=value?.src ? value : catalog[0]?.featured_image || null; break;
       case 'link_list': values[def.id]={links:[]}; break;
@@ -349,7 +361,7 @@ const summary = await renderFixture('lv-beauty-summary', { ...productContext, bl
 const pdpTitle=await renderFixture('lv-pdp-title',{...productContext,block:{id:'qa-title',settings:{}}});
 // Render the actual native product-information layout, with clearly labelled
 // local media and purchase controls rather than a live Shopify variant/cart session.
-const qaGallery = `<div class="qa-pdp-gallery"><img src="${products[0].featured_image.src}" alt="QA fixture product" style="display:block;width:100%;max-height:520px;object-fit:contain"></div>`;
+const qaGallery = `<div class="qa-pdp-gallery"><img src="${products[0].featured_image.src}" alt="QA fixture product" width="640" height="640" style="display:block;width:100%;height:auto;max-height:520px;object-fit:contain"></div>`;
 const countdown = await renderFixture('lv-pdp-sale-countdown', { ...productContext, block: { id: 'qa-countdown', settings: {} } });
 const qaDetails = `<div class="product-details"><div class="group-block" style="width:100%;min-width:0"><p class="lv-product-brand">${escape(products[0].vendor)}</p>${pdpTitle}<p class="qa-product-price">৳1,200 <small>QA price</small></p>${countdown}<div class="qa-product-actions"><button class="lv-button" type="button" disabled>QA add to bag</button></div>${summary}<p class="qa-note">Local visual fixture. Native purchase and media controls require a connected Shopify theme.</p></div></div>`;
 const productTemplate = await json('templates/product.json');
@@ -361,6 +373,14 @@ for (const id of ['lv_product_information_tabs', 'lv_product_highlights', 'lv_pr
   pdpEditorial += await renderSection(id, productTemplate.sections[id], productContext);
 }
 await savePage('product-fixture.html', productBody + pdpEditorial, productContext, 'Product details and curated set');
+const ingredientConfig=productTemplate.sections.lv_product_ingredient_carousel;
+const normalizedIngredient=await normalizeSection('qa-product-ingredient-specific',ingredientConfig,productContext);
+const specificProduct={...fixtureProduct,id:normalizedIngredient.settings.product.id,handle:normalizedIngredient.settings.product.handle};
+const specificContext={...productContext,product:specificProduct,closest:{product:specificProduct}};
+await savePage('product-ingredients-specific.html',await renderSection('qa-product-ingredient-specific',ingredientConfig,specificContext),specificContext,'Product-specific ingredient artwork');
+const noIngredient={...fixtureProduct,metafields:{lavishta:{}}};
+const noIngredientContext={...productContext,product:noIngredient,closest:{product:noIngredient}};
+await savePage('product-ingredients-empty.html',await renderSection('qa-product-ingredient-empty',ingredientConfig,noIngredientContext),noIngredientContext,'Product without ingredient profiles');
 const compareImagesData = {
   type: 'lv-compare-explore',
   settings: { heading: 'Compare two photographs', description: '<p>Drag the control to compare the sample images.</p>' },

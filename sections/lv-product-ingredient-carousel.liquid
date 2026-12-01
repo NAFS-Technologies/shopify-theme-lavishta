@@ -7,7 +7,7 @@
   assign slide_count = 0
 %}
 {% capture slides %}
-  {% if section.settings.product.id == product.id %}
+  {% if section.settings.product.id != blank and section.settings.product.id == product.id %}
     {% for block in section.blocks %}
       {% if block.settings.heading != blank and block.settings.image != blank %}
         {% render 'lv-ingredient-feature-slide', heading: block.settings.heading, image: block.settings.image, description: block.settings.description, preserve_artwork: block.settings.preserve_artwork, editor_attributes: block.shopify_attributes %}

@@ -36,3 +36,14 @@ document.addEventListener('shopify:section:load', updateDeadlines);
 document.addEventListener('shopify:section:unload', () => queueMicrotask(updateDeadlines));
 document.addEventListener('visibilitychange', updateDeadlines);
 window.addEventListener('pageshow', updateDeadlines);
+// Variant/section morphs may add a new countdown after the module loaded.
+// Observe only actual countdown insertions/removals, never its own text ticks.
+if (typeof MutationObserver === 'function') {
+  let queued=false;
+  const containsDeadline=node=>node.nodeType===1&&(node.matches('[data-lv-deadline]')||node.querySelector('[data-lv-deadline]'));
+  new MutationObserver(records=>{
+    if(queued||!records.some(record=>[...record.addedNodes,...record.removedNodes].some(containsDeadline)))return;
+    queued=true;
+    queueMicrotask(()=>{queued=false;updateDeadlines()});
+  }).observe(document.getElementById('MainContent')||document.body,{childList:true,subtree:true});
+}

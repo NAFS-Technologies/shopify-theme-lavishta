@@ -359,6 +359,14 @@ try{
   assert.equal(await facts.count(),0);
   assert.ok(await page.locator('.lv-beauty-details .lv-detail').count()>0);
  });
+ await interaction('product-specific ingredient artwork and empty profiles stay isolated',async()=>{
+  for(const width of [390,1440]){
+   await open('product-ingredients-specific',width);
+   assert.equal(await page.locator('[data-ingredient-track] > li').count(),2);
+   await open('product-ingredients-empty',width);
+   assert.equal(await page.locator('[data-ingredient-track]').count(),0);
+  }
+ });
  await interaction('product editorial tabs, ingredient carousel and expiring offer at mobile and desktop sizes',async()=>{
   for(const width of [390,1440]){
    await open('product-fixture',width);
