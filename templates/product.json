@@ -384,6 +384,23 @@
         "ingredient_note": "Refer to the ingredient list on your product packaging for the most current information."
       }
     },
+    "lv_product_reels": {
+      "type": "lv-vizup-reels",
+      "blocks": {
+        "vizup_product_videos": {
+          "type": "shopify://apps/vizup-videos/blocks/videos-block/eaecaa7b-ab6b-40ae-8ddf-50daa867f3eb",
+          "settings": {
+            "videoc_widget_id": "",
+            "custom_css": ""
+          }
+        }
+      },
+      "block_order": ["vizup_product_videos"],
+      "settings": {
+        "heading": "See it in action",
+        "show_lookbook": false
+      }
+    },
     "lv_product_information_tabs": {
       "type": "lv-product-information-tabs",
       "blocks": {
@@ -995,6 +1012,7 @@
   "order": [
     "main",
     "beauty_details",
+    "lv_product_reels",
     "lv_product_information_tabs",
     "lv_product_highlights",
     "lv_compare_explore",

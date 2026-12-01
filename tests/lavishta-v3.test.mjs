@@ -18,6 +18,10 @@ test('PDP prioritizes purchase and retains merchant metadata, reviews and native
  assert.equal(p.blocks.lv_beauty_facts.settings.show_ingredients,false);
  assert.ok(p.blocks.buy_buttons_eYQEYi.blocks['add-to-cart']);assert.ok(p.blocks.buy_buttons_eYQEYi.blocks['accelerated-checkout']);
  assert.ok(t.sections.lv_product_apps);assert.notEqual(t.sections.lv_complementary.disabled,true);
+ const reels=t.sections.lv_product_reels;
+ assert.ok(t.order.indexOf('beauty_details') < t.order.indexOf('lv_product_reels'));
+ assert.match(reels.blocks[reels.block_order[0]].type,/^shopify:\/\/apps\/vizup-videos\/blocks\/videos-block\//);
+ assert.equal(reels.blocks[reels.block_order[0]].settings.videoc_widget_id,'');
  const details=await read('sections/lv-beauty-details.liquid');for(const key of ['skin_types','concerns','key_ingredients','ingredients','how_to_use'])assert.ok(details.includes('beauty.'+key+'.value'));
 });
 test('native catalog remains authoritative and compact BDT formatting is currency-scoped',async()=>{

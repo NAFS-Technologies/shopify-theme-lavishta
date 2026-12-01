@@ -1,5 +1,5 @@
 {% if section.blocks.size > 0 or request.design_mode %}
-  <section class="lv-container lv-vizup-reels"{% if section.settings.heading != blank %} aria-labelledby="lv-reels-{{ section.id }}"{% endif %}>
+  <section class="lv-container lv-vizup-reels{% if request.page_type == 'product' and request.design_mode == false %} lv-vizup-reels--product{% endif %}"{% if section.settings.heading != blank %} aria-labelledby="lv-reels-{{ section.id }}"{% endif %}>
     {% if section.settings.heading != blank or section.settings.show_lookbook %}
       <header class="lv-section-heading">
         {% if section.settings.heading != blank %}
@@ -20,6 +20,19 @@
   .lv-vizup-reels .lv-section-heading {
     align-items: baseline;
     margin-block-end: 20px;
+  }
+
+  /* Leave the app block available to lazy-load even before it has a matching video. */
+  .lv-vizup-reels--product:not(:has(.viz-video-thumbnail)) {
+    padding-block: 0;
+  }
+
+  .lv-vizup-reels--product:not(:has(.viz-video-thumbnail)) .lv-section-heading {
+    display: none;
+  }
+
+  .lv-vizup-reels--product:not(:has(.viz-video-thumbnail)) .vizup-app {
+    min-height: 0 !important;
   }
 {% endstylesheet %}
 
