@@ -446,7 +446,7 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
     background: rgb(0 0 0 / .72);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 220ms ease, visibility 220ms allow-discrete;
+    transition: opacity 300ms ease-in-out, visibility 300ms allow-discrete;
     visibility: hidden;
   }
 
@@ -461,6 +461,23 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
     pointer-events: none;
     visibility: visible;
   }
+}
+
+@media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+  html.lv-js:not(.shopify-design-mode) body.lv-purevea[data-lv-motion='true'] .lv-nav-disclosure[open] :is(
+    .lv-mega-shop > .lv-mega-features,
+    .lv-mega-features--collections > .lv-mega-tile
+  ):not(:focus-within) {
+    --lv-store-reveal-opacity: 0;
+    --lv-store-reveal-y: 0px;
+    --lv-store-reveal-x: var(--lv-mega-reveal-x, 30px);
+    animation: lv-store-reveal 1s ease var(--lv-mega-reveal-delay, 0ms) both;
+  }
+
+  .lv-mega-features:dir(rtl) { --lv-mega-reveal-x: -30px; }
+  body[data-lv-motion-style='fade'] .lv-mega-features { --lv-mega-reveal-x: 0px; }
+  .lv-mega-features--collections > :nth-child(2) { --lv-mega-reveal-delay: 100ms; }
+  .lv-mega-features--collections > :nth-child(3) { --lv-mega-reveal-delay: 200ms; }
 }
 
 body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-page-navigation) .lv-mega-tile {
@@ -617,8 +634,6 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation {
-  --sm-motion: 320ms;
-  --sm-ease: cubic-bezier(.22, .68, 0, 1);
   --lv-sm-gutter: 24px;
   --lv-ink: var(--lv-store-ink);
   --lv-muted: var(--lv-store-muted);
@@ -694,6 +709,7 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-back .lv-icon
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-scroll {
   padding: 0 max(var(--lv-sm-gutter), env(safe-area-inset-right)) 20px max(var(--lv-sm-gutter), env(safe-area-inset-left));
+  overflow-x: hidden;
   scrollbar-width: none;
   touch-action: pan-x pan-y;
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
-import { sameMediaOrder } from '../assets/lavishta-shopping-model.js';
+import { pointFromCenter, sameMediaOrder } from '../assets/lavishta-shopping-model.js';
 
 const source = (await readFile(new URL('../assets/media-gallery.js', import.meta.url), 'utf8'))
   .replace(/^import .*;$/gm, '')
@@ -108,4 +108,45 @@ test('a deferred variant swap keeps the same photo focused after the fullscreen 
   await replacement;
   assert.equal(lead(), 'new');
   assert.equal(document.activeElement.getAttribute('aria-label'), 'Zoom media 3');
+});
+
+test('a gallery swipe cannot turn the next touch into a double-tap zoom', async (t) => {
+  const dom = new JSDOM(
+    '<dialog class="lv-gallery-viewer" open><drag-zoom-wrapper><img></drag-zoom-wrapper></dialog>',
+    { pretendToBeVisual: true, runScripts: 'outside-only' }
+  );
+  t.after(() => dom.window.close());
+  const { window } = dom;
+  Object.assign(window, {
+    Component: class extends window.HTMLElement {
+      connectedCallback() { this.refs = { image: this.querySelector('img') }; }
+      disconnectedCallback() {}
+    },
+    ResizeObserver: class { observe() {} disconnect() {} },
+    DialogCloseEvent: { eventName: 'dialog:close' },
+    preventDefault: (event) => event.preventDefault(),
+    pointFromCenter,
+  });
+  const dragZoom = (await readFile(new URL('../assets/drag-zoom-wrapper.js', import.meta.url), 'utf8'))
+    .replace(/^import .*;$/gm, '')
+    .replace('export class DragZoomWrapper', 'class DragZoomWrapper');
+  window.eval(dragZoom);
+  const wrapper = window.document.querySelector('drag-zoom-wrapper');
+  const touch = (type, x) => wrapper.dispatchEvent(new window.TouchEvent(type, {
+    touches: type === 'touchend' ? [] : [{ clientX: x, clientY: 100 }],
+  }));
+  const render = () => new Promise((resolve) => window.requestAnimationFrame(resolve));
+
+  touch('touchstart', 180);
+  touch('touchmove', 100);
+  touch('touchend');
+  touch('touchstart', 180);
+  touch('touchend');
+  await render();
+  assert.equal(wrapper.hasAttribute('data-zoomed'), false);
+
+  touch('touchstart', 180);
+  touch('touchend');
+  await render();
+  assert.equal(wrapper.hasAttribute('data-zoomed'), true);
 });

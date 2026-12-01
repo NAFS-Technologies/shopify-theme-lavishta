@@ -174,7 +174,7 @@
     "palette_secondary_button_border": "#F4F1F3",
     "palette_secondary_button_text": "{{ settings.color_palette.foreground }}",
     "lv_quick_view_layout": "drawer",
-    "lv_card_rollover_motion": "slide-left",
+    "lv_card_rollover_motion": "fade",
     "lv_card_sale_ribbon": true,
     "type_letter_spacing_h4": "heading-tight",
     "type_letter_spacing_h5": "heading-tight",

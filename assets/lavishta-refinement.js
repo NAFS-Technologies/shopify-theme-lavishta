@@ -125,6 +125,17 @@ function observeStorefrontReveals() {
     });
   });
 
+  document.addEventListener('lavishta:filter-results-rendered', ({ detail: cards }) => {
+    if (!motionEnabled()) return;
+    for (const card of cards) {
+      revealed.delete(card);
+      clear(card);
+      if (observed.has(card)) continue;
+      observed.add(card);
+      intersections.observe(card);
+    }
+  });
+
   function sync() {
     intersections?.disconnect();
     observed.clear();

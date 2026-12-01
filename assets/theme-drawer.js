@@ -363,8 +363,6 @@ export class ThemeDrawer extends Component {
     this.removeAttribute('open');
     this.dispatchEvent(new DrawerCloseEvent());
 
-    unlockScroll(panel);
-
     if (panel.open) {
       // Cancel any in-progress open animation before starting the close.
       panel.classList.remove('theme-drawer__dialog--opening', 'theme-drawer__dialog--opening-inline-start');
@@ -375,6 +373,7 @@ export class ThemeDrawer extends Component {
     }
 
     panel.close();
+    unlockScroll(panel);
     this.style.removeProperty('--drawer-stack-order');
 
     if (!document.querySelector('theme-drawer[open]')) {

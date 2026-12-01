@@ -10,7 +10,6 @@
   background: var(--lv-card-media-surface, var(--lv-product-surface, #f5f0ec));
   opacity: 0;
   pointer-events: none;
-  transition: opacity 220ms ease-out;
 }
 
 .lv-card-rollover img {
@@ -28,11 +27,11 @@
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  body.lv-v6 .lv-retail-native-card .card-gallery:not(:has(.lv-card-rollover)) .product-media__image {
+  body.lv-v6:not(.lv-purevea) .lv-retail-native-card .card-gallery:not(:has(.lv-card-rollover)) .product-media__image {
     transition: scale 240ms ease-out;
   }
 
-  body.lv-v6 .lv-retail-native-card .card-gallery:not(:has(.lv-card-rollover)):hover .product-media__image {
+  body.lv-v6:not(.lv-purevea) .lv-retail-native-card .card-gallery:not(:has(.lv-card-rollover)):hover .product-media__image {
     scale: 1.035;
   }
 }
@@ -169,7 +168,6 @@ results-list[data-lv-filter-error] .lv-results-retry {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lv-card-rollover,
   body.lv-v6:not(.lv-purevea) .lv-page-catalog-results .lv-retail-native-card[data-lv-card-layout='standard'] .lv-v6-native-action {
     transition: none;
   }

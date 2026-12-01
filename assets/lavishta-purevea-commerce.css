@@ -799,19 +799,53 @@ body.lv-purevea #cart-drawer .lv-page-bag-drawer::backdrop {
 }
 
 body.lv-purevea #cart-drawer .theme-drawer__dialog--opening {
-  animation: lv-cart-slide-in 380ms cubic-bezier(.22,.61,.36,1) both;
+  animation: lv-cart-slide-in 300ms ease-in-out both;
 }
 
 body.lv-purevea #cart-drawer .theme-drawer__dialog--closing {
-  animation: lv-cart-slide-in 300ms cubic-bezier(.22,.61,.36,1) reverse both;
+  animation: lv-cart-slide-in 300ms ease-in-out reverse both;
 }
 
 body.lv-purevea #cart-drawer .theme-drawer__dialog--opening::backdrop {
-  animation: lv-cart-backdrop 380ms ease both;
+  animation: lv-cart-backdrop 150ms linear both;
 }
 
 body.lv-purevea #cart-drawer .theme-drawer__dialog--closing::backdrop {
-  animation: lv-cart-backdrop 300ms ease reverse both;
+  animation: lv-cart-backdrop 150ms linear reverse both;
+}
+
+@supports (transition-behavior: allow-discrete) {
+  /* An interrupted entry reverses from its current position. */
+  body.lv-purevea #cart-drawer .lv-page-bag-drawer {
+    animation: none;
+    transition: translate 300ms ease-in-out;
+  }
+
+  body.lv-purevea #cart-drawer .lv-page-bag-drawer::backdrop {
+    animation: none;
+    opacity: 1;
+    transition: opacity 150ms linear;
+  }
+
+  body.lv-purevea #cart-drawer .lv-page-bag-drawer.theme-drawer__dialog--closing {
+    translate: var(--lv-cart-drawer-slide) 0;
+  }
+
+  body.lv-purevea #cart-drawer .lv-page-bag-drawer.theme-drawer__dialog--closing::backdrop { opacity: 0; }
+
+  @starting-style {
+    body.lv-purevea #cart-drawer .lv-page-bag-drawer.theme-drawer__dialog--opening[open] {
+      translate: var(--lv-cart-drawer-slide) 0;
+    }
+
+    body.lv-purevea #cart-drawer .lv-page-bag-drawer.theme-drawer__dialog--opening[open]::backdrop { opacity: 0; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body.lv-purevea #cart-drawer .cart-items__table-row:not(.adding, .removing) {
+    transition: opacity 150ms linear;
+  }
 }
 
 @keyframes lv-cart-slide-in {
@@ -973,9 +1007,10 @@ body.lv-purevea #cart-drawer .lv-page-drawer-summary-heading a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.lv-purevea #cart-drawer :is(.theme-drawer__dialog--opening, .theme-drawer__dialog--closing),
-  body.lv-purevea #cart-drawer :is(.theme-drawer__dialog--opening, .theme-drawer__dialog--closing)::backdrop {
-    animation-duration: 1ms;
+  body.lv-purevea #cart-drawer .lv-page-bag-drawer,
+  body.lv-purevea #cart-drawer .lv-page-bag-drawer::backdrop {
+    animation: none;
+    transition: none;
   }
 
   .lv-purevea-footer__photos img,

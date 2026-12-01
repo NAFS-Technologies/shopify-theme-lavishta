@@ -266,7 +266,7 @@
 
     @supports selector(details::details-content) and (transition-behavior: allow-discrete) and (interactivity: inert) {
       #header-component[data-lv-navigation] .lv-nav-disclosure::details-content {
-        transition: content-visibility 280ms allow-discrete;
+        transition: content-visibility 300ms allow-discrete;
       }
 
       #header-component[data-lv-navigation] .lv-nav-disclosure[open]::details-content {
@@ -275,16 +275,14 @@
 
       #header-component[data-lv-navigation] .lv-nav-disclosure > .lv-mega-panel {
         opacity: 0;
-        translate: 0 -5px;
         pointer-events: none;
         interactivity: inert;
         animation: none;
-        transition: opacity 280ms var(--lv-ease), translate 280ms var(--lv-ease);
+        transition: opacity 300ms ease-in-out;
       }
 
       #header-component[data-lv-navigation] .lv-nav-disclosure[open] > .lv-mega-panel {
         opacity: 1;
-        translate: 0 0;
         pointer-events: auto;
         interactivity: auto;
       }

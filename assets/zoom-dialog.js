@@ -155,14 +155,25 @@ export class ZoomDialog extends Component {
     this.selectThumbnail(index, { behavior: 'instant' });
   }
 
-  /** @param {number} index */
-  #showMedia(index) {
+  /**
+   * @param {number} index
+   * @param {boolean} [animate]
+   */
+  #showMedia(index, animate = false) {
     const { media, thumbnails, viewerCount, viewerPrevious, viewerNext, viewerZoom, viewerDownload } = this.refs;
     if (!Number.isInteger(index) || !media[index]) return;
 
+    const next = media[index];
     const previous = media[this.#viewerIndex];
     previous?.querySelector('drag-zoom-wrapper')?.resetZoom?.();
-    if (index !== this.#viewerIndex) previous?.querySelector('deferred-media, product-model')?.pauseMedia?.();
+    if (!animate) next.removeAttribute('data-lv-slide-direction');
+    if (index !== this.#viewerIndex) {
+      previous?.querySelector('deferred-media, product-model')?.pauseMedia?.();
+      previous?.removeAttribute('data-lv-slide-direction');
+      if (animate && previous?.classList.contains('product-media-container--image') && next.classList.contains('product-media-container--image')) {
+        next.dataset.lvSlideDirection = index > this.#viewerIndex ? 'forward' : 'back';
+      }
+    }
     this.#viewerIndex = index;
     media.forEach((item, i) => { item.hidden = i !== index; });
 
@@ -247,7 +258,7 @@ export class ZoomDialog extends Component {
   /** @param {number} direction */
   move(direction) {
     if (!this.refs.dialog.open || !this.refs.viewerStage) return;
-    this.#showMedia(this.#viewerIndex + direction);
+    this.#showMedia(this.#viewerIndex + direction, true);
   }
 
   /** @param {KeyboardEvent} event */
@@ -405,7 +416,7 @@ export class ZoomDialog extends Component {
    * @param {number} index - The index of the thumbnail to select.
    */
   async handleThumbnailClick(index) {
-    if (this.refs.viewerStage) return this.#showMedia(index);
+    if (this.refs.viewerStage) return this.#showMedia(index, true);
     const behavior = prefersReducedMotion() ? 'instant' : 'smooth';
     this.selectThumbnail(index, { behavior });
   }

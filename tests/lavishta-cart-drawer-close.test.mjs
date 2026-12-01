@@ -45,7 +45,7 @@ function fixture(t) {
     function isClickedOutside() { return false; }
     function getScrollTop() { return 0; }
     function scrollTo() {}
-    function onAnimationEnd(element, callback) { return Promise.resolve().then(callback); }
+    function onAnimationEnd(element, callback) { return Promise.resolve(window.drawerAnimation).then(callback); }
     ${drawerScript}
   `);
   const document = window.document;
@@ -76,6 +76,22 @@ test('the cart X closes and restores focus even without click delegation, includ
     assert.equal(document.activeElement, trigger);
     assert.equal(document.documentElement.hasAttribute('scroll-lock'), false);
   }
+});
+
+test('the modal locks page scroll until its exit completes', async (t) => {
+  const { window, document, drawer, dialog, open } = fixture(t);
+  open();
+
+  let finishAnimation;
+  window.drawerAnimation = new Promise((resolve) => { finishAnimation = resolve; });
+  const closing = drawer.close();
+  assert.equal(dialog.open, true);
+  assert.equal(document.documentElement.hasAttribute('scroll-lock'), true);
+
+  finishAnimation();
+  await closing;
+  assert.equal(dialog.open, false);
+  assert.equal(document.documentElement.hasAttribute('scroll-lock'), false);
 });
 
 test('a checkout submit or a marked form inside a nested dialog cannot close its parent drawer', async (t) => {

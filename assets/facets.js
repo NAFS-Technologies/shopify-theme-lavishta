@@ -10,6 +10,7 @@ import { CollectionUpdateEvent, SearchUpdateEvent, StandardEvents } from '@shopi
  */
 const SEARCH_QUERY = 'q';
 const lvPendingFilterUpdates = new Map();
+const resultCardSelector = '.product-grid:not([product-grid-view="zoom-out"]) > [data-product-id]';
 
 function captureFacetFocus(results, linkUpdate) {
   const control = document.activeElement;
@@ -195,12 +196,15 @@ class FacetsFormComponent extends Component {
 
     try {
       let focusBeforeMorph;
+      let previousCardIds;
       await sectionRenderer.renderSection(id, {
         url: new URL(url),
         shouldRender: () => {
           if (!isLatest()) return false;
           // Sample at morph time so focus reflects any interaction during the request.
-          if (!restoreHistory) focusBeforeMorph = captureFacetFocus(results(), linkUpdate);
+          const current = results();
+          if (!restoreHistory) focusBeforeMorph = captureFacetFocus(current, linkUpdate);
+          previousCardIds = Array.from(current?.querySelectorAll(resultCardSelector) ?? [], (card) => card.dataset.productId);
           return true;
         },
       });
@@ -218,11 +222,10 @@ class FacetsFormComponent extends Component {
       }
       restoreFacetFocus(newResults, focusBeforeMorph);
 
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        newResults?.querySelector('.product-grid, .main-collection-grid__empty')?.animate(
-          [{ opacity: .76, translate: '0 3px' }, { opacity: 1, translate: 'none' }],
-          { duration: 190, easing: 'ease-out' }
-        );
+      const changedCards = Array.from(newResults?.querySelectorAll(resultCardSelector) ?? [])
+        .filter((card, index) => card.dataset.productId !== previousCardIds?.[index]);
+      if (changedCards.length) {
+        newResults.dispatchEvent(new CustomEvent('lavishta:filter-results-rendered', { bubbles: true, detail: changedCards }));
       }
       return true;
     } catch {

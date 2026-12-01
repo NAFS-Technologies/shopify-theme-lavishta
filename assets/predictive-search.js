@@ -138,6 +138,7 @@ class PredictiveSearchComponent extends Component {
     this.closest('header-component')?.querySelectorAll('.lv-nav-disclosure[open]').forEach((menu) => { menu.open = false; });
     this.#hydrateIdleProducts();
     this.refs.searchPopup.hidden = false;
+    this.refs.searchPopup.inert = false;
     this.setAttribute('data-search-open', '');
     this.#updateCombobox();
 
@@ -151,6 +152,7 @@ class PredictiveSearchComponent extends Component {
   closeInline() {
     if (this.refs.searchPopup.hidden) return;
     this.refs.searchPopup.hidden = true;
+    this.refs.searchPopup.inert = true;
     this.removeAttribute('data-search-open');
     this.#cancelSearch();
     this.#recentRequest?.abort();

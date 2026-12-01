@@ -105,10 +105,10 @@ export class SideMenu {
     this.scroll.scrollTop = top;
     if (this.motion && direction !== 'none' && typeof panel.animate === 'function') {
       const multiplier = this.rtl ? -1 : 1;
-      const shift = direction === 'forward' ? 44 * multiplier : direction === 'back' ? -44 * multiplier : 0;
+      const shift = (direction === 'forward' ? 100 : -100) * multiplier;
       this.animation = panel.animate(
-        [{ opacity: 0, transform: 'translateX(' + shift + 'px)' }, { opacity: 1, transform: 'translateX(0)' }],
-        { duration: 260, easing: 'cubic-bezier(.2,.7,.24,1)' }
+        [{ transform: `translateX(${shift}%)` }, { transform: 'translateX(0)' }],
+        { duration: 500, easing: 'cubic-bezier(.3,1,.3,1)' }
       );
     }
     return true;
@@ -138,17 +138,17 @@ export class SideMenu {
     if (!this.motion) { this.dialog.close(); this.finish(); return; }
     this.closing = true;
     this.dialog.dataset.state = 'closing';
-    // The timeout is a fallback for backgrounded tabs or a cancelled CSS animation.
+    // The timeout is a fallback for backgrounded tabs or a cancelled CSS transition.
     const done = () => {
       clearTimeout(this.closeTimer);
-      this.dialog.removeEventListener('animationend', onEnd);
+      this.dialog.removeEventListener('transitionend', onEnd);
       if (this.dialog.open) this.dialog.close();
       this.finish();
     };
-    const onEnd = (event) => { if (event.target === this.dialog && event.animationName === 'lv-sm-out') done(); };
-    this.dialog.addEventListener('animationend', onEnd);
-    this.closeTimer = setTimeout(done, 320);
-    this.closeCleanup = () => { clearTimeout(this.closeTimer); this.dialog.removeEventListener('animationend', onEnd); };
+    const onEnd = (event) => { if (event.target === this.dialog && event.propertyName === 'transform') done(); };
+    this.dialog.addEventListener('transitionend', onEnd);
+    this.closeTimer = setTimeout(done, 350);
+    this.closeCleanup = () => { clearTimeout(this.closeTimer); this.dialog.removeEventListener('transitionend', onEnd); };
   }
 
   finish() {

@@ -114,6 +114,11 @@ body.lv-purevea .lv-facet-toolbar .lv-facet-sort__trigger .icon-caret {
   flex: 0 0 10px;
   inline-size: 10px;
   block-size: 10px;
+  transition: rotate 200ms cubic-bezier(.4, 0, .2, 1);
+}
+
+body.lv-purevea .lv-facet-toolbar details[open] > :is(.facets__summary, .lv-facet-sort__trigger) .icon-caret {
+  rotate: 180deg;
 }
 
 body.lv-purevea .lv-facet-toolbar .lv-facet-inline .facets__label {
@@ -397,18 +402,52 @@ body.lv-purevea #filters-drawer .theme-drawer__dialog[open] {
 }
 
 body.lv-purevea #filters-drawer .theme-drawer__dialog--opening {
-  animation: lv-filter-slide-in var(--animation-speed) var(--lv-store-ease, ease-out) both;
+  animation: lv-filter-slide-in var(--animation-speed) ease-in-out both;
 }
 
 body.lv-purevea #filters-drawer .theme-drawer__dialog--closing {
-  animation: lv-filter-slide-in var(--animation-speed) var(--lv-store-ease, ease-out) reverse both;
+  animation: lv-filter-slide-in var(--animation-speed) ease-in-out reverse both;
 }
 
 @keyframes lv-filter-slide-in {
   from { translate: var(--lv-filter-entry) 0; }
 }
 
-body.lv-purevea #filters-drawer .theme-drawer__dialog::backdrop { background: #0005; }
+body.lv-purevea #filters-drawer .theme-drawer__dialog::backdrop { background: rgb(0 0 0 / 70%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (overlay: auto) and (transition-behavior: allow-discrete) {
+    body.lv-purevea #filters-drawer .theme-drawer__dialog[open] {
+      animation: none;
+      transition: translate var(--animation-speed) ease-in-out;
+    }
+
+    body.lv-purevea #filters-drawer .theme-drawer__dialog--closing { translate: var(--lv-filter-entry) 0; }
+
+    body.lv-purevea #filters-drawer .theme-drawer__dialog::backdrop { transition: opacity 150ms linear; }
+    body.lv-purevea #filters-drawer .theme-drawer__dialog--closing::backdrop { opacity: 0; }
+
+    @starting-style {
+      body.lv-purevea #filters-drawer .theme-drawer__dialog[open] { translate: var(--lv-filter-entry) 0; }
+      body.lv-purevea #filters-drawer .theme-drawer__dialog[open]::backdrop { opacity: 0; }
+    }
+  }
+
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    body.lv-purevea #filters-drawer :is(.facets__panel, .lv-facet-sort__disclosure)::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      interpolate-size: allow-keywords;
+      transition: block-size 350ms ease, content-visibility 350ms allow-discrete;
+    }
+
+    body.lv-purevea #filters-drawer :is(.facets__panel, .lv-facet-sort__disclosure)[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  body.lv-purevea .lv-page-catalog-results .product-grid__item[data-lv-entering] { transition: none; }
+}
 
 body.lv-purevea #filters-drawer .theme-drawer__header {
   display: flex;
@@ -819,6 +858,6 @@ html:not(.lv-js) body.lv-purevea .lv-facet-toolbar:has(noscript > button) .lv-fa
 html:not(.lv-js) body.lv-purevea .lv-facet-form__apply { display: inline-flex; min-block-size: 44px; margin-block-start: 10px; }
 
 @media (prefers-reduced-motion: reduce) {
-  body.lv-purevea .lv-facet-toolbar :is(.lv-facet-trigger, .facets__summary, .lv-facet-sort__trigger) { transition: none; }
+  body.lv-purevea .lv-facet-toolbar :is(.lv-facet-trigger, .facets__summary, .lv-facet-sort__trigger, .icon-caret) { transition: none; }
   body.lv-purevea #filters-drawer :is(.theme-drawer__dialog--opening, .theme-drawer__dialog--closing) { animation-duration: 0s; }
 }

@@ -361,6 +361,10 @@ export class DragZoomWrapper extends Component {
       this.#isDragging = false;
       this.#requestUpdateTransform();
 
+      if (this.#hasDraggedBeyondThreshold || this.#initialDistance > 0 || event.type === 'touchcancel') {
+        this.#lastTapTime = 0;
+        this.#lastTapPosition = null;
+      }
       this.#hasDraggedBeyondThreshold = false;
       this.#initialDistance = 0;
     } else if (event.touches.length === 1) {

@@ -28,6 +28,7 @@
   }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :is(.lv-card-rollover, .lv-retail-card__rollover) { transition: opacity 300ms linear; }
     .lv-resource-card-rollover { transition: opacity 220ms ease-out; }
 
     [data-lv-card-motion='slide-left'] { --lv-card-slide-x: 100%; }

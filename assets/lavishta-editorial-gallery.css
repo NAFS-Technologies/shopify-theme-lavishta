@@ -527,17 +527,52 @@ body.lv-purevea .lv-gallery-viewer .dialog-thumbnails-list__thumbnail[aria-curre
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  body.lv-purevea zoom-dialog .lv-gallery-viewer[open] {
-    @starting-style { opacity: 0; }
-    transition: opacity 190ms var(--lv-store-ease, ease-out);
+  body.lv-purevea zoom-dialog .lv-gallery-viewer {
+    background: transparent;
+    opacity: 0;
+    transition: opacity 150ms ease;
+    transition: opacity 150ms ease, display 300ms allow-discrete, overlay 300ms allow-discrete;
   }
 
-  body.lv-purevea .lv-gallery-viewer .dialog-zoomed-gallery > :not([hidden]) .product-media__image {
-    animation: lv-editorial-viewer-image 180ms var(--lv-store-ease, ease-out) both;
+  body.lv-purevea zoom-dialog .lv-gallery-viewer:not([open]),
+  body.lv-purevea zoom-dialog .lv-gallery-viewer:not([open]) *,
+  body.lv-purevea zoom-dialog .lv-gallery-viewer:not([open])::backdrop {
+    pointer-events: none;
   }
 
-  @keyframes lv-editorial-viewer-image {
-    from { opacity: .58; }
-    to { opacity: 1; }
+  body.lv-purevea zoom-dialog .lv-gallery-viewer::backdrop {
+    background: #000;
+    opacity: 0;
+    transition: opacity 300ms ease-in;
+    transition: opacity 300ms ease-in, display 300ms allow-discrete, overlay 300ms allow-discrete;
+  }
+
+  body.lv-purevea zoom-dialog .lv-gallery-viewer[open],
+  body.lv-purevea zoom-dialog .lv-gallery-viewer[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    body.lv-purevea zoom-dialog .lv-gallery-viewer[open],
+    body.lv-purevea zoom-dialog .lv-gallery-viewer[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  body.lv-purevea .lv-gallery-viewer [data-lv-slide-direction]:not([hidden]) {
+    animation: lv-viewer-slide 400ms ease both;
+  }
+
+  .lv-gallery-viewer :is([data-lv-slide-direction='forward']:dir(ltr), [data-lv-slide-direction='back']:dir(rtl)) {
+    --lv-viewer-slide-from: 12%;
+  }
+
+  .lv-gallery-viewer :is([data-lv-slide-direction='back']:dir(ltr), [data-lv-slide-direction='forward']:dir(rtl)) {
+    --lv-viewer-slide-from: -12%;
+  }
+
+  @keyframes lv-viewer-slide {
+    from { opacity: .55; translate: var(--lv-viewer-slide-from, 0) 0; }
+    to { opacity: 1; translate: 0 0; }
   }
 }

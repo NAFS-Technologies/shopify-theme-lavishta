@@ -72,14 +72,19 @@ test('facet updates preserve search type, native option values and in-drawer foc
       </form>
     </facets-form-component>
     </dialog></theme-drawer>
+    <ul class="product-grid"><li data-product-id="123"></li><li data-product-id="234"></li></ul>
     </results-list>
   `, { url: 'https://lavishta.test/search?q=blush&type=product&options%5Bprefix%5D=last' });
   const { window } = dom;
   window.matchMedia = () => ({ matches: true });
   window.HTMLElement.prototype.getClientRects = () => [{ width: 1, height: 1 }];
   const globals = Object.fromEntries(
-    ['Element', 'HTMLElement', 'HTMLInputElement', 'FormData', 'customElements', 'document', 'history', 'getComputedStyle', 'KeyboardEvent'].map(key => [key, window[key]])
+    ['Element', 'HTMLElement', 'HTMLInputElement', 'FormData', 'customElements', 'document', 'history', 'getComputedStyle', 'KeyboardEvent', 'CustomEvent'].map(key => [key, window[key]])
   );
+  const revealed = [];
+  window.document.addEventListener('lavishta:filter-results-rendered', (event) => {
+    revealed.push(event.detail.map(card => card.dataset.productId));
+  });
   let finishRender;
   let renderedUrl;
   const render = (_id, { shouldRender, url }) => new Promise((resolve) => {
@@ -88,6 +93,7 @@ test('facet updates preserve search type, native option values and in-drawer foc
       if (shouldRender()) {
         const current = window.document.getElementById('out-of-stock');
         current.replaceWith(current.cloneNode(true));
+        window.document.querySelector('.product-grid > :first-child').dataset.productId = '456';
       }
       resolve();
     };
@@ -159,6 +165,7 @@ test('facet updates preserve search type, native option values and in-drawer foc
       const replacement = window.document.getElementById('out-of-stock');
       assert.equal(outOfStock.isConnected, false);
       assert.equal(window.document.activeElement, replacement);
+      assert.deepEqual(revealed, [['456']]);
 
       form.updateFilters();
       const outside = window.document.getElementById('outside');
@@ -166,6 +173,7 @@ test('facet updates preserve search type, native option values and in-drawer foc
       finishRender();
       await new Promise(resolve => setImmediate(resolve));
       assert.equal(window.document.activeElement, outside);
+      assert.deepEqual(revealed, [['456']]);
 
       assert.equal(form.createURLParameters().has('view'), false);
       window.history.replaceState(null, '', '/collections/skincare?view=editorial&sort_by=price-descending&page=2');
