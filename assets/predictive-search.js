@@ -307,7 +307,13 @@ class PredictiveSearchComponent extends Component {
 
   #hydrateIdleProducts() {
     const deferred = this.#results?.querySelector('template[data-lv-search-idle-template]');
-    if (deferred) deferred.replaceWith(deferred.content);
+    if (!deferred) return;
+    const shared = document.querySelector('template[data-lv-search-idle-products]');
+    if (!shared) return;
+
+    const products = shared.content.cloneNode(true);
+    products.firstElementChild?.setAttribute('data-testid', deferred.dataset.productsTestId);
+    deferred.replaceWith(products);
   }
 
   #restoreIdle() {

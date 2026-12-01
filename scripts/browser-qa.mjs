@@ -448,10 +448,15 @@ try{
    const inline = page.locator('[data-search-inline]');
    const inlineField = inline.getByRole('combobox');
    const popup = inline.locator('.lv-search-panel__popup');
+   const sharedProducts = page.locator('template[data-lv-search-idle-products]');
+   const countSharedProducts = () => sharedProducts.evaluate(node => node.content.querySelectorAll('.lv-page-search-result').length);
+   assert.equal(await countSharedProducts(),4);
+   assert.equal(await page.locator('template[data-lv-search-idle-template]').evaluateAll(nodes => nodes.every(node => !node.content.firstElementChild)),true);
    const fieldBox = await inlineField.boundingBox();
    await inlineField.click();
    await popup.waitFor();
    assert.equal(await popup.locator('.lv-search-panel__discovery').isVisible(),true);
+   assert.equal(await popup.locator('[data-testid="products-list-default--inline"] .lv-page-search-result').count(),4);
    await inlineField.fill('serum');
    await inline.getByRole('option').first().waitFor();
    assert.deepEqual(await inlineField.boundingBox(),fieldBox);
@@ -475,6 +480,7 @@ try{
    assert.equal(await field.evaluate(element=>document.activeElement===element),true);
    assert.equal(await panel.evaluate(element=>getComputedStyle(element).animationName),'none');
    assert.equal(await panel.locator('[data-testid="products-list-default--modal"] .lv-page-search-result').count(),4);
+   assert.equal(await countSharedProducts(),4);
    await panel.getByRole('heading',{name:'Recently viewed'}).waitFor();
    await panel.locator('.recently-viewed-wrapper button').click();
    assert.equal(await page.evaluate(()=>localStorage.getItem('viewedProducts')),null);

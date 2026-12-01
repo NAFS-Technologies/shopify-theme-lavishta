@@ -125,7 +125,7 @@
       endif
 
       if media.id != selected_variant_media.id
-        assign found_media = selected_product.media | where: 'id', media.id
+        assign found_media = selected_product.media | slice: forloop.index0, 1
         assign sorted_media = sorted_media | concat: found_media
       endif
     endfor
@@ -803,7 +803,8 @@
                       sizes: viewer_sizes,
                       loading: 'lazy',
                       is_main_product_media: forloop.first,
-                      image_ref: 'image'
+                      image_ref: 'image',
+                      include_zoom_url: true
                     -%}
                   </drag-zoom-wrapper>
                 {% else %}

@@ -50,6 +50,10 @@
       {{ 'lavishta-editorial-lookbook.css' | asset_url | stylesheet_tag }}
     {% endif %}
     {{ 'lavishta-purevea-motion.css' | asset_url | stylesheet_tag }}
+    {{ 'lavishta-header-interactions.css' | asset_url | stylesheet_tag }}
+    {% if request.design_mode or settings.lv_custom_navigation == false %}
+      {{ 'lavishta-native-menu.css' | asset_url | stylesheet_tag }}
+    {% endif %}
     {{ 'lv-instrument-sans.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
     {%- render 'scripts' -%}
     {% style %}:root { --lv-accent: {{ settings.lv_accent | default: '#D90063' }}; }{% endstyle %}

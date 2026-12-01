@@ -7,8 +7,8 @@
     {% for block in section.blocks %}
       {% liquid
         assign category_image = block.settings.image | default: block.settings.collection.image
-        if category_image == blank and section.settings.use_collection_product_image and block.settings.collection != blank
-          assign category_product = block.settings.collection.products | where: 'available', true | first
+        if section.settings.image_style != 'icons' and category_image == blank and section.settings.use_collection_product_image and block.settings.collection != blank
+          assign category_product = block.settings.collection.products | find: 'available', true
           assign category_image = category_product.featured_image
         endif
         assign query = block.settings.search_term | default: block.settings.label | url_encode

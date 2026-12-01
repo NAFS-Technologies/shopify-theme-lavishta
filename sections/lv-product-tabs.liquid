@@ -24,11 +24,21 @@
   {% for block in collection_tabs limit: visible_tabs %}
     {% if block.settings.collection != blank or forloop.first or request.design_mode %}
       {% liquid
-        assign products = block.settings.collection.products
-        if products == blank and forloop.first and block.settings.collection == blank
-          assign products = collections.all.products
+        assign defer_cards = false
+        unless forloop.first or request.design_mode
+          assign defer_cards = true
+        endunless
+        assign tab_collection = block.settings.collection
+        assign product_url = tab_collection.url | default: routes.all_products_collection_url
+        if defer_cards
+          assign product_count = tab_collection.products_count
+        else
+          assign products = tab_collection.products
+          if products == blank and forloop.first and tab_collection == blank
+            assign products = collections.all.products
+          endif
+          assign product_count = products.size
         endif
-        assign product_url = block.settings.collection.url | default: routes.all_products_collection_url
       %}
       {% assign promotions = '' %}
       {% if promo_blocks.size > 0 %}
@@ -50,14 +60,12 @@
             {% unless promo_position == 'end' %}{{ promotions }}{% endunless %}
             <div class="lv-product-tabs__listing">
         {% endif %}
-        {% if products.size > 0 %}
-          {% if section.settings.available_first %}
+        {% if product_count > 0 %}
+          {% if section.settings.available_first and defer_cards == false %}
             {% assign available_products = products | where: 'available', true %}
             {% assign unavailable_products = products | where: 'available', false %}
             {% assign products = available_products | concat: unavailable_products %}
           {% endif %}
-          {% assign defer_cards = false %}
-          {% unless forloop.first or request.design_mode %}{% if block.settings.collection != blank %}{% assign defer_cards = true %}{% endif %}{% endunless %}
           <div class="lv-product-rail" aria-label="{{ block.settings.label | default: block.settings.collection.title | escape }}"{% if defer_cards %} data-lv-tab-url="{{ product_url | escape }}" data-lv-tab-section="{% if section.settings.available_first %}lv-tab-available-fragment{% else %}lv-tab-card-fragment{% endif %}" data-lv-tab-limit="{{ section.settings.product_limit }}"{% endif %}>
             {% unless defer_cards %}{% for product in products limit: section.settings.product_limit %}{% assign card_index = block.id | append: '-' | append: forloop.index %}{% render 'lv-product-card', product: product, index: card_index %}{% endfor %}{% endunless %}
           </div>

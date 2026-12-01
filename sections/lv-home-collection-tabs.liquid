@@ -53,6 +53,12 @@
         assign tab_collection = block.settings.collection
         assign tab_heading = block.settings.heading | default: tab_collection.title | default: 'Collection'
         assign tab_image = block.settings.image | default: tab_collection.image | default: tab_collection.featured_image
+        if forloop.first or request.design_mode
+          assign tab_products = tab_collection.products
+          assign product_count = tab_products.size
+        else
+          assign product_count = tab_collection.products_count
+        endif
       -%}
       <div
         class="lv-home-collection-tabs__panel"
@@ -80,10 +86,10 @@
         </div>
         <div class="lv-home-collection-tabs__inventory">
           <h3 class="lv-home-collection-tabs__fallback">{{ tab_heading | escape }}</h3>
-          {%- if tab_collection.products.size > 0 -%}
+          {%- if product_count > 0 -%}
             <ul class="lv-home-collection-tabs__products" role="list"{% unless forloop.first or request.design_mode %} data-lv-tab-url="{{ tab_collection.url | escape }}" data-lv-tab-section="lv-tab-editorial-fragment" data-lv-tab-limit="{{ section.settings.product_limit }}"{% endunless %}>
               {% if forloop.first or request.design_mode %}
-                {%- for product in tab_collection.products limit: section.settings.product_limit -%}
+                {%- for product in tab_products limit: section.settings.product_limit -%}
                   {% render 'lv-home-collection-product', product: product %}
                 {%- endfor -%}
               {% endif %}

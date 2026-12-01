@@ -22,16 +22,13 @@
     fetchpriority="low"
   ></script>
 
-  {% capture empty_cart_drawer_content %}
-    <div class="cart-drawer__content lv-purevea-cart-drawer__empty" aria-label="{{ 'accessibility.cart' | t }}">
-      <div class="lv-purevea-cart-drawer__message">
-        <h3>{{ 'content.your_cart_is_empty' | t }}</h3>
-        <p>{% if request.locale.iso_code == 'bn' %}আপনার পছন্দের পণ্য কার্টে যোগ করুন।{% else %}Add your favorite items to your cart.{% endif %}</p>
-        {% render 'cart-products', force_empty: true, context: 'drawer' %}
-      </div>
-      {% render 'lv-cart-collection-cards', context: 'drawer' %}
-    </div>
-  {% endcapture %}
+  {%- comment -%}A filled drawer can morph to empty without injecting new styles.{%- endcomment -%}
+  {% unless cart.empty? %}
+    {% capture empty_cart_rail_styles %}
+      {% render 'slideshow-styles' %}
+      {% render 'slideshow-arrows' %}
+    {% endcapture %}
+  {% endunless %}
 
   <theme-drawer
     id="cart-drawer"
@@ -64,7 +61,14 @@
 
           {% capture cart_items_children %}
             {%- if cart.empty? -%}
-              {{ empty_cart_drawer_content }}
+              <div class="cart-drawer__content lv-purevea-cart-drawer__empty" aria-label="{{ 'accessibility.cart' | t }}">
+                <div class="lv-purevea-cart-drawer__message">
+                  <h3>{{ 'content.your_cart_is_empty' | t }}</h3>
+                  <p>{% if request.locale.iso_code == 'bn' %}আপনার পছন্দের পণ্য কার্টে যোগ করুন।{% else %}Add your favorite items to your cart.{% endif %}</p>
+                  {% render 'cart-products', force_empty: true, context: 'drawer' %}
+                </div>
+                {% render 'lv-cart-collection-cards', context: 'drawer' %}
+              </div>
             {%- else -%}
               <div
                 class="cart-drawer__content"

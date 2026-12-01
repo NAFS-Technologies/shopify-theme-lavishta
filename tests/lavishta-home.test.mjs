@@ -358,6 +358,36 @@ test('deferred collection markup requests only the activated tab and keeps disti
   } finally {env.close()}
 });
 
+test('deferred shelves use collection counts without reading unrendered products', async () => {
+  const editorialLiquid = (await readFile(new URL('../sections/lv-home-collection-tabs.liquid', import.meta.url), 'utf8')).split('{% stylesheet %}')[0];
+  const liquid = new Liquid();
+  const deferredCollection = {
+    url: '/collections/deferred',
+    title: 'Deferred selection',
+    products_count: 4,
+    get products() { throw new Error('Inactive products should be fetched on activation'); },
+  };
+  const context = {
+    section: {
+      id: 'discover',
+      settings: { product_limit: 3, available_first: true },
+      blocks: [
+        { id: 'initial', type: 'collection', settings: { collection: { products: [], url: '/collections/initial' } } },
+        { id: 'deferred', type: 'collection', settings: { collection: deferredCollection } },
+      ],
+    },
+    request: { design_mode: false },
+    routes: { all_products_collection_url: '/collections/all' },
+  };
+  // The rail footer's arrow is the only included snippet in this empty-first fixture.
+  liquid.registerTag('render', { render: () => '' });
+  for (const [source, fragment] of [[tabsLiquid, 'lv-tab-available-fragment'], [editorialLiquid, 'lv-tab-editorial-fragment']]) {
+    const html = await liquid.parseAndRender(source, context);
+    assert.match(html, /data-lv-tab-url="\/collections\/deferred"/);
+    assert.ok(html.includes(`data-lv-tab-section="${fragment}" data-lv-tab-limit="3"`));
+  }
+});
+
 test('theme editor exposes unconfigured tabs for setup; a section with no blocks stays safe', async () => {
   const editor = environment(await renderTabs({ designMode: true }));
   try {

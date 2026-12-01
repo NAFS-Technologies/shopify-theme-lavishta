@@ -1,0 +1,22 @@
+{% doc %}
+  Renders merchant-selected recommendations for an empty search query.
+
+  @param {string} [products_test_id] - Identifies the instance when directly rendered.
+{% enddoc %}
+
+{% assign products = settings.empty_state_collection.products %}
+{% if products.size > 0 %}
+  {% liquid
+    assign title = 'You might like'
+    if request.locale.iso_code == 'bn'
+      assign title = 'আপনার পছন্দ হতে পারে'
+    endif
+  %}
+  {% render 'predictive-search-products-list',
+    products_test_id: products_test_id,
+    title: title,
+    products: products,
+    product_controls: true,
+    limit: 4
+  %}
+{% endif %}

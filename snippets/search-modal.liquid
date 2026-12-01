@@ -6,7 +6,6 @@
 {% enddoc %}
 
 {% render 'dialog-styles' %}
-{% render 'predictive-search-styles' %}
 
 <script src="{{ 'dialog.js' | asset_url }}" type="module"></script>
 <script src="{{ 'predictive-search.js' | asset_url }}" type="module"></script>
@@ -22,3 +21,7 @@
     {% render 'lv-predictive-search-form', class: class %}
   </dialog>
 </dialog-component>
+
+<template data-lv-search-idle-products>
+  {% render 'lv-search-idle-products' %}
+</template>

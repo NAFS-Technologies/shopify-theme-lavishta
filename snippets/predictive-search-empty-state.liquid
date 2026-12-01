@@ -5,7 +5,7 @@
   @param {string} products_test_id - Test ID to distinguish discovery from live results.
   @param {string} [result_id] - Instance-specific ID for the initial results.
   @param {boolean} [load_empty_state] - Whether to render the configured collection.
-  @param {boolean} [defer_products] - Keep discovery products inert until the search surface opens.
+  @param {boolean} [defer_products] - Populate discovery from the shared inert template when the search opens.
 {% enddoc %}
 
 <div
@@ -15,23 +15,10 @@
 >
   {% if load_empty_state %}
     <div class="predictive-search-results__inner" data-search-discovery-results>
-      {% liquid
-        assign collection = settings.empty_state_collection
-        assign title = 'You might like'
-        if request.locale.iso_code == 'bn'
-          assign title = 'আপনার পছন্দ হতে পারে'
-        endif
-      %}
-      {% if collection.products.size > 0 %}
-        {% if defer_products %}<template data-lv-search-idle-template>{% endif %}
-        {% render 'predictive-search-products-list',
-          products_test_id: products_test_id,
-          title: title,
-          products: collection.products,
-          product_controls: true,
-          limit: 4
-        %}
-        {% if defer_products %}</template>{% endif %}
+      {% if defer_products %}
+        <template data-lv-search-idle-template data-products-test-id="{{ products_test_id | escape }}"></template>
+      {% else %}
+        {% render 'lv-search-idle-products', products_test_id: products_test_id %}
       {% endif %}
     </div>
   {% endif %}

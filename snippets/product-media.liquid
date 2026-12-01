@@ -12,6 +12,7 @@
   @param {boolean} [first_3d_model] - Indicates if this is the first 3D model.
   @param {boolean} [is_main_product_media] - Indicates if this is the main product image.
   @param {string} [image_ref] - Optional ref attribute for the image element.
+  @param {boolean} [include_zoom_url] - Includes the full-resolution image URL for the zoom viewer.
 
   @example
   {% render 'product-media', media: media, preview_image_only: false, loading: 'lazy' %}
@@ -31,7 +32,9 @@
   data-media-id="{{ media.id }}"
 >
   {% liquid
-    assign high_res_url = media.preview_image | image_url: width: 3840
+    if include_zoom_url
+      assign high_res_url = media.preview_image | image_url: width: 3840
+    endif
     assign fetch_priority = 'auto'
     if loading == blank
       if is_main_product_media
