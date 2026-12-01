@@ -494,8 +494,10 @@ try{
   await escapeTo(collections);
   await escapeTo(shop);
   const brands=menu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-brands"]');
+  assert.equal(await menu.locator('[data-lv-sm-brand]').count(),0,'Unopened brand panel should be inert');
   await brands.click();
   const brandList=menu.locator('#lv-sm-vendor-list');
+  assert.ok(await brandList.locator('[data-lv-sm-brand]').count()>0,'Brand rows materialize on first open');
   await brandList.evaluate(list=>{
    const template=list.querySelector('[data-lv-sm-brand]');
    for(let index=0;index<34;index++){

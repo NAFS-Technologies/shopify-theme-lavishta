@@ -3,6 +3,10 @@ import { normalizeSectionId } from '@theme/section-renderer';
 import { RecentlyViewed } from '@theme/recently-viewed-products';
 import { DialogCloseEvent, DialogOpenEvent } from '@theme/dialog';
 import { SearchUpdateEvent } from '@shopify/events';
+import { createFragmentCache } from './lavishta-fragment-cache.js';
+
+// Short-lived, document-only cache keyed by active locale and section URL.
+const searchResults = createFragmentCache({ ttlMs: 15_000, maxEntries: 12 });
 
 const SEARCH_DEBOUNCE = 150;
 const UNSUPPORTED_LOCALE_STATUS = 417;
@@ -351,15 +355,16 @@ class PredictiveSearchComponent extends Component {
       url.searchParams.set('resources[limit_scope]', 'each');
       url.searchParams.set('section_id', normalizeSectionId(this.dataset.sectionId));
 
-      const response = await fetch(url, { signal: request.signal });
+      const cachedMarkup = await searchResults.read(url.href, async signal => {
+        const response = await fetch(url, { signal });
+        signal.throwIfAborted();
+        if (!response.ok) throw Object.assign(new Error('Predictive search returned ' + response.status), { status: response.status });
+        const markup = new DOMParser().parseFromString(await response.text(), 'text/html').getElementById(RESULTS_ID);
+        if (!markup) throw new Error('Predictive search returned no results markup');
+        return markup;
+      }, { signal: request.signal });
       request.signal.throwIfAborted();
-      if (response.status === UNSUPPORTED_LOCALE_STATUS) this.#predictiveSearchSupported = false;
-      if (!response.ok) throw new Error('Predictive search returned ' + response.status);
-
-      const markup = new DOMParser().parseFromString(await response.text(), 'text/html').getElementById(RESULTS_ID);
-      if (!markup) throw new Error('Predictive search returned no results markup');
-
-      request.signal.throwIfAborted();
+      const markup = cachedMarkup.cloneNode(true);
       if (this.refs.searchInput.value.trim() !== query) {
         deferred.reject(new DOMException('Search input changed', 'AbortError'));
         return;
@@ -396,6 +401,7 @@ class PredictiveSearchComponent extends Component {
     } catch (error) {
       deferred.reject(error);
       if (request.signal.aborted) return;
+      if (error.status === UNSUPPORTED_LOCALE_STATUS) this.#predictiveSearchSupported = false;
 
       this.#results.replaceChildren();
       this.#setState('unavailable', this.refs.searchError.textContent.trim());
