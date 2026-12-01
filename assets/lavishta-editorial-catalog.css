@@ -516,7 +516,7 @@ body.lv-purevea .lv-page-catalog-results #ResultsList .pagination { margin-block
   body.lv-purevea .lv-catalog-masthead.lv-page-catalog-head--browse { padding-block-end: 80px; }
 
   body.lv-purevea .lv-catalog-masthead__intro.lv-page-catalog-intro { padding-block: 40px 58px; }
-  body.lv-purevea .lv-page-catalog-head--browse .lv-catalog-masthead__intro { padding-block: 56px 60px; }
+  body.lv-purevea .lv-page-catalog-head--browse .lv-catalog-masthead__intro { padding-block: 60px 60px; }
 
   body.lv-purevea .lv-page-catalog-head--browse .lv-page-catalog-copy {
     grid-template-columns: 34px minmax(0, 1fr) 34px;

@@ -117,6 +117,19 @@
             </div>
             {% if immersive_layout and feature_product != blank %}
               {% render 'lv-home-feature-product', product: feature_product, section_id: section.id, block_id: block.id %}
+            {% elsif immersive_layout and forloop.first and selected_collection != blank %}
+              <a class="lv-home-feature lv-home-feature--collection" href="{{ selected_collection.url }}">
+                {% if selected_collection.featured_image != blank %}
+                  <span class="lv-home-feature__media">
+                    {{ selected_collection.featured_image | image_url: width: 160 | image_tag: widths: '80, 160', sizes: '76px', loading: 'lazy', alt: '' }}
+                  </span>
+                {% endif %}
+                <span class="lv-home-feature__details">
+                  <span class="lv-home-feature__name">{{ selected_collection.title | escape }}</span>
+                  <span class="lv-home-feature__type">{{ 'content.item_count' | t: count: selected_collection.all_products_count }}</span>
+                </span>
+                <span class="lv-home-feature__action" aria-hidden="true">{% render 'lv-icon', name: 'arrow' %}</span>
+              </a>
             {% endif %}
           </div>
         {% endfor %}
