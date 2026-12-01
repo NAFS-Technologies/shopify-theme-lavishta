@@ -23,16 +23,7 @@
     {%- render 'scripts' -%}
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
-    {{ 'lavishta.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-retail.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-page-experiences.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-card-layouts.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-editorial.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-editorial-navigation.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-editorial-cards.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-purevea-commerce.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-purevea-merch.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-purevea-utilities.css' | asset_url | stylesheet_tag }}
+    {{ 'lavishta-common.bundle.css' | asset_url | stylesheet_tag }}
     {% if request.page_type == 'page' or request.page_type == 'product' or request.design_mode %}
       {{ 'lavishta-purevea-discovery.css' | asset_url | stylesheet_tag }}
     {% endif %}

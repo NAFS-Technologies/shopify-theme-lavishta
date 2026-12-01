@@ -6,11 +6,14 @@
   endif
   assign side_collection = section.settings.side_collection | default: settings.lv_sale_collection
   assign side_url = section.settings.side_link | default: settings.lv_offers_page.url | default: side_collection.url
-  assign side_product = side_collection.products | where: 'available', true | first
-  assign side_image = section.settings.side_image | default: side_collection.image | default: side_product.featured_image
   assign show_side = false
   if section.settings.show_side_campaign and side_url != blank
     assign show_side = true
+    assign side_image = section.settings.side_image | default: side_collection.image
+    if side_image == blank
+      assign side_product = side_collection.products | where: 'available', true | first
+      assign side_image = side_product.featured_image
+    endif
   endif
   assign editorial_layout = false
   if section.settings.layout == 'split' and show_side == false
@@ -38,13 +41,23 @@
         {% for block in section.blocks limit: visible_slides %}
           {% liquid
             assign selected_collection = block.settings.collection
-            assign hero_products = selected_collection.products | where: 'available', true
-            assign hero_product = hero_products | first
-            if hero_products.size > 0
-              assign offset = block.settings.product_offset | modulo: hero_products.size
-              assign hero_product = hero_products[offset]
+            assign art = block.settings.image | default: selected_collection.image
+            assign hero_product = nil
+            assign needs_hero_product = false
+            if art == blank
+              assign needs_hero_product = true
+            elsif immersive_layout and block.settings.featured_product == blank
+              assign needs_hero_product = true
             endif
-            assign art = block.settings.image | default: selected_collection.image | default: hero_product.featured_image
+            if needs_hero_product
+              assign hero_products = selected_collection.products | where: 'available', true
+              assign hero_product = hero_products | first
+              if hero_products.size > 0
+                assign offset = block.settings.product_offset | modulo: hero_products.size
+                assign hero_product = hero_products[offset]
+              endif
+            endif
+            assign art = art | default: hero_product.featured_image
             assign mobile_art = block.settings.mobile_image | default: art
             assign target = block.settings.link | default: selected_collection.url | default: routes.all_products_collection_url
             assign loading = 'lazy'

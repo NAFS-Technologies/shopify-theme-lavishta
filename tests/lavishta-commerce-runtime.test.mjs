@@ -30,6 +30,7 @@ async function mount(markup = '', options = {}) {
   let source = await readFile(commercePath, 'utf8');
   source = source.replace("'./lavishta-commerce-model.js'", JSON.stringify(modelURL));
   source = source.replace("'./lavishta-premium-model.js'", JSON.stringify(new URL('../assets/lavishta-premium-model.js', import.meta.url).href));
+  source = source.replace("'./lavishta-fragment-cache.js'", JSON.stringify(new URL('../assets/lavishta-fragment-cache.js', import.meta.url).href));
   // Keep the actual runtime and model. Only Horizon's shared scroll owner dependency is isolated.
   const utilityURL = `data:text/javascript,${encodeURIComponent('export const lockScroll = owner => globalThis.__lvLocks.add(owner); export const unlockScroll = owner => globalThis.__lvLocks.delete(owner);')}`;
   source = source.replace("'@theme/utilities'", JSON.stringify(utilityURL));
@@ -347,4 +348,24 @@ test('sample picker does not add another sample already in the current cart',asy
  const markup='<lv-beauty-bundle data-min-picks="1" data-max-picks="1" data-lv-sample-products="10,11"><fieldset data-lv-bundle-row data-product-title="Sample"><input type="checkbox" data-lv-include checked><select data-lv-variant><option value="42" data-min="1">Sample</option></select><input type="number" data-lv-quantity value="1"></fieldset><button data-lv-bundle-add hidden>Add</button><p data-lv-bundle-error hidden tabindex="-1"></p></lv-beauty-bundle>';
  let calls=0;const page=await mount(markup,{fetch:async()=>({ok:true,json:async()=>({items:[{product_id:11,variant_id:99,quantity:1}]})}),actions:{updateCart:async()=>{calls++;return{}},openCart:async()=>{}}});
  try{page.document.querySelector('[data-lv-bundle-add]').click();await tick();assert.equal(calls,0);assert.match(page.document.querySelector('[data-lv-bundle-error]').textContent,/already in your bag/);}finally{await page.dispose()}
+});
+
+
+test('confirmed cart updates batch read-only suggestion sections into one request', async () => {
+  const requests = [];
+  const markup = '<div data-lv-cart-recommendations="recommendations">Old picks</div><div data-lv-cart-samples="samples">Old samples</div>';
+  const page = await mount(markup, { fetch: async url => {
+    requests.push(new URL(url));
+    return { ok: true, json: async () => ({ recommendations: '<div data-lv-cart-recommendations="recommendations">New picks</div>', samples: '<div data-lv-cart-samples="samples">New samples</div>' }) };
+  } });
+  try {
+    const event = new page.window.Event('shopify:cart:lines-update');
+    event.promise = Promise.resolve({});
+    page.document.dispatchEvent(event);
+    await new Promise(resolve => setTimeout(resolve, 260));
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].searchParams.get('sections'), 'recommendations,samples');
+    assert.equal(page.document.querySelector('[data-lv-cart-recommendations]').textContent, 'New picks');
+    assert.equal(page.document.querySelector('[data-lv-cart-samples]').textContent, 'New samples');
+  } finally { await page.dispose(); }
 });

@@ -283,11 +283,7 @@ async function savePage(filename, body, context, label) {
     shell += '<script>window.Theme={routes:{search_url:"/search",predictive_search_url:"/search/suggest"}}</script>';
     shell += await renderFixture('search-modal', context);
   }
-  const sheetNames = [
-    'lavishta.css', 'lavishta-retail.css', 'lavishta-page-experiences.css', 'lavishta-card-layouts.css',
-    'lavishta-editorial.css', 'lavishta-editorial-navigation.css', 'lavishta-editorial-cards.css', 'lavishta-purevea-commerce.css',
-    'lavishta-purevea-merch.css', 'lavishta-purevea-utilities.css',
-  ];
+  const sheetNames = ['lavishta-common.bundle.css'];
   if (['page', 'product'].includes(context.template.name)) sheetNames.push('lavishta-purevea-discovery.css');
   if (context.template.name === 'page') sheetNames.push('lavishta-purevea-support.css', 'lavishta-purevea-native.css');
   if (context.template.name === 'index') sheetNames.push('lavishta-editorial-home.css');

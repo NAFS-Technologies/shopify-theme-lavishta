@@ -1,4 +1,5 @@
 import { recentSearches } from './lavishta-premium-model.js';
+import { frameTask } from './lavishta-frame.js';
 
 const historyKey = 'lavishta:session:search-history:v1';
 const readHistory = () => { try { return recentSearches(sessionStorage.getItem(historyKey)); } catch { return []; } };
@@ -79,7 +80,7 @@ const railViewport = window.matchMedia('(min-width: 750px)');
 function releaseRail(rail) {
   const entry=enhancedRails.get(rail);
   if (!entry) return;
-  entry.controller.abort();entry.resize?.disconnect();entry.controls?.remove();enhancedRails.delete(rail);
+  entry.controller.abort();entry.schedule?.cancel();entry.resize?.disconnect();entry.controls?.remove();enhancedRails.delete(rail);
 }
 function enhanceRails(root = document) {
   if (!railViewport.matches || document.body.dataset.lvRailNavigation !== 'true') return;
@@ -104,9 +105,10 @@ function enhanceRails(root = document) {
     if(controlsTarget)controlsTarget.append(controls);
     else rail.before(controls);
     const update=()=>{const max=rail.scrollWidth-rail.clientWidth;const pos=Math.abs(rail.scrollLeft);controls.hidden=max<4;prev.disabled=pos<3;next.disabled=max-pos<3;};
-    rail.addEventListener('scroll',update,{passive:true,signal});
+    cleanup.schedule = frameTask(update);
+    rail.addEventListener('scroll',cleanup.schedule,{passive:true,signal});
     // A shared resize listener is not needed: ResizeObserver is tied to the actual rail.
-    if ('ResizeObserver' in window) { cleanup.resize=new ResizeObserver(update);cleanup.resize.observe(rail); }
+    if ('ResizeObserver' in window) { cleanup.resize=new ResizeObserver(cleanup.schedule);cleanup.resize.observe(rail); }
     update();
   });
 }

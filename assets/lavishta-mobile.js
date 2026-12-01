@@ -63,12 +63,18 @@ export function initMobileExperience(doc = document, win = window) {
   // Keyboard state is scoped to text entry and the actual visual viewport, not
   // all viewport resizes (browser address bars and device rotation also resize).
   const viewport = win.visualViewport;
+  let previousViewport = '';
   const updateKeyboard = () => {
     const editing = doc.activeElement?.matches(textInput);
     const viewportGap = viewport?.scale === 1 ? win.innerHeight - viewport.height : 0;
     const obscured = viewportGap > 120;
-    doc.body.toggleAttribute('data-lv-keyboard-open', Boolean(media.matches && editing && obscured));
-    if (viewport && viewportGap > 1) {
+    const keyboardOpen = Boolean(media.matches && editing && obscured);
+    const visible = Boolean(viewport && viewportGap > 1);
+    const signature = [keyboardOpen, visible ? viewport.height : '', visible ? viewport.offsetTop : ''].join(':');
+    if (signature === previousViewport) return;
+    previousViewport = signature;
+    doc.body.toggleAttribute('data-lv-keyboard-open', keyboardOpen);
+    if (visible) {
       doc.body.style.setProperty('--lv-visible-height', viewport.height + 'px');
       doc.body.style.setProperty('--lv-visible-top', viewport.offsetTop + 'px');
     } else {

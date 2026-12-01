@@ -120,6 +120,7 @@
       {% endif %}
       <p data-lv-sm-no-brands role="status" hidden>{% if bn %}কোনো ব্র্যান্ড পাওয়া যায়নি।{% else %}No matching brands.{% endif %}</p>
       <ul class="lv-sm-list lv-sm-vendors" id="lv-sm-vendor-list" role="list">
+        <template data-lv-sm-vendor-template>
         {% assign batch_count = brands.size | plus: 49 | divided_by: 50 %}
         {% if batch_count > 0 %}
           {% for batch in (1..batch_count) %}
@@ -127,6 +128,7 @@
             {% for vendor in brands limit: 50 offset: batch_offset %}<li class="lv-sm-row" data-lv-sm-brand="{{ vendor | escape }}"><a class="lv-sm-row__control" href="{{ vendor | url_for_vendor | escape }}">{{ vendor | escape }}</a></li>{% endfor %}
           {% endfor %}
         {% endif %}
+      </template>
       </ul>
       {% if settings.lv_brands_page != blank %}<a class="lv-sm-view-all" href="{{ settings.lv_brands_page.url }}">{{ 'lavishta.navigation.all_brands' | t }} <span aria-hidden="true">→</span></a>{% endif %}
       <a class="lv-sm-view-all" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a>

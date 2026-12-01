@@ -1,5 +1,6 @@
 import { createSavedLists, LIST_LIMITS, STORAGE_PREFIX, validHandle, prepareCartLines } from './lavishta-commerce-model.js';
 import { lockScroll, unlockScroll } from '@theme/utilities';
+import { createFragmentCache } from './lavishta-fragment-cache.js';
 import { hasComparisonDifference, selectedSubtotal } from './lavishta-premium-model.js';
 
 const config = document.querySelector('[data-lv-commerce-config]')?.dataset || {};
@@ -11,7 +12,7 @@ const root = `${config.root || window.Shopify?.routes?.root || '/'}`.replace(/\/
 let storage;
 try { storage = window.localStorage; } catch { /* Private browsing can disable storage. */ }
 const saved = createSavedLists(storage);
-const cardCache = new Map();
+const cardCache = createFragmentCache({ aliases: fragment => [fragment.dataset.handle] });
 const previousFocus = new WeakMap();
 const quickViewSearch = new WeakMap();
 let noticeTimer;
@@ -34,21 +35,24 @@ function announce(message) {
 function refreshControls(scope = document) {
   for (const [kind, attribute] of [['wishlist', 'data-lv-save'], ['compare', 'data-lv-compare']]) {
     const handles = saved.read(kind);
+    const activeHandles = new Set(handles);
     scope.querySelectorAll(`[${attribute}]`).forEach((button) => {
-      const active = handles.includes(button.getAttribute(attribute));
-      button.setAttribute('aria-pressed', String(active));
-      button.classList.toggle('is-saved', active);
+      const active = activeHandles.has(button.getAttribute(attribute));
+      if (button.getAttribute('aria-pressed') !== String(active)) button.setAttribute('aria-pressed', String(active));
+      if (button.classList.contains('is-saved') !== active) button.classList.toggle('is-saved', active);
       if (!button.dataset.lvOriginalLabel) button.dataset.lvOriginalLabel = button.getAttribute('aria-label') || '';
       const original = button.dataset.lvOriginalLabel;
       if (kind === 'wishlist' && button.dataset.lvRemoveLabel) {
-        button.setAttribute('aria-label', active ? button.dataset.lvRemoveLabel : original);
+        const label = active ? button.dataset.lvRemoveLabel : original;
+        if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
       } else if (kind === 'wishlist' && original.startsWith('Save ')) {
-        button.setAttribute('aria-label', active ? original.replace(/^Save /, 'Remove ').replace(/ to wishlist$/, ' from wishlist') : original);
+        const label = active ? original.replace(/^Save /, 'Remove ').replace(/ to wishlist$/, ' from wishlist') : original;
+        if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
       }
     });
     document.querySelectorAll(`[data-lv-count="${kind}"]`).forEach((counter) => {
-      counter.textContent = String(handles.length);
-      counter.hidden = handles.length === 0;
+      if (counter.textContent !== String(handles.length)) counter.textContent = String(handles.length);
+      if (counter.hidden !== (handles.length === 0)) counter.hidden = handles.length === 0;
     });
   }
 }
@@ -65,25 +69,21 @@ function refreshComparePreviews() {
   document.querySelectorAll('lv-compare-preview').forEach((preview) => preview.render?.());
 }
 
-async function fetchProduct(handle, signal) {
+async function fetchProduct(handle, signal, fresh = false) {
   if (!validHandle(handle)) throw new Error(copy("This product is no longer available.","পণ্যটি আর পাওয়া যাচ্ছে না।"));
-  if (cardCache.has(handle)) {
-    const fragment = cardCache.get(handle);
-    reconcileCanonicalHandle(handle, fragment.dataset.handle);
+  const fragment = await cardCache.read(handle, async requestSignal => {
+    const url = new URL(`${root}products/${encodeURIComponent(handle)}`, location.origin);
+    url.searchParams.set('section_id', 'lv-product-fragment');
+    const response = await fetch(url, { signal: requestSignal, ...(fresh ? { cache: 'no-store' } : {}), credentials: 'same-origin', headers: { Accept: 'text/html' } });
+    if (!response.ok) throw new Error(response.status === 404 ? copy("This product is no longer available.","পণ্যটি আর পাওয়া যাচ্ছে না।") : copy("Could not load this product.","পণ্যটি লোড করা যায়নি।"));
+    if (response.url && new URL(response.url).origin !== location.origin) throw new Error(copy("This product is not available in this storefront.","এই স্টোরে পণ্যটি পাওয়া যাচ্ছে না।"));
+    const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const fragment = html.querySelector('[data-lv-product-fragment]');
+    if (!fragment || !validHandle(fragment.dataset.handle)) throw new Error(copy("This product is no longer available.","পণ্যটি আর পাওয়া যাচ্ছে না।"));
     return fragment;
-  }
-  const url = new URL(`${root}products/${encodeURIComponent(handle)}`, location.origin);
-  url.searchParams.set('section_id', 'lv-product-fragment');
-  const response = await fetch(url, { signal, credentials: 'same-origin', headers: { Accept: 'text/html' } });
-  if (!response.ok) throw new Error(response.status === 404 ? copy("This product is no longer available.","পণ্যটি আর পাওয়া যাচ্ছে না।") : copy("Could not load this product.","পণ্যটি লোড করা যায়নি।"));
-  if (response.url && new URL(response.url).origin !== location.origin) throw new Error(copy("This product is not available in this storefront.","এই স্টোরে পণ্যটি পাওয়া যাচ্ছে না।"));
-  const html = new DOMParser().parseFromString(await response.text(), 'text/html');
-  const fragment = html.querySelector('[data-lv-product-fragment]');
-  if (!fragment || !validHandle(fragment.dataset.handle)) throw new Error(copy("This product is no longer available.","পণ্যটি আর পাওয়া যাচ্ছে না।"));
+  }, { signal, fresh });
   // Shopify can redirect translated or renamed handles. Its rendered product is canonical.
   reconcileCanonicalHandle(handle, fragment.dataset.handle);
-  cardCache.set(handle, fragment);
-  cardCache.set(fragment.dataset.handle, fragment);
   return fragment;
 }
 
@@ -95,11 +95,11 @@ function reconcileCanonicalHandle(previous, canonical) {
   }
 }
 
-async function mapLimited(items, worker, limit = 4) {
+async function mapLimited(items, worker, limit = 4, signal) {
   const results = new Array(items.length);
   let cursor = 0;
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (cursor < items.length) {
+    while (cursor < items.length && !signal?.aborted) {
       const index = cursor++;
       try { results[index] = { value: await worker(items[index]) }; }
       catch (error) { results[index] = { error }; }
@@ -189,7 +189,7 @@ class SavedProducts extends HTMLElement {
     this.setAttribute('aria-busy', 'true');
     status.textContent = (config.copyLoadingProducts || 'Loading your products…');
     const signal = this.controller.signal;
-    const results = await mapLimited(handles, (handle) => fetchProduct(handle, signal));
+    const results = await mapLimited(handles, (handle) => fetchProduct(handle, signal), 4, signal);
     if (revision !== this.revision || !this.isConnected) return;
     const restoreFocus = rememberRemovalFocus(content, removalAttribute);
     content.replaceChildren();
@@ -375,7 +375,7 @@ class ComparePreview extends HTMLElement {
     const controller = new AbortController();
     this.controller = controller;
     list.setAttribute('aria-busy', 'true');
-    const products = await mapLimited(handles, (handle) => fetchProduct(handle, controller.signal));
+    const products = await mapLimited(handles, (handle) => fetchProduct(handle, controller.signal), 4, controller.signal);
     if (controller.signal.aborted || !this.isConnected) return;
     const current = saved.read('compare');
     if (current.length !== handles.length || current.some((handle, index) => handle !== handles[index])) {
@@ -402,7 +402,7 @@ class ComparePreview extends HTMLElement {
     remove.setAttribute('data-lv-compare', handle);
     remove.setAttribute('aria-pressed', 'true');
     tile.append(link, remove);
-    this.paintTile(tile, cardCache.get(handle));
+    this.paintTile(tile, cardCache.peek(handle));
     return tile;
   }
 
@@ -675,8 +675,7 @@ async function openQuickView(trigger, dialog) {
   try {
     // Quick view must not reuse stale inventory/pricing from saved lists.
     const handle = trigger.dataset.lvQuickView;
-    cardCache.delete(handle);
-    const fragment = await fetchProduct(handle, quickController.signal);
+    const fragment = await fetchProduct(handle, quickController.signal, true);
     if (revision !== quickRevision || !dialog.open) return;
     const content = fragment.querySelector('template[data-lv-quick-content]');
     if (!content) throw new Error(copy("Preview unavailable.","প্রিভিউ পাওয়া যাচ্ছে না।"));
@@ -881,22 +880,34 @@ if (mainContent) {
 document.addEventListener('shopify:cart:lines-update', (event) => {
   event.promise?.then(() => {
     clearTimeout(suggestionsTimer);
+    suggestionsController?.abort();
+    const controller = new AbortController();
+    suggestionsController = controller;
     suggestionsTimer = setTimeout(async () => {
-      suggestionsController?.abort();
-      suggestionsController = new AbortController();
-      const suggestions = document.querySelectorAll('[data-lv-cart-recommendations], [data-lv-cart-samples]');
-      await Promise.allSettled([...suggestions].map(async (section) => {
-        const id = section.dataset.lvCartRecommendations || section.dataset.lvCartSamples;
-        const url = new URL(location.pathname, location.origin);
-        url.searchParams.set('section_id', id);
-        const response = await fetch(url, { signal: suggestionsController.signal, credentials: 'same-origin', cache: 'no-store' });
-        if (!response.ok) return;
-        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
-        const replacement = html.querySelector(section.hasAttribute('data-lv-cart-samples') ? '[data-lv-cart-samples]' : '[data-lv-cart-recommendations]');
-        if (!section.isConnected) return;
-        if (replacement) { section.replaceWith(replacement); refreshControls(replacement); }
-        else section.hidden = true;
-      }));
+      const suggestions = [...document.querySelectorAll('[data-lv-cart-recommendations], [data-lv-cart-samples]')];
+      const sectionId = node => node.dataset.lvCartRecommendations || node.dataset.lvCartSamples;
+      const ids = [...new Set(suggestions.map(sectionId).filter(Boolean))];
+      // Shopify Section Rendering API supports up to five sections per request.
+      // Only refresh read-only suggestions, never retry or batch cart mutations.
+      for (let offset = 0; offset < ids.length && !controller.signal.aborted; offset += 5) {
+        const batch = ids.slice(offset, offset + 5);
+        try {
+          const url = new URL(location.pathname, location.origin);
+          url.searchParams.set('sections', batch.join(','));
+          const response = await fetch(url, { signal: controller.signal, credentials: 'same-origin', cache: 'no-store' });
+          if (!response.ok || controller.signal.aborted) continue;
+          const sections = await response.json();
+          if (controller.signal.aborted) return;
+          for (const section of suggestions) {
+            const id = sectionId(section);
+            if (!section.isConnected || !batch.includes(id) || typeof sections?.[id] !== 'string') continue;
+            const html = new DOMParser().parseFromString(sections[id], 'text/html');
+            const replacement = html.querySelector(section.hasAttribute('data-lv-cart-samples') ? '[data-lv-cart-samples]' : '[data-lv-cart-recommendations]');
+            if (replacement) { section.replaceWith(replacement); refreshControls(replacement); }
+            else section.hidden = true;
+          }
+        } catch { /* Keep the previous suggestions on a read failure. */ }
+      }
     }, 180);
   }).catch(() => {});
 });

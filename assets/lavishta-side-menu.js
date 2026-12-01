@@ -92,6 +92,13 @@ export class SideMenu {
     this.animation?.cancel();
     this.panels.forEach(item => { item.hidden = item !== panel; });
     this.active = panel;
+    if (id === 'lv-sm-brands') {
+      const template = panel.querySelector('[data-lv-sm-vendor-template]');
+      if (template) {
+        template.replaceWith(template.content);
+        this.filterBrands();
+      }
+    }
     if (this.currentLabel) {
       this.currentLabel.textContent = this.stack.at(-1)?.trigger.textContent.trim() ?? '';
     }
@@ -180,12 +187,15 @@ export class SideMenu {
   }
 
   filterBrands() {
+    // Keep the full vendor list inert until the Brands panel is first opened.
+    if (this.dialog.querySelector('[data-lv-sm-vendor-template]')) return;
     const query = this.brandSearch?.value.trim() || '';
     this.featuredBrands?.toggleAttribute('hidden', Boolean(query) || this.brandLetter !== 'all');
     let count = 0;
     this.dialog.querySelectorAll('[data-lv-sm-brand]').forEach(item => {
-      item.hidden = !brandMatches(item.dataset.lvSmBrand, query, this.brandLetter);
-      if (!item.hidden) count++;
+      const hidden = !brandMatches(item.dataset.lvSmBrand, query, this.brandLetter);
+      if (item.hidden !== hidden) item.hidden = hidden;
+      if (!hidden) count++;
     });
     this.dialog.querySelectorAll('[data-lv-sm-letter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lvSmLetter === this.brandLetter)));
     const empty = this.dialog.querySelector('[data-lv-sm-no-brands]');

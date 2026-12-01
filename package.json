@@ -11,11 +11,14 @@
     "test": "node --test tests/*.test.mjs",
     "validate": "node scripts/validate-theme.mjs",
     "check:theme": "shopify theme check --path . --fail-level error",
-    "check": "npm run validate && npm test && npm run check:theme",
+    "check": "npm run check:styles && npm run check:performance && npm run validate && npm test && npm run check:theme",
     "dev": "shopify theme dev",
     "package": "node scripts/package-theme.mjs",
     "preview:fixtures": "node scripts/render-preview.mjs",
-    "check:browser": "npm run preview:fixtures && node scripts/browser-qa.mjs"
+    "check:browser": "npm run preview:fixtures && node scripts/browser-qa.mjs",
+    "build:styles": "node scripts/build-style-bundle.mjs",
+    "check:styles": "node scripts/build-style-bundle.mjs --check",
+    "check:performance": "node scripts/performance-budget.mjs"
   },
   "devDependencies": {
     "@shopify/cli": "5.1.0",
