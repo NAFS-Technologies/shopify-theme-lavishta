@@ -81,7 +81,9 @@ test('facet updates preserve search type, native option values and in-drawer foc
     ['Element', 'HTMLElement', 'HTMLInputElement', 'FormData', 'customElements', 'document', 'history', 'getComputedStyle', 'KeyboardEvent'].map(key => [key, window[key]])
   );
   let finishRender;
-  const render = (_id, { shouldRender }) => new Promise((resolve) => {
+  let renderedUrl;
+  const render = (_id, { shouldRender, url }) => new Promise((resolve) => {
+    renderedUrl = url;
     finishRender = () => {
       if (shouldRender()) {
         const current = window.document.getElementById('out-of-stock');
@@ -164,6 +166,26 @@ test('facet updates preserve search type, native option values and in-drawer foc
       finishRender();
       await new Promise(resolve => setImmediate(resolve));
       assert.equal(window.document.activeElement, outside);
+
+      assert.equal(form.createURLParameters().has('view'), false);
+      window.history.replaceState(null, '', '/collections/skincare?view=editorial&sort_by=price-descending&page=2');
+      form.dataset.pageType = 'collection';
+      form.updateFilters();
+      assert.equal(renderedUrl.searchParams.get('view'), 'editorial');
+      assert.equal(renderedUrl.searchParams.has('page'), false);
+      finishRender();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(new URL(window.location.href).searchParams.get('view'), 'editorial');
+
+      const clearSameCollection = form.updateFiltersByURL('/collections/skincare');
+      assert.equal(renderedUrl.searchParams.get('view'), 'editorial');
+      finishRender();
+      await clearSameCollection;
+
+      const linkToAnotherCollection = form.updateFiltersByURL('/collections/suncare');
+      assert.equal(renderedUrl.searchParams.has('view'), false);
+      finishRender();
+      await linkToAnotherCollection;
     });
   } finally {
     window.close();

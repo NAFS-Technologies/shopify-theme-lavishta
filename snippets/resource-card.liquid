@@ -12,6 +12,8 @@
   @param {string} [image_loading] - Loading behavior for the first image. Defaults to 'lazy'.
   @param {string} [product_view_context] - The context for product view events (e.g., 'search'). Omit to disable view events.
 {%- enddoc -%}
+{%- render 'lv-card-motion-styles' -%}
+
 
 {% liquid
   if image_aspect_ratio == blank or image_aspect_ratio == 'adapt'
@@ -69,6 +71,9 @@
   <div
     class="resource-card__media"
     style="--resource-card-aspect-ratio: {{ ratio }};"
+    {% if resource_type == 'product' %}
+      data-lv-card-motion="{{ settings.lv_card_rollover_motion | default: 'fade' | escape }}"
+    {% endif %}
     {% if resource_type == 'product' and settings.transition_to_main_product %}
       ref="cardGallery"
       data-view-transition-to-main-product
@@ -107,25 +112,17 @@
             data-media-id: featured_image.id,
             style: primary_focal_point_style
         }}
-        {%- if image_hover and resource.media.size > 1 -%}
-          {% liquid
-            assign secondary_focal_point_style = ''
-            if resource.media[1].presentation.focal_point != blank
-              assign secondary_focal_point_style = 'object-position: ' | append: resource.media[1].presentation.focal_point | append: ';'
-            endif
-          %}
-          {{
-            resource.media[1]
-            | image_url: width: image_width
-            | image_tag:
-              loading: 'lazy',
-              class: 'resource-card__image resource-card__image--secondary',
-              widths: widths,
-              sizes: image_sizes,
-              ref: ref_image_to_transition,
-              data-media-id: resource.media[1].id,
-              style: secondary_focal_point_style
-          }}
+        {%- if resource_type == 'product' -%}
+          {%- if image_hover and settings.show_second_image_on_hover -%}
+            {% assign hover_image = resource.images | reject: 'src', featured_image.src | first %}
+            {%- if hover_image != blank -%}
+              <picture class="lv-resource-card-rollover" aria-hidden="true">
+                <source media="(hover: hover) and (pointer: fine)" srcset="{{ hover_image | image_url: width: 240 }} 240w, {{ hover_image | image_url: width: 352 }} 352w, {{ hover_image | image_url: width: image_width }} {{ image_width }}w" sizes="{{ image_sizes }}">
+                <img class="resource-card__image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="{{ hover_image.width }}" height="{{ hover_image.height }}" loading="lazy" decoding="async" alt="">
+              </picture>
+            {%- endif -%}
+          {%- endif -%}
+          {% render 'lv-card-sale-ribbon', product: resource %}
         {%- endif -%}
       {%- else -%}
         <div
@@ -188,9 +185,6 @@
   }
 
   .resource-card {
-    --resource-card-secondary-image-opacity: 0;
-    --resource-card-primary-image-opacity: calc(1 - var(--resource-card-secondary-image-opacity));
-
     display: flex;
     flex-direction: column;
     row-gap: var(--padding-xs);
@@ -238,14 +232,6 @@
   .resource-card__image {
     aspect-ratio: var(--resource-card-aspect-ratio, auto);
     object-fit: cover;
-    border-radius: var(--resource-card-corner-radius);
-    opacity: var(--resource-card-primary-image-opacity);
-  }
-
-  .resource-card__image--secondary {
-    position: absolute;
-    top: 0;
-    opacity: var(--resource-card-secondary-image-opacity);
     border-radius: var(--resource-card-corner-radius);
   }
 
@@ -332,10 +318,4 @@
     color: rgb(var(--color-rgb, var(--color-foreground-rgb)) / var(--opacity-subdued-text));
   }
 
-  .resource-card:has(.resource-card__image--secondary) {
-    &:hover,
-    &:focus {
-      --resource-card-secondary-image-opacity: 1;
-    }
-  }
 {% endstylesheet %}

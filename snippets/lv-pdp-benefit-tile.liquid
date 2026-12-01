@@ -1,0 +1,18 @@
+{% doc %}
+  Renders a photo-led card using a verified product benefit.
+  @param {string} heading - Approved benefit text.
+  @param {image} [image] - Product or editorial image.
+  @param {string} [description] - Approved supporting copy.
+  @param {string} [editor_attributes] - Shopify editor block attributes.
+{% enddoc %}
+<li class="lv-pdp-benefits__tile" {{ editor_attributes }}>
+  {% if image != blank %}
+    <div class="lv-pdp-benefits__photo">
+      {{ image | image_url: width: 1000 | image_tag: widths: '280, 380, 500, 680, 820, 1000', sizes: '(min-width: 1000px) min(31vw, 420px), (min-width: 750px) 40vw, 76vw', alt: '', loading: 'lazy' }}
+    </div>
+  {% endif %}
+  <div class="lv-pdp-benefits__copy">
+    <h3>{{ heading | escape }}</h3>
+    {% if description != blank %}<p>{{ description | escape | newline_to_br }}</p>{% endif %}
+  </div>
+</li>

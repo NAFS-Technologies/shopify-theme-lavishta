@@ -4,6 +4,8 @@
   @param {number} [index] - Position in the parent list.
   @param {string} [card_layout] - Overrides the theme's Lavishta card layout.
 {%- enddoc -%}
+{%- render 'lv-card-motion-styles' -%}
+
 {%- if product != blank -%}
   {%- liquid
     if card_layout == blank or card_layout == 'theme'
@@ -21,26 +23,27 @@
     if product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price
       assign discounted = true
     endif
-    assign show_hover = false
-    if settings.show_second_image_on_hover and product.images[1] != blank
-      assign show_hover = true
+    assign hover_image = nil
+    if settings.show_second_image_on_hover
+      assign hover_image = product.images | reject: 'id', product.featured_image.id | first
     endif
   -%}
   <article class="lv-card lv-retail-card{% unless product.available %} lv-card--sold-out{% endunless %}" data-lv-card-layout="{{ card_layout | escape }}" data-product-handle="{{ product.handle | escape }}">
-    <div class="lv-card__media">
+    <div class="lv-card__media" data-lv-card-motion="{{ settings.lv_card_rollover_motion | default: 'fade' | escape }}">
       <a href="{{ product.url }}" class="lv-card__image-link" tabindex="-1" aria-hidden="true">
         {%- if product.featured_image -%}
           {{ product.featured_image | image_url: width: 720 | image_tag: class: 'lv-card__image', widths: '180, 280, 360, 480, 720', sizes: card_image_sizes, loading: 'lazy', decoding: 'async', alt: card_image_alt }}
-          {%- if show_hover -%}
-            <picture class="lv-retail-card__rollover">
-              <source media="(hover: hover) and (pointer: fine)" srcset="{{ product.images[1] | image_url: width: 180 }} 180w, {{ product.images[1] | image_url: width: 280 }} 280w, {{ product.images[1] | image_url: width: 360 }} 360w, {{ product.images[1] | image_url: width: 480 }} 480w" sizes="{{ card_image_sizes }}">
-              <img class="lv-card__image lv-card__image--hover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="{{ product.images[1].width }}" height="{{ product.images[1].height }}" loading="lazy" decoding="async" alt="">
+          {%- if hover_image != blank -%}
+            <picture class="lv-retail-card__rollover" aria-hidden="true">
+              <source media="(hover: hover) and (pointer: fine)" srcset="{{ hover_image | image_url: width: 180 }} 180w, {{ hover_image | image_url: width: 280 }} 280w, {{ hover_image | image_url: width: 360 }} 360w, {{ hover_image | image_url: width: 480 }} 480w" sizes="{{ card_image_sizes }}">
+              <img class="lv-card__image lv-card__image--hover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="{{ hover_image.width }}" height="{{ hover_image.height }}" loading="lazy" decoding="async" alt="">
             </picture>
           {%- endif -%}
         {%- else -%}
           {{ 'product-1' | placeholder_svg_tag: 'lv-card__placeholder' }}
         {%- endif -%}
       </a>
+      {% if product.featured_image %}{% render 'lv-card-sale-ribbon', product: product %}{% endif %}
       {% render 'lv-card-badge', product: product, class_name: 'lv-card__badge', sold_class: 'lv-card__badge--unavailable' %}
       {% if settings.lv_wishlist or settings.lv_compare %}{% render 'lv-product-actions', product: product, mode: 'card' %}{% endif %}
       {% if settings.lv_quick_view and product.available %}
@@ -73,7 +76,7 @@
         {% form 'product', product, id: card_form_id, data-lv-product-form: '', class: 'lv-card__form' %}
           <input type="hidden" name="id" value="{{ chosen_variant.id }}">
           <input type="hidden" name="quantity" value="{{ chosen_variant.quantity_rule.min | default: 1 }}">
-          <button type="submit" name="add" class="lv-card__add" aria-label="{{ 'lavishta.shopping.add_product' | t: title: product.title | escape_once }}">
+          <button type="submit" name="add" class="lv-card__add" aria-label="{{ 'lavishta.shopping.add_to_bag' | t | escape }}: {{ product.title | escape }}">
             <span class="svg-wrapper" aria-hidden="true">{{ 'icon-add-to-cart.svg' | inline_asset_content }}</span>
             <span class="lv-card-action-label" aria-hidden="true">{{ 'lavishta.shopping.add_to_bag' | t }}</span>
           </button>

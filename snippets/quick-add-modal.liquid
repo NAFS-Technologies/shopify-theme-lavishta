@@ -15,6 +15,7 @@
   <dialog
     class="quick-add-modal dialog-modal color-custom-popover"
     ref="dialog"
+    {% if settings.lv_quick_view_layout == 'drawer' %}data-lv-quick-layout="drawer"{% endif %}
     scroll-lock
     aria-labelledby="lv-native-quick-shop-title"
   >

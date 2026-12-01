@@ -56,10 +56,46 @@
         "description": "New arrivals, beauty finds and offers worth opening."
       },
       "disabled": true
+    },
+    "lv_spotlight_picks": {
+      "type": "lv-spotlight-picks",
+      "blocks": {
+        "featured_serum": {
+          "type": "pick",
+          "settings": {
+            "product": "purito-retinol-retinal-2000-nad-serum-30ml"
+          }
+        },
+        "featured_cleanser": {
+          "type": "pick",
+          "settings": {
+            "product": "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml"
+          }
+        },
+        "offer_collection": {
+          "type": "pick",
+          "settings": {
+            "heading": "Current offers",
+            "link": "/collections/lavishta-current-offers"
+          }
+        }
+      },
+      "block_order": [
+        "featured_serum",
+        "featured_cleanser",
+        "offer_collection"
+      ],
+      "settings": {
+        "heading": "Spotlight picks",
+        "trigger": "Spotlight picks",
+        "link": "/collections/lavishta-current-offers",
+        "link_label": "Explore offers"
+      }
     }
   },
   "order": [
     "lv_newsletter_signup",
-    "footer"
+    "footer",
+    "lv_spotlight_picks"
   ]
 }

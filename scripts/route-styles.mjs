@@ -28,7 +28,6 @@ const scopeRoots = {
   "lv-purevea-cart__breadcrumb": "cart",
   "lv-pdp-highlights": "product",
   "lv-product-photo-faq": "product",
-  "lv-routine-gallery": "product",
   "lv-page-account-layout": "page",
   "lv-page-account-primary": "page",
   "lv-page-account-links": "page",

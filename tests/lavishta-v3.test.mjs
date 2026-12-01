@@ -7,8 +7,8 @@ const json=async p=>parse(await read(p));
 test('home retains optional features around the editorial campaign',async()=>{
  const t=await json('templates/index.json');
  assert.equal(t.sections.hero.settings.show_side_campaign,false);assert.equal(t.sections.hero.settings.visible_slides,3);assert.ok(t.sections.hero.block_order.length>=4);
- const enabled=t.order.filter(id=>!t.sections[id].disabled);assert.ok(enabled.length<=13);
- for(const id of ['routine','concerns','recent','lv_v2_discovery','lv_v2_store'])assert.equal(t.sections[id].disabled,true);
+ assert.deepEqual(t.order.slice(0,4),['hero','discover','lv_inline_heading','lv_home_story_stack']);
+ for(const id of ['routine','lv_timed_campaign','lv_v2_store'])assert.equal(t.sections[id].disabled,true);
  assert.ok(Object.keys(t.sections).length<=25);
  assert.ok(t.sections.categories.blocks);assert.equal(t.sections.categories.settings.image_style,'photos');
 });

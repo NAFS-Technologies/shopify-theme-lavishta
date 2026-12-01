@@ -454,7 +454,11 @@
       "texture": "Texture",
       "size": "Size",
       "origin": "Country of origin",
-      "pairings": "Pairs well with"
+      "pairings": "Pairs well with",
+      "gift_wrap_price": "Add gift wrapping for {{ price }}",
+      "gift_message": "Gift message (optional)",
+      "gift_wrap_error": "Gift wrapping could not be updated. Check your cart and try again.",
+      "gift_message_error": "Your gift message could not be saved. Try again."
     },
     "navigation": {
       "main": "Main navigation",
@@ -507,6 +511,14 @@
       "hours": "Hours",
       "minutes": "Minutes",
       "seconds": "Seconds"
+    },
+    "social_gallery": {
+      "open_photo": "Open gallery photo"
+    },
+    "spotlight": {
+      "copy": "Copy code",
+      "copied": "Code copied.",
+      "copy_failed": "The code is selected. Copy it to use at checkout."
     }
   }
 }

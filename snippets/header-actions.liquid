@@ -25,7 +25,8 @@
     data-show-empty-count
     data-testid="cart-icon"
   >
-    <span class="{% if display_style == 'icon' %}hidden{% else %}mobile:hidden{% endif %}">
+    <span class="visually-hidden">{{ 'content.cart_title' | t }}</span>
+    <span class="{% if display_style == 'icon' %}hidden{% else %}mobile:hidden{% endif %}" aria-hidden="true">
       {{ 'content.cart_title' | t }}
     </span>
 
@@ -139,8 +140,6 @@
       aria-haspopup="dialog"
       aria-expanded="false"
       aria-controls="cart-drawer"
-      aria-label="{{ 'accessibility.cart' | t }}"
-      aria-describedby="cart-bubble-text"
       data-testid="cart-drawer-trigger"
     >
       {{ cart_icon }}
@@ -149,7 +148,6 @@
       <a
         href="{{ routes.cart_url }}"
         class="header-actions__action action__cart{% if display_style == 'text' %} header-actions__text-style{% endif %}"
-        aria-label="{{ 'accessibility.cart' | t | escape }}{% if cart.item_count > 0 %} ({{ cart.item_count }}){% endif %}"
       >
         {{ cart_icon | replace_first: 'id="cart-bubble-text"', 'id="cart-bubble-text-no-js"' }}
       </a>
@@ -158,8 +156,6 @@
     <a
       href="{{ routes.cart_url }}"
       class="header-actions__action action__cart{% if display_style == 'text' %} header-actions__text-style{% endif %}"
-      aria-label="{{ 'accessibility.cart' | t }}"
-      aria-describedby="cart-bubble-text"
     >
       {{ cart_icon }}
     </a>

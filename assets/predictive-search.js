@@ -441,7 +441,8 @@ class PredictiveSearchComponent extends Component {
     } catch {
       return;
     }
-    if (!products.length || this.#recentRequest || this.#idleResults.querySelector('.recently-viewed-wrapper')) return;
+    const recentContainer = this.refs.searchRecent ?? this.#idleResults.querySelector('.predictive-search-results__inner');
+    if (!products.length || this.#recentRequest || !recentContainer || recentContainer.querySelector('.recently-viewed-wrapper')) return;
 
     const request = new AbortController();
     this.#recentRequest = request;
@@ -458,8 +459,8 @@ class PredictiveSearchComponent extends Component {
       const recent = document.querySelector('.recently-viewed-wrapper');
       if (request.signal.aborted || !recent?.querySelector('a[href]')) return;
 
-      this.#idleResults.querySelector('.predictive-search-results__inner')?.append(recent);
-      if (this.dataset.searchState === 'idle') {
+      recentContainer.append(recent);
+      if (this.#inline && this.dataset.searchState === 'idle') {
         this.#results.querySelector('.predictive-search-results__inner')?.append(recent.cloneNode(true));
       }
     } catch {
@@ -474,6 +475,7 @@ class PredictiveSearchComponent extends Component {
     event.stopPropagation();
     RecentlyViewed.clearProducts();
     this.#idleResults.querySelector('.recently-viewed-wrapper')?.remove();
+    this.refs.searchRecent?.replaceChildren();
     this.refs.searchInput.focus({ preventScroll: true });
     this.#results.querySelector('.recently-viewed-wrapper')?.remove();
   }

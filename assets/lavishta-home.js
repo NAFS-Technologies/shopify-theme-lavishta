@@ -245,7 +245,7 @@ class LavishtaProductTabs extends HTMLElement {
         this.tabs[next].focus();
       }, { signal });
     });
-    document.addEventListener('shopify:block:select', (event) => {
+    this.addEventListener('shopify:block:select', (event) => {
       const panel = event.target.closest('[data-lv-tab-panel]');
       const index = this.panels.indexOf(panel);
       if (index >= 0) this.select(index);

@@ -20,19 +20,7 @@ const server=createServer(async(req,res)=>{
    file=path.join(file,/^lv-product-(card|compare|quick)-fragment$/.test(id||'')?id+'.html':'index.html');
   }
   res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
-  if(url.searchParams.get('lv-style-reference')==='original'&&path.extname(file)==='.html'){
-   // Fresh navigation, rather than injecting live sheets into an upgraded
-   // document. A live sheet swap can disturb native disclosure/layout state.
-   const html=await fs.readFile(file,'utf8');
-   let inserted=false;
-   const replaced=html.replace(/<link rel="stylesheet" href="\/assets\/lavishta-shared-\d+\.css">/g,()=>{
-    if(inserted)return '';
-    inserted=true;
-    return commonStyles.map(name=>'<link rel="stylesheet" href="/assets/'+name+'">').join('');
-   });
-   if(!inserted)throw Error('Missing generated stylesheet references');
-   res.end(replaced);
-  }else res.end(await fs.readFile(file));
+  res.end(await fs.readFile(file));
  }catch{res.writeHead(404);res.end()}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -139,25 +127,34 @@ try{
   for(let i=0;i<rules.original.length;i++) assert.equal(compactCss(rules.bundle[i]),compactCss(rules.original[i]),'CSSOM rule '+i);
  });
  await interaction('Original and bundled CSS preserve mobile and desktop layout',async()=>{
+  const bundleLink=/<link rel="stylesheet" href="\/assets\/lavishta-shared-\d+\.css">/g;
+  const originalLinks=commonStyles.map(name=>'<link rel="stylesheet" href="/assets/'+name+'">').join('');
+  const snapshot=()=>page.evaluate(async()=>{
+   await document.fonts.ready;
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   const props=['display','position','fontFamily','fontSize','fontWeight','lineHeight','color','backgroundColor','borderRadius','padding','margin','opacity','visibility','transform'];
+   return [...document.querySelectorAll('body, body *')].filter(el=>el.getClientRects().length&&!el.closest('[hidden]')).map(el=>{
+    const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
+    return [el.tagName,...['x','y','width','height'].map(k=>Math.round(rect[k]*100)/100),...props.map(key=>style[key])];
+   });
+  });
   for(const name of ['index','product-fixture','collection','cart','search','account-hub','faq','lookbook']){
+   const url=origin+'/preview/'+name+'.html';
    for(const width of [390,1440]){
     await open(name,width,width<750?844:900);
-    await page.evaluate(()=>document.fonts.ready);
-    const snapshot = ()=>page.evaluate(()=>{
-     const props=['display','position','fontFamily','fontSize','fontWeight','lineHeight','color','backgroundColor','borderRadius','padding','margin','opacity','visibility','transform'];
-     return [...document.querySelectorAll('body, body *')].filter(el=>el.getClientRects().length&&!el.closest('[hidden]')).map(el=>{
-      const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
-      return [el.tagName,...['x','y','width','height'].map(k=>Math.round(rect[k]*100)/100),...props.map(key=>style[key])];
-     });
-    });
-    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-    const bundled=await snapshot();
+    // Keep the same hydrated markup for both styles so rail observers and animations cannot change the comparison state.
+    const markup=(await page.content()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+    assert.match(markup,bundleLink,name+' fixture loads its bundle');
+    const render=async html=>{
+     await page.route(url,route=>route.fulfill({contentType:'text/html; charset=utf-8',body:html}),{times:1});
+     await page.goto(url,{waitUntil:'load'});
+     return snapshot();
+    };
+    const bundled=await render(markup);
     await page.screenshot({path:path.join(output,'parity-'+name+'-'+width+'-bundle.png'),animations:'disabled'});
-    await page.goto(origin+'/preview/'+name+'.html?lv-style-reference=original',{waitUntil:'load'});
-    await page.waitForFunction(()=>document.documentElement.classList.contains('lv-commerce-ready'));
-    await page.evaluate(()=>document.fonts.ready);
-    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-    assert.deepEqual(await snapshot(),bundled,name+' '+width+' computed visual parity');
+    let inserted=false;
+    const original=await render(markup.replace(bundleLink,()=>{if(inserted)return '';inserted=true;return originalLinks}));
+    assert.deepEqual(original,bundled,name+' '+width+' computed visual parity');
     await page.screenshot({path:path.join(output,'parity-'+name+'-'+width+'-original.png'),animations:'disabled'});
    }
   }
@@ -362,6 +359,35 @@ try{
   assert.equal(await facts.count(),0);
   assert.ok(await page.locator('.lv-beauty-details .lv-detail').count()>0);
  });
+ await interaction('product editorial tabs, ingredient carousel and expiring offer at mobile and desktop sizes',async()=>{
+  for(const width of [390,1440]){
+   await open('product-fixture',width);
+   const info=page.locator('.lv-product-info-tabs');
+   const tabs=info.getByRole('tab');
+   assert.equal(await tabs.count(),4);
+   await tabs.first().focus();
+   await page.keyboard.press('ArrowRight');
+   assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');
+   assert.match(await info.getByRole('tabpanel').innerText(),/QA instructions/);
+   assert.equal(await info.getByRole('tabpanel').count(),1);
+   assert.equal(await page.locator('.lv-pdp-benefits__tile img').count(),4);
+   const rail=page.locator('[data-ingredient-track]');
+   assert.equal(await rail.locator('li').count(),5);
+   const previous=page.locator('[data-ingredient-previous]');
+   assert.ok(await previous.isDisabled());
+   await page.locator('[data-ingredient-next]').click();
+   await page.waitForFunction(()=>Math.abs(document.querySelector('[data-ingredient-track]').scrollLeft)>1 && !document.querySelector('[data-ingredient-previous]').disabled);
+   assert.equal(await page.locator('.lv-product-study__result').count(),4);
+   const countdown=page.locator('.lv-pdp-sale-countdown');
+   await countdown.waitFor();
+   assert.equal(await countdown.locator('[data-lv-deadline-unit]').count(),4);
+   await countdown.evaluate(el=>{
+    el.dataset.lvDeadline=new Date(Date.now()-60_000).toISOString();
+    document.dispatchEvent(new Event('visibilitychange'));
+   });
+   await countdown.waitFor({state:'hidden'});
+  }
+ });
  await interaction('dedicated collection navigation and native product detail layout',async()=>{
   await open('collection',390);
   assert.ok(await page.locator('.lv-page-catalog-head').isVisible());
@@ -473,16 +499,33 @@ try{
    assert.equal(await trigger.evaluate(element=>document.activeElement===element),true);
 
    await page.setViewportSize({width:390,height:844});
+   await page.evaluate(()=>localStorage.setItem('viewedProducts','["9001"]'));
    await trigger.click();
    await panel.waitFor();
    assert.equal(await field.inputValue(),'');
-   assert.equal(Math.round((await panel.boundingBox()).width),390);
+   const drawerBox=await panel.boundingBox();
+   assert.equal(Math.round(drawerBox.width),375);
+   assert.equal(Math.round(drawerBox.x),15);
+   await panel.getByRole('heading',{name:'Recently viewed'}).waitFor();
+   const idleGroups=panel.locator('.lv-search-panel__workspace .predictive-search-results__title, .lv-search-panel__workspace .lv-search-shortcuts__title');
+   assert.deepEqual(await idleGroups.allTextContents().then(groups=>groups.map(label=>label.trim())),['You might like','Popular searches','Trending','Recently viewed']);
+   const backgroundScroll=await page.evaluate(()=>window.scrollY);
+   await page.mouse.move(200,650);
+   await page.mouse.wheel(0,360);
+   await page.waitForFunction(()=>document.querySelector('#search-modal-dialog .lv-search-panel__body').scrollTop>0);
+   assert.equal(await page.evaluate(()=>window.scrollY),backgroundScroll);
+   await page.mouse.click(5,100);
+   await panel.waitFor({state:'hidden'});
+   assert.equal(await trigger.evaluate(element=>document.activeElement===element),true);
+   await trigger.click();
+   await panel.waitFor();
    await page.evaluate(()=>{
     Object.defineProperty(visualViewport,'height',{configurable:true,value:355});
     visualViewport.dispatchEvent(new Event('resize'));
    });
    await field.fill('serum');
    await state('results');
+   assert.equal(await panel.getByRole('heading',{name:'Recently viewed'}).count(),0);
    await page.waitForFunction(()=>{
     const panel=document.querySelector('#search-modal-dialog');
     const item=panel.querySelector('.predictive-search-results__card--product .resource-card__title');

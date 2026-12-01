@@ -20,6 +20,16 @@ import {
   StandardEvents,
 } from '@shopify/events';
 
+let pendingCartMutation = Promise.resolve();
+
+/** Serializes merchandise and gift-wrap mutations, including across tabs where supported. */
+export function withCartMutationLock(mutate) {
+  if (navigator.locks) return navigator.locks.request('lv-cart-mutation', mutate);
+  const operation = pendingCartMutation.then(mutate);
+  pendingCartMutation = operation.then(() => {}, () => {});
+  return operation;
+}
+
 /** @typedef {import('./utilities').TextComponent} TextComponent */
 
 function cartUpdateErrorMessage() {
@@ -32,7 +42,6 @@ function cartUpdateErrorMessage() {
  * A custom element that displays a cart items component.
  *
  * @typedef {object} Refs
- * @property {HTMLElement[]} quantitySelectors - The quantity selector elements.
  * @property {HTMLTableRowElement[]} cartItemRows - The cart item rows.
  * @property {TextComponent} cartTotal - The cart total.
  *
@@ -41,6 +50,8 @@ function cartUpdateErrorMessage() {
 export class CartItemsComponent extends createViewEventElement(Component) {
   /** @type {Set<Promise<boolean>>} */
   static #pendingQuantityUpdates = new Set();
+
+  #quantityMutations = 0;
 
   /** The number of Check out submits that wait for quantity saves, across all cart instances. */
   static #checkoutHolds = 0;
@@ -283,21 +294,37 @@ export class CartItemsComponent extends createViewEventElement(Component) {
    * @param {string} config.action - The action.
    */
   async updateQuantity(config) {
-    const { line, quantity } = config;
-    const cartPerformaceUpdateMarker = cartPerformance.createStartingMarker(`${config.action}:user-action`);
-    const deferredUpdatePromise = CartLinesUpdateEvent.createPromise();
-    let rejected = false;
-    let completeQuantityUpdate = () => {};
-    /** @type {Promise<boolean>} */
-    const quantityUpdate = new Promise((resolve) => {
-      completeQuantityUpdate = () => resolve(rejected);
-    });
-    CartItemsComponent.#pendingQuantityUpdates.add(quantityUpdate);
-    let lineId = '';
+    const { line } = config;
+    const lineId = this.refs.cartItemRows[line - 1]?.dataset.key ?? '';
+    const performanceMarker = cartPerformance.createStartingMarker(`${config.action}:user-action`);
+    let complete = () => {};
+    const pending = new Promise((resolve) => { complete = resolve; });
+    CartItemsComponent.#pendingQuantityUpdates.add(pending);
+    let result;
 
     try {
+      this.#quantityMutations++;
       this.#disableCartItems();
+      result = await withCartMutationLock(() => this.#updateQuantity(config, lineId));
+      return result;
+    } finally {
+      this.#quantityMutations--;
+      if (this.#quantityMutations === 0) this.#enableCartItems();
+      CartItemsComponent.#pendingQuantityUpdates.delete(pending);
+      complete(!result);
+      cartPerformance.measureFromMarker(performanceMarker);
+    }
+  }
 
+  /**
+   * @param {{ line: number, quantity: number, action: string }} config
+   * @param {string} lineId
+   */
+  async #updateQuantity(config, lineId) {
+    const { line, quantity } = config;
+    const deferredUpdatePromise = CartLinesUpdateEvent.createPromise();
+
+    try {
       const { cartTotal } = this.refs;
 
       const cartItemsComponents = document.querySelectorAll('cart-items-component');
@@ -312,10 +339,11 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         sectionRenderer.abortRender(sectionId);
       }
 
-      lineId = this.refs.cartItemRows[line - 1]?.dataset.key ?? '';
+      const wrappingKeys = this.#wrappingKeysToClear(lineId, quantity);
       const body = JSON.stringify({
-        ...(lineId ? { id: lineId } : { line }),
-        quantity: quantity,
+        ...(wrappingKeys.length
+          ? { updates: Object.fromEntries([lineId, ...wrappingKeys].map((key) => [key, 0])), attributes: { 'Gift message': '' } }
+          : { ...(lineId ? { id: lineId } : { line }), quantity }),
         sections: Array.from(sectionsToUpdate).join(','),
         sections_url: window.location.pathname,
       });
@@ -326,41 +354,56 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         new CartLinesUpdateEvent({
           action: config.action === 'change' && quantity > 0 ? 'update' : 'remove',
           context: 'cart',
-          lines: [{ id: lineId, quantity }],
+          lines: [{ id: lineId, quantity }, ...wrappingKeys.map((id) => ({ id, quantity: 0 }))],
           promise: deferredUpdatePromise.promise,
         })
       );
 
-      const response = await fetch(`${Theme.routes.cart_change_url}`, fetchConfig('json', { body }));
+      const url = wrappingKeys.length ? Theme.routes.cart_update_url : Theme.routes.cart_change_url;
+      const response = await fetch(url, fetchConfig('json', { body }));
       const responseText = await response.text();
-      const parsedResponseText = JSON.parse(responseText);
+      let updatedCart = JSON.parse(responseText);
 
       resetShimmer(this);
 
-      if (parsedResponseText.errors || !response.ok) {
-        const message = [parsedResponseText.errors, parsedResponseText.description, parsedResponseText.message].find(
+      if (updatedCart.errors || !response.ok) {
+        const message = [updatedCart.errors, updatedCart.description, updatedCart.message].find(
           (text) => typeof text === 'string' && text.trim()
         ) || cartUpdateErrorMessage();
-        rejected = true;
         this.#handleCartError(line, message);
         deferredUpdatePromise.reject(new Error(message));
         return;
       }
 
-      const sections = /** @type {Record<string, string> | null | undefined} */ (parsedResponseText.sections);
+      if (quantity === 0 && updatedCart.items?.length && updatedCart.items.every((item) => item.properties?._lv_gift_wrap === '1')) {
+        // A queued refresh or another tab can leave the local row list behind the actual cart.
+        const cleanup = await fetch(Theme.routes.cart_update_url, fetchConfig('json', {
+          body: JSON.stringify({
+            updates: Object.fromEntries(updatedCart.items.map(({ key }) => [key, 0])),
+            attributes: { 'Gift message': '' },
+            sections: Array.from(sectionsToUpdate).join(','),
+            sections_url: window.location.pathname,
+          }),
+        }));
+        const cleanCart = await cleanup.json();
+        if (!cleanup.ok || cleanCart.errors) throw new Error('Unable to remove gift wrapping');
+        updatedCart = cleanCart;
+      }
+
+      const sections = /** @type {Record<string, string> | null | undefined} */ (updatedCart.sections);
       const sectionHTML = sections?.[this.sectionId];
-      const parsedItemCount = Number(parsedResponseText.item_count);
+      const parsedItemCount = Number(updatedCart.item_count);
       let newCartItemCount = Number.isFinite(parsedItemCount) ? parsedItemCount : 0;
 
       // Update data-cart-quantity for all matching variants
-      this.#updateQuantitySelectors(parsedResponseText);
+      this.#updateQuantitySelectors(updatedCart);
 
       if (!sectionHTML) {
         deferredUpdatePromise.resolve({
-          cart: CartLinesUpdateEvent.createCartFromAjaxResponse(parsedResponseText),
+          cart: CartLinesUpdateEvent.createCartFromAjaxResponse(updatedCart),
           detail: {
             sections: sections ?? undefined,
-            items: parsedResponseText.items,
+            items: updatedCart.items,
             itemCount: newCartItemCount,
             source: 'cart-items-component',
             didError: false,
@@ -368,7 +411,7 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         });
 
         await this.#refreshCartSection();
-        return parsedResponseText;
+        return updatedCart;
       }
 
       const newSectionHTML = new DOMParser().parseFromString(sectionHTML, 'text/html');
@@ -378,10 +421,10 @@ export class CartItemsComponent extends createViewEventElement(Component) {
       newCartItemCount = newCartHiddenItemCount ? parseInt(newCartHiddenItemCount, 10) : newCartItemCount;
 
       deferredUpdatePromise.resolve({
-        cart: CartLinesUpdateEvent.createCartFromAjaxResponse(parsedResponseText),
+        cart: CartLinesUpdateEvent.createCartFromAjaxResponse(updatedCart),
         detail: {
           sections: sections ?? undefined,
-          items: parsedResponseText.items,
+          items: updatedCart.items,
           itemCount: newCartItemCount,
           source: 'cart-items-component',
           didError: false,
@@ -394,9 +437,8 @@ export class CartItemsComponent extends createViewEventElement(Component) {
       });
 
       this.#updateCartQuantitySelectorButtonStates();
-      return parsedResponseText;
+      return updatedCart;
     } catch (error) {
-      rejected = true;
       console.error(error);
       deferredUpdatePromise.reject(error);
       resetShimmer(this);
@@ -406,14 +448,6 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         ? (this.refs.cartItemRows?.findIndex((row) => row.dataset.key === lineId) ?? -1) + 1
         : line;
       this.#handleCartError(refreshedLine, cartUpdateErrorMessage(), 'SERVICE_UNAVAILABLE');
-    } finally {
-      try {
-        this.#enableCartItems();
-        cartPerformance.measureFromMarker(cartPerformaceUpdateMarker);
-      } finally {
-        CartItemsComponent.#pendingQuantityUpdates.delete(quantityUpdate);
-        completeQuantityUpdate();
-      }
     }
   }
 
@@ -438,32 +472,34 @@ export class CartItemsComponent extends createViewEventElement(Component) {
       return;
     }
 
+    const giftSave = this.querySelector('lv-cart-gift-wrap')?.prepareCheckout?.();
     let edited = 0;
     for (const input of event.target.querySelectorAll('input[name="updates[]"]')) {
       if (input instanceof HTMLInputElement && input.value !== input.defaultValue) edited++;
     }
-    if (edited > 1) return;
+    if (edited > 1 && !giftSave) return;
 
     // A keyboard submit leaves focus in the quantity field. Blur queues any
     // genuine change, including a return to the value before a pending save.
     const active = document.activeElement;
     const blurred =
-      active instanceof HTMLInputElement && active.name === 'updates[]' && event.target.contains(active)
+      edited <= 1 && active instanceof HTMLInputElement && active.name === 'updates[]' && event.target.contains(active)
         ? active
         : null;
     blurred?.blur();
-    this.#debouncedOnChange.flush();
+    if (edited <= 1) this.flushQuantityChanges();
 
     let pending = CartItemsComponent.pendingQuantityUpdates;
-    if (!pending.length) return;
+    if (!pending.length && !giftSave) return;
     event.preventDefault();
 
     let rejected = false;
     CartItemsComponent.#checkoutHolds++;
     try {
+      if (giftSave) rejected = await giftSave;
       while (pending.length) {
         rejected = (await Promise.all(pending)).some(Boolean) || rejected;
-        this.#debouncedOnChange.flush();
+        if (edited <= 1) this.flushQuantityChanges();
         pending = CartItemsComponent.pendingQuantityUpdates;
       }
     } finally {
@@ -487,9 +523,9 @@ export class CartItemsComponent extends createViewEventElement(Component) {
    * @param {'INVALID' | 'SERVICE_UNAVAILABLE'} [code] - The error event code.
    */
   #handleCartError = (line, message, code = 'INVALID') => {
-    const quantitySelector = this.refs.quantitySelectors?.[line - 1];
-    const quantityInput = quantitySelector?.querySelector('input');
-    if (quantityInput) quantityInput.value = quantityInput.defaultValue;
+    const row = this.refs.cartItemRows?.[line - 1];
+    const quantityInput = row?.querySelector('cart-quantity-selector-component input');
+    if (quantityInput instanceof HTMLInputElement) quantityInput.value = quantityInput.defaultValue;
 
     const cartItemError = this.refs[`cartItemError-${line}`];
     const cartItemErrorContainer = this.refs[`cartItemErrorContainer-${line}`];
@@ -572,6 +608,23 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         if (error?.name !== 'AbortError') console.warn('[cart-items] Event promise rejected:', error);
       });
   };
+
+  /**
+   * Clears gift wrapping with the final merchandise line in one cart update.
+   * @param {string} lineId
+   * @param {number} quantity
+   */
+  #wrappingKeysToClear(lineId, quantity) {
+    if (quantity !== 0 || !lineId) return [];
+    const rows = this.refs.cartItemRows;
+    if (rows.some((row) => row.dataset.key !== lineId && row.dataset.parentKey !== lineId && !row.hasAttribute('data-lv-gift-wrap-line'))) return [];
+    return rows.filter((row) => row.dataset.key !== lineId && row.hasAttribute('data-lv-gift-wrap-line')).map((row) => row.dataset.key).filter(Boolean);
+  }
+
+  /** Releases a queued quantity edit before a dependent cart change. */
+  flushQuantityChanges() {
+    this.#debouncedOnChange.flush();
+  }
 
   /**
    * Disables the cart items.

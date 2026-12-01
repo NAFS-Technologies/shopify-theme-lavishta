@@ -1,0 +1,207 @@
+{%- liquid
+  assign heading_id = 'LvSpotlightTitle-' | append: section.id
+  assign dialog_id = 'LvSpotlight-' | append: section.id
+  assign more_url = section.settings.link | default: settings.lv_offers_page.url | default: settings.lv_sale_collection.url
+-%}
+{%- capture picks -%}
+  {%- for block in section.blocks -%}
+    {%- assign tile_image = block.settings.image | default: block.settings.product.featured_image -%}
+    {%- assign tile_heading = block.settings.heading | default: block.settings.product.title -%}
+    {%- assign tile_url = block.settings.link | default: block.settings.product.url -%}
+    {%- liquid
+      assign show_tile = false
+      if block.type == 'offer'
+        if block.settings.code != blank and tile_heading != blank
+          assign show_tile = true
+        endif
+      elsif tile_heading != blank and tile_url != blank
+        assign show_tile = true
+      endif
+    -%}
+    {%- if show_tile -%}
+      <li class="lv-spotlight__pick" {{ block.shopify_attributes }}>
+        {%- if tile_image != blank -%}
+          {{ tile_image | image_url: width: 240 | image_tag: widths: '72, 144, 240', sizes: '72px', loading: 'lazy', alt: '' }}
+        {%- endif -%}
+        <div class="lv-spotlight__pick-copy">
+          {%- if tile_url != blank and block.type == 'pick' -%}
+            <h3><a href="{{ tile_url | escape }}">{{ tile_heading | escape }}</a></h3>
+          {%- else -%}
+            <h3>{{ tile_heading | escape }}</h3>
+          {%- endif -%}
+          {%- if block.settings.description != blank -%}<p>{{ block.settings.description | escape }}</p>{%- endif -%}
+          {%- if block.type == 'offer' -%}
+            <div class="lv-spotlight__code">
+              <code data-lv-offer-code>{{ block.settings.code | escape }}</code>
+              <button type="button" class="lv-js-only" data-lv-copy-offer>{{ 'lavishta.spotlight.copy' | t }}</button>
+            </div>
+          {%- elsif block.settings.product != blank -%}
+            <p>{% if block.settings.product.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}{% render 'lv-money', amount: block.settings.product.price %}</p>
+          {%- endif -%}
+        </div>
+      </li>
+    {%- elsif request.design_mode -%}
+      <li class="lv-editor-note" {{ block.shopify_attributes }}>Complete this pick or choose a current discount code.</li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign picks = picks | strip -%}
+
+{%- if picks != blank -%}
+  <div class="lv-spotlight" data-lv-spotlight>
+    {%- if more_url != blank -%}
+      <a class="lv-spotlight__trigger" href="{{ more_url | escape }}" data-lv-dialog="{{ dialog_id }}" aria-haspopup="dialog">
+        {{ section.settings.trigger | escape }}
+      </a>
+    {%- else -%}
+      <button class="lv-spotlight__trigger lv-js-only" type="button" data-lv-dialog="{{ dialog_id }}" aria-haspopup="dialog">
+        {{ section.settings.trigger | escape }}
+      </button>
+    {%- endif -%}
+    <dialog class="lv-spotlight__dialog" id="{{ dialog_id }}" data-lv-native-dialog aria-labelledby="{{ heading_id }}">
+      <div class="lv-spotlight__head">
+        <h2 id="{{ heading_id }}">{{ section.settings.heading | escape }}</h2>
+        <button type="button" class="lv-icon-button" data-lv-dialog-close aria-label="{{ 'actions.close' | t | escape }}">
+          {% render 'lv-icon', name: 'close' %}
+        </button>
+      </div>
+      <ul class="lv-spotlight__list" role="list">{{ picks }}</ul>
+      <p class="lv-spotlight__status" data-lv-spotlight-status role="status" data-copied="{{ 'lavishta.spotlight.copied' | t | escape }}" data-copy-failed="{{ 'lavishta.spotlight.copy_failed' | t | escape }}"></p>
+      {%- if more_url != blank and section.settings.link_label != blank -%}
+        <a class="lv-button" href="{{ more_url | escape }}">{{ section.settings.link_label | escape }}</a>
+      {%- endif -%}
+    </dialog>
+  </div>
+  {%- if request.design_mode -%}
+    <p class="lv-container lv-editor-note">Use the floating button to preview Spotlight Picks.</p>
+  {%- endif -%}
+{%- elsif request.design_mode -%}
+  <p class="lv-container lv-editor-note">Add a product, collection link or approved offer to show Spotlight Picks.</p>
+{%- endif -%}
+
+{% javascript %}
+  document.addEventListener('click', async (event) => {
+    const button = event.target instanceof Element ? event.target.closest('[data-lv-copy-offer]') : null;
+    if (!button) return;
+    const code = button.closest('li')?.querySelector('[data-lv-offer-code]');
+    const status = button.closest('dialog')?.querySelector('[data-lv-spotlight-status]');
+    if (!code || !status) return;
+
+    try {
+      await navigator.clipboard.writeText(code.textContent.trim());
+      status.textContent = status.dataset.copied;
+    } catch {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      status.textContent = status.dataset.copyFailed;
+    }
+  });
+{% endjavascript %}
+
+{% stylesheet %}
+  .lv-spotlight__trigger {
+    position: fixed;
+    z-index: 11;
+    inset-inline-start: max(16px, env(safe-area-inset-left));
+    inset-block-end: calc(max(16px, env(safe-area-inset-bottom)) + var(--lv-mobile-bar-offset, 0px));
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding: 6px 18px;
+    border: 1px solid var(--lv-store-line, #e5e3e5);
+    border-radius: 999px;
+    background: var(--lv-store-white, white);
+    color: var(--lv-store-ink, #171417);
+    font: 600 .875rem / 1.32 var(--lv-store-font, sans-serif);
+    text-decoration: none;
+    box-shadow: 0 4px 20px #24101b14;
+    cursor: pointer;
+  }
+  body:has(dialog[open], .sticky-add-to-cart__bar[data-stuck='true']) .lv-spotlight__trigger { visibility: hidden; }
+  body[data-lv-page='cart'] .lv-spotlight__trigger { display: none; }
+  .lv-spotlight__dialog {
+    position: fixed;
+    inset: 0;
+    inset-inline-start: auto;
+    margin: 0;
+    inline-size: min(440px, calc(100% - 15px));
+    max-inline-size: none;
+    block-size: 100%;
+    max-block-size: none;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    border: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--lv-store-ink, #171417);
+    background: var(--lv-store-white, #fff);
+  }
+  .lv-spotlight__dialog::backdrop { background: #17141766; }
+  .lv-spotlight__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .lv-spotlight__head h2 { margin: 0; font: 600 24px / 1.1 var(--lv-store-display, sans-serif); letter-spacing: -.04em; }
+  .lv-spotlight__head .lv-icon-button { min-inline-size: 44px; min-block-size: 44px; }
+  .lv-spotlight__list { display: grid; gap: 12px; padding: 0; margin: 21px 0; list-style: none; }
+  .lv-spotlight__pick {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    border: 1px solid var(--lv-store-line, #e5e3e5);
+    border-radius: 12px;
+  }
+  .lv-spotlight__pick > img { object-fit: cover; flex: 0 0 72px; inline-size: 72px; aspect-ratio: 1; border-radius: 8px; }
+  .lv-spotlight__pick h3, .lv-spotlight__pick p { margin: 0; }
+  .lv-spotlight__pick h3 { font-size: 1rem; }
+  .lv-spotlight__pick p { margin-block-start: 4px; font-size: .875rem; }
+  .lv-spotlight__code { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-block-start: 6px; }
+  .lv-spotlight__code button {
+    border: 0;
+    border-radius: 999px;
+    min-block-size: 44px;
+    padding-inline: 14px;
+    color: var(--lv-store-ink, #171417);
+    background: var(--lv-store-tint, #f8eef4);
+    cursor: pointer;
+  }
+  .lv-spotlight__status:empty { margin: 0; }
+  .lv-spotlight__dialog > .lv-button { display: flex; }
+  @media (prefers-reduced-motion: no-preference) {
+    .lv-spotlight__dialog[open] { animation: lv-spotlight-enter 250ms cubic-bezier(.22, .7, .3, 1) both; }
+    .lv-spotlight__dialog:dir(rtl) { --lv-spotlight-enter-offset: -100%; }
+  }
+  @keyframes lv-spotlight-enter {
+    from { transform: translateX(var(--lv-spotlight-enter-offset, 100%)); }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Spotlight Picks",
+  "enabled_on": { "groups": ["footer"] },
+  "max_blocks": 8,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Panel heading", "default": "Spotlight picks" },
+    { "type": "text", "id": "trigger", "label": "Floating button label", "default": "Spotlight picks" },
+    { "type": "url", "id": "link", "label": "More picks link" },
+    { "type": "text", "id": "link_label", "label": "More picks label", "default": "Explore offers" }
+  ],
+  "blocks": [
+    { "type": "pick", "name": "Featured pick", "settings": [
+      { "type": "product", "id": "product", "label": "Product" },
+      { "type": "image_picker", "id": "image", "label": "Optional image override" },
+      { "type": "text", "id": "heading", "label": "Heading override" },
+      { "type": "text", "id": "description", "label": "Optional description" },
+      { "type": "url", "id": "link", "label": "Destination override" }
+    ] },
+    { "type": "offer", "name": "Active offer", "settings": [
+      { "type": "text", "id": "heading", "label": "Offer heading" },
+      { "type": "text", "id": "description", "label": "Terms or description" },
+      { "type": "text", "id": "code", "label": "Active Shopify discount code" },
+      { "type": "image_picker", "id": "image", "label": "Optional offer image" }
+    ] }
+  ],
+  "presets": [{ "name": "Spotlight Picks", "blocks": [{ "type": "pick" }, { "type": "offer" }] }]
+}
+{% endschema %}

@@ -52,9 +52,12 @@
   endfor
 
   assign form_action = results.url
+  assign collection_view = blank
   if page_type == 'search'
     assign form_action = routes.search_url
     assign search_types = results.types | join: ','
+  elsif page_type == 'collection' and template.suffix == 'editorial'
+    assign collection_view = template.suffix
   endif
   capture query_fields
     if page_type == 'search'
@@ -66,6 +69,10 @@
         echo search_types | escape
         echo '">'
       endif
+    elsif collection_view != blank
+      echo '<input type="hidden" name="view" value="'
+      echo collection_view | escape
+      echo '">'
     endif
   endcapture
 
@@ -80,6 +87,13 @@
     endif
   elsif sort_by != blank
     assign results_url = results_url | append: '?sort_by=' | append: encoded_sort
+  endif
+  if collection_view != blank
+    assign view_query_separator = '?'
+    if sort_by != blank
+      assign view_query_separator = '&'
+    endif
+    assign results_url = results_url | append: view_query_separator | append: 'view=' | append: collection_view
   endif
 
   assign form_prefix = 'FacetFiltersForm--' | append: section.id

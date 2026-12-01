@@ -863,24 +863,33 @@ body.lv-purevea .lv-video-product-row .lv-lookbook__action--bag svg {
   }
 }
 
-@supports (animation-timeline: view()) {
+@supports (animation-timeline: view()) and (view-timeline-name: --lv-lookbook-mosaic-image) {
   @media (min-width: 990px) and (prefers-reduced-motion: no-preference) {
-    html:not(.shopify-design-mode) body.lv-purevea[data-lv-motion='true'] .lv-lookbook__mosaic-tile:not(:focus-within) {
-      animation: lv-lookbook-tile-reveal auto linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 55%;
+    html:not(.shopify-design-mode) body.lv-purevea[data-lv-motion='true'] .lv-lookbook__mosaic[data-parallax] .lv-lookbook__mosaic-tile {
+      --lv-lookbook-drift: 6%;
+      view-timeline-name: --lv-lookbook-mosaic-image;
+    }
+
+    html:not(.shopify-design-mode) body.lv-purevea[data-lv-motion='true'] .lv-lookbook__mosaic[data-parallax] .lv-lookbook__mosaic-tile:nth-child(even) {
+      --lv-lookbook-drift: -4%;
+    }
+
+    html:not(.shopify-design-mode) body.lv-purevea[data-lv-motion='true'] .lv-lookbook__mosaic[data-parallax] .lv-lookbook__mosaic-tile > img {
+      animation: lv-lookbook-mosaic-drift auto linear both;
+      animation-timeline: --lv-lookbook-mosaic-image;
+      animation-range: entry 0% exit 100%;
     }
   }
 }
 
-@keyframes lv-lookbook-tile-reveal {
+@keyframes lv-lookbook-mosaic-drift {
   from {
-    opacity: .35;
-    transform: translateY(24px);
+    scale: 1.14;
+    translate: 0 var(--lv-lookbook-drift);
   }
 
   to {
-    opacity: 1;
-    transform: translateY(0);
+    scale: 1.14;
+    translate: 0 calc(-1 * var(--lv-lookbook-drift));
   }
 }

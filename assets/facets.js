@@ -131,10 +131,14 @@ class FacetsFormComponent extends Component {
     newParameters.delete('grid');
     newParameters.delete('grid-mobile');
 
-    const searchQuery = this.#getSearchQuery();
+    const currentParameters = new URL(window.location.href).searchParams;
+    const templateView = currentParameters.get('view');
+    if (templateView) newParameters.set('view', templateView);
+
+    const searchQuery = currentParameters.get(SEARCH_QUERY);
     if (searchQuery) newParameters.set(SEARCH_QUERY, searchQuery);
     if (this.dataset.pageType === 'search' && !newParameters.has('type')) {
-      const searchTypes = new URL(window.location.href).searchParams.get('type');
+      const searchTypes = currentParameters.get('type');
       if (searchTypes) newParameters.set('type', searchTypes);
     }
 
@@ -275,7 +279,9 @@ class FacetsFormComponent extends Component {
   async updateFiltersByURL(url) {
     const currentUrl = new URL(window.location.href);
     const destination = new URL(url, currentUrl);
-    for (const name of ['sort_by', 'q', 'type', 'options[prefix]']) {
+    const preserved = ['sort_by', 'q', 'type', 'options[prefix]'];
+    if (destination.origin === currentUrl.origin && destination.pathname === currentUrl.pathname) preserved.push('view');
+    for (const name of preserved) {
       const value = currentUrl.searchParams.get(name);
       if (value !== null && !destination.searchParams.has(name)) destination.searchParams.set(name, value);
     }

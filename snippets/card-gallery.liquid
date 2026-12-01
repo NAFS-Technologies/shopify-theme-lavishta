@@ -8,10 +8,13 @@
   @param [block] - The block object the snippet is rendered in
   @param {boolean} [decorative_link] - Whether the card already provides its own keyboard link to the product.
 {%- enddoc -%}
+{%- render 'lv-card-motion-styles' -%}
+
 
 {% liquid
   assign product = closest.product
   assign block_settings = block.settings
+  assign rollover_motion = settings.lv_card_rollover_motion | default: 'fade'
   assign image_sizes = '(min-width: 750px) 50vw, 100vw'
   assign catalog_card = false
   if section.settings.product_card_size and request.page_type == 'collection' or section.settings.product_card_size and request.page_type == 'search'
@@ -92,6 +95,7 @@
     --gallery-aspect-ratio: {{ ratio }};
   "
   data-product-id="{{ product.id }}"
+  data-lv-card-motion="{{ rollover_motion | escape }}"
   {% if settings.show_second_image_on_hover and product.media.size > 1 %}
     on:pointerenter="/previewImage"
     on:pointerleave="/resetImage"
@@ -197,8 +201,10 @@
               unless hidden
                 assign visible_slide_count = visible_slide_count | plus: 1
               endunless
-              if settings.show_second_image_on_hover and settings.product_card_carousel == false and hover_media == nil and hidden == false and forloop.first == false and media.id != featured_media.id and media.media_type == 'image'
-                assign hover_media = media
+              if settings.show_second_image_on_hover and hover_media == nil and hidden == false and forloop.first == false and media.id != featured_media.id and media.media_type == 'image'
+                if settings.product_card_carousel == false or rollover_motion != 'fade'
+                  assign hover_media = media
+                endif
               endif
               if hidden == false and visible_slide_count > max_visible_slide_count
                 continue
@@ -296,6 +302,7 @@
       render 'slideshow', ref: 'slideshow', slides: placeholder_slide, slide_count: 1, attributes: 'disabled="true"'
     %}
   {%- endif -%}
+  {% if product.media.size > 0 %}{% render 'lv-card-sale-ribbon', product: product %}{% endif %}
   {{ children }}
 </div>
 

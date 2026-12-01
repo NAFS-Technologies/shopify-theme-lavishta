@@ -1,0 +1,116 @@
+{% doc %}
+  Renders the paid gift wrapping control for a cart with eligible merchandise.
+
+  @param {number} merchandise_count - Cart item count excluding managed wrapping lines.
+  @param {string} section_id - Cart section ID used for Ajax rendering.
+{% enddoc %}
+
+{% liquid
+  assign gift_product = settings.lv_gift_wrap_product
+  assign gift_variant = gift_product.variants.first
+  assign wrap_quantity = 0
+  assign is_wrapped = false
+  if gift_product.variants.size == 1 and gift_variant.price > 0
+    for item in cart.items
+      if item.variant_id == gift_variant.id and item.properties._lv_gift_wrap == '1'
+        assign wrap_quantity = wrap_quantity | plus: item.quantity
+        assign is_wrapped = true
+      endif
+    endfor
+  endif
+
+  assign can_wrap = false
+  if gift_product.variants.size == 1 and gift_variant.price > 0 and gift_variant.available and merchandise_count > 0
+    assign can_wrap = true
+  endif
+%}
+
+{% if can_wrap or is_wrapped %}
+  {% capture gift_price %}{% render 'lv-money', amount: gift_variant.price %}{% endcapture %}
+  <lv-cart-gift-wrap
+    data-variant="{{ gift_variant.id }}"
+    data-section-id="{{ section_id | escape }}"
+    data-wrapped="{{ is_wrapped }}"
+    data-wrap-quantity="{{ wrap_quantity }}"
+    {% if wrap_quantity > 1 %}data-gift-checkout-held{% endif %}
+    data-wrap-error="{{ 'lavishta.shopping.gift_wrap_error' | t | escape }}"
+    data-message-error="{{ 'lavishta.shopping.gift_message_error' | t | escape }}"
+  >
+    <label class="lv-cart-gift-wrap__choice">
+      <input type="checkbox" data-gift-toggle {% if is_wrapped %}checked{% endif %}>
+      <span>{{ 'lavishta.shopping.gift_wrap_price' | t: price: gift_price | strip_html | escape }}</span>
+    </label>
+    <label class="lv-cart-gift-wrap__message" data-gift-message {% unless is_wrapped %}hidden{% endunless %}>
+      <span class="visually-hidden">{{ 'lavishta.shopping.gift_message' | t }}</span>
+      <textarea
+        data-gift-note
+        data-skip-node-update
+        name="attributes[Gift message]"
+        form="cart-form"
+        {% unless is_wrapped %}disabled{% endunless %}
+        rows="2"
+        maxlength="200"
+        placeholder="{{ 'lavishta.shopping.gift_message' | t | escape }}"
+      >{{ cart.attributes['Gift message'] | escape }}</textarea>
+    </label>
+    <p class="lv-cart-gift-wrap__error" data-gift-error role="alert" hidden></p>
+  </lv-cart-gift-wrap>
+{% endif %}
+
+{% stylesheet %}
+  lv-cart-gift-wrap:not(:defined) {
+    display: none;
+  }
+
+  lv-cart-gift-wrap {
+    display: grid;
+    gap: 4px;
+  }
+
+  .lv-cart-gift-wrap__choice {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 10px;
+    font-size: var(--font-size--sm);
+    cursor: pointer;
+  }
+
+  .lv-cart-gift-wrap__choice input {
+    flex: 0 0 18px;
+    block-size: 18px;
+    margin: 0;
+    accent-color: var(--color-foreground);
+  }
+
+  .lv-cart-gift-wrap__choice input[aria-disabled='true'] {
+    opacity: .55;
+    cursor: progress;
+  }
+
+  .lv-cart-gift-wrap__message:not([hidden]) {
+    display: block;
+    margin-block-end: 4px;
+  }
+
+  .lv-cart-gift-wrap__message textarea {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 66px;
+    max-block-size: 180px;
+    padding: 12px 16px;
+    border: 1px solid var(--color-input-border);
+    border-radius: 14px;
+    background: var(--color-input-background);
+    color: var(--color-input-text);
+    font-size: 16px;
+    line-height: 1.4;
+    resize: vertical;
+  }
+
+  .lv-cart-gift-wrap__error {
+    margin: 0;
+    color: var(--color-error);
+    font-size: var(--font-size--sm);
+  }
+{% endstylesheet %}

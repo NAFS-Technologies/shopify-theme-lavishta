@@ -271,6 +271,9 @@ async function savePage(filename, body, context, label) {
     '@theme/utilities': '/preview/utilities-stub.js',
     '@theme/scroll-container': '/assets/scroll-container.js',
   };
+  if (context.template.name === 'product' && html.includes('<lv-ingredient-carousel>')) {
+    shell += '<script type="module" src="/assets/lavishta-ingredient-carousel.js"></script>';
+  }
   if (context.nativeComparison) {
     imports['@theme/component'] = '/assets/component.js';
     shell += '<script type="module" src="/assets/comparison-slider.js"></script>';
@@ -312,17 +315,52 @@ await savePage('carousel.html', await renderSection('qa-carousel',carouselData,b
 const emptyCollection={...collections.all,products:[],products_count:0};
 const empty = { ...base, settings:{...settings,lv_sale_collection:emptyCollection,lv_cart_upsell_collection:emptyCollection}, collections:{all:emptyCollection}, shop:{...shop,vendors:[]} };
 await savePage('empty.html', await renderTemplate('templates/index.json', empty), empty, 'Empty catalog');
-const productContext = { ...base, product: {...products[0],media:[{id:1}]}, closest: { product: products[0] }, template: { name: 'product' }, request: { ...base.request, page_type: 'product' } };
+const fixtureValue = (value) => ({ value });
+const fixtureImages = products.slice(0, 5).map((item) => item.featured_image);
+const fixtureProduct = {
+  ...products[0],
+  media: [{ id: 1 }],
+  images: fixtureImages,
+  metafields: {
+    lavishta: {
+      ...products[0].metafields.lavishta,
+      benefits: fixtureValue(['QA editorial benefit one', 'QA editorial benefit two', 'QA editorial benefit three', 'QA editorial benefit four']),
+      ingredient_profiles: fixtureValue(fixtureImages.map((image, index) => ({
+        title: fixtureValue('QA ingredient profile ' + (index + 1)),
+        image: fixtureValue(image),
+        description: fixtureValue('Sample image and caption for layout testing only.'),
+      }))),
+      consumer_study: fixtureValue({
+        title: fixtureValue('QA sample study results'),
+        source: fixtureValue('Local visual test source'),
+        methodology: fixtureValue('Invented only for fixture layout testing. No product statements are represented.'),
+        results: fixtureValue([82, 64, 91, 76].map((percent, index) => ({
+          percent: fixtureValue(percent),
+          statement: fixtureValue('Placeholder study result ' + (index + 1)),
+        }))),
+      }),
+      flash_sale_label: fixtureValue('QA sample offer countdown'),
+      flash_sale_ends_at: fixtureValue(new Date(Date.now() + 86_400_000).toISOString()),
+    },
+  },
+};
+const productContext = { ...base, product: fixtureProduct, closest: { product: fixtureProduct }, template: { name: 'product' }, request: { ...base.request, page_type: 'product' } };
 const summary = await renderFixture('lv-beauty-summary', { ...productContext, block: { id: 'qa-beauty-facts', settings: { show_skin_types: false, show_concerns: false, show_ingredients: false, show_saved_actions: true, show_format: false } } });
 const pdpTitle=await renderFixture('lv-pdp-title',{...productContext,block:{id:'qa-title',settings:{}}});
 // Render the actual native product-information layout, with clearly labelled
 // local media and purchase controls rather than a live Shopify variant/cart session.
 const qaGallery = `<div class="qa-pdp-gallery"><img src="${products[0].featured_image.src}" alt="QA fixture product" style="display:block;width:100%;max-height:520px;object-fit:contain"></div>`;
-const qaDetails = `<div class="product-details"><div class="group-block" style="width:100%;min-width:0"><p class="lv-product-brand">${escape(products[0].vendor)}</p>${pdpTitle}<p class="qa-product-price">৳1,200 <small>QA price</small></p><div class="qa-product-actions"><button class="lv-button" type="button" disabled>QA add to bag</button></div>${summary}<p class="qa-note">Local visual fixture. Native purchase and media controls require a connected Shopify theme.</p></div></div>`;
-const pdpSectionSettings=(await json('templates/product.json')).sections.main.settings;
+const countdown = await renderFixture('lv-pdp-sale-countdown', { ...productContext, block: { id: 'qa-countdown', settings: {} } });
+const qaDetails = `<div class="product-details"><div class="group-block" style="width:100%;min-width:0"><p class="lv-product-brand">${escape(products[0].vendor)}</p>${pdpTitle}<p class="qa-product-price">৳1,200 <small>QA price</small></p>${countdown}<div class="qa-product-actions"><button class="lv-button" type="button" disabled>QA add to bag</button></div>${summary}<p class="qa-note">Local visual fixture. Native purchase and media controls require a connected Shopify theme.</p></div></div>`;
+const productTemplate = await json('templates/product.json');
+const pdpSectionSettings = productTemplate.sections.main.settings;
 const productShell=await engine.parseAndRender("{% render 'product-information-content', product: product, section_id: 'qa-pdp', settings: pdpSectionSettings, media_gallery: qaGallery, product_details: qaDetails, additional_blocks: '', full_product_page: true %}",{...productContext,pdpSectionSettings,qaGallery,qaDetails});
 const productBody = productShell + await renderSection('beauty-details', { type: 'lv-beauty-details', settings: {} }, productContext) + await renderSection('beauty-bundle', { type: 'lv-bundle', settings: {} }, productContext);
-await savePage('product-fixture.html', productBody, productContext, 'Product details and curated set');
+let pdpEditorial = '';
+for (const id of ['lv_product_information_tabs', 'lv_product_highlights', 'lv_product_ingredient_carousel', 'lv_product_study_results']) {
+  pdpEditorial += await renderSection(id, productTemplate.sections[id], productContext);
+}
+await savePage('product-fixture.html', productBody + pdpEditorial, productContext, 'Product details and curated set');
 const compareImagesData = {
   type: 'lv-compare-explore',
   settings: { heading: 'Compare two photographs', description: '<p>Drag the control to compare the sample images.</p>' },

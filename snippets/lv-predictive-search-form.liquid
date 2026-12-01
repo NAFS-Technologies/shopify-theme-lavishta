@@ -114,6 +114,7 @@
             {% render 'lv-search-shortcuts', search_panel: true %}
             {% if settings.lv_recent_search %}{% render 'lv-search-history' %}{% endif %}
           </nav>
+          {% unless inline %}<div class="lv-search-panel__recent" ref="searchRecent"></div>{% endunless %}
         </div>
       </div>
       <div class="lv-search-panel__footer">

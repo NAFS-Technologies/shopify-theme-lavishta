@@ -1,0 +1,183 @@
+{% liquid
+  assign entries = product.metafields.lavishta.ingredient_profiles.value
+  assign heading = section.settings.heading
+  if heading == blank
+    assign heading = 'lavishta.shopping.key_ingredients' | t
+  endif
+  assign slide_count = 0
+%}
+{% capture slides %}
+  {% if section.settings.product.id == product.id %}
+    {% for block in section.blocks %}
+      {% if block.settings.heading != blank and block.settings.image != blank %}
+        {% render 'lv-ingredient-feature-slide', heading: block.settings.heading, image: block.settings.image, description: block.settings.description, editor_attributes: block.shopify_attributes %}
+        {% assign slide_count = slide_count | plus: 1 %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  {% if slide_count == 0 %}
+    {% for entry in entries limit: 12 %}
+      {% if entry.title.value != blank and entry.image.value != blank %}
+        {% render 'lv-ingredient-feature-slide', heading: entry.title.value, image: entry.image.value, description: entry.description.value %}
+        {% assign slide_count = slide_count | plus: 1 %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+{% endcapture %}
+{% if slide_count > 0 or request.design_mode %}
+  {% if slide_count > 1 %}<script src="{{ 'lavishta-ingredient-carousel.js' | asset_url }}" type="module"></script>{% endif %}
+  <section class="lv-product-ingredients" aria-labelledby="ProductIngredients-{{ section.id }}">
+    <lv-ingredient-carousel>
+      <header class="lv-product-ingredients__header">
+        <div>
+          <h2 id="ProductIngredients-{{ section.id }}">{{ heading | escape }}</h2>
+          {% if section.settings.intro != blank %}
+            <div class="rte">{{ section.settings.intro }}</div>
+          {% endif %}
+        </div>
+        {% if slide_count > 1 %}
+          <div class="lv-product-ingredients__controls" data-ingredient-controls hidden>
+            <button type="button" data-ingredient-previous aria-controls="ProductIngredientTrack-{{ section.id }}" aria-label="{{ 'accessibility.slideshow_previous' | t | escape }}">{% render 'lv-icon', name: 'left' %}</button>
+            <button type="button" data-ingredient-next aria-controls="ProductIngredientTrack-{{ section.id }}" aria-label="{{ 'accessibility.slideshow_next' | t | escape }}">{% render 'lv-icon', name: 'arrow' %}</button>
+          </div>
+        {% endif %}
+      </header>
+      {% if slide_count > 0 %}
+        <ul class="lv-product-ingredients__rail list-unstyled" id="ProductIngredientTrack-{{ section.id }}" data-ingredient-track role="list" tabindex="0" aria-labelledby="ProductIngredients-{{ section.id }}">{{ slides }}</ul>
+      {% elsif request.design_mode %}
+        <p class="lv-editor-note">Connect ingredient profiles to the previewed product, or select it here and add a photo and name to each card.</p>
+        {% for block in section.blocks %}<div class="lv-editor-note" {{ block.shopify_attributes }}>{{ block.settings.heading | default: 'Ingredient card' | escape }}</div>{% endfor %}
+      {% endif %}
+    </lv-ingredient-carousel>
+  </section>
+{% endif %}
+
+{% stylesheet %}
+  .lv-product-ingredients {
+    inline-size: var(--lv-pdp-stage-width, calc(100% - 32px));
+    max-inline-size: 1340px;
+    margin-inline: auto;
+    padding-block: clamp(36px, 5vw, 76px);
+  }
+
+  .lv-product-ingredients > lv-ingredient-carousel { display: block; }
+
+  .lv-product-ingredients__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-block-end: clamp(18px, 3vw, 34px);
+  }
+
+  .lv-product-ingredients__controls { display: flex; gap: 8px; }
+  .lv-product-ingredients__controls[hidden] { display: none; }
+
+  .lv-product-ingredients__controls button {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: 1px solid var(--lv-pdp-line, #e7e0e3);
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .lv-product-ingredients__controls button:disabled {
+    opacity: .45;
+    cursor: default;
+  }
+
+  .lv-product-ingredients__controls button svg { inline-size: 16px; block-size: 16px; }
+  .lv-product-ingredients__controls button:focus-visible,
+  .lv-product-ingredients__rail:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+
+  .lv-product-ingredients h2 {
+    margin: 0;
+    font-size: clamp(28px, 3.4vw, 50px);
+    line-height: 1.08;
+    letter-spacing: -.045em;
+  }
+
+  .lv-product-ingredients__header .rte { margin-block-start: 10px; }
+
+  .lv-product-ingredients__rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--ingredient-rail-width, min(75%, 390px));
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-inline: contain;
+    margin: 0;
+  }
+
+  .lv-product-ingredients__rail:has(> li:only-child) { grid-auto-columns: min(100%, 420px); }
+
+  .lv-product-ingredients__card {
+    min-inline-size: 0;
+    scroll-snap-align: start;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--lv-pink-soft, #fbf2f5);
+  }
+
+  .lv-product-ingredients__photo { overflow: hidden; }
+  .lv-product-ingredients__photo { aspect-ratio: 1.28; }
+
+  .lv-product-ingredients__photo img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .lv-product-ingredients__copy { padding: clamp(16px, 2vw, 25px); }
+
+  .lv-product-ingredients__copy h3 {
+    font-size: clamp(18px, 1.8vw, 23px);
+    margin: 0;
+  }
+
+  .lv-product-ingredients__copy p { margin: 9px 0 0; }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    html:not(.shopify-design-mode) body[data-lv-motion='true'] .lv-product-ingredients__photo img { transition: transform 450ms ease; }
+    html:not(.shopify-design-mode) body[data-lv-motion='true'] .lv-product-ingredients__card:hover img { transform: scale(1.04); }
+  }
+
+  @media (min-width: 750px) {
+    .lv-product-ingredients__rail { --ingredient-rail-width: min(43%, 410px); }
+  }
+
+  @media (min-width: 1000px) {
+    .lv-product-ingredients__rail { --ingredient-rail-width: calc((100% - 36px) / 3.4); }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Ingredient carousel",
+  "enabled_on": { "templates": ["product"] },
+  "max_blocks": 12,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading" },
+    { "type": "richtext", "id": "intro", "label": "Introduction" },
+    { "type": "product", "id": "product", "label": "Product for the manual cards" }
+  ],
+  "blocks": [{
+    "type": "ingredient",
+    "name": "Ingredient card",
+    "settings": [
+      { "type": "text", "id": "heading", "label": "Ingredient name" },
+      { "type": "image_picker", "id": "image", "label": "Ingredient photo" },
+      { "type": "textarea", "id": "description", "label": "Approved description" }
+    ]
+  }],
+  "presets": [{ "name": "Ingredient carousel" }]
+}
+{% endschema %}

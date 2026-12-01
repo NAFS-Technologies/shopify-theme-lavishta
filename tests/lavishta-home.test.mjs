@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { Liquid } from 'liquidjs';
 
 const source = await readFile(new URL('../assets/lavishta-home.js', import.meta.url), 'utf8');
-const tabsLiquid = (await readFile(new URL('../sections/lv-product-tabs.liquid', import.meta.url), 'utf8')).split('{% schema %}')[0];
+const tabsLiquid = (await readFile(new URL('../sections/lv-product-tabs.liquid', import.meta.url), 'utf8')).split('{% stylesheet %}')[0];
 
 function heroMarkup({ count = 4, autoplay = true, fade = false } = {}) {
   return `<lv-hero data-autoplay="${autoplay}" data-interval="7000"${fade ? ' data-lv-hero-effect="fade"' : ''}>
@@ -104,16 +105,32 @@ function environment(markup, { reducedMotion = false, designMode = false, pureve
   return api;
 }
 
-async function renderTabs({ configured = false, designMode = false, count = 4 } = {}) {
+async function renderTabs({ configured = false, designMode = false, count = 4, promotions = [] } = {}) {
   const blocks = Array.from({ length: count }, (_, index) => ({
     id: `collection-${index}`,
+    type: 'collection',
     settings: {
       label: ['Discover beauty', 'Skincare', 'Makeup', 'Hair & body'][index],
-      ...(configured ? { collection: { title: `Collection ${index}`, url: `/collections/collection-${index}`, products: [] } } : {}),
+      ...(configured ? { collection: { handle: `collection-${index}`, title: `Collection ${index}`, url: `/collections/collection-${index}`, products: [] } } : {}),
     },
   }));
-  return new Liquid().parseAndRender(tabsLiquid, {
-    section: { id: 'discover', blocks, settings: { heading: 'Beauty worth a closer look', product_limit: 8, empty_heading: 'More beauty soon', empty_text: 'Our collection is growing.' } },
+  const fs = new Liquid().options.fs;
+  const liquid = new Liquid({
+    root: fileURLToPath(new URL('../snippets/', import.meta.url)),
+    extname: '.liquid',
+    globals: { request: { design_mode: designMode } },
+    fs: {
+      ...fs,
+      async readFile(path) {
+        const source = await fs.readFile(path);
+        return source.replace(/{%-?\s*(doc|stylesheet)\s*-?%}[\s\S]*?{%-?\s*end\1\s*-?%}/g, '');
+      },
+    },
+  });
+  liquid.registerFilter('image_url', (image) => image);
+  liquid.registerFilter('image_tag', (url) => `<img src="${url}" alt="">`);
+  return liquid.parseAndRender(tabsLiquid, {
+    section: { id: 'discover', blocks: [...blocks, ...promotions], settings: { heading: 'Beauty worth a closer look', product_limit: 8, empty_heading: 'More beauty soon', empty_text: 'Our collection is growing.' } },
     collections: { all: { products: [] } }, request: { design_mode: designMode }, routes: { all_products_collection_url: '/collections/all' },
   });
 }
@@ -353,4 +370,28 @@ test('theme editor exposes unconfigured tabs for setup; a section with no blocks
     assert.equal(empty.document.querySelector('[data-lv-tabs]').hidden, true);
     assert.equal(empty.tabs.hasAttribute('data-lv-enhanced'), false);
   } finally { empty.close(); }
+});
+
+
+test('promotional cards target their tabs and load the inactive carousel only when opened', async () => {
+  const promotions = [
+    { id: 'first', type: 'promotion', settings: { image: '/first.jpg', heading: 'First shelf campaign' } },
+    { id: 'second', type: 'promotion', settings: { image: '/second.jpg', heading: 'Another campaign' } },
+    { id: 'makeup', type: 'promotion', settings: { target_collection: { handle: 'collection-2' }, image: '/makeup.jpg' } },
+    { id: 'blank', type: 'promotion', settings: { heading: 'No artwork' } },
+  ];
+  const env = environment(await renderTabs({ configured: true, promotions }));
+  try {
+    const panels = [...env.document.querySelectorAll('[data-lv-tab-panel]')];
+    assert.equal(env.document.querySelectorAll('[data-lv-tab]').length, 4);
+    assert.deepEqual([...panels[0].querySelectorAll('.lv-tab-promo img')].map((image) => image.getAttribute('src')), ['/first.jpg', '/second.jpg']);
+    assert.equal(panels[0].querySelectorAll('slideshow-arrows button').length, 2);
+    assert.equal(panels[2].querySelector('.lv-tab-promo'), null);
+    assert.ok(panels[2].querySelector('template'));
+    env.click('[data-lv-tab="collection-2"]');
+    assert.equal(panels[2].querySelector('.lv-tab-promo img').getAttribute('src'), '/makeup.jpg');
+    assert.equal(panels[2].querySelector('slideshow-arrows'), null);
+    env.click('[data-lv-tab="collection-1"]');
+    assert.equal(panels[1].querySelector('.lv-tab-promo'), null);
+  } finally { env.close(); }
 });

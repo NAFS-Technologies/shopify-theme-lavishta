@@ -111,42 +111,6 @@
         "side_collection": "lavishta-current-offers"
       }
     },
-    "services": {
-      "type": "lv-trust",
-      "blocks": {
-        "benefit_1": {
-          "type": "benefit",
-          "settings": {
-            "heading": "Beauty in one place",
-            "body": "Skincare, makeup and more",
-            "icon": "bag"
-          }
-        },
-        "benefit_2": {
-          "type": "benefit",
-          "settings": {
-            "heading": "Discover your routine",
-            "body": "Explore by ingredient and concern",
-            "icon": "discovery"
-          }
-        },
-        "benefit_3": {
-          "type": "benefit",
-          "settings": {
-            "heading": "Keep your favorites close",
-            "body": "Save your beauty wishlist",
-            "icon": "heart"
-          }
-        }
-      },
-      "block_order": [
-        "benefit_1",
-        "benefit_2",
-        "benefit_3"
-      ],
-      "settings": {},
-      "disabled": true
-    },
     "categories": {
       "type": "lv-categories",
       "blocks": {
@@ -302,6 +266,24 @@
             "collection": "lavishta-hair-body",
             "link_label": "Explore the collection"
           }
+        },
+        "new_skin": {
+          "type": "promotion",
+          "settings": {
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
+            "heading": "Skincare essentials",
+            "link": "/collections/lavishta-skincare",
+            "link_label": "Shop skincare"
+          }
+        },
+        "new_makeup": {
+          "type": "promotion",
+          "settings": {
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
+            "heading": "Makeup favourites",
+            "link": "/collections/lavishta-makeup",
+            "link_label": "Shop makeup"
+          }
         }
       },
       "block_order": [
@@ -309,7 +291,9 @@
         "collection_1",
         "collection_2",
         "collection_3",
-        "collection_4"
+        "collection_4",
+        "new_skin",
+        "new_makeup"
       ],
       "settings": {
         "eyebrow": "",
@@ -320,7 +304,8 @@
         "mobile_cards": "1.4",
         "product_limit": 8,
         "empty_heading": "Your next beauty favorite is on the way.",
-        "empty_text": "Check back as we add more beauty discoveries."
+        "empty_text": "Check back as we add more beauty discoveries.",
+        "promo_position": "start"
       },
       "disabled": false
     },
@@ -403,90 +388,6 @@
         "link": "",
         "show_captions": false
       }
-    },
-    "concerns": {
-      "type": "lv-concerns",
-      "blocks": {
-        "concern_1": {
-          "type": "concern",
-          "settings": {
-            "label": "Hyaluronic Acid",
-            "caption": "",
-            "collection": "hyaluronic-acid",
-            "link": "",
-            "search_term": "hyaluronic",
-            "tone": "lilac",
-            "icon": "hydration"
-          }
-        },
-        "concern_2": {
-          "type": "concern",
-          "settings": {
-            "label": "Ceramides",
-            "caption": "",
-            "collection": "ceramides",
-            "link": "",
-            "search_term": "ceramide",
-            "tone": "rose",
-            "icon": "barrier"
-          }
-        },
-        "concern_3": {
-          "type": "concern",
-          "settings": {
-            "label": "Dark Spots",
-            "caption": "",
-            "collection": "dark-spots",
-            "link": "",
-            "search_term": "dark spots",
-            "tone": "peach",
-            "icon": "glow"
-          }
-        },
-        "concern_4": {
-          "type": "concern",
-          "settings": {
-            "label": "Centella",
-            "caption": "",
-            "collection": "centella",
-            "link": "",
-            "search_term": "centella",
-            "tone": "mint",
-            "icon": "calm"
-          }
-        }
-      },
-      "block_order": [
-        "concern_1",
-        "concern_2",
-        "concern_3",
-        "concern_4"
-      ],
-      "settings": {
-        "eyebrow": "",
-        "heading": "Shop by concern and ingredient",
-        "body": "",
-        "link_label": "Explore skincare",
-        "link": "/collections/lavishta-skincare",
-        "soft_background": true
-      },
-      "disabled": true
-    },
-    "campaign": {
-      "type": "lv-campaign",
-      "settings": {
-        "eyebrow": "SUN CARE",
-        "heading": "Every day is a sunscreen day.",
-        "body": "Find a sunscreen that fits your routine, from lightweight formulas to everyday favorites.",
-        "button_label": "Shop sunscreen",
-        "link": "",
-        "search_term": "sunscreen",
-        "collection": "lavishta-sunscreen",
-        "product": "",
-        "caption": "",
-        "tone": "peach"
-      },
-      "disabled": true
     },
     "routine": {
       "type": "lv-routine",
@@ -732,111 +633,6 @@
         "show_lookbook": true
       }
     },
-    "lv_guides": {
-      "type": "lv-beauty-guides",
-      "settings": {
-        "heading": "Beauty guides",
-        "blog": "news",
-        "limit": 3
-      },
-      "disabled": true
-    },
-    "recent": {
-      "type": "lv-saved-products",
-      "settings": {
-        "mode": "recent",
-        "eyebrow": "One more look",
-        "heading": "Recently viewed",
-        "limit": 5,
-        "hide_empty": true,
-        "empty_heading": "Your beauty discoveries start here.",
-        "empty_text": "The products you explore will appear here, ready for another look."
-      },
-      "disabled": true
-    },
-    "lv_v2_bestsellers": {
-      "type": "lv-merch-rail",
-      "disabled": true,
-      "settings": {
-        "heading": "Discover beauty",
-        "desktop_cards": 5,
-        "mobile_cards": "2.25",
-        "product_limit": 8,
-        "collection": "all",
-        "link_label": "Shop all"
-      }
-    },
-    "lv_v2_new": {
-      "type": "lv-merch-rail",
-      "disabled": true,
-      "settings": {
-        "heading": "New arrivals",
-        "desktop_cards": 5,
-        "mobile_cards": "2.25",
-        "product_limit": 8,
-        "collection": "lavishta-new-arrivals",
-        "link_label": "View all"
-      }
-    },
-    "lv_v2_discovery": {
-      "type": "lv-shopping-services",
-      "settings": {
-        "heading": "More ways to shop"
-      },
-      "blocks": {
-        "routine": {
-          "type": "destination",
-          "settings": {
-            "label": "Build your routine",
-            "page": "routine"
-          }
-        },
-        "finder": {
-          "type": "destination",
-          "settings": {
-            "label": "Beauty finder",
-            "page": "beauty-finder"
-          }
-        },
-        "shade": {
-          "type": "destination",
-          "settings": {
-            "label": "Find your shade",
-            "page": "shade-finder"
-          }
-        },
-        "budget": {
-          "type": "destination",
-          "settings": {
-            "label": "Shop by budget",
-            "page": "shop-by-budget"
-          }
-        },
-        "ingredients": {
-          "type": "destination",
-          "settings": {
-            "label": "Shop by ingredient",
-            "page": "ingredients"
-          }
-        },
-        "ranking": {
-          "type": "destination",
-          "settings": {
-            "label": "Curated beauty edits",
-            "page": "beauty-rankings"
-          }
-        }
-      },
-      "block_order": [
-        "routine",
-        "finder",
-        "shade",
-        "budget",
-        "ingredients",
-        "ranking"
-      ],
-      "disabled": true
-    },
     "lv_v2_store": {
       "type": "lv-store-teaser",
       "settings": {
@@ -845,63 +641,6 @@
         "page": "store"
       },
       "disabled": true
-    },
-    "lv_v6_edits": {
-      "type": "lv-promo-grid",
-      "disabled": true,
-      "settings": {
-        "heading": "Explore beauty edits",
-        "columns": 3
-      },
-      "blocks": {
-        "skin": {
-          "type": "tile",
-          "settings": {
-            "title": "Everyday skincare",
-            "collection": "lavishta-skincare",
-            "button": "Shop skincare",
-            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
-            "tone": "sage"
-          }
-        },
-        "makeup": {
-          "type": "tile",
-          "settings": {
-            "title": "Find your colour",
-            "collection": "lavishta-makeup",
-            "button": "Shop makeup",
-            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
-            "tone": "rose"
-          }
-        },
-        "hair": {
-          "type": "tile",
-          "settings": {
-            "title": "Hair & body",
-            "collection": "lavishta-hair-body",
-            "button": "Explore essentials",
-            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
-            "tone": "blue"
-          }
-        }
-      },
-      "block_order": [
-        "skin",
-        "makeup",
-        "hair"
-      ]
-    },
-    "lv_v6_makeup": {
-      "type": "lv-merch-rail",
-      "disabled": true,
-      "settings": {
-        "heading": "Makeup favourites",
-        "collection": "lavishta-makeup",
-        "desktop_cards": 5,
-        "mobile_cards": "2.25",
-        "product_limit": 8,
-        "link_label": "View all"
-      }
     },
     "lv_home_story_stack": {
       "type": "lv-home-editorial-stack",
@@ -1064,33 +803,142 @@
       "settings": {
         "heading": "About, journal and store"
       }
+    },
+    "lv_inline_heading": {
+      "type": "lv-inline-editorial-heading",
+      "blocks": {
+        "discover": {
+          "type": "phrase",
+          "settings": {
+            "text": "Discover"
+          }
+        },
+        "skin": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
+          }
+        },
+        "care": {
+          "type": "phrase",
+          "settings": {
+            "text": "skincare and"
+          }
+        },
+        "color": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg"
+          }
+        },
+        "shop": {
+          "type": "phrase",
+          "settings": {
+            "text": "makeup at Lavishta"
+          }
+        }
+      },
+      "block_order": [
+        "discover",
+        "skin",
+        "care",
+        "color",
+        "shop"
+      ],
+      "settings": {}
+    },
+    "lv_pinned_edit": {
+      "type": "lv-pinned-product-edit",
+      "settings": {
+        "heading": "The skincare edit",
+        "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
+        "image_link": "/collections/lavishta-skincare",
+        "image_heading": "Skincare essentials",
+        "link_label": "Shop skincare",
+        "collection": "lavishta-skincare",
+        "product_limit": 8
+      }
+    },
+    "lv_social_photos": {
+      "type": "lv-social-gallery",
+      "blocks": {
+        "skin": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
+            "label": "Skincare at Lavishta",
+            "link": "/collections/lavishta-skincare"
+          }
+        },
+        "beauty": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/lavishta-homepage-hero.jpg",
+            "label": "Lavishta beauty",
+            "link": "/collections/all"
+          }
+        },
+        "color": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
+            "label": "Makeup at Lavishta",
+            "link": "/collections/lavishta-makeup"
+          }
+        },
+        "scent": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
+            "label": "Hair and body at Lavishta",
+            "link": "/collections/lavishta-hair-body"
+          }
+        }
+      },
+      "block_order": [
+        "skin",
+        "beauty",
+        "color",
+        "scent"
+      ],
+      "settings": {
+        "heading": "Lavishta in pictures"
+      }
+    },
+    "lv_reviews_spotlight": {
+      "type": "lv-reviews-spotlight",
+      "settings": {}
+    },
+    "lv_trusted_customers": {
+      "type": "lv-trusted-by-customers",
+      "settings": {}
+    },
+    "lv_press_quotes": {
+      "type": "lv-press-quotes",
+      "settings": {}
     }
   },
   "order": [
     "hero",
     "discover",
+    "lv_inline_heading",
     "lv_home_story_stack",
     "categories",
-    "campaign",
     "lv_offers_rail",
+    "lv_reviews_spotlight",
+    "lv_pinned_edit",
+    "lv_press_quotes",
     "brands",
     "lv_ingredient_links",
     "lv_video_edit",
+    "lv_trusted_customers",
     "lv_shoppable_edit",
     "lv_home_collection_tabs",
     "lv_home_faq",
+    "lv_social_photos",
     "lv_home_destinations",
     "lv_v2_store",
-    "services",
-    "lv_v6_edits",
-    "lv_v6_makeup",
-    "lv_v2_new",
-    "lv_v2_bestsellers",
     "lv_timed_campaign",
-    "concerns",
-    "lv_v2_discovery",
-    "lv_guides",
-    "recent",
     "routine"
   ]
 }

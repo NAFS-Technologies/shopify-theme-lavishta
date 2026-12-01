@@ -1,0 +1,155 @@
+{%- liquid
+  assign count = 0
+  assign video_count = 0
+  assign label = 'Customer stories'
+  assign transcript_label = 'Transcript'
+  assign playback_unavailable = 'This video couldn’t play.'
+  if request.locale.iso_code == 'bn'
+    assign label = 'ক্রেতাদের অভিজ্ঞতা'
+    assign transcript_label = 'ভিডিওর লিখিত বিবরণ'
+    assign playback_unavailable = 'ভিডিওটি চালানো যায়নি।'
+  endif
+  assign heading = section.settings.heading | default: label
+-%}
+{%- capture stories -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign reviewer = block.settings.reviewer | strip
+      assign quote = block.settings.quote | strip
+      assign media = block.settings.video
+      assign title = block.settings.title | strip
+      assign portrait = block.settings.portrait
+    -%}
+    {%- case block.type -%}
+      {%- when 'quote' -%}
+        {%- if reviewer != blank and quote != blank -%}
+          {%- assign count = count | plus: 1 -%}
+          <li class="lv-customer-grid__tile lv-customer-grid__tile--quote{% if block.settings.featured %} lv-customer-grid__tile--featured{% endif %}" {{ block.shopify_attributes }}>
+            <figure>
+              {%- if title != blank -%}<h3>{{ title | escape }}</h3>{%- endif -%}
+              <blockquote>“{{ quote | escape | newline_to_br }}”</blockquote>
+              <figcaption>
+                {%- if portrait != blank -%}
+                  {{ portrait | image_url: width: 96 | image_tag: widths: '48, 96', sizes: '48px', loading: 'lazy', alt: '' }}
+                {%- endif -%}
+                <span>{{ reviewer | escape }}</span>
+              </figcaption>
+            </figure>
+          </li>
+        {%- elsif request.design_mode -%}
+          <li class="lv-customer-grid__tile lv-editor-note" {{ block.shopify_attributes }}>Add an approved customer quote and attribution.</li>
+        {%- endif -%}
+      {%- when 'video' -%}
+        {%- if media != blank and media.sources.size > 0 and title != blank -%}
+          {%- liquid
+            assign count = count | plus: 1
+            assign video_count = video_count | plus: 1
+            assign poster = block.settings.poster | default: media.preview_image
+            assign captions = block.settings.captions
+            assign language = block.settings.language | default: request.locale.iso_code
+          -%}
+          <li class="lv-customer-grid__tile lv-customer-grid__tile--video lv-video-tile{% if block.settings.featured %} lv-customer-grid__tile--featured{% endif %}" {{ block.shopify_attributes }}>
+            <div class="lv-customer-grid__media">
+              <video
+                id="StoryMedia-{{ section.id }}-{{ block.id }}"
+                class="lv-video-tile__video"
+                controls
+                playsinline
+                preload="none"
+                aria-labelledby="StoryVideo-{{ section.id }}-{{ block.id }}"
+                {% if poster != blank %}poster="{{ poster | image_url: width: 900 }}"{% endif %}
+                {% if captions != blank %}crossorigin="anonymous"{% endif %}
+              >
+                {%- for source in media.sources -%}
+                  <source src="{{ source.url | escape }}" type="{{ source.mime_type | escape }}">
+                {%- endfor -%}
+                {%- if captions != blank -%}
+                  <track kind="captions" src="{{ captions | escape }}" srclang="{{ language | escape }}" label="{{ language | escape }}" default>
+                {%- endif -%}
+              </video>
+              <button type="button" class="lv-customer-grid__play" data-lv-video-play aria-controls="StoryMedia-{{ section.id }}-{{ block.id }}" aria-label="{{ 'accessibility.play_video' | t | escape }}: {{ title | escape }}" hidden>
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg>
+              </button>
+            </div>
+            <div class="lv-customer-grid__video-content">
+              <h3 id="StoryVideo-{{ section.id }}-{{ block.id }}">{{ title | escape }}</h3>
+              {%- if reviewer != blank -%}<p>{{ reviewer | escape }}</p>{%- endif -%}
+              <p role="status" data-lv-video-status hidden>{{ playback_unavailable }}</p>
+              {%- if block.settings.transcript != blank -%}
+                <details>
+                  <summary>{{ transcript_label }}</summary>
+                  <p>{{ block.settings.transcript | escape | newline_to_br }}</p>
+                </details>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- elsif request.design_mode -%}
+          <li class="lv-customer-grid__tile lv-editor-note" {{ block.shopify_attributes }}>Select an approved Shopify-hosted customer video and enter an accessible title.</li>
+        {%- endif -%}
+    {%- endcase -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if count > 0 or request.design_mode -%}
+  {{ 'lavishta-editorial-reviews.css' | asset_url | stylesheet_tag }}
+  {%- if video_count > 0 -%}
+    <script type="module" src="{{ 'lavishta-editorial-reviews.js' | asset_url }}"></script>
+    <script type="module" src="{{ 'lavishta-shoppable-video.js' | asset_url }}"></script>
+  {%- endif -%}
+  <section class="lv-editorial-reviews lv-editorial-reviews--stories" aria-labelledby="CustomerStories-{{ section.id }}" data-lv-shoppable-videos>
+    <header class="lv-editorial-reviews__header{% if section.settings.heading == blank and section.settings.eyebrow == blank %} visually-hidden{% endif %}">
+      {%- if section.settings.eyebrow != blank -%}<p>{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+      <h2 id="CustomerStories-{{ section.id }}"{% if section.settings.heading == blank %} class="visually-hidden"{% endif %}>{{ heading | escape }}</h2>
+    </header>
+    {%- if stories != blank -%}
+      <lv-customer-videos><ul class="lv-customer-grid" role="list">{{ stories }}</ul></lv-customer-videos>
+    {%- elsif request.design_mode -%}
+      <p class="lv-editor-note lv-editorial-reviews__empty">Add customer quote and video blocks to get started.</p>
+    {%- endif -%}
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Trusted by customers",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Customer stories" }
+  ],
+  "max_blocks": 12,
+  "blocks": [
+    {
+      "type": "quote",
+      "name": "Customer quote",
+      "settings": [
+        { "type": "text", "id": "reviewer", "label": "Approved customer attribution" },
+        { "type": "text", "id": "title", "label": "Quote title" },
+        { "type": "textarea", "id": "quote", "label": "Customer quote" },
+        { "type": "image_picker", "id": "portrait", "label": "Approved customer photo" },
+        { "type": "checkbox", "id": "featured", "label": "Span two columns on desktop", "default": false }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Customer video",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Accessible video title" },
+        { "type": "text", "id": "reviewer", "label": "Approved customer attribution" },
+        { "type": "video", "id": "video", "label": "Shopify-hosted video" },
+        { "type": "image_picker", "id": "poster", "label": "Optional poster image" },
+        { "type": "url", "id": "captions", "label": "WebVTT captions URL" },
+        { "type": "text", "id": "language", "label": "Caption language code", "default": "en" },
+        { "type": "textarea", "id": "transcript", "label": "Transcript or visual description" },
+        { "type": "checkbox", "id": "featured", "label": "Span two columns on desktop", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trusted by customers",
+      "blocks": [{ "type": "quote" }, { "type": "video", "settings": { "featured": true } }, { "type": "quote" }]
+    }
+  ]
+}
+{% endschema %}

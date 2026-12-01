@@ -1,0 +1,129 @@
+{%- assign heading_id = 'LvSocialHeading-' | append: section.id -%}
+{%- capture photos -%}
+  {%- for block in section.blocks -%}
+    {%- assign photo = block.settings.image -%}
+    {%- if photo != blank -%}
+      {%- assign photo_label = block.settings.label | default: photo.alt -%}
+      <li class="lv-social-gallery__item" {{ block.shopify_attributes }}>
+        {%- if block.settings.link != blank -%}
+          <a href="{{ block.settings.link | escape }}"{% if photo_label == blank %} aria-label="{{ 'lavishta.social_gallery.open_photo' | t | escape }}"{% endif %}>
+        {%- endif -%}
+        {{ photo | image_url: width: 1000 | image_tag: loading: 'lazy', decoding: 'async', widths: '240, 360, 540, 720, 900, 1000', sizes: '(min-width: 990px) 24vw, (min-width: 750px) 33vw, 56vw', alt: photo_label }}
+        {%- if block.settings.link != blank -%}</a>{%- endif -%}
+      </li>
+    {%- elsif request.design_mode -%}
+      <li class="lv-social-gallery__item lv-editor-note" {{ block.shopify_attributes }}>Choose an approved photo for this gallery.</li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign photos = photos | strip -%}
+
+{%- if photos != blank -%}
+  <section class="lv-social-gallery color-{{ section.settings.color_scheme }}"{% if section.settings.heading != blank %} aria-labelledby="{{ heading_id }}"{% endif %}>
+    {%- if section.settings.heading != blank or section.settings.profile_link != blank -%}
+      <div class="lv-social-gallery__heading lv-container">
+        {%- if section.settings.heading != blank -%}
+          <h2 id="{{ heading_id }}">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.profile_link != blank and section.settings.profile_label != blank -%}
+          <a class="lv-text-link" href="{{ section.settings.profile_link | escape }}">
+            {{ section.settings.profile_label | escape }}{% render 'lv-icon', name: 'arrow' %}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    <ul class="lv-social-gallery__grid" role="list">{{ photos }}</ul>
+  </section>
+{%- elsif request.design_mode -%}
+  <p class="lv-container lv-editor-note">Add photos to display this gallery.</p>
+{%- endif -%}
+
+{% stylesheet %}
+  .lv-social-gallery {
+    padding-block: clamp(44px, 6.1vw, 88px);
+    color: var(--color-foreground);
+    background: var(--color-background);
+  }
+  .lv-social-gallery__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-block-end: clamp(18px, 3vw, 34px);
+  }
+  .lv-social-gallery__heading h2 {
+    margin: 0;
+    font: 600 clamp(28px, 4vw, 52px) / 1.05 var(--lv-store-display, sans-serif);
+    letter-spacing: -.045em;
+    text-wrap: balance;
+  }
+  .lv-social-gallery__heading a { display: inline-flex; align-items: center; gap: 12px; min-block-size: 44px; }
+  .lv-social-gallery__heading svg { inline-size: 18px; }
+  .lv-social-gallery__grid {
+    inline-size: min(var(--lv-purevea-content, 1340px), calc(100% - 2 * var(--lv-purevea-gutter, 16px)));
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    align-items: center;
+    gap: clamp(8px, 1.1vw, 16px);
+  }
+  .lv-social-gallery__item {
+    min-inline-size: 0;
+    overflow: clip;
+    border-radius: var(--lv-purevea-radius, 12px);
+    background: var(--lv-store-paper, #f4f1f2);
+    aspect-ratio: 4 / 5;
+  }
+  .lv-social-gallery__item:nth-child(even) { aspect-ratio: 1; }
+  .lv-social-gallery__item a, .lv-social-gallery__item img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: inherit;
+  }
+  .lv-social-gallery__item a:focus-visible { outline: 2px solid var(--lv-accent); outline-offset: -4px; }
+  .lv-social-gallery__item img { object-fit: cover; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .lv-social-gallery__item img { transition: scale .45s cubic-bezier(.2, .65, .3, 1); }
+    .lv-social-gallery__item a:is(:hover, :focus-visible) img { scale: 1.04; }
+  }
+  @media (max-width: 749px) {
+    .lv-social-gallery__grid {
+      inline-size: 100%;
+      padding-inline: var(--lv-purevea-gutter, 16px);
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: min(61vw, 295px);
+      justify-content: start;
+      overflow-x: auto;
+      scroll-padding-inline: var(--lv-purevea-gutter, 16px);
+      scroll-snap-type: inline proximity;
+    }
+    .lv-social-gallery__item { scroll-snap-align: start; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Social gallery",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "max_blocks": 12,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Lavishta in pictures" },
+    { "type": "text", "id": "profile_label", "label": "Profile link label" },
+    { "type": "url", "id": "profile_link", "label": "Profile link" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    { "type": "photo", "name": "Photo", "settings": [
+      { "type": "image_picker", "id": "image", "label": "Approved photo" },
+      { "type": "text", "id": "label", "label": "Image description" },
+      { "type": "url", "id": "link", "label": "Photo destination" }
+    ] }
+  ],
+  "presets": [{ "name": "Social gallery", "blocks": [{ "type": "photo" }, { "type": "photo" }, { "type": "photo" }] }]
+}
+{% endschema %}
