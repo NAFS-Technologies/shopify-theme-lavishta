@@ -1,0 +1,9 @@
+{%- comment -%}Internal storefront section endpoint; not a merchant-facing section.{%- endcomment -%}
+{%- if product != blank -%}
+  <div data-lv-product-fragment data-handle="{{ product.handle | escape }}">
+    <div data-lv-product-card>{% render 'lv-product-card', product: product %}</div>
+  </div>
+{%- endif -%}
+{% schema %}
+{"name":"Saved product fragment","settings":[]}
+{% endschema %}

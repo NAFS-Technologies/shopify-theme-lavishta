@@ -14,7 +14,10 @@ const server=createServer(async(req,res)=>{
   if(req.method!=='GET'||!/^\/(assets|preview)\//.test(url.pathname)){res.writeHead(404);res.end();return}
   let file=path.resolve(root,'.'+decodeURIComponent(url.pathname));
   if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return}
-  if((await fs.stat(file)).isDirectory())file=path.join(file,'index.html');
+  if((await fs.stat(file)).isDirectory()){
+   const id=url.searchParams.get('section_id');
+   file=path.join(file,/^lv-product-(card|compare|quick)-fragment$/.test(id||'')?id+'.html':'index.html');
+  }
   res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
   res.end(await fs.readFile(file));
  }catch{res.writeHead(404);res.end()}

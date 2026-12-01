@@ -13,6 +13,7 @@ let storage;
 try { storage = window.localStorage; } catch { /* Private browsing can disable storage. */ }
 const saved = createSavedLists(storage);
 const cardCache = createFragmentCache({ aliases: fragment => [fragment.dataset.handle] });
+const compareCache = createFragmentCache({ aliases: fragment => [fragment.dataset.handle], maxEntries: 16 });
 const previousFocus = new WeakMap();
 const quickViewSearch = new WeakMap();
 let noticeTimer;
@@ -60,7 +61,7 @@ function refreshControls(scope = document) {
 function refreshLists(kind) {
   refreshControls();
   document.querySelectorAll('lv-saved-products').forEach((element) => {
-    if ((!kind || element.dataset.mode === kind) && !element.closest('dialog:not([open])')) element.render();
+    if ((!kind || element.dataset.mode === kind) && !element.closest('dialog:not([open])')) element.requestRender();
   });
   if (!kind || kind === 'compare') refreshComparePreviews();
 }
@@ -69,11 +70,13 @@ function refreshComparePreviews() {
   document.querySelectorAll('lv-compare-preview').forEach((preview) => preview.render?.());
 }
 
-async function fetchProduct(handle, signal, fresh = false) {
+async function fetchProduct(handle, signal, purpose = 'card') {
+  const fresh = purpose === 'quick';
+  const cache = purpose === 'compare' ? compareCache : cardCache;
   if (!validHandle(handle)) throw new Error(copy("This product is no longer available.","পণ্যটি আর পাওয়া যাচ্ছে না।"));
-  const fragment = await cardCache.read(handle, async requestSignal => {
+  const fragment = await cache.read(handle, async requestSignal => {
     const url = new URL(`${root}products/${encodeURIComponent(handle)}`, location.origin);
-    url.searchParams.set('section_id', 'lv-product-fragment');
+    url.searchParams.set('section_id', 'lv-product-' + purpose + '-fragment');
     const response = await fetch(url, { signal: requestSignal, ...(fresh ? { cache: 'no-store' } : {}), credentials: 'same-origin', headers: { Accept: 'text/html' } });
     if (!response.ok) throw new Error(response.status === 404 ? copy("This product is no longer available.","পণ্যটি আর পাওয়া যাচ্ছে না।") : copy("Could not load this product.","পণ্যটি লোড করা যায়নি।"));
     if (response.url && new URL(response.url).origin !== location.origin) throw new Error(copy("This product is not available in this storefront.","এই স্টোরে পণ্যটি পাওয়া যাচ্ছে না।"));
@@ -156,12 +159,28 @@ class SavedProducts extends HTMLElement {
   revision = 0;
 
   connectedCallback() {
-    if (!this.closest('dialog:not([open])')) this.render();
+    if (!this.closest('dialog:not([open])')) this.requestRender();
   }
 
-  disconnectedCallback() { this.controller?.abort(); }
+  disconnectedCallback() { this.controller?.abort(); this.visibilityObserver?.disconnect(); this.visibilityObserver = null; }
+
+  requestRender() {
+    if (!this.hasAttribute('data-lv-defer-recent') || this.hasLoaded || !('IntersectionObserver' in window)) return this.render();
+    const handles = enabled('recent') ? saved.read('recent').filter(handle => handle !== config.product) : [];
+    const section = this.closest('[data-lv-saved-section]');
+    if (!handles.length) return this.render();
+    if (section && this.hasAttribute('data-hide-empty')) section.hidden = false;
+    if (this.visibilityObserver) return;
+    this.visibilityObserver = new window.IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) this.render();
+    }, { rootMargin: '500px 0px' });
+    this.visibilityObserver.observe(section || this);
+  }
 
   async render() {
+    this.visibilityObserver?.disconnect();
+    this.visibilityObserver = null;
+    this.hasLoaded = true;
     const revision = ++this.revision;
     this.controller?.abort();
     this.controller = new AbortController();
@@ -189,7 +208,8 @@ class SavedProducts extends HTMLElement {
     this.setAttribute('aria-busy', 'true');
     status.textContent = (config.copyLoadingProducts || 'Loading your products…');
     const signal = this.controller.signal;
-    const results = await mapLimited(handles, (handle) => fetchProduct(handle, signal), 4, signal);
+    const purpose = mode === 'compare' || this.hasAttribute('data-lv-menu-recent') ? 'compare' : 'card';
+    const results = await mapLimited(handles, (handle) => fetchProduct(handle, signal, purpose), 4, signal);
     if (revision !== this.revision || !this.isConnected) return;
     const restoreFocus = rememberRemovalFocus(content, removalAttribute);
     content.replaceChildren();
@@ -375,7 +395,7 @@ class ComparePreview extends HTMLElement {
     const controller = new AbortController();
     this.controller = controller;
     list.setAttribute('aria-busy', 'true');
-    const products = await mapLimited(handles, (handle) => fetchProduct(handle, controller.signal), 4, controller.signal);
+    const products = await mapLimited(handles, (handle) => fetchProduct(handle, controller.signal, 'compare'), 4, controller.signal);
     if (controller.signal.aborted || !this.isConnected) return;
     const current = saved.read('compare');
     if (current.length !== handles.length || current.some((handle, index) => handle !== handles[index])) {
@@ -402,7 +422,7 @@ class ComparePreview extends HTMLElement {
     remove.setAttribute('data-lv-compare', handle);
     remove.setAttribute('aria-pressed', 'true');
     tile.append(link, remove);
-    this.paintTile(tile, cardCache.peek(handle));
+    this.paintTile(tile, compareCache.peek(handle));
     return tile;
   }
 
@@ -675,13 +695,13 @@ async function openQuickView(trigger, dialog) {
   try {
     // Quick view must not reuse stale inventory/pricing from saved lists.
     const handle = trigger.dataset.lvQuickView;
-    const fragment = await fetchProduct(handle, quickController.signal, true);
+    const fragment = await fetchProduct(handle, quickController.signal, 'quick');
     if (revision !== quickRevision || !dialog.open) return;
     const content = fragment.querySelector('template[data-lv-quick-content]');
     if (!content) throw new Error(copy("Preview unavailable.","প্রিভিউ পাওয়া যাচ্ছে না।"));
     body.replaceChildren(uniqueClone(content.content));
     status.textContent = '';
-    syncQuickVariant(body);
+    syncQuickVariant(body, true);
   } catch (error) {
     if (error.name === 'AbortError' || revision !== quickRevision || !dialog.open) return;
     status.textContent = (config.copyFailedPreview || 'Could not load product preview.');
@@ -691,7 +711,7 @@ async function openQuickView(trigger, dialog) {
   }
 }
 
-function syncQuickVariant(scope) {
+function syncQuickVariant(scope, initial = false) {
   const select = scope.querySelector('[data-lv-quick-variant]');
   const option = select?.selectedOptions[0];
   const quantity = scope.querySelector('input[name="quantity"]');
@@ -709,7 +729,17 @@ function syncQuickVariant(scope) {
   if (detail) { const url = new URL(detail.href,location.origin); url.searchParams.set('variant',option.value); detail.href = url.pathname + url.search; }
   const image = scope.querySelector('.lv-quick-image');
   if (image && option.dataset.image) {
-    if (image.getAttribute('src') !== option.dataset.image) { image.removeAttribute('srcset'); image.src = option.dataset.image; }
+    // The server already selected the correct responsive image on first open.
+    // Updating its src at that point would initiate an unnecessary second request.
+    if (!initial && image.getAttribute('src') !== option.dataset.image) {
+      if (option.dataset.imageSrcset) image.srcset = option.dataset.imageSrcset;
+      else image.removeAttribute('srcset');
+      if (option.dataset.imageWidth && option.dataset.imageHeight) {
+        image.width = Number(option.dataset.imageWidth);
+        image.height = Number(option.dataset.imageHeight);
+      }
+      image.src = option.dataset.image;
+    }
     image.alt = option.dataset.imageAlt || '';
   }
   scope.querySelectorAll('[data-lv-quick-choice]').forEach((choice) => choice.setAttribute('aria-pressed', String(choice.dataset.lvQuickChoice === option.value)));
@@ -851,7 +881,7 @@ document.querySelectorAll('dialog.lv-commerce-dialog').forEach((dialog) => {
 window.addEventListener('storage', (event) => {
   if (!event.key || event.key.startsWith(STORAGE_PREFIX)) refreshLists();
 });
-window.addEventListener('pageshow', () => refreshLists());
+window.addEventListener('pageshow', event => { if (event.persisted) refreshLists(); });
 document.addEventListener('shopify:section:load', (event) => refreshControls(event.target));
 document.addEventListener('shopify:section:reorder', () => refreshControls());
 // Native filtering, pagination and variant rendering can insert fresh card controls.

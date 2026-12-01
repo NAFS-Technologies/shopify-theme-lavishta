@@ -333,8 +333,10 @@ await savePage('comparison-photos.html', await renderSection('qa-compare-photos'
 for (const product of products) {
   const destination = path.join(output, 'products', product.handle);
   await fs.mkdir(destination, { recursive: true });
-  const html = await renderFixture('lv-product-fragment', { ...productContext, product, closest: { product }, section: { id: 'lv-product-fragment' } });
-  await fs.writeFile(path.join(destination, 'index.html'), html);
+  for (const id of ['lv-product-fragment','lv-product-card-fragment','lv-product-compare-fragment','lv-product-quick-fragment']) {
+    const html = await renderFixture(id, { ...productContext, product, closest: { product }, section: { id } });
+    await fs.writeFile(path.join(destination, id === 'lv-product-fragment' ? 'index.html' : id + '.html'), html);
+  }
 }
 for (const name of ['brands', 'store', 'faq', 'ingredients', 'about','beauty-finder','beauty-sets','budget','campaign','compare','gifts','ingredient-detail','lookbook','minis','rankings','routine','shade-finder','wishlist','contact','account-hub']) {
   const context = { ...base, template: { name: 'page', suffix: name }, request: { ...base.request, page_type: 'page' }, page: { title: name, content: '' } };

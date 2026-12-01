@@ -13,7 +13,7 @@
   endif
 %}
 <div class="lv-retail-saved{% if is_page %} lv-page-saved lv-page-saved--{{ section.settings.mode }}{% else %} lv-container lv-section{% endif %}" data-lv-saved-section>
-  <lv-saved-products data-mode="{{ section.settings.mode }}" data-limit="{{ section.settings.limit }}"{% if feature_available == false %} data-lv-show-unavailable{% elsif section.settings.hide_empty and request.design_mode == false %} data-hide-empty{% endif %}>
+  <lv-saved-products data-mode="{{ section.settings.mode }}" data-limit="{{ section.settings.limit }}"{% if section.settings.mode == 'recent' and is_page == false and request.design_mode == false %} data-lv-defer-recent{% endif %}{% if feature_available == false %} data-lv-show-unavailable{% elsif section.settings.hide_empty and request.design_mode == false %} data-hide-empty{% endif %}>
     {% if is_page %}
       <header class="lv-utility-hero lv-page-saved-head">
         <div class="lv-container">
