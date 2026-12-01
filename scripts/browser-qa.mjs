@@ -12,7 +12,8 @@ const server=createServer(async(req,res)=>{
  try {
   const url=new URL(req.url,'http://localhost');
   if(req.method!=='GET'||!/^\/(assets|preview)\//.test(url.pathname)){res.writeHead(404);res.end();return}
-  let file=path.resolve(root,'.'+decodeURIComponent(url.pathname));
+  const tabSection=url.searchParams.get('section_id');
+  let file=/^lv-tab-(card|available|editorial)-fragment$/.test(tabSection||'')?path.join(root,'preview','fixtures',tabSection+'.html'):path.resolve(root,'.'+decodeURIComponent(url.pathname));
   if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return}
   if((await fs.stat(file)).isDirectory()){
    const id=url.searchParams.get('section_id');
@@ -126,7 +127,7 @@ try{
   for(let i=0;i<rules.original.length;i++) assert.equal(compactCss(rules.bundle[i]),compactCss(rules.original[i]),'CSSOM rule '+i);
  });
  await interaction('Original and bundled CSS preserve mobile and desktop layout',async()=>{
-  const bundleLink=/<link rel="stylesheet" href="\/assets\/lavishta-(?:common|route-[a-z]+)\.bundle\.css">/;
+  const bundleLink=/<link rel="stylesheet" href="\/assets\/lavishta-shared-\d+\.css">/g;
   const originalLinks=commonStyles.map(name=>'<link rel="stylesheet" href="/assets/'+name+'">').join('');
   const snapshot=()=>page.evaluate(async()=>{
    await document.fonts.ready;
@@ -151,7 +152,8 @@ try{
     };
     const bundled=await render(markup);
     await page.screenshot({path:path.join(output,'parity-'+name+'-'+width+'-bundle.png'),animations:'disabled'});
-    const original=await render(markup.replace(bundleLink,originalLinks));
+    let inserted=false;
+    const original=await render(markup.replace(bundleLink,()=>{if(inserted)return '';inserted=true;return originalLinks}));
     assert.deepEqual(original,bundled,name+' '+width+' computed visual parity');
     await page.screenshot({path:path.join(output,'parity-'+name+'-'+width+'-original.png'),animations:'disabled'});
    }
@@ -173,6 +175,8 @@ try{
   await panel.waitFor({state:'visible'});
   assert.equal(await panel.locator('template[data-lv-tab-template]').count(),0);
   assert.equal(await control.getAttribute('aria-selected'),'true');
+  await panel.locator('.lv-card,.lv-home-collection-tabs__product').first().waitFor();
+  assert.equal(await panel.locator('[data-lv-tab-url]').count(),0,'Successful collection fetch clears the deferred marker');
   assert.ok(await panel.locator('.lv-card,.lv-home-collection-tabs__product').count()>0,'Deferred fixture products must render on activation');
  });
  await interaction('Throttled mobile fixture retains motion and interaction responsiveness',async()=>{

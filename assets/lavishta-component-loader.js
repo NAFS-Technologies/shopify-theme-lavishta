@@ -21,10 +21,17 @@ export function createComponentLoader(rules, importer = url => import(url)) {
   }
   return { prepare };
 }
+let storefrontLoader;
+export function prepareOptionalComponents(root) {
+  const config = typeof document !== 'undefined' && document.getElementById('lv-component-modules');
+  if (!config) return Promise.resolve([]);
+  storefrontLoader ||= createComponentLoader(JSON.parse(config.textContent));
+  return storefrontLoader.prepare(root);
+}
 if (typeof document !== 'undefined') {
   const config = document.getElementById('lv-component-modules');
   if (config) {
-    const loader = createComponentLoader(JSON.parse(config.textContent));
+    const loader = { prepare: prepareOptionalComponents };
     loader.prepare(document);
     const inserted = new Set();
     let queued = false;

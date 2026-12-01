@@ -1,3 +1,4 @@
+{% unless request.design_mode or request.page_type == 'product' %}<script src="{{ 'product-inventory.js' | asset_url }}" type="module" fetchpriority="low"></script>{% endunless %}
 {%- liquid
   assign block_settings = block.settings
   assign inventory_product = closest.product

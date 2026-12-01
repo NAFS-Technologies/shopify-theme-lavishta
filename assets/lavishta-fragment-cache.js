@@ -77,3 +77,22 @@ export function createFragmentCache({ ttlMs = 60_000, maxEntries = 64, now = Dat
   }
   return { peek, read, invalidate };
 }
+
+/** Bounded short-lived in-document snapshot cache for optional native previews. */
+export function createPreviewCache({ ttlMs=15_000, maxEntries=24, now=Date.now }={}) {
+  const values=new Map();
+  function get(key){
+    const entry=values.get(key);
+    if(!entry)return;
+    values.delete(key);
+    if(entry.expires<=now())return;
+    values.set(key,entry);
+    return entry.value;
+  }
+  function set(key,value){
+    values.delete(key);
+    values.set(key,{value,expires:now()+ttlMs});
+    while(values.size>maxEntries)values.delete(values.keys().next().value);
+  }
+  return {get,set,clear:()=>values.clear()};
+}

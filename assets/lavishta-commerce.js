@@ -792,7 +792,7 @@ if (mainContent) {
   }).observe(mainContent, { childList: true, subtree: true });
 }
 document.addEventListener('shopify:cart:lines-update', (event) => {
-  event.promise?.then(() => {
+  event.promise?.then(result => {
     clearTimeout(suggestionsTimer);
     suggestionsController?.abort();
     const controller = new AbortController();
@@ -800,9 +800,19 @@ document.addEventListener('shopify:cart:lines-update', (event) => {
     suggestionsTimer = setTimeout(async () => {
       const suggestions = [...document.querySelectorAll('[data-lv-cart-recommendations], [data-lv-cart-samples]')];
       const sectionId = node => node.dataset.lvCartRecommendations || node.dataset.lvCartSamples;
-      const ids = [...new Set(suggestions.map(sectionId).filter(Boolean))];
+      function applySection(section,htmlText) {
+        if(!section.isConnected||typeof htmlText!=='string')return;
+        const html=new DOMParser().parseFromString(htmlText,'text/html');
+        const replacement=html.querySelector(section.hasAttribute('data-lv-cart-samples')?'[data-lv-cart-samples]':'[data-lv-cart-recommendations]');
+        if(replacement){section.replaceWith(replacement);refreshControls(replacement)}
+        else section.hidden=true;
+      }
+      const supplied=result?.detail?.sections||result?.sections||{};
+      // Reuse HTML bundled with the confirmed cart update; only missing
+      // sections need a separate read. Never retry cart mutations.
+      for(const section of suggestions)if(typeof supplied[sectionId(section)]==='string')applySection(section,supplied[sectionId(section)]);
+      const ids = [...new Set(suggestions.filter(section=>typeof supplied[sectionId(section)]!=='string').map(sectionId).filter(Boolean))];
       // Shopify Section Rendering API supports up to five sections per request.
-      // Only refresh read-only suggestions, never retry or batch cart mutations.
       for (let offset = 0; offset < ids.length && !controller.signal.aborted; offset += 5) {
         const batch = ids.slice(offset, offset + 5);
         try {
@@ -815,10 +825,7 @@ document.addEventListener('shopify:cart:lines-update', (event) => {
           for (const section of suggestions) {
             const id = sectionId(section);
             if (!section.isConnected || !batch.includes(id) || typeof sections?.[id] !== 'string') continue;
-            const html = new DOMParser().parseFromString(sections[id], 'text/html');
-            const replacement = html.querySelector(section.hasAttribute('data-lv-cart-samples') ? '[data-lv-cart-samples]' : '[data-lv-cart-recommendations]');
-            if (replacement) { section.replaceWith(replacement); refreshControls(replacement); }
-            else section.hidden = true;
+            applySection(section,sections[id]);
           }
         } catch { /* Keep the previous suggestions on a read failure. */ }
       }

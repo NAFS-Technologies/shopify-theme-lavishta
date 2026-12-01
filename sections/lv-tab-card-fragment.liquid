@@ -1,0 +1,9 @@
+{%- comment -%}Internal, locale-aware Collection Section Rendering endpoint; no merchant preset.{%- endcomment -%}
+{%- if collection != blank -%}
+  <div data-lv-tab-fragment>
+    {% for product in collection.products limit: 12 %}{% render 'lv-product-card', product: product, index: forloop.index %}{% endfor %}
+  </div>
+{%- endif -%}
+{% schema %}
+{"name":"Tab card fragment","settings":[]}
+{% endschema %}

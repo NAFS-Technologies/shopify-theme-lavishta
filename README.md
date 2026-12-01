@@ -102,3 +102,5 @@ See [ASSETS.md](docs/ASSETS.md) for the bundled original decorative image and ge
 The storefront loads `assets/lavishta-common.bundle.css` in place of the ten common source stylesheets. Route-specific CSS retains its original order, and the password and gift-card layouts retain their original assets. Edit the source stylesheets, run `npm run build:styles`, and commit the generated bundle. `npm run check` rejects a stale bundle. Browser QA compares the original and bundled CSSOM and representative mobile/desktop fixture layouts. No merchant setup changes are needed.
 
 Round 2: `npm run build:styles` also regenerates the conservative route bundles, and `npm run check:performance` checks fixed route/source ceilings. See [performance notes](docs/PERFORMANCE.md) for the local/browser versus live-store verification boundary.
+
+Round 3 builds ordered shared CSS chunks and validates cumulative shopping-journey budgets. `npm run check:journeys -- /path/to/rendered-baseline` compares local fixture timings and cache reuse (Playwright installed; see CI and [performance notes](docs/PERFORMANCE.md)).

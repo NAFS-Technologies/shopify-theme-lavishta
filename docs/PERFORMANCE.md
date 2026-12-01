@@ -24,3 +24,15 @@ Run `npm run check`, `npm run package`, and `npm run check:browser`. The automat
 - Optional discovery, bundle, video-background and RTE modules load when their component exists. Critical native shopping controls remain eager. The body font is preloaded without changing the typefaces. Rail controls share geometry and observation work.
 
 The existing full visual design, merchant settings, native shopping features and timing are retained by intent. Real Shopify CDN, installed-app profiling, physical devices, and broad unused-CSS pruning remain dependent on unpublished store access and coverage; no live Lighthouse or CWV target is claimed.
+
+## Round 3
+
+The Round 2 route variants duplicated most shared rules under distinct URLs. Round 3 builds a cascade-ordered set of shared assets and a small number of exclusive segments from the same canonical styles. Editor/unknown routes load all segments; known routes omit only verified route-locked runs. The original reference bundle remains a build/test input, not a deployed CSS dependency. The package and CLI ignore list exclude build-only inputs and retain the password page's required styles. The build rejects stale generated files; packaging rejects references to excluded assets.
+
+The CI source budget now includes homepage-to-product and homepage-to-collection-to-product journeys, using distinct asset names to measure cross-page reuse. A separate browser benchmark compares the pinned Round 2 fixture and candidate on the same runner, using cacheable compressed assets, cold/warm navigation, mobile/desktop, a throttled motion-enabled run, isolated timing, and CSS/JS coverage. See `preview/browser-report/journey-performance.json` in CI artifacts. Fixture coverage is diagnostic only: it is not proof that a rule is unused across merchant settings.
+
+Inactive merchandising panels fetch only the products of the selected collection using Shopify Section Rendering endpoints, retaining merchant artwork, links, tab limits, available-first ordering and the editor/no-JS fallback. Optional native purchase-detail modules load on relevant markup; native shopping controls remain eager. Quick-shop snapshots are short-lived and bounded, and cart events invalidate them. Product image candidates and hero priorities are responsive; fullscreen media retains responsive candidates and loads the maximum-resolution image when zoomed.
+
+No setting or template changes. Store access remains necessary to verify section rendering against the live catalog, installed apps, checkout, first-interaction latency on actual devices, production Lighthouse scores and field CWV. The 100–150 KB global CSS stretch goal is not claimed; unrestricted merchant components and cascade constraints require further evidence before more aggressive pruning.
+
+Concurrent native section requests now share a read with independent consumer cancellation. Confirmed cart updates reuse bundled suggestion HTML before issuing any missing read-only section requests. No mutation is retried automatically.

@@ -340,6 +340,24 @@ test('configured collection tabs support keyboard focus, unique control relation
   } finally { env.close(); }
 });
 
+test('deferred collection markup requests only the activated tab and keeps distinct form IDs', async () => {
+  const env = environment('<lv-product-tabs><div data-lv-tabs hidden><button data-lv-tab="a">A</button><button data-lv-tab="b">B</button></div><div id="a" data-lv-tab-panel="a"><p>First</p></div><div id="b" data-lv-tab-panel="b"><template data-lv-tab-template><div data-lv-tab-url="/collections/b" data-lv-tab-section="lv-tab-card-fragment" data-lv-tab-limit="1"></div></template></div></lv-product-tabs>');
+  const calls=[];
+  env.window.fetch=async url=>{calls.push(String(url));return {ok:true,text:async()=>'<div data-lv-tab-fragment><article><form id="purchase"><button form="purchase">Buy</button></form></article><article>Second</article></div>'}};
+  try {
+    assert.deepEqual(calls,[]);
+    env.click('[data-lv-tab="b"]');
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(calls.length,1);
+    assert.match(calls[0],/section_id=lv-tab-card-fragment/);
+    assert.equal(env.document.querySelectorAll('#b article').length,1);
+    assert.equal(env.document.querySelector('#b form').id,'b-purchase');
+    assert.equal(env.document.querySelector('#b article button').getAttribute('form'),'b-purchase');
+    env.click('[data-lv-tab="a"]');env.click('[data-lv-tab="b"]');
+    assert.equal(calls.length,1);
+  } finally {env.close()}
+});
+
 test('theme editor exposes unconfigured tabs for setup; a section with no blocks stays safe', async () => {
   const editor = environment(await renderTabs({ designMode: true }));
   try {

@@ -287,8 +287,9 @@ async function savePage(filename, body, context, label) {
     shell += await renderFixture('search-modal', context);
   }
   const pageType = context.request.page_type || context.template.name;
-  const supportedRoutes = ["index","collection","product","search","cart","page"];
-  const sheetNames = [supportedRoutes.includes(pageType) && !context.request.design_mode ? 'lavishta-route-' + pageType + '.bundle.css' : 'lavishta-common.bundle.css'];
+  const manifest = JSON.parse(await fs.readFile(path.join(root,'scripts/style-manifest.json'),'utf8'));
+  const {stylesForRoute} = await import('./shared-styles.mjs');
+  const sheetNames = stylesForRoute(manifest,pageType,context.request.design_mode);
   if (['page', 'product'].includes(context.template.name)) sheetNames.push('lavishta-purevea-discovery.css');
   if (context.template.name === 'page') sheetNames.push('lavishta-purevea-support.css', 'lavishta-purevea-native.css');
   if (context.template.name === 'index') sheetNames.push('lavishta-editorial-home.css');
@@ -368,6 +369,10 @@ const compareImagesData = {
 };
 await savePage('comparison-photos.html', await renderSection('qa-compare-photos', compareImagesData, productContext),
   { ...productContext, nativeComparison: true }, 'Before-and-after photo controls');
+await fs.mkdir(path.join(output,'fixtures'),{recursive:true});
+for (const id of ['lv-tab-card-fragment','lv-tab-available-fragment','lv-tab-editorial-fragment']) {
+  await fs.writeFile(path.join(output,'fixtures',id+'.html'),await renderFixture(id,{...base,collection:collections.all,section:{id}}));
+}
 // Static, clearly labelled QA versions of the actual fragment section allow
 // wishlist/comparison layouts to exercise their unmodified frontend fetch path.
 // This does not emulate Shopify's Section Rendering service or cart endpoints.

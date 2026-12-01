@@ -227,6 +227,7 @@ class LavishtaProductTabs extends HTMLElement {
     const { signal } = this.controller;
     this.tabs = [...this.querySelectorAll('[data-lv-tab]')];
     this.panels = [...this.querySelectorAll('[data-lv-tab-panel]')];
+    this.tabLoads = new Map();
     if (!this.tabs.length) return;
     this.setAttribute('data-lv-enhanced', '');
     if (this.tabs.length > 1) this.querySelector('[data-lv-tabs]')?.removeAttribute('hidden');
@@ -271,8 +272,69 @@ class LavishtaProductTabs extends HTMLElement {
         }
       }
       panel.hidden = !active;
+      if (active) this.loadPanel(panel);
     });
     if (changed) this.dispatchEvent(new Event('lv:tab-change', { bubbles: true }));
+  }
+
+  async loadPanel(panel) {
+    const target = panel.querySelector('[data-lv-tab-url]');
+    if (!target || this.tabLoads.has(target)) return;
+    const controller = this.controller;
+    const { signal } = controller;
+    const loads = this.tabLoads;
+    const section = target.dataset.lvTabSection;
+    if (!['lv-tab-card-fragment','lv-tab-available-fragment','lv-tab-editorial-fragment'].includes(section)) return;
+    panel.querySelector('[data-lv-tab-status]')?.remove();
+    const status = document.createElement('p');
+    status.setAttribute('data-lv-tab-status','');
+    status.setAttribute('role','status');
+    status.className = 'lv-list-note';
+    const bn = document.documentElement.lang.startsWith('bn');
+    status.textContent = bn ? 'পণ্য লোড হচ্ছে…' : 'Loading products…';
+    target.before(status);
+    target.setAttribute('aria-busy','true');
+    loads.set(target,true);
+    try {
+      const url = new URL(target.dataset.lvTabUrl,location.href);
+      if (url.origin !== location.origin) throw Error('Invalid collection URL');
+      url.searchParams.set('section_id',section);
+      const response = await fetch(url,{signal,credentials:'same-origin',headers:{Accept:'text/html'}});
+      if (!response.ok || (response.url && new URL(response.url).origin !== location.origin)) throw Error('Collection response unavailable');
+      const html = new DOMParser().parseFromString(await response.text(),'text/html');
+      const fragment = html.querySelector('[data-lv-tab-fragment]');
+      if (!fragment || signal.aborted || controller !== this.controller) throw Error('Collection response unavailable');
+      const limit = Math.max(1,Math.min(12,Number(target.dataset.lvTabLimit)||8));
+      const nodes = [...fragment.children].slice(0,limit);
+      const prefix = panel.id+'-';
+      // The same collection can occur in several merchant tabs; scope every
+      // form/control ID and reference before adopting server-rendered cards.
+      const ids = new Map();
+      for (const node of nodes) for (const item of [node,...node.querySelectorAll('[id]')]) {
+        if (!item.id) continue;
+        ids.set(item.id,prefix+item.id);item.id=prefix+item.id;
+      }
+      for (const node of nodes) for (const item of [node,...node.querySelectorAll('[for],[form],[aria-controls],[aria-labelledby],[aria-describedby],[aria-owns]')]) {
+        for (const attr of ['for','form','aria-controls','aria-labelledby','aria-describedby','aria-owns']) {
+          if(item.hasAttribute(attr))item.setAttribute(attr,item.getAttribute(attr).split(/\s+/).map(id=>ids.get(id)||id).join(' '));
+        }
+      }
+      target.replaceChildren(...nodes);
+      target.removeAttribute('data-lv-tab-url');
+      if(nodes.length)status.remove();
+      else status.textContent=bn?'এই সংগ্রহে কোনো পণ্য নেই।':'No products in this collection.';
+      this.dispatchEvent(new Event('lv:tab-change',{bubbles:true}));
+    } catch (error) {
+      if (signal.aborted) {status.remove();return}
+      status.textContent=bn?'পণ্য লোড করা যায়নি। ':'Products could not be loaded. ';
+      const retry=document.createElement('button');retry.type='button';retry.className='lv-text-link';retry.textContent=bn?'আবার চেষ্টা করুন':'Try again';
+      retry.addEventListener('click',()=>{status.remove();this.loadPanel(panel)},{once:true,signal});
+      const link=document.createElement('a');link.className='lv-text-link';link.href=target.dataset.lvTabUrl;link.textContent=bn?' সংগ্রহ দেখুন':' View collection';
+      status.append(retry,link);
+    } finally {
+      loads.delete(target);
+      target.removeAttribute('aria-busy');
+    }
   }
 }
 

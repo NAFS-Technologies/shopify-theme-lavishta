@@ -18,7 +18,8 @@
     "check:browser": "npm run preview:fixtures && node scripts/browser-qa.mjs",
     "build:styles": "node scripts/build-style-bundle.mjs",
     "check:styles": "node scripts/build-style-bundle.mjs --check",
-    "check:performance": "node scripts/performance-budget.mjs"
+    "check:performance": "node scripts/performance-budget.mjs",
+    "check:journeys": "node scripts/benchmark-journeys.mjs"
   },
   "devDependencies": {
     "@shopify/cli": "5.1.0",

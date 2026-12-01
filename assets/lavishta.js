@@ -182,11 +182,14 @@ function updateCountdowns() {
     const remaining = remainingUnits(endsAt, Date.now());
     if (!remaining) { timer.hidden = true; closeDialog(timer.closest('dialog')); return; }
     active = true;
-    timer.hidden = false;
-    timer.querySelectorAll('[data-lv-time]').forEach((number, index) => { number.textContent = String(remaining[index]).padStart(2, '0'); });
+    if(timer.hidden)timer.hidden=false;
+    timer.querySelectorAll('[data-lv-time]').forEach((number, index) => {
+      const value=String(remaining[index]).padStart(2,'0');
+      if(number.textContent!==value)number.textContent=value;
+    });
   });
   clearTimeout(countdownTimer);
-  if (active) countdownTimer = setTimeout(updateCountdowns, 1000);
+  if (active && !document.hidden) countdownTimer = setTimeout(updateCountdowns, 1000);
 }
 
 initializeDialogs();

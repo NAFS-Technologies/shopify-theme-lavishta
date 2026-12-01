@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 
+let runtimeCase=0;
 const dataURL = (source) => `data:text/javascript,${encodeURIComponent(source)}`;
 
 async function loadAsset(name, redirects) {
   let source = await readFile(new URL(`../assets/${name}.js`, import.meta.url), 'utf8');
   for (const [from, to] of Object.entries(redirects)) source = source.replace(`'${from}'`, JSON.stringify(to));
-  return import(dataURL(source));
+  source=source.replace("'./lavishta-fragment-cache.js'",JSON.stringify(new URL('../assets/lavishta-fragment-cache.js',import.meta.url).href));
+  return import(dataURL(source+'\n// runtime case '+(++runtimeCase)));
 }
 
 async function withGlobals(values, testBody) {
@@ -199,5 +201,24 @@ test('native section reads have an LRU bound and explicit fresh requests bypass 
     assert.equal(await sectionRenderer.getSectionHTML('fixture',true,url(0)),'response 34');
     assert.equal(await sectionRenderer.getSectionHTML('fixture',false,url(32)),'response 35');
     assert.equal(await sectionRenderer.getSectionHTML('fixture',true,url(32)),'response 33');
+  });
+});
+
+test('concurrent section reads share the request without sharing caller cancellation',async()=>{
+  let calls=0,finish,networkSignal;
+  await withGlobals({window:{addEventListener(){}},fetch:async(_url,{signal})=>{
+    calls++;networkSignal=signal;return new Promise(resolve=>{finish=()=>resolve(new Response('Section HTML'))});
+  }},async()=>{
+    const {sectionRenderer}=await loadAsset('section-renderer',{'@theme/morph':dataURL('export const MORPH_OPTIONS={}; export function morph(){}')});
+    const a=new AbortController(),b=new AbortController();
+    const url=()=>new URL('https://lavishta.test/collections/all?page=5');
+    const first=sectionRenderer.getSectionHTML('shared',true,url(),a.signal);
+    const second=sectionRenderer.getSectionHTML('shared',true,url(),b.signal);
+    assert.equal(calls,1);
+    a.abort();await assert.rejects(first,{name:'AbortError'});
+    assert.equal(networkSignal.aborted,false);
+    finish();assert.equal(await second,'Section HTML');
+    assert.equal(await sectionRenderer.getSectionHTML('shared',true,url()),'Section HTML');
+    assert.equal(calls,1);
   });
 });

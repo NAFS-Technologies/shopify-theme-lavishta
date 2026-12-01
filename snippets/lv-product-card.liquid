@@ -18,10 +18,7 @@
     endif
     assign card_form_id = 'lv-card-' | append: section.id | append: '-' | append: product.id | append: '-' | append: index
     assign card_image_alt = product.featured_image.alt | default: product.title
-    assign card_image_sizes = '(min-width: 1440px) 328px, (min-width: 750px) 23vw, 46vw'
-    if card_layout == 'compact'
-      assign card_image_sizes = 'auto, ' | append: card_image_sizes
-    endif
+    assign card_image_sizes = 'auto, (min-width: 1440px) 328px, (min-width: 750px) 23vw, 46vw'
     assign discounted = false
     if product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price
       assign discounted = true

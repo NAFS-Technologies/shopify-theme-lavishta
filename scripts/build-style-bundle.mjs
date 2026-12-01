@@ -5,7 +5,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { optimizeStylesheet, routeNames, routeBundleName } from './route-styles.mjs';
+import { optimizeStylesheet } from './route-styles.mjs';
+import { planSharedStyles, renderStyleLoader } from './shared-styles.mjs';
 export const commonStyles = [
   "lavishta.css",
   "lavishta-retail.css",
@@ -24,17 +25,24 @@ export function buildCommonStyles(read){return optimizeStylesheet('/* Generated 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   const root = path.resolve(import.meta.dirname, '..', 'assets');
   const bundle = buildCommonStyles(name => fs.readFileSync(path.join(root, name), 'utf8'));
-  const output = path.join(root, commonBundle);
-  const before = commonStyles.reduce((sum, name) => sum + fs.statSync(path.join(root, name)).size, 0);
-  if (process.argv.includes('--check')) {
-    if (fs.readFileSync(output, 'utf8') !== bundle) throw new Error('Stale CSS bundle: npm run build:styles');
-  } else fs.writeFileSync(output, bundle);
-  for (const route of routeNames) {
-    const file = path.join(root, routeBundleName(route));
-    const css = optimizeStylesheet(bundle, route);
-    if (process.argv.includes('--check')) {
-      if (fs.readFileSync(file, 'utf8') !== css) throw new Error('Stale route CSS: ' + route);
-    } else fs.writeFileSync(file, css);
+  const before = commonStyles.reduce((sum,name)=>sum+fs.statSync(path.join(root,name)).size,0);
+  const plan=planSharedStyles(bundle);
+  const manifest=plan.chunks.map(({asset,routes})=>({asset,routes}));
+  const files=new Map([
+    [path.join(root,commonBundle),bundle],
+    [path.join(root,'../scripts/style-manifest.json'),JSON.stringify(manifest,null,2)+'\n'],
+    [path.join(root,'../snippets/lv-shared-styles.liquid'),renderStyleLoader(manifest)],
+    ...plan.chunks.map(chunk=>[path.join(root,chunk.asset),chunk.css])
+  ]);
+  const check=process.argv.includes('--check');
+  for(const [file,content] of files){
+    if(check){if(fs.readFileSync(file,'utf8')!==content)throw Error('Stale generated stylesheet: '+file)}
+    else fs.writeFileSync(file,content);
   }
-  console.log('Common CSS: ' + commonStyles.length + ' requests -> 1; ' + before + ' -> ' + Buffer.byteLength(bundle) + ' source bytes.');
+  for(const name of fs.readdirSync(root)){
+    if(!/^lavishta-(?:shared-\d+\.css|route-[a-z-]+\.bundle\.css)$/.test(name)||files.has(path.join(root,name)))continue;
+    if(check)throw Error('Obsolete generated CSS asset: '+name);
+    fs.unlinkSync(path.join(root,name));
+  }
+  console.log(JSON.stringify({sourceBytes:before,referenceBytes:Buffer.byteLength(bundle),duplicateRulesRemoved:plan.duplicateRules,chunks:plan.chunks.map(c=>({asset:c.asset,routes:c.routes,bytes:Buffer.byteLength(c.css)}))},null,2));
 }

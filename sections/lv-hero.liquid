@@ -61,13 +61,14 @@
             assign mobile_art = block.settings.mobile_image | default: art
             assign target = block.settings.link | default: selected_collection.url | default: routes.all_products_collection_url
             assign loading = 'lazy'
-            assign priority = 'auto'
+            assign priority = 'low'
             if forloop.first
               if section.index == 1 or section.index == nil
                 assign loading = 'eager'
                 assign priority = 'high'
               elsif section.index <= 3
                 assign loading = 'eager'
+                assign priority = 'auto'
               endif
             endif
             assign finished_artwork = false
@@ -90,7 +91,7 @@
               <div class="lv-v6-hero-art">
                 <picture>
                   {% if block.settings.mobile_image != blank %}
-                    <source media="(max-width: {% if immersive_layout %}767{% else %}749{% endif %}px)" srcset="{{ mobile_art | image_url: width: 480 }} 480w, {{ mobile_art | image_url: width: 720 }} 720w, {{ mobile_art | image_url: width: 960 }} 960w" sizes="100vw">
+                    <source media="(max-width: {% if immersive_layout %}767{% else %}749{% endif %}px)" srcset="{{ mobile_art | image_url: width: 360 }} 360w, {{ mobile_art | image_url: width: 480 }} 480w, {{ mobile_art | image_url: width: 720 }} 720w, {{ mobile_art | image_url: width: 960 }} 960w" sizes="100vw">
                   {% endif %}
                   {{ desktop_art | image_url: width: 2400 | image_tag: widths: '360, 480, 720, 960, 1200, 1440, 1920, 2400', sizes: desktop_sizes, loading: loading, fetchpriority: priority, class: 'lv-v6-hero-image', alt: desktop_alt }}
                 </picture>
@@ -130,7 +131,7 @@
                 {% if immersive_layout %}
                   {% assign thumb = block.settings.image | default: block.settings.mobile_image | default: block.settings.collection.image | default: block.settings.collection.products.first.featured_image %}
                   {% if thumb != blank %}
-                    {{ thumb | image_url: width: 128 | image_tag: widths: '64, 96, 128', sizes: '64px', loading: 'lazy', alt: '', class: 'lv-home-hero__thumb' }}
+                    {{ thumb | image_url: width: 128 | image_tag: widths: '64, 96, 128', sizes: '64px', loading: 'lazy', decoding: 'async', alt: '', class: 'lv-home-hero__thumb' }}
                   {% endif %}
                   <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" class="lv-home-hero__progress"><circle cx="32" cy="32" r="31" pathLength="1" /></svg>
                 {% endif %}
