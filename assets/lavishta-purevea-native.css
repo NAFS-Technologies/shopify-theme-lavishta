@@ -1,6 +1,5 @@
 body.lv-purevea {
   --lv-native-reading: 890px;
-  --lv-native-title: clamp(32px, 4vw, 48px);
   --lv-native-gap: clamp(24px, 5vw, 64px);
 }
 
@@ -22,7 +21,8 @@ body.lv-purevea.lv-retail-gift-card .gift-card__buttons .button {
   border-radius: var(--lv-purevea-pill);
   background: var(--lv-store-ink);
   color: var(--lv-store-white);
-  font: 600 15px/1.25 var(--lv-store-font);
+  font: 600 var(--lv-type-body)/1.5 var(--lv-store-font);
+  letter-spacing: -.02em;
   text-align: center;
   text-decoration: none;
   transition: background-color var(--lv-store-fast) ease, color var(--lv-store-fast) ease;
@@ -49,8 +49,8 @@ body.lv-purevea.lv-retail-gift-card .gift-card__buttons .button:focus-visible {
 
 body.lv-purevea :is(.lv-page-document, .lv-page-article, .lv-native-journal, .lv-native-collections, .lv-native-error, .shopify-policy__title) h1 {
   margin: 0;
-  font: 600 var(--lv-native-title)/1.13 var(--lv-store-display);
-  letter-spacing: -.045em;
+  font: 600 var(--lv-type-h1)/1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -77,7 +77,8 @@ body.lv-purevea :is(.lv-page-document .text-block:has(> h1), .shopify-policy__ti
 
 body.lv-purevea :is(.lv-page-document, .lv-page-article, .shopify-policy__body) .rte,
 body.lv-purevea .shopify-policy__body {
-  font: 500 16px/1.75 var(--lv-store-font);
+  font: 500 var(--lv-type-body)/1.5 var(--lv-store-font);
+  letter-spacing: -.02em;
 }
 
 body.lv-purevea :is(.lv-page-document, .lv-page-article, .shopify-policy__container) .rte :is(img, video, iframe),
@@ -210,7 +211,7 @@ body.lv-purevea .lv-native-error__status {
 }
 
 body.lv-purevea .lv-native-error h1 {
-  font-size: clamp(24px, 3vw, 32px);
+  font-size: var(--lv-type-h2);
 }
 
 body.lv-purevea .lv-native-error .section-content-wrapper > .rte p {
@@ -220,9 +221,7 @@ body.lv-purevea .lv-native-error .section-content-wrapper > .rte p {
 
 body.lv-purevea .lv-native-journal {
   --lv-journal-gutter: max(16px, calc((100vw - var(--lv-purevea-content)) / 2));
-  --lv-journal-title-size: 28px;
-  --lv-journal-feature-title-size: 16.8px;
-  --lv-journal-post-title-size: 16px;
+  --lv-journal-post-title-size: var(--lv-type-h4);
   overflow: clip;
 }
 
@@ -255,8 +254,6 @@ body.lv-purevea .lv-native-journal .lv-page-journal-head .text-block:has(h1) {
 }
 
 body.lv-purevea .lv-native-journal h1 {
-  font-size: var(--lv-journal-title-size);
-  line-height: 1.2;
   text-align: center;
 }
 
@@ -272,7 +269,8 @@ body.lv-purevea :is(.lv-native-journal, .lv-page-article) .lv-page-journal-tags 
   border-radius: var(--lv-purevea-pill);
   background: var(--lv-store-paper);
   color: var(--lv-store-ink);
-  font-size: 14px;
+  font: 600 var(--lv-type-body)/1.5 var(--lv-store-font);
+  letter-spacing: -.02em;
   transition: background-color var(--lv-store-fast) ease, color var(--lv-store-fast) ease;
 }
 
@@ -415,11 +413,11 @@ body.lv-purevea .lv-native-journal :is(.blog-posts-container, .lv-native-journal
 
 body.lv-purevea .lv-native-journal .blog-post-card__title-link :is(.text-block, h2, h3, h4, h5, p) {
   font: 600 var(--lv-journal-post-title-size)/1.2 var(--lv-store-display);
-  letter-spacing: -.035em;
+  letter-spacing: -.04em;
 }
 
 body.lv-purevea .lv-native-journal__featured .blog-post-card__title-link {
-  --lv-journal-post-title-size: var(--lv-journal-feature-title-size);
+  --lv-journal-post-title-size: var(--lv-type-h3);
 }
 
 body.lv-purevea .lv-native-journal .blog-post-card__image-container > a,
@@ -446,8 +444,8 @@ body.lv-purevea .lv-native-journal__featured .blog-post-card__image {
 body.lv-purevea .lv-native-journal .blog-post-card__content-text,
 body.lv-purevea .lv-native-article-link__date {
   color: var(--lv-store-muted);
-  font-size: 15px;
-  line-height: 1.5;
+  font: 500 var(--lv-type-body)/1.5 var(--lv-store-font);
+  letter-spacing: -.02em;
 }
 
 body.lv-purevea .lv-native-journal .blog-post-card__content-text a {
@@ -495,7 +493,7 @@ body.lv-purevea .lv-page-article :is(.blog-post-content, .blog-post-featured-ima
 }
 
 body.lv-purevea .lv-page-article h1 {
-  font-size: clamp(26px, 3vw, 34px);
+  font-size: var(--lv-type-h2);
 }
 
 body.lv-purevea .lv-page-article > :is(.text-block:has(h1), .lv-native-article-topic) {
@@ -511,9 +509,8 @@ body.lv-purevea .lv-page-article > .text-block:has(h1) {
 body.lv-purevea .lv-native-article-topic {
   margin-block-end: -10px;
   color: var(--lv-store-muted);
-  font-size: 14px;
-  font-weight: 650;
-  letter-spacing: .045em;
+  font: 600 var(--lv-type-body)/1.5 var(--lv-store-font);
+  letter-spacing: .06em;
   text-transform: uppercase;
 }
 
@@ -547,7 +544,6 @@ body.lv-purevea .lv-native-article-story {
 
 body.lv-purevea .lv-native-article-section:has(.lv-native-article-story .blog-post-featured-image) {
   --lv-article-gutter: 16px;
-  --lv-split-article-title-size: 22.4px;
   --full-page-grid-central-column-width: min(var(--lv-purevea-content), calc(100% - 2 * var(--lv-article-gutter)));
   --full-page-grid-margin: minmax(var(--lv-article-gutter), 1fr);
 }
@@ -569,11 +565,6 @@ body.lv-purevea .lv-native-article-story > .text-block:has(h1) {
   max-inline-size: none;
 }
 
-body.lv-purevea .lv-native-article-story h1 {
-  font-size: var(--lv-split-article-title-size);
-  line-height: 1.2;
-}
-
 body.lv-purevea .lv-native-article-story .blog-post-content {
   color: var(--color, var(--lv-store-muted));
   line-height: 1.5;
@@ -590,10 +581,6 @@ body.lv-purevea .lv-native-article-story .blog-post-featured-image__image {
 }
 
 @media (min-width: 768px) {
-  body.lv-purevea .lv-native-article-section:has(.lv-native-article-story .blog-post-featured-image) {
-    --lv-split-article-title-size: 28.8px;
-  }
-
   body.lv-purevea .lv-native-article-story:has(.blog-post-featured-image) {
     --lv-article-column-gap: 44px;
     --lv-article-width: min(var(--lv-purevea-content), calc(100vw - 2 * var(--lv-article-gutter)));
@@ -640,8 +627,8 @@ body.lv-purevea .lv-native-article-related {
 
 body.lv-purevea .lv-native-article-related h2 {
   margin: 0 0 20px;
-  font: 600 var(--lv-split-article-title-size, clamp(24px, 3vw, 32px))/1.2 var(--lv-store-display);
-  letter-spacing: -.035em;
+  font: 600 var(--lv-type-h2)/1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
 }
 
 body.lv-purevea .lv-native-article-section:has(.lv-native-article-story .blog-post-featured-image) .lv-native-article-related h2 {
@@ -667,7 +654,8 @@ body.lv-purevea .lv-native-article-link:hover .lv-native-article-link__title {
 }
 
 body.lv-purevea .lv-native-article-link__title {
-  font: 600 19px/1.35 var(--lv-store-display);
+  font: 600 var(--lv-type-h5)/1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
   text-wrap: pretty;
 }
 
@@ -710,8 +698,8 @@ body.lv-purevea.lv-retail-password .section-password .section-content-wrapper {
 
 body.lv-purevea.lv-retail-password .section-password h1 {
   color: var(--lv-store-ink);
-  font: 600 var(--lv-native-title)/1.12 var(--lv-store-display);
-  letter-spacing: -.045em;
+  font: 600 var(--lv-type-h1)/1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
   text-align: center;
   text-wrap: balance;
 }
@@ -786,7 +774,7 @@ body.lv-purevea.lv-retail-gift-card .gift-card__main {
 body.lv-purevea.lv-retail-gift-card h1,
 body.lv-purevea.lv-retail-gift-card .gift-card__price h2 {
   margin: 0;
-  font: 600 clamp(26px, 4vw, 42px)/1.15 var(--lv-store-display);
+  font: 600 var(--lv-type-h1)/1.2 var(--lv-store-display);
   letter-spacing: -.04em;
   overflow-wrap: anywhere;
 }
@@ -836,12 +824,6 @@ body.lv-purevea.lv-retail-gift-card .gift-card__buttons .button-secondary:hover 
 }
 
 @media (min-width: 768px) {
-  body.lv-purevea .lv-native-journal {
-    --lv-journal-title-size: 36px;
-    --lv-journal-feature-title-size: 21.6px;
-    --lv-journal-post-title-size: 18px;
-  }
-
   body.lv-purevea .lv-native-journal__featured {
     grid-auto-columns: 757px;
     gap: 30px;
@@ -897,22 +879,6 @@ body.lv-purevea.lv-retail-gift-card .gift-card__buttons .button-secondary:hover 
     outline-offset: -2px;
   }
 
-  body.lv-purevea .lv-native-article-link__title {
-    font-size: 16px;
-    line-height: 1.2;
-  }
-}
-
-@media (min-width: 1280px) {
-  body.lv-purevea .lv-native-journal {
-    --lv-journal-title-size: 40px;
-    --lv-journal-feature-title-size: 24px;
-    --lv-journal-post-title-size: 20px;
-  }
-
-  body.lv-purevea .lv-native-article-section:has(.lv-native-article-story .blog-post-featured-image) {
-    --lv-split-article-title-size: 32px;
-  }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

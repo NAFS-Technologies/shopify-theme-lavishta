@@ -21,9 +21,73 @@ body.lv-purevea main[data-template='index'] > .lv-hero-section + .shopify-sectio
 body.lv-purevea main[data-template='index'] :is(
   .lv-section-heading .lv-heading,
   .lv-store-teaser .lv-heading,
-  .lv-campaign__heading
+  .lv-campaign__heading,
+  .lv-inline-editorial-heading h2,
+  .lv-story-stack__heading,
+  .lv-story-stack__copy :is(h2, h3),
+  .lv-editorial-reviews__header h2,
+  .lv-pinned-edit__heading h2,
+  .lv-shoppable-edit__details h2,
+  .lv-home-collection-tabs__heading,
+  .lv-home-faq__intro h2,
+  .lv-home-faq__item > summary,
+  .lv-social-gallery__heading h2,
+  .lv-home-destinations__title,
+  .lv-home-destinations__copy h3
 ) {
-  font: 600 clamp(1.95rem, 3vw, 2.75rem) / 1.12 var(--lv-store-display, sans-serif);
+  font: 600 var(--lv-home-heading-size, var(--lv-type-h2)) / 1.2 var(--lv-store-display, sans-serif);
+  letter-spacing: -.04em;
+}
+
+body.lv-purevea main[data-template='index'] :is(
+  .lv-campaign__heading,
+  .lv-story-stack__heading,
+  .lv-editorial-reviews--stories .lv-editorial-reviews__header h2,
+  .lv-shoppable-edit__details h2,
+  .lv-home-faq__intro h2,
+  .lv-home-destinations__title
+) {
+  --lv-home-heading-size: var(--lv-type-h1);
+}
+
+body.lv-purevea main[data-template='index'] .lv-inline-editorial-heading h2 {
+  --lv-home-heading-size: var(--lv-type-display);
+}
+
+body.lv-purevea main[data-template='index'] .lv-home-faq__item > summary {
+  --lv-home-heading-size: var(--lv-type-h5);
+}
+
+body.lv-purevea main[data-template='index'] .lv-home-destinations__copy h3 {
+  --lv-home-heading-size: var(--lv-type-h3);
+}
+
+body.lv-purevea main[data-template='index'] :is(
+  .lv-home-collection-tabs__tab,
+  .lv-story-stack__link,
+  .lv-home-faq__link,
+  .lv-pinned-edit__link
+) {
+  font: 600 1rem / 1.5 var(--lv-store-font, sans-serif);
+  letter-spacing: -.02em;
+}
+
+body.lv-purevea main[data-template='index'] :is(.lv-home-faq__eyebrow, .lv-home-destinations__eyebrow) {
+  font: 600 1rem / 1.5 var(--lv-store-font, sans-serif);
+  letter-spacing: .06em;
+}
+
+body.lv-purevea main[data-template='index'] .lv-home-faq__intro-text {
+  font: 500 1rem / 1.5 var(--lv-store-font, sans-serif);
+  letter-spacing: -.02em;
+}
+
+body.lv-purevea main[data-template='index'] .lv-story-stack__description {
+  letter-spacing: -.02em;
+}
+
+body.lv-purevea main[data-template='index'] .lv-home-collection-tabs__fallback {
+  font: 600 var(--lv-type-h3) / 1.2 var(--lv-store-display, sans-serif);
   letter-spacing: -.04em;
 }
 
@@ -184,8 +248,8 @@ body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero
   max-inline-size: 455px;
   margin: 0;
   color: inherit;
-  font: 600 48px / 1.17 var(--lv-store-display, sans-serif);
-  letter-spacing: -.052em;
+  font: 600 var(--lv-type-display) / 1.2 var(--lv-store-display, sans-serif);
+  letter-spacing: -.04em;
   text-wrap: wrap;
   overflow-wrap: anywhere;
 }
@@ -203,8 +267,8 @@ body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero
   border-radius: 99px;
   color: var(--lv-store-ink);
   background: var(--lv-store-white);
-  font: 600 1rem / 1.2 var(--lv-store-font, sans-serif);
-  letter-spacing: -.03em;
+  font: 600 1.125rem / 1.5 var(--lv-store-font, sans-serif);
+  letter-spacing: -.02em;
   box-shadow: none;
 }
 
@@ -363,9 +427,8 @@ body.lv-purevea .lv-home-feature__name {
   display: -webkit-box;
   overflow: hidden;
   color: inherit;
-  font-size: .93rem;
-  font-weight: 600;
-  line-height: 1.25;
+  font: 500 1rem / 1.5 var(--lv-store-font, sans-serif);
+  letter-spacing: -.02em;
   text-decoration: none;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
@@ -376,9 +439,8 @@ body.lv-purevea .lv-home-feature__price {
   display: flex;
   flex-wrap: wrap;
   gap: 3px 8px;
-  font-size: .88rem;
-  font-weight: 650;
-  line-height: 1.25;
+  font: 700 1rem / 1.5 var(--lv-store-font, sans-serif);
+  letter-spacing: -.02em;
 }
 
 body.lv-purevea .lv-home-feature__price s { color: var(--lv-store-muted); }
@@ -448,11 +510,6 @@ body.lv-purevea main[data-template='index'] .lv-home-shelf {
   display: block;
 }
 
-body.lv-purevea main[data-template='index'] .lv-home-shelf .lv-section-heading .lv-heading {
-  font-size: 2rem;
-  line-height: 1.2;
-}
-
 body.lv-purevea .lv-home-shelf__heading {
   display: flex;
   justify-content: space-between;
@@ -483,7 +540,8 @@ body.lv-purevea main[data-template='index'] .lv-home-shelf .lv-tab {
   border: 1px solid transparent;
   border-radius: 99px;
   color: var(--lv-store-ink);
-  font-size: .94rem;
+  font: 600 1rem / 1.5 var(--lv-store-font, sans-serif);
+  letter-spacing: -.02em;
 }
 
 body.lv-purevea main[data-template='index'] .lv-home-shelf .lv-tab:is([aria-selected='true'], :hover) {
@@ -543,7 +601,8 @@ body.lv-purevea main[data-template='index'] .lv-retail-categories .lv-category__
   inline-size: 100%;
   padding: 6px 4px;
   color: var(--lv-store-ink);
-  font: 600 clamp(.875rem, 1.15vw, 1rem) / 1.2 var(--lv-store-display, sans-serif);
+  font: 600 var(--lv-type-h5) / 1.2 var(--lv-store-display, sans-serif);
+  letter-spacing: -.04em;
   text-align: start;
 }
 
@@ -582,8 +641,8 @@ body.lv-purevea main[data-template='index'] .lv-brand--text .lv-v6-brand-mark {
 }
 
 body.lv-purevea main[data-template='index'] .lv-brand--text .lv-brand__name {
-  font: 600 clamp(14px, 1.15vw, 16px) / 1.25 var(--lv-store-font);
-  letter-spacing: -.015em;
+  font: 600 1rem / 1.5 var(--lv-store-font, sans-serif);
+  letter-spacing: -.02em;
 }
 
 body.lv-purevea main[data-template='index'] .lv-discovery-link {
@@ -709,7 +768,6 @@ body.lv-purevea main[data-template='index'] .lv-trust-strip__list svg {
   }
 
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero-title {
-    font-size: clamp(29px, 8.62vw, 40px);
     max-inline-size: 100%;
   }
 
@@ -717,7 +775,7 @@ body.lv-purevea main[data-template='index'] .lv-trust-strip__list svg {
     min-block-size: 44px;
     min-inline-size: 187px;
     padding-inline: 20px;
-    font-size: .9375rem;
+    font-size: 1rem;
   }
 
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero-controls {
@@ -777,10 +835,6 @@ body.lv-purevea main[data-template='index'] .lv-trust-strip__list svg {
   body.lv-purevea .lv-home-shelf__heading {
     display: block;
     margin-block-end: 24px;
-  }
-
-  body.lv-purevea main[data-template='index'] .lv-home-shelf .lv-section-heading .lv-heading {
-    font-size: 1.4rem;
   }
 
   body.lv-purevea main[data-template='index'] .lv-home-shelf__heading [data-lv-tabs] {

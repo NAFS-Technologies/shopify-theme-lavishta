@@ -17,7 +17,8 @@ body.lv-purevea .lv-campaign-bar {
   border-radius: 999px;
   background: var(--lv-store-tint, var(--lv-purevea-lavender));
   color: var(--lv-store-ink);
-  font: 600 15px / 1.35 var(--lv-store-font, sans-serif);
+  font: 600 16px / 1 var(--lv-store-font, sans-serif);
+  letter-spacing: .06em;
 }
 
 body.lv-purevea .lv-campaign-bar__messages > div {
@@ -70,7 +71,7 @@ body.lv-purevea #header-group:has(> .shopify-section > .lv-campaign-bar:not([hid
   }
 
   body.lv-purevea .lv-campaign-bar__messages {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   body.lv-purevea .lv-campaign-bar__messages a {
@@ -255,7 +256,8 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
     padding: 0;
     position: relative;
     color: var(--lv-nav-ink);
-    font: 600 16px / 1.5 var(--lv-store-font, sans-serif);
+    font: 600 16px / 1.5 var(--lv-store-display, sans-serif);
+    letter-spacing: -.02em;
     white-space: nowrap;
     text-decoration: none;
   }
@@ -311,7 +313,8 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
   body.lv-purevea #header-component[data-lv-navigation]:not([data-menu-style='drawer']) .search-action .lv-search-trigger-placeholder {
     display: inline;
     color: var(--lv-store-muted);
-    font: 500 16px / 1 var(--lv-store-font, sans-serif);
+    font: 500 16px / 1.5 var(--lv-store-font, sans-serif);
+    letter-spacing: -.02em;
   }
 
   body.lv-purevea:not(:has(#search-modal-dialog[open], .lv-search-inline [data-search-open])) #header-component[data-lv-navigation][transparent]:not([data-sticky-state='active'], :has(.lv-nav-disclosure[open])) .search-action .lv-search-trigger-placeholder {
@@ -365,23 +368,18 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
     min-height: 38px;
     padding: 4px 0;
     color: var(--lv-store-ink);
-    font-size: 16px;
-    line-height: 1.35;
+    font: 500 16px / 1.625 var(--lv-store-font, sans-serif);
+    letter-spacing: -.02em;
   }
 
   body.lv-purevea #header-component[data-lv-navigation] .lv-mega-panel .lv-mega-entry :is(li > a, .lv-mega-branch summary) {
     min-height: 34px;
-    font-size: 18px;
-    font-weight: 600;
+    font: 600 18px / 1.2 var(--lv-store-display, sans-serif);
+    letter-spacing: -.04em;
   }
 
   body.lv-purevea #header-component[data-lv-navigation] .lv-mega-panel :is(ul, li) {
     margin-block: 0;
-  }
-
-  body.lv-purevea #header-component[data-lv-navigation] .lv-mega-panel .lv-mega-entry .lv-mega-start {
-    font-family: var(--lv-store-font, sans-serif);
-    letter-spacing: normal;
   }
 
   body.lv-purevea #header-component[data-lv-navigation] .lv-mega-panel :is(li > a, .lv-mega-branch summary):is(:hover, :focus-visible) {
@@ -395,9 +393,9 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
     min-height: 0;
     margin: 5px 0 9px;
     color: var(--lv-store-muted);
-    font: 500 18px / 1.35 var(--lv-store-font, sans-serif);
+    font: 600 18px / 1.2 var(--lv-store-display, sans-serif);
     text-transform: none;
-    letter-spacing: normal;
+    letter-spacing: -.04em;
   }
 
   body.lv-purevea #header-component[data-lv-navigation] .lv-mega-features {
@@ -507,8 +505,8 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
   padding: 8px;
   color: inherit;
   background: none;
-  font: 600 16px / 1.3 var(--lv-store-font, sans-serif);
-  letter-spacing: normal;
+  font: 600 var(--lv-type-h5, 18px) / 1.2 var(--lv-store-display, sans-serif);
+  letter-spacing: -.04em;
 }
 
 body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-page-navigation) .lv-mega-tile__text {
@@ -524,8 +522,8 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
 body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-page-navigation) .lv-mega-tile__text small {
   margin-top: 4px;
   color: var(--lv-store-muted);
-  font-size: 14px;
-  font-weight: 400;
+  font: 500 14px / 1.625 var(--lv-store-font, sans-serif);
+  letter-spacing: -.32px;
 }
 
 body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-page-navigation) .lv-mega-tile__arrow {
@@ -677,8 +675,8 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-back {
   color: var(--lv-store-muted);
   background: none;
   text-align: start;
-  font-size: 14px;
-  font-weight: 500;
+  font: 500 14px / 1.5 var(--lv-store-font, sans-serif);
+  letter-spacing: -.02em;
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-back .lv-icon {
@@ -747,7 +745,8 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-row__control 
   background: none;
   color: var(--lv-store-ink);
   text-decoration: none;
-  font: 600 16px / 1.35 var(--lv-store-font, sans-serif);
+  font: 600 16px / 1.5 var(--lv-store-display, sans-serif);
+  letter-spacing: -.02em;
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-row__control .lv-icon {
@@ -775,7 +774,8 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-shortcuts a {
   justify-content: flex-start;
   min-height: 44px;
   padding: 0;
-  font: 600 16px / 1.35 var(--lv-store-font, sans-serif);
+  font: 600 16px / 1.5 var(--lv-store-display, sans-serif);
+  letter-spacing: -.02em;
   background: none;
   color: var(--lv-store-ink);
   text-decoration: none;

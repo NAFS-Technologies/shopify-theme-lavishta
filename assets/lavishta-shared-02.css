@@ -13,7 +13,6 @@ body.lv-v6 main[data-template='index'] .lv-product-tabs .lv-tab[aria-selected='t
 body.lv-v6 main[data-template='index'] .lv-tab-panel{grid-column:1 / -1;min-inline-size:0;}
 body.lv-v6 main[data-template='index'] .lv-retail-card .lv-card__media{aspect-ratio:4 / 5;}
 body.lv-v6 main[data-template='index'] .lv-retail-card .lv-card__details{gap:5px;padding-block-start:12px;}
-body.lv-v6 main[data-template='index'] .lv-retail-card .lv-card__title{font-size:clamp(.875rem, 1.2vw, 1rem);}
 @media (min-width: 750px){
 body.lv-v6 main[data-template='index'] .lv-product-tabs{grid-template-columns:minmax(0, 1fr) auto;}
 }

@@ -20,9 +20,9 @@ body.lv-purevea .lv-lookbook :is(h1, h2) {
   margin: 0;
   color: inherit;
   font-family: var(--lv-store-display, Arial, sans-serif);
-  font-weight: 700;
-  line-height: 1.14;
-  letter-spacing: -.055em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.04em;
   text-wrap: balance;
 }
 
@@ -66,21 +66,21 @@ body.lv-purevea .lv-lookbook__intro-panel {
 
 body.lv-purevea .lv-lookbook__intro-panel h1 {
   max-inline-size: 17ch;
-  font-size: clamp(32px, 3.6vw, 52px);
+  font-size: var(--lv-type-display);
   overflow-wrap: anywhere;
 }
 
 body.lv-purevea .lv-lookbook__eyebrow {
   margin: 0;
   font-size: 14px;
-  font-weight: 650;
-  line-height: 1.3;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .06em;
   text-transform: uppercase;
 }
 
 body.lv-purevea .lv-lookbook__intro-panel .lv-lookbook__eyebrow {
   font-size: 16px;
-  font-weight: 700;
 }
 
 body.lv-purevea .lv-lookbook__preview-grid,
@@ -149,10 +149,10 @@ body.lv-purevea .lv-lookbook__ribbon p {
   max-inline-size: 25ch;
   margin: 0;
   font-family: var(--lv-store-display, Arial, sans-serif);
-  font-size: clamp(24px, 3vw, 42px);
-  font-weight: 700;
+  font-size: var(--lv-type-h1);
+  font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -.055em;
+  letter-spacing: -.04em;
   text-wrap: balance;
 }
 
@@ -232,7 +232,7 @@ body.lv-purevea .lv-lookbook__scene-copy {
 
 body.lv-purevea .lv-lookbook__scene h2 {
   margin-block-start: 7px;
-  font-size: clamp(18px, 1.66vw, 24px);
+  font-size: var(--lv-type-h3);
   overflow-wrap: anywhere;
 }
 
@@ -258,14 +258,13 @@ body.lv-purevea .lv-lookbook__price {
   align-items: baseline;
   gap: 3px 8px;
   margin: 7px 0 0;
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.4;
+  font: 700 1rem / 1.5 var(--lv-store-display);
+  letter-spacing: -.02em;
 }
 
 body.lv-purevea .lv-lookbook__price :is(s, span) {
   color: var(--lv-lookbook-muted);
-  font-size: .88em;
+  font-size: .875rem;
 }
 
 body.lv-purevea .lv-lookbook__scene-description {
@@ -284,8 +283,8 @@ body.lv-purevea .lv-lookbook :is(.lv-lookbook__action--pill, .lv-lookbook__colle
   border-radius: 999px;
   background: var(--lv-store-primary);
   color: var(--lv-store-primary-text);
-  font-weight: 600;
-  line-height: 1.2;
+  font: 600 1rem / 1.5 var(--lv-store-font);
+  letter-spacing: -.02em;
   text-decoration: none;
 }
 
@@ -312,7 +311,7 @@ body.lv-purevea .lv-lookbook__rail-heading {
 }
 
 body.lv-purevea .lv-lookbook :is(.lv-lookbook__rail-heading h2, .lv-lookbook__edit h2) {
-  font-size: clamp(25px, 3.2vw, 46px);
+  font-size: var(--lv-type-h2);
 }
 
 body.lv-purevea .lv-lookbook .lv-lookbook__products {
@@ -379,7 +378,7 @@ body.lv-purevea .lv-lookbook__spotlight-copy {
 }
 
 body.lv-purevea .lv-lookbook__spotlight-copy h2 {
-  font-size: clamp(32px, 3.6vw, 52px);
+  font-size: var(--lv-type-display);
 }
 
 body.lv-purevea .lv-lookbook .lv-lookbook__collection {
@@ -411,8 +410,8 @@ body.lv-purevea .lv-lookbook__spotlight-product > img {
 body.lv-purevea .lv-lookbook__spotlight-title {
   display: block;
   margin-block-start: 6px;
-  font-weight: 650;
-  line-height: 1.25;
+  font: 500 1rem / 1.5 var(--lv-store-display);
+  letter-spacing: -.02em;
   overflow-wrap: anywhere;
 }
 
@@ -479,7 +478,7 @@ body.lv-purevea .lv-lookbook__mosaic-heading {
 
 body.lv-purevea .lv-lookbook__mosaic-heading h2 {
   max-inline-size: 20ch;
-  font-size: clamp(28px, 3.6vw, 52px);
+  font-size: var(--lv-type-h1);
 }
 
 body.lv-purevea .lv-lookbook__mosaic {
@@ -650,11 +649,8 @@ body.lv-purevea:has(.lv-lookbook) .lv-video-section .lv-section-heading {
 }
 
 body.lv-purevea:has(.lv-lookbook) .lv-video-section .lv-heading {
-  font-family: var(--lv-store-display, Arial, sans-serif);
-  font-size: clamp(28px, 3.6vw, 52px);
-  font-weight: 700;
-  line-height: 1.14;
-  letter-spacing: -.05em;
+  font: 600 var(--lv-type-h2) / 1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
 }
 
 body.lv-purevea:has(.lv-lookbook) .lv-video-section .lv-video-rail {

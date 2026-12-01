@@ -26,6 +26,17 @@ body.lv-purevea {
   --lv-store-width: var(--lv-purevea-content);
   --lv-store-font: 'Instrument Sans', Arial, sans-serif;
   --lv-store-display: 'Epilogue', 'Instrument Sans', Arial, sans-serif;
+  --lv-type-heading-scale: .7;
+  --lv-type-h4-scale: .8;
+  --lv-type-h5-scale: .8888889;
+  --lv-type-body: var(--font-size--paragraph, 1rem);
+  --lv-type-display: calc(3rem * var(--lv-type-heading-scale));
+  --lv-type-h1: calc(var(--font-size--h1, 2.5rem) * var(--lv-type-heading-scale));
+  --lv-type-h2: calc(var(--font-size--h2, 2rem) * var(--lv-type-heading-scale));
+  --lv-type-h3: calc(var(--font-size--h3, 1.5rem) * var(--lv-type-heading-scale));
+  --lv-type-h4: calc(var(--font-size--h4, 1.25rem) * var(--lv-type-h4-scale));
+  --lv-type-h5: calc(var(--font-size--h5, 1.125rem) * var(--lv-type-h5-scale));
+  --lv-type-h6: var(--font-size--h6, 1rem);
   --lv-store-ease: cubic-bezier(.25, .46, .45, .94);
   --lv-store-fast: 160ms;
   --lv-store-panel: 300ms;
@@ -51,9 +62,31 @@ body.lv-purevea {
   --font-h4--family: var(--lv-store-display);
   --font-h5--family: var(--lv-store-display);
   --font-h6--family: var(--lv-store-display);
+  --font-h1--size: var(--lv-type-h1);
+  --font-h2--size: var(--lv-type-h2);
+  --font-h3--size: var(--lv-type-h3);
+  --font-h4--size: var(--lv-type-h4);
+  --font-h5--size: var(--lv-type-h5);
+  --font-h6--size: var(--lv-type-h6);
   background: var(--lv-store-white);
   color: var(--lv-store-ink);
   font-family: var(--lv-store-font);
+  letter-spacing: -.02em;
+}
+
+@media (min-width: 768px) {
+  body.lv-purevea {
+    --lv-type-heading-scale: .9;
+    --lv-type-h4-scale: .9;
+  }
+}
+
+@media (min-width: 1280px) {
+  body.lv-purevea {
+    --lv-type-heading-scale: 1;
+    --lv-type-h4-scale: 1;
+    --lv-type-h5-scale: 1;
+  }
 }
 
 @media (min-width: 750px) {
@@ -80,15 +113,25 @@ body.lv-purevea .lv-container {
   --lv-gutter: var(--lv-purevea-gutter);
 }
 
+body.lv-purevea .lv-section-heading .lv-heading {
+  font: 600 var(--lv-type-h2) / 1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
+}
+
 body.lv-purevea .lv-breadcrumbs {
   min-block-size: 52px;
   background: transparent;
   color: var(--lv-store-muted);
-  font: 500 .875rem / 1.4 var(--lv-store-font);
+  font: 500 .875rem / 1.5 var(--lv-store-font);
+  letter-spacing: -.02rem;
 }
 
 body.lv-purevea .lv-breadcrumbs [aria-current='page'] {
   color: var(--lv-store-ink);
+}
+
+body.lv-purevea .lv-breadcrumbs :is(ol, li, a, span) {
+  line-height: 1.5;
 }
 
 body.lv-purevea :where(main, #header-group, footer, dialog) :where(a, button, input, summary, select):focus-visible {

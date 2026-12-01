@@ -82,13 +82,23 @@ test('ingredient carousel omits profiles with missing photos and renders multipl
 test('study results require a source, method and product-specific complete result', async () => {
   const path = 'sections/lv-product-study-results.liquid';
   const results = [block('valid', { statement: 'Measured response', percent: 75 }), block('bad', { statement: 'Invalid percentage', percent: 123 }), block('empty', { statement: 'Missing percentage' }), block('zero', { statement: 'Valid zero', percent: 0 })];
-  const settings = { product: { id: 7 }, source: 'Study A', source_url: 'https://example.test/study-a', methodology: 'Source details' };
+  const settings = { product: { id: 7 }, heading: 'Study A results', source: 'Study A', source_url: 'https://example.test/study-a', methodology: 'Source details' };
   const html = await render(path, { product: product(), section: section(settings, results) });
+  assert.match(html, /<h2[^>]*>Study A results<\/h2>/);
   assert.match(html, /<strong>75%<\/strong>[\s\S]*Measured response[\s\S]*>Study A<\/a>[\s\S]*Source details/);
   assert.match(html, /<strong>0%<\/strong>[\s\S]*Valid zero/);
   assert.doesNotMatch(html, /Invalid percentage|Missing percentage/);
   assert.equal((await render(path, { product: product(), section: section({ ...settings, methodology: '' }, results) })).trim(), '');
   assert.equal((await render(path, { product: product({}, 8), section: section(settings, results) })).trim(), '');
+  const second = field({
+    title: field('Study B results'),
+    source: field('Study B'),
+    methodology: field('Study B source details'),
+    results: field([{ statement: field('Observed result'), percent: field(50) }]),
+  });
+  const other = await render(path, { product: product({ consumer_study: second }, 8), section: section(settings, results) });
+  assert.match(other, /<h2[^>]*>Study B results<\/h2>/);
+  assert.doesNotMatch(other, /Study A/);
 });
 
 test('purchase-panel countdown starts hidden with the available product’s sale window', async () => {
