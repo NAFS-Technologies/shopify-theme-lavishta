@@ -1,0 +1,19 @@
+body.lv-v6 main[data-template='index']{--lv-product-surface: #f6f3f0;--lv-line: #e9e2df;}
+body.lv-v6 main[data-template='index'] :is(.lv-section-heading .lv-heading, .lv-v6-edit h3, .lv-campaign__heading){color:var(--lv-display-ink, #2c2228);font-family:var(--lv-display-font, sans-serif);font-weight:650;letter-spacing:-.035em;}
+body.lv-v6 main[data-template='index'] .lv-section-heading .lv-heading{font-size:clamp(1.75rem, 3.2vw, 2.85rem);}
+body.lv-v6 main[data-template='index'] .lv-v6-edit{border-radius:3px;background:var(--lv-paper, #fbf7f4);}
+body.lv-v6 main[data-template='index'] .lv-v6-feature-banner{border-radius:3px;background:var(--lv-rosewash, #eee1dc);}
+body.lv-v6 main[data-template='index'] .lv-campaign__copy > .lv-eyebrow{color:var(--lv-display-ink, #2c2228);}
+body.lv-v6 main[data-template='index'] .lv-v6-edit .lv-text-link{color:var(--lv-display-ink, #2c2228);background:transparent;padding-inline:0;}
+body.lv-v6 main[data-template='index'] .lv-product-tabs{display:grid;gap:16px 24px;align-items:start;}
+body.lv-v6 main[data-template='index'] .lv-product-tabs > .lv-section-heading{margin:0;}
+body.lv-v6 main[data-template='index'] .lv-product-tabs .lv-v6-segmented{min-inline-size:0;margin:0;padding:0;border:0;}
+body.lv-v6 main[data-template='index'] .lv-product-tabs .lv-tab{background:transparent;border:0;border-block-end:1px solid transparent;border-radius:0;color:var(--lv-muted);box-shadow:none;}
+body.lv-v6 main[data-template='index'] .lv-product-tabs .lv-tab[aria-selected='true']{border-block-end-color:var(--lv-accent-deep);color:var(--lv-display-ink, #2c2228);}
+body.lv-v6 main[data-template='index'] .lv-tab-panel{grid-column:1 / -1;min-inline-size:0;}
+body.lv-v6 main[data-template='index'] .lv-retail-card .lv-card__media{aspect-ratio:4 / 5;}
+body.lv-v6 main[data-template='index'] .lv-retail-card .lv-card__details{gap:5px;padding-block-start:12px;}
+body.lv-v6 main[data-template='index'] .lv-retail-card .lv-card__title{font-size:clamp(.875rem, 1.2vw, 1rem);}
+@media (min-width: 750px){
+body.lv-v6 main[data-template='index'] .lv-product-tabs{grid-template-columns:minmax(0, 1fr) auto;}
+}

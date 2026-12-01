@@ -10,3 +10,14 @@ package*.json
 .gitignore
 README.md
 AGENTS.md
+
+# Build sources; the generated shared stylesheet manifest is the deployable CSS.
+assets/lavishta-common.bundle.css
+assets/lavishta.css
+assets/lavishta-page-experiences.css
+assets/lavishta-card-layouts.css
+assets/lavishta-editorial-navigation.css
+assets/lavishta-editorial-cards.css
+assets/lavishta-purevea-commerce.css
+assets/lavishta-purevea-merch.css
+assets/lavishta-purevea-utilities.css

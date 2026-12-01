@@ -140,13 +140,14 @@ try{
     const bundled=await snapshot();
     await page.screenshot({path:path.join(output,'parity-'+name+'-'+width+'-bundle.png'),animations:'disabled'});
     await page.evaluate(async ({commonStyles,commonBundle})=>{
-     const original=[...document.querySelectorAll('link[rel="stylesheet"]')].find(link=>/\/assets\/lavishta-(?:common|route-[a-z-]+)\.bundle\.css$/.test(link.getAttribute('href')));
-     if(!original)throw new Error('Missing common bundle');
+     const shared=[...document.querySelectorAll('link[rel="stylesheet"]')].filter(link=>/\/assets\/lavishta-shared-\d+\.css$/.test(link.getAttribute('href')));
+     const original=shared[0];
+     if(!original)throw new Error('Missing shared CSS');
      await Promise.all(commonStyles.map(name=>new Promise((resolve,reject)=>{
       const link=document.createElement('link');link.rel='stylesheet';link.href='/assets/'+name;
       link.onload=resolve;link.onerror=reject;original.before(link);
      })));
-     original.remove();
+     shared.forEach(link=>link.remove());
      await document.fonts.ready;
     },{commonStyles,commonBundle});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));

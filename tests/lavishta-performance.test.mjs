@@ -12,7 +12,8 @@ test('common CSS is reproducible, retains every source in order, and is loaded o
   assert.equal(bundle, buildCommonStyles(name => sources.get(name)));
   assert.ok(Buffer.byteLength(bundle) < [...sources.values()].reduce((sum, source) => sum + Buffer.byteLength(source), 0));
   const layout = await readFile(new URL('../layout/theme.liquid', import.meta.url), 'utf8');
-  assert.equal(layout.split(commonBundle).length, 2);
+  assert.equal(layout.split("render 'lv-shared-styles'").length,2);
+  assert.ok(!layout.includes(commonBundle));
   for (const name of commonStyles) assert.ok(!layout.includes("'" + name + "'"), name);
   assert.equal(compactCss('.x  { content: "a   b"; }'), '.x { content: "a   b"; }');
 });
@@ -132,8 +133,17 @@ test('route CSS variants retain unrestricted rules and exclude only verified exc
   assert.match(cart,/\.lv-page-bag-drawer/);
   assert.match(cart,/\.lv-page-bag\{display:grid/);
   assert.doesNotMatch(optimizeStylesheet(source,'index'),/\.lv-page-bag\{display:grid/);
-  for(const route of routeNames) {
-    const asset=await readFile(new URL('../assets/'+routeBundleName(route),import.meta.url),'utf8');
-    assert.equal(asset,optimizeStylesheet(await readFile(new URL('../assets/'+commonBundle,import.meta.url),'utf8'),route));
-  }
+  const {planSharedStyles,stylesForRoute,renderStyleLoader}=await import('../scripts/shared-styles.mjs');
+  const plan=planSharedStyles(await readFile(new URL('../assets/'+commonBundle,import.meta.url),'utf8'));
+  const manifest=JSON.parse(await readFile(new URL('../scripts/style-manifest.json',import.meta.url),'utf8'));
+  assert.deepEqual(manifest,plan.chunks.map(({asset,routes})=>({asset,routes})));
+  assert.equal(await readFile(new URL('../snippets/lv-shared-styles.liquid',import.meta.url),'utf8'),renderStyleLoader(manifest));
+  for(const chunk of plan.chunks) assert.equal(await readFile(new URL('../assets/'+chunk.asset,import.meta.url),'utf8'),chunk.css);
+  assert.ok(plan.duplicateRules>0);
+  assert.ok(plan.chunks.length<=7);
+  assert.deepEqual(stylesForRoute(manifest,'unknown'),manifest.map(chunk=>chunk.asset));
+  const home=stylesForRoute(manifest,'index'), product=stylesForRoute(manifest,'product');
+  assert.ok(home.some(asset=>product.includes(asset)));
+  assert.ok(new Set([...home,...product]).size<home.length+product.length);
+  assert.deepEqual(stylesForRoute(manifest,'index',true),manifest.map(chunk=>chunk.asset));
 });

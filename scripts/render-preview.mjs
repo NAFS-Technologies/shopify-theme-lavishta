@@ -284,8 +284,9 @@ async function savePage(filename, body, context, label) {
     shell += await renderFixture('search-modal', context);
   }
   const pageType = context.request.page_type || context.template.name;
-  const supportedRoutes = ["index","collection","product","search","cart","page"];
-  const sheetNames = [supportedRoutes.includes(pageType) && !context.request.design_mode ? 'lavishta-route-' + pageType + '.bundle.css' : 'lavishta-common.bundle.css'];
+  const manifest = JSON.parse(await fs.readFile(path.join(root,'scripts/style-manifest.json'),'utf8'));
+  const {stylesForRoute} = await import('./shared-styles.mjs');
+  const sheetNames = stylesForRoute(manifest,pageType,context.request.design_mode);
   if (['page', 'product'].includes(context.template.name)) sheetNames.push('lavishta-purevea-discovery.css');
   if (context.template.name === 'page') sheetNames.push('lavishta-purevea-support.css', 'lavishta-purevea-native.css');
   if (context.template.name === 'index') sheetNames.push('lavishta-editorial-home.css');
