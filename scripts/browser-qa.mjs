@@ -285,7 +285,7 @@ try{
   await page.locator('.qa-banner').evaluate(el=>el.remove());
   const heroLink=page.locator('lv-hero .is-active .lv-v6-hero-actions a').first();
   const initialLink=await heroLink.boundingBox();
-  assert.ok(initialLink.y+initialLink.height<=568);
+  assert.ok(initialLink.y+initialLink.height<=568,`Hero CTA must fit short viewport: ${JSON.stringify(initialLink)}`);
   await page.evaluate(()=>{
    const toolbar=document.createElement('div');
    toolbar.id='PBarNextFrameWrapper';
@@ -312,7 +312,9 @@ try{
   const mobileArt=await firstSlide.locator('.lv-v6-hero-art').boundingBox();
   const mobileCopy=await firstSlide.locator('.lv-v6-hero-copy').boundingBox();
   assert.ok(mobileArt&&mobileCopy&&mobileArt.width>=372&&mobileArt.width<=382);
-  assert.ok(mobileArt.height>=590&&mobileArt.height<=610);
+  assert.ok(mobileArt.height>=590&&mobileArt.height<=610,`Artwork must retain its 600px stage: ${JSON.stringify({mobileArt,mobileCopy})}`);
+  assert.equal(await firstSlide.locator('.lv-home-feature').count(),0,'Campaign without product must not render an empty product card');
+  assert.ok(await hero.locator('[data-lv-hero-slide]').nth(1).locator('.lv-home-feature').count(),'Product campaign retains its product card');
   assert.ok(mobileCopy.y>mobileArt.y&&mobileCopy.y+mobileCopy.height<=mobileArt.y+mobileArt.height+2);
   assert.equal(await hero.locator('[data-lv-hero-go]').count(),3);
   assert.ok(await hero.locator('.lv-home-hero__wordmark').isVisible());
