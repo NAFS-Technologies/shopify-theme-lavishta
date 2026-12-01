@@ -4,6 +4,10 @@ body.lv-purevea .lv-section:is(.lv-page-about, .lv-page-help, .lv-page-contact, 
   overflow-wrap: anywhere;
 }
 
+body.lv-purevea .shopify-section:has(+ .shopify-section > .lv-offer-terms) > .lv-page-about {
+  padding-block-end: 0;
+}
+
 body.lv-purevea .lv-support-masthead {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

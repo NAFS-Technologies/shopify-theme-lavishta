@@ -2,6 +2,7 @@
 {% liquid
   assign collection_tabs = section.blocks | where: 'type', 'collection'
   assign promo_blocks = section.blocks | where: 'type', 'promotion'
+  assign promo_position = section.settings.promo_position | default: 'start'
   assign visible_tabs = collection_tabs.size
   if section.settings.visible_tabs != blank and request.design_mode == false
     assign visible_tabs = visible_tabs | at_most: section.settings.visible_tabs
@@ -45,8 +46,8 @@
         {% unless forloop.first or request.design_mode %}<template data-lv-tab-template>{% endunless %}
         <h3 class="lv-tab-panel__fallback-title">{{ block.settings.label | escape }}</h3>
         {% if promotions != blank %}
-          <div class="lv-product-tabs__composition lv-product-tabs__composition--{{ section.settings.promo_position | default: 'start' }}">
-            {{ promotions }}
+          <div class="lv-product-tabs__composition lv-product-tabs__composition--{{ promo_position }}">
+            {% unless promo_position == 'end' %}{{ promotions }}{% endunless %}
             <div class="lv-product-tabs__listing">
         {% endif %}
         {% if products.size > 0 %}
@@ -70,6 +71,7 @@
         {% endif %}
         {% if promotions != blank %}
             </div>
+            {% if promo_position == 'end' %}{{ promotions }}{% endif %}
           </div>
         {% endif %}
         {% unless forloop.first or request.design_mode %}

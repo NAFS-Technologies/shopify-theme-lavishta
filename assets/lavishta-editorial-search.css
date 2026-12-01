@@ -231,6 +231,6 @@ body.lv-purevea .lv-search-section-results .lv-search-page-resources li > a:hove
 @media (max-width: 749px) {
   body.lv-purevea .lv-search-section-head .lv-page-search-head {
     row-gap: 24px;
-    padding-block: calc(52px + var(--padding-block-start, 0px)) calc(28px + var(--padding-block-end, 0px));
+    padding-block: calc(52px + var(--padding-block-start, 0px)) calc(32px + var(--padding-block-end, 0px));
   }
 }

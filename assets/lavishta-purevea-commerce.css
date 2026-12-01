@@ -4,7 +4,7 @@ body.lv-purevea .lv-page-footer {
   --lv-footer-muted: color-mix(in srgb, var(--lv-store-white) 72%, var(--lv-store-ink));
   --lv-footer-line: color-mix(in srgb, var(--lv-store-white) 15%, var(--lv-store-ink));
   margin-inline: 10px;
-  padding-block: 80px 32px;
+  padding-block: 80px 60px;
   border: 0;
   border-radius: 20px 20px 0 0;
   background: var(--lv-store-ink);
@@ -21,7 +21,7 @@ body.lv-purevea .lv-page-footer {
 
 body.lv-purevea .lv-page-footer .lv-newsletter {
   margin: 0;
-  padding: 0 0 80px;
+  padding: 0 0 70px;
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--lv-footer-line);
@@ -137,7 +137,7 @@ body.lv-purevea .lv-page-footer .lv-form-feedback {
 }
 
 .lv-purevea-footer__main {
-  padding-block: 64px 16px;
+  padding-block: 54px 16px;
 }
 
 body.lv-purevea .lv-page-footer .lv-footer-top {
@@ -315,9 +315,9 @@ body.lv-purevea .lv-page-footer .lv-footer-policies a {
 
 @media (max-width: 749px) {
   body.lv-purevea .lv-page-footer {
-    --lv-footer-gap: 24px;
+    --lv-footer-gap: 16px;
     margin-inline: 8px;
-    padding-block: 40px 24px;
+    padding-block: 32px;
     border-radius: 12px 12px 0 0;
   }
 

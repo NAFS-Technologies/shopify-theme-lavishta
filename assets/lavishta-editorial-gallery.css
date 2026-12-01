@@ -181,11 +181,12 @@ body.lv-purevea media-gallery[data-lv-product-gallery] .slideshow-controls__thum
 
 @media (max-width: 749px) {
   body.lv-purevea .lv-page-pdp-gallery media-gallery[data-lv-product-gallery] slideshow-slides {
-    --lv-product-slide-width: calc(100vw - 90px);
-    --slideshow-gap: 8px;
+    --lv-product-gallery-gutter: var(--lv-purevea-gutter, 16px);
+    --lv-product-slide-width: calc((100vw - 2 * var(--lv-product-gallery-gutter)) * .84);
+    --slideshow-gap: 10px;
     min-block-size: 0;
-    padding-inline: var(--lv-purevea-gutter, 16px) calc(90px - var(--lv-purevea-gutter, 16px));
-    scroll-padding-inline-start: var(--lv-purevea-gutter, 16px);
+    padding-inline: var(--lv-product-gallery-gutter) calc(100vw - var(--lv-product-slide-width) - var(--lv-product-gallery-gutter));
+    scroll-padding-inline-start: var(--lv-product-gallery-gutter);
   }
 
   body.lv-purevea .lv-page-pdp-gallery media-gallery[data-lv-product-gallery] slideshow-slide {
@@ -194,8 +195,8 @@ body.lv-purevea media-gallery[data-lv-product-gallery] .slideshow-controls__thum
   }
 
   body.lv-purevea .lv-page-pdp-gallery media-gallery[data-lv-product-gallery][data-lv-media-count='1'] slideshow-slides {
-    --lv-product-slide-width: calc(100vw - 2 * var(--lv-purevea-gutter, 16px));
-    padding-inline-end: var(--lv-purevea-gutter, 16px);
+    --lv-product-slide-width: calc(100vw - 2 * var(--lv-product-gallery-gutter));
+    padding-inline-end: var(--lv-product-gallery-gutter);
   }
 
   body.lv-purevea media-gallery[data-lv-product-gallery] slideshow-controls:has(.slideshow-controls__dots, .slideshow-controls__counter) {
@@ -205,6 +206,11 @@ body.lv-purevea media-gallery[data-lv-product-gallery] .slideshow-controls__thum
     min-block-size: 44px;
     padding: 0;
     mix-blend-mode: normal;
+  }
+
+  body.lv-purevea .lv-page-pdp-gallery slideshow-controls:has(.slideshow-controls__dots) {
+    /* Keep the full hit targets while placing the visual dots 16px below the media. */
+    margin-block: -2px -16px;
   }
 
   body.lv-purevea media-gallery[data-lv-product-gallery] .slideshow-controls__counter {

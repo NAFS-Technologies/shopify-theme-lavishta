@@ -300,7 +300,7 @@
         "visible_tabs": 2,
         "desktop_cards": 4,
         "mobile_cards": "1.4",
-        "promo_position": "start",
+        "promo_position": "end",
         "product_limit": 8,
         "empty_heading": "Your next beauty favorite is on the way.",
         "empty_text": "Check back as we add more beauty discoveries."

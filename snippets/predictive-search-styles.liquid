@@ -145,7 +145,7 @@
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     min-inline-size: 0;
-    padding: 44px var(--lv-search-gutter) 54px;
+    padding: 50px var(--lv-search-gutter) 54px;
   }
 
   .lv-search-panel .lv-search-panel__workspace:has([data-search-discovery-results] .predictive-search-results__products) {
@@ -229,7 +229,7 @@
   .lv-search-panel .lv-search-history small { display: none; }
 
   .lv-search-panel :is(.lv-search-shortcuts__title, .lv-search-history__header h3, .predictive-search-results__title) {
-    margin: 0 0 14px;
+    margin: 0 0 18px;
     color: var(--lv-search-muted);
     font: 600 var(--lv-type-h5, 18px) / 1.2 var(--lv-store-display, Arial, sans-serif);
     letter-spacing: -.04em;
@@ -383,7 +383,7 @@
 
   @media (max-width: 991px), (hover: none), (pointer: coarse) {
     .dialog-modal.lv-search-panel {
-      --lv-search-gutter: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+      --lv-search-gutter: max(24px, env(safe-area-inset-left), env(safe-area-inset-right));
       inset: auto;
       inset-block-start: var(--lv-search-viewport-top, 0px);
       inset-inline-end: 0;
@@ -400,7 +400,7 @@
     .lv-search-panel:dir(rtl) { --lv-search-drawer-distance: -100%; }
     .lv-search-panel::backdrop { background: rgb(0 0 0 / 71%); }
 
-    .lv-search-panel__masthead { padding: max(10px, env(safe-area-inset-top)) var(--lv-search-gutter) 12px; }
+    .lv-search-panel__masthead { padding: max(10px, env(safe-area-inset-top)) var(--lv-search-gutter) 0; }
     .lv-search-panel__top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-block-end: 14px; }
     .lv-search-panel__top h2 {
       position: static;
@@ -415,11 +415,11 @@
     .lv-search-panel__field { position: static; inline-size: 100%; background: var(--lv-store-paper, #f4f1f3); border-color: transparent; }
     .lv-search-panel__field:focus-within { border-color: var(--lv-search-ink); }
     .lv-search-panel__body { scrollbar-width: none; }
-    .lv-search-panel__workspace { gap: 26px; padding-block: 18px max(30px, env(safe-area-inset-bottom)); }
+    .lv-search-panel__workspace { gap: 24px; padding-block: 30px max(30px, env(safe-area-inset-bottom)); }
     .lv-search-panel .lv-search-panel__workspace:has([data-search-discovery-results] .predictive-search-results__products),
     .lv-search-panel .predictive-search-results__inner:has(.lv-search-suggestions-column):has(.predictive-search-results__products) {
       grid-template-columns: minmax(0, 1fr);
-      gap: 26px;
+      gap: 24px;
     }
     .lv-search-panel .lv-search-panel__workspace:has([data-search-discovery-results] .predictive-search-results__products) .lv-search-panel__results,
     .lv-search-panel .lv-search-panel__workspace:has([data-search-discovery-results] .predictive-search-results__products) .lv-search-panel__discovery,

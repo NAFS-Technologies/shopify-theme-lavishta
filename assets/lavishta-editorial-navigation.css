@@ -50,6 +50,12 @@ body.lv-purevea .lv-campaign-bar button {
   color: inherit;
 }
 
+@media (min-width: 992px) and (pointer: fine) {
+  body.lv-purevea .lv-campaign-bar button {
+    min-block-size: 40px;
+  }
+}
+
 /* Keep the announcement in flow while the transparent navigation overlays the hero. */
 body.lv-purevea #header-group:has(> .shopify-section > .lv-campaign-bar:not([hidden])):has(> .header-section > #header-component[transparent])
   ~ .content-for-layout > .shopify-section:first-child {
@@ -391,7 +397,7 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
 
   body.lv-purevea #header-component[data-lv-navigation] .lv-mega-panel .lv-mega-title {
     min-height: 0;
-    margin: 5px 0 9px;
+    margin: 0 0 6px;
     color: var(--lv-store-muted);
     font: 600 18px / 1.2 var(--lv-store-display, sans-serif);
     text-transform: none;
@@ -613,6 +619,7 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation {
   --sm-motion: 320ms;
   --sm-ease: cubic-bezier(.22, .68, 0, 1);
+  --lv-sm-gutter: 24px;
   --lv-ink: var(--lv-store-ink);
   --lv-muted: var(--lv-store-muted);
   --lv-line: var(--lv-store-line);
@@ -630,7 +637,7 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation::backdrop {
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-header {
-  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  padding: env(safe-area-inset-top, 0px) max(var(--lv-sm-gutter), env(safe-area-inset-right)) 0 max(var(--lv-sm-gutter), env(safe-area-inset-left));
   border: 0;
 }
 
@@ -686,7 +693,7 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-back .lv-icon
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-scroll {
-  padding: 0 max(16px, env(safe-area-inset-right)) 20px max(16px, env(safe-area-inset-left));
+  padding: 0 max(var(--lv-sm-gutter), env(safe-area-inset-right)) 20px max(var(--lv-sm-gutter), env(safe-area-inset-left));
   scrollbar-width: none;
   touch-action: pan-x pan-y;
 }
@@ -793,8 +800,8 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-features {
   grid-auto-columns: min(285px, calc(100vw - 65px));
   gap: 8px;
   margin-block-start: 16px;
-  margin-inline-end: -16px;
-  padding-inline-end: 16px;
+  margin-inline-end: calc(-1 * var(--lv-sm-gutter));
+  padding-inline-end: var(--lv-sm-gutter);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -806,7 +813,7 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-features > a 
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-footer {
-  padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 10px max(var(--lv-sm-gutter), env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom, 0px)) max(var(--lv-sm-gutter), env(safe-area-inset-left));
   border: 0;
   background: var(--lv-store-paper);
   box-shadow: none;

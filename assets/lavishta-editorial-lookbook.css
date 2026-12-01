@@ -1,3 +1,19 @@
+body.lv-purevea:has(.lv-lookbook) {
+  --lv-lookbook-section-padding: 48px;
+}
+
+@media (min-width: 768px) {
+  body.lv-purevea:has(.lv-lookbook) {
+    --lv-lookbook-section-padding: 60px;
+  }
+}
+
+@media (min-width: 1024px) {
+  body.lv-purevea:has(.lv-lookbook) {
+    --lv-lookbook-section-padding: 80px;
+  }
+}
+
 body.lv-purevea .lv-lookbook {
   --lv-lookbook-radius: 12px;
   --lv-lookbook-ink: var(--lv-store-ink);
@@ -9,6 +25,10 @@ body.lv-purevea .lv-lookbook {
   background: var(--lv-store-white);
   color: var(--lv-lookbook-ink);
   font-family: var(--lv-store-font, Arial, sans-serif);
+}
+
+body.lv-purevea .shopify-section:has(+ .shopify-section > .lv-lookbook-looks) > .lv-lookbook {
+  padding-block-end: 0;
 }
 
 body.lv-purevea .lv-lookbook__width {
@@ -133,6 +153,10 @@ body.lv-purevea .lv-lookbook__stack-area {
     radial-gradient(ellipse at 10% 43%, rgb(253 247 216 / .9), transparent 68%),
     radial-gradient(ellipse at 94% 57%, rgb(254 232 230 / .85), transparent 72%),
     var(--lv-store-white);
+}
+
+body.lv-purevea .lv-lookbook__stack-area:has(+ .lv-lookbook__rail-section) {
+  padding-block-end: 0;
 }
 
 body.lv-purevea .lv-lookbook__ribbon {
@@ -298,8 +322,9 @@ body.lv-purevea .lv-lookbook :is(.lv-lookbook__action--pill, .lv-lookbook__colle
   block-size: 16px;
 }
 
-body.lv-purevea .lv-lookbook__rail-section {
-  padding-block: clamp(30px, 5.6vw, 80px);
+body.lv-purevea .lv-lookbook__rail-section,
+body.lv-purevea:has(.lv-lookbook) .lv-video-section {
+  padding-block: var(--lv-lookbook-section-padding);
 }
 
 body.lv-purevea .lv-lookbook__rail-heading {
@@ -636,11 +661,6 @@ body.lv-purevea .lv-lookbook__edit-photo {
 body.lv-purevea .lv-lookbook__edit-products {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-block-start: clamp(16px, 2.5vw, 36px);
-}
-
-body.lv-purevea:has(.lv-lookbook) .lv-video-section {
-  inline-size: min(calc(100% - 2 * var(--lv-purevea-gutter, 16px)), var(--lv-purevea-content, 1340px));
-  margin-inline: auto;
 }
 
 body.lv-purevea:has(.lv-lookbook) .lv-video-section .lv-section-heading {

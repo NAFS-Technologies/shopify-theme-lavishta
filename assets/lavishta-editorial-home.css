@@ -14,8 +14,8 @@ body.lv-purevea main[data-template='index'] {
 }
 
 body.lv-purevea main[data-template='index'] > .lv-hero-section + .shopify-section {
-  margin-block-start: 10px;
-  padding-block-start: 76px;
+  margin-block-start: 4px;
+  padding-block-start: 74px;
 }
 
 body.lv-purevea main[data-template='index'] :is(
@@ -556,6 +556,16 @@ body.lv-purevea main[data-template='index'] :is(.lv-home-shelf, .lv-retail-merch
   gap: var(--lv-home-rail-gap);
 }
 
+body.lv-purevea main[data-template='index'] .lv-home-shelf .lv-retail-card .lv-card__media {
+  aspect-ratio: 3 / 4;
+}
+
+@media (min-width: 990px) {
+  body.lv-purevea main[data-template='index'] .lv-home-shelf .lv-product-tabs__listing .lv-product-rail {
+    --lv-home-cards: 3;
+  }
+}
+
 body.lv-purevea main[data-template='index'] .lv-rail-controls button {
   border-color: var(--lv-store-line);
   border-radius: 50%;
@@ -718,7 +728,7 @@ body.lv-purevea main[data-template='index'] .lv-trust-strip__list svg {
 
   body.lv-purevea main[data-template='index'] > .lv-hero-section + .shopify-section {
     margin-block-start: 8px;
-    padding-block-start: 56px;
+    padding-block-start: 48px;
   }
 
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive {
@@ -838,7 +848,7 @@ body.lv-purevea main[data-template='index'] .lv-trust-strip__list svg {
   }
 
   body.lv-purevea main[data-template='index'] .lv-home-shelf__heading [data-lv-tabs] {
-    margin-block-start: 16px;
+    margin-block-start: 24px;
   }
 
   body.lv-purevea main[data-template='index'] :is(.lv-home-shelf, .lv-retail-merch) .lv-product-rail {

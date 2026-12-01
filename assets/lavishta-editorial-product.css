@@ -16,6 +16,7 @@ body.lv-purevea main[data-template^='product'] {
 
 body.lv-purevea main[data-template^='product'] .lv-breadcrumbs {
   inline-size: var(--lv-pdp-stage-width);
+  min-block-size: 51px;
   max-inline-size: none;
   margin-inline: auto;
   padding: 10px 0 12px;
@@ -394,7 +395,7 @@ body.lv-purevea .lv-editorial-product .product-details .product-form-buttons .ad
   --button-background-color-hover: var(--lv-store-primary-hover);
   --button-border-color-hover: var(--lv-store-primary-hover);
   --button-color-hover: var(--lv-store-primary-hover-text);
-  padding-block: 8px;
+  padding-block: 0;
   font: 600 16px/1.5 var(--lv-pdp-font);
   letter-spacing: -.02em;
 }
@@ -1190,6 +1191,10 @@ body.lv-purevea main[data-template^='product'] .lv-page-product-story .lv-detail
   body.lv-purevea .lv-editorial-product .lv-page-pdp-grid > .product-details {
     order: 1;
     padding-inline: var(--lv-purevea-gutter, 16px);
+  }
+
+  body.lv-purevea .lv-editorial-product .lv-page-pdp-grid:has(.lv-page-pdp-gallery .slideshow-controls__dots) > .product-details {
+    padding-block-start: 16px;
   }
 
   body.lv-purevea .lv-editorial-product .product-details .lv-pdp-discount:not([hidden]) {
