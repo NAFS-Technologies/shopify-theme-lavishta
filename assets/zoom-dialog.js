@@ -184,7 +184,6 @@ export class ZoomDialog extends Component {
     }
     this.#syncViewerZoom();
     this.#showLoadedPreview(media[index]);
-    this.loadHighResolutionImage(media[index]);
   }
 
   get #currentZoom() {
@@ -194,7 +193,9 @@ export class ZoomDialog extends Component {
   }
 
   #syncViewerZoom = () => {
-    this.refs.viewerZoom?.setAttribute('aria-pressed', String(this.#currentZoom?.hasAttribute('data-zoomed') ?? false));
+    const zoomed=this.#currentZoom?.hasAttribute('data-zoomed')??false;
+    this.refs.viewerZoom?.setAttribute('aria-pressed', String(zoomed));
+    if(zoomed&&this.refs.viewerStage)this.loadHighResolutionImage(this.refs.media[this.#viewerIndex]);
   };
 
   toggleZoom() {

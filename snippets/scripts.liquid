@@ -117,11 +117,13 @@
   href="{{ 'focus.js' | asset_url }}"
   fetchpriority="low"
 >
+{% if request.page_type == 'product' or request.design_mode %}
 <link
   rel="modulepreload"
   href="{{ 'recently-viewed-products.js' | asset_url }}"
   fetchpriority="low"
 >
+{% endif %}
 <link
   rel="modulepreload"
   href="{{ 'scrolling.js' | asset_url }}"
@@ -199,16 +201,20 @@
   type="module"
   fetchpriority="low"
 ></script>
+{% if request.design_mode or request.page_type == 'product' %}
 <script
   src="{{ 'product-sku.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
+{% endif %}
+{% if request.design_mode or request.page_type == 'product' %}
 <script
   src="{{ 'product-inventory.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
+{% endif %}
 {% if request.design_mode or template.name == 'collection' or template.name == 'search' %}
   <script
     src="{{ 'show-more.js' | asset_url }}"
@@ -241,31 +247,45 @@
   type="module"
   fetchpriority="low"
 ></script>
+{% if request.design_mode or request.page_type == 'product' %}
 <script
   src="{{ 'media-gallery.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
+{% endif %}
+{% if request.design_mode or request.page_type == 'product' %}
 <script
   src="{{ 'volume-pricing.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
+{% endif %}
+{% if request.design_mode or request.page_type == 'product' %}
 <script
   src="{{ 'price-per-item.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
+{% endif %}
+{% if request.design_mode or request.page_type == 'product' %}
 <script
   src="{{ 'volume-pricing-info.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
+{% endif %}
 
 <script type="application/json" id="lv-component-modules">
   [{"selector":"video-background-component","url":{{ 'video-background.js' | asset_url | json }}},
    {"selector":"rte-formatter","url":{{ 'rte-formatter.js' | asset_url | json }}},
-   {"selector":"lv-routine-flow,lv-discovery-finder","url":{{ 'lavishta-discovery.js' | asset_url | json }}}]
+   {"selector":"lv-routine-flow,lv-discovery-finder","url":{{ 'lavishta-discovery.js' | asset_url | json }}},
+   {"selector":"product-sku-component","url":{{ 'product-sku.js' | asset_url | json }}},
+   {"selector":"product-inventory","url":{{ 'product-inventory.js' | asset_url | json }}},
+   {"selector":"media-gallery","url":{{ 'media-gallery.js' | asset_url | json }}},
+   {"selector":"volume-pricing","url":{{ 'volume-pricing.js' | asset_url | json }}},
+   {"selector":"price-per-item","url":{{ 'price-per-item.js' | asset_url | json }}},
+   {"selector":"volume-pricing-info","url":{{ 'volume-pricing-info.js' | asset_url | json }}}]
 </script>
 <script src="{{ 'lavishta-component-loader.js' | asset_url }}" type="module"></script>
 

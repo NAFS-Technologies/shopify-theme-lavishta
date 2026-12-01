@@ -81,11 +81,11 @@ test('retail markup preserves native forms, accessible drawer controls and real 
  assert.match(shell,/id="lv-sm-collections"/);
  assert.match(shell,/aria-labelledby="lv-menu-title"/);
  const layout=await read('layout/theme.liquid');
- assert.match(layout,/lavishta-common\.bundle\.css/);
+ assert.match(layout,/lv-shared-styles/);
  assert.match(layout,/content_for_layout/);
  assert.match(layout,/render 'cart-drawer'/);
  const preview=await read('scripts/render-preview.mjs');
- assert.match(preview,/lavishta-common\.bundle\.css/);
+ assert.match(preview,/style-manifest\.json/);
 });
 
 test('V6 retail components use live Shopify media and preserve native navigation',async()=>{

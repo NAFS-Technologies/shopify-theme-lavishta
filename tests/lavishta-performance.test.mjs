@@ -147,3 +147,14 @@ test('route CSS variants retain unrestricted rules and exclude only verified exc
   assert.ok(new Set([...home,...product]).size<home.length+product.length);
   assert.deepEqual(stylesForRoute(manifest,'index',true),manifest.map(chunk=>chunk.asset));
 });
+
+test('native quick shop preview snapshots expire and share a bounded document cache',async()=>{
+  const {createPreviewCache}=await import('../assets/lavishta-fragment-cache.js');
+  let now=0;
+  const cache=createPreviewCache({ttlMs:15,maxEntries:2,now:()=>now});
+  cache.set('a','old');cache.set('b','second');
+  assert.equal(cache.get('a'),'old');cache.set('c','third');
+  assert.equal(cache.get('b'),undefined);
+  now=16;assert.equal(cache.get('a'),undefined);
+  cache.set('c','fresh');cache.clear();assert.equal(cache.get('c'),undefined);
+});

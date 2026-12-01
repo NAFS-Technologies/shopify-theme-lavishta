@@ -1,8 +1,8 @@
 {%- comment -%}Internal, locale-aware Collection Section Rendering endpoint; no merchant preset.{%- endcomment -%}
 {%- if collection != blank -%}
-  <div data-lv-tab-fragment>
+  <ul data-lv-tab-fragment>
     {% for product in collection.products limit: 6 %}{% render 'lv-home-collection-product', product: product %}{% endfor %}
-  </div>
+  </ul>
 {%- endif -%}
 {% schema %}
 {"name":"Editorial tab fragment","settings":[]}

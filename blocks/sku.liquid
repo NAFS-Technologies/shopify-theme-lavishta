@@ -1,3 +1,4 @@
+{% unless request.design_mode or request.page_type == 'product' %}<script src="{{ 'product-sku.js' | asset_url }}" type="module" fetchpriority="low"></script>{% endunless %}
 {% render 'text-block-styles' %}
 
 {%- liquid

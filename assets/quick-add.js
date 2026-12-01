@@ -1,4 +1,5 @@
 import { Component } from '@theme/component';
+import { createPreviewCache } from './lavishta-fragment-cache.js';
 import { morph } from '@theme/morph';
 import { DialogComponent, DialogCloseEvent } from '@theme/dialog';
 import { mediaQueryLarge, getIOSVersion } from '@theme/utilities';
@@ -7,6 +8,8 @@ import { StandardEvents, ProductSelectEvent, CartLinesUpdateEvent } from '@shopi
 
 /** The section that quick add renders when the product page cannot fill the modal. */
 const QUICK_ADD_SECTION_ID = 'section-rendering-quick-add';
+const quickShopCache = createPreviewCache({ttlMs:15_000,maxEntries:24});
+if (typeof window !== 'undefined') window.addEventListener('pageshow',event=>{if(event.persisted)quickShopCache.clear()});
 
 /** @type {Promise<unknown> | undefined} */
 let giftRecipientModule;
@@ -33,8 +36,7 @@ function loadGiftRecipientModule(assetUrl) {
 export class QuickAddComponent extends Component {
   /** @type {{ url: string, controller: AbortController, result: Promise<Document | null> } | null} */
   #pendingPage = null;
-  /** @type {Map<string, Element>} */
-  #cachedContent = new Map();
+  #cachedContent = quickShopCache;
   /** @type {AbortController} */
   #cartUpdateAbortController = new AbortController();
 
@@ -61,6 +63,7 @@ export class QuickAddComponent extends Component {
 
   connectedCallback() {
     super.connectedCallback();
+    if(this.#cartUpdateAbortController.signal.aborted)this.#cartUpdateAbortController=new AbortController();
 
     mediaQueryLarge.addEventListener('change', this.#closeQuickAddModal);
     document.addEventListener(StandardEvents.cartLinesUpdate, this.#handleCartUpdate, {
@@ -175,6 +178,11 @@ export class QuickAddComponent extends Component {
         await loadGiftRecipientModule(dialogComponent.dataset.giftRecipientModule);
         if (!dialogComponent.isCurrent(request)) return;
       }
+      // Optional inventory, SKU, media and volume modules may be absent from
+      // the current route. Upgrade them before exposing the first purchase tap.
+      const { prepareOptionalComponents } = await import('./lavishta-component-loader.js');
+      await prepareOptionalComponents(productGrid);
+      if (!dialogComponent.isCurrent(request)) return;
       const freshContent = /** @type {Element} */ (productGrid.cloneNode(true));
       this.updateQuickAddModal(freshContent);
       this.#updateVariantPicker(productGrid);
@@ -300,7 +308,7 @@ export class QuickAddComponent extends Component {
   /** @param {string} url @param {AbortController} controller */
   async #requestProductPage(url, controller) {
     try {
-      const response = await fetch(url, { signal: controller.signal });
+      const response = await fetch(url, { signal: controller.signal, credentials:'same-origin', cache:'no-store' });
       if (!response.ok) return null;
       return new DOMParser().parseFromString(await response.text(), 'text/html');
     } catch {

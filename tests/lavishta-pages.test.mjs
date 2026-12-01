@@ -14,7 +14,7 @@ test('dedicated page layout remains attached to Shopify native components',async
  assert.match(search,/content_for 'block', type: 'filters', id: 'filters', results: search/);
  assert.match(search,/render 'product-grid'/);
  assert.match(contact,/{% form 'contact'/);assert.match(contact,/contact\[email\]/);
- assert.match(layout,/lavishta-common\.bundle\.css/);assert.match(layout,/lavishta-pages\.js/);
+ assert.match(layout,/lv-shared-styles/);assert.match(layout,/lavishta-pages\.js/);
 });
 test('page templates preserve configured sections and mobile catalog controls',async()=>{
  const contact=parse(await read('templates/page.contact.json'));

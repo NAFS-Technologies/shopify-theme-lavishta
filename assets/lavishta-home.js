@@ -285,7 +285,9 @@ class LavishtaProductTabs extends HTMLElement {
     const loads = this.tabLoads;
     const section = target.dataset.lvTabSection;
     if (!['lv-tab-card-fragment','lv-tab-available-fragment','lv-tab-editorial-fragment'].includes(section)) return;
+    panel.querySelector('[data-lv-tab-status]')?.remove();
     const status = document.createElement('p');
+    status.setAttribute('data-lv-tab-status','');
     status.setAttribute('role','status');
     status.className = 'lv-list-note';
     const bn = document.documentElement.lang.startsWith('bn');
