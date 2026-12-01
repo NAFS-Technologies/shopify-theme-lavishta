@@ -46,7 +46,7 @@
             assign needs_hero_product = false
             if art == blank
               assign needs_hero_product = true
-            elsif immersive_layout and block.settings.featured_product == blank
+            elsif immersive_layout and block.settings.featured_product == blank and block.settings.full_artwork == false
               assign needs_hero_product = true
             endif
             if needs_hero_product
