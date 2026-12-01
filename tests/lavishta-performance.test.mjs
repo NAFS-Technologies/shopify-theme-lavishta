@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
+import { Liquid } from 'liquidjs';
 import { createFragmentCache } from '../assets/lavishta-fragment-cache.js';
 import { frameTask } from '../assets/lavishta-frame.js';
 import { commonStyles, commonBundle, buildCommonStyles, compactCss } from '../scripts/build-style-bundle.mjs';
@@ -17,6 +18,27 @@ test('common CSS is reproducible, retains every source in order, and is loaded o
   for (const name of commonStyles) assert.ok(!layout.includes("'" + name + "'"), name);
   assert.equal(compactCss('.x  { content: "a   b"; }'), '.x { content: "a   b"; }');
 });
+test('relative Lavishta module imports resolve to current Shopify asset versions', async () => {
+  const assets = new URL('../assets/', import.meta.url);
+  const names = (await readdir(assets)).filter(name => name.endsWith('.js'));
+  const sources = await Promise.all(names.map(name => readFile(new URL(name, assets), 'utf8')));
+  const modules = new Set(sources.flatMap(source =>
+    [...source.matchAll(/from ['"]\.\/(lavishta-[a-z-]+\.js)['"]/g)].map(match => match[1])
+  ));
+  assert.ok(modules.has('lavishta-refinement-model.js'));
+  assert.ok(modules.has('lavishta-frame.js'));
+
+  const source = await readFile(new URL('../snippets/scripts.liquid', import.meta.url), 'utf8');
+  const template = source.slice(source.indexOf('{%- comment'), source.indexOf('</script>') + 9);
+  const engine = new Liquid();
+  const assetURL = name => '//example.myshopify.com/cdn/shop/t/8/assets/' + name + '?v=20261201';
+  engine.registerFilter('asset_url', assetURL);
+  engine.registerFilter('json', value => JSON.stringify(value));
+  const html = await engine.parseAndRender(template);
+  const map = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
+  for (const name of modules) assert.equal(map.imports[assetURL(name).split('?')[0]], assetURL(name), name);
+});
+
 test('fragment cache shares inflight work and retains the request for remaining readers', async () => {
   const cache = createFragmentCache();
   let resolve, requestSignal, calls = 0;

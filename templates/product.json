@@ -183,8 +183,8 @@
             "lv_pdp_intro": {
               "type": "lv-pdp-intro",
               "settings": {
-                "summary": "<p>A matte lipstick with shades from everyday neutrals to vivid reds and corals.</p>",
-                "summary_product": "mac-matte-lipstick"
+                "summary_product": "mac-matte-lipstick",
+                "summary": "<p>A matte lipstick with shades from everyday neutrals to vivid reds and corals.</p>"
               },
               "blocks": {}
             },
@@ -219,12 +219,12 @@
               "settings": {
                 "inventory_threshold": 20,
                 "show_inventory_quantity": true,
+                "show_stock_meter": true,
                 "text_color": "",
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
-                "padding-inline-end": 0,
-                "show_stock_meter": true
+                "padding-inline-end": 0
               },
               "blocks": {}
             },
@@ -316,12 +316,12 @@
               "type": "lv-pdp-details",
               "settings": {
                 "show_description": true,
+                "hide_benefits": true,
                 "ingredient_note": "Refer to the ingredient list on your product packaging for the most current information.",
                 "show_policies": false,
                 "show_pairings": true,
                 "show_question": true,
-                "contact_page": "",
-                "hide_benefits": true
+                "contact_page": ""
               },
               "blocks": {}
             },
@@ -379,12 +379,37 @@
     "lv_product_information_tabs": {
       "type": "lv-product-information-tabs",
       "blocks": {
-        "overview": { "type": "tab", "settings": { "source": "overview" } },
-        "usage": { "type": "tab", "settings": { "source": "usage" } },
-        "ingredients": { "type": "tab", "settings": { "source": "ingredients" } },
-        "details": { "type": "tab", "settings": { "source": "specs" } }
+        "overview": {
+          "type": "tab",
+          "settings": {
+            "source": "overview"
+          }
+        },
+        "usage": {
+          "type": "tab",
+          "settings": {
+            "source": "usage"
+          }
+        },
+        "ingredients": {
+          "type": "tab",
+          "settings": {
+            "source": "ingredients"
+          }
+        },
+        "details": {
+          "type": "tab",
+          "settings": {
+            "source": "specs"
+          }
+        }
       },
-      "block_order": ["overview", "usage", "ingredients", "details"],
+      "block_order": [
+        "overview",
+        "usage",
+        "ingredients",
+        "details"
+      ],
       "settings": {}
     },
     "lv_product_ingredient_carousel": {
@@ -874,8 +899,7 @@
         "background_color": "",
         "padding-block-start": 32,
         "padding-block-end": 40
-      },
-      "disabled": false
+      }
     },
     "lv_recent": {
       "type": "lv-saved-products",
