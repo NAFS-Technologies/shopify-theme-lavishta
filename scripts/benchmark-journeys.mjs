@@ -24,7 +24,7 @@ async function serve(root){
       let file=path.resolve(root,'.'+decodeURIComponent(url.pathname));
       if(!file.startsWith(root+path.sep))throw Error('Invalid path');
       const id=url.searchParams.get('section_id');
-      if(/^lv-tab-(card|available|editorial)-fragment$/.test(id||''))file=path.join(root,'preview','fixtures',id+'.html');
+      if(/^lv-tab-(card|available|editorial)-fragment(?:-[248])?$/.test(id||''))file=path.join(root,'preview','fixtures',id+'.html');
       if((await fs.stat(file)).isDirectory())file=path.join(file,/^lv-product-(card|compare|quick)-fragment$/.test(id||'')?id+'.html':'index.html');
       let entry=cache.get(file);
       if(!entry){const data=await fs.readFile(file),ext=path.extname(file);entry={data,ext,zip:['.css','.js','.html','.svg'].includes(ext)?gzipSync(data):null};cache.set(file,entry)}

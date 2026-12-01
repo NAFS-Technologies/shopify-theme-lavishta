@@ -390,7 +390,7 @@ const compareImagesData = {
 await savePage('comparison-photos.html', await renderSection('qa-compare-photos', compareImagesData, productContext),
   { ...productContext, nativeComparison: true }, 'Before-and-after photo controls');
 await fs.mkdir(path.join(output,'fixtures'),{recursive:true});
-for (const id of ['lv-tab-card-fragment','lv-tab-available-fragment','lv-tab-editorial-fragment']) {
+for (const id of ['lv-tab-card-fragment','lv-tab-card-fragment-4','lv-tab-card-fragment-8','lv-tab-available-fragment','lv-tab-available-fragment-4','lv-tab-available-fragment-8','lv-tab-editorial-fragment','lv-tab-editorial-fragment-2','lv-tab-editorial-fragment-4']) {
   await fs.writeFile(path.join(output,'fixtures',id+'.html'),await renderFixture(id,{...base,collection:collections.all,section:{id}}));
 }
 // Static, clearly labelled QA versions of the actual fragment section allow

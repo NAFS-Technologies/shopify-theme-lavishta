@@ -1,5 +1,6 @@
 import { facetMatches } from './lavishta-experience-model.js';
 import { campaignActive, nextCampaignDelay } from './lavishta-refinement-model.js';
+import { frameTask } from './lavishta-frame.js';
 
 class FacetSearch extends HTMLElement {
   connectedCallback() {
@@ -92,8 +93,10 @@ class CampaignBar extends HTMLElement {
     this.track = this.querySelector('[data-lv-announcement-track]');
     this.announcementSet = this.track?.firstElementChild;
     this.tickerResize?.disconnect();
+    this.tickerLayout?.cancel();
+    this.tickerLayout=frameTask(()=>this.layoutTicker());
     if (this.announcementSet && typeof ResizeObserver === 'function') {
-      this.tickerResize = new ResizeObserver(() => this.layoutTicker());
+      this.tickerResize = new ResizeObserver(this.tickerLayout);
       this.tickerResize.observe(this.track.parentElement);
       this.tickerResize.observe(this.announcementSet);
     }
@@ -117,6 +120,7 @@ class CampaignBar extends HTMLElement {
   disconnectedCallback() {
     this.controller?.abort();
     this.tickerResize?.disconnect();
+    this.tickerLayout?.cancel();
     clearTimeout(this.rotation);
     clearTimeout(this.poll);
   }
@@ -159,7 +163,9 @@ class CampaignBar extends HTMLElement {
     const width = showing ? Math.ceil(this.announcementSet.getBoundingClientRect().width) : 0;
     const viewport = this.track.parentElement.clientWidth;
     const messages = width ? this.messages.filter(message => !message.hidden) : [];
-    const count = width ? Math.ceil(viewport / width) + 1 : 0;
+    // Cap clones even for malformed/very short messages; retain enough
+    // content for ordinary viewports while bounding runaway DOM growth.
+    const count = width ? Math.min(24,Math.ceil(viewport / width) + 1) : 0;
     const same = this.tickerCount === count && messages.length === this.tickerMessages?.length &&
       messages.every((message, index) => message === this.tickerMessages[index]);
     if (!same) {

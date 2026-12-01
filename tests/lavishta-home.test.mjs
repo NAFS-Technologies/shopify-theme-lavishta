@@ -349,7 +349,7 @@ test('deferred collection markup requests only the activated tab and keeps disti
     env.click('[data-lv-tab="b"]');
     await new Promise(resolve=>setImmediate(resolve));
     assert.equal(calls.length,1);
-    assert.match(calls[0],/section_id=lv-tab-card-fragment/);
+    assert.match(calls[0],/section_id=lv-tab-card-fragment-4$/);
     assert.equal(env.document.querySelectorAll('#b article').length,1);
     assert.equal(env.document.querySelector('#b form').id,'b-purchase');
     assert.equal(env.document.querySelector('#b article button').getAttribute('form'),'b-purchase');
@@ -394,4 +394,23 @@ test('promotional cards target their tabs and load the inactive carousel only wh
     env.click('[data-lv-tab="collection-1"]');
     assert.equal(panels[1].querySelector('.lv-tab-promo'), null);
   } finally { env.close(); }
+});
+
+test('switching away cancels a tab request and reselecting retries without stale markup',async()=>{
+  const env=environment('<lv-product-tabs><div data-lv-tabs hidden><button data-lv-tab="a">A</button><button data-lv-tab="b">B</button></div><div id="a" data-lv-tab-panel="a"></div><div id="b" data-lv-tab-panel="b"><template data-lv-tab-template><div data-lv-tab-url="/collections/b" data-lv-tab-section="lv-tab-card-fragment" data-lv-tab-limit="8"></div></template></div></lv-product-tabs>');
+  const requests=[];
+  env.window.fetch=(url,{signal})=>new Promise(resolve=>requests.push({url:String(url),signal,resolve}));
+  try{
+    env.click('[data-lv-tab="b"]');env.click('[data-lv-tab="a"]');
+    assert.equal(requests[0].signal.aborted,true);
+    env.click('[data-lv-tab="b"]');assert.equal(requests.length,2);
+    requests[0].resolve({ok:true,text:async()=>'<div data-lv-tab-fragment><article>Stale</article></div>'});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(env.document.querySelector('#b [data-lv-tab-url]').getAttribute('aria-busy'),'true');
+    requests[1].resolve({ok:true,text:async()=>'<div data-lv-tab-fragment><article>Fresh</article></div>'});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.match(requests[1].url,/fragment-8$/);
+    assert.equal(env.document.querySelector('#b article').textContent,'Fresh');
+    assert.equal(env.document.querySelector('#b [aria-busy]'),null);
+  }finally{env.close()}
 });

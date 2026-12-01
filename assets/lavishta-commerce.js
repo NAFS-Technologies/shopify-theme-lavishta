@@ -11,8 +11,8 @@ const root = `${config.root || window.Shopify?.routes?.root || '/'}`.replace(/\/
 let storage;
 try { storage = window.localStorage; } catch { /* Private browsing can disable storage. */ }
 const saved = createSavedLists(storage);
-const cardCache = createFragmentCache({ aliases: fragment => [fragment.dataset.handle] });
-const compareCache = createFragmentCache({ aliases: fragment => [fragment.dataset.handle], maxEntries: 16 });
+const cardCache = createFragmentCache({ aliases: fragment => [fragment.dataset.handle],maxBytes:2*1024*1024 });
+const compareCache = createFragmentCache({ aliases: fragment => [fragment.dataset.handle], maxEntries:16,maxBytes:512*1024 });
 const previousFocus = new WeakMap();
 const quickViewSearch = new WeakMap();
 let noticeTimer;
@@ -760,7 +760,12 @@ document.querySelectorAll('dialog.lv-commerce-dialog').forEach((dialog) => {
 window.addEventListener('storage', (event) => {
   if (!event.key || event.key.startsWith(STORAGE_PREFIX)) refreshLists();
 });
-window.addEventListener('pageshow', event => { if (event.persisted) refreshLists(); });
+function invalidateProductFragments(){cardCache.clear();compareCache.clear()}
+window.addEventListener('pageshow',event=>{if(event.persisted){invalidateProductFragments();refreshLists()}});
+document.addEventListener('shopify:cart:lines-update',event=>{
+  if(event.promise)event.promise.then(invalidateProductFragments).catch(()=>{});
+  else invalidateProductFragments();
+});
 document.addEventListener('shopify:section:load', (event) => refreshControls(event.target));
 document.addEventListener('shopify:section:reorder', () => refreshControls());
 // Native filtering, pagination and variant rendering can insert fresh card controls.
