@@ -384,3 +384,20 @@ test('quick-view variant changes retain responsive image candidates', async () =
     assert.equal(image.getAttribute('sizes'),'100vw');assert.equal(image.width,900);assert.equal(image.height,1200);
   }finally{await page.dispose();}
 });
+
+test('confirmed cart updates reuse bundled sections and fetch only missing suggestions',async()=>{
+  const requests=[];
+  const page=await mount('<div data-lv-cart-recommendations="rec">Old</div><div data-lv-cart-samples="sample">Old sample</div>',{
+    fetch:async url=>{requests.push(new URL(url));return {ok:true,json:async()=>({sample:'<div data-lv-cart-samples="sample">Fresh sample</div>'})}}
+  });
+  try{
+    const event=new page.window.Event('shopify:cart:lines-update');
+    event.promise=Promise.resolve({detail:{sections:{rec:'<div data-lv-cart-recommendations="rec">Bundled picks</div>'}}});
+    page.document.dispatchEvent(event);
+    await new Promise(resolve=>setTimeout(resolve,260));
+    assert.equal(requests.length,1);
+    assert.equal(requests[0].searchParams.get('sections'),'sample');
+    assert.equal(page.document.querySelector('[data-lv-cart-recommendations]').textContent,'Bundled picks');
+    assert.equal(page.document.querySelector('[data-lv-cart-samples]').textContent,'Fresh sample');
+  }finally{await page.dispose()}
+});

@@ -1,4 +1,5 @@
 import { morph, MORPH_OPTIONS } from '@theme/morph';
+import { createFragmentCache } from './lavishta-fragment-cache.js';
 
 /**
  * A class to re-render sections using the Section Rendering API
@@ -59,11 +60,9 @@ class SectionRenderer {
    */
   #pendingRendersBySectionId = new Map();
 
-  /**
-   * The pending promises
-   * @type {Map<string, Promise<string>>}
-   */
-  #pendingPromises = new Map();
+  // Share in-flight reads, not cached values. The byte-bounded section
+  // cache above remains the sole owner of completed HTML.
+  #pendingReads = createFragmentCache({maxEntries:0});
 
   constructor() {
     // Cache only result sections where history restoration can reuse them.
@@ -71,7 +70,8 @@ class SectionRenderer {
     window.addEventListener('pageshow', event => { if (event.persisted) this.#clearCache(); });
     // Do not reuse cart-dependent HTML across confirmed commerce changes.
     if (typeof document !== 'undefined') document.addEventListener('shopify:cart:lines-update', event => {
-      event.promise?.then(() => this.#clearCache()).catch(() => {});
+      if(event.promise)event.promise.then(()=>this.#clearCache()).catch(()=>{});
+      else this.#clearCache();
     });
   }
 
@@ -183,32 +183,19 @@ class SectionRenderer {
     const sectionUrl = buildSectionRenderingURL(sectionId, url);
 
     const generation = this.#cacheGeneration;
-    const shouldSharePendingPromise = useCache && !signal;
-    const pendingKey = generation + ':' + sectionUrl;
-    let pendingPromise = shouldSharePendingPromise ? this.#pendingPromises.get(pendingKey) : undefined;
-    if (pendingPromise) return pendingPromise;
-
+    if (signal?.aborted) throw signal.reason ?? new DOMException('Aborted','AbortError');
     if (useCache) {
       const cachedHTML = this.#readCache(sectionUrl);
       if (cachedHTML !== undefined) return cachedHTML;
     }
-
-    pendingPromise = fetch(sectionUrl, { signal, ...(useCache ? {} : { cache: 'no-store' }) }).then((response) => {
-      if (!response.ok) throw new Error(`Section request failed (${response.status})`);
+    const load = requestSignal => fetch(sectionUrl, { signal:requestSignal, ...(useCache?{}:{cache:'no-store'}) }).then(response=>{
+      if(!response.ok)throw new Error(`Section request failed (${response.status})`);
       return response.text();
     });
-
-    if (shouldSharePendingPromise) {
-      pendingPromise = pendingPromise.finally(() => {
-        this.#pendingPromises.delete(pendingKey);
-      });
-
-      this.#pendingPromises.set(pendingKey, pendingPromise);
-    }
-
-    const sectionHTML = await pendingPromise;
-
-    if (useCache && !signal?.aborted && generation === this.#cacheGeneration) this.#writeCache(sectionUrl, sectionHTML);
+    const sectionHTML=useCache
+      ? await this.#pendingReads.read(generation+':'+sectionUrl,load,{signal})
+      : await load(signal);
+    if(useCache&&!signal?.aborted&&generation===this.#cacheGeneration)this.#writeCache(sectionUrl,sectionHTML);
     return sectionHTML;
   }
 

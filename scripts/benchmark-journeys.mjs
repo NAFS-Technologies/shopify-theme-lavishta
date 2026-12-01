@@ -105,7 +105,7 @@ async function coverage(browser,origin){
     await page.goto(origin+'/preview/index.html',{waitUntil:'load'});
     await page.waitForFunction(()=>document.documentElement.classList.contains('lv-commerce-ready'));
     const css=await page.coverage.stopCSSCoverage(),js=await page.coverage.stopJSCoverage();
-    const measure=entries=>entries.filter(e=>e.url.startsWith(origin+'/assets/')).map(e=>({path:new URL(e.url).pathname,source:e.text.length,used:e.ranges.reduce((s,r)=>s+r.end-r.start,0)}));
+    const measure=entries=>entries.filter(e=>e.url.startsWith(origin+'/assets/')).map(e=>({path:new URL(e.url).pathname,source:e.text?.length??0,used:e.ranges.reduce((s,r)=>s+r.end-r.start,0)}));
     return {css:measure(css),js:measure(js),note:'One fixture and state only. Not sufficient evidence to purge merchant CSS.'};
   }finally{await page.close()}
 }
