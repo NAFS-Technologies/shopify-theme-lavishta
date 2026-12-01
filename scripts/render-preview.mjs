@@ -283,7 +283,9 @@ async function savePage(filename, body, context, label) {
     shell += '<script>window.Theme={routes:{search_url:"/search",predictive_search_url:"/search/suggest"}}</script>';
     shell += await renderFixture('search-modal', context);
   }
-  const sheetNames = ['lavishta-common.bundle.css'];
+  const pageType = context.request.page_type || context.template.name;
+  const supportedRoutes = ["index","collection","product","search","cart","page"];
+  const sheetNames = [supportedRoutes.includes(pageType) && !context.request.design_mode ? 'lavishta-route-' + pageType + '.bundle.css' : 'lavishta-common.bundle.css'];
   if (['page', 'product'].includes(context.template.name)) sheetNames.push('lavishta-purevea-discovery.css');
   if (context.template.name === 'page') sheetNames.push('lavishta-purevea-support.css', 'lavishta-purevea-native.css');
   if (context.template.name === 'index') sheetNames.push('lavishta-editorial-home.css');

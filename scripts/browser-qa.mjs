@@ -114,7 +114,7 @@ try{
     const bundled=await snapshot();
     await page.screenshot({path:path.join(output,'parity-'+name+'-'+width+'-bundle.png'),animations:'disabled'});
     await page.evaluate(async ({commonStyles,commonBundle})=>{
-     const original=document.querySelector('link[href="/assets/'+commonBundle+'"]');
+     const original=[...document.querySelectorAll('link[rel="stylesheet"]')].find(link=>/\/assets\/lavishta-(?:common|route-[a-z-]+)\.bundle\.css$/.test(link.getAttribute('href')));
      if(!original)throw new Error('Missing common bundle');
      await Promise.all(commonStyles.map(name=>new Promise((resolve,reject)=>{
       const link=document.createElement('link');link.rel='stylesheet';link.href='/assets/'+name;
