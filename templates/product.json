@@ -423,6 +423,7 @@
           "settings": {
             "heading": "Korean centella asiatica",
             "image": "shopify://shop_images/117e540c-Purito-Seoul-Spot-Patch-51-Patches-700x700-1.webp",
+            "preserve_artwork": true,
             "description": "The formula contains extract from Korean centella asiatica."
           }
         },

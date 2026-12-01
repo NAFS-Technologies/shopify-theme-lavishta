@@ -10,7 +10,7 @@
   {% if section.settings.product.id == product.id %}
     {% for block in section.blocks %}
       {% if block.settings.heading != blank and block.settings.image != blank %}
-        {% render 'lv-ingredient-feature-slide', heading: block.settings.heading, image: block.settings.image, description: block.settings.description, editor_attributes: block.shopify_attributes %}
+        {% render 'lv-ingredient-feature-slide', heading: block.settings.heading, image: block.settings.image, description: block.settings.description, preserve_artwork: block.settings.preserve_artwork, editor_attributes: block.shopify_attributes %}
         {% assign slide_count = slide_count | plus: 1 %}
       {% endif %}
     {% endfor %}
@@ -126,8 +126,8 @@
     background: var(--lv-pink-soft, #fbf2f5);
   }
 
-  .lv-product-ingredients__photo { overflow: hidden; }
-  .lv-product-ingredients__photo { aspect-ratio: 1.28; }
+  .lv-product-ingredients__photo { overflow: hidden; aspect-ratio: 1.28; }
+  .lv-product-ingredients__photo--artwork { background: var(--lv-store-paper, #f4f1f2); }
 
   .lv-product-ingredients__photo img {
     display: block;
@@ -135,6 +135,8 @@
     block-size: 100%;
     object-fit: cover;
   }
+
+  .lv-product-ingredients__photo--artwork img { object-fit: contain; }
 
   .lv-product-ingredients__copy { padding: clamp(16px, 2vw, 25px); }
 
@@ -147,7 +149,7 @@
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     html:not(.shopify-design-mode) body[data-lv-motion='true'] .lv-product-ingredients__photo img { transition: transform 450ms ease; }
-    html:not(.shopify-design-mode) body[data-lv-motion='true'] .lv-product-ingredients__card:hover img { transform: scale(1.04); }
+    html:not(.shopify-design-mode) body[data-lv-motion='true'] .lv-product-ingredients__card:hover .lv-product-ingredients__photo:not(.lv-product-ingredients__photo--artwork) img { transform: scale(1.04); }
   }
 
   @media (min-width: 750px) {
@@ -175,6 +177,7 @@
     "settings": [
       { "type": "text", "id": "heading", "label": "Ingredient name" },
       { "type": "image_picker", "id": "image", "label": "Ingredient photo" },
+      { "type": "checkbox", "id": "preserve_artwork", "label": "Show the full artwork", "default": false },
       { "type": "textarea", "id": "description", "label": "Approved description" }
     ]
   }],
