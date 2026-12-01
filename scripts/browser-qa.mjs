@@ -20,7 +20,19 @@ const server=createServer(async(req,res)=>{
    file=path.join(file,/^lv-product-(card|compare|quick)-fragment$/.test(id||'')?id+'.html':'index.html');
   }
   res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
-  res.end(await fs.readFile(file));
+  if(url.searchParams.get('lv-style-reference')==='original'&&path.extname(file)==='.html'){
+   // Fresh navigation, rather than injecting live sheets into an upgraded
+   // document. A live sheet swap can disturb native disclosure/layout state.
+   const html=await fs.readFile(file,'utf8');
+   let inserted=false;
+   const replaced=html.replace(/<link rel="stylesheet" href="\/assets\/lavishta-shared-\d+\.css">/g,()=>{
+    if(inserted)return '';
+    inserted=true;
+    return commonStyles.map(name=>'<link rel="stylesheet" href="/assets/'+name+'">').join('');
+   });
+   if(!inserted)throw Error('Missing generated stylesheet references');
+   res.end(replaced);
+  }else res.end(await fs.readFile(file));
  }catch{res.writeHead(404);res.end()}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -138,19 +150,12 @@ try{
       return [el.tagName,...['x','y','width','height'].map(k=>Math.round(rect[k]*100)/100),...props.map(key=>style[key])];
      });
     });
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const bundled=await snapshot();
     await page.screenshot({path:path.join(output,'parity-'+name+'-'+width+'-bundle.png'),animations:'disabled'});
-    await page.evaluate(async ({commonStyles,commonBundle})=>{
-     const shared=[...document.querySelectorAll('link[rel="stylesheet"]')].filter(link=>/\/assets\/lavishta-shared-\d+\.css$/.test(link.getAttribute('href')));
-     const original=shared[0];
-     if(!original)throw new Error('Missing shared CSS');
-     await Promise.all(commonStyles.map(name=>new Promise((resolve,reject)=>{
-      const link=document.createElement('link');link.rel='stylesheet';link.href='/assets/'+name;
-      link.onload=resolve;link.onerror=reject;original.before(link);
-     })));
-     shared.forEach(link=>link.remove());
-     await document.fonts.ready;
-    },{commonStyles,commonBundle});
+    await page.goto(origin+'/preview/'+name+'.html?lv-style-reference=original',{waitUntil:'load'});
+    await page.waitForFunction(()=>document.documentElement.classList.contains('lv-commerce-ready'));
+    await page.evaluate(()=>document.fonts.ready);
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     assert.deepEqual(await snapshot(),bundled,name+' '+width+' computed visual parity');
     await page.screenshot({path:path.join(output,'parity-'+name+'-'+width+'-original.png'),animations:'disabled'});
