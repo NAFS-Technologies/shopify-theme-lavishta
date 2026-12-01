@@ -20,10 +20,20 @@
     {%- render 'meta-tags' -%}
     {%- render 'stylesheets' -%}
     {%- render 'card-hover-effect-styles' -%}
-    {%- render 'scripts' -%}
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
-    {{ 'lavishta-common.bundle.css' | asset_url | stylesheet_tag }}
+    {%- assign lv_common_bundle = 'lavishta-common.bundle.css' -%}
+    {%- unless request.design_mode -%}
+      {%- case request.page_type -%}
+        {%- when 'index' -%}{%- assign lv_common_bundle = 'lavishta-route-index.bundle.css' -%}
+        {%- when 'collection' -%}{%- assign lv_common_bundle = 'lavishta-route-collection.bundle.css' -%}
+        {%- when 'product' -%}{%- assign lv_common_bundle = 'lavishta-route-product.bundle.css' -%}
+        {%- when 'search' -%}{%- assign lv_common_bundle = 'lavishta-route-search.bundle.css' -%}
+        {%- when 'cart' -%}{%- assign lv_common_bundle = 'lavishta-route-cart.bundle.css' -%}
+        {%- when 'page' -%}{%- assign lv_common_bundle = 'lavishta-route-page.bundle.css' -%}
+      {%- endcase -%}
+    {%- endunless -%}
+    {{ lv_common_bundle | asset_url | stylesheet_tag }}
     {% if request.page_type == 'page' or request.page_type == 'product' or request.design_mode %}
       {{ 'lavishta-purevea-discovery.css' | asset_url | stylesheet_tag }}
     {% endif %}
@@ -51,6 +61,8 @@
       {{ 'lavishta-editorial-lookbook.css' | asset_url | stylesheet_tag }}
     {% endif %}
     {{ 'lavishta-purevea-motion.css' | asset_url | stylesheet_tag }}
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ 'lv-instrument-sans.woff2' | asset_url }}" fetchpriority="low">
+    {%- render 'scripts' -%}
     {% style %}:root { --lv-accent: {{ settings.lv_accent | default: '#D90063' }}; }{% endstyle %}
     <script src="{{ 'lavishta.js' | asset_url }}" type="module"></script>
     {% if request.design_mode %}<script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>{% endif %}

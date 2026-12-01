@@ -62,6 +62,7 @@
         aria-labelledby="HomeCollectionTab-{{ section.id }}-{{ block.id }}"
         {{ block.shopify_attributes }}
       >
+        {% unless forloop.first or request.design_mode %}<template data-lv-tab-template>{% endunless %}
         <div class="lv-home-collection-tabs__photo">
           {%- if tab_image != blank -%}
             {{
@@ -126,6 +127,10 @@
             </a>
           {%- endif -%}
         </div>
+        {% unless forloop.first or request.design_mode %}
+          </template>
+          <a data-lv-tab-fallback class="lv-text-link" href="{{ tab_collection.url }}">{{ tab_heading | escape }}</a>
+        {% endunless %}
       </div>
     {%- endfor -%}
   </lv-product-tabs>

@@ -38,9 +38,17 @@ export class ZoomDialog extends Component {
   #openedIndex = 0;
   #returnFocus;
   #swipeStart;
+  #initialized = false;
 
   connectedCallback() {
+    if (this.querySelector(':scope > template[data-lv-viewer-template]')) return;
+    this.#initialize();
+  }
+
+  #initialize() {
+    if (this.#initialized) return;
     super.connectedCallback();
+    this.#initialized = true;
     this.#listeners = new AbortController();
     const { signal } = this.#listeners;
     const { dialog, viewerStage } = this.refs;
@@ -58,9 +66,17 @@ export class ZoomDialog extends Component {
   }
 
   disconnectedCallback() {
+    if (!this.#initialized) return;
     super.disconnectedCallback();
     unlockScroll(this.refs.dialog);
     this.#listeners?.abort();
+    this.#initialized = false;
+  }
+
+  #ensureViewer() {
+    const template = this.querySelector(':scope > template[data-lv-viewer-template]');
+    if (template) template.replaceWith(template.content);
+    this.#initialize();
   }
 
   /**
@@ -83,6 +99,7 @@ export class ZoomDialog extends Component {
     const origin = event.composedPath()[0];
     if (origin instanceof Element && origin.closest('lv-inline-zoom')) return;
     event.preventDefault();
+    this.#ensureViewer();
 
     const { dialog, media, thumbnails } = this.refs;
     const targetImage = media[index];

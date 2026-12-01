@@ -283,7 +283,9 @@ async function savePage(filename, body, context, label) {
     shell += '<script>window.Theme={routes:{search_url:"/search",predictive_search_url:"/search/suggest"}}</script>';
     shell += await renderFixture('search-modal', context);
   }
-  const sheetNames = ['lavishta-common.bundle.css'];
+  const pageType = context.request.page_type || context.template.name;
+  const supportedRoutes = ["index","collection","product","search","cart","page"];
+  const sheetNames = [supportedRoutes.includes(pageType) && !context.request.design_mode ? 'lavishta-route-' + pageType + '.bundle.css' : 'lavishta-common.bundle.css'];
   if (['page', 'product'].includes(context.template.name)) sheetNames.push('lavishta-purevea-discovery.css');
   if (context.template.name === 'page') sheetNames.push('lavishta-purevea-support.css', 'lavishta-purevea-native.css');
   if (context.template.name === 'index') sheetNames.push('lavishta-editorial-home.css');
@@ -293,11 +295,12 @@ async function savePage(filename, body, context, label) {
   if (context.template.suffix === 'lookbook') sheetNames.push('lavishta-editorial-lookbook.css');
   sheetNames.push('lavishta-purevea-motion.css');
   const styles = sheetNames.map((name) => `<link rel="stylesheet" href="/assets/${name}">`).join('');
-  const document = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lavishta QA — ${escape(label)}</title><link rel="stylesheet" href="/assets/base.css">${variables}<link rel="stylesheet" href="/preview/native-styles.css">${styles}${qaCSS}<script type="importmap">${JSON.stringify({imports})}</script></head><body class="lv-theme lv-retail lv-v6 lv-purevea${context.settings.lv_mobile_navigation ? ' lv-has-mobile-bar' : ''} page-width-normal" data-lv-page="${context.template.name}" data-lv-rail-navigation="true" data-lv-motion="false" data-lv-spacing="balanced"><div class="qa-banner">LOCAL QA FIXTURE · ${escape(label)} · sample products and prices, no live checkout<a href="/preview/index.html">Home</a><a href="/preview/empty.html">Empty</a><a href="/preview/product-fixture.html">Product</a><a href="/preview/brands.html">Brands</a></div><div class="page-wrapper">${html}</div>${shell}${['lavishta.js','lavishta-home.js','lavishta-commerce.js','lavishta-beauty.js','lavishta-refinement.js','lavishta-experience.js','lavishta-premium.js','lavishta-retail.js','lavishta-pages.js','lavishta-support.js','lavishta-side-menu.js','lavishta-mobile.js','lavishta-catalog-return.js'].map((name) => `<script type="module" src="/assets/${name}"></script>`).join('')}<script>window.Shopify={routes:{root:'/'},designMode:false};document.querySelector('#header-component')?.setAttribute('data-menu-style',matchMedia('(pointer:coarse)').matches?'drawer':'menu');document.addEventListener('submit',e=>{if(e.target.matches('[data-qa-form]')){e.preventDefault();alert('Local QA fixture: no order or subscription was submitted.')}});</script></body></html>`;
+  const document = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lavishta QA — ${escape(label)}</title><link rel="stylesheet" href="/assets/base.css">${variables}<link rel="stylesheet" href="/preview/native-styles.css">${styles}${qaCSS}<script type="importmap">${JSON.stringify({imports})}</script></head><body class="lv-theme lv-retail lv-v6 lv-purevea${context.settings.lv_mobile_navigation ? ' lv-has-mobile-bar' : ''} page-width-normal" data-lv-page="${context.template.name}" data-lv-rail-navigation="true" data-lv-motion="${context.motionEnabled?'true':'false'}" data-lv-spacing="balanced"><div class="qa-banner">LOCAL QA FIXTURE · ${escape(label)} · sample products and prices, no live checkout<a href="/preview/index.html">Home</a><a href="/preview/empty.html">Empty</a><a href="/preview/product-fixture.html">Product</a><a href="/preview/brands.html">Brands</a></div><div class="page-wrapper">${html}</div>${shell}${['lavishta.js','lavishta-home.js','lavishta-commerce.js','lavishta-beauty.js','lavishta-refinement.js','lavishta-experience.js',...(html.includes('<lv-routine-flow')||html.includes('<lv-discovery-finder')?['lavishta-discovery.js']:[]),'lavishta-premium.js','lavishta-retail.js','lavishta-pages.js','lavishta-support.js','lavishta-side-menu.js','lavishta-mobile.js','lavishta-catalog-return.js'].map((name) => `<script type="module" src="/assets/${name}"></script>`).join('')}<script>window.Shopify={routes:{root:'/'},designMode:false};document.querySelector('#header-component')?.setAttribute('data-menu-style',matchMedia('(pointer:coarse)').matches?'drawer':'menu');document.addEventListener('submit',e=>{if(e.target.matches('[data-qa-form]')){e.preventDefault();alert('Local QA fixture: no order or subscription was submitted.')}});</script></body></html>`;
   await fs.writeFile(path.join(output, filename), document);
 }
 
 await savePage('index.html', await renderTemplate('templates/index.json', base), base, 'V6 retail catalog layout');
+await savePage('index-motion.html', await renderTemplate('templates/index.json', base), {...base,motionEnabled:true}, 'Motion-enabled local performance fixture');
 // The default has three published campaigns. Keep the full optional carousel and bottom navigation regression fixtures.
 const barContext={...base,settings:{...settings,lv_mobile_navigation:true}};
 await savePage('mobile-bar.html',await renderTemplate('templates/index.json',barContext),barContext,'Optional bottom navigation');
@@ -333,8 +336,10 @@ await savePage('comparison-photos.html', await renderSection('qa-compare-photos'
 for (const product of products) {
   const destination = path.join(output, 'products', product.handle);
   await fs.mkdir(destination, { recursive: true });
-  const html = await renderFixture('lv-product-fragment', { ...productContext, product, closest: { product }, section: { id: 'lv-product-fragment' } });
-  await fs.writeFile(path.join(destination, 'index.html'), html);
+  for (const id of ['lv-product-fragment','lv-product-card-fragment','lv-product-compare-fragment','lv-product-quick-fragment']) {
+    const html = await renderFixture(id, { ...productContext, product, closest: { product }, section: { id } });
+    await fs.writeFile(path.join(destination, id === 'lv-product-fragment' ? 'index.html' : id + '.html'), html);
+  }
 }
 for (const name of ['brands', 'store', 'faq', 'ingredients', 'about','beauty-finder','beauty-sets','budget','campaign','compare','gifts','ingredient-detail','lookbook','minis','rankings','routine','shade-finder','wishlist','contact','account-hub']) {
   const context = { ...base, template: { name: 'page', suffix: name }, request: { ...base.request, page_type: 'page' }, page: { title: name, content: '' } };

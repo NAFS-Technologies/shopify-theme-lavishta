@@ -32,3 +32,21 @@ export function campaignSeen(value, frequency, now) {
   const seenAt = Number(value);
   return Number.isFinite(seenAt) && seenAt > 0 && (now < seenAt || now - seenAt < 86400000);
 }
+
+/** Return the next actual eligibility transition, or null if no timer is needed.
+ * Cap delays for the platform's signed 32-bit timeout range.
+ */
+export function nextCampaignDelay(windows, now) {
+  if (!Number.isFinite(now)) return null;
+  let next = Infinity;
+  for (const { start, end } of windows) {
+    const starts = start ? campaignDeadline(start) : null;
+    const ends = end ? campaignDeadline(end) : null;
+    if ((start && starts === null) || (end && ends === null) ||
+        (starts !== null && ends !== null && ends <= starts)) continue;
+    for (const boundary of [starts, ends]) {
+      if (boundary !== null && boundary > now) next = Math.min(next, boundary);
+    }
+  }
+  return Number.isFinite(next) ? Math.max(1, Math.min(2_147_483_647, next - now)) : null;
+}

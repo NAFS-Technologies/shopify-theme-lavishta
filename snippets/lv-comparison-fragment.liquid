@@ -1,0 +1,22 @@
+{% doc %}
+  Renders the comparison-only product markup for storefront fragment requests.
+{% enddoc %}
+    <template data-lv-comparison>
+      {% if request.locale.iso_code == 'bn' %}{% assign unspecified = 'উল্লেখ নেই' %}{% assign see_options = 'পণ্যের অপশন দেখুন' %}{% else %}{% assign unspecified = 'Not specified' %}{% assign see_options = 'See product options' %}{% endif %}
+      <div data-lv-product-heading>
+        <a href="{{ product.url }}" class="lv-comparison-product">
+          {%- if product.featured_image -%}{{ product.featured_image | image_url: width: 360 | image_tag: loading: 'lazy', widths: '180, 360', sizes: '180px', class: 'lv-comparison-product__image' }}{%- endif -%}
+          <span>{{ product.title | escape }}</span>
+        </a>
+        <button type="button" class="lv-text-button" data-lv-compare="{{ product.handle | escape }}" aria-pressed="true" aria-label="{% if request.locale.iso_code == 'bn' %}তুলনার তালিকা থেকে সরান{% else %}Remove from comparison{% endif %}: {{ product.title | escape }}">{{ 'actions.remove' | t }}</button>
+      </div>
+      <span data-lv-field="Brand">{{ product.vendor | default: unspecified | escape }}</span>
+      <span data-lv-field="Price">{% if product.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}{{ product.price | money }}</span>
+      <span data-lv-field="Category">{{ product.type | default: unspecified | escape }}</span>
+      <span data-lv-field="Skin types">{{ product.metafields.lavishta.skin_types.value | join: ', ' | default: unspecified | escape }}</span>
+      <span data-lv-field="Concerns">{{ product.metafields.lavishta.concerns.value | join: ', ' | default: unspecified | escape }}</span>
+      <span data-lv-field="Key ingredients">{{ product.metafields.lavishta.key_ingredients.value | join: ', ' | default: unspecified | escape }}</span>
+      <span data-lv-field="Texture">{{ product.metafields.lavishta.texture.value | default: unspecified | escape }}</span>
+      <span data-lv-field="Size">{{ product.metafields.lavishta.volume.value | default: see_options | escape }}</span>
+      <span data-lv-field="Availability">{% if product.available %}{% if request.locale.iso_code == 'bn' %}স্টকে আছে{% else %}Available{% endif %}{% else %}{{ 'lavishta.shopping.sold_out' | t }}{% endif %}</span>
+    </template>

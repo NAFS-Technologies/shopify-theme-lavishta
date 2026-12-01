@@ -657,6 +657,7 @@
         ref="zoomDialogComponent"
         id="zoom-dialog-{{ block_id }}"
       >
+        {% if full_product_page and request.design_mode == false %}<template data-lv-viewer-template>{% endif %}
         <dialog
           class="dialog-zoomed-gallery__dialog{% if full_product_page %} lv-gallery-viewer{% endif %}"
           ref="dialog"
@@ -800,6 +801,7 @@
             {%- endfor -%}
           </ul>
         </dialog>
+        {% if full_product_page and request.design_mode == false %}</template>{% endif %}
       </zoom-dialog>
     {%- endif -%}
 

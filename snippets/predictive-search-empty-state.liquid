@@ -5,6 +5,7 @@
   @param {string} products_test_id - Test ID to distinguish discovery from live results.
   @param {string} [result_id] - Instance-specific ID for the initial results.
   @param {boolean} [load_empty_state] - Whether to render the configured collection.
+  @param {boolean} [defer_products] - Keep discovery products inert until the search surface opens.
 {% enddoc %}
 
 <div
@@ -22,6 +23,7 @@
         endif
       %}
       {% if collection.products.size > 0 %}
+        {% if defer_products %}<template data-lv-search-idle-template>{% endif %}
         {% render 'predictive-search-products-list',
           products_test_id: products_test_id,
           title: title,
@@ -29,6 +31,7 @@
           product_controls: true,
           limit: 4
         %}
+        {% if defer_products %}</template>{% endif %}
       {% endif %}
     </div>
   {% endif %}

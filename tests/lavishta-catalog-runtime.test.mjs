@@ -167,3 +167,15 @@ test('facet updates preserve search type, native option values and in-drawer foc
     window.close();
   }
 });
+
+test('native section reads have an LRU bound and explicit fresh requests bypass cache', async () => {
+  let attempts = 0;
+  await withGlobals({window:{addEventListener(){}},fetch:async()=>new Response('response '+(++attempts))},async()=>{
+    const {sectionRenderer}=await loadAsset('section-renderer',{'@theme/morph':dataURL('export const MORPH_OPTIONS={}; export function morph(){}')});
+    const url=i=>new URL('https://lavishta.test/collections/all?page='+i);
+    for(let i=0;i<33;i++) await sectionRenderer.getSectionHTML('fixture',true,url(i));
+    assert.equal(await sectionRenderer.getSectionHTML('fixture',true,url(0)),'response 34');
+    assert.equal(await sectionRenderer.getSectionHTML('fixture',false,url(32)),'response 35');
+    assert.equal(await sectionRenderer.getSectionHTML('fixture',true,url(32)),'response 33');
+  });
+});

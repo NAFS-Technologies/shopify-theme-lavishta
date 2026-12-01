@@ -34,7 +34,9 @@ async function mount(markup = '', options = {}) {
   // Keep the actual runtime and model. Only Horizon's shared scroll owner dependency is isolated.
   const utilityURL = `data:text/javascript,${encodeURIComponent('export const lockScroll = owner => globalThis.__lvLocks.add(owner); export const unlockScroll = owner => globalThis.__lvLocks.delete(owner);')}`;
   source = source.replace("'@theme/utilities'", JSON.stringify(utilityURL));
-  await import(`data:text/javascript;base64,${Buffer.from(`${source}\n// runtime case ${++caseNumber}`).toString('base64')}`);
+  source = source.replace("'./lavishta-bundle.js'", JSON.stringify(new URL('../assets/lavishta-bundle.js', import.meta.url).href));
+  const runtime = await import(`data:text/javascript;base64,${Buffer.from(`${source}\n// runtime case ${++caseNumber}`).toString('base64')}`);
+  await runtime.initialBundleReady;
   await tick();
   return {
     window: dom.window,
@@ -260,7 +262,7 @@ test('localized product redirects keep saved products and canonical button state
   });
   try {
     await tick();
-    assert.match(urls[0], /^https:\/\/lavishta\.test\/bn\/products\/original-serum\?section_id=lv-product-fragment$/);
+    assert.match(urls[0], /^https:\/\/lavishta\.test\/bn\/products\/original-serum\?section_id=lv-product-card-fragment$/);
     assert.equal(page.document.querySelector('[data-lv-save]').getAttribute('aria-pressed'), 'true');
     assert.equal(page.document.querySelector('article a').pathname, '/bn/products/localized-serum');
     assert.deepEqual(JSON.parse(page.window.localStorage.getItem('lavishta:v1:wishlist')), ['localized-serum']);
@@ -288,7 +290,7 @@ test('quick view fetches fresh localized product data, updates variant quantity 
     assert.equal(navigations, 0);
     assert.equal(dialog.open, true);
     assert.equal(globalThis.__lvLocks.has(dialog), true);
-    assert.equal(requests[0], 'https://lavishta.test/bn/products/serum?section_id=lv-product-fragment');
+    assert.equal(requests[0], 'https://lavishta.test/bn/products/serum?section_id=lv-product-quick-fragment');
     const select = dialog.querySelector('select');
     const quantity = dialog.querySelector('input');
     assert.equal(dialog.querySelector('label').htmlFor, select.id);
@@ -368,4 +370,17 @@ test('confirmed cart updates batch read-only suggestion sections into one reques
     assert.equal(page.document.querySelector('[data-lv-cart-recommendations]').textContent, 'New picks');
     assert.equal(page.document.querySelector('[data-lv-cart-samples]').textContent, 'New samples');
   } finally { await page.dispose(); }
+});
+
+test('quick-view variant changes retain responsive image candidates', async () => {
+  const fragment=quickFragment.replace('<p data-lv-quick-price>100</p>','<img class="lv-quick-image" src="/small.jpg" srcset="/small-200.jpg 200w, /small.jpg 900w" sizes="100vw"><p data-lv-quick-price>100</p>').replace('data-price="100"','data-image="/small.jpg" data-price="100"').replace('data-price="250"','data-image="/large.jpg" data-image-srcset="/large-200.jpg 200w, /large.jpg 900w" data-image-width="900" data-image-height="1200" data-price="250"');
+  const page=await mount(quickMarkup,{fetch:async()=>({ok:true,text:async()=>fragment})});
+  try{
+    page.document.querySelector('[data-lv-quick-view]').click();await tick();
+    const image=page.document.querySelector('.lv-quick-image');
+    assert.match(image.srcset,/small-200/);
+    const select=page.document.querySelector('[data-lv-quick-variant]');select.value='43';select.dispatchEvent(new page.window.Event('change',{bubbles:true}));
+    assert.equal(image.srcset,'/large-200.jpg 200w, /large.jpg 900w');
+    assert.equal(image.getAttribute('sizes'),'100vw');assert.equal(image.width,900);assert.equal(image.height,1200);
+  }finally{await page.dispose();}
 });

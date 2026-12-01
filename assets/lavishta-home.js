@@ -261,7 +261,17 @@ class LavishtaProductTabs extends HTMLElement {
     if (changed) this.setAttribute('data-lv-tab-changed', '');
     this.activeTab = current;
     this.tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1; });
-    this.panels.forEach((panel) => { panel.hidden = panel.dataset.lvTabPanel !== current.dataset.lvTab; });
+    this.panels.forEach((panel) => {
+      const active = panel.dataset.lvTabPanel === current.dataset.lvTab;
+      if (active) {
+        const deferred = panel.querySelector(':scope > template[data-lv-tab-template]');
+        if (deferred) {
+          deferred.replaceWith(deferred.content);
+          panel.querySelector('[data-lv-tab-fallback]')?.remove();
+        }
+      }
+      panel.hidden = !active;
+    });
     if (changed) this.dispatchEvent(new Event('lv:tab-change', { bubbles: true }));
   }
 }

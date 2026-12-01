@@ -14,7 +14,10 @@ const server=createServer(async(req,res)=>{
   if(req.method!=='GET'||!/^\/(assets|preview)\//.test(url.pathname)){res.writeHead(404);res.end();return}
   let file=path.resolve(root,'.'+decodeURIComponent(url.pathname));
   if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return}
-  if((await fs.stat(file)).isDirectory())file=path.join(file,'index.html');
+  if((await fs.stat(file)).isDirectory()){
+   const id=url.searchParams.get('section_id');
+   file=path.join(file,/^lv-product-(card|compare|quick)-fragment$/.test(id||'')?id+'.html':'index.html');
+  }
   res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
   res.end(await fs.readFile(file));
  }catch{res.writeHead(404);res.end()}
@@ -22,11 +25,24 @@ const server=createServer(async(req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 let browser;
-const report={scope:'Local Liquid fixtures and browser device emulation; not live Shopify, physical devices, checkout or performance certification',pages:[],interactions:[],deviceChecks:[],failures:[]};
+const report={scope:'Local Liquid fixtures and browser device emulation; not live Shopify, physical devices, checkout or performance certification',pages:[],interactions:[],deviceChecks:[],performance:[],failures:[]};
 try{
  browser=await chromium.launch({headless:true});
  const context=await browser.newContext({reducedMotion:'reduce'});
  await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+ await context.addInitScript(()=>{
+  window.lvPerformance={longTasks:[],lcp:0,cls:0};
+  if(typeof PerformanceObserver!=='function')return;
+  for(const type of ['longtask','largest-contentful-paint','layout-shift']){
+   try{new PerformanceObserver(list=>{
+    for(const entry of list.getEntries()){
+     if(type==='longtask')window.lvPerformance.longTasks.push(entry.duration);
+     if(type==='largest-contentful-paint')window.lvPerformance.lcp=entry.startTime;
+     if(type==='layout-shift'&&!entry.hadRecentInput)window.lvPerformance.cls+=entry.value;
+    }
+   }).observe({type,buffered:true})}catch{}
+  }
+ });
  const page=await context.newPage();
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  const axePath=path.join(root,'node_modules','axe-core','axe.min.js');
@@ -73,6 +89,19 @@ try{
   if(dimensions.documentWidth>dimensions.viewport+2)report.failures.push(name+' '+width+': document overflow '+(dimensions.documentWidth-dimensions.viewport)+'px '+JSON.stringify({elements:dimensions.overflowElements,sources:dimensions.overflowSources}));
   if(missingNames)report.failures.push(name+' '+width+': '+missingNames+' unnamed visible controls');
   if(errors.length)report.failures.push(name+' '+width+': '+errors.join('; '));
+  if(accessibility.length)report.failures.push(name+' '+width+': automated accessibility violations '+JSON.stringify(accessibility));
+  if([390,1440].includes(width)&&['index','product-fixture','collection','cart','search'].includes(name)){
+   const sample=await page.evaluate(()=>{
+    const navigation=performance.getEntriesByType('navigation')[0];
+    const assets=performance.getEntriesByType('resource').filter(entry=>entry.name.includes('/assets/'));
+    const grouped={};
+    for(const entry of assets){const type=new URL(entry.name).pathname.split('.').at(-1);const value=grouped[type]??={requests:0,transfer:0,decoded:0};value.requests++;value.transfer+=entry.transferSize;value.decoded+=entry.decodedBodySize}
+    const observations=window.lvPerformance||{longTasks:[],lcp:0,cls:0};
+    return {domNodes:document.querySelectorAll('*').length,assets:grouped,ttfb:navigation?.responseStart??null,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime??null,lcp:observations.lcp,cls:observations.cls,longTaskCount:observations.longTasks.length,longTaskMs:observations.longTasks.reduce((a,b)=>a+b,0)};
+   });
+   report.performance.push({name,width,mode:'local-fixture',...sample});
+   if(sample.domNodes>8000)report.failures.push(name+' '+width+': fixture DOM budget exceeded');
+  }
  }
  for(const width of [360,390,768,1440,1920])await record('index',width);
  for(const name of ['empty','product-fixture','brands','faq','ingredients','store','about','offers','cart','collection','search','beauty-finder','beauty-sets','budget','campaign','compare','gifts','ingredient-detail','minis','rankings','routine','shade-finder','wishlist','contact','account-hub','cart-empty','collection-brand','collection-ingredient','search-overlay'])for(const width of [390,1440])await record(name,width);
@@ -97,7 +126,7 @@ try{
   for(let i=0;i<rules.original.length;i++) assert.equal(compactCss(rules.bundle[i]),compactCss(rules.original[i]),'CSSOM rule '+i);
  });
  await interaction('Original and bundled CSS preserve mobile and desktop layout',async()=>{
-  for(const name of ['index','product-fixture','collection','cart','search']){
+  for(const name of ['index','product-fixture','collection','cart','search','account-hub','faq','lookbook']){
    for(const width of [390,1440]){
     await open(name,width,width<750?844:900);
     await page.evaluate(()=>document.fonts.ready);
@@ -111,7 +140,7 @@ try{
     const bundled=await snapshot();
     await page.screenshot({path:path.join(output,'parity-'+name+'-'+width+'-bundle.png'),animations:'disabled'});
     await page.evaluate(async ({commonStyles,commonBundle})=>{
-     const original=document.querySelector('link[href="/assets/'+commonBundle+'"]');
+     const original=[...document.querySelectorAll('link[rel="stylesheet"]')].find(link=>/\/assets\/lavishta-(?:common|route-[a-z-]+)\.bundle\.css$/.test(link.getAttribute('href')));
      if(!original)throw new Error('Missing common bundle');
      await Promise.all(commonStyles.map(name=>new Promise((resolve,reject)=>{
       const link=document.createElement('link');link.rel='stylesheet';link.href='/assets/'+name;
@@ -125,6 +154,42 @@ try{
     await page.screenshot({path:path.join(output,'parity-'+name+'-'+width+'-original.png'),animations:'disabled'});
    }
   }
+ });
+ await interaction('Inactive homepage tabs materialize their real cards on activation',async()=>{
+  await open('index',390);
+  const pending=page.locator('[data-lv-tab-panel][hidden]').filter({has:page.locator('template[data-lv-tab-template]')}).first();
+  // Locators re-resolve on each action. Keep the panel's stable ID rather
+  // than querying the first hidden panel again after activating it.
+  assert.ok(await pending.count(),'Fixture must contain an inactive deferred panel');
+  const id=await pending.getAttribute('id');
+  assert.ok(id,'Deferred panel must have an accessible control relationship');
+  const panel=page.locator('[id="'+id+'"]');
+  const control=page.locator('[aria-controls="'+id+'"]');
+  assert.equal(await panel.locator('.lv-card,.lv-home-collection-tabs__product').count(),0);
+  assert.equal(await panel.locator('template[data-lv-tab-template]').count(),1);
+  await control.click();
+  await panel.waitFor({state:'visible'});
+  assert.equal(await panel.locator('template[data-lv-tab-template]').count(),0);
+  assert.equal(await control.getAttribute('aria-selected'),'true');
+  assert.ok(await panel.locator('.lv-card,.lv-home-collection-tabs__product').count()>0,'Deferred fixture products must render on activation');
+ });
+ await interaction('Throttled mobile fixture retains motion and interaction responsiveness',async()=>{
+  const slow=await browser.newContext({...devices['Pixel 7'],reducedMotion:'no-preference'});
+  try{
+   await slow.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+   const mobile=await slow.newPage();const errors=[];mobile.on('pageerror',error=>errors.push(error.message));
+   const session=await slow.newCDPSession(mobile);
+   await session.send('Emulation.setCPUThrottlingRate',{rate:4});
+   await session.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:100000});
+   await mobile.goto(origin+'/preview/index-motion.html',{waitUntil:'load',timeout:90000});
+   await mobile.waitForFunction(()=>document.documentElement.classList.contains('lv-commerce-ready'));
+   assert.equal(await mobile.locator('body').getAttribute('data-lv-motion'),'true');
+   const button=mobile.locator('[data-lv-hero-next]:visible').first();
+   if(await button.count()){await button.click();await mobile.waitForFunction(()=>[...document.querySelectorAll('[data-lv-hero-go]')].some((el,i)=>i>0&&el.getAttribute('aria-pressed')==='true'))}
+   assert.deepEqual(errors,[]);
+   const sample=await mobile.evaluate(()=>({domNodes:document.querySelectorAll('*').length,loadMs:performance.getEntriesByType('navigation')[0]?.loadEventEnd??null,assets:performance.getEntriesByType('resource').filter(e=>e.name.includes('/assets/')).length}));
+   report.performance.push({name:'index-motion',width:await mobile.evaluate(()=>innerWidth),mode:'local-fixture-4x-cpu-slow-network',...sample});
+  }finally{await slow.close()}
  });
  await interaction('Lookbook split cover, product mosaic and featured quick view',async()=>{
   await open('lookbook',1440,960);
@@ -750,5 +815,5 @@ try{
  }
 }catch(error){report.failures.push(error.stack||error.message)}
 finally{await browser?.close();await new Promise(resolve=>server.close(resolve));await fs.writeFile(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n')}
-console.log(JSON.stringify({pages:report.pages.length,interactions:report.interactions,deviceChecks:report.deviceChecks,accessibilityFindings:report.pages.reduce((n,p)=>n+p.accessibility.length,0),accessibilityRules:[...new Set(report.pages.flatMap(p=>p.accessibility.map(v=>v.id)))],accessibilityExamples:[...new Map(report.pages.flatMap(p=>p.accessibility.map(v=>[v.id+JSON.stringify(v.nodes),{page:p.name,id:v.id,nodes:v.nodes}]))).values()].slice(0,12),failures:report.failures},null,2));
+console.log(JSON.stringify({pages:report.pages.length,interactions:report.interactions,deviceChecks:report.deviceChecks,accessibilityFindings:report.pages.reduce((n,p)=>n+p.accessibility.length,0),accessibilityRules:[...new Set(report.pages.flatMap(p=>p.accessibility.map(v=>v.id)))],performance:report.performance,accessibilityExamples:[...new Map(report.pages.flatMap(p=>p.accessibility.map(v=>[v.id+JSON.stringify(v.nodes),{page:p.name,id:v.id,nodes:v.nodes}]))).values()].slice(0,12),failures:report.failures},null,2));
 assert.equal(report.failures.length,0,'Browser fixture regressions; see preview/browser-report/report.json');

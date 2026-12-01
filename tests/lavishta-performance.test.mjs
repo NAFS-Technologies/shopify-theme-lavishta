@@ -74,3 +74,66 @@ test('frame task runs once for a burst of events and cancels pending work', () =
   task(); callback();
   assert.equal(calls, 2);
 });
+
+test('campaign scheduling wakes only at valid eligibility boundaries', async () => {
+  const { nextCampaignDelay } = await import('../assets/lavishta-refinement-model.js');
+  const now = Date.parse('2026-12-01T12:00:00Z');
+  assert.equal(nextCampaignDelay([{start:'',end:''}], now), null);
+  assert.equal(nextCampaignDelay([{start:'invalid',end:'2026-12-01T12:01:00Z'}],now),null);
+  assert.equal(nextCampaignDelay([{start:'2026-12-01T12:01:00Z',end:'2026-12-01T12:02:00Z'}],now),60000);
+  assert.equal(nextCampaignDelay([{start:'',end:'2026-12-01T12:00:00Z'}],now),null);
+  assert.equal(nextCampaignDelay([{start:'2030-01-01T00:00:00Z'}],now),2147483647);
+});
+
+test('inactive tab panels and the fullscreen product viewer are inert until activated', async () => {
+  const [tabs, collections, home, gallery, viewer] = await Promise.all([
+    'sections/lv-product-tabs.liquid','sections/lv-home-collection-tabs.liquid','assets/lavishta-home.js','snippets/product-media-gallery-content.liquid','assets/zoom-dialog.js'
+  ].map(name => readFile(new URL('../'+name,import.meta.url),'utf8')));
+  for (const source of [tabs,collections]) {
+    assert.match(source,/template data-lv-tab-template/);
+    assert.match(source,/data-lv-tab-fallback/);
+  }
+  assert.match(home,/deferred\.replaceWith\(deferred\.content\)/);
+  assert.match(gallery,/template data-lv-viewer-template/);
+  assert.match(viewer,/#ensureViewer\(\)/);
+});
+
+test('optional component loading is presence-based and deduplicated', async () => {
+  const {createComponentLoader} = await import('../assets/lavishta-component-loader.js');
+  const calls=[];
+  const loader=createComponentLoader([{selector:'lv-discovery-finder',url:'discovery.js'},{selector:'video-background-component',url:'video.js'}],async url=>calls.push(url));
+  const root={querySelector: selector=>selector==='lv-discovery-finder'?{}:null};
+  await Promise.all([loader.prepare(root),loader.prepare(root)]);
+  assert.deepEqual(calls,['discovery.js']);
+  await loader.prepare({matches: selector=>selector==='video-background-component'});
+  assert.deepEqual(calls,['discovery.js','video.js']);
+});
+test('rail monitor shares one geometry read and one scroll subscription', async () => {
+  const {createRailMonitor} = await import('../assets/lavishta-frame.js');
+  let subscribeCount=0,unsubscribed=0,scroll,reads=0,a=0,b=0;
+  const rail={children:[],get clientWidth(){reads++;return 100},scrollWidth:300,scrollLeft:30,addEventListener(type,callback){subscribeCount++;scroll=callback},removeEventListener(){unsubscribed++}};
+  const frame=callback=>{const schedule=()=>callback();schedule.cancel=()=>{};return schedule};
+  const monitor=createRailMonitor({Resize:null,frame});
+  const offA=monitor.subscribe(rail,()=>a++);
+  const offB=monitor.subscribe(rail,()=>b++);
+  assert.equal(subscribeCount,1);
+  const before=reads;scroll();
+  assert.equal(reads-before,1);assert.equal(a,2);assert.equal(b,2);
+  offA();assert.equal(unsubscribed,0);offB();assert.equal(unsubscribed,1);
+});
+test('route CSS variants retain unrestricted rules and exclude only verified exclusive selectors', async () => {
+  const {optimizeStylesheet,routeNames,routeBundleName}=await import('../scripts/route-styles.mjs');
+  const source=".x { color: red; } body[data-lv-page='index'] .hero { color: blue; } .lv-home-faq__answer { color: green; } .x:not(.lv-home-faq) { color: black; } .lv-page-bag-drawer { color: pink; } @media (min-width: 750px) { .lv-page-bag { display: grid; } .x { display: block; } }";
+  const cart=optimizeStylesheet(source,'cart');
+  assert.match(cart,/\.x\{color:red/);
+  assert.doesNotMatch(cart,/data-lv-page='index'/);
+  assert.doesNotMatch(cart,/\.lv-home-faq__answer/);
+  assert.match(cart,/\.x:not\(\.lv-home-faq\)/);
+  assert.match(cart,/\.lv-page-bag-drawer/);
+  assert.match(cart,/\.lv-page-bag\{display:grid/);
+  assert.doesNotMatch(optimizeStylesheet(source,'index'),/\.lv-page-bag\{display:grid/);
+  for(const route of routeNames) {
+    const asset=await readFile(new URL('../assets/'+routeBundleName(route),import.meta.url),'utf8');
+    assert.equal(asset,optimizeStylesheet(await readFile(new URL('../assets/'+commonBundle,import.meta.url),'utf8'),route));
+  }
+});
