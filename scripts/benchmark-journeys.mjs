@@ -105,7 +105,23 @@ async function coverage(browser,origin){
     await page.goto(origin+'/preview/index.html',{waitUntil:'load'});
     await page.waitForFunction(()=>document.documentElement.classList.contains('lv-commerce-ready'));
     const css=await page.coverage.stopCSSCoverage(),js=await page.coverage.stopJSCoverage();
-    const measure=entries=>entries.filter(e=>e.url.startsWith(origin+'/assets/')).map(e=>({path:new URL(e.url).pathname,source:e.text?.length??0,used:e.ranges.reduce((s,r)=>s+r.end-r.start,0)}));
+    // CSS coverage supplies `ranges`; JS coverage supplies V8 function
+    // ranges with execution counts, including nested uncovered blocks.
+    const measure=entries=>entries.filter(e=>e.url.startsWith(origin+'/assets/')).map(e=>{
+      const source=(e.text??e.source??'').length;
+      const ranges=e.ranges?.map(r=>({start:r.start,end:r.end,count:1}))??
+        (e.functions??[]).flatMap(f=>f.ranges.map(r=>({start:r.startOffset,end:r.endOffset,count:r.count})));
+      const edges=[...new Set(ranges.flatMap(r=>[r.start,r.end]))].sort((a,b)=>a-b);
+      let used=0;
+      for(let i=1;i<edges.length;i++){
+        const start=edges[i-1],end=edges[i];
+        // V8 nested ranges override their enclosing function/block count.
+        const inner=ranges.filter(r=>r.start<=start&&r.end>=end)
+          .sort((a,b)=>(a.end-a.start)-(b.end-b.start)||b.count-a.count)[0];
+        if(inner?.count>0)used+=end-start;
+      }
+      return {path:new URL(e.url).pathname,source,used};
+    });
     return {css:measure(css),js:measure(js),note:'One fixture and state only. Not sufficient evidence to purge merchant CSS.'};
   }finally{await page.close()}
 }
