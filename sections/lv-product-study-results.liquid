@@ -1,6 +1,9 @@
 {% liquid
   assign study = product.metafields.lavishta.consumer_study.value
-  assign heading = section.settings.heading | default: study.title.value
+  assign heading = study.title.value
+  if section.settings.product == blank or section.settings.product.id == product.id
+    assign heading = section.settings.heading | default: heading
+  endif
   if heading == blank
     assign heading = 'Consumer study results'
     if request.locale.iso_code == 'bn'

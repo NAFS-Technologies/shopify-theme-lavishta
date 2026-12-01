@@ -9,8 +9,8 @@ body.lv-purevea .lv-utility-hero {
 body.lv-purevea .lv-utility-hero .lv-heading {
   margin: 0;
   color: var(--lv-store-ink);
-  font: 600 clamp(30px, 4vw, 48px) / 1.12 var(--lv-store-display);
-  letter-spacing: -.035em;
+  font: 600 var(--lv-type-h1) / 1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
   overflow-wrap: anywhere;
 }
 
@@ -18,7 +18,7 @@ body.lv-purevea .lv-utility-hero :is(p, .rte) {
   max-inline-size: 55ch;
   margin: 12px auto 0;
   color: var(--lv-store-muted);
-  font: 400 1rem / 1.55 var(--lv-store-font);
+  font: 500 var(--lv-type-body) / 1.5 var(--lv-store-font);
 }
 
 body.lv-purevea .lv-utility-hero .rte p { margin: 0; }
@@ -54,8 +54,8 @@ body.lv-purevea :is(.lv-page-saved, .lv-utility-dialog) .lv-saved-empty {
 body.lv-purevea :is(.lv-page-saved, .lv-utility-dialog) .lv-saved-empty :is(h2, h3) {
   margin: 0;
   color: var(--lv-store-ink);
-  font: 600 clamp(20px, 2.5vw, 28px) / 1.2 var(--lv-store-display);
-  letter-spacing: -.03em;
+  font: 600 var(--lv-type-h3) / 1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
   text-wrap: balance;
 }
 

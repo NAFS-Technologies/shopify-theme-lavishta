@@ -49,6 +49,7 @@ body.lv-purevea .lv-facet-toolbar .lv-facet-count {
   font-size: 1rem;
   font-weight: 500;
   line-height: 1.5;
+  letter-spacing: -.02em;
   white-space: nowrap;
 }
 
@@ -68,7 +69,8 @@ body.lv-purevea .lv-facet-toolbar .lv-facet-sort__trigger {
   border-radius: 56px;
   color: inherit;
   background: var(--lv-filter-pill);
-  font: 500 1rem/1.2 var(--lv-store-font, sans-serif);
+  font: 500 1rem/1.5 var(--lv-store-font, sans-serif);
+  letter-spacing: -.02em;
   text-transform: none;
   white-space: nowrap;
   cursor: pointer;
@@ -193,7 +195,8 @@ body.lv-purevea .lv-facet-sort__option {
   color: inherit;
   font-size: 1rem;
   font-weight: 500;
-  line-height: 1.25;
+  line-height: 1.5;
+  letter-spacing: -.02em;
   cursor: pointer;
 }
 
@@ -524,7 +527,8 @@ body.lv-purevea #filters-drawer .facets__inputs-list-item .checkbox__label {
   display: flex;
   align-items: center;
   min-block-size: 36px;
-  font: 500 1rem/1.2 var(--lv-store-font, sans-serif);
+  font: 500 1rem/1.5 var(--lv-store-font, sans-serif);
+  letter-spacing: -.02em;
 }
 
 body.lv-purevea #filters-drawer .lv-filter-drawer__actions {

@@ -17,8 +17,8 @@ body.lv-purevea :is(.lv-page-brand-directory, .lv-page-ingredient-directory) .lv
 
 body.lv-purevea .lv-merch-masthead .lv-heading {
   margin: 0;
-  font: 600 clamp(28px, 3.2vw, 48px) / 1.16 var(--lv-store-display);
-  letter-spacing: -.045em;
+  font: 600 var(--lv-type-h1) / 1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
   text-wrap: balance;
 }
 
@@ -26,7 +26,7 @@ body.lv-purevea .lv-merch-masthead p {
   max-width: 51ch;
   margin: 12px auto 0;
   color: var(--lv-store-muted);
-  font: 500 16px / 1.6 var(--lv-store-font);
+  font: 500 var(--lv-type-body) / 1.5 var(--lv-store-font);
   text-wrap: pretty;
 }
 
@@ -64,8 +64,8 @@ body.lv-purevea :is(.lv-page-brand-featured, .lv-page-brand-directory lv-brand-d
 body.lv-purevea :is(.lv-page-brand-featured, .lv-page-brand-index-head, .lv-more-brand .lv-section-heading) .lv-heading,
 body.lv-purevea main[data-template='page.ingredient-detail'] .lv-retail-merch .lv-section-heading .lv-heading {
   margin: 0;
-  font: 600 clamp(22px, 2.45vw, 36px) / 1.16 var(--lv-store-display);
-  letter-spacing: -.045em;
+  font: 600 var(--lv-type-h2) / 1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
 }
 
 body.lv-purevea .lv-page-brand-directory .lv-featured-brands {
@@ -272,8 +272,8 @@ body.lv-purevea .lv-merch-split__copy {
 
 body.lv-purevea .lv-merch-split__copy .lv-heading {
   margin: 0;
-  font: 600 clamp(25px, 3.25vw, 48px) / 1.16 var(--lv-store-display);
-  letter-spacing: -.045em;
+  font: 600 var(--lv-type-h2) / 1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
   text-wrap: balance;
 }
 
@@ -281,7 +281,7 @@ body.lv-purevea .lv-merch-split__copy :is(.lv-section-description, .rte) {
   max-width: 50ch;
   margin: 0;
   color: var(--lv-store-muted);
-  font: 500 16px / 1.55 var(--lv-store-font);
+  font: 500 var(--lv-type-body) / 1.5 var(--lv-store-font);
 }
 
 body.lv-purevea .lv-merch-split__copy .lv-merch-pill { align-self: center; }

@@ -124,10 +124,11 @@ body.lv-v6.lv-purevea .lv-retail-native-card [ref='productTitleLink'] > .text-bl
 body.lv-v6.lv-purevea :is(.lv-retail-card, .lv-retail-native-card) :is(.lv-card__vendor, .lv-native-vendor) {
   margin: 0;
   color: var(--lv-card-small-text);
+  font-family: var(--lv-store-font);
   font-size: .825rem;
   font-weight: 600;
   line-height: 1;
-  letter-spacing: .015em;
+  letter-spacing: .06em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
@@ -136,10 +137,11 @@ body.lv-v6.lv-purevea .lv-retail-card .lv-card__title,
 body.lv-v6.lv-purevea .lv-retail-native-card [ref='productTitleLink'] .text-block > * {
   margin: 0;
   color: var(--lv-store-ink);
+  font-family: var(--lv-store-display);
   font-size: 1rem;
   font-weight: 500;
   line-height: 1.5;
-  letter-spacing: -.025em;
+  letter-spacing: -.02em;
   overflow-wrap: anywhere;
 }
 
@@ -188,17 +190,26 @@ body.lv-v6.lv-purevea .lv-retail-native-card .product-card__content > product-pr
   inline-size: 100%;
   margin: 0;
   color: var(--lv-store-ink);
+  font-family: var(--lv-store-display);
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.5;
+  letter-spacing: -.02em;
   font-variant-numeric: tabular-nums;
 }
 
 body.lv-v6.lv-purevea :is(.lv-retail-card .lv-card__price s, .lv-retail-native-card product-price .compare-at-price) {
   color: var(--lv-card-small-text);
   font-size: .875rem;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: -.02rem;
   order: -1;
+}
+
+body.lv-v6.lv-purevea .lv-retail-native-card product-price .price {
+  font: 700 1rem / 1.5 var(--lv-store-display);
+  letter-spacing: -.02em;
 }
 
 body.lv-v6.lv-purevea .lv-retail-native-card product-price [ref='priceContainer'] {
@@ -305,9 +316,11 @@ body.lv-v6.lv-purevea :is(.lv-card__badge, .lv-retail-native-card .product-badge
   border-radius: 24px;
   background: var(--lv-store-sale, var(--lv-purevea-lime));
   color: var(--lv-store-ink);
+  font-family: var(--lv-store-font);
   font-size: .875rem;
   font-weight: 600;
   line-height: 1;
+  letter-spacing: -.02em;
 }
 
 body.lv-v6.lv-purevea :is(.lv-card__badge--unavailable, .lv-retail-native-card .product-badges__badge.color-custom-badge-sold-out) {
@@ -461,10 +474,6 @@ body.lv-v6.lv-purevea [product-grid-view='list'] .lv-retail-native-card [ref='pr
   min-block-size: 0;
   font-size: 1rem;
   line-height: 1.5;
-}
-
-body.lv-v6.lv-purevea [product-grid-view='list'] .lv-retail-native-card .lv-native-vendor {
-  letter-spacing: .06em;
 }
 
 body.lv-v6.lv-purevea [product-grid-view='list'] .lv-card-gallery-frame > .lv-card-tools {

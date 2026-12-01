@@ -10,6 +10,7 @@ body.lv-purevea .lv-page-footer {
   background: var(--lv-store-ink);
   color: var(--lv-store-white);
   font: 500 16px / 1.5 var(--lv-store-font);
+  letter-spacing: -.02em;
 }
 
 .lv-purevea-footer__inner {
@@ -43,8 +44,8 @@ body.lv-purevea .lv-page-footer .lv-newsletter h2 {
   max-width: 28ch;
   margin: 10px 0 0;
   color: var(--lv-store-white);
-  font: 600 32px / 1.2 var(--lv-store-display);
-  letter-spacing: -.06em;
+  font: 600 var(--lv-type-h2) / 1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
 }
 
 body.lv-purevea .lv-page-footer .lv-newsletter p {
@@ -155,8 +156,8 @@ body.lv-purevea .lv-page-footer .lv-footer-group summary {
   margin: 0 0 12px;
   padding: 0;
   color: var(--lv-footer-muted);
-  font: 600 18px / 1.3 var(--lv-store-display);
-  letter-spacing: -.045em;
+  font: 600 var(--lv-type-h5) / 1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
 }
 
 body.lv-purevea .lv-page-footer .lv-footer-group summary svg {
@@ -304,7 +305,8 @@ body.lv-purevea .lv-page-footer .lv-footer-bottom {
   padding-block-start: 16px;
   border-color: var(--lv-footer-line);
   color: var(--lv-footer-muted);
-  font: 500 14px / 1.6 var(--lv-store-font);
+  font: 500 var(--lv-type-body) / 1.5 var(--lv-store-font);
+  letter-spacing: -.02em;
 }
 
 body.lv-purevea .lv-page-footer .lv-footer-policies a {
@@ -332,7 +334,6 @@ body.lv-purevea .lv-page-footer .lv-footer-policies a {
 
   body.lv-purevea .lv-page-footer .lv-newsletter h2 {
     margin: 0;
-    font-size: 24px;
   }
 
   body.lv-purevea .lv-page-footer .lv-newsletter-row input {
@@ -366,7 +367,6 @@ body.lv-purevea .lv-page-footer .lv-footer-policies a {
     min-height: 44px;
     margin: 0;
     color: var(--lv-store-white);
-    font-size: 16px;
   }
 
   body.lv-purevea .lv-page-footer .lv-footer-group summary svg {
@@ -457,8 +457,8 @@ body.lv-purevea .lv-page-bag-section.spacing-style {
 }
 
 body.lv-purevea .lv-page-bag .cart-title {
-  font: 600 clamp(26px, 3vw, 40px) / 1.15 var(--lv-store-display);
-  letter-spacing: -.055em;
+  font: 600 var(--lv-type-h1) / 1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
   text-transform: none;
 }
 
@@ -569,8 +569,8 @@ body.lv-purevea :is(.lv-page-bag, .lv-page-bag-drawer) .cart-items__media {
 
 body.lv-purevea :is(.lv-page-bag, .lv-page-bag-drawer) .cart-items__title {
   color: var(--color-foreground);
-  font: 600 16px / 1.35 var(--lv-store-display);
-  letter-spacing: -.035em;
+  font: 500 16px / 1.5 var(--lv-store-display);
+  letter-spacing: -.02em;
 }
 
 body.lv-purevea :is(.lv-page-bag, .lv-page-bag-drawer) .quantity-selector {
@@ -591,7 +591,8 @@ body.lv-purevea :is(.lv-page-bag, .lv-page-bag-drawer) :is(.cart-items__empty-bu
   background: var(--lv-store-primary, var(--lv-store-ink));
   color: var(--lv-store-primary-text, var(--lv-store-white));
   box-shadow: none;
-  font: 600 16px / 1 var(--lv-store-font);
+  font: 600 16px / 1.5 var(--lv-store-font);
+  letter-spacing: -.02em;
 }
 
 body.lv-purevea :is(.lv-page-bag, .lv-page-bag-drawer) :is(.cart-items__empty-button, .cart__checkout-button):not(:disabled, [aria-disabled='true']):is(:hover, :focus-visible) {
@@ -831,8 +832,8 @@ body.lv-purevea #cart-drawer .theme-drawer__header {
 body.lv-purevea #cart-drawer :is(.theme-drawer__title, .lv-purevea-cart-drawer__message h3) {
   margin: 0;
   color: var(--color-foreground);
-  font: 600 24px / 1.18 var(--lv-store-display);
-  letter-spacing: -.055em;
+  font: 600 24px / 1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
 }
 
 body.lv-purevea #cart-drawer .theme-drawer__close-button {
@@ -880,7 +881,8 @@ body.lv-purevea #cart-drawer .lv-purevea-cart-drawer__empty {
 .lv-purevea-cart-drawer__message > p {
   margin: 0;
   color: var(--color-foreground-muted);
-  font: 500 16px / 1.4 var(--lv-store-font);
+  font: 500 16px / 1.5 var(--lv-store-font);
+  letter-spacing: -.02em;
 }
 
 .lv-purevea-cart-drawer__message .cart-items__wrapper {
@@ -918,6 +920,15 @@ body.lv-purevea #cart-drawer .cart-drawer__summary {
   background: var(--color-background);
 }
 
+body.lv-purevea #cart-drawer :is(.cart-totals__total-label, .cart-totals__total-value) {
+  font: 600 var(--lv-type-h4, 20px) / 1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
+}
+
+body.lv-purevea #cart-drawer .cart__checkout-button {
+  font-size: 18px;
+}
+
 body.lv-purevea #cart-drawer .lv-page-drawer-summary-heading {
   align-self: flex-end;
 }
@@ -943,7 +954,11 @@ body.lv-purevea #cart-drawer .lv-page-drawer-summary-heading a {
   }
 
   body.lv-purevea #cart-drawer :is(.theme-drawer__title, .lv-purevea-cart-drawer__message h3) {
-    font-size: 17px;
+    font-size: 16.8px;
+  }
+
+  body.lv-purevea #cart-drawer .cart__checkout-button {
+    font-size: 16px;
   }
 
   body.lv-purevea #cart-drawer :is(.lv-purevea-cart-drawer__empty, .cart-drawer__summary) {
