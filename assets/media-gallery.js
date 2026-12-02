@@ -148,10 +148,10 @@ export class MediaGallery extends Component {
     const isDetailControl = focused.closest('lv-inline-zoom');
     const detail = isDetailControl ? nextTile?.querySelector('lv-inline-zoom button') : null;
     const target = detail?.getClientRects().length ? detail : nextTile?.querySelector('button[data-lv-zoom-opener]');
-    if (target instanceof HTMLElement) target.focus();
+    if (target instanceof HTMLElement) target.focus({ preventScroll: true });
     else if (incoming instanceof HTMLElement) {
       incoming.tabIndex = -1;
-      incoming.focus();
+      incoming.focus({ preventScroll: true });
     }
   }
 

@@ -40,6 +40,7 @@
     assign filter_location = 'drawer'
   endif
   assign facet_id = sectionId | append: '-' | append: filter_location | append: '-' | append: filter_param_name
+  assign accordion_id = 'Facet-Group-' | append: facet_id
 -%}
 {% capture accordion_children %}
   <details
@@ -214,7 +215,8 @@
           >
             {%- for value in filter.values -%}
               {% liquid
-                assign input_id = 'Filter-' | append: facet_id | append: '-' | append: forloop.index
+                assign value_key = value.value | url_encode
+                assign input_id = 'Filter-' | append: facet_id | append: '-' | append: value_key
                 assign is_disabled = false
                 if value.count == 0 and value.active == false
                   assign is_disabled = true
@@ -228,6 +230,7 @@
                 endif
               %}
               <li
+                id="{{ input_id }}-option"
                 data-lv-facet-label="{{ value.label | escape }}"
                 data-skip-node-update="true"
                 class="
@@ -441,6 +444,7 @@
 {% endcapture %}
 {% render 'accordion-custom-component',
   children: accordion_children,
+  id: accordion_id,
   class: 'facets__item',
   open: open_by_default,
   open_by_default_on_desktop: open_by_default,

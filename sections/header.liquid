@@ -692,7 +692,9 @@
     view-transition-name: sticky-header;
   }
 
-  :active-view-transition-type(empty-cart-drawer) {
+  :active-view-transition-type(empty-cart-drawer),
+  :active-view-transition-type(page-navigation),
+  :active-view-transition-type(product-image-transition) {
     .header[data-sticky-state='active'] {
       view-transition-name: none;
     }

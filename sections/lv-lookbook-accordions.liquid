@@ -64,6 +64,7 @@
                 <li>{% render 'lv-product-card', product: item, index: card_index %}</li>
               {%- endfor -%}
             </ul>
+            {% render 'lv-rail-chrome', part: 'meter' %}
             {%- if banner == blank and collection != blank -%}
               <a class="lv-lookbook-looks__all" href="{{ collection.url }}">{{ 'actions.view_all' | t }} {{ collection.title | escape }}</a>
             {%- endif -%}

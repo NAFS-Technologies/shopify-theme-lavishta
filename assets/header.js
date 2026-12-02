@@ -1,6 +1,6 @@
 import { Component } from '@theme/component';
 import { compactHeaderState } from './lavishta-premium-model.js';
-import { onDocumentLoaded, changeMetaThemeColor, setHeaderMenuStyle } from '@theme/utilities';
+import { onDocumentLoaded, changeMetaThemeColor, setHeaderMenuStyle, calculateHeaderGroupHeight } from '@theme/utilities';
 import {
   getScrollTop,
   getScrollEventTarget,
@@ -177,7 +177,7 @@ class HeaderComponent extends Component {
     if (this.#scrollContainer) {
       this.#scrollContainer.removeEventListener('scroll', this.#handleWindowScroll);
       this.#scrollContainer = getScrollEventTarget();
-      this.#scrollContainer.addEventListener('scroll', this.#handleWindowScroll);
+      this.#scrollContainer.addEventListener('scroll', this.#handleWindowScroll, { passive: true });
     }
 
     // Recreate IntersectionObserver with the new root
@@ -200,6 +200,28 @@ class HeaderComponent extends Component {
     if (!this.#offscreen && stickyMode !== 'always') return;
 
     const scrollTop = getScrollTop();
+    if (stickyMode === 'always') {
+      if (this.#hasTransparentNavigation) this.#syncTransparentStickyState(scrollTop);
+
+      if (this.dataset.lvCompactEnabled === 'true') {
+        const { direction } = this.#lvScrollState;
+        this.#lvScrollState = compactHeaderState(this.#lvScrollState, scrollTop);
+        if (this.#lvScrollState.direction !== direction) {
+          if (!this.hasAttribute('transparent') && this.#lvScrollState.direction === 'down') {
+            const section = this.parentElement;
+            if (section) {
+              // Scroll can reverse while the optional row is still expanding.
+              const reserved = Number.parseFloat(section.style.getPropertyValue('--lv-expanded-header-height')) || 0;
+              section.style.setProperty('--lv-expanded-header-height', `${Math.max(this.offsetHeight, reserved)}px`);
+            }
+          }
+          this.dataset.scrollDirection = this.#lvScrollState.direction;
+        }
+        this.#lastScrollTop = scrollTop;
+        return;
+      }
+    }
+
     const headerTop = this.getBoundingClientRect().top;
     const isScrollingUp = scrollTop < this.#lastScrollTop;
     const isAtTop = headerTop >= 0;
@@ -210,19 +232,6 @@ class HeaderComponent extends Component {
     }
 
     if (stickyMode === 'always') {
-      const hasTransparentNavigation = this.#hasTransparentNavigation;
-      if (hasTransparentNavigation) this.#syncTransparentStickyState(scrollTop);
-
-      if (this.dataset.lvCompactEnabled === 'true') {
-        const next = compactHeaderState(this.#lvScrollState, scrollTop);
-        if (!hasTransparentNavigation && next.direction === 'down' && this.#lvScrollState.direction !== 'down') {
-          this.parentElement?.style.setProperty('--lv-expanded-header-height', Math.ceil(this.getBoundingClientRect().height) + 'px');
-        }
-        this.#lvScrollState = next;
-        this.dataset.scrollDirection = next.direction;
-        this.#lastScrollTop = scrollTop;
-        return;
-      }
       if (isAtTop) {
         this.dataset.scrollDirection = 'none';
       } else if (isScrollingUp) {
@@ -269,7 +278,7 @@ class HeaderComponent extends Component {
 
       if (stickyMode === 'scroll-up' || stickyMode === 'always') {
         this.#scrollContainer = getScrollEventTarget();
-        this.#scrollContainer.addEventListener('scroll', this.#handleWindowScroll);
+        this.#scrollContainer.addEventListener('scroll', this.#handleWindowScroll, { passive: true });
       }
 
       scrollContainerMediaQuery.addEventListener('change', this.#handleBreakpointChange);
@@ -310,7 +319,6 @@ document.addEventListener(
 );
 
 onDocumentLoaded(() => {
-  const header = document.querySelector('header-component');
   const headerGroup = document.querySelector('#header-group');
 
   // Note: Initial header heights are set via inline script in theme.liquid
@@ -318,51 +326,26 @@ onDocumentLoaded(() => {
 
   // Update header group height on resize of any child
   if (headerGroup) {
-    const resizeObserver = new ResizeObserver((entries) => {
-      const headerGroupHeight = entries.reduce((totalHeight, entry) => {
-        if (
-          entry.target !== header ||
-          (header.hasAttribute('transparent') && header.parentElement?.nextElementSibling)
-        ) {
-          return totalHeight + (entry.borderBoxSize[0]?.blockSize ?? 0);
-        }
-        return totalHeight;
-      }, 0);
-      // The initial height is calculated using the .offsetHeight property, which returns an integer.
-      // We round to the nearest integer to avoid unnecessaary reflows.
-      const roundedHeaderGroupHeight = Math.round(headerGroupHeight);
-      document.body.style.setProperty('--header-group-height', `${roundedHeaderGroupHeight}px`);
-    });
-
-    if (header instanceof HTMLElement) {
-      resizeObserver.observe(header);
-    }
-
-    // Observe all children of the header group
-    const children = headerGroup.children;
-    for (let i = 0; i < children.length; i++) {
-      const element = children[i];
-      if (element instanceof HTMLElement) {
-        resizeObserver.observe(element);
+    const updateGroupHeight = () => {
+      // ResizeObserver only reports changed targets. Remeasure the full group to retain the other sections.
+      const currentHeader = headerGroup.querySelector('header-component');
+      const height = `${calculateHeaderGroupHeight(currentHeader, headerGroup)}px`;
+      if (document.body.style.getPropertyValue('--header-group-height') !== height) {
+        document.body.style.setProperty('--header-group-height', height);
       }
-    }
-
-    // Also observe the header group itself for child changes
-    const mutationObserver = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        if (mutation.type === 'childList') {
-          // Re-observe all children when the list changes
-          const children = headerGroup.children;
-          for (let i = 0; i < children.length; i++) {
-            const element = children[i];
-            if (element instanceof HTMLElement) {
-              resizeObserver.observe(element);
-            }
-          }
-        }
+    };
+    const resizeObserver = new ResizeObserver(updateGroupHeight);
+    const observeGroup = () => {
+      resizeObserver.disconnect();
+      const currentHeader = headerGroup.querySelector('header-component');
+      if (currentHeader) resizeObserver.observe(currentHeader, { box: 'border-box' });
+      for (const element of headerGroup.children) {
+        resizeObserver.observe(element, { box: 'border-box' });
       }
-    });
-
+      updateGroupHeight();
+    };
+    observeGroup();
+    const mutationObserver = new MutationObserver(observeGroup);
     mutationObserver.observe(headerGroup, { childList: true });
   }
 });

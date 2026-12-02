@@ -77,23 +77,32 @@ if (document.querySelector('lv-search-history')) {
 // Native swipe rails remain scrollable; controls are optional enhancements for mouse/keyboard users.
 const enhancedRails = new Map();
 const railViewport = window.matchMedia('(min-width: 750px)');
+const railSelector = '.lv-product-rail,.lv-brands__rail:not(.lv-v6-brand-grid),.lv-categories__rail,.lv-video-rail';
 function releaseRail(rail) {
   const entry=enhancedRails.get(rail);
   if (!entry) return;
-  entry.controller.abort();entry.release?.();entry.controls?.remove();enhancedRails.delete(rail);
+  entry.controller.abort();entry.release?.();
+  if (entry.reserved) {
+    entry.controls.setAttribute('data-lv-rail-idle', '');
+    entry.controls.replaceChildren();
+  } else entry.controls?.remove();
+  enhancedRails.delete(rail);
 }
 function enhanceRails(root = document) {
   if (!railViewport.matches || document.body.dataset.lvRailNavigation !== 'true') return;
   for (const rail of enhancedRails.keys()) if (!rail.isConnected || rail.closest('[data-lv-tab-panel][hidden]')) releaseRail(rail);
-  root.querySelectorAll('.lv-product-rail,.lv-brands__rail,.lv-categories__rail,.lv-video-rail').forEach(rail => {
+  root.querySelectorAll(railSelector).forEach(rail => {
     if(enhancedRails.has(rail) || rail.closest('[data-lv-tab-panel][hidden]'))return;
     const controller = new AbortController();
     const {signal} = controller;
-    const cleanup = {controller,release:null,controls:null};
+    const controlsTarget=rail.parentElement?.querySelector('[data-lv-rail-controls]');
+    const adjacent = rail.previousElementSibling;
+    const reserved = controlsTarget?.querySelector('[data-lv-rail-reserved]') ||
+      (adjacent?.matches('[data-lv-rail-reserved]') ? adjacent : null);
+    const controls = reserved || document.createElement('div');
+    const cleanup = {controller,release:null,controls,reserved};
     enhancedRails.set(rail,cleanup);
-    const controls=document.createElement('div');
     controls.className='lv-rail-controls';
-    cleanup.controls=controls;
     const bn=document.documentElement.lang==='bn';
     const prev=document.createElement('button'), next=document.createElement('button');
     for(const [button,label,mark,delta] of [[prev,bn?'আগের পণ্য':'Previous items','‹',-1],[next,bn?'পরের পণ্য':'Next items','›',1]]) {
@@ -101,10 +110,17 @@ function enhanceRails(root = document) {
       button.addEventListener('click',()=>rail.scrollBy({left:delta*rail.clientWidth*.8*(getComputedStyle(rail).direction==='rtl'?-1:1),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),{signal});
     }
     controls.append(prev,next);
-    const controlsTarget=rail.parentElement?.querySelector('[data-lv-rail-controls]');
-    if(controlsTarget)controlsTarget.append(controls);
-    else rail.before(controls);
-    const update=({max,scrollLeft})=>{const pos=Math.abs(scrollLeft);controls.hidden=max<4;prev.disabled=pos<3;next.disabled=max-pos<3;};
+    if (!reserved) {
+      if (controlsTarget) controlsTarget.append(controls);
+      else rail.before(controls);
+    }
+    const update = ({max,scrollLeft}) => {
+      const pos = Math.abs(scrollLeft);
+      if (reserved) controls.toggleAttribute('data-lv-rail-idle', max < 4);
+      else controls.hidden = max < 4;
+      prev.disabled = pos < 3;
+      next.disabled = max - pos < 3;
+    };
     cleanup.release = subscribeRail(rail,update);
   });
 }
@@ -114,45 +130,7 @@ document.addEventListener('shopify:section:load',e=>enhanceRails(e.target));
 document.addEventListener('lv:tab-change',e=>enhanceRails(e.target));
 
 document.addEventListener('shopify:section:unload',e=>{
-  e.target.querySelectorAll('.lv-product-rail,.lv-brands__rail,.lv-categories__rail,.lv-video-rail').forEach(rail=>{
+  e.target.querySelectorAll(railSelector).forEach(rail=>{
     releaseRail(rail);
   });
-});
-
-/* Comparison is an intentional shopping mode, not an extra control on every card. */
-function setCompareMode(enabled) {
-  document.body.toggleAttribute('data-lv-comparing', enabled);
-  document.querySelectorAll('[data-lv-compare-mode]').forEach(button => button.setAttribute('aria-pressed', String(enabled)));
-  document.querySelectorAll('.lv-compare-instruction').forEach(note => { note.hidden = !enabled; });
-  document.dispatchEvent(new Event('lv:compare-mode-change'));
-}
-
-function closeCompareMode(preview) {
-  const results = preview.closest('results-list, .lv-page-catalog-results');
-  const destination = results?.querySelector('[data-lv-compare-mode], #ResultsList');
-  setCompareMode(false);
-  destination?.focus();
-}
-
-document.addEventListener('click',event=>{
-  const close = event.target.closest?.('[data-lv-compare-preview-close]');
-  if (close) {
-    closeCompareMode(close.closest('lv-compare-preview'));
-    return;
-  }
-  const button=event.target.closest?.('[data-lv-compare-mode]');
-  if(button)setCompareMode(!document.body.hasAttribute('data-lv-comparing'));
-});
-
-document.addEventListener('keydown', (event) => {
-  const preview = event.target.closest?.('lv-compare-preview');
-  if (event.key !== 'Escape' || event.defaultPrevented || !preview) return;
-  event.preventDefault();
-  closeCompareMode(preview);
-});
-
-const syncCompareMode = () => setCompareMode(document.body.hasAttribute('data-lv-comparing'));
-document.addEventListener('shopify:section:load', syncCompareMode);
-document.addEventListener('shopify:collection:update', (event) => {
-  Promise.resolve(event.promise).then(syncCompareMode).catch(() => {});
 });

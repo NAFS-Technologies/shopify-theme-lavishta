@@ -484,7 +484,7 @@ body.lv-purevea:has(.lv-campaign-shortcut:not([hidden])) .lv-scroll-top{inset-bl
 .lv-purevea .lv-scroll-top{transition:none;}
 }
 @media (prefers-reduced-motion: no-preference){
-html:has(body.lv-purevea){--view-transition-old-main-content: 140ms cubic-bezier(.25, .46, .45, .94) both fadeOut;--view-transition-new-main-content: 220ms cubic-bezier(.25, .46, .45, .94) both fadeIn;}
+html:has(body.lv-purevea){--view-transition-new-main-content: 220ms cubic-bezier(.25, .46, .45, .94) both fadeIn;}
 }
 body.lv-purevea{--lv-editorial-sticky-header: 88px;}
 body.lv-purevea #header-group > .shopify-section:has(> .lv-campaign-bar:not([hidden])){padding:10px 10px 0;}

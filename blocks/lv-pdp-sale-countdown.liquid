@@ -15,15 +15,31 @@
 
   assign start = starts_at | date: '%Y-%m-%dT%H:%M:%S%:z'
   assign deadline = ends_at | date: '%Y-%m-%dT%H:%M:%S%:z'
+  assign now_seconds = 'now' | date: '%s' | plus: 0
+  assign start_seconds = start | date: '%s' | plus: 0
+  assign remaining_seconds = deadline | date: '%s' | minus: now_seconds
+  assign offer_active = false
+  if remaining_seconds > 0
+    if start == blank
+      assign offer_active = true
+    elsif start_seconds > 0 and start_seconds <= now_seconds
+      assign offer_active = true
+    endif
+  endif
+
   assign units = 'days,hours,minutes,seconds' | split: ','
+  assign seconds_per_unit = '86400,3600,60,1' | split: ','
 %}
 {% if offer_product.available and ends_at != blank %}
-  <div class="lv-pdp-sale-countdown" data-lv-deadline-start="{{ start | escape }}" data-lv-deadline="{{ deadline | escape }}" hidden {{ block.shopify_attributes }}>
+  <div class="lv-pdp-sale-countdown" data-lv-deadline-start="{{ start | escape }}" data-lv-deadline="{{ deadline | escape }}"{% unless offer_active %} hidden{% endunless %} {{ block.shopify_attributes }}>
     <p>{{ heading | escape }}</p>
-    <div class="lv-pdp-sale-countdown__clock" data-lv-deadline-clock hidden aria-label="{{ heading | escape }}">
+    <div class="lv-pdp-sale-countdown__clock" data-lv-deadline-clock{% unless offer_active %} hidden{% endunless %} aria-label="{{ heading | escape }}">
       {% for unit in units %}
         {% assign label = 'lavishta.promotion.' | append: unit %}
-        <div><b data-lv-deadline-unit>00</b><span>{{ label | t }}</span></div>
+        {% assign unit_seconds = seconds_per_unit[forloop.index0] | plus: 0 %}
+        {% assign value = remaining_seconds | divided_by: unit_seconds | at_least: 0 %}
+        {% assign remaining_seconds = remaining_seconds | modulo: unit_seconds %}
+        <div><b data-lv-deadline-unit>{% if value < 10 %}0{% endif %}{{ value }}</b><span>{{ label | t }}</span></div>
       {% endfor %}
     </div>
   </div>
@@ -53,6 +69,10 @@
 
   .lv-pdp-sale-countdown[hidden],
   .lv-pdp-sale-countdown__clock[hidden] { display: none; }
+
+  @media (scripting: none) {
+    .lv-pdp-sale-countdown { display: none; }
+  }
 
   .lv-pdp-sale-countdown__clock > div {
     display: grid;

@@ -416,6 +416,7 @@ body.lv-purevea .lv-editorial-product .product-details .accelerated-checkout-blo
   --shopify-accelerated-checkout-button-block-size: 44px;
   --shopify-accelerated-checkout-button-border-radius: 56px;
   display: block;
+  block-size: var(--shopify-accelerated-checkout-button-block-size);
 }
 
 body.lv-purevea .lv-editorial-product .product-details .accelerated-checkout-block .shopify-payment-button {
@@ -1029,6 +1030,7 @@ body.lv-purevea main[data-template^='product'] .sticky-add-to-cart__bar {
   background: var(--lv-store-white);
   box-shadow: 0 5px 18px rgb(0 0 0 / 8%);
   transform: translateY(calc(100% + 40px));
+  transition: none;
 }
 
 body.lv-purevea main[data-template^='product'] .sticky-add-to-cart__bar::before {
@@ -1043,6 +1045,12 @@ body.lv-purevea main[data-template^='product'] .sticky-add-to-cart__bar[data-stu
 body.lv-purevea[data-lv-keyboard-open] main[data-template^='product'] .sticky-add-to-cart__bar {
   visibility: hidden;
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body.lv-purevea[data-lv-motion='true']:not([data-lv-keyboard-open]) main[data-template^='product'] .sticky-add-to-cart__bar {
+    transition: transform 300ms var(--lv-store-ease, ease), opacity 300ms ease, visibility 300ms;
+  }
 }
 
 body.lv-purevea main[data-template^='product'] .sticky-add-to-cart__bar .sticky-add-to-cart__image {

@@ -7,7 +7,8 @@
     <lv-faq-search class="lv-help__questions lv-faq-layout" data-result-label="{% if request.locale.iso_code == 'bn' %}__COUNT__টি প্রশ্ন পাওয়া গেছে{% else %}__COUNT__ matching questions{% endif %}">
       <script type="module" src="{{ 'lavishta-support.js' | asset_url }}"></script>
       <div class="lv-faq-rail">
-        {% assign topics = section.blocks | map: 'settings' | where: 'answer' | map: 'topic' | compact | uniq %}
+        {% assign answered_questions = section.blocks | map: 'settings' | where: 'answer' %}
+        {% assign topics = answered_questions | map: 'topic' | compact | uniq %}
         {% capture topic_buttons %}
           {% for topic in topics %}
             {% unless topic == blank %}
@@ -17,11 +18,11 @@
         {% endcapture %}
         {% assign topic_buttons = topic_buttons | strip %}
         {% if topic_buttons != blank %}
-          <div class="lv-faq-topics" data-lv-faq-topics role="group" aria-label="{% if request.locale.iso_code == 'bn' %}প্রশ্নের বিষয়{% else %}Question topics{% endif %}" hidden>
+          <div class="lv-faq-topics" data-lv-faq-topics role="group" aria-label="{% if request.locale.iso_code == 'bn' %}প্রশ্নের বিষয়{% else %}Question topics{% endif %}" inert>
             <button type="button" data-lv-faq-topic="" aria-controls="LvFaqAnswers-{{ section.id }}" aria-pressed="true">{% if request.locale.iso_code == 'bn' %}সব প্রশ্ন{% else %}All questions{% endif %}</button>
             {{ topic_buttons }}
           </div>
-          <div class="lv-faq-select" data-lv-faq-select-wrap hidden>
+          <div class="lv-faq-select" data-lv-faq-select-wrap inert>
             <select data-lv-faq-select aria-controls="LvFaqAnswers-{{ section.id }}" aria-label="{% if request.locale.iso_code == 'bn' %}প্রশ্নের বিষয়{% else %}Question topics{% endif %}">
               <option value="">{% if request.locale.iso_code == 'bn' %}সব প্রশ্ন{% else %}All questions{% endif %}</option>
               {% for topic in topics %}
@@ -31,11 +32,13 @@
             {% render 'lv-icon', name: 'chevron' %}
           </div>
         {% endif %}
-        <div class="lv-faq-tools" data-lv-faq-tools hidden>
+        {% if answered_questions.size > 0 %}
+        <div class="lv-faq-tools" data-lv-faq-tools inert>
           <label for="LvFaqSearch-{{ section.id }}">{% if request.locale.iso_code == 'bn' %}প্রশ্ন খুঁজুন{% else %}Search questions{% endif %}</label>
-          <div class="lv-faq-search-row"><input type="search" id="LvFaqSearch-{{ section.id }}" data-lv-faq-input placeholder="{% if request.locale.iso_code == 'bn' %}ডেলিভারি, রিটার্ন, পণ্য…{% else %}Delivery, returns, products…{% endif %}" autocomplete="off"><button type="button" data-lv-faq-clear>{% if request.locale.iso_code == 'bn' %}মুছুন{% else %}Clear{% endif %}</button></div>
+          <div class="lv-faq-search-row"><input type="search" id="LvFaqSearch-{{ section.id }}" data-lv-faq-input placeholder="{% if request.locale.iso_code == 'bn' %}ডেলিভারি, রিটার্ন, পণ্য…{% else %}Delivery, returns, products…{% endif %}" autocomplete="off" aria-controls="LvFaqAnswers-{{ section.id }}"><button type="button" data-lv-faq-clear>{% if request.locale.iso_code == 'bn' %}মুছুন{% else %}Clear{% endif %}</button></div>
           <p data-lv-faq-count role="status"></p>
         </div>
+        {% endif %}
         {% if shop.shipping_policy.url != blank or shop.refund_policy.url != blank or shop.privacy_policy.url != blank %}
           <nav class="lv-help__policies" aria-label="{% if request.locale.iso_code == 'bn' %}স্টোরের নীতিমালা{% else %}Store policies{% endif %}">
             {% if shop.shipping_policy.url != blank %}<a href="{{ shop.shipping_policy.url }}">{% if request.locale.iso_code == 'bn' %}ডেলিভারির তথ্য{% else %}Delivery information{% endif %}</a>{% endif %}

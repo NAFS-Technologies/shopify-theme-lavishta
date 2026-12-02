@@ -83,6 +83,10 @@
   endif
 %}
 
+{% if full_product_page %}
+  {% render 'measure-header-heights', only_on_desktop: true %}
+{% endif %}
+
 <div
   class="section-background{% if settings.background_color != blank %} color-custom-{{ section_id }}{% endif %}"
 ></div>
@@ -325,10 +329,10 @@
     }
   }
 
-  /* If the header is sticky, make product details content stick underneath the header.
+  /* Reserve an always-sticky header's inset before its observer reports it as active.
      Header-dependent page rules use #header-group as the :has() subject and reach the page with `~`.
      With body as the subject, every [open] or [aria-expanded] change in the header restyles the whole page. */
-  #header-group:has(> .header-section > #header-component[data-sticky-state='active'])
+  #header-group:has(> .header-section > #header-component:is([sticky='always'], [data-sticky-state='active']))
     ~ *
     .product-details.sticky-content--desktop,
   quick-add-dialog[header-sticky-active] .product-details.sticky-content--desktop {
@@ -338,7 +342,7 @@
   /* If the header is sticky, make the sticky product media stick underneath the header on desktop, like the product details.
      Media that is limited to the screen height already leaves room for the header, so it keeps its size when the header becomes active. */
   @media screen and (min-width: 750px) {
-    #header-group:has(> .header-section > #header-component[data-sticky-state='active'])
+    #header-group:has(> .header-section > #header-component:is([sticky='always'], [data-sticky-state='active']))
       ~ *
       .product-information__media
       .sticky-content {

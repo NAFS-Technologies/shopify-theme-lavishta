@@ -99,6 +99,7 @@
 
 .gift-card__qr-code {
   margin: var(--margin-4xl) 0;
+  min-block-size: var(--gift-card-qr-size);
 }
 
 .gift-card__qr-code img {

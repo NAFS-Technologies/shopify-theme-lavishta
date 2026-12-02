@@ -14,6 +14,7 @@
   assign is_horizontal = false
   assign open_by_default = false
   assign currency_symbol = cart.currency.symbol | default: localization.country.currency.symbol | default: localization.country.currency.iso_code
+  assign accordion_id = 'Facet-Group-Price-' | append: id_prefix
   if filter_style == 'horizontal'
     assign is_horizontal = true
   else
@@ -22,6 +23,7 @@
 -%}
 {% capture accordion_children %}
   <details
+    id="Facet-Details-Price-{{ id_prefix }}"
     class="facets__panel"
     {% if filter_style == 'horizontal' %}
       data-auto-close-details="desktop"
@@ -200,6 +202,7 @@
 {% endcapture %}
 {% render 'accordion-custom-component',
   children: accordion_children,
+  id: accordion_id,
   class: 'facets__item',
   open: open_by_default,
   open_by_default_on_desktop: open_by_default,

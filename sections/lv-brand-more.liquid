@@ -20,10 +20,12 @@
       <h2 class="lv-heading" id="lv-more-brand-{{ section.id }}">{% if request.locale.iso_code == 'bn' %}{{ product.vendor | escape }} থেকে আরও{% else %}More from {{ product.vendor | escape }}{% endif %}</h2>
       <div class="lv-more-brand__controls" data-lv-rail-controls>
         <a class="lv-merch-pill lv-merch-pill--secondary" href="{{ vendor_url }}">{{ 'actions.view_all' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
+        {% if count > 1 %}{% render 'lv-rail-chrome', part: 'arrows' %}{% endif %}
       </div>
     </div>
     {% if count > 0 %}
       <div class="lv-product-rail lv-merch-rail" role="region" tabindex="0" aria-labelledby="lv-more-brand-{{ section.id }}">{{ brand_products }}</div>
+      {% render 'lv-rail-chrome', part: 'meter' %}
     {% endif %}
   </section>
   {% endif %}

@@ -21,8 +21,8 @@ if(typeof window!=='undefined'&&!customElements.get('lv-faq-search')){
     for(const choice of choices)choice.hidden=Boolean(choice.dataset.lvFaqTopic&&!available.has(choice.dataset.lvFaqTopic));
     if(select)for(const option of select.options)option.hidden=Boolean(option.value&&!available.has(option.value));
     if(choices.some(choice=>choice.dataset.lvFaqTopic&&!choice.hidden)){
-     topics.hidden=false;
-     if(select)select.closest('[data-lv-faq-select-wrap]').hidden=false;
+     topics.removeAttribute('inert');
+     select?.closest('[data-lv-faq-select-wrap]')?.removeAttribute('inert');
     }
     const selectTopic=topic=>{
      this.topic=topic;
@@ -39,9 +39,9 @@ if(typeof window!=='undefined'&&!customElements.get('lv-faq-search')){
     this.topic=active?.dataset.lvFaqTopic||'';
     if(select)select.value=this.topic;
    }
-   this.querySelector('[data-lv-faq-tools]')?.removeAttribute('hidden');
+   this.querySelector('[data-lv-faq-tools]')?.removeAttribute('inert');
    this.input.addEventListener('input',()=>this.update(),{signal});
-   this.querySelector('[data-lv-faq-clear]')?.addEventListener('click',()=>{this.input.value='';this.update();this.input.focus()},{signal});
+   this.querySelector('[data-lv-faq-clear]')?.addEventListener('click',()=>{this.input.value='';this.update();this.input.focus({preventScroll:true})},{signal});
    this.update();
   }
   disconnectedCallback(){this.controller?.abort()}
@@ -52,7 +52,8 @@ if(typeof window!=='undefined'&&!customElements.get('lv-faq-search')){
     question.hidden=!match;
     if(match)count++;
    });
-   if(this.count)this.count.textContent=query.trim()||this.topic?(this.dataset.resultLabel||'__COUNT__ matching questions').replace('__COUNT__',String(count)):'';
+   const message=query.trim()||this.topic?(this.dataset.resultLabel||'__COUNT__ matching questions').replace('__COUNT__',String(count)):'';
+   if(this.count&&this.count.textContent!==message)this.count.textContent=message;
    if(this.empty)this.empty.hidden=count!==0;
   }
  }

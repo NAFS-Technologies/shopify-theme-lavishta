@@ -1,4 +1,5 @@
 import { Component } from '@theme/component';
+import { getIntersectionRoot, scrollContainerMediaQuery } from '@theme/scroll-container';
 import { morphSection } from '@theme/section-renderer';
 
 class ProductRecommendations extends Component {
@@ -6,42 +7,28 @@ class ProductRecommendations extends Component {
    * The observer for the product recommendations
    * @type {IntersectionObserver}
    */
-  #intersectionObserver = new IntersectionObserver(
-    (entries, observer) => {
-      if (!entries[0]?.isIntersecting) return;
+  #intersectionObserver;
 
+  #observe = () => {
+    this.#intersectionObserver?.disconnect();
+    if (this.dataset.recommendationsPerformed === 'true' || this.#activeFetch) return;
+    this.#intersectionObserver = new IntersectionObserver((entries, observer) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
       observer.disconnect();
       this.#loadRecommendations();
-    },
-    { rootMargin: '0px 0px 400px 0px' }
-  );
+    }, { root: getIntersectionRoot(), rootMargin: '700px 0px' });
+    this.#intersectionObserver.observe(this);
+  };
 
   /**
    * Observing changes to the elements attributes
    * @type {MutationObserver}
    */
   #mutationObserver = new MutationObserver((mutations) => {
-    for (const mutation of mutations) {
-      // Only attribute changes are interesting
-      if (mutation.target !== this || mutation.type !== 'attributes') continue;
-
-      // Ignore error attribute changes
-      if (mutation.attributeName === 'data-error') continue;
-
-      // Ignore addition of hidden class because it means there's an error with the display
-      if (mutation.attributeName === 'class' && this.classList.contains('hidden')) continue;
-
-      // Ignore when the data-recommendations-performed attribute has been set to 'true'
-      if (
-        mutation.attributeName === 'data-recommendations-performed' &&
-        this.dataset.recommendationsPerformed === 'true'
-      )
-        continue;
-
-      // All other attribute changes trigger a reload
-      this.#loadRecommendations();
-      break;
-    }
+    if (mutations.every((mutation) => mutation.attributeName === 'data-recommendations-performed') &&
+        this.dataset.recommendationsPerformed === 'true') return;
+    this.#intersectionObserver?.disconnect();
+    this.#loadRecommendations();
   });
 
   /**
@@ -52,90 +39,67 @@ class ProductRecommendations extends Component {
 
   /**
    * An abort controller for the active fetch (if there is one)
-   * @type {AbortController | null}
+   * @type {{ url: string, controller: AbortController } | null}
    */
   #activeFetch = null;
 
   connectedCallback() {
     super.connectedCallback();
-    this.#intersectionObserver.observe(this);
-    this.#mutationObserver.observe(this, { attributes: true });
+    if (this.hasAttribute('data-lv-load-early')) {
+      this.#loadRecommendations();
+    } else {
+      this.#observe();
+      scrollContainerMediaQuery.addEventListener('change', this.#observe);
+    }
+    this.#mutationObserver.observe(this, {
+      attributeFilter: ['data-url', 'data-product-id', 'data-section-id', 'data-intent', 'data-recommendations-performed'],
+    });
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    this.#intersectionObserver.disconnect();
+    this.#intersectionObserver?.disconnect();
     this.#mutationObserver.disconnect();
+    scrollContainerMediaQuery.removeEventListener('change', this.#observe);
+    this.#activeFetch?.controller.abort();
+    this.#activeFetch = null;
   }
 
   /**
    * Load the product recommendations
    */
-  #loadRecommendations() {
+  async #loadRecommendations() {
     const { productId, recommendationsPerformed, sectionId, intent } = this.dataset;
+    if (!productId || !sectionId || recommendationsPerformed === 'true') return;
 
-    if (!productId || !sectionId) {
-      throw new Error('Product ID and a section ID are required');
-    }
-
-    // If the recommendations have already been loaded, accounts for the case where the Theme Editor
-    // is loaded the section from the editor's visual preview context.
-    if (recommendationsPerformed === 'true') {
-      return;
-    }
-
-    this.#fetchCachedRecommendations(productId, sectionId, intent)
-      .then((result) => {
-        if (!result.success) {
-          // The Theme Editor will place a section element element in the DOM whose section_id is not available
-          // to the Section Renderer API. In this case, we can safely ignore the error.
-          if (!Shopify.designMode) {
-            this.#handleError(new Error(`Server returned ${result.status}`));
-          }
-          return;
-        }
-
-        if (result.data?.trim().length) {
-          this.dataset.recommendationsPerformed = 'true';
-          morphSection(sectionId, result.data, { mode: 'hydration', injectStylesheet: true });
-        } else {
-          this.#handleError(new Error('No recommendations available'));
-        }
-      })
-      .catch((e) => {
-        this.#handleError(e);
-      });
-  }
-
-  /**
-   * Fetches the recommendations and cached the result for future use
-   * @param {string} productId
-   * @param {string | undefined} sectionId
-   * @param {string | undefined} intent
-   * @returns {Promise<{ success: true, data: string } | { success: false, status: number }>}
-   */
-  async #fetchCachedRecommendations(productId, sectionId, intent) {
     const url = `${this.dataset.url}&product_id=${productId}&section_id=${sectionId}&intent=${intent}`;
-
-    const cachedResponse = this.#cachedRecommendations[url];
-    if (cachedResponse) {
-      return { success: true, data: cachedResponse };
-    }
-
-    this.#activeFetch?.abort();
-    this.#activeFetch = new AbortController();
+    if (this.#activeFetch?.url === url) return;
+    this.#activeFetch?.controller.abort();
+    const controller = new AbortController();
+    const request = { url, controller };
+    this.#activeFetch = request;
 
     try {
-      const response = await fetch(url, { signal: this.#activeFetch.signal });
-      if (!response.ok) {
-        return { success: false, status: response.status };
+      let html = this.#cachedRecommendations[url];
+      if (!html) {
+        const response = await fetch(url, { signal: controller.signal, priority: 'low' });
+        // An editor preview can refer to a section that Shopify has yet to save.
+        if (!response.ok) {
+          if (!window.Shopify?.designMode) throw new Error(`Server returned ${response.status}`);
+          return;
+        }
+        html = await response.text();
       }
 
-      const text = await response.text();
-      this.#cachedRecommendations[url] = text;
-      return { success: true, data: text };
+      if (controller.signal.aborted || !this.isConnected) return;
+      if (!html.trim()) throw new Error('No recommendations available');
+      this.#cachedRecommendations[url] = html;
+      this.dataset.recommendationsPerformed = 'true';
+      await morphSection(sectionId, html, { mode: 'hydration', injectStylesheet: true });
+    } catch (error) {
+      if (!controller.signal.aborted && this.isConnected) this.#handleError(error);
     } finally {
-      this.#activeFetch = null;
+      if (this.#activeFetch === request) this.#activeFetch = null;
     }
   }
 

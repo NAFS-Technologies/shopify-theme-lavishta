@@ -20,6 +20,7 @@
       {% if selected_url != blank %}<a class="lv-text-link" href="{{ selected_url }}">{{ section.settings.link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
     </div>
     {% if selected_products.size > 0 %}
+      {% if selected_products.size > 3 %}{% render 'lv-rail-chrome', part: 'arrows' %}{% endif %}
       <div class="lv-product-rail lv-merch-rail{% if section.settings.ranked %} lv-ranked-rail{% endif %}">
         {% for product in selected_products limit: section.settings.product_limit %}
           <div class="lv-merch-item">
@@ -28,6 +29,7 @@
           </div>
         {% endfor %}
       </div>
+      {% render 'lv-rail-chrome', part: 'meter' %}
     {% else %}<p class="lv-editor-note">Select a populated collection to show this section.</p>{% endif %}
   </section>
 {% endif %}

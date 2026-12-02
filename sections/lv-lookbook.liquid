@@ -155,9 +155,10 @@
     <section class="lv-lookbook__rail-section lv-lookbook__width" aria-labelledby="LookbookRail-{{ section.id }}">
       <div class="lv-lookbook__rail-heading">
         <h2 id="LookbookRail-{{ section.id }}">{{ related_heading | escape }}</h2>
-        <div data-lv-rail-controls></div>
+        <div data-lv-rail-controls>{% render 'lv-rail-chrome', part: 'arrows' %}</div>
       </div>
       <ul class="lv-lookbook__products lv-product-rail" role="list" aria-labelledby="LookbookRail-{{ section.id }}" tabindex="0">{{ related_cards }}</ul>
+      {% render 'lv-rail-chrome', part: 'meter' %}
     </section>
   {% endif %}
 

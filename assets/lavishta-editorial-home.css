@@ -86,11 +86,6 @@ body.lv-purevea main[data-template='index'] .lv-story-stack__description {
   letter-spacing: -.02em;
 }
 
-body.lv-purevea main[data-template='index'] .lv-home-collection-tabs__fallback {
-  font: 600 var(--lv-type-h3) / 1.2 var(--lv-store-display, sans-serif);
-  letter-spacing: -.04em;
-}
-
 body.lv-purevea main[data-template='index'] .lv-home-hero--immersive {
   --lv-home-stage: 820px;
   --lv-hero-radius: 20px;
@@ -561,7 +556,7 @@ body.lv-purevea main[data-template='index'] .lv-home-shelf .lv-tab {
   letter-spacing: -.02em;
 }
 
-body.lv-purevea main[data-template='index'] .lv-home-shelf .lv-tab:is([aria-selected='true'], :hover) {
+body.lv-purevea main[data-template='index'] .lv-home-shelf .lv-tab:is([aria-current='true'], [aria-selected='true'], :hover) {
   color: var(--lv-store-ink);
   border-color: var(--lv-store-line);
   background: var(--lv-store-paper);
@@ -817,13 +812,9 @@ body.lv-purevea main[data-template='index'] .lv-trust-strip__list svg {
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-hero__dots { gap: 0; }
 
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-hero__dots button {
-    min-inline-size: 24px;
-    inline-size: 24px;
+    min-inline-size: 30px;
+    inline-size: 30px;
     block-size: 36px;
-  }
-
-  body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-hero__dots button[aria-pressed='true'] {
-    inline-size: 38px;
   }
 
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-hero__dots button img,
@@ -831,15 +822,17 @@ body.lv-purevea main[data-template='index'] .lv-trust-strip__list svg {
 
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero-controls .lv-hero__dots button span {
     display: block;
-    inline-size: 8px;
+    inline-size: 24px;
     block-size: 8px;
     border-radius: 99px;
     background: #fff;
+    transform: scaleX(.3333);
+    transition: transform 220ms ease;
   }
 
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero-controls .lv-hero__dots button[aria-pressed='true'] span {
-    inline-size: 32px;
     background: #fff;
+    transform: scaleX(1);
   }
 
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive button.lv-hero__pause {

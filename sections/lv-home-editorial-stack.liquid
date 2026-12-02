@@ -248,7 +248,7 @@
 
     .lv-story-stack[data-lv-layered] .lv-story-stack__card:not(:focus-within) .lv-story-stack__frame {
       transform: perspective(1000px) rotateX(calc(30deg * var(--lv-story-layer, 0))) scale(calc(1 - .3 * var(--lv-story-layer, 0)));
-      filter: brightness(calc(1 - .4 * var(--lv-story-layer, 0))) blur(calc(2px * var(--lv-story-layer, 0)));
+      opacity: calc(1 - .22 * var(--lv-story-layer, 0));
     }
 
     .lv-story-stack[data-lv-layered] .lv-story-stack__card:not(:focus-within) .lv-story-stack__panel {

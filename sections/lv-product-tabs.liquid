@@ -7,22 +7,26 @@
   if section.settings.visible_tabs != blank and request.design_mode == false
     assign visible_tabs = visible_tabs | at_most: section.settings.visible_tabs
   endif
+  assign display_tabs = '' | split: ','
+  for block in collection_tabs limit: visible_tabs
+    if block.settings.collection != blank or forloop.first or request.design_mode
+      assign displayed_tab = collection_tabs | slice: forloop.index0, 1
+      assign display_tabs = display_tabs | concat: displayed_tab
+    endif
+  endfor
 %}
 <lv-product-tabs class="lv-container lv-section lv-product-tabs lv-home-shelf" style="--lv-tab-desktop:{{ section.settings.desktop_cards | default: 5 }};--lv-tab-mobile:{{ section.settings.mobile_cards | default: '2.25' }};">
   <div class="lv-home-shelf__heading">
     <div class="lv-section-heading">
       <div>{% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}<h2 id="lv-shelf-title-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.body != blank %}<p class="lv-section-description">{{ section.settings.body | escape }}</p>{% endif %}</div>
     </div>
-    <div class="lv-tabs lv-v6-segmented" data-lv-tabs role="tablist" aria-labelledby="lv-shelf-title-{{ section.id }}" hidden>
-      {% for block in collection_tabs limit: visible_tabs %}
-        {% if block.settings.collection != blank or forloop.first or request.design_mode %}
-          <button class="lv-tab" type="button" role="tab" id="lv-tab-{{ section.id }}-{{ block.id }}" aria-controls="lv-panel-{{ section.id }}-{{ block.id }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}" data-lv-tab="{{ block.id }}">{{ block.settings.label | default: block.settings.collection.title | escape }}</button>
-        {% endif %}
+    <div class="lv-tabs lv-v6-segmented" data-lv-tabs role="group" aria-labelledby="lv-shelf-title-{{ section.id }}"{% if display_tabs.size < 2 %} hidden{% endif %}>
+      {% for block in display_tabs %}
+        <a class="lv-tab" href="{{ block.settings.collection.url | default: routes.all_products_collection_url }}" id="lv-tab-{{ section.id }}-{{ block.id }}"{% if forloop.first %} aria-current="true"{% endif %} data-lv-tab="{{ block.id }}">{{ block.settings.label | default: block.settings.collection.title | escape }}</a>
       {% endfor %}
     </div>
   </div>
-  {% for block in collection_tabs limit: visible_tabs %}
-    {% if block.settings.collection != blank or forloop.first or request.design_mode %}
+  {% for block in display_tabs %}
       {% liquid
         assign defer_cards = false
         unless forloop.first or request.design_mode
@@ -52,9 +56,8 @@
         {% endcapture %}
         {% assign promotions = promotions | strip %}
       {% endif %}
-      <div id="lv-panel-{{ section.id }}-{{ block.id }}" class="lv-tab-panel" data-lv-tab-panel="{{ block.id }}" role="tabpanel" aria-labelledby="lv-tab-{{ section.id }}-{{ block.id }}" tabindex="0" {{ block.shopify_attributes }}>
+      <div id="lv-panel-{{ section.id }}-{{ block.id }}" class="lv-tab-panel" data-lv-tab-panel="{{ block.id }}"{% unless forloop.first %} hidden{% endunless %} {{ block.shopify_attributes }}>
         {% unless forloop.first or request.design_mode %}<template data-lv-tab-template>{% endunless %}
-        <h3 class="lv-tab-panel__fallback-title">{{ block.settings.label | escape }}</h3>
         {% if promotions != blank %}
           <div class="lv-product-tabs__composition lv-product-tabs__composition--{{ promo_position }}">
             {% unless promo_position == 'end' %}{{ promotions }}{% endunless %}
@@ -67,9 +70,20 @@
             {% assign products = available_products | concat: unavailable_products %}
           {% endif %}
           <div class="lv-product-rail" aria-label="{{ block.settings.label | default: block.settings.collection.title | escape }}"{% if defer_cards %} data-lv-tab-url="{{ product_url | escape }}" data-lv-tab-section="{% if section.settings.available_first %}lv-tab-available-fragment{% else %}lv-tab-card-fragment{% endif %}" data-lv-tab-limit="{{ section.settings.product_limit }}"{% endif %}>
-            {% unless defer_cards %}{% for product in products limit: section.settings.product_limit %}{% assign card_index = block.id | append: '-' | append: forloop.index %}{% render 'lv-product-card', product: product, index: card_index %}{% endfor %}{% endunless %}
+            {% if defer_cards %}
+              {% assign placeholder_count = product_count | at_most: section.settings.product_limit %}
+              {% for placeholder in (1..placeholder_count) %}
+                <div class="lv-card lv-retail-card lv-tab-skeleton" data-lv-tab-placeholder aria-hidden="true">
+                  <div class="lv-card__media"></div>
+                  <div class="lv-card__details"></div>
+                </div>
+              {% endfor %}
+            {% else %}
+              {% for product in products limit: section.settings.product_limit %}{% assign card_index = block.id | append: '-' | append: forloop.index %}{% render 'lv-product-card', product: product, index: card_index %}{% endfor %}
+            {% endif %}
           </div>
-          <div class="lv-product-tabs__footer" data-lv-rail-controls><a href="{{ product_url }}" class="lv-text-link">{{ block.settings.link_label | default: 'Explore the collection' | escape }}{% render 'lv-icon', name: 'arrow' %}</a></div>
+          {% render 'lv-rail-chrome', part: 'meter' %}
+          <div class="lv-product-tabs__footer" data-lv-rail-controls><a href="{{ product_url }}" class="lv-text-link">{{ block.settings.link_label | default: 'Explore the collection' | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% render 'lv-rail-chrome', part: 'arrows' %}</div>
         {% else %}
           <div class="lv-catalog-empty">
             <p class="lv-catalog-empty__title">{{ section.settings.empty_heading | escape }}</p>
@@ -84,14 +98,31 @@
         {% endif %}
         {% unless forloop.first or request.design_mode %}
           </template>
-          <a data-lv-tab-fallback class="lv-text-link" href="{{ product_url }}">{{ block.settings.label | default: block.settings.collection.title | escape }}</a>
         {% endunless %}
       </div>
-    {% endif %}
   {% endfor %}
 </lv-product-tabs>
 
 {% stylesheet %}
+  .lv-home-shelf a.lv-tab { text-decoration: none; }
+
+  .lv-home-shelf [data-lv-tab-placeholder][hidden] { display: none; }
+
+  .lv-tab-skeleton .lv-card__details {
+    box-sizing: content-box;
+    min-block-size: 6rem;
+  }
+
+  .lv-tab-skeleton .lv-card__details::before {
+    content: '';
+    display: block;
+    inline-size: 72%;
+    block-size: 9px;
+    border-radius: 4px;
+    background: var(--lv-store-paper, #f1eff0);
+    box-shadow: 0 18px var(--lv-store-paper, #f1eff0);
+  }
+
   .lv-product-tabs__composition {
     display: grid;
     align-items: start;

@@ -258,19 +258,33 @@ body.lv-v6.lv-purevea .lv-directory-row__products .lv-retail-card:not([data-lv-c
   scroll-snap-type: none;
 }
 
-.lv-directory-marquee:has(.lv-directory-marquee__position:not([hidden]), .lv-directory-marquee__playback:not([hidden])) ul {
-  scrollbar-width: none;
-}
-
 .lv-directory-marquee li {
   scroll-snap-align: start;
 }
 
+.lv-directory-marquee__controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 4px var(--lv-directory-control-inset) 0;
+}
+
+@media (scripting: enabled) {
+  .lv-directory-marquee:has(ul > li:nth-child(2)) .lv-directory-marquee__controls { min-block-size: 44px; }
+  .lv-directory-marquee ul { scrollbar-width: none; }
+}
+
+@media (scripting: none) {
+  .lv-directory-marquee__controls { display: none; }
+}
+
 .lv-directory-marquee__position {
   display: block;
-  inline-size: calc(100% - 2 * var(--lv-directory-control-inset));
+  flex: 1;
+  min-inline-size: 0;
   min-block-size: 26px;
-  margin: 4px var(--lv-directory-control-inset) 0;
+  margin: 0;
   padding: 0;
   accent-color: var(--lv-store-ink, #000);
   cursor: pointer;
@@ -279,9 +293,10 @@ body.lv-v6.lv-purevea .lv-directory-row__products .lv-retail-card:not([data-lv-c
 .lv-directory-marquee__playback {
   display: grid;
   place-items: center;
+  flex: none;
   inline-size: 44px;
   block-size: 44px;
-  margin: 4px var(--lv-directory-control-inset) 0 auto;
+  margin: 0;
   padding: 0;
   border: 1px solid var(--lv-store-line, #ddd);
   border-radius: 50%;

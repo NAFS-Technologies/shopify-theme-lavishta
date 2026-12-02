@@ -267,7 +267,7 @@ function walk(newNode, oldNode, options) {
     updateNode(newNode, oldNode, options);
   }
 
-  options.onAfterUpdate?.(newNode);
+  options.onAfterUpdate?.(oldNode);
 
   return oldNode;
 }

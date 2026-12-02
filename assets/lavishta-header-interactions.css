@@ -969,3 +969,10 @@ body.lv-purevea .lv-search-panel .resource-card__content .compare-at-price { col
   .lv-search-panel .lv-search-panel__pending,
   .lv-search-panel .lv-search-panel__pending::after { animation: none; }
 }
+html:not(.lv-js) .lv-theme header-actions .lv-header-cart-drawer-trigger {
+  visibility: hidden;
+}
+
+.lv-theme header-actions:has(> noscript > .action__cart) .lv-header-cart-drawer-trigger {
+  display: none;
+}

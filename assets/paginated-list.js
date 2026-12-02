@@ -210,10 +210,9 @@ export default class PaginatedList extends Component {
       }
 
       if (generation !== this.#catalogGeneration || !this.isConnected || this.refs.grid !== grid || this.getAttribute('aria-busy') === 'true') return;
-      // Store the current scroll position and height of the first element
-      const currentScrollTop = getScrollTop();
-      const firstElement = grid.firstElementChild;
-      const oldHeight = firstElement ? firstElement.getBoundingClientRect().top + currentScrollTop : 0;
+      // The list can begin with a layout script. Anchor to a visible result instead.
+      const firstCard = this.refs.cards?.[0];
+      const oldTop = firstCard?.getBoundingClientRect().top;
 
       // Prepend the new elements
       grid.prepend(...previousPageItemElements);
@@ -221,11 +220,10 @@ export default class PaginatedList extends Component {
       this.#aspectRatioHelper?.processNewElements();
 
       // Calculate and adjust scroll position to maintain the same view
-      if (firstElement) {
-        const newHeight = firstElement.getBoundingClientRect().top + getScrollTop();
-        const heightDiff = newHeight - oldHeight;
+      if (firstCard && oldTop !== undefined) {
+        const offset = firstCard.getBoundingClientRect().top - oldTop;
         scrollTo({
-          top: currentScrollTop + heightDiff,
+          top: getScrollTop() + offset,
           behavior: 'instant',
         });
       }

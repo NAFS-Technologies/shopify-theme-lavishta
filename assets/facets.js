@@ -2,6 +2,7 @@ import { sectionRenderer } from '@theme/section-renderer';
 import { Component } from '@theme/component';
 import { debounce, mediaQueryLarge } from '@theme/utilities';
 import { convertMoneyToMinorUnits, formatMoney } from '@theme/money-formatting';
+import { getScrollTop, pushScrollState, restoreSavedScrollTop } from '@theme/scroll-container';
 import { CollectionUpdateEvent, SearchUpdateEvent, StandardEvents } from '@shopify/events';
 
 /**
@@ -10,7 +11,26 @@ import { CollectionUpdateEvent, SearchUpdateEvent, StandardEvents } from '@shopi
  */
 const SEARCH_QUERY = 'q';
 const lvPendingFilterUpdates = new Map();
-const resultCardSelector = '.product-grid:not([product-grid-view="zoom-out"]) > [data-product-id]';
+const priceFields = ['filter.v.price.gte', 'filter.v.price.lte'];
+const resultsAnimations = new WeakMap();
+
+function replaceParameters(destination, source, names) {
+  for (const name of names) {
+    destination.delete(name);
+    for (const value of source.getAll(name)) destination.append(name, value);
+  }
+}
+
+function clearFilterParameters(parameters) {
+  for (const name of [...parameters.keys()]) {
+    if (name.startsWith('filter.')) parameters.delete(name);
+  }
+}
+
+function setCheckboxParameter(parameters, name, value, checked) {
+  if (!checked) parameters.delete(name, value);
+  else if (!parameters.has(name, value)) parameters.append(name, value);
+}
 
 function captureFacetFocus(results, linkUpdate) {
   const control = document.activeElement;
@@ -83,9 +103,14 @@ function restoreFacetFocus(results, previous) {
  */
 class FacetsFormComponent extends Component {
   requiredRefs = ['facetsForm'];
+  #drawer;
+  #draft = new Map();
+  #clearDraft = false;
 
   connectedCallback() {
     super.connectedCallback();
+    this.#drawer = this.closest('#filters-drawer');
+    this.#drawer?.addEventListener('theme-drawer:open', this.#resetDraft);
     // In vertical filter mode the in-page filters take over at ≥750px, so a
     // drawer left open across a mobile→desktop resize would render duplicate
     // filter UI. `data-filter-style` is only set on the drawer variant (see
@@ -97,6 +122,7 @@ class FacetsFormComponent extends Component {
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this.#drawer?.removeEventListener('theme-drawer:open', this.#resetDraft);
     mediaQueryLarge.removeEventListener('change', this.#onBreakpointChange);
   }
 
@@ -118,7 +144,7 @@ class FacetsFormComponent extends Component {
 
     const currency = this.dataset.currency || 'USD';
     const majorUnit = convertMoneyToMinorUnits('1', currency);
-    for (const name of ['filter.v.price.gte', 'filter.v.price.lte']) {
+    for (const name of priceFields) {
       const value = newParameters.get(name);
       if (value === null) continue;
       const amount = convertMoneyToMinorUnits(value, currency);
@@ -162,18 +188,104 @@ class FacetsFormComponent extends Component {
   }
 
   /**
-   * Updates filters and renders the section
+   * Records a drawer edit or applies an inline change immediately.
+   * @param {HTMLInputElement | Iterable<string>} [change]
    */
-  updateFilters = () => {
-    const url = new URL(window.location.href);
-    url.search = this.createURLParameters().toString();
-    this.#updateSection(url);
+  updateFilters = (change) => {
+    if (this.#drawer && change) {
+      if (change instanceof HTMLInputElement && change.type === 'checkbox') {
+        const choices = this.#draft.get(change.name) ?? new Map();
+        choices.set(change.value, change.checked);
+        this.#draft.set(change.name, choices);
+      } else {
+        for (const name of this.#changedFields(change)) this.#draft.set(name, null);
+      }
+      return;
+    }
+    this.#applyFilters(change);
   };
+
+  #changedFields(change) {
+    return change instanceof HTMLInputElement ? [change.name] : change;
+  }
+
+  #applyFilters(change) {
+    const url = new URL(window.location.href);
+    const formParameters = this.createURLParameters();
+    const pending = lvPendingFilterUpdates.get(this.sectionId)?.url;
+    if (this.#drawer) {
+      if (!this.#draft.size && !this.#clearDraft) return;
+      if (pending?.pathname === url.pathname) url.search = pending.search;
+      if (this.#clearDraft) clearFilterParameters(url.searchParams);
+      for (const [name, choices] of this.#draft) {
+        if (choices) {
+          for (const [value, checked] of choices) setCheckboxParameter(url.searchParams, name, value, checked);
+        } else {
+          replaceParameters(url.searchParams, formParameters, [name]);
+        }
+      }
+    } else if (change && pending?.pathname === url.pathname) {
+      url.search = pending.search;
+      if (change instanceof HTMLInputElement && change.type === 'checkbox') {
+        setCheckboxParameter(url.searchParams, change.name, change.value, change.checked);
+      } else {
+        replaceParameters(url.searchParams, formParameters, this.#changedFields(change));
+      }
+    } else {
+      url.search = formParameters.toString();
+    }
+    url.searchParams.delete('page');
+    url.hash = '';
+    if (this.#drawer && url.href === window.location.href && !pending) return;
+    return this.#updateSection(url);
+  }
+
+  #resetDraft = () => {
+    if (this.#draft.size || this.#clearDraft) {
+      this.refs.facetsForm.reset();
+      this.#syncDraftControls();
+    }
+    this.#draft.clear();
+    this.#clearDraft = false;
+  };
+
+  #syncDraftControls() {
+    for (const facet of this.querySelectorAll('facet-inputs-component')) {
+      if (facet instanceof FacetInputsComponent) facet.updateSelectedFacetSummary();
+    }
+    for (const price of this.querySelectorAll('price-facet-component')) {
+      if (price instanceof PriceFacetComponent) price.syncDraftPrice();
+    }
+  }
+
+  clearDrawerFilters() {
+    this.#clearDraft = true;
+    for (const name of this.#draft.keys()) {
+      if (name.startsWith('filter.')) this.#draft.delete(name);
+    }
+    for (const input of this.refs.facetsForm.elements) {
+      if (!(input instanceof HTMLInputElement) || !input.name.startsWith('filter.')) continue;
+      if (input.type === 'checkbox') input.checked = false;
+      if (priceFields.includes(input.name)) input.value = '';
+    }
+    this.#syncDraftControls();
+  }
 
   /** @param {SubmitEvent} event */
   submitFilters(event) {
     event.preventDefault();
-    this.updateFilters();
+    if (this.#drawer) {
+      const focused = document.activeElement;
+      if (focused instanceof HTMLInputElement && focused.form === this.refs.facetsForm && priceFields.includes(focused.name) && focused.value !== focused.defaultValue) {
+        focused.closest('price-facet-component')?.updatePriceFilterAndResults();
+      }
+      this.#applyFilters();
+      this.#draft.clear();
+      this.#clearDraft = false;
+      this.#drawer.close();
+      return;
+    }
+    this.#applyFilters();
   }
 
   /**
@@ -183,7 +295,8 @@ class FacetsFormComponent extends Component {
    */
   async #updateSection(url, { restoreHistory = false, linkUpdate = false } = {}) {
     const id = this.sectionId;
-    const token = {};
+    if (!restoreHistory && lvPendingFilterUpdates.get(id)?.url.href === url.href) return;
+    const token = { url };
     lvPendingFilterUpdates.set(id, token);
     const isLatest = () => lvPendingFilterUpdates.get(id) === token;
     const results = () => document.querySelector(`results-list[section-id="${CSS.escape(id)}"]`);
@@ -192,11 +305,14 @@ class FacetsFormComponent extends Component {
     currentResults?.removeAttribute('data-lv-filter-error');
     const progress = window.setTimeout(() => {
       if (isLatest()) results()?.setAttribute('data-lv-filter-waiting', '');
-    }, 160);
+    }, 120);
+
+    const historyScrollTop = restoreHistory ? history.state?.scrollTop : undefined;
 
     try {
       let focusBeforeMorph;
-      let previousCardIds;
+      let scrollBeforeMorph;
+      let drawerDraft;
       await sectionRenderer.renderSection(id, {
         url: new URL(url),
         shouldRender: () => {
@@ -204,17 +320,24 @@ class FacetsFormComponent extends Component {
           // Sample at morph time so focus reflects any interaction during the request.
           const current = results();
           if (!restoreHistory) focusBeforeMorph = captureFacetFocus(current, linkUpdate);
-          previousCardIds = Array.from(current?.querySelectorAll(resultCardSelector) ?? [], (card) => card.dataset.productId);
+          scrollBeforeMorph = getScrollTop();
+          const drawer = current?.querySelector('#filters-drawer[open] facets-form-component');
+          if (drawer instanceof FacetsFormComponent) drawerDraft = drawer.#captureDraft();
           return true;
         },
       });
-      if (!isLatest()) return;
-      if (!restoreHistory && url.href !== window.location.href) history.pushState(null, '', url);
+      if (!isLatest() || scrollBeforeMorph === undefined) return;
 
       const newResults = results();
+      if (!restoreHistory && url.href !== window.location.href) {
+        pushScrollState({ scrollTop: getScrollTop() }, url, scrollBeforeMorph);
+      }
+      if (restoreHistory && historyScrollTop !== undefined) restoreSavedScrollTop(historyScrollTop);
       for (const price of newResults?.querySelectorAll('price-facet-component') ?? []) {
         if (price instanceof PriceFacetComponent) price.syncPriceRange();
       }
+      const drawer = newResults?.querySelector('#filters-drawer[open] facets-form-component');
+      if (drawerDraft && drawer instanceof FacetsFormComponent) drawer.#restoreDraft(drawerDraft);
       const updatedForm = newResults?.querySelector('facets-form-component') || this;
       if (updatedForm instanceof FacetsFormComponent) {
         if (updatedForm.dataset.pageType === 'search') updatedForm.#dispatchSearchUpdateEvent();
@@ -222,15 +345,15 @@ class FacetsFormComponent extends Component {
       }
       restoreFacetFocus(newResults, focusBeforeMorph);
 
-      const changedCards = Array.from(newResults?.querySelectorAll(resultCardSelector) ?? [])
-        .filter((card, index) => card.dataset.productId !== previousCardIds?.[index]);
-      if (changedCards.length) {
-        newResults.dispatchEvent(new CustomEvent('lavishta:filter-results-rendered', { bubbles: true, detail: changedCards }));
+      const content = newResults?.querySelector('[data-lv-filter-content]');
+      if (content?.animate && !restoreHistory && document.body.dataset.lvMotion === 'true' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        resultsAnimations.get(content)?.cancel();
+        resultsAnimations.set(content, content.animate([{ opacity: 0.72 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' }));
       }
       return true;
     } catch {
       if (!isLatest()) return;
-      results()?.querySelectorAll('.lv-results-retry a, [data-lv-filter-retry]').forEach((retry) => {
+      results()?.querySelectorAll('.lv-results-retry a').forEach((retry) => {
         if (retry instanceof HTMLAnchorElement) retry.href = url.href;
       });
       results()?.setAttribute('data-lv-filter-error', '');
@@ -242,6 +365,25 @@ class FacetsFormComponent extends Component {
         results()?.removeAttribute('data-lv-filter-waiting');
       }
     }
+  }
+
+  #captureDraft() {
+    if (!this.#draft.size && !this.#clearDraft) return;
+    return { changes: new Map(this.#draft), clear: this.#clearDraft, data: new FormData(this.refs.facetsForm) };
+  }
+
+  #restoreDraft({ changes, clear, data }) {
+    if (clear) this.clearDrawerFilters();
+    for (const input of this.refs.facetsForm.elements) {
+      if (!(input instanceof HTMLInputElement) || !changes.has(input.name)) continue;
+      const choices = changes.get(input.name);
+      if (choices) {
+        if (choices.has(input.value)) input.checked = choices.get(input.value);
+      } else if (input.type === 'checkbox' || input.type === 'radio') input.checked = data.getAll(input.name).includes(input.value);
+      else if (priceFields.includes(input.name)) input.value = String(data.get(input.name) ?? '');
+    }
+    this.#draft = changes;
+    this.#syncDraftControls();
   }
 
   /**
@@ -279,15 +421,34 @@ class FacetsFormComponent extends Component {
    * Updates filters based on a provided URL
    * @param {string} url - The URL to update filters with
    */
-  async updateFiltersByURL(url) {
+  async updateFiltersByURL(url, { clear = false } = {}) {
     const currentUrl = new URL(window.location.href);
     const destination = new URL(url, currentUrl);
+    const pending = lvPendingFilterUpdates.get(this.sectionId)?.url;
     const preserved = ['sort_by', 'q', 'type', 'options[prefix]'];
     if (destination.origin === currentUrl.origin && destination.pathname === currentUrl.pathname) preserved.push('view');
     for (const name of preserved) {
       const value = currentUrl.searchParams.get(name);
       if (value !== null && !destination.searchParams.has(name)) destination.searchParams.set(name, value);
     }
+    if (pending?.origin === destination.origin && pending.pathname === destination.pathname && currentUrl.pathname === destination.pathname) {
+      const parameters = new URLSearchParams(pending.search);
+      if (clear) {
+        clearFilterParameters(parameters);
+      } else {
+        for (const [name, value] of currentUrl.searchParams) {
+          if (name.startsWith('filter.') && !destination.searchParams.has(name, value)) parameters.delete(name, value);
+        }
+        for (const [name, value] of destination.searchParams) {
+          if (name.startsWith('filter.') && !currentUrl.searchParams.has(name, value) && !parameters.has(name, value)) {
+            parameters.append(name, value);
+          }
+        }
+      }
+      destination.search = parameters.toString();
+    }
+    destination.searchParams.delete('page');
+    destination.hash = '';
     await this.#updateSection(destination, { linkUpdate: true });
   }
 
@@ -349,13 +510,14 @@ class FacetInputsComponent extends Component {
   /**
    * Updates filters and the selected facet summary
    */
-  updateFilters() {
+  updateFilters(event) {
     const facetsForm = this.closest('facets-form-component');
+    const input = event instanceof HTMLInputElement ? event : event?.composedPath()[0];
 
-    if (!(facetsForm instanceof FacetsFormComponent)) return;
+    if (!(facetsForm instanceof FacetsFormComponent) || !(input instanceof HTMLInputElement) || !input.name) return;
 
-    facetsForm.updateFilters();
-    this.#updateSelectedFacetSummary();
+    facetsForm.updateFilters(input);
+    this.updateSelectedFacetSummary();
   }
 
   /**
@@ -371,7 +533,7 @@ class FacetInputsComponent extends Component {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       closestInput.checked = !closestInput.checked;
-      this.updateFilters();
+      this.updateFilters(closestInput);
     }
   }
 
@@ -390,6 +552,7 @@ class FacetInputsComponent extends Component {
    * @param {HTMLElement} optionElement
    */
   #prefetchOption(optionElement) {
+    if (this.closest('#filters-drawer')) return;
     const form = this.closest('form');
     if (!form) return;
 
@@ -425,7 +588,7 @@ class FacetInputsComponent extends Component {
   /**
    * Updates the selected facet summary
    */
-  #updateSelectedFacetSummary() {
+  updateSelectedFacetSummary() {
     if (!this.refs.facetInputs) return;
 
     const checkedInputElements = this.refs.facetInputs.filter((input) => input.checked);
@@ -577,8 +740,14 @@ class PriceFacetComponent extends Component {
     const facetsForm = this.closest('facets-form-component');
     if (!(facetsForm instanceof FacetsFormComponent)) return;
 
-    facetsForm.updateFilters();
+    facetsForm.updateFilters(priceFields);
     this.#setMinAndMaxValues();
+    this.#updateSummary();
+  }
+
+  syncDraftPrice() {
+    this.#setMinAndMaxValues();
+    this.syncPriceRange();
     this.#updateSummary();
   }
 
@@ -684,12 +853,16 @@ class FacetClearComponent extends Component {
       const { minInput, maxInput } = price.refs;
       if (minInput) minInput.value = '';
       if (maxInput) maxInput.value = '';
-      price.syncPriceRange();
+      price.syncDraftPrice();
     }
 
     const container = event.target.closest('facet-inputs-component');
+    const names = new Set(price instanceof PriceFacetComponent ? priceFields : []);
     for (const input of container?.querySelectorAll('input[type="checkbox"]:checked') ?? []) {
-      if (input instanceof HTMLInputElement) input.checked = false;
+      if (input instanceof HTMLInputElement) {
+        input.checked = false;
+        names.add(input.name);
+      }
     }
 
     const details = event.target.closest('details');
@@ -702,7 +875,7 @@ class FacetClearComponent extends Component {
     const facetsForm = this.closest('facets-form-component');
     if (!(facetsForm instanceof FacetsFormComponent)) return;
 
-    facetsForm.updateFilters();
+    facetsForm.updateFilters(names);
   }
 
   /**
@@ -784,7 +957,7 @@ class FacetRemoveComponent extends Component {
     if (event instanceof MouseEvent && (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
 
     event.preventDefault();
-    facetsForm.updateFiltersByURL(url);
+    facetsForm.updateFiltersByURL(url, { clear: !!event.target.closest('.lv-active-filters__clear') });
   }
 
   /**
@@ -826,7 +999,7 @@ class SortingFilterComponent extends Component {
     }
 
     const facetsForm = this.closest('facets-form-component');
-    if (facetsForm instanceof FacetsFormComponent) facetsForm.updateFilters();
+    if (facetsForm instanceof FacetsFormComponent) facetsForm.updateFilters(control);
   }
 
   /** @param {KeyboardEvent} event */
@@ -838,7 +1011,7 @@ class SortingFilterComponent extends Component {
     const details = this.querySelector('details[open]:not(.lv-facet-sort__disclosure--drawer)');
     if (!(details instanceof HTMLDetailsElement)) return false;
     details.open = false;
-    details.querySelector('summary')?.focus();
+    details.querySelector('summary')?.focus({ preventScroll: true });
     return true;
   }
 }

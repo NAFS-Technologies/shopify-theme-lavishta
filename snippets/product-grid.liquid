@@ -111,6 +111,7 @@
   </p>
   {% if show_compare_preview %}<div class="lv-compare-layout">{% endif %}
   <div
+    data-lv-filter-content
     style="
       grid-column: var(--lv-compare-grid-column, var(--full-width));
       --product-grid-gap-mobile: {{ section.settings.columns_gap_vertical | at_most: 12 }}px {{ section.settings.columns_gap_horizontal | at_most: 12 }}px;

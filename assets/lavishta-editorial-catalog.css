@@ -173,9 +173,8 @@ body.lv-purevea .lv-catalog-directory ul {
   scroll-snap-type: inline proximity;
 }
 
-body.lv-purevea .lv-catalog-directory ul[data-lv-catalog-marquee],
-body.lv-purevea lv-catalog-carousel:has([data-lv-catalog-position]:not([hidden])) ul {
-  scrollbar-width: none;
+@media (scripting: enabled) {
+  body.lv-purevea .lv-catalog-directory ul { scrollbar-width: none; }
 }
 
 body.lv-purevea .lv-catalog-directory ul[data-lv-catalog-marquee],
@@ -268,11 +267,14 @@ body.lv-purevea .lv-catalog-directory__arrow .lv-icon {
 }
 
 body.lv-purevea .lv-catalog-directory__position {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -47px;
   display: block;
   inline-size: calc(100% - 2 * var(--lv-catalog-gutter));
   max-inline-size: var(--lv-catalog-content);
   block-size: 30px;
-  margin: 17px auto 0;
+  margin: 0 auto;
   padding: 0;
   appearance: none;
   border: 0;
@@ -282,29 +284,25 @@ body.lv-purevea .lv-catalog-directory__position {
 
 body.lv-purevea .lv-catalog-directory__position[hidden] { display: none; }
 
-/* The range control adds 47px when the carousel detects scrolling. Reserve that space before it upgrades. */
-@media (scripting: enabled) and (111px < width < 750px) {
-  body.lv-purevea .lv-page-catalog-head--browse .lv-catalog-directory:has(> ul > li:nth-child(3)) {
-    --lv-catalog-position-display: block;
+/* Reserve the control slot before the carousel measures the category cards. */
+@media (scripting: enabled) and (max-width: 749px) {
+  body.lv-purevea .lv-catalog-directory:has(> ul > li:nth-child(3)) {
+    padding-block-end: 47px;
   }
 
-  @media (152px < width < 520px) {
-    body.lv-purevea .lv-page-catalog-head--browse .lv-catalog-directory:has(> ul > li:nth-child(2)) {
-      --lv-catalog-position-display: block;
-    }
+  @media (width < 522px) {
+    body.lv-purevea .lv-catalog-directory:has(> ul > li:nth-child(2)) { padding-block-end: 47px; }
   }
 
-  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-    html:not(.shopify-design-mode) body.lv-purevea:not([data-lv-motion='false'])
-      .lv-page-catalog-head--browse .lv-catalog-directory:has(> ul > li:nth-child(2)) {
-      --lv-catalog-position-display: block;
-    }
+  body.lv-purevea .lv-catalog-directory__position { inset-block-end: 0; }
+}
+
+@media (scripting: enabled) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html:not(.shopify-design-mode) body.lv-purevea:not([data-lv-motion='false']) .lv-catalog-directory:has(> ul > li:nth-child(2)) {
+    padding-block-end: 47px;
   }
 
-  body.lv-purevea .lv-catalog-directory__position[hidden] {
-    display: var(--lv-catalog-position-display, none) !important;
-    visibility: hidden;
-  }
+  html:not(.shopify-design-mode) body.lv-purevea:not([data-lv-motion='false']) .lv-catalog-directory__position { inset-block-end: 0; }
 }
 
 body.lv-purevea .lv-catalog-directory__position::-webkit-slider-runnable-track {
@@ -463,7 +461,7 @@ body.lv-purevea .lv-page-catalog-results #ResultsList .pagination { margin-block
   }
 
   body.lv-purevea :is(main[data-template^='collection']:has(.lv-page-catalog-head--browse) .lv-page-catalog-results, .lv-page-search-results)
-    #ResultsList:not(.collection-wrapper--full-width, .collection-wrapper--full-width-on-mobile):has(.product-grid--grid[product-grid-view='default']) {
+    #ResultsList:not(.collection-wrapper--full-width, .collection-wrapper--full-width-on-mobile) {
     padding-block-start: 32px;
   }
 

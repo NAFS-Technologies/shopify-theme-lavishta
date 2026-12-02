@@ -48,7 +48,8 @@
         <h2 class="lv-heading">{% if request.locale.iso_code == 'bn' %}সব ব্র্যান্ড{% else %}All brands{% endif %}</h2>
         <p class="lv-brand-count" role="status" aria-live="polite" aria-atomic="true" data-lv-brand-count>{{ brands.size }} {% if request.locale.iso_code == 'bn' %}টি ব্র্যান্ড{% else %}brands{% endif %}</p>
       </div>
-      <div class="lv-brand-tools lv-page-brand-filters" data-lv-brand-controls hidden>
+      {% if brands.size > 0 %}
+      <div class="lv-brand-tools lv-page-brand-filters" data-lv-brand-controls inert>
         <div class="lv-brand-search">
           <label for="BrandSearch-{{ section.id }}" class="visually-hidden">{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড খুঁজুন{% else %}Find a brand{% endif %}</label>
           {% render 'lv-icon', name: 'search' %}
@@ -60,6 +61,7 @@
           {% for letter in alphabet %}<button type="button" aria-pressed="false" data-lv-brand-letter="{{ letter }}">{{ letter }}</button>{% endfor %}
         </div>
       </div>
+      {% endif %}
       <ul id="BrandList-{{ section.id }}" class="lv-brand-list" role="list">
         {% for brand in brands %}
           <li data-lv-brand-name="{{ brand | escape }}">

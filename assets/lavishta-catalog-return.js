@@ -64,4 +64,38 @@ export function mountCatalogReturn(doc = document, win = window) {
   win.addEventListener('pagehide',()=>{active=false;});
   if (doc.readyState==='complete') restore();
 }
-if (typeof document !== 'undefined') mountCatalogReturn();
+function mountCompareMode() {
+  const comparing = () => document.body.hasAttribute('data-lv-comparing');
+  const setCompareMode = (enabled) => {
+    document.body.toggleAttribute('data-lv-comparing', enabled);
+    document.querySelectorAll('[data-lv-compare-mode]').forEach(button => button.setAttribute('aria-pressed', String(enabled)));
+    document.querySelectorAll('.lv-compare-instruction').forEach(note => { note.hidden = !enabled; });
+    document.dispatchEvent(new Event('lv:compare-mode-change'));
+  };
+  const closeCompareMode = (preview) => {
+    const destination = preview.closest('results-list, .lv-page-catalog-results')?.querySelector('[data-lv-compare-mode], #ResultsList');
+    setCompareMode(false);
+    destination?.focus({ preventScroll: true });
+  };
+  document.addEventListener('click', (event) => {
+    const close = event.target.closest?.('[data-lv-compare-preview-close]');
+    if (close) closeCompareMode(close.closest('lv-compare-preview'));
+    if (event.target.closest?.('[data-lv-compare-mode]')) setCompareMode(!comparing());
+  });
+  document.addEventListener('keydown', (event) => {
+    const preview = event.target.closest?.('lv-compare-preview');
+    if (event.key !== 'Escape' || event.defaultPrevented || !preview) return;
+    event.preventDefault();
+    closeCompareMode(preview);
+  });
+  const syncCompareMode = () => setCompareMode(comparing());
+  document.addEventListener('shopify:section:load', syncCompareMode);
+  document.addEventListener('shopify:collection:update', (event) => {
+    Promise.resolve(event.promise).then(syncCompareMode).catch(() => {});
+  });
+}
+
+if (typeof document !== 'undefined') {
+  mountCatalogReturn();
+  mountCompareMode();
+}

@@ -53,6 +53,7 @@
   data-section-id="{{ section.id }}"
   data-product-id="{{ section.settings.product.id | default: product.id }}"
   data-intent="{{ section.settings.recommendation_type }}"
+  {% if request.page_type == 'product' %}data-lv-load-early{% endif %}
   data-testid="product-recommendations-section"
   data-recommendations-performed="{{ recommendations.performed }}"
   data-hydration-key="product-recommendations-{{ section.id }}"
@@ -189,16 +190,7 @@
         </div>
       {% endif %}
     {%- else -%}
-      <div
-        class="resource-list resource-list--grid"
-      >
-        {% for i in (1..section.settings.columns) %}
-          <div
-            class="product-recommendations__skeleton-item"
-            aria-label="{{ 'accessibility.loading_product_recommendations' | t }}"
-          ></div>
-        {% endfor %}
-      </div>
+      {% render 'product-recommendations-placeholder', settings: section.settings %}
     {%- endif -%}
   </div>
 </product-recommendations>

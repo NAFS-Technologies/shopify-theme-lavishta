@@ -16,28 +16,34 @@ function dispose(rail) {
   if (!state) return;
   state.controller.abort();
   state.release();
-  state.meter.remove();
+  if (state.reserved) state.meter.setAttribute('data-lv-rail-idle', '');
+  else state.meter.remove();
   rails.delete(rail);
 }
 function mount(rail) {
   if (rails.has(rail) || rail.closest('[data-lv-tab-panel][hidden]')) return;
   const controller = new AbortController();
   const {signal} = controller;
-  const meter = document.createElement('div');
-  meter.className = 'lv-v6-rail-meter';
-  meter.setAttribute('aria-hidden','true');
-  const indicator = document.createElement('i');
-  meter.append(indicator);
-  rail.after(meter);
+  const reserved = rail.nextElementSibling?.matches('.lv-v6-rail-meter[data-lv-rail-idle]');
+  const meter = reserved ? rail.nextElementSibling : document.createElement('div');
+  if (!reserved) {
+    meter.className = 'lv-v6-rail-meter';
+    meter.setAttribute('aria-hidden','true');
+    meter.append(document.createElement('i'));
+    rail.after(meter);
+  }
+  const indicator = meter.firstElementChild;
   const update = ({ max: range, clientWidth, scrollWidth, scrollLeft }) => {
-    meter.hidden = range < 4 || clientWidth === 0;
+    const inactive = range < 4 || clientWidth === 0;
+    if (reserved) meter.toggleAttribute('data-lv-rail-idle', inactive);
+    else meter.hidden = inactive;
     const visible = scrollWidth ? Math.min(1,clientWidth / scrollWidth) : 1;
     const progress = railProgress(scrollLeft,scrollWidth,clientWidth);
     indicator.style.width = (visible * 100) + '%';
     indicator.style.transform = 'translateX(' + ((1-visible) * progress / Math.max(visible,.01) * 100) + '%)';
   };
   const release = subscribeRail(rail, update, {children:true});
-  rails.set(rail,{controller,meter,release});
+  rails.set(rail,{controller,meter,reserved,release});
   if (!rail.hasAttribute('tabindex')) rail.tabIndex=0;
   let pointer=null, suppress=false;
   rail.addEventListener('pointerdown',e=>{

@@ -194,6 +194,8 @@ body.lv-v6 .lv-store-teaser__copy p{margin:8px 0 16px;color:var(--lv-muted)}
 /* Continuous drag/swipe shelves: unobtrusive progress and native scroll. */
 body.lv-v6 .lv-v6-rail-meter{height:2px;background:#e5e7eb;width:64px;margin:12px auto 0;border-radius:3px;overflow:hidden;pointer-events:none}
 body.lv-v6 .lv-v6-rail-meter i{display:block;height:100%;background:#747b86;border-radius:3px;transform-origin:left center;transition:transform .12s linear}
+body.lv-v6 :is(.lv-v6-rail-meter, .lv-rail-controls)[data-lv-rail-idle]{visibility:hidden}
+body.lv-v6 .lv-rail-controls[data-lv-rail-reserved]{min-block-size:44px;min-inline-size:min(100%, 92px)}
 body.lv-v6 .lv-v6-rail-dragging{scroll-snap-type:none!important;scroll-behavior:auto!important;user-select:none;cursor:grabbing}
 body.lv-v6 .lv-rail-controls{margin:0 0 6px;gap:4px}
 body.lv-v6 .lv-rail-controls button{min-height:44px;min-width:44px;border-radius:50%;border:1px solid var(--lv-line);background:white}

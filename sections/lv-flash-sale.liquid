@@ -9,7 +9,13 @@
       </div>
       {% if deal_collection != blank %}<a class="lv-text-link" href="{{ deal_collection.url }}">View collection</a>{% endif %}
     </div>
-    {% if deal_collection != blank %}<div class="lv-product-rail lv-merch-rail">{% for product in deal_collection.products limit: section.settings.product_limit %}{% render 'lv-product-card', product: product, index: forloop.index %}{% endfor %}</div>{% elsif request.design_mode %}<p class="lv-editor-note">Select an offer collection and an ISO 8601 expiry with timezone. Configure the actual discount in Shopify.</p>{% endif %}
+    {% if deal_collection != blank %}
+      {% render 'lv-rail-chrome', part: 'arrows' %}
+      <div class="lv-product-rail lv-merch-rail">
+        {% for product in deal_collection.products limit: section.settings.product_limit %}{% render 'lv-product-card', product: product, index: forloop.index %}{% endfor %}
+      </div>
+      {% render 'lv-rail-chrome', part: 'meter' %}
+    {% elsif request.design_mode %}<p class="lv-editor-note">Select an offer collection and an ISO 8601 expiry with timezone. Configure the actual discount in Shopify.</p>{% endif %}
   </section>
 {% endif %}
 {% schema %}

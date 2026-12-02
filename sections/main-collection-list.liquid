@@ -132,29 +132,31 @@
           <lv-catalog-carousel class="lv-directory-marquee">
             <nav aria-label="{{ category_title | escape }}">
               <ul id="DirectoryRail-{{ section.id }}" role="list" data-lv-catalog-scroll>{{ category_links }}</ul>
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value="0"
-                class="lv-directory-marquee__position"
-                data-lv-catalog-position
-                aria-label="{{ category_title | escape }}"
-                aria-controls="DirectoryRail-{{ section.id }}"
-                hidden
-              >
-              <button
-                type="button"
-                class="lv-directory-marquee__playback"
-                aria-label="{{ 'accessibility.slideshow_pause' | t | escape }}"
-                data-lv-catalog-playback
-                data-play-label="{{ 'accessibility.slideshow_play' | t | escape }}"
-                data-pause-label="{{ 'accessibility.slideshow_pause' | t | escape }}"
-                hidden
-              >
-                <span aria-hidden="true">{{ 'icon-pause.svg' | inline_asset_content }}</span>
-                <span aria-hidden="true">{{ 'icon-play.svg' | inline_asset_content }}</span>
-              </button>
+              <div class="lv-directory-marquee__controls">
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="0"
+                  class="lv-directory-marquee__position"
+                  data-lv-catalog-position
+                  aria-label="{{ category_title | escape }}"
+                  aria-controls="DirectoryRail-{{ section.id }}"
+                  hidden
+                >
+                <button
+                  type="button"
+                  class="lv-directory-marquee__playback"
+                  aria-label="{{ 'accessibility.slideshow_pause' | t | escape }}"
+                  data-lv-catalog-playback
+                  data-play-label="{{ 'accessibility.slideshow_play' | t | escape }}"
+                  data-pause-label="{{ 'accessibility.slideshow_pause' | t | escape }}"
+                  hidden
+                >
+                  <span aria-hidden="true">{{ 'icon-pause.svg' | inline_asset_content }}</span>
+                  <span aria-hidden="true">{{ 'icon-play.svg' | inline_asset_content }}</span>
+                </button>
+              </div>
             </nav>
           </lv-catalog-carousel>
         {% endif %}

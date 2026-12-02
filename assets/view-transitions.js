@@ -7,7 +7,9 @@
     disableCrossDocumentViewTransitions();
   }
 
-  const idleCallback = typeof requestIdleCallback === 'function' ? requestIdleCallback : setTimeout;
+  const productDestinationKey = 'lv-product-transition-destination';
+  const pageTransitionsEnabled = () => document.documentElement.dataset.pageTransitionEnabled === 'true';
+  let productClick;
   const transitionControls = [
     '[data-lv-zoom-opener]',
     'button[on\\:click="#filters-drawer/open"]',
@@ -20,80 +22,99 @@
   document.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (!(event.target instanceof Element) || prefersReducedMotion()) return;
-    const link = event.target.closest('.lv-card__image-link, .lv-card__title a');
-    if (!(link instanceof HTMLAnchorElement) || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
-    if (link.origin !== location.origin || !link.closest('main[data-product-transition="true"]')) return;
+    const card = event.target.closest('product-card, product-card-link, .lv-retail-card');
+    if (!card || card.hasAttribute('data-no-navigation') ||
+        event.target.closest('button, input, label, select, [tabindex="1"], [data-lv-quick-view]')) return;
+    const link = event.target.closest('a[href]') ?? card.querySelector('a[ref="productCardLink"]');
+    if (!(link instanceof HTMLAnchorElement) || !link.hasAttribute('href') || link.hasAttribute('download') ||
+        (link.target && link.target !== '_self')) return;
+    if (link.origin !== location.origin ||
+        !(card.dataset.productTransition === 'true' || card.closest('main[data-product-transition="true"]'))) return;
     if (!/\/products\/[^/]+\/?$/.test(link.pathname) || link.pathname === location.pathname) return;
 
+    productClick = { card, destination: link.href };
+    if (!link.matches('.lv-card__image-link, .lv-card__title a')) return;
     const image = link.closest('.lv-retail-card')?.querySelector('.lv-card__image:not(.lv-card__image--hover)');
     if (!(image instanceof HTMLImageElement) || !image.complete || !image.naturalWidth) return;
     image.dataset.viewTransitionType = 'product-image-transition';
     image.dataset.viewTransitionTriggered = '';
   });
 
-  window.addEventListener('pageswap', async (event) => {
-    const { viewTransition } = /** @type {PageSwapEvent} */ (event);
+  window.addEventListener('pageswap', (event) => {
+    const { viewTransition, activation } = /** @type {PageSwapEvent} */ (event);
+    const click = productClick;
+    productClick = undefined;
 
     if (shouldSkipViewTransition(viewTransition)) {
       /** @type {ViewTransition | null} */ (viewTransition)?.skipTransition();
       return;
     }
 
-    cancelOnInput(viewTransition);
-
-    // Clean in case you landed on the pdp first. We want to remove the default transition type on the PDP media gallery so there is no duplicate transition name
-    document
-      .querySelectorAll('[data-view-transition-type]:not([data-view-transition-triggered])')
-      .forEach((element) => {
-        element.removeAttribute('data-view-transition-type');
-      });
-
-    const transitionTriggered = document.querySelector('[data-view-transition-triggered]');
-    const transitionType = transitionTriggered?.getAttribute('data-view-transition-type');
-
-    if (transitionType) {
-      viewTransition.types.clear();
-      viewTransition.types.add(transitionType);
-      sessionStorage.setItem('custom-transition-type', transitionType);
-    } else {
-      viewTransition.types.clear();
-      viewTransition.types.add('page-navigation');
-      sessionStorage.removeItem('custom-transition-type');
+    const destination = activation?.entry?.url ?? click?.destination;
+    const image = click?.card.querySelector('[data-view-transition-triggered][data-view-transition-type="product-image-transition"]');
+    let productTransition = false;
+    try {
+      sessionStorage.removeItem(productDestinationKey);
+      if (image && destination === click?.destination && activation?.navigationType !== 'traverse') {
+        sessionStorage.setItem(productDestinationKey, destination);
+        productTransition = true;
+      }
+    } catch {
+      // Storage can be disabled. Ordinary page transitions still work.
     }
+
+    if (productTransition) {
+      // A recommendation on a PDP must be the only outgoing named product image.
+      document.querySelectorAll('[data-view-transition-type="product-image-transition"]').forEach((element) => {
+        if (element !== image) element.removeAttribute('data-view-transition-type');
+      });
+    }
+    selectTransition(viewTransition, productTransition);
   });
 
-  window.addEventListener('pagereveal', async (event) => {
+  window.addEventListener('pagereveal', (event) => {
     const { viewTransition } = /** @type {PageRevealEvent} */ (event);
+    let destination;
+    try {
+      destination = sessionStorage.getItem(productDestinationKey);
+      if (destination) sessionStorage.removeItem(productDestinationKey);
+    } catch {
+      // Storage can be disabled. Ordinary page transitions still work.
+    }
+
+    // Restore desktop history before the incoming snapshot, even if the viewport now scrolls at the document root.
+    const { scrollTop, lvScrollOnWrapper } = history.state ?? {};
+    const wrapper = window.matchMedia('(min-width: 990px)').matches && document.querySelector('.page-wrapper');
+    if (Number.isFinite(scrollTop) && (wrapper || lvScrollOnWrapper)) {
+      const scroller = wrapper || document.scrollingElement;
+      if (scroller && scroller.scrollTop !== scrollTop) scroller.scrollTo({ top: scrollTop, behavior: 'instant' });
+    }
 
     if (shouldSkipViewTransition(viewTransition)) {
       /** @type {ViewTransition | null} */ (viewTransition)?.skipTransition();
       return;
     }
 
-    cancelOnInput(viewTransition, true);
-
-    const customTransitionType = sessionStorage.getItem('custom-transition-type');
-
-    if (customTransitionType) {
-      viewTransition.types.clear();
-      viewTransition.types.add(customTransitionType);
-
-      await viewTransition.finished.catch(() => {});
-
-      viewTransition.types.clear();
-      viewTransition.types.add('page-navigation');
-
-      idleCallback(() => {
-        sessionStorage.removeItem('custom-transition-type');
-        document.querySelectorAll('[data-view-transition-type]').forEach((element) => {
-          element.removeAttribute('data-view-transition-type');
-        });
-      });
-    } else {
-      viewTransition.types.clear();
-      viewTransition.types.add('page-navigation');
-    }
+    const productTransition = destination === location.href && window.navigation?.activation?.navigationType !== 'traverse' &&
+      Boolean(document.querySelector('main[data-template^="product"] [data-view-transition-type="product-image-transition"]'));
+    selectTransition(viewTransition, productTransition, true);
   });
+
+  /**
+   * @param {ViewTransition} transition
+   * @param {boolean} productTransition
+   * @param {boolean} incoming
+   */
+  function selectTransition(transition, productTransition, incoming = false) {
+    if (!productTransition && !pageTransitionsEnabled()) {
+      transition.skipTransition();
+      return;
+    }
+
+    transition.types.clear();
+    transition.types.add(productTransition ? 'product-image-transition' : 'page-navigation');
+    cancelOnInput(transition, incoming);
+  }
 
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
@@ -125,6 +146,8 @@
       skip();
     }, options);
     document.addEventListener('keydown', skip, options);
+    document.addEventListener('wheel', skip, { ...options, passive: true });
+    document.addEventListener('touchmove', skip, { ...options, passive: true });
     transition.finished.then(release, release);
   }
 

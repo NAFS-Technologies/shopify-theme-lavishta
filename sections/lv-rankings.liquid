@@ -19,12 +19,14 @@
     {% if source.products.size > 0 %}
       <section class="lv-rankings__group" id="lv-ranking-{{ section.id }}-{{ block.id }}" aria-labelledby="lv-rank-label-{{ section.id }}-{{ block.id }}" {{ block.shopify_attributes }}>
         <div class="lv-section-heading"><h3 id="lv-rank-label-{{ section.id }}-{{ block.id }}">{{ block.settings.title | default: source.title | escape }}</h3><a class="lv-text-link" href="{{ source.url }}">{{ 'actions.view_all' | t }}</a></div>
+        {% if source.products_count > 3 %}{% render 'lv-rail-chrome', part: 'arrows' %}{% endif %}
         <div class="lv-product-rail lv-merch-rail lv-ranked-rail" style="--lv-rail-desktop: 5; --lv-rail-mobile: 2.25">
           {% for ranked_product in source.products limit: section.settings.limit %}
             {% assign card_index = block.id | append: '-' | append: forloop.index %}
             <div class="lv-merch-item"><span class="lv-rank"><span class="visually-hidden">{% if request.locale.iso_code == 'bn' %}ক্রম{% else %}Position{% endif %} </span>{{ forloop.index }}</span>{% render 'lv-product-card', product: ranked_product, index: card_index %}</div>
           {% endfor %}
         </div>
+        {% render 'lv-rail-chrome', part: 'meter' %}
       </section>
     {% endif %}
   {% endfor %}

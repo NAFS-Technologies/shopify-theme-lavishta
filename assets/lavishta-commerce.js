@@ -1,5 +1,6 @@
 import { createSavedLists, LIST_LIMITS, STORAGE_PREFIX, validHandle } from './lavishta-commerce-model.js';
 import { lockScroll, unlockScroll } from '@theme/utilities';
+import { getIntersectionRoot, scrollContainerMediaQuery } from '@theme/scroll-container';
 import { createFragmentCache } from './lavishta-fragment-cache.js';
 import { hasComparisonDifference } from './lavishta-premium-model.js';
 
@@ -163,31 +164,68 @@ class SavedProducts extends HTMLElement {
     if (!this.closest('dialog:not([open])')) this.requestRender();
   }
 
-  disconnectedCallback() { this.controller?.abort(); this.visibilityObserver?.disconnect(); this.visibilityObserver = null; }
+  disconnectedCallback() {
+    this.controller?.abort();
+    this.stopObserving();
+  }
+
+  stopObserving() {
+    this.visibilityObserver?.disconnect();
+    this.visibilityObserver = null;
+    scrollContainerMediaQuery.removeEventListener('change', this.rebindObserver);
+  }
+
+  rebindObserver = () => {
+    this.stopObserving();
+    this.requestRender();
+  };
+
+  handlesFor(mode) {
+    if (!enabled(mode)) return [];
+    const limit = mode === 'wishlist' ? LIST_LIMITS.wishlist : Math.min(Number(this.dataset.limit) || LIST_LIMITS[mode], LIST_LIMITS[mode]);
+    return saved.read(mode).filter((handle) => mode !== 'recent' || handle !== config.product).slice(0, limit);
+  }
+
+  reserveProducts(content, count) {
+    if (!content || content.firstElementChild) return;
+    if (content.classList.contains('lv-saved-grid')) {
+      const placeholder = element('div', 'lv-card lv-retail-card lv-saved-placeholder');
+      placeholder.dataset.lvCardLayout = config.cardLayout || 'standard';
+      placeholder.setAttribute('aria-hidden', 'true');
+      placeholder.append(element('div', 'lv-card__media'), element('div', 'lv-card__details'));
+      content.append(...Array.from({ length: count }, () => placeholder.cloneNode(true)));
+    } else if (content.classList.contains('lv-comparison-scroll')) {
+      const placeholder = element('div', 'lv-comparison-placeholder');
+      placeholder.setAttribute('aria-hidden', 'true');
+      placeholder.classList.toggle('lv-comparison-placeholder--with-tools', count > 1 && config.compareDifferences !== 'false');
+      content.append(placeholder);
+    }
+  }
 
   requestRender() {
     if (!this.hasAttribute('data-lv-defer-recent') || this.hasLoaded || !('IntersectionObserver' in window)) return this.render();
-    const handles = enabled('recent') ? saved.read('recent').filter(handle => handle !== config.product) : [];
+    const handles = this.handlesFor('recent');
     const section = this.closest('[data-lv-saved-section]');
     if (!handles.length) return this.render();
     if (section && this.hasAttribute('data-hide-empty')) section.hidden = false;
     if (this.visibilityObserver) return;
-    this.visibilityObserver = new window.IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) this.render();
-    }, { rootMargin: '500px 0px' });
-    this.visibilityObserver.observe(section || this);
+    this.reserveProducts(this.querySelector('[data-lv-list-content]'), handles.length);
+    const observer = new window.IntersectionObserver(entries => {
+      if (this.visibilityObserver === observer && entries.some(entry => entry.isIntersecting)) this.render();
+    }, { root: getIntersectionRoot(), rootMargin: '500px 0px' });
+    this.visibilityObserver = observer;
+    observer.observe(section || this);
+    scrollContainerMediaQuery.addEventListener('change', this.rebindObserver);
   }
 
   async render() {
-    this.visibilityObserver?.disconnect();
-    this.visibilityObserver = null;
+    this.stopObserving();
     this.hasLoaded = true;
     const revision = ++this.revision;
     this.controller?.abort();
     this.controller = new AbortController();
     const mode = this.dataset.mode || 'wishlist';
-    const limit = mode === 'wishlist' ? LIST_LIMITS.wishlist : Math.min(Number(this.dataset.limit) || LIST_LIMITS[mode], LIST_LIMITS[mode]);
-    const handles = enabled(mode) ? saved.read(mode).filter((handle) => mode !== 'recent' || handle !== config.product).slice(0, limit) : [];
+    const handles = this.handlesFor(mode);
     const status = this.querySelector('[data-lv-list-status]');
     const content = this.querySelector('[data-lv-list-content]');
     const empty = this.querySelector('[data-lv-list-empty]');
@@ -200,19 +238,24 @@ class SavedProducts extends HTMLElement {
       const restoreFocus = rememberRemovalFocus(content, removalAttribute);
       content.replaceChildren();
       status.textContent = '';
+      status.classList.remove('visually-hidden');
       empty.hidden = false;
-      this.removeAttribute('aria-busy');
+      content.removeAttribute('aria-busy');
       restoreFocus?.(empty.querySelector('a[href]'));
       return;
     }
     empty.hidden = true;
-    this.setAttribute('aria-busy', 'true');
+    this.reserveProducts(content, handles.length);
+    content.setAttribute('aria-busy', 'true');
+    // Keep updates to the live region from shifting the cards already on screen.
+    status.classList.toggle('visually-hidden', content.matches('.lv-saved-grid, .lv-comparison-scroll'));
     status.textContent = (config.copyLoadingProducts || 'Loading your products…');
     const signal = this.controller.signal;
     const purpose = mode === 'compare' || this.hasAttribute('data-lv-menu-recent') ? 'compare' : 'card';
     const results = await mapLimited(handles, (handle) => fetchProduct(handle, signal, purpose), 4, signal);
     if (revision !== this.revision || !this.isConnected) return;
     const restoreFocus = rememberRemovalFocus(content, removalAttribute);
+    const comparisonOffset = mode === 'compare' ? content.scrollLeft : 0;
     content.replaceChildren();
     const loaded = [...new Map(results.flatMap((result) => result.value ? [[result.value.dataset.handle, result.value]] : [])).values()];
     if (mode === 'compare' && loaded.length) content.append(this.comparison(loaded));
@@ -245,14 +288,16 @@ class SavedProducts extends HTMLElement {
       empty.hidden = false;
       if (section && this.hasAttribute('data-hide-empty')) section.hidden = true;
     }
+    if (comparisonOffset) content.scrollLeft = comparisonOffset;
     status.textContent = failures ? copy("Some products could not be loaded. Your saved list is still here.","কিছু পণ্য লোড করা যায়নি। আপনার সংরক্ষিত তালিকা রয়েছে।") : '';
+    status.classList.remove('visually-hidden');
     if (failures) {
       const retry = element('button', 'lv-text-button', copy("Try again","আবার চেষ্টা করুন"));
       retry.type = 'button';
       retry.addEventListener('click', () => this.render(), { once: true });
       status.append(' ', retry);
     }
-    this.removeAttribute('aria-busy');
+    content.removeAttribute('aria-busy');
     refreshControls(this);
     restoreFocus?.(empty.querySelector('a[href]'));
   }

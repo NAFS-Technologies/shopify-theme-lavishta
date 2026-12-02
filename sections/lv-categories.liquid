@@ -3,6 +3,7 @@
     <div>{% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}<h2 class="lv-heading">{{ section.settings.heading | escape }}</h2></div>
     <a class="lv-text-link" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
   </div>
+  {% if section.blocks.size > 3 %}{% render 'lv-rail-chrome', part: 'arrows' %}{% endif %}
   <ul class="lv-categories__rail" role="list" aria-label="{{ section.settings.heading | escape }}">
     {% for block in section.blocks %}
       {% liquid
@@ -40,6 +41,7 @@
       </li>
     {% endfor %}
   </ul>
+  {% render 'lv-rail-chrome', part: 'meter' %}
 </nav>
 {% schema %}
 {

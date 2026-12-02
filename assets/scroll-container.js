@@ -55,9 +55,10 @@ function scrollTo(options) {
 let usingWrapper = SQUEEZE_QUERY.matches;
 let lastScrollTop = 0;
 
-if (usingWrapper) {
-  history.scrollRestoration = 'manual';
+function syncScrollRestoration() {
+  history.scrollRestoration = usingWrapper && document.querySelector(PAGE_WRAPPER_SELECTOR) ? 'manual' : 'auto';
 }
+syncScrollRestoration();
 
 // Responsive CSS can clear an old scroll offset before the media-query
 // callback runs. Compare the viewport width directly to ignore those scroll events.
@@ -73,7 +74,7 @@ SQUEEZE_QUERY.addEventListener('change', ({ matches }) => {
   const root = document.scrollingElement ?? document.documentElement;
   const wrapper = document.querySelector(PAGE_WRAPPER_SELECTOR);
   usingWrapper = matches;
-  history.scrollRestoration = matches && wrapper ? 'manual' : 'auto';
+  syncScrollRestoration();
   if (!wrapper) return;
 
   const from = matches ? root : wrapper;
@@ -85,16 +86,17 @@ SQUEEZE_QUERY.addEventListener('change', ({ matches }) => {
 /**
  * Saves the current scroll position into the current history entry.
  */
-function saveScrollPosition() {
+function saveScrollPosition(scrollTop = getScrollTop()) {
   try {
     const currentState = typeof history.state === 'object' && history.state !== null ? history.state : {};
-    history.replaceState({ ...currentState, scrollTop: getScrollContainer().scrollTop }, '');
+    const lvScrollOnWrapper = history.scrollRestoration === 'manual';
+    history.replaceState({ ...currentState, scrollTop, lvScrollOnWrapper }, '');
   } catch (_) {
     // replaceState can throw if the state object exceeds the browser's size limit
   }
 }
 
-window.addEventListener('pagehide', saveScrollPosition);
+window.addEventListener('pagehide', () => saveScrollPosition());
 
 /**
  * Restores a saved scroll position onto the current scroll container.
@@ -116,12 +118,12 @@ function restoreSavedScrollTop(savedScrollTop) {
 }
 
 window.addEventListener('pageshow', () => {
-  const scrollTop = history.state?.scrollTop;
-  if (scrollTop == null) return;
-
-  requestAnimationFrame(() => {
+  usingWrapper = SQUEEZE_QUERY.matches;
+  syncScrollRestoration();
+  const { scrollTop, lvScrollOnWrapper } = history.state ?? {};
+  if ((usingWrapper || lvScrollOnWrapper) && scrollTop != null && scrollTop !== getScrollTop()) {
     restoreSavedScrollTop(scrollTop);
-  });
+  }
 });
 
 /**
@@ -132,7 +134,11 @@ window.addEventListener('pageshow', () => {
  * position before each new entry, and restore on popstate (back/forward).
  */
 const originalPushState = history.pushState.bind(history);
-history.pushState = function (state, title, url) {
+function pushScrollState(state, url, previousScrollTop) {
+  saveScrollPosition(previousScrollTop);
+  originalPushState(state, '', url);
+}
+history.pushState = (state, title, url) => {
   saveScrollPosition();
   originalPushState(state, title, url);
 };
@@ -180,5 +186,7 @@ export {
   scrollTo,
   getScrollEventTarget,
   getIntersectionRoot,
+  pushScrollState,
+  restoreSavedScrollTop,
   SQUEEZE_QUERY as scrollContainerMediaQuery,
 };

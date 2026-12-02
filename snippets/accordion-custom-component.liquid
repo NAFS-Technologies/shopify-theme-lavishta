@@ -4,6 +4,7 @@
   Renders the accordion-custom custom element wrapper with co-located styles.
 
   @param {string} children - The content to render inside the component (typically a <details> element)
+  @param {string} [id] - A stable identifier for sections that update in place
   @param {string} [class] - Additional CSS classes
   @param {boolean} [open] - Whether the accordion is open (marker attribute)
   @param {boolean} [open_by_default_on_desktop] - Whether accordion opens by default on desktop
@@ -30,6 +31,9 @@
 {% render 'summary-icon-styles' %}
 
 <accordion-custom
+  {% if id %}
+    id="{{ id | escape }}"
+  {% endif %}
   {% if class %}
     class="{{ class }}"
   {% endif %}

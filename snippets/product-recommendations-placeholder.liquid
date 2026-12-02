@@ -1,0 +1,27 @@
+{%- doc -%}
+  Reserves the product recommendation shelf while Shopify finds matching products.
+
+  @param {object} settings - The recommendation section or block settings.
+{%- enddoc -%}
+
+{% capture cards %}
+  {% for i in (1..settings.max_products) %}
+    <div class="resource-list__item resource-list__slide product-recommendations__skeleton-item"></div>
+  {% endfor %}
+{% endcapture %}
+
+<span class="visually-hidden" role="status">{{ 'accessibility.loading_product_recommendations' | t }}</span>
+{% unless settings.layout_type == 'carousel' %}
+  <div class="resource-list resource-list--grid{% if settings.carousel_on_mobile %} hidden--mobile{% endif %}" aria-hidden="true">
+    {{ cards }}
+  </div>
+{% endunless %}
+{% if settings.layout_type == 'carousel' or settings.carousel_on_mobile %}
+  <div class="resource-list force-full-width{% unless settings.layout_type == 'carousel' %} hidden--desktop{% endunless %}" aria-hidden="true">
+    <div class="resource-list__carousel" style="--slide-width-max: 300px;">
+      <div class="product-recommendations__skeleton-track{% if settings.section_width == 'page-width' %} product-recommendations__skeleton-track--gutters{% endif %}">
+        {{ cards }}
+      </div>
+    </div>
+  </div>
+{% endif %}

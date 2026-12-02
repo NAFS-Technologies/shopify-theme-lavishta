@@ -217,8 +217,18 @@ body.lv-purevea .lv-page-help .lv-faq-tools {
   background: transparent;
 }
 
-body.lv-purevea .lv-faq-tools [role='status']:empty {
-  margin: 0;
+body.lv-purevea .lv-faq-tools [role='status'] {
+  display: block;
+  min-block-size: 1lh;
+}
+
+body.lv-purevea .lv-faq-rail > [inert] {
+  visibility: hidden;
+}
+
+@media (scripting: none) {
+  body.lv-purevea .lv-faq-rail > [inert],
+  body.lv-purevea .lv-faq-rail:not(:has(> :not([hidden], [inert]))) { display: none; }
 }
 
 body.lv-purevea .lv-page-help .lv-faq-search-row {
@@ -517,6 +527,12 @@ body.lv-purevea .lv-page-support-links .lv-support-links__grid > a:is(:hover, :f
 
   body.lv-purevea .lv-faq-layout:has(.lv-faq-rail > :not([hidden])) {
     grid-template-columns: minmax(0, 408fr) minmax(0, 884fr);
+  }
+
+  @media (scripting: none) {
+    body.lv-purevea .lv-faq-layout:not(:has(.lv-faq-rail > :not([hidden], [inert]))) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   body.lv-purevea .lv-faq-topics {

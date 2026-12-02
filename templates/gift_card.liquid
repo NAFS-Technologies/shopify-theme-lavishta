@@ -160,11 +160,13 @@
           <bdi>{{ gift_card.code | format_code }}</bdi>
         </h3>
       </div>
+      {%- assign qr_size = 72 -%}
       <qr-code-image
         class="gift-card__qr-code"
         data-identifier="{{ gift_card.qr_identifier }}"
-        width="72"
-        height="72"
+        width="{{ qr_size }}"
+        height="{{ qr_size }}"
+        style="--gift-card-qr-size: {{ qr_size }}px"
         alt="{{ 'gift_cards.issued.qr_image_alt' | t }}"
       ></qr-code-image>
       <div class="gift-card__buttons buttons-container">

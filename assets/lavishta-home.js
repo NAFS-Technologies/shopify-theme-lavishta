@@ -107,13 +107,13 @@ class LavishtaHero extends HTMLElement {
       });
       this.resizeObserver.observe(this.track);
       if (this.fade) {
-        for (const slide of this.slides) {
-          const caption = slide.querySelector('.lv-v6-hero-copy');
-          if (caption) this.resizeObserver.observe(caption);
-        }
+        for (const caption of this.querySelectorAll('.lv-v6-hero-copy')) this.resizeObserver.observe(caption);
       }
     }
-    if (this.fade) this.showSlide(0);
+    if (this.fade) {
+      this.positionControls();
+      this.showSlide(0);
+    }
     else this.syncIndex();
     this.updatePauseButton();
     this.schedule();
@@ -205,7 +205,6 @@ class LavishtaHero extends HTMLElement {
       slide.classList.toggle('is-active', active);
     });
     this.dots.forEach((dot, index) => dot.setAttribute('aria-pressed', String(index === nearest)));
-    if (this.fade) this.positionControls();
     if (this.pendingFocus === nearest) {
       this.slides[nearest].querySelector('a,button,[tabindex="0"]')?.focus({ preventScroll: true });
       this.pendingFocus = null;
@@ -217,11 +216,8 @@ class LavishtaHero extends HTMLElement {
   }
 
   positionControls() {
-    const caption = this.slides[this.index]?.querySelector('.lv-v6-hero-copy');
-    if (caption) {
-      const clearance = Math.ceil(caption.getBoundingClientRect().height) + 32;
-      this.style.setProperty('--lv-home-controls-clearance', `${clearance}px`);
-    }
+    const heights = [...this.querySelectorAll('.lv-v6-hero-copy')].map((caption) => caption.offsetHeight);
+    if (heights.length) this.style.setProperty('--lv-home-controls-clearance', `${Math.max(...heights) + 32}px`);
   }
 
   updatePauseButton() {
@@ -255,10 +251,31 @@ class LavishtaProductTabs extends HTMLElement {
     this.tabLoads = new Map();
     if (!this.tabs.length) return;
     this.setAttribute('data-lv-enhanced', '');
-    if (this.tabs.length > 1) this.querySelector('[data-lv-tabs]')?.removeAttribute('hidden');
+    if (this.tabs.length < 2) return;
+    const tablist = this.querySelector('[data-lv-tabs]');
+    tablist?.setAttribute('role', 'tablist');
+    tablist?.removeAttribute('hidden');
     this.tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => this.select(index), { signal });
+      tab.setAttribute('role', 'tab');
+      tab.removeAttribute('aria-current');
+      const panel = this.panels.find((item) => item.dataset.lvTabPanel === tab.dataset.lvTab);
+      if (panel?.id && tab.id) {
+        tab.setAttribute('aria-controls', panel.id);
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', tab.id);
+        panel.tabIndex = 0;
+      }
+      tab.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        this.select(index);
+      }, { signal });
       tab.addEventListener('keydown', (event) => {
+        if (event.key === ' ' && tab.matches('a')) {
+          event.preventDefault();
+          this.select(index);
+          return;
+        }
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
         event.preventDefault();
         const direction = getComputedStyle(this).direction === 'rtl' ? -1 : 1;
@@ -291,11 +308,9 @@ class LavishtaProductTabs extends HTMLElement {
       const active = panel.dataset.lvTabPanel === current.dataset.lvTab;
       if (active) {
         const deferred = panel.querySelector(':scope > template[data-lv-tab-template]');
-        if (deferred) {
-          deferred.replaceWith(deferred.content);
-          panel.querySelector('[data-lv-tab-fallback]')?.remove();
-        }
+        if (deferred) deferred.replaceWith(deferred.content);
       }
+      panel.inert = !active;
       panel.hidden = !active;
       if (active) this.loadPanel(panel);
     });
@@ -315,6 +330,11 @@ class LavishtaProductTabs extends HTMLElement {
     status.setAttribute('data-lv-tab-status','');
     status.setAttribute('role','status');
     status.className = 'lv-list-note';
+    const placeholders = target.querySelectorAll('[data-lv-tab-placeholder]');
+    if (placeholders.length) {
+      status.classList.add('visually-hidden');
+      for (const placeholder of placeholders) placeholder.hidden = false;
+    }
     const bn = document.documentElement.lang.startsWith('bn');
     status.textContent = bn ? 'পণ্য লোড হচ্ছে…' : 'Loading products…';
     target.before(status);
@@ -346,11 +366,16 @@ class LavishtaProductTabs extends HTMLElement {
       }
       target.replaceChildren(...nodes);
       target.removeAttribute('data-lv-tab-url');
-      if(nodes.length)status.remove();
-      else status.textContent=bn?'এই সংগ্রহে কোনো পণ্য নেই।':'No products in this collection.';
+      if (nodes.length) status.remove();
+      else {
+        status.classList.remove('visually-hidden');
+        status.textContent = bn ? 'এই সংগ্রহে কোনো পণ্য নেই।' : 'No products in this collection.';
+      }
       this.dispatchEvent(new Event('lv:tab-change',{bubbles:true}));
     } catch (error) {
       if (signal.aborted) {status.remove();return}
+      for (const placeholder of placeholders) placeholder.hidden = true;
+      status.classList.remove('visually-hidden');
       status.textContent=bn?'পণ্য লোড করা যায়নি। ':'Products could not be loaded. ';
       const retry=document.createElement('button');retry.type='button';retry.className='lv-text-link';retry.textContent=bn?'আবার চেষ্টা করুন':'Try again';
       retry.addEventListener('click',()=>{status.remove();this.loadPanel(panel)},{once:true,signal});

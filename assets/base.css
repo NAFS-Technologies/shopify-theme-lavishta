@@ -57,6 +57,7 @@ html[scroll-lock] {
     height: 100dvh;
     overflow-y: auto;
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
     scrollbar-width: thin;
     scrollbar-color: rgb(var(--color-foreground-rgb) / var(--opacity-40)) var(--color-background);
   }
@@ -68,6 +69,13 @@ html[scroll-lock] {
   /* The theme drawer opens from the inline-end edge, so the shift mirrors in RTL */
   [dir='rtl'] .page-wrapper--drawer-open shopify-account::part(dialog) {
     translate: var(--theme-drawer-width, var(--sidebar-width));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  .page-wrapper {
+    scroll-behavior: auto;
   }
 }
 
@@ -181,8 +189,10 @@ p:empty {
     view-transition-name: none;
   }
 
-  /* Have the root transition during page navigation */
-  html:active-view-transition-type(page-navigation),
+  html:active-view-transition-type(page-navigation) {
+    view-transition-name: page-frame;
+  }
+
   html:active-view-transition-type(product-image-transition) {
     view-transition-name: root-custom;
   }
@@ -200,16 +210,19 @@ p:empty {
     opacity: 0;
   }
 
-  html:active-view-transition-type(page-navigation) main[data-page-transition-enabled='true'] {
-    view-transition-name: main-content;
+  /* Keep the outgoing viewport still as the incoming viewport fades over it. */
+  ::view-transition-group(page-frame),
+  ::view-transition-old(page-frame) {
+    animation: none;
   }
 
-  ::view-transition-old(main-content) {
-    animation: var(--view-transition-old-main-content);
+  ::view-transition-old(page-frame),
+  ::view-transition-new(page-frame) {
+    mix-blend-mode: normal;
   }
 
-  ::view-transition-new(main-content) {
-    animation: var(--view-transition-new-main-content);
+  ::view-transition-new(page-frame) {
+    animation: fadeIn 160ms var(--animation-easing, ease-out) both;
   }
 
   html:active-view-transition-type(product-image-transition) {

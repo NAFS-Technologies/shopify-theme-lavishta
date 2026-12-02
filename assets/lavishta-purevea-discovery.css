@@ -140,11 +140,20 @@ body.lv-purevea .lv-page-finder-layout {
 
 body.lv-purevea .lv-page-finder-main {
   display: grid;
+  align-content: start;
   justify-items: start;
   gap: 16px;
   padding: clamp(20px, 3.4vw, 48px);
   background: #f6f6f6;
   border-radius: var(--lv-purevea-radius);
+}
+
+/* Keep the collection context and following sections in place while filters load. */
+@media (scripting: enabled) {
+  body.lv-purevea .lv-page-finder[data-lv-load-filters] .lv-page-finder-main { min-block-size: 18rem; }
+  body.lv-purevea .lv-page-finder[data-lv-load-filters]:is([data-lv-guided], [data-show-budget='true']) .lv-page-finder-main {
+    min-block-size: 23rem;
+  }
 }
 
 body.lv-purevea .lv-page-finder-main .lv-finder__form {

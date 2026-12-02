@@ -29,8 +29,7 @@ body.lv-purevea dialog.lv-utility-dialog--compare{--lv-utility-inset: 0px;--lv-u
 body.lv-purevea .lv-page-account-layout a, body.lv-purevea :is(.lv-page-saved--compare, .lv-utility-dialog--compare) .lv-comparison-toggle{transition:background-color var(--lv-store-fast) ease, color var(--lv-store-fast) ease, border-color var(--lv-store-fast) ease;}
 body.lv-purevea .lv-page-account-layout a :is(.lv-page-account-arrow, .lv-page-account-links svg:last-child){transition:translate var(--lv-store-fast) var(--lv-store-ease);}
 body.lv-purevea .lv-page-account-layout a:is(:hover, :focus-visible) :is(.lv-page-account-arrow, .lv-page-account-links svg:last-child){translate:3px 0;}
-body.lv-purevea[data-lv-motion='true'] :is(.lv-retail-saved, .lv-utility-dialog) :is(.lv-saved-grid, .lv-comparison-scroll) > *{animation:lv-utility-reveal 220ms var(--lv-store-ease) both;}
-body.lv-purevea :is(.lv-retail-saved, .lv-utility-dialog) lv-saved-products[aria-busy='true'] [data-lv-list-status]::before{animation:lv-utility-loading 780ms linear infinite;}
+body.lv-purevea[data-lv-motion='true'] :is(.lv-retail-saved, .lv-utility-dialog) :is(.lv-saved-grid, .lv-comparison-scroll) > :not(.lv-saved-placeholder, .lv-comparison-placeholder){animation:lv-utility-reveal 220ms var(--lv-store-ease) both;}
 body.lv-purevea dialog.lv-utility-dialog{opacity:0;translate:var(--lv-utility-slide-x) var(--lv-utility-slide-y);transition:translate var(--lv-store-panel) var(--lv-store-ease), opacity var(--lv-store-panel) ease;transition:translate var(--lv-store-panel) var(--lv-store-ease), opacity var(--lv-store-panel) ease, display var(--lv-store-panel) allow-discrete, overlay var(--lv-store-panel) allow-discrete;}
 body.lv-purevea dialog.lv-utility-dialog[open]{opacity:1;translate:0 0;}
 body.lv-purevea dialog.lv-utility-dialog::backdrop{opacity:0;transition:opacity var(--lv-store-panel) ease;transition:opacity var(--lv-store-panel) ease, display var(--lv-store-panel) allow-discrete, overlay var(--lv-store-panel) allow-discrete;}
@@ -40,7 +39,6 @@ body.lv-purevea dialog.lv-utility-dialog[open]::backdrop{opacity:0;}
 }
 }
 @keyframes lv-utility-reveal{ from { opacity: 0; } to { opacity: 1; } }
-@keyframes lv-utility-loading{ to { rotate: 360deg; } }
 body.lv-purevea .lv-compare-layout{display:contents;}
 body.lv-purevea .lv-compare-preview{--lv-compare-tray-padding: 16px;display:grid;align-self:start;grid-template-rows:auto 1fr;gap:12px;min-inline-size:0;padding:var(--lv-compare-tray-padding);border:1px solid var(--lv-store-line);border-radius:var(--lv-purevea-radius);background:var(--lv-store-white);color:var(--lv-store-ink);}
 body.lv-purevea .lv-compare-preview[hidden]{display:none;}

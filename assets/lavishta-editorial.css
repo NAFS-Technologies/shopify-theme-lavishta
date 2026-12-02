@@ -242,7 +242,6 @@ body.lv-purevea .lv-promo h2 {
 
 @media (prefers-reduced-motion: no-preference) {
   html:has(body.lv-purevea) {
-    --view-transition-old-main-content: 140ms cubic-bezier(.25, .46, .45, .94) both fadeOut;
     --view-transition-new-main-content: 220ms cubic-bezier(.25, .46, .45, .94) both fadeIn;
   }
 }

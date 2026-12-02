@@ -1,7 +1,7 @@
 @keyframes lv-store-reveal {
   from {
-    opacity: var(--lv-store-reveal-opacity, .2);
-    translate: var(--lv-store-reveal-x, 0) var(--lv-store-reveal-y, 30px);
+    opacity: var(--lv-store-reveal-opacity, .88);
+    translate: var(--lv-store-reveal-x, 0) var(--lv-store-reveal-y, 8px);
   }
   to {
     opacity: 1;
@@ -21,7 +21,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   html.lv-js:not(.shopify-design-mode) body.lv-purevea[data-lv-motion='true'] [data-lv-entering]:not(:focus-within) {
-    animation: lv-store-reveal 1s ease var(--lv-store-reveal-delay, 0ms) both;
+    animation: lv-store-reveal 260ms var(--lv-store-ease, ease-out) var(--lv-store-reveal-delay, 0ms) both;
   }
 
   body.lv-purevea[data-lv-motion-style='fade'] {
@@ -36,7 +36,8 @@
     .lv-campaign__visual img,
     .lv-purevea-footer__photos img
   ) {
-    animation: lv-store-image-arrive 1s ease var(--lv-store-reveal-delay, 0ms) both;
+    --lv-store-image-start-scale: 1.025;
+    animation: lv-store-image-arrive 300ms var(--lv-store-ease, ease-out) var(--lv-store-reveal-delay, 0ms) both;
   }
 
   html.lv-js:not(.shopify-design-mode) body.lv-purevea[data-lv-motion='true'] lv-hero[data-lv-fade][data-lv-enhanced] {

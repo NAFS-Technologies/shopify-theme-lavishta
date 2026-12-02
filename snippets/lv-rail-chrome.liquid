@@ -1,0 +1,9 @@
+{%- doc -%}
+  Reserves the rail's navigation or progress space before the optional JavaScript loads.
+  @param {string} part - `arrows` or `meter`.
+{%- enddoc -%}
+{%- if part == 'meter' -%}
+  <div class="lv-v6-rail-meter" data-lv-rail-idle aria-hidden="true"><i></i></div>
+{%- elsif part == 'arrows' and settings.lv_rail_navigation -%}
+  <div class="lv-rail-controls" data-lv-rail-reserved data-lv-rail-idle></div>
+{%- endif -%}

@@ -76,7 +76,7 @@ function observeStorefrontReveals() {
       target.addEventListener('animationcancel', complete, { signal: controller.signal });
       target.addEventListener('focusin', () => clear(target), { signal: controller.signal, once: true });
       active.set(target, controller);
-      target.style.setProperty('--lv-store-reveal-delay', `${Math.min(order, 3) * 100}ms`);
+      target.style.setProperty('--lv-store-reveal-delay', `${Math.min(order, 2) * 24}ms`);
       target.setAttribute('data-lv-entering', '');
     }
   }
@@ -88,7 +88,7 @@ function observeStorefrontReveals() {
     const rect = element.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     // Content already painted at the top of the viewport must not dim when scripts arrive.
-    if (rect.top < window.innerHeight * .78 && rect.bottom > 0 && rect.left < window.innerWidth && rect.right > 0) {
+    if (rect.top < window.innerHeight && rect.bottom > 0 && rect.left < window.innerWidth && rect.right > 0) {
       revealed.add(element);
       return;
     }
@@ -123,17 +123,6 @@ function observeStorefrontReveals() {
         if (!roots.some(parent => parent !== element && parent.contains(element))) collect(element);
       }
     });
-  });
-
-  document.addEventListener('lavishta:filter-results-rendered', ({ detail: cards }) => {
-    if (!motionEnabled()) return;
-    for (const card of cards) {
-      revealed.delete(card);
-      clear(card);
-      if (observed.has(card)) continue;
-      observed.add(card);
-      intersections.observe(card);
-    }
   });
 
   function sync() {

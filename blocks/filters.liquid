@@ -153,6 +153,7 @@
           <div class="lv-facet-tools__filters">
             {% if enable_filtering %}
               <button
+                id="{{ desktop_form_id }}-drawer-trigger"
                 class="button-unstyled lv-facet-trigger{% if vertical_filters %} lv-facet-trigger--mobile-only{% endif %}{% if desktop_filter_drawer %} lv-facet-trigger--drawer-only{% endif %}"
                 on:click="#filters-drawer/open"
                 type="button"
@@ -252,7 +253,7 @@
 
 {% if enable_filtering %}
   <theme-drawer id="filters-drawer" data-skip-node-update no-persist overlay class="lv-filter-drawer color-custom-drawer">
-    <dialog id="filters-drawer-panel" ref="panel" class="theme-drawer__dialog" aria-labelledby="filters-drawer-heading">
+    <dialog id="filters-drawer-panel" ref="panel" data-skip-node-update class="theme-drawer__dialog" aria-labelledby="filters-drawer-heading">
       <facets-form-component
         class="facets facets--drawer facets__form-wrapper facets-drawer__form-wrapper"
         section-id="{{ section.id }}"
@@ -280,29 +281,14 @@
               </div>
             {% endif %}
 
-            {% if total_active_values > 0 %}
-              {% render 'filter-remove-buttons', filters: filters, results_url: results_url, show_filter_label: block_settings.show_filter_label, should_show_clear_all: false %}
-            {% endif %}
-
             <div class="facets__filters-wrapper">
               {% render 'lv-facet-options', filters: ordered_filters, filter_style: 'vertical', show_swatch_label: block_settings.show_swatch_label, section_id: section.id, in_drawer: true %}
             </div>
           </div>
 
           <div class="facets__drawer-actions lv-filter-drawer__actions">
-            <div class="lv-filter-drawer__status" role="status">
-              <span class="lv-filter-drawer__pending">{{ 'lavishta.shopping.refreshing_results' | t }}</span>
-              <span class="lv-filter-drawer__error">
-                {{ 'lavishta.shopping.results_update_failed' | t }}
-                <a data-lv-filter-retry href="{{ form_action | escape }}">{{ 'lavishta.shopping.retry_results' | t }}</a>
-              </span>
-            </div>
-            {% if total_active_values > 0 %}
-              <facet-remove-component data-url="{{ results_url | escape }}">
-                <a class="button-secondary lv-filter-drawer__clear" href="{{ results_url | escape }}" on:click="/removeFilter?form=">{{ 'actions.clear_all' | t }}</a>
-              </facet-remove-component>
-            {% endif %}
-            <button class="button lv-filter-drawer__apply" type="button" on:click="#filters-drawer/close">
+            <button class="button-secondary lv-filter-drawer__clear" type="button" on:click="/clearDrawerFilters">{{ 'actions.clear_all' | t }}</button>
+            <button class="button lv-filter-drawer__apply" type="submit">
               {{- apply_label | escape -}}
               <span class="svg-wrapper" aria-hidden="true">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
             </button>

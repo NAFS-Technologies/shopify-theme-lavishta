@@ -3,11 +3,14 @@ export function normaliseBrand(value) {
   return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase();
 }
 
+function initial(value) {
+  const first = value.charAt(0).toUpperCase();
+  return /^[A-Z]$/.test(first) ? first : '#';
+}
+
 export function brandMatches(name, query = '', letter = 'all') {
   const value = normaliseBrand(name);
-  const first = value.charAt(0).toUpperCase();
-  const matchesLetter = letter === 'all' || (letter === '#' ? !/^[A-Z]$/.test(first) : first === letter);
-  return matchesLetter && value.includes(normaliseBrand(query));
+  return (letter === 'all' || initial(value) === letter) && value.includes(normaliseBrand(query));
 }
 
 if (typeof window !== 'undefined' && !customElements.get('lv-brand-directory')) {
@@ -16,7 +19,11 @@ if (typeof window !== 'undefined' && !customElements.get('lv-brand-directory')) 
       this.abort?.abort();
       this.abort = new AbortController();
       const options = { signal: this.abort.signal };
-      this.items = [...this.querySelectorAll('[data-lv-brand-name]')];
+      this.items = Array.from(this.querySelectorAll('[data-lv-brand-name]'), node => {
+        const name = normaliseBrand(node.dataset.lvBrandName);
+        return { node, name, letter: initial(name) };
+      });
+      const availableLetters = new Set(this.items.map(item => item.letter));
       this.input = this.querySelector('[data-lv-brand-search]');
       this.letters = [...this.querySelectorAll('[data-lv-brand-letter]')];
       this.count = this.querySelector('[data-lv-brand-count]');
@@ -26,7 +33,7 @@ if (typeof window !== 'undefined' && !customElements.get('lv-brand-directory')) 
       this.input?.addEventListener('input', () => this.filter(), options);
       this.letters.forEach((button) => {
         const letter = button.dataset.lvBrandLetter;
-        button.disabled = letter !== 'all' && !this.items.some((item) => brandMatches(item.dataset.lvBrandName, '', letter));
+        button.disabled = letter !== 'all' && !availableLetters.has(letter);
         button.addEventListener('click', () => {
           this.activeLetter = letter;
           this.filter();
@@ -35,12 +42,11 @@ if (typeof window !== 'undefined' && !customElements.get('lv-brand-directory')) 
       this.reset?.addEventListener('click', () => {
         this.activeLetter = 'all';
         if (this.input) this.input.value = '';
+        this.input?.focus({ preventScroll: true });
         this.filter();
-        this.input?.focus();
       }, options);
-      const controls = this.querySelector('[data-lv-brand-controls]');
-      if (controls) controls.hidden = false;
       this.filter();
+      this.querySelector('[data-lv-brand-controls]')?.removeAttribute('inert');
     }
 
     disconnectedCallback() {
@@ -48,15 +54,16 @@ if (typeof window !== 'undefined' && !customElements.get('lv-brand-directory')) 
     }
 
     filter() {
-      const query = this.input?.value || '';
+      const query = normaliseBrand(this.input?.value || '');
       let visible = 0;
-      for (const item of this.items) {
-        const matches = brandMatches(item.dataset.lvBrandName, query, this.activeLetter);
-        item.hidden = !matches;
+      for (const { node, name, letter } of this.items) {
+        const matches = (this.activeLetter === 'all' || this.activeLetter === letter) && name.includes(query);
+        if (node.hidden === matches) node.hidden = !matches;
         if (matches) visible += 1;
       }
       for (const button of this.letters) button.setAttribute('aria-pressed', String(button.dataset.lvBrandLetter === this.activeLetter));
-      if (this.count) this.count.textContent = (visible === 1 ? (this.dataset.countSingular || '__COUNT__ brand') : (this.dataset.countPlural || '__COUNT__ brands')).replace('__COUNT__', String(visible));
+      const message = (visible === 1 ? (this.dataset.countSingular || '__COUNT__ brand') : (this.dataset.countPlural || '__COUNT__ brands')).replace('__COUNT__', String(visible));
+      if (this.count && this.count.textContent !== message) this.count.textContent = message;
       if (this.empty) this.empty.hidden = visible > 0;
       if (this.reset) this.reset.hidden = !query && this.activeLetter === 'all';
     }

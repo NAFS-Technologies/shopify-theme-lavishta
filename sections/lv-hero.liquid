@@ -47,7 +47,7 @@
             assign needs_hero_product = false
             if art == blank
               assign needs_hero_product = true
-            elsif immersive_layout and block.settings.featured_product == blank and block.settings.full_artwork == false
+            elsif immersive_layout and block.settings.featured_product.url == blank and block.settings.full_artwork == false
               assign needs_hero_product = true
             endif
             if needs_hero_product
@@ -94,7 +94,10 @@
             elsif finished_artwork
               assign desktop_sizes = '100vw'
             endif
-            assign feature_product = block.settings.featured_product | default: hero_product
+            assign feature_product = block.settings.featured_product
+            if feature_product.url == blank
+              assign feature_product = hero_product
+            endif
           %}
           <div class="lv-hero__slide lv-v6-slide lv-v6-tone--{{ block.settings.tone }}{% if finished_artwork %} lv-v6-slide--artwork{% endif %}{% if art == blank and mobile_art == blank %} lv-v6-slide--no-art{% endif %}{% if forloop.first %} is-active{% endif %}" data-lv-hero-slide role="group" aria-label="{{ 'accessibility.slide_status' | t: index: forloop.index, length: visible_slides | escape }}" {{ block.shopify_attributes }}>
             {% if desktop_art != blank %}
@@ -128,9 +131,9 @@
               </div>
               {% if block.settings.caption != blank %}<small>{{ block.settings.caption | escape }}</small>{% endif %}
             </div>
-            {% if immersive_layout and feature_product != blank %}
+            {% if immersive_layout and feature_product.url != blank and feature_product.title != blank %}
               {% render 'lv-home-feature-product', product: feature_product, section_id: section.id, block_id: block.id %}
-            {% elsif immersive_layout and forloop.first and selected_collection != blank %}
+            {% elsif immersive_layout and forloop.first and selected_collection.url != blank and selected_collection.title != blank %}
               <a class="lv-home-feature lv-home-feature--collection" href="{{ selected_collection.url }}">
                 {% if selected_collection.featured_image != blank %}
                   <span class="lv-home-feature__media">
