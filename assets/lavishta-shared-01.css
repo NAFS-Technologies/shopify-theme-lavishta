@@ -17,7 +17,7 @@
 .lv-theme .header-logo{color:var(--lv-accent);}
 .lv-theme .header-logo__image{max-width:220px;}
 .lv-theme .header{--header-padding: 16px;}
-.lv-theme .header-section:has(> #header-component[data-lv-compact-enabled='true'][sticky='always']:not([transparent])){min-block-size:var(--lv-expanded-header-height, 0px);}
+.lv-theme .header-section:has(> #header-component[data-lv-compact-enabled='true'][sticky='always']:not([transparent])){min-block-size:var(--lv-expanded-header-height, auto);}
 .lv-theme .header-section:has(> #header-component[data-lv-compact-enabled='true'][sticky='always'][data-scroll-direction='down']){pointer-events:none;}
 .lv-theme #header-component{pointer-events:auto;}
 .lv-theme #header-component[data-lv-compact-enabled='true'][sticky='always'][data-scroll-direction='down']:not(:focus-within, :has(details[open])) .header__row--bottom{max-height:0;opacity:0;overflow:hidden;border-width:0;visibility:hidden;}

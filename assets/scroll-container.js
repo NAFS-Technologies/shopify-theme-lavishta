@@ -41,8 +41,8 @@ function scrollTo(options) {
  * On desktop (≥990px), native restoration targets the document. We store and
  * restore the active wrapper's position through `history.state`.
  *
- * On mobile (<990px), `document.scrollingElement` IS the scroll container, so native
- * restoration works perfectly — leave it enabled to avoid a one-frame flash from rAF.
+ * On mobile (<990px), leave native restoration enabled for entries saved on mobile.
+ * A history entry saved on desktop has no native document offset to restore.
  *
  * Save: `pagehide` — fires exactly once per navigation, captures the exact scroll position
  * at the moment the user leaves. More accurate than debounced scroll (which can be stale
@@ -56,7 +56,9 @@ let usingWrapper = SQUEEZE_QUERY.matches;
 let lastScrollTop = 0;
 
 function syncScrollRestoration() {
-  history.scrollRestoration = usingWrapper && document.querySelector(PAGE_WRAPPER_SELECTOR) ? 'manual' : 'auto';
+  const savedOnWrapper = history.state?.lvScrollOnWrapper === true;
+  const restoreManually = (usingWrapper || savedOnWrapper) && document.querySelector(PAGE_WRAPPER_SELECTOR);
+  history.scrollRestoration = restoreManually ? 'manual' : 'auto';
 }
 syncScrollRestoration();
 
@@ -137,13 +139,16 @@ const originalPushState = history.pushState.bind(history);
 function pushScrollState(state, url, previousScrollTop) {
   saveScrollPosition(previousScrollTop);
   originalPushState(state, '', url);
+  syncScrollRestoration();
 }
 history.pushState = (state, title, url) => {
   saveScrollPosition();
   originalPushState(state, title, url);
+  syncScrollRestoration();
 };
 
 window.addEventListener('popstate', () => {
+  syncScrollRestoration();
   const scrollTop = history.state?.scrollTop;
   if (scrollTop == null) return;
 

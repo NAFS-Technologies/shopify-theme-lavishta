@@ -10,6 +10,17 @@
   const productDestinationKey = 'lv-product-transition-destination';
   const pageTransitionsEnabled = () => document.documentElement.dataset.pageTransitionEnabled === 'true';
   let productClick;
+
+  const savedScroll = history.state?.scrollTop;
+  if (window.navigation?.activation?.navigationType === 'traverse' && Number.isFinite(savedScroll) && savedScroll > 0) {
+    // Shopify can stream the header before the results. Wait until the saved offset is reachable.
+    const content = document.createElement('link');
+    content.rel = 'expect';
+    content.href = '#MainContent';
+    content.setAttribute('blocking', 'render');
+    document.head.appendChild(content);
+  }
+
   const transitionControls = [
     '[data-lv-zoom-opener]',
     'button[on\\:click="#filters-drawer/open"]',
@@ -82,10 +93,10 @@
       // Storage can be disabled. Ordinary page transitions still work.
     }
 
-    // Restore desktop history before the incoming snapshot, even if the viewport now scrolls at the document root.
+    // Restore history before the incoming snapshot, including Back after a viewport resize.
     const { scrollTop, lvScrollOnWrapper } = history.state ?? {};
     const wrapper = window.matchMedia('(min-width: 990px)').matches && document.querySelector('.page-wrapper');
-    if (Number.isFinite(scrollTop) && (wrapper || lvScrollOnWrapper)) {
+    if (Number.isFinite(scrollTop) && (wrapper || lvScrollOnWrapper || window.navigation?.activation?.navigationType === 'traverse')) {
       const scroller = wrapper || document.scrollingElement;
       if (scroller && scroller.scrollTop !== scrollTop) scroller.scrollTo({ top: scrollTop, behavior: 'instant' });
     }
