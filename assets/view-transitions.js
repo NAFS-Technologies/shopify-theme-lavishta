@@ -16,7 +16,7 @@
     // Shopify can stream the header before the results. Wait until the saved offset is reachable.
     const content = document.createElement('link');
     content.rel = 'expect';
-    content.href = '#MainContent';
+    content.href = '#lv-scroll-content-ready';
     content.setAttribute('blocking', 'render');
     document.head.appendChild(content);
   }
