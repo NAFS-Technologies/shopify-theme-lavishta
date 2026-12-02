@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'jsonc-parser';
 import { Liquid } from 'liquidjs';
 import { campaignActive } from '../assets/lavishta-refinement-model.js';
 
@@ -39,6 +40,14 @@ const render = async (path, context) => liquid.parseAndRender(clean(await readFi
   request: { design_mode: false, locale: { iso_code: 'en' } },
   section: section(),
   ...context,
+});
+
+test('the default product keeps its overview and detail disclosures by the purchase controls', async () => {
+  const { sections } = parse(await readFile(new URL('templates/product.json', root), 'utf8'));
+  const purchaseDetails = sections.main.blocks['product-details'].blocks.lv_product_information;
+  assert.equal(purchaseDetails.type, 'lv-pdp-details');
+  assert.equal(purchaseDetails.settings.show_description, true);
+  assert.equal(sections.lv_product_information_tabs.disabled, true);
 });
 
 test('product information tabs link to exactly the populated, product-scoped panels', async () => {

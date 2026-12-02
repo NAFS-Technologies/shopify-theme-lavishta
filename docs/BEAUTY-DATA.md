@@ -58,6 +58,7 @@ These theme templates are supplied. A theme upload does **not** create Shopify p
 | --- | --- | --- |
 | `brands` | `page.brands` | Real `shop.vendors` directory with progressive search and A–Z filtering. Native vendor collection URLs work without creating individual brand collections. |
 | `ingredients` | `page.ingredients` | Six editable ingredient entries, each linking to a selected real collection or a product search. No ingredient compatibility or treatment claims. |
+| `ingredient-niacinamide` | `page.ingredient-detail` | Create one guide page per ingredient and select it in the directory entry. The guide shows the page’s written content and links to the published `ingredients` page when available. A page collection reference at `lavishta.ingredient_collection` supplies the shopping link and product rail. |
 | `store` | `page.store` | Experience Zone and additional editable locations. Add verified street address, hours, contacts, photographs, and directions link before publishing. |
 | `faq` | `page.faq` | Accessible, editable questions and answers, plus links to configured Shopify policy pages. Operational policies must be entered by the merchant. |
 | `about` | `page.about` | Editable Lavishta introduction, story, image, and discovery links. |

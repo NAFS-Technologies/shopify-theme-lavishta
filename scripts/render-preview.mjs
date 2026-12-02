@@ -129,7 +129,8 @@ class FormTag extends Tag {
   }
   *render(context) {
     const attributes = yield this.hash.render(context);
-    context.push({ form: { id: attributes.id, errors: null, email: '', posted_successfully: false } });
+    const state = this.formType === 'contact' ? context.getSync(['qaContactForm']) : null;
+    context.push({ form: { id: attributes.id, errors: null, email: '', 'posted_successfully?': false, ...state } });
     const body = yield this.liquid.renderer.renderTemplates(this.templates, context);
     context.pop();
     const action = this.formType === 'product' ? '/cart/add' : '/qa-form-not-connected';
@@ -224,7 +225,7 @@ const base = { settings, collections, routes, shop, cart, request: { page_type: 
 // Shopify global drops remain accessible inside isolated Liquid render snippets.
 // Set them per fixture so an empty catalog never inherits populated fixture data.
 function renderFixture(name, context) {
-  engine.options.globals = {settings:context.settings, shop:context.shop, routes:context.routes, collections:context.collections, request:context.request, localization:context.localization, cart:context.cart, template:context.template, product:context.product, page:context.page, search:context.search, pages:{campaigns:{url:'/preview/lookbook.html'}}, section:context.section, blog:context.blog, article:context.article};
+  engine.options.globals = {settings:context.settings, shop:context.shop, routes:context.routes, collections:context.collections, request:context.request, localization:context.localization, cart:context.cart, template:context.template, product:context.product, page:context.page, search:context.search, pages:context.pages ?? {campaigns:{url:'/preview/lookbook.html'}}, section:context.section, blog:context.blog, article:context.article};
   return engine.renderFile(name,context);
 }
 
@@ -241,8 +242,8 @@ function normalizeResources(definitions, input, context) {
       case 'product_list': values[def.id]=catalog.slice(0,Math.min(Array.isArray(value)?value.length:1,3)); break;
       case 'image_picker': values[def.id]=value?.src ? value : catalog[0]?.featured_image || null; break;
       case 'link_list': values[def.id]={links:[]}; break;
-      case 'page': values[def.id]={title:'QA page',url:'/preview/index.html'}; break;
-      case 'url': values[def.id]='/preview/index.html'; break;
+      case 'page': values[def.id]=context.pages?.[value] ?? {title:'QA page',url:'/preview/index.html'}; break;
+      case 'url': values[def.id]=context.fixtureLinks?.[value] ?? (context.fixtureLinks && /^https:\/\//.test(value) ? value : '/preview/index.html'); break;
       case 'blog': values[def.id]=null; break;
       case 'video': values[def.id]=null; break;
     }
@@ -367,7 +368,7 @@ async function savePage(filename, body, context, label) {
   const sheetNames = stylesForRoute(manifest,pageType,context.request.design_mode);
   if (context.template.name === 'page' || context.request.design_mode) sheetNames.push('lavishta-purevea-discovery.css');
   if (context.template.name === 'page') sheetNames.push('lavishta-purevea-support.css');
-  if (['page', 'blog', 'article', 'list-collections', '404'].includes(pageType)) sheetNames.push('lavishta-purevea-native.css');
+  if (['page', 'policy', 'blog', 'article', 'list-collections', '404'].includes(pageType)) sheetNames.push('lavishta-purevea-native.css');
   if (context.template.name === 'index') sheetNames.push('lavishta-editorial-home.css');
   if (['collection', 'search'].includes(context.template.name)) sheetNames.push('lavishta-editorial-catalog.css', 'lavishta-editorial-filters.css');
   if (context.template.name === 'product') sheetNames.push('lavishta-editorial-product.css', 'lavishta-editorial-gallery.css');
@@ -463,9 +464,47 @@ for (const product of products) {
     await fs.writeFile(path.join(destination, id === 'lv-product-fragment' ? 'index.html' : id + '.html'), html);
   }
 }
+const shippingPolicy = { title: 'QA Shipping Policy', url: '/preview/policy.html' };
+const refundPolicy = { title: 'QA Refund Policy', url: '/preview/refund-policy.html' };
+const privacyPolicy = { title: 'QA Privacy Policy', url: '/preview/privacy-policy.html' };
+const supportContext = {
+  shop: { ...shop, shipping_policy: shippingPolicy, refund_policy: refundPolicy, privacy_policy: privacyPolicy, policies: [shippingPolicy, refundPolicy, privacyPolicy] },
+  pages: {
+    contact: { title: 'Contact', url: '/preview/contact.html' },
+    faq: { title: 'Help & FAQs', url: '/preview/faq.html' },
+    store: settings.lv_store_page,
+    campaigns: { url: '/preview/lookbook.html' },
+  },
+  fixtureLinks: {
+    '/pages/contact': '/preview/contact.html',
+    'shopify://pages/ingredients': '/preview/ingredients.html',
+  },
+};
+const ingredientPages = {
+  ingredients: { title: 'Ingredients', url: '/preview/ingredients.html' },
+  'ingredient-niacinamide': {
+    title: 'Niacinamide', url: '/preview/ingredient-detail.html',
+    content: '<h2>QA ingredient guide</h2><p>Merchant-authored content appears here.</p>',
+    metafields: { lavishta: { ingredient_collection: { value: collections.all } } },
+  },
+};
 for (const name of ['brands', 'store', 'faq', 'ingredients', 'about','beauty-finder','beauty-sets','budget','campaign','compare','gifts','ingredient-detail','lookbook','minis','rankings','routine','shade-finder','wishlist','contact','account-hub']) {
-  const context = { ...base, template: { name: 'page', suffix: name }, request: { ...base.request, page_type: 'page' }, page: { title: name, content: '' } };
+  const supportPage = ['about', 'contact', 'faq', 'store'].includes(name);
+  const page = name === 'ingredient-detail' ? ingredientPages['ingredient-niacinamide'] : {
+    title: name === 'contact' ? 'Contact' : name, url: `/preview/${name}.html`,
+    content: name === 'about' ? '<h2>QA merchant story</h2><p>Additional content from the merchant page.</p>' : '',
+  };
+  const context = {
+    ...base, ...(supportPage ? supportContext : {}), template: { name: 'page', suffix: name },
+    ...(['ingredients', 'ingredient-detail'].includes(name) ? { pages: ingredientPages } : {}),
+    request: { ...base.request, page_type: 'page', path: page.url }, page,
+  };
   await savePage(`${name}.html`, await renderTemplate(`templates/page.${name}.json`, context), context, `${name} page`);
+  if (name === 'contact') {
+    const qaContactForm = { errors: ['email'], name: 'QA visitor', body: 'Preserve this message after an error.' };
+    const errorContext = { ...context, qaContactForm };
+    await savePage('contact-error.html', await renderTemplate('templates/page.contact.json', errorContext), errorContext, 'Native contact form validation fixture');
+  }
 }
 
 const catalogCollections = products.map((product, index) => ({
@@ -483,10 +522,11 @@ const nativeContext = (name, extra = {}) => ({
 });
 const standardPage = {
   title: 'QA Standard Page',
-  content: '<p>QA page content and service information.</p><h2>More information</h2><p>Sample content for the standard page template.</p>',
+  content: '<p>QA page content and service information.</p><h2>More information</h2><p>Sample content for the standard page template.</p>'
+    + `<p><a href="/preview/policy.html">https://lavishta.example/policies/${'long-merchant-document-reference'.replaceAll('-', '').repeat(4)}</a></p>`,
 };
 const nativePages = [
-  ['page', 'page', nativeContext('page', { page: standardPage, closest: { page: standardPage } }), ['main-page']],
+  ['page', 'page', nativeContext('page', { ...supportContext, page: standardPage, closest: { page: standardPage } }), ['main-page']],
   ['404', '404', nativeContext('404'), ['main-404']],
   ['blog', 'blog', nativeContext('blog', { blog: blogFixture, closest: { blog: blogFixture } }), ['main-blog']],
   ...['article', 'article.split'].map((name) => [
@@ -501,6 +541,22 @@ const nativePages = [
 ];
 for (const [filename, name, context, sectionTypes] of nativePages) {
   await savePage(filename + '.html', await renderTemplate(`templates/${name}.json`, context, sectionTypes), context, `${filename} fixture`);
+}
+for (const policy of supportContext.shop.policies) {
+  const context = nativeContext('policy', {
+    ...supportContext, request: { ...base.request, page_type: 'policy', path: policy.url },
+  });
+  // The hosted policy route supplies this wrapper as Shopify content_for_layout.
+  const body = `<div class="shopify-policy__container">
+    <div class="shopify-policy__title"><h1>${escape(policy.title)}</h1></div>
+    <div class="shopify-policy__body"><div class="rte">
+      <p>QA policy content for verifying the storefront's long-form layout.</p>
+      <h2 id="policy-support">More information</h2>
+      <p><a href="/preview/contact.html">https://lavishta.example/pages/${'longmerchantdocumentreference'.repeat(4)}</a></p>
+      <ul><li>QA example list item</li><li>QA example second item</li></ul>
+    </div></div>
+  </div>`;
+  await savePage(path.basename(policy.url), body, context, policy.title);
 }
 
 const passwordContext = nativeContext('password', { shop: { ...shop, password_message: '<p>QA password page content.</p>' } });

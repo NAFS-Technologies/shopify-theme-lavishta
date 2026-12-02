@@ -79,6 +79,34 @@ test('account navigation hides aliases of the account link and keeps real reorde
  const result=await engine.parseAndRender(source,{...context,settings:{lv_account_reorder_url:'/bn/account/orders'}});
  assert.match(result,/href="\/bn\/account\/orders">Reorder previous purchases/);
 });
+test('footer falls back to published help pages and keeps Instagram reachable without valid gallery images',async()=>{
+ const engine = new Liquid();
+ engine.registerFilter('t',key=>key);
+ engine.registerTag('render',{render:()=>''});
+ const source = (await read('sections/lv-footer.liquid')).split('{% stylesheet %}')[0].replace(/{% form 'customer'[\s\S]*?{% endform %}/,'');
+ const published_at = '2026-01-01';
+ const context = {
+  pages: {
+   contact: {title:'Draft contact',url:'/pages/draft'},
+   'contact-us': {title:'Contact & support',url:'/bn/pages/contact-us',published_at},
+   faq: {title:'FAQ',url:'/bn/pages/faq',published_at},
+  },
+  request:{origin:'https://example.test'},
+  routes:{account_url:'/bn/account',search_url:'/bn/search',all_products_collection_url:'/bn/collections/all'},
+  section:{blocks:[{settings:{}}],settings:{instagram:'https://www.instagram.com/lavishta.bd/'}},
+ };
+ const fallback = await engine.parseAndRender(source,context);
+ assert.match(fallback,/href="\/bn\/pages\/contact-us">Contact &amp; support/);
+ assert.match(fallback,/href="\/bn\/pages\/faq">FAQ/);
+ assert.doesNotMatch(fallback,/\/pages\/draft|lv-purevea-footer__gallery/);
+ assert.match(fallback,/class="lv-social-links">\s*<a href="https:\/\/www\.instagram\.com\/lavishta\.bd\/"/);
+ const configured = await engine.parseAndRender(source,{
+  ...context,
+  section:{...context.section,settings:{help_menu:{links:[{title:'Order help',url:'/bn/pages/order-help'}]}}},
+ });
+ assert.match(configured,/href="\/bn\/pages\/order-help">Order help/);
+ assert.doesNotMatch(configured,/\/pages\/(contact-us|faq)/);
+});
 test('retail markup preserves native forms, accessible drawer controls and real product URLs',async()=>{
  const card=await read('snippets/lv-product-card.liquid');
  assert.match(card,/lv-retail-card-action/);

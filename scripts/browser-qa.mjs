@@ -9,7 +9,8 @@ const root=path.resolve(import.meta.dirname,'..'), output=path.join(root,'previe
 await fs.mkdir(output,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.woff2':'font/woff2'};
 const utilityPageNames = ['password', 'gift-card'];
-const extraLayoutPageNames = ['404', 'page', 'blog', 'article', 'article-split', 'list-collections', 'collection-editorial'];
+const extraLayoutPageNames = ['404', 'page', 'policy', 'blog', 'article', 'article-split', 'list-collections', 'collection-editorial'];
+const readingAndSupportPages = ['404', 'page', 'policy', 'blog', 'article', 'article-split', 'about', 'contact', 'faq', 'store'];
 const facetFixturePattern = /^\/preview\/(collection-facets|search-facets)\.html$/;
 const motionFixturePattern = /^\/preview\/navigation-(source|destination)\.html$/;
 const motionOptIn = (await fs.readFile(path.join(root, 'snippets', 'view-transition-opt-in.liquid'), 'utf8'))
@@ -142,6 +143,10 @@ try{
  }
  async function record(name,width){
   await open(name,width,width<750?844:900);
+  if (readingAndSupportPages.includes(name)) {
+   assert.equal(await page.locator('main h1:visible').count(),1,name+' renders a single page title');
+   assert.equal(await page.locator('[data-lv-spotlight]:visible').count(),0,name+' has an unobstructed reading and support area');
+  }
   if (name === 'search-overlay') {
    if (width >= 992) {
     await page.locator('#lv-header-search').focus();
@@ -204,6 +209,118 @@ try{
  for(const name of ['index','product-fixture','cart'])for(const width of [320,360,430,480])await record(name,width);
  for(const width of [320,390,1440])await record('lookbook',width);
  async function interaction(name,fn){try{await fn();report.interactions.push({name,passed:true})}catch(error){report.interactions.push({name,passed:false,message:error.message});report.failures.push(name+': '+error.message+(error.stack?.split('\n').find(line=>line.includes('browser-qa.mjs'))?.trim()||''))}}
+ await interaction('Reduced-motion mobile announcements keep the full message readable',async()=>{
+  await open('contact',320,720);
+  const announcement = page.getByRole('region',{name:'Store announcements'});
+  const message = announcement.getByRole('link',{name:/Free standard delivery/});
+  await message.waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  assert.ok(await message.evaluate(link=>{
+   const viewport = link.closest('.lv-campaign-bar__messages').getBoundingClientRect();
+   const text = new Range();
+   text.selectNodeContents(link);
+   return Array.from(text.getClientRects(), rect=>rect.left>=viewport.left-1 && rect.right<=viewport.right+1).every(Boolean);
+  }));
+  const nextMessage = announcement.getByRole('link',{name:/Explore Lavishta/});
+  await nextMessage.focus();
+  assert.ok(await nextMessage.evaluate(link=>{
+   const viewport = link.closest('.lv-campaign-bar__messages').getBoundingClientRect();
+   const bounds = link.getBoundingClientRect();
+   return bounds.left>=viewport.left-1 && bounds.right<=viewport.right+1;
+  }));
+ });
+ await interaction('Static content remains readable, with real paths from help to policy and contact',async()=>{
+  await open('page',320,720);
+  const document = page.locator('main');
+  await document.getByRole('heading',{level:1,name:'QA Standard Page'}).waitFor();
+  await document.getByRole('heading',{level:2,name:'More information'}).waitFor();
+  const longLink = document.getByRole('link',{name:/https:\/\/lavishta\.example\/policies\//});
+  assert.ok(await longLink.evaluate(el=>[...el.getClientRects()].every(rect=>rect.left >= 0 && rect.right <= innerWidth)));
+  await longLink.click();
+  await page.waitForURL('**/preview/policy.html');
+  await document.getByRole('heading',{level:1,name:'QA Shipping Policy'}).waitFor();
+  assert.ok(await document.getByRole('link',{name:/https:\/\/lavishta\.example\/pages\//}).evaluate(el=>
+   [...el.getClientRects()].every(rect=>rect.left >= 0 && rect.right <= innerWidth)));
+  await document.getByRole('link',{name:/https:\/\/lavishta\.example\/pages\//}).click();
+  await page.waitForURL('**/preview/contact.html');
+  await document.getByRole('heading',{level:1,name:'Contact',exact:true}).waitFor();
+  const formTitle = await document.getByRole('heading',{level:2,name:'Send us a message'}).boundingBox();
+  const helpTitle = await document.getByRole('heading',{level:2,name:'Quick help'}).boundingBox();
+  assert.ok(formTitle && helpTitle && formTitle.y < helpTitle.y,'mobile contact form precedes supplementary help');
+  assert.equal(await document.getByRole('link',{name:/^Call us/}).getAttribute('href'),'tel:+8801601212340');
+  await document.getByRole('link',{name:'FAQs',exact:true}).click();
+  await page.waitForURL('**/preview/faq.html');
+  const faqSearch = await document.getByRole('searchbox',{name:'Search questions'}).boundingBox();
+  const faqBrowse = await document.getByRole('combobox',{name:'Question topics'}).boundingBox();
+  assert.ok(faqSearch && faqBrowse && faqSearch.y < faqBrowse.y,'mobile FAQ search is above its topic selector');
+  await document.getByRole('link',{name:'Delivery information'}).click();
+  await page.waitForURL('**/preview/policy.html');
+
+  await open('about',390,844);
+  await document.getByRole('heading',{level:1,name:'Beauty that feels like you.'}).waitFor();
+  await document.getByRole('heading',{level:2,name:'QA merchant story'}).waitFor();
+  await document.getByRole('heading',{level:2,name:'Our authenticity commitment'}).waitFor();
+  assert.equal(await document.getByRole('link',{name:'Contact Lavishta'}).getAttribute('href'),'/preview/contact.html');
+  await document.getByRole('link',{name:'Explore the ingredient guide'}).click();
+  await page.waitForURL('**/preview/ingredients.html');
+  await page.goBack();
+  await document.getByRole('link',{name:/Visit the Experience Zone/}).click();
+  await page.waitForURL('**/preview/store.html');
+  const directions = document.getByRole('link',{name:/Get directions/});
+  assert.match(await directions.getAttribute('href'),/^https:\/\/www\.google\.com\/maps\//);
+  assert.equal(await directions.getAttribute('target'),'_blank');
+  assert.match(await document.locator('a[href^="tel:"]').first().getAttribute('href'),/^tel:\+?[\d-]+$/);
+  await document.getByRole('link',{name:'Ask about your visit'}).click();
+  await page.waitForURL('**/preview/contact.html');
+ });
+ await interaction('Native contact form presents validation and preserves message on a retry',async()=>{
+  await open('contact',390,844);
+  const form = page.locator('form.lv-page-contact-fields');
+  const email = form.getByRole('textbox',{name:'Email',exact:true});
+  const comment = form.getByRole('textbox',{name:'Comment',exact:true});
+  assert.equal(await email.getAttribute('name'),'contact[email]');
+  assert.equal(await comment.getAttribute('name'),'contact[body]');
+  assert.equal(await form.evaluate(el=>el.checkValidity()),false);
+  await email.fill('qa@example.test');
+  await comment.fill('A sample message');
+  assert.equal(await form.evaluate(el=>el.checkValidity()),true);
+  await open('contact-error',390,844);
+  assert.equal(await email.getAttribute('aria-invalid'),'true');
+  const alert = form.getByRole('alert');
+  assert.equal(await email.getAttribute('aria-describedby'),await alert.getAttribute('id'));
+  assert.equal(await form.getByLabel('Name',{exact:true}).inputValue(),'QA visitor');
+  assert.equal(await comment.inputValue(),'Preserve this message after an error.');
+ });
+ await interaction('Journal links, split article reading order and missing-page recovery',async()=>{
+  await open('blog',390,844);
+  const content = page.locator('main');
+  await content.getByTestId('blog-post-link').filter({hasText:'QA Journal Post 1'}).click();
+  await page.waitForURL('**/preview/article.html');
+  await content.getByRole('heading',{level:1,name:'QA Journal Post 1'}).waitFor();
+
+  const story = content.locator('.lv-native-article-story');
+  const heading = story.getByRole('heading',{level:1});
+  const photo = story.locator('.blog-post-featured-image');
+  await open('article-split',390,844);
+  let textBox = await heading.boundingBox();
+  let photoBox = await photo.boundingBox();
+  assert.ok(textBox && photoBox && textBox.y+textBox.height <= photoBox.y,'mobile title appears before the article photo');
+  await open('article-split',1440);
+  textBox = await heading.boundingBox();
+  photoBox = await photo.boundingBox();
+  assert.ok(textBox && photoBox && photoBox.x+photoBox.width <= textBox.x,'desktop split image stays beside the story');
+
+  await open('404',390,640);
+  const errorSection = content.locator('.lv-native-error');
+  const sectionBox = await errorSection.boundingBox();
+  const errorTitle = await errorSection.getByRole('heading',{level:1}).boundingBox();
+  const recover = errorSection.getByRole('link',{name:'Continue shopping'});
+  const recoveryBox = await recover.boundingBox();
+  assert.ok(sectionBox && errorTitle && errorTitle.y-sectionBox.y < 165,'404 code leaves the error title near the top');
+  assert.ok(recoveryBox && recoveryBox.y+recoveryBox.height <= 640,'missing-page recovery action appears without scrolling');
+  await recover.click();
+  await page.waitForURL('**/preview/index.html');
+ });
  // Verify browser-parsed CSS rules, in their original order, before checking
  // representative fixture layouts against the original unbundled CSS.
  await interaction('Common stylesheet preserves the original CSSOM cascade', async()=>{
@@ -1039,6 +1156,23 @@ try{
   await page.locator('[data-lv-brand-search]').fill('no-such-brand-xyz');
   await page.locator('[data-lv-brand-reset]').click();
   assert.ok(await page.locator('[data-lv-brand-name]:visible').count()>1);
+ });
+ await interaction('Brand and ingredient directories provide direct keyboard navigation',async()=>{
+  await open('brands',390,844);
+  await page.getByRole('link',{name:'Browse all brands'}).press('Enter');
+  assert.equal(await page.locator('lv-brand-directory').evaluate(el=>document.activeElement===el),true);
+  await open('ingredients',390,844);
+  const index=page.getByRole('navigation',{name:'Jump to an ingredient'});
+  await index.getByRole('link',{name:'Niacinamide'}).press('Enter');
+  const card=page.locator('.lv-page-ingredient-grid > article:target');
+  await card.waitFor();
+  assert.equal(await card.evaluate(el=>document.activeElement===el),true);
+  await card.getByRole('link',{name:/Ingredient guide/}).click();
+  await page.waitForURL('**/ingredient-detail.html');
+  await page.locator('.lv-ingredient-detail-content').getByRole('heading',{name:'QA ingredient guide'}).waitFor();
+  assert.equal(await page.getByRole('link',{name:'Shop this ingredient'}).getAttribute('href'),'/preview/index.html');
+  await page.getByRole('link',{name:'All ingredients'}).click();
+  await page.waitForURL('**/ingredients.html');
  });
  await interaction('session search history and differences-only comparison',async()=>{
   await open('interactions',1440);
