@@ -24,7 +24,7 @@
               <span>{{ publisher | escape }}</span>
             {%- endif -%}
           </figcaption>
-          {%- if block.settings.product != blank -%}
+          {%- if block.settings.product.url != blank and block.settings.product.title != blank -%}
             <a class="lv-press-quote__product" href="{{ block.settings.product.url | escape }}">{% render 'lv-display-title', product: block.settings.product %}</a>
           {%- endif -%}
           <blockquote>“{{ quote | escape | newline_to_br }}”</blockquote>

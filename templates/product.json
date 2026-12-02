@@ -403,6 +403,7 @@
     },
     "lv_product_information_tabs": {
       "type": "lv-product-information-tabs",
+      "disabled": true,
       "blocks": {
         "overview": {
           "type": "tab",

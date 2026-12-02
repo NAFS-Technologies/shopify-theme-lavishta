@@ -8,6 +8,14 @@
   data-page-transition-enabled="{{ settings.page_transition_enabled }}"
 >
   <head>
+    {%- unless request.design_mode -%}
+      {%- if request.path == '/shop' or request.path == '/shop/' -%}
+        <script>
+          window.location.replace({{ routes.all_products_collection_url | json }} + window.location.search + window.location.hash);
+        </script>
+        <noscript><meta http-equiv="refresh" content="0;url={{ routes.all_products_collection_url | escape }}"></noscript>
+      {%- endif -%}
+    {%- endunless -%}
     {%- if settings.favicon != blank -%}
       <link
         rel="icon"

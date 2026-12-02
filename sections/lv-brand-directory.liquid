@@ -34,6 +34,12 @@
     <div class="lv-container">
       <h1 class="lv-heading" id="BrandsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
       {% if section.settings.intro != blank %}<p>{{ section.settings.intro | escape }}</p>{% endif %}
+      {% if featured_brands != blank and brands.size > 0 %}
+        <a class="lv-merch-pill lv-brand-directory-jump" href="#BrandDirectory-{{ section.id }}">
+          {% if request.locale.iso_code == 'bn' %}সব ব্র্যান্ড দেখুন{% else %}Browse all brands{% endif %}
+          {% render 'lv-icon', name: 'chevron' %}
+        </a>
+      {% endif %}
     </div>
   </header>
   <div class="lv-container">
@@ -43,7 +49,7 @@
         <ul class="lv-featured-brands" role="list">{{ featured_brands }}</ul>
       </section>
     {% endif %}
-    <lv-brand-directory data-count-singular="{% if request.locale.iso_code == 'bn' %}__COUNT__টি ব্র্যান্ড{% else %}__COUNT__ brand{% endif %}" data-count-plural="{% if request.locale.iso_code == 'bn' %}__COUNT__টি ব্র্যান্ড{% else %}__COUNT__ brands{% endif %}">
+    <lv-brand-directory id="BrandDirectory-{{ section.id }}" tabindex="-1" data-count-singular="{% if request.locale.iso_code == 'bn' %}__COUNT__টি ব্র্যান্ড{% else %}__COUNT__ brand{% endif %}" data-count-plural="{% if request.locale.iso_code == 'bn' %}__COUNT__টি ব্র্যান্ড{% else %}__COUNT__ brands{% endif %}">
       <div class="lv-page-brand-index-head">
         <h2 class="lv-heading">{% if request.locale.iso_code == 'bn' %}সব ব্র্যান্ড{% else %}All brands{% endif %}</h2>
         <p class="lv-brand-count" role="status" aria-live="polite" aria-atomic="true" data-lv-brand-count>{{ brands.size }} {% if request.locale.iso_code == 'bn' %}টি ব্র্যান্ড{% else %}brands{% endif %}</p>

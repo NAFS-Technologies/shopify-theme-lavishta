@@ -73,6 +73,37 @@ body.lv-purevea .lv-discovery-masthead__media img {
   object-fit: cover;
 }
 
+body.lv-purevea .lv-ingredient-detail-masthead .lv-discovery-intro__content { text-align: start; }
+
+body.lv-purevea .lv-ingredient-detail-masthead:not(.lv-discovery-masthead--image) .lv-discovery-intro__content {
+  max-inline-size: 66ch;
+}
+
+body.lv-purevea .lv-ingredient-detail-masthead .lv-section-description { margin-inline: 0; }
+
+body.lv-purevea .lv-ingredient-detail-back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  min-block-size: 44px;
+  margin-block-end: 8px;
+  color: var(--lv-store-ink);
+}
+
+body.lv-purevea .lv-ingredient-detail-back:dir(rtl) .lv-icon { rotate: 180deg; }
+
+body.lv-purevea .lv-ingredient-detail-shop { margin-block-start: 20px; justify-self: start; }
+
+body.lv-purevea .lv-ingredient-detail-content {
+  inline-size: min(66ch, calc(100% - 2 * var(--lv-store-gutter)));
+  max-inline-size: none;
+  padding-inline: 0;
+  margin-block: clamp(28px, 5vw, 56px) clamp(28px, 4vw, 48px);
+  color: var(--lv-store-ink);
+  overflow-wrap: anywhere;
+}
+
 body.lv-purevea :is(
   .lv-page-finder, .lv-page-routine, .lv-page-bundle, .lv-page-edits, .lv-rankings,
   main[data-template='page.campaign'] :is(.lv-promo-grid-section, .lv-retail-merch, .lv-offer-terms)

@@ -15,7 +15,11 @@
         "eyebrow": "Lavishta, since 2018",
         "heading": "Beauty that feels like you.",
         "image": "shopify://shop_images/lavishta-homepage-hero.jpg",
-        "story": "<p>Lavishta is a multi-brand beauty destination in Bangladesh. Since 2018, we have brought skincare, makeup, and everyday beauty together in one place.</p><p>Discover online or visit our Experience Zone in Gulshan, Dhaka. Whether you know exactly what you need or are exploring something new, make room for beauty your way.</p>"
+        "story": "<p>Lavishta was founded in 2018 by Sadiq Md Asif, Forhad Uddin, and Sadia Taslim to make authentic beauty products easier to find in Bangladesh.</p><p>Explore skincare, makeup, and everyday beauty from different brands online or at our Experience Zone in Gulshan, Dhaka.</p>",
+        "commitment_heading": "Our authenticity commitment",
+        "commitment_text": "<p>Lavishta is committed to offering authentic beauty products. Contact us with questions about product sourcing or packaging.</p>",
+        "commitment_link": "/pages/contact",
+        "commitment_label": "Contact Lavishta"
       },
       "blocks": {
         "path_1": {
@@ -23,7 +27,8 @@
           "settings": {
             "heading": "Your beauty, your choice",
             "text": "Explore skincare, makeup, and beauty essentials across the brands you love.",
-            "label": "Find your favourites"
+            "label": "Shop all beauty",
+            "link": "shopify://collections/all"
           }
         },
         "path_2": {
@@ -31,7 +36,8 @@
           "settings": {
             "heading": "Details that help",
             "text": "Compare product sizes, explore ingredient information, and choose the formula or shade that belongs in your routine.",
-            "label": "Explore the collection"
+            "label": "Explore the ingredient guide",
+            "link": "shopify://pages/ingredients"
           }
         }
       },
@@ -39,19 +45,9 @@
         "path_1",
         "path_2"
       ]
-    },
-    "authenticity": {
-      "type": "lv-offer-terms",
-      "settings": {
-        "heading": "Our authenticity commitment",
-        "content": "<p>Lavishta is committed to offering authentic beauty products. Contact us with questions about product sourcing or packaging.</p>",
-        "link": "/pages/contact",
-        "button": "Contact Lavishta"
-      }
     }
   },
   "order": [
-    "main",
-    "authenticity"
+    "main"
   ]
 }

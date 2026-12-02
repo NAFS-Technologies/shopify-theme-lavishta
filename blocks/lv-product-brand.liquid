@@ -3,7 +3,7 @@
 {% if beauty_product.vendor != blank or beauty_product.type != blank or product_category != blank %}
   <div class="lv-pdp-meta" {{ block.shopify_attributes }}>
     {% if beauty_product.vendor != blank %}
-      <span>{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড{% else %}Vendor{% endif %}: <a class="lv-product-brand" href="{{ beauty_product.vendor | url_for_vendor | escape }}">{{ beauty_product.vendor | escape }}</a></span>
+      <span>{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড{% else %}Brand{% endif %}: <a class="lv-product-brand" href="{{ beauty_product.vendor | url_for_vendor | escape }}">{{ beauty_product.vendor | escape }}</a></span>
     {% endif %}
     {% if beauty_product.type != blank %}
       <span>{% if request.locale.iso_code == 'bn' %}ধরন{% else %}Type{% endif %}: <a href="{{ beauty_product.type | url_for_type | escape }}">{{ beauty_product.type | escape }}</a></span>

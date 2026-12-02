@@ -86,12 +86,12 @@
       "settings": {
         "content_direction": "column",
         "section_width": "page-width",
-        "section_height": "small",
+        "section_height": "",
         "horizontal_alignment_flex_direction_column": "center",
         "vertical_alignment_flex_direction_column": "center",
-        "gap": 20,
-        "padding-block-start": 64,
-        "padding-block-end": 64
+        "gap": 16,
+        "padding-block-start": 44,
+        "padding-block-end": 56
       }
     },
     "product_list_iA96Tq": {

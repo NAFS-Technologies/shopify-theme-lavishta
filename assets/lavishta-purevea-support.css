@@ -4,10 +4,6 @@ body.lv-purevea .lv-section:is(.lv-page-about, .lv-page-help, .lv-page-contact, 
   overflow-wrap: anywhere;
 }
 
-body.lv-purevea .shopify-section:has(+ .shopify-section > .lv-offer-terms) > .lv-page-about {
-  padding-block-end: 0;
-}
-
 body.lv-purevea .lv-support-masthead {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -76,85 +72,22 @@ body.lv-purevea :is(.lv-page-about, .lv-page-help, .lv-page-contact, .lv-page-st
   color: var(--lv-store-ink);
 }
 
-/* Brand story */
-body.lv-purevea .lv-page-about .lv-support-story {
-  display: grid;
-  justify-items: start;
-  gap: 18px;
-  margin-block: clamp(14px, 3vw, 40px) clamp(28px, 5vw, 58px);
-}
-
-body.lv-purevea .lv-page-about .lv-support-story .lv-about__story {
-  max-inline-size: 63ch;
-}
-
-body.lv-purevea .lv-page-about :is(.lv-page-about-image, .lv-page-about-visit) {
-  border-radius: var(--lv-purevea-radius);
-  overflow: hidden;
-}
-
-body.lv-purevea .lv-page-about .lv-page-about-image img {
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
-  max-block-size: none;
-  aspect-ratio: 2.25;
-  object-fit: cover;
-}
-
-body.lv-purevea .lv-page-about .lv-page-about-paths {
-  display: grid;
-  gap: 12px;
-  margin-block: clamp(24px, 4.7vw, 64px);
-}
-
-body.lv-purevea .lv-page-about .lv-page-about-hero + .lv-page-about-paths {
-  margin-block-start: 0;
-}
-
-body.lv-purevea .lv-page-about .lv-about__path {
-  display: grid;
-  justify-items: start;
-  align-content: start;
-  gap: 12px;
-  margin: 0;
-  padding: clamp(20px, 3.4vw, 44px);
-  border: 0;
-  border-radius: var(--lv-purevea-radius);
-  background: var(--lv-store-paper);
-}
-
-body.lv-purevea .lv-page-about .lv-about__path h2,
-body.lv-purevea .lv-page-about .lv-page-about-visit h2,
-body.lv-purevea .lv-page-help .lv-faq-contact h2,
-body.lv-purevea .lv-page-store .lv-store-location__identity h2 {
-  margin: 0;
-  font: 600 var(--lv-type-h3)/1.2 var(--lv-store-display);
-  letter-spacing: -.04em;
-}
-
-body.lv-purevea .lv-page-about .lv-about__path p {
-  margin: 0;
-  max-inline-size: 50ch;
-}
-
-body.lv-purevea .lv-page-about .lv-page-about-visit {
-  padding: clamp(18px, 3.4vw, 40px);
-  background: var(--lv-purevea-wash);
+body.lv-purevea :is(.lv-page-contact, .lv-page-help, .lv-page-store) .lv-support-masthead h1 {
+  font-size: var(--lv-type-h1);
 }
 
 /* Frequently asked questions */
 body.lv-purevea .lv-faq-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(24px, 4.6vw, 66px) clamp(24px, 3.4vw, 48px);
+  gap: clamp(18px, 3vw, 36px) clamp(28px, 5vw, 72px);
   align-items: start;
-  margin-block-start: clamp(26px, 5.8vw, 82px);
+  margin-block-start: clamp(22px, 3.2vw, 46px);
 }
 
 body.lv-purevea .lv-faq-rail {
   display: grid;
-  gap: 20px;
+  gap: 12px;
   min-inline-size: 0;
 }
 
@@ -172,7 +105,7 @@ body.lv-purevea .lv-faq-select select {
   min-block-size: 44px;
   padding-block: 10px;
   padding-inline: 16px 40px;
-  border: 0;
+  border: 1px solid var(--lv-store-control-line);
   border-radius: var(--lv-purevea-pill);
   background: var(--lv-store-paper);
   color: var(--lv-store-ink);
@@ -205,9 +138,9 @@ body.lv-purevea .lv-page-help .lv-faq-search-row button {
 }
 
 body.lv-purevea .lv-faq-topics button[aria-pressed='true'],
-body.lv-purevea .lv-page-help .lv-faq-search-row button:hover {
-  border-color: var(--lv-store-line);
-  background: var(--lv-store-white);
+body.lv-purevea .lv-page-help .lv-faq-search-row button:is(:hover, :focus-visible) {
+  border-color: var(--lv-store-control-line);
+  background: var(--lv-store-hover);
   color: var(--lv-store-ink);
 }
 
@@ -232,21 +165,42 @@ body.lv-purevea .lv-faq-rail > [inert] {
 }
 
 body.lv-purevea .lv-page-help .lv-faq-search-row {
+  position: relative;
   align-items: center;
-  gap: 8px;
 }
 
 body.lv-purevea .lv-page-help .lv-faq-search-row input {
   min-block-size: 46px;
-  padding-inline: 16px;
-  border: 1px solid var(--lv-store-line);
+  padding-inline: 16px 5rem;
+  border: 1px solid var(--lv-store-control-line);
   border-radius: var(--lv-purevea-pill);
   background: var(--lv-store-white);
 }
 
+body.lv-purevea .lv-page-help .lv-faq-search-row input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+body.lv-purevea .lv-page-help .lv-faq-search-row input:placeholder-shown {
+  padding-inline-end: 16px;
+}
+
+body.lv-purevea .lv-page-help .lv-faq-search-row button {
+  position: absolute;
+  inset-inline-end: 2px;
+  max-inline-size: 4.75rem;
+}
+
+body.lv-purevea .lv-page-help .lv-faq-search-row input:placeholder-shown + button {
+  visibility: hidden;
+}
+
 body.lv-purevea .lv-page-help .lv-help__policies {
-  gap: 0;
-  margin: 0;
+  flex-flow: row wrap;
+  gap: 0 24px;
+  margin-block-start: 16px;
+  padding-block-start: 0;
+  border: 0;
 }
 
 body.lv-purevea .lv-page-help .lv-help__policies a {
@@ -256,22 +210,21 @@ body.lv-purevea .lv-page-help .lv-help__policies a {
   color: var(--lv-store-muted);
 }
 
-body.lv-purevea .lv-faq-results .lv-page-faq-answers {
-  display: grid;
-  gap: 16px;
-}
-
 body.lv-purevea .lv-faq-results .lv-detail {
   min-inline-size: 0;
-  padding-inline: clamp(16px, 2vw, 24px);
   border: 0;
-  border-radius: var(--lv-purevea-radius);
-  background: var(--lv-store-paper);
+  border-block-end: 1px solid var(--lv-store-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+body.lv-purevea .lv-faq-results .lv-page-faq-answers:has(> :not([hidden])) {
+  border-block-start: 1px solid var(--lv-store-line);
 }
 
 body.lv-purevea .lv-faq-results .lv-detail summary {
-  min-block-size: 70px;
-  padding-block: 14px;
+  min-block-size: 58px;
+  padding-block: 12px;
   color: var(--lv-store-ink);
   font: 600 var(--lv-type-h5)/1.2 var(--lv-store-display);
   letter-spacing: -.04em;
@@ -293,11 +246,24 @@ body.lv-purevea .lv-faq-results .lv-faq-indicator::after {
 }
 
 body.lv-purevea .lv-faq-results .lv-detail__content {
-  padding: 16px 0 26px;
-  border-block-start: 1px solid #c7c7c7;
-  color: #454545;
-  font: 500 var(--lv-type-body)/1.5 var(--lv-store-font);
-  letter-spacing: -.02em;
+  max-inline-size: 70ch;
+  padding: 0 0 18px;
+  border: 0;
+  color: var(--lv-store-muted);
+  font: 500 var(--lv-type-body)/1.6 var(--lv-store-font);
+}
+
+body.lv-purevea .lv-faq-empty {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--lv-purevea-radius);
+  background: var(--lv-store-paper);
+}
+
+body.lv-purevea .lv-faq-empty p {
+  margin: 0;
 }
 
 body.lv-purevea .lv-faq-contact {
@@ -306,55 +272,86 @@ body.lv-purevea .lv-faq-contact {
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  margin-block-start: clamp(32px, 6vw, 86px);
-  padding: clamp(20px, 3.5vw, 48px);
+  margin-block-start: clamp(24px, 4vw, 56px);
+  padding: clamp(18px, 2.8vw, 38px);
   border-radius: var(--lv-purevea-radius);
   background: var(--lv-purevea-wash);
+}
+
+body.lv-purevea .lv-faq-layout:has(.lv-faq-empty:not([hidden]) a) + .lv-faq-contact {
+  display: none;
+}
+
+body.lv-purevea .lv-page-help .lv-faq-contact h2 {
+  margin: 0;
+  font: 600 var(--lv-type-h3)/1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
 }
 
 /* Contact and store information */
 body.lv-purevea .lv-page-contact .lv-page-contact-layout {
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(36px, 6.3vw, 92px);
-  margin-block-start: clamp(28px, 5vw, 72px);
+  gap: clamp(28px, 5vw, 80px);
+  margin-block-start: clamp(20px, 3vw, 42px);
 }
 
 body.lv-purevea .lv-page-contact .lv-page-contact-help {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-  gap: 12px 24px;
-  padding: 0;
-  background: transparent;
+  gap: 0;
+  padding: clamp(16px, 2.8vw, 32px);
+  border-radius: var(--lv-purevea-radius);
+  background: var(--lv-store-paper);
 }
 
 body.lv-purevea .lv-page-contact .lv-page-contact-help a {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 16px 8px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
   align-items: center;
-  padding: 6px 4px 18px 0;
+  min-block-size: 48px;
+  padding: 8px 0;
   border-block-end: 1px solid var(--lv-store-line);
   font: 600 var(--lv-type-body)/1.5 var(--lv-store-font);
   letter-spacing: -.02em;
 }
 
+body.lv-purevea .lv-page-contact .lv-page-contact-help a:last-child {
+  border-block-end: 0;
+}
+
+body.lv-purevea .lv-page-contact .lv-page-contact-help a:is(:hover, :focus-visible) span {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
 body.lv-purevea .lv-page-contact .lv-page-contact-help a svg:first-child {
-  grid-column: 1 / -1;
-  inline-size: 36px;
-  block-size: 36px;
+  inline-size: 22px;
+  block-size: 22px;
+  color: var(--lv-store-accent);
+}
+
+body.lv-purevea .lv-page-contact .lv-page-contact-phone bdi {
+  display: block;
+  color: var(--lv-store-muted);
+  font-size: .9em;
+  font-weight: 500;
 }
 
 body.lv-purevea .lv-page-contact .lv-page-contact-form {
-  inline-size: min(100%, 790px);
-  margin-inline: auto;
+  inline-size: min(100%, 720px);
 }
 
-body.lv-purevea .lv-page-contact .lv-page-contact-form h2,
-body.lv-purevea .lv-offer-terms .lv-heading {
-  margin: 0 0 clamp(20px, 3vw, 36px);
+body.lv-purevea .lv-page-contact :is(.lv-page-contact-help, .lv-page-contact-form) h2 {
+  margin: 0 0 8px;
   color: var(--lv-store-ink);
-  font: 600 var(--lv-type-h2)/1.2 var(--lv-store-display);
-  letter-spacing: -.04em;
+  font: 600 var(--lv-type-h3)/1.2 var(--lv-store-display);
+  letter-spacing: -.03em;
+}
+
+body.lv-purevea .lv-page-contact .lv-page-contact-note {
+  max-inline-size: 58ch;
+  margin: 0 0 20px;
+  color: var(--lv-store-muted);
 }
 
 body.lv-purevea .lv-page-contact .lv-page-contact-fields {
@@ -369,7 +366,7 @@ body.lv-purevea .lv-page-contact .lv-page-contact-fields label {
 body.lv-purevea .lv-page-contact .lv-page-contact-fields :is(input, textarea) {
   min-block-size: 46px;
   padding: 12px 16px;
-  border-color: var(--lv-store-line);
+  border-color: var(--lv-store-control-line);
   border-radius: var(--lv-purevea-radius);
   background: var(--lv-store-white);
 }
@@ -391,8 +388,13 @@ body.lv-purevea .lv-page-contact :is(.lv-page-contact-success, .lv-page-contact-
   color: var(--lv-store-ink);
 }
 
+body.lv-purevea .lv-page-store .lv-store__intro {
+  display: grid;
+  gap: 10px;
+}
+
 body.lv-purevea .lv-page-store .lv-page-store-locations {
-  margin-block-start: clamp(30px, 6vw, 86px);
+  margin-block-start: clamp(22px, 3vw, 44px);
 }
 
 body.lv-purevea .lv-page-store :is(.lv-store__image, .lv-store-location__image) {
@@ -403,7 +405,7 @@ body.lv-purevea .lv-page-store :is(.lv-store__image, .lv-store-location__image) 
 }
 
 body.lv-purevea .lv-page-store .lv-store__image {
-  margin-block-start: clamp(30px, 6vw, 86px);
+  margin-block-start: clamp(20px, 3vw, 44px);
   aspect-ratio: auto;
 }
 
@@ -419,29 +421,55 @@ body.lv-purevea .lv-page-store .lv-store__image img {
   aspect-ratio: 2.4;
 }
 
+body.lv-purevea .lv-page-store .lv-store-location__image {
+  border-radius: 0;
+}
+
 body.lv-purevea .lv-page-store .lv-store__locations {
-  gap: clamp(28px, 4vw, 50px);
+  gap: clamp(16px, 2.5vw, 32px);
 }
 
 body.lv-purevea .lv-page-store-locations .lv-store-location {
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 22px;
+  gap: 0;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--lv-store-line);
   border-radius: var(--lv-purevea-radius);
-  background: var(--lv-store-white);
+  background: var(--lv-store-paper);
+  overflow: clip;
 }
 
-body.lv-purevea .lv-page-store-locations .lv-store-location:not(:has(.lv-store-location__image)) {
-  padding: clamp(22px, 4.4vw, 56px);
-  background: var(--lv-purevea-wash);
+body.lv-purevea .lv-page-store .lv-store-location__content {
+  display: grid;
+  align-content: start;
+  gap: clamp(16px, 2.4vw, 32px);
+  padding: clamp(18px, 3.6vw, 52px);
 }
 
 body.lv-purevea .lv-page-store .lv-store-location__identity {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   align-content: start;
+}
+
+body.lv-purevea .lv-page-store .lv-store-location__identity .lv-support-overline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0;
+}
+
+body.lv-purevea .lv-page-store .lv-store-location__identity .lv-icon {
+  inline-size: 18px;
+  block-size: 18px;
+  color: var(--lv-store-accent);
+}
+
+body.lv-purevea .lv-page-store .lv-store-location__identity h2 {
+  margin: 0;
+  font: 600 var(--lv-type-h2)/1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
 }
 
 body.lv-purevea .lv-page-store .lv-store-location__details {
@@ -456,6 +484,29 @@ body.lv-purevea .lv-page-store .lv-store-location__details h3 {
 
 body.lv-purevea .lv-page-store .lv-store-location__details .rte > p {
   margin: 0;
+}
+
+body.lv-purevea .lv-page-store .lv-store-location__actions {
+  align-items: center;
+  gap: 10px 20px;
+}
+
+body.lv-purevea .lv-page-store .lv-store-location__actions > a {
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-block-size: 44px;
+  align-items: center;
+}
+
+body.lv-purevea .lv-page-store .lv-store-location__actions .lv-text-link {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+body.lv-purevea .lv-page-store .lv-store-location__note {
+  max-inline-size: 65ch;
+  margin: 0;
+  color: var(--lv-store-muted);
 }
 
 /* Offers, approved terms and optional support links */
@@ -499,7 +550,10 @@ body.lv-purevea .lv-offer-terms .lv-offer-terms__image img {
 }
 
 body.lv-purevea .lv-offer-terms .lv-heading {
-  margin-block-end: 0;
+  margin: 0;
+  color: var(--lv-store-ink);
+  font: 600 var(--lv-type-h2)/1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
 }
 
 body.lv-purevea .lv-offer-terms__copy .rte {
@@ -521,12 +575,8 @@ body.lv-purevea .lv-page-support-links .lv-support-links__grid > a:is(:hover, :f
 @media (min-width: 750px) {
   body.lv-purevea .lv-faq-select { display: none; }
 
-  body.lv-purevea .lv-page-about .lv-support-story {
-    margin-inline-start: clamp(0px, 32.4vw, 466px);
-  }
-
   body.lv-purevea .lv-faq-layout:has(.lv-faq-rail > :not([hidden])) {
-    grid-template-columns: minmax(0, 408fr) minmax(0, 884fr);
+    grid-template-columns: minmax(0, min(40%, 20rem)) minmax(0, 1fr);
   }
 
   @media (scripting: none) {
@@ -537,45 +587,42 @@ body.lv-purevea .lv-page-support-links .lv-support-links__grid > a:is(:hover, :f
 
   body.lv-purevea .lv-faq-topics {
     display: grid;
-    justify-items: start;
-    gap: 0;
+    gap: 4px;
   }
 
-  body.lv-purevea .lv-faq-topics button:is([aria-pressed], :hover) {
-    padding-inline: 0;
+  body.lv-purevea .lv-faq-topics button[aria-pressed='false']:not(:hover, :focus-visible) {
     border-color: transparent;
     background: transparent;
     color: var(--lv-store-muted);
   }
 
-  body.lv-purevea .lv-faq-topics button:is([aria-pressed='true'], :hover) {
-    color: var(--lv-store-ink);
+  body.lv-purevea .lv-faq-topics button[aria-pressed='true'] {
+    border-color: var(--lv-store-line);
+    background: var(--lv-store-paper);
   }
 
-  body.lv-purevea .lv-faq-rail {
-    max-inline-size: 330px;
+  body.lv-purevea .lv-offers-heading .lv-page-offers-head:has(.lv-page-offers-art),
+  body.lv-purevea .lv-offer-terms .lv-offer-terms__panel:has(.lv-offer-terms__image) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 990px) {
+  body.lv-purevea .lv-page-contact .lv-page-contact-layout:has(.lv-page-contact-help) {
+    grid-template-columns: minmax(0, 720px) minmax(240px, 360px);
   }
 
   body.lv-purevea .lv-page-store .lv-store__locations:has(.lv-store-location:nth-child(2)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  body.lv-purevea .lv-page-store-locations .lv-store-location:only-child:not(:has(.lv-store-location__image)),
-  body.lv-purevea .lv-offers-heading .lv-page-offers-head:has(.lv-page-offers-art),
-  body.lv-purevea .lv-offer-terms .lv-offer-terms__panel:has(.lv-offer-terms__image) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   body.lv-purevea .lv-page-store-locations .lv-store-location:only-child:has(.lv-store-location__image) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: 'photo title' 'photo details';
-    grid-template-rows: auto 1fr;
-    column-gap: clamp(24px, 4vw, 50px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
   }
 
-  body.lv-purevea .lv-store-location:only-child .lv-store-location__image { grid-area: photo; }
-  body.lv-purevea .lv-store-location:only-child:has(.lv-store-location__image) .lv-store-location__identity { grid-area: title; }
-  body.lv-purevea .lv-store-location:only-child:has(.lv-store-location__image) .lv-store-location__details { grid-area: details; }
+  body.lv-purevea .lv-page-store .lv-store-location:only-child .lv-store-location__image img {
+    block-size: 100%;
+  }
 }
 
 @media (max-width: 749px) {
@@ -585,23 +632,6 @@ body.lv-purevea .lv-page-support-links .lv-support-links__grid > a:is(:hover, :f
     aspect-ratio: 1.25;
   }
 
-  body.lv-purevea .lv-page-contact .lv-page-contact-help {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  body.lv-purevea .lv-page-contact .lv-page-contact-help a {
-    grid-template-columns: 48px minmax(0, 1fr) auto;
-    gap: 16px;
-    min-block-size: 58px;
-    padding-block: 10px;
-  }
-
-  body.lv-purevea .lv-page-contact .lv-page-contact-help a svg:first-child {
-    grid-column: auto;
-    inline-size: 26px;
-    block-size: 26px;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

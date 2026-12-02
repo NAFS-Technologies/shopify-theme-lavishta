@@ -6,8 +6,24 @@
     </div>
   </header>
   <div class="lv-container">
+    {% if section.blocks.size > 3 %}
+      {% capture ingredient_index %}
+        {% for block in section.blocks %}
+          {% if block.settings.name != blank %}
+            <li><a href="#Ingredient-{{ section.id }}-{{ block.id }}">{{ block.settings.name | escape }}</a></li>
+          {% endif %}
+        {% endfor %}
+      {% endcapture %}
+      {% assign ingredient_index = ingredient_index | strip %}
+      {% if ingredient_index != blank %}
+        <nav class="lv-ingredient-index" aria-label="{% if request.locale.iso_code == 'bn' %}উপাদানে যান{% else %}Jump to an ingredient{% endif %}">
+          <ul role="list">{{ ingredient_index }}</ul>
+        </nav>
+      {% endif %}
+    {% endif %}
     <div class="lv-ingredient-grid lv-retail-ingredient-list lv-page-ingredient-grid">
       {% for block in section.blocks %}
+        {% if block.settings.name == blank and request.design_mode == false %}{% continue %}{% endif %}
         {% liquid
           assign ingredient_query = block.settings.query | default: block.settings.name | url_encode
           assign ingredient_url = block.settings.collection.url
@@ -16,7 +32,7 @@
           endif
           assign ingredient_image = block.settings.image | default: block.settings.collection.featured_image
         %}
-        <article class="lv-ingredient lv-retail-ingredient" {{ block.shopify_attributes }}>
+        <article class="lv-ingredient lv-retail-ingredient" id="Ingredient-{{ section.id }}-{{ block.id }}" tabindex="-1" {{ block.shopify_attributes }}>
           {% if ingredient_image != blank %}
             <div class="lv-ingredient__image{% if block.settings.image == blank and block.settings.collection.image == blank %} lv-ingredient__image--product{% endif %}">
               {{ ingredient_image | image_url: width: 900 | image_tag: widths: '360, 540, 720, 900', sizes: '(min-width: 1440px) 430px, (min-width: 990px) 30vw, (min-width: 750px) 45vw, calc(100vw - 52px)', loading: 'lazy', alt: '' }}
@@ -28,7 +44,7 @@
             {% if block.settings.description != blank %}<p>{{ block.settings.description | escape }}</p>{% endif %}
             <div class="lv-ingredient__actions">
               <a class="lv-merch-pill" href="{{ ingredient_url | escape }}">{% if request.locale.iso_code == 'bn' %}পণ্য দেখুন{% else %}Explore products{% endif %}<span class="visually-hidden"> — {{ block.settings.name | escape }}</span>{% render 'lv-icon', name: 'arrow' %}</a>
-              {% if block.settings.detail_page != blank %}<a class="lv-merch-pill lv-merch-pill--secondary" href="{{ block.settings.detail_page.url }}">{% if request.locale.iso_code == 'bn' %}উপাদান সম্পর্কে জানুন{% else %}Ingredient guide{% endif %}<span class="visually-hidden"> — {{ block.settings.name | escape }}</span></a>{% endif %}
+              {% if block.settings.detail_page.url != blank %}<a class="lv-text-link lv-ingredient__guide" href="{{ block.settings.detail_page.url }}">{% if request.locale.iso_code == 'bn' %}উপাদান সম্পর্কে জানুন{% else %}Ingredient guide{% endif %}<span class="visually-hidden"> — {{ block.settings.name | escape }}</span></a>{% endif %}
             </div>
           </div>
         </article>
@@ -37,6 +53,128 @@
     {% if page.content != blank %}<div class="lv-ingredients__extra rte">{{ page.content }}</div>{% endif %}
   </div>
 </section>
+
+{% stylesheet %}
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index {
+  margin-block-start: clamp(20px, 3.5vw, 40px);
+  padding-block-end: 16px;
+  border-block-end: 1px solid var(--lv-store-line);
+}
+
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index li { min-inline-size: 0; }
+
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--lv-store-line);
+  border-radius: var(--lv-purevea-pill);
+  color: var(--lv-store-ink);
+  font: 600 14px / 1.3 var(--lv-store-font);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index a:is(:hover, :focus-visible) { background: var(--lv-store-paper); }
+
+body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-block-start: clamp(24px, 4.5vw, 64px);
+}
+
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index + .lv-page-ingredient-grid { margin-block-start: clamp(18px, 3vw, 36px); }
+
+body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-retail-ingredient {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--lv-purevea-radius);
+  background: #f7f7f7;
+}
+
+body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingredient__image {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--lv-store-paper);
+}
+
+body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingredient__image img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  border-radius: 0;
+  background: transparent;
+}
+
+body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingredient__image--product img { object-fit: contain; mix-blend-mode: multiply; }
+
+body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-retail-ingredient .lv-ingredient__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(12px, 1.4vw, 20px);
+  overflow-wrap: anywhere;
+}
+
+body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingredient__content h2 {
+  margin: 0;
+  font: 600 clamp(21px, 2.2vw, 29px) / 1.2 var(--lv-store-display);
+  letter-spacing: -.035em;
+}
+
+body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingredient__content :is(p, .lv-eyebrow) { margin: 8px 0 0; color: var(--lv-store-muted); }
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__actions { display: flex; flex-wrap: wrap; gap: 8px; padding-block-start: 16px; margin-top: auto; }
+body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingredient__actions .lv-merch-pill { padding: 7px 14px; margin: 0; }
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__actions .lv-ingredient__guide {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin: 0;
+  padding: 0 8px;
+  color: var(--lv-store-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredients__extra { max-width: 70ch; margin: clamp(36px, 4vw, 64px) auto 0; }
+
+body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid > article[id] {
+  scroll-margin-block-start: calc(var(--header-height, 88px) + 16px);
+}
+
+@media (min-width: 750px) and (max-width: 989px) {
+  body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 749px) {
+  body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+{% endstylesheet %}
 
 {% schema %}
 {

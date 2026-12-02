@@ -11,7 +11,7 @@
   assign categories = 'Skincare,Makeup,Hair care,Body care,Fragrance,Beauty tools' | split: ','
   assign concern_terms = 'Dull skin,Dark spots,Acne,Dryness' | split: ','
   assign categories_label = 'Categories'
-  assign concern_label = 'Concern'
+  assign concern_label = 'Shop by concern'
   if request.locale.iso_code == 'bn'
     assign categories_label = 'বিভাগসমূহ'
     assign concern_label = 'ত্বকের সমস্যা'

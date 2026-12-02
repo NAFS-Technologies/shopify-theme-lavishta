@@ -4,8 +4,35 @@
   assign store_url = settings.lv_store_page.url | remove_first: request.origin
   assign account_url = routes.account_url | remove_first: request.origin
   assign search_url = routes.search_url | remove_first: request.origin
+  assign contact_page = pages['contact']
+  if contact_page.published_at == blank
+    assign contact_page = pages['contact-us']
+  endif
+  assign faq_page = pages['faq']
+  if faq_page.published_at == blank
+    assign faq_page = pages['faqs']
+  endif
+%}
+{%- capture footer_photos -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign linked_collection = block.settings.collection
+      assign tile_image = block.settings.image | default: linked_collection.featured_image | default: linked_collection.products.first.featured_image
+    -%}
+    {%- if tile_image != blank -%}
+      <div {{ block.shopify_attributes }}>
+        {%- if linked_collection.url != blank and linked_collection.title != blank -%}
+          <a href="{{ linked_collection.url | escape }}" aria-label="{{ linked_collection.title | escape }}">
+        {%- endif -%}
+        {{ tile_image | image_url: width: 640 | image_tag: widths: '160, 320, 480, 640', sizes: '(min-width: 750px) 14vw, 30vw', loading: 'lazy', alt: '' }}
+        {%- if linked_collection.url != blank and linked_collection.title != blank -%}</a>{%- endif -%}
+      </div>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{% liquid
   assign instagram_in_gallery = false
-  if section.settings.instagram != blank and section.blocks.size > 0
+  if section.settings.instagram != blank and footer_photos != blank
     assign instagram_in_gallery = true
   endif
 %}
@@ -53,7 +80,7 @@
       </div>
     {% endif %}
 
-    <div class="lv-purevea-footer__main">
+    <div class="lv-purevea-footer__main{% if footer_photos == blank %} lv-purevea-footer__main--links-only{% endif %}">
       <lv-footer-links class="lv-footer-top lv-page-footer-directory" data-collapse="{{ settings.lv_footer_collapse }}">
         <details class="lv-footer-group" open>
           <summary>{{ 'lavishta.footer.discover' | t }}{% render 'lv-icon', name: 'plus' %}</summary>
@@ -97,6 +124,13 @@
               {% if destination == account_url %}{% assign has_account_link = true %}{% endif %}
               {% if destination == search_url %}{% assign has_search_link = true %}{% endif %}
               <li><a href="{{ link.url | escape }}">{{ link.title | escape }}</a></li>
+            {% else %}
+              {% if contact_page.url != blank and contact_page.published_at != blank and contact_page.title != blank %}
+                <li><a href="{{ contact_page.url | escape }}">{{ contact_page.title | escape }}</a></li>
+              {% endif %}
+              {% if faq_page.url != blank and faq_page.published_at != blank and faq_page.title != blank %}
+                <li><a href="{{ faq_page.url | escape }}">{{ faq_page.title | escape }}</a></li>
+              {% endif %}
             {% endfor %}
             {% if shop.customer_accounts_enabled and has_account_link == false %}
               <li><a href="{{ routes.account_url }}">{{ 'lavishta.navigation.account' | t }}</a></li>
@@ -107,25 +141,9 @@
         </details>
       </lv-footer-links>
 
-      {% if section.blocks.size > 0 %}
+      {% if footer_photos != blank %}
         <div class="lv-purevea-footer__gallery">
-          <div class="lv-purevea-footer__photos">
-            {% for block in section.blocks %}
-              {% liquid
-                assign linked_collection = block.settings.collection
-                assign tile_image = block.settings.image | default: linked_collection.featured_image | default: linked_collection.products.first.featured_image
-              %}
-              {% if tile_image != blank %}
-                <div {{ block.shopify_attributes }}>
-                  {% if linked_collection != blank %}
-                    <a href="{{ linked_collection.url }}" aria-label="{{ linked_collection.title | escape }}">
-                  {% endif %}
-                  {{ tile_image | image_url: width: 640 | image_tag: widths: '160, 320, 480, 640', sizes: '(min-width: 750px) 14vw, 30vw', loading: 'lazy', alt: '' }}
-                  {% if linked_collection != blank %}</a>{% endif %}
-                </div>
-              {% endif %}
-            {% endfor %}
-          </div>
+          <div class="lv-purevea-footer__photos">{{ footer_photos }}</div>
           {% if instagram_in_gallery %}
             <a class="lv-purevea-footer__instagram" href="{{ section.settings.instagram | escape }}" rel="noopener" target="_blank" aria-label="Instagram">
               <span class="lv-purevea-footer__instagram-track" aria-hidden="true">
@@ -174,6 +192,11 @@
     </div>
   </div>
 </div>
+{% stylesheet %}
+  .lv-purevea-footer__main.lv-purevea-footer__main--links-only {
+    grid-template-columns: minmax(0, 1fr);
+  }
+{% endstylesheet %}
 {% schema %}
 {
   "name": "Lavishta footer",

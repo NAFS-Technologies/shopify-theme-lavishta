@@ -2,6 +2,15 @@
   assign heading_id = 'LvSpotlightTitle-' | append: section.id
   assign dialog_id = 'LvSpotlight-' | append: section.id
   assign more_url = section.settings.link | default: settings.lv_offers_page.url | default: settings.lv_sale_collection.url
+  assign show_spotlight = request.design_mode
+  case request.page_type
+    when 'index', 'collection', 'list-collections', 'product', 'search'
+      assign show_spotlight = true
+    when 'page'
+      if template.suffix == 'offers' or template.suffix == 'campaign' or template.suffix == 'lookbook'
+        assign show_spotlight = true
+      endif
+  endcase
 -%}
 {%- capture picks -%}
   {%- for block in section.blocks -%}
@@ -47,7 +56,7 @@
 {%- endcapture -%}
 {%- assign picks = picks | strip -%}
 
-{%- if picks != blank -%}
+{%- if picks != blank and show_spotlight -%}
   <div class="lv-spotlight" data-lv-spotlight>
     {%- if more_url != blank -%}
       <a class="lv-spotlight__trigger" href="{{ more_url | escape }}" data-lv-dialog="{{ dialog_id }}" aria-haspopup="dialog">
@@ -121,7 +130,6 @@
     cursor: pointer;
   }
   body:has(dialog[open], .sticky-add-to-cart__bar[data-stuck='true']) .lv-spotlight__trigger { visibility: hidden; }
-  body[data-lv-page='cart'] .lv-spotlight__trigger { display: none; }
   .lv-spotlight__dialog {
     position: fixed;
     inset: 0;

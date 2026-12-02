@@ -120,7 +120,23 @@
     .lv-campaign-bar[data-ticker] .lv-campaign-bar__messages:has([data-lv-announcement-set] :focus-visible) [data-lv-announcement-copy] { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    body.lv-purevea .lv-campaign-bar[data-ticker] .lv-campaign-bar__messages { overflow-x: auto; }
+    body.lv-purevea .lv-campaign-bar[data-ticker] .lv-campaign-bar__messages {
+      overflow-x: auto;
+      scroll-snap-type: inline mandatory;
+      scrollbar-width: none;
+    }
+    .lv-campaign-bar[data-ticker] .lv-announcements__track { inline-size: 100%; }
+    .lv-campaign-bar[data-ticker] .lv-announcements__set { flex: 0 0 100%; min-inline-size: 0; }
+    .lv-campaign-bar[data-ticker] .lv-announcements__set > :not([hidden]) {
+      flex: 0 0 100%;
+      min-inline-size: 0;
+      justify-content: center;
+      padding-inline: 4px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      scroll-snap-align: start;
+    }
+    .lv-campaign-bar[data-ticker] .lv-announcements__set > :not([hidden])::after { display: none; }
   }
   @keyframes lv-announcement-scroll {
     to { translate: var(--lv-announcement-shift) 0; }

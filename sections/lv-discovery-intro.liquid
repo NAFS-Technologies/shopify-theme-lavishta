@@ -1,12 +1,33 @@
 {% if request.page_type == 'product' and request.design_mode == false %}
   {{ 'lavishta-purevea-discovery.css' | asset_url | stylesheet_tag }}
 {% endif %}
-<div class="lv-discovery-masthead{% if section.settings.image != blank %} lv-discovery-masthead--image{% endif %}">
+{% liquid
+  assign ingredient_detail = false
+  if request.page_type == 'page' and template.suffix == 'ingredient-detail'
+    assign ingredient_detail = true
+    assign ingredient_directory = pages.ingredients
+    assign ingredient_collection = page.metafields.lavishta.ingredient_collection.value
+  endif
+%}
+<div class="lv-discovery-masthead{% if section.settings.image != blank %} lv-discovery-masthead--image{% endif %}{% if ingredient_detail %} lv-ingredient-detail-masthead{% endif %}">
   <div class="lv-container lv-discovery-masthead__inner">
     <div class="lv-discovery-intro__content">
+      {% if ingredient_directory.url != blank %}
+        <a class="lv-text-link lv-ingredient-detail-back" href="{{ ingredient_directory.url | escape }}">
+          {% render 'lv-icon', name: 'left' %}
+          {% if request.locale.iso_code == 'bn' %}সব উপাদান{% else %}All ingredients{% endif %}
+        </a>
+      {% endif %}
       <h1 class="lv-heading">{{ page.title | default: section.settings.heading | escape }}</h1>
       {% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}
-      {% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}
+      {% if ingredient_detail %}
+        {% if ingredient_collection.url != blank %}
+          <a class="lv-merch-pill lv-ingredient-detail-shop" href="{{ ingredient_collection.url | escape }}">
+            {% if request.locale.iso_code == 'bn' %}এই উপাদানের পণ্য দেখুন{% else %}Shop this ingredient{% endif %}
+            {% render 'lv-icon', name: 'arrow' %}
+          </a>
+        {% endif %}
+      {% elsif page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}
     </div>
     {% if section.settings.image != blank %}
       <div class="lv-discovery-masthead__media">
@@ -15,6 +36,9 @@
     {% endif %}
   </div>
 </div>
+{% if ingredient_detail and page.content != blank %}
+  <div class="lv-container lv-ingredient-detail-content rte">{{ page.content }}</div>
+{% endif %}
 {% schema %}
 {
   "name": "Lavishta discovery intro",
