@@ -46,6 +46,15 @@
     padding-inline: var(--util-page-margin-offset);
   }
 
+  /* Size the rendered card shelf before its carousel enters the viewport. */
+  product-recommendations slideshow-component.resource-list__carousel > slideshow-container > slideshow-slides > .resource-list__slide {
+    content-visibility: visible;
+
+    &[aria-hidden='true']:not(:has(+ [aria-hidden='false']), [aria-hidden='false'] + .resource-list__slide) {
+      visibility: hidden;
+    }
+  }
+
   product-recommendations:has([data-has-recommendations='false']) {
     display: none;
   }

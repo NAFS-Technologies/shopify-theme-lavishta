@@ -9,4 +9,8 @@
       }
     }
   {% endstyle %}
+  {% comment %}Register history restoration before any streamed body content is parsed.{% endcomment %}
+  <script>
+    {{- 'view-transitions.js' | inline_asset_content -}}
+  </script>
 {% endif %}

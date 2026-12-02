@@ -73,15 +73,6 @@
   defer
 ></script>
 
-{% if settings.transition_to_main_product or settings.page_transition_enabled %}
-  {%- comment -%}
-    Inlined to avoid a network round trip for a render blocking asset.
-  {%- endcomment -%}
-  <script>
-    {{- 'view-transitions.js' | inline_asset_content -}}
-  </script>
-{% endif %}
-
 <link
   rel="modulepreload"
   href="{{ 'utilities.js' | asset_url }}"

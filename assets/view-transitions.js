@@ -14,9 +14,11 @@
   const savedScroll = history.state?.scrollTop;
   if (window.navigation?.activation?.navigationType === 'traverse' && Number.isFinite(savedScroll) && savedScroll > 0) {
     // Shopify can stream the header before the results. Wait until the saved offset is reachable.
+    const target = new URL(location.href);
+    target.hash = 'lv-scroll-content-ready';
     const content = document.createElement('link');
     content.rel = 'expect';
-    content.href = '#lv-scroll-content-ready';
+    content.href = target.href;
     content.setAttribute('blocking', 'render');
     document.head.appendChild(content);
   }
@@ -95,10 +97,18 @@
 
     // Restore history before the incoming snapshot, including Back after a viewport resize.
     const { scrollTop, lvScrollOnWrapper } = history.state ?? {};
-    const wrapper = window.matchMedia('(min-width: 990px)').matches && document.querySelector('.page-wrapper');
-    if (Number.isFinite(scrollTop) && (wrapper || lvScrollOnWrapper || window.navigation?.activation?.navigationType === 'traverse')) {
-      const scroller = wrapper || document.scrollingElement;
-      if (scroller && scroller.scrollTop !== scrollTop) scroller.scrollTo({ top: scrollTop, behavior: 'instant' });
+    const desktop = window.matchMedia('(min-width: 990px)').matches;
+    const traversing = window.navigation?.activation?.navigationType === 'traverse';
+    if (Number.isFinite(scrollTop) && (desktop || lvScrollOnWrapper || traversing)) {
+      const scroller = pageScroller(desktop);
+      if (traversing && scrollTop > 0 && document.readyState === 'loading' &&
+          (!scroller || scroller.scrollHeight - scroller.clientHeight < scrollTop)) {
+        // Some browsers paint before honoring the expectation. Never fade to a partial scroll position.
+        viewTransition?.skipTransition();
+        document.addEventListener('DOMContentLoaded', () => restoreScroll(pageScroller(desktop), scrollTop), { once: true });
+        return;
+      }
+      restoreScroll(scroller, scrollTop);
     }
 
     if (shouldSkipViewTransition(viewTransition)) {
@@ -110,6 +120,14 @@
       Boolean(document.querySelector('main[data-template^="product"] [data-view-transition-type="product-image-transition"]'));
     selectTransition(viewTransition, productTransition, true);
   });
+
+  function pageScroller(desktop) {
+    return (desktop && document.querySelector('.page-wrapper')) || document.scrollingElement;
+  }
+
+  function restoreScroll(scroller, top) {
+    if (scroller && scroller.scrollTop !== top) scroller.scrollTo({ top, behavior: 'instant' });
+  }
 
   /**
    * @param {ViewTransition} transition

@@ -3,7 +3,7 @@ import { sectionRenderer } from '@theme/section-renderer';
 import { requestIdleCallback, viewTransition, yieldToMainThread } from '@theme/utilities';
 import { PaginatedListAspectRatioHelper } from '@theme/paginated-list-aspect-ratio';
 import { StandardEvents } from '@shopify/events';
-import { getScrollTop, scrollTo } from '@theme/scroll-container';
+import { getIntersectionRoot, getScrollTop, scrollContainerMediaQuery, scrollTo } from '@theme/scroll-container';
 
 /**
  * A custom element that renders a paginated list of items.
@@ -44,6 +44,7 @@ export default class PaginatedList extends Component {
     this.#fetchPage('next');
     this.#fetchPage('previous');
     this.#observeViewMore();
+    scrollContainerMediaQuery.addEventListener('change', this.#rebindObserver);
 
     // Listen for filter updates to clear cached pages
     document.addEventListener(StandardEvents.searchUpdate, this.#handleFilterUpdate);
@@ -52,13 +53,19 @@ export default class PaginatedList extends Component {
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    if (this.infinityScrollObserver) {
-      this.infinityScrollObserver.disconnect();
-    }
+    this.infinityScrollObserver?.disconnect();
+    this.infinityScrollObserver = undefined;
+    scrollContainerMediaQuery.removeEventListener('change', this.#rebindObserver);
     // Remove the filter update listeners
     document.removeEventListener(StandardEvents.searchUpdate, this.#handleFilterUpdate);
     document.removeEventListener(StandardEvents.collectionUpdate, this.#handleFilterUpdate);
   }
+
+  #rebindObserver = () => {
+    this.infinityScrollObserver?.disconnect();
+    this.infinityScrollObserver = undefined;
+    this.#observeViewMore();
+  };
 
   #observeViewMore() {
     const { viewMorePrevious, viewMoreNext } = this.refs;
@@ -68,10 +75,14 @@ export default class PaginatedList extends Component {
 
     // Create observer if it doesn't exist
     if (!this.infinityScrollObserver) {
+      const root = getIntersectionRoot();
+      // Start the append while the last results still fill the desktop scroller.
+      const forwardMargin = root ? root.clientHeight || window.innerHeight : 100;
       this.infinityScrollObserver = new IntersectionObserver(
-        async (entries) => {
+        async (entries, observer) => {
           // Wait for any in-progress view transitions to finish
           if (viewTransition.current) await viewTransition.current;
+          if (observer !== this.infinityScrollObserver || !this.isConnected) return;
 
           for (const entry of entries) {
             if (entry.isIntersecting) {
@@ -87,7 +98,8 @@ export default class PaginatedList extends Component {
           }
         },
         {
-          rootMargin: '100px',
+          root,
+          rootMargin: `100px 0px ${forwardMargin}px`,
         }
       );
     }
