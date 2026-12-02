@@ -639,7 +639,8 @@ body.lv-purevea .lv-page-bag .cart-items__empty-button {
   padding-block-end: 2px;
 }
 
-.lv-purevea-collection-rail slideshow-component:not([in-viewport]) slideshow-slide {
+/* Keep the empty-bag rail's height stable as the slideshow updates visible slides. */
+.lv-purevea-collection-rail > slideshow-component > slideshow-container > slideshow-slides > slideshow-slide {
   content-visibility: visible;
 }
 

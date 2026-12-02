@@ -5,8 +5,8 @@ import { JSDOM } from 'jsdom';
 
 const script = await readFile(new URL('../assets/view-transitions.js', import.meta.url), 'utf8');
 
-function createFixture(t) {
-  const { window } = new JSDOM('', { runScripts: 'outside-only', url: 'https://example.test/' });
+function createFixture(t, url = 'https://example.test/') {
+  const { window } = new JSDOM('<html data-page-transition-enabled="true"></html>', { runScripts: 'outside-only', url });
   t.after(() => window.close());
   window.matchMedia = () => ({ matches: false });
   Object.defineProperty(window.navigator, 'hardwareConcurrency', { value: 8 });
@@ -15,9 +15,8 @@ function createFixture(t) {
   const transition = { types: new Set(), skips: 0, skipTransition() { this.skips++; } };
   const finished = Promise.withResolvers();
   transition.finished = finished.promise;
-  const send = (type) => {
-    const event = new window.Event(type);
-    event.viewTransition = transition;
+  const send = (type, properties) => {
+    const event = Object.assign(new window.Event(type), { viewTransition: transition }, properties);
     window.dispatchEvent(event);
   };
   const input = (type) => window.document.dispatchEvent(new window.Event(type));
@@ -57,6 +56,70 @@ test('an interaction skips the incoming transition once and keeps the browser ev
   assert.ok(transition.types.has('page-navigation'));
   assert.equal(input('pointerdown'), true);
   input('keydown');
+  assert.equal(transition.skips, 1);
+});
+
+test('scrolling skips the transition without cancelling the gesture', (t) => {
+  const { transition, send, input } = createFixture(t);
+  send('pagereveal');
+  assert.equal(input('wheel'), true);
+  assert.equal(transition.skips, 1);
+});
+
+test('Back skips an incomplete snapshot and restores the saved offset after parsing', (t) => {
+  const { window, transition, send } = createFixture(t);
+  window.history.replaceState({ scrollTop: 640 }, '');
+  Object.defineProperty(window, 'navigation', { value: { activation: { navigationType: 'traverse' } } });
+  Object.defineProperty(window.document, 'readyState', { value: 'loading' });
+  const scroller = { scrollTop: 0, scrollHeight: 800, clientHeight: 720, scrollTo: t.mock.fn() };
+  Object.defineProperty(window.document, 'scrollingElement', { value: scroller });
+
+  send('pagereveal');
+  assert.equal(transition.skips, 1);
+  assert.equal(scroller.scrollTo.mock.callCount(), 0);
+
+  scroller.scrollHeight = 2400;
+  window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+  assert.equal(scroller.scrollTo.mock.callCount(), 1);
+  assert.equal(scroller.scrollTo.mock.calls[0].arguments[0].top, 640);
+});
+
+test('a product transition must match the outgoing card link and arriving product', (t) => {
+  const { window, transition, send } = createFixture(t);
+  const product = 'https://example.test/products/lipstick';
+  window.document.body.innerHTML = `
+    <main data-product-transition="true">
+      <product-card><a href="${product}" ref="productCardLink">Lipstick</a><p>Card copy</p>
+        <div data-view-transition-triggered data-view-transition-type="product-image-transition"></div>
+      </product-card>
+    </main>`;
+  const click = () => window.document.querySelector('p').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+
+  click();
+  send('pageswap', { activation: { entry: { url: 'https://example.test/collections/all' } } });
+  assert.deepEqual([...transition.types], ['page-navigation']);
+  click();
+  send('pageswap', { activation: { entry: { url: product } } });
+  assert.deepEqual([...transition.types], ['product-image-transition']);
+
+  const incoming = createFixture(t, product);
+  incoming.window.document.body.innerHTML = '<main data-template="product"><img data-view-transition-type="product-image-transition"></main>';
+  const key = 'lv-product-transition-destination';
+  incoming.window.sessionStorage.setItem(key, window.sessionStorage.getItem(key));
+  incoming.send('pagereveal');
+  assert.deepEqual([...incoming.transition.types], ['product-image-transition']);
+  assert.equal(incoming.window.sessionStorage.getItem(key), null);
+  incoming.send('pagereveal');
+  assert.deepEqual([...incoming.transition.types], ['page-navigation']);
+});
+
+test('ordinary transitions work when session storage is unavailable', (t) => {
+  const { window, transition, send } = createFixture(t);
+  Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('Storage disabled'); } });
+  send('pagereveal');
+  assert.deepEqual([...transition.types], ['page-navigation']);
+  window.document.documentElement.dataset.pageTransitionEnabled = 'false';
+  send('pagereveal');
   assert.equal(transition.skips, 1);
 });
 

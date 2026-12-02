@@ -79,6 +79,7 @@ body.lv-purevea .lv-page-brand-directory .lv-featured-brands {
 body.lv-purevea .lv-page-brand-featured .lv-featured-brand {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr auto;
   align-items: stretch;
   min-block-size: 100%;
@@ -92,6 +93,7 @@ body.lv-purevea .lv-page-brand-featured .lv-featured-brand {
 
 body.lv-purevea .lv-page-brand-featured .lv-featured-brand:is(:hover, :focus-visible) { background: var(--lv-store-paper); }
 body.lv-purevea .lv-featured-brand__media {
+  position: relative;
   overflow: hidden;
   aspect-ratio: 2 / 1;
   border-radius: 8px;
@@ -99,6 +101,8 @@ body.lv-purevea .lv-featured-brand__media {
 }
 
 body.lv-purevea .lv-page-brand-featured .lv-featured-brand__image {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -130,10 +134,15 @@ body.lv-purevea .lv-page-brand-index-head {
 body.lv-purevea .lv-page-brand-index-head .lv-brand-count {
   flex: none;
   font: 500 14px / 1.5 var(--lv-store-font);
+  font-variant-numeric: tabular-nums;
 }
 
 body.lv-purevea .lv-page-brand-filters { gap: 10px; margin: 0; padding: 0; border: 0; }
-body.lv-purevea .lv-page-brand-filters[hidden] { display: none; }
+body.lv-purevea .lv-page-brand-filters[inert] { visibility: hidden; }
+
+@media (scripting: none) {
+  body.lv-purevea .lv-page-brand-filters[inert] { display: none; }
+}
 body.lv-purevea .lv-page-brand-filters .lv-brand-search {
   position: relative;
   display: block;

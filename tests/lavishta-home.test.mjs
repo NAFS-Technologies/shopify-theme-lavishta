@@ -306,7 +306,14 @@ test('unconfigured collection tabs render one honest empty catalog panel and no 
 });
 
 test('configured collection tabs support keyboard focus, unique control relationships, and editor block selection', async () => {
-  const env = environment(await renderTabs({ configured: true }));
+  const markup = await renderTabs({ configured: true });
+  const initial = new JSDOM(markup);
+  try {
+    assert.equal(initial.window.document.querySelector('[data-lv-tabs]').hidden, false);
+    assert.equal(initial.window.document.querySelectorAll('[data-lv-tab-panel]:not([hidden])').length, 1);
+    assert.equal(initial.window.document.querySelector('[data-lv-tab="collection-1"]').getAttribute('href'), '/collections/collection-1');
+  } finally { initial.window.close(); }
+  const env = environment(markup);
   try {
     const tabs = [...env.document.querySelectorAll('[data-lv-tab]')];
     const panels = [...env.document.querySelectorAll('[data-lv-tab-panel]')];
@@ -385,6 +392,12 @@ test('deferred shelves use collection counts without reading unrendered products
     const html = await liquid.parseAndRender(source, context);
     assert.match(html, /data-lv-tab-url="\/collections\/deferred"/);
     assert.ok(html.includes(`data-lv-tab-section="${fragment}" data-lv-tab-limit="3"`));
+    const doc = new JSDOM(html);
+    try {
+      const deferred = doc.window.document.querySelector('template[data-lv-tab-template]');
+      assert.equal(deferred.content.querySelectorAll('[data-lv-tab-placeholder]').length, 3);
+      assert.ok(deferred.closest('[data-lv-tab-panel]').hidden);
+    } finally { doc.window.close(); }
   }
 });
 

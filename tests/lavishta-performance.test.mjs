@@ -115,7 +115,7 @@ test('inactive tab panels and the fullscreen product viewer are inert until acti
   ].map(name => readFile(new URL('../'+name,import.meta.url),'utf8')));
   for (const source of [tabs,collections]) {
     assert.match(source,/template data-lv-tab-template/);
-    assert.match(source,/data-lv-tab-fallback/);
+    assert.match(source,/<a\b[^>]+href="\{\{ block\.settings\.collection\.url/);
   }
   assert.match(home,/deferred\.replaceWith\(deferred\.content\)/);
   assert.match(gallery,/template data-lv-viewer-template/);

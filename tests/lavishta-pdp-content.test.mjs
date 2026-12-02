@@ -101,7 +101,7 @@ test('study results require a source, method and product-specific complete resul
   assert.doesNotMatch(other, /Study A/);
 });
 
-test('purchase-panel countdown starts hidden with the available product’s sale window', async () => {
+test('purchase-panel countdown renders an active sale before scripts run', async () => {
   const path = 'blocks/lv-pdp-sale-countdown.liquid';
   const at = (days) => new Date(Date.now() + days * 86_400_000).toISOString();
   const renderOffer = (start, end, available = true) => render(path, {
@@ -110,12 +110,16 @@ test('purchase-panel countdown starts hidden with the available product’s sale
   });
   for (const [start, end, expected] of [[-1, 1, true], [1, 2, false], [-2, -1, false]]) {
     const html = await renderOffer(at(start), at(end));
-    const window = html.match(/data-lv-deadline-start="([^"]+)" data-lv-deadline="([^"]+)" hidden/);
+    const window = html.match(/data-lv-deadline-start="([^"]+)" data-lv-deadline="([^"]+)"( hidden)?/);
     assert.ok(window);
     assert.ok(Math.abs(Date.parse(window[2]) - Date.parse(at(end))) < 2000);
     assert.equal(campaignActive(window[1], window[2], Date.now()), expected);
-    assert.equal((html.match(/data-lv-deadline-unit/g) ?? []).length, 4);
+    assert.equal(!window[3], expected);
+    const units = [...html.matchAll(/data-lv-deadline-unit>(\d+)</g)];
+    assert.equal(units.length, 4);
+    if (expected) assert.ok(units.some((unit) => Number(unit[1]) > 0));
   }
+  assert.match(await renderOffer('invalid date', at(1)), /data-lv-deadline-clock hidden/);
   for (const html of await Promise.all([
     renderOffer(at(-2), null),
     renderOffer(at(-1), at(1), false),

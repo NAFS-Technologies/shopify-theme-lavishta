@@ -1,7 +1,7 @@
 /**
  * LOCAL VISUAL QA ONLY. This is deliberately not a Shopify storefront emulator.
  * Outputs are ignored under preview/. No fixture data enters theme directories.
- * Actual Lavishta Liquid sections/snippets and the native header are rendered;
+ * Actual Lavishta and native Liquid sections are rendered where practical;
  * Shopify drops, forms, images, font service, and commerce endpoints are adapted.
  * The main PDP media/purchase area is a labelled visual shell. Use a connected
  * Shopify development theme to verify real product, cart, and checkout behavior.
@@ -88,6 +88,30 @@ engine.registerFilter('color_contrast', () => 10);
 engine.registerFilter('payment_type_svg_tag', () => '');
 engine.registerFilter('default_errors', () => 'QA form error');
 engine.registerFilter('json', (value) => JSON.stringify(value));
+engine.registerFilter('link_to_tag', (label) => `<a href="/preview/blog.html?tag=${encodeURIComponent(label)}">${escape(label)}</a>`);
+engine.registerFilter('time_tag', (date) => date ? `<time datetime="${escape(date)}">${escape(date)}</time>` : '');
+engine.registerFilter('shopify_asset_url', () => '/preview/fixtures/product-0.svg');
+
+class PaginateTag extends Tag {
+  constructor(token, remaining, liquid, parser) {
+    super(token, remaining, liquid);
+    this.templates = [];
+    while (remaining.length) {
+      const next = remaining.shift();
+      if (next.name === 'endpaginate') return;
+      this.templates.push(parser.parseToken(next, remaining));
+    }
+    throw new Error('Unclosed paginate tag');
+  }
+  *render(context) {
+    // Layout fixtures fit on one page. Shopify owns pagination in production.
+    context.push({ paginate: { current_page: 1, pages: 1 } });
+    const body = yield this.liquid.renderer.renderTemplates(this.templates, context);
+    context.pop();
+    return body;
+  }
+}
+engine.registerTag('paginate', PaginateTag);
 
 class FormTag extends Tag {
   constructor(token, remaining, liquid, parser) {
@@ -120,10 +144,32 @@ class ContentForTag extends Tag {
   }
   *render(context) {
     const { id, type, ...args } = yield this.hash.render(context);
-    if (!type) return '';
     const section = context.getSync(['section']);
-    const block = section?.blocks?.find?.((item) => item.id === id) ?? { id, settings: {} };
-    return yield this.liquid.renderFile(type, { ...context.getAll(), ...args, block });
+    if (!context.getSync(['qaNativeBlocks'])) {
+      if (!type) return '';
+      const block = section?.blocks?.find?.((item) => item.id === id) ?? { id, settings: {} };
+      return yield this.liquid.renderFile(type, { ...context.getAll(), ...args, block });
+    }
+    const parent = context.getSync(['qaParentBlock']) ?? section;
+    if (!type) {
+      let markup = '';
+      for (const block of parent?.blocks ?? []) {
+        if (block.static || block.disabled) continue;
+        markup += yield this.liquid.renderFile(
+          path.join(liquidRoot, 'blocks', block.type), { ...context.getAll(), block, qaParentBlock: block },
+          { globals: { ...context.globals, block } },
+        );
+      }
+      return markup;
+    }
+    const block = parent?.blocks?.find?.((item) => item.id === id)
+      ?? { id, settings: schemaDefaults(schemas.get(`blocks/${type}.liquid`)) };
+    const current = { ...context.getAll(), ...args, block, qaParentBlock: block };
+    for (const key of ['product', 'collection', 'article']) {
+      if (!Object.hasOwn(args, 'closest.' + key)) continue;
+      current.closest = { ...current.closest, [key]: args['closest.' + key] };
+    }
+    return yield this.liquid.renderFile(path.join(liquidRoot, 'blocks', type), current, { globals: { ...context.globals, block } });
   }
 }
 engine.registerTag('content_for', ContentForTag);
@@ -178,7 +224,7 @@ const base = { settings, collections, routes, shop, cart, request: { page_type: 
 // Shopify global drops remain accessible inside isolated Liquid render snippets.
 // Set them per fixture so an empty catalog never inherits populated fixture data.
 function renderFixture(name, context) {
-  engine.options.globals = {settings:context.settings, shop:context.shop, routes:context.routes, collections:context.collections, request:context.request, localization:context.localization, cart:context.cart, template:context.template, product:context.product, page:context.page, search:context.search, pages:{campaigns:{url:'/preview/lookbook.html'}}, section:context.section};
+  engine.options.globals = {settings:context.settings, shop:context.shop, routes:context.routes, collections:context.collections, request:context.request, localization:context.localization, cart:context.cart, template:context.template, product:context.product, page:context.page, search:context.search, pages:{campaigns:{url:'/preview/lookbook.html'}}, section:context.section, blog:context.blog, article:context.article};
   return engine.renderFile(name,context);
 }
 
@@ -190,6 +236,7 @@ function normalizeResources(definitions, input, context) {
     const value = values[def.id];
     switch (def.type) {
       case 'collection': values[def.id]=context.collections.all; break;
+      case 'collection_list': if (context.qaNativeBlocks) values[def.id]=catalogCollections; break;
       case 'product': values[def.id]=catalog[0] || null; break;
       case 'product_list': values[def.id]=catalog.slice(0,Math.min(Array.isArray(value)?value.length:1,3)); break;
       case 'image_picker': values[def.id]=value?.src ? value : catalog[0]?.featured_image || null; break;
@@ -204,17 +251,30 @@ function normalizeResources(definitions, input, context) {
 }
 async function normalizeSection(id, data, context = base) {
   const schema = schemas.get(`sections/${data.type}.liquid`) ?? {};
-  const section = { ...data, id, settings: normalizeResources(schema.settings,{ ...schemaDefaults(schema), ...data.settings },context), blocks: [] };
-  for (const [bid, item] of Object.entries(data.blocks ?? {})) {
-    const blockSchema = schemas.get(`blocks/${item.type}.liquid`) ?? schema.blocks?.find((entry) => entry.type === item.type);
-    section.blocks.push({ ...item, id: bid, settings: normalizeResources(blockSchema?.settings,{ ...schemaDefaults(blockSchema), ...item.settings },context), shopify_attributes: `data-qa-block="${escape(bid)}"` });
+  const section = { ...data, id, settings: normalizeResources(schema.settings,{ ...schemaDefaults(schema), ...data.settings },context) };
+  async function normalizeBlocks(parent, parentSchema) {
+    const blocks = [];
+    for (const [bid, item] of Object.entries(parent.blocks ?? {})) {
+      const blockSchema = schemas.get(`blocks/${item.type}.liquid`) ?? parentSchema?.blocks?.find((entry) => entry.type === item.type);
+      const blockSettings = normalizeResources(blockSchema?.settings,{ ...schemaDefaults(blockSchema), ...item.settings },context);
+      const block = { ...item, id: bid, settings: blockSettings, shopify_attributes: `data-qa-block="${escape(bid)}"` };
+      if (context.qaNativeBlocks) {
+        if (typeof blockSettings.text === 'string' && blockSettings.text.includes('{{')) {
+          blockSettings.text = await engine.parseAndRender(blockSettings.text, context);
+        }
+        block.blocks = await normalizeBlocks(item, blockSchema);
+      }
+      blocks.push(block);
+    }
+    if (parent.block_order) blocks.sort((a, b) => parent.block_order.indexOf(a.id) - parent.block_order.indexOf(b.id));
+    return blocks;
   }
+  section.blocks = await normalizeBlocks(data, schema);
   if (data.type === 'lv-lookbook') {
     section.blocks.forEach((block,index) => {
       block.settings.featured_product = products[3 + index % 5];
     });
   }
-  if (data.block_order) section.blocks.sort((a, b) => data.block_order.indexOf(a.id) - data.block_order.indexOf(b.id));
   return section;
 }
 
@@ -223,10 +283,15 @@ async function renderSection(id, data, context) {
   const html = await renderFixture(data.type, { ...context, section });
   return `<section class="shopify-section ${escape(schemas.get(`sections/${data.type}.liquid`)?.class ?? '')}" id="shopify-section-${escape(id)}">${html}</section>`;
 }
-async function renderTemplate(name, context) {
+async function renderTemplate(name, context, nativeSections = []) {
   const template = await json(name);
   let html = '';
-  for (const id of template.order) if (!template.sections[id]?.disabled && template.sections[id]?.type.startsWith('lv-')) html += await renderSection(id, template.sections[id], context);
+  for (const id of template.order) {
+    const section = template.sections[id];
+    if (!section?.disabled && (section?.type.startsWith('lv-') || nativeSections.includes(section?.type))) {
+      html += await renderSection(id, section, context);
+    }
+  }
   return html;
 }
 
@@ -274,6 +339,7 @@ async function savePage(filename, body, context, label) {
   if (context.template.name === 'product' && html.includes('<lv-ingredient-carousel>')) {
     shell += '<script type="module" src="/assets/lavishta-ingredient-carousel.js"></script>';
   }
+  if (html.includes('<lv-catalog-carousel')) shell += '<script type="module" src="/assets/lavishta-catalog-carousel.js"></script>';
   if (context.nativeComparison) {
     imports['@theme/component'] = '/assets/component.js';
     shell += '<script type="module" src="/assets/comparison-slider.js"></script>';
@@ -286,12 +352,22 @@ async function savePage(filename, body, context, label) {
     shell += '<script>window.Theme={routes:{search_url:"/search",predictive_search_url:"/search/suggest"}}</script>';
     shell += await renderFixture('search-modal', context);
   }
+  if (context.nativeFacets) {
+    for (const name of ['component', 'focus', 'morph', 'section-renderer', 'utilities', 'money-formatting', 'paginated-list', 'paginated-list-aspect-ratio']) {
+      imports['@theme/' + name] = '/assets/' + name + '.js';
+    }
+    imports['@shopify/events'] = '/preview/search-events-stub.js';
+    for (const name of ['theme-drawer', 'accordion-custom', 'results-list', 'facets']) {
+      shell += `<script type="module" src="/assets/${name}.js"></script>`;
+    }
+  }
   const pageType = context.request.page_type || context.template.name;
   const manifest = JSON.parse(await fs.readFile(path.join(root,'scripts/style-manifest.json'),'utf8'));
   const {stylesForRoute} = await import('./shared-styles.mjs');
   const sheetNames = stylesForRoute(manifest,pageType,context.request.design_mode);
   if (context.template.name === 'page' || context.request.design_mode) sheetNames.push('lavishta-purevea-discovery.css');
-  if (context.template.name === 'page') sheetNames.push('lavishta-purevea-support.css', 'lavishta-purevea-native.css');
+  if (context.template.name === 'page') sheetNames.push('lavishta-purevea-support.css');
+  if (['page', 'blog', 'article', 'list-collections', '404'].includes(pageType)) sheetNames.push('lavishta-purevea-native.css');
   if (context.template.name === 'index') sheetNames.push('lavishta-editorial-home.css');
   if (['collection', 'search'].includes(context.template.name)) sheetNames.push('lavishta-editorial-catalog.css', 'lavishta-editorial-filters.css');
   if (context.template.name === 'product') sheetNames.push('lavishta-editorial-product.css', 'lavishta-editorial-gallery.css');
@@ -359,7 +435,9 @@ const productShell=await engine.parseAndRender("{% render 'product-information-c
 const productBody = productShell + await renderSection('beauty-details', { type: 'lv-beauty-details', settings: {} }, productContext) + await renderSection('beauty-bundle', { type: 'lv-bundle', settings: {} }, productContext);
 let pdpEditorial = '';
 for (const id of ['lv_product_information_tabs', 'lv_product_highlights', 'lv_product_ingredient_carousel', 'lv_product_study_results']) {
-  pdpEditorial += await renderSection(id, productTemplate.sections[id], productContext);
+  const section = productTemplate.sections[id];
+  // Keep the fixture on its sample metafields instead of mapping a live product override to the QA product.
+  pdpEditorial += await renderSection(id, { ...section, settings: { ...section.settings, product: null } }, productContext);
 }
 await savePage('product-fixture.html', productBody + pdpEditorial, productContext, 'Product details and curated set');
 const compareImagesData = {
@@ -389,6 +467,66 @@ for (const name of ['brands', 'store', 'faq', 'ingredients', 'about','beauty-fin
   const context = { ...base, template: { name: 'page', suffix: name }, request: { ...base.request, page_type: 'page' }, page: { title: name, content: '' } };
   await savePage(`${name}.html`, await renderTemplate(`templates/page.${name}.json`, context), context, `${name} page`);
 }
+
+const catalogCollections = products.map((product, index) => ({
+  ...collections.all, id: index + 2, handle: `qa-category-${index}`, title: product.title,
+  url: '/preview/collection.html', image: product.featured_image,
+}));
+const articleFixture = products.map((product, index) => ({
+  id: index + 1, title: `QA Journal Post ${index + 1}`, image: product.featured_image, url: '/preview/article.html',
+  tags: ['QA topic'], author: 'QA author', published_at: '2026-01-06', excerpt: '<p>QA journal excerpt.</p>',
+  content: `<p>QA editorial fixture for scrolling through an article.</p><img src="${product.featured_image.src}" alt="" width="640" height="640" loading="lazy"><p>End of QA editorial fixture.</p>`,
+}));
+const blogFixture = { title: 'QA Journal', url: '/preview/blog.html', articles: articleFixture, all_tags: ['QA topic'] };
+const nativeContext = (name, extra = {}) => ({
+  ...base, qaNativeBlocks: true, template: { name }, request: { ...base.request, page_type: name }, ...extra,
+});
+const standardPage = {
+  title: 'QA Standard Page',
+  content: '<p>QA page content and service information.</p><h2>More information</h2><p>Sample content for the standard page template.</p>',
+};
+const nativePages = [
+  ['page', 'page', nativeContext('page', { page: standardPage, closest: { page: standardPage } }), ['main-page']],
+  ['404', '404', nativeContext('404'), ['main-404']],
+  ['blog', 'blog', nativeContext('blog', { blog: blogFixture, closest: { blog: blogFixture } }), ['main-blog']],
+  ...['article', 'article.split'].map((name) => [
+    name.replace('.', '-'), name, nativeContext('article', {
+      template: { name: 'article', suffix: name.split('.')[1] },
+      article: articleFixture[0], blog: blogFixture, closest: { article: articleFixture[0] },
+    }), ['main-blog-post'],
+  ]),
+  ['list-collections', 'list-collections', nativeContext('list-collections', {
+    collections: Object.assign([...catalogCollections], { all: collections.all }),
+  }), ['main-collection-list']],
+];
+for (const [filename, name, context, sectionTypes] of nativePages) {
+  await savePage(filename + '.html', await renderTemplate(`templates/${name}.json`, context, sectionTypes), context, `${filename} fixture`);
+}
+
+const passwordContext = nativeContext('password', { shop: { ...shop, password_message: '<p>QA password page content.</p>' } });
+const passwordMain = await renderTemplate('templates/password.json', passwordContext, ['password']);
+const passwordFooter = await renderSection('password-footer', { type: 'password-footer', settings: {} }, passwordContext);
+const passwordLayout = (await fs.readFile(path.join(root, 'layout/password.liquid'), 'utf8'))
+  .replace("{% section 'password-footer' %}", '{{ qa_password_footer }}');
+const giftCardLayout = (await fs.readFile(path.join(root, 'templates/gift_card.liquid'), 'utf8'))
+  .replace('{% layout none %}', '')
+  .replace(/{%-?\s*#[\s\S]*?-?%}/g, '');
+const utilityMarkup = async (layout, context) => {
+  await renderFixture('theme-styles-variables', context);
+  const html = await engine.parseAndRender(layout, context);
+  const styled = html.replace('</head>', '<link rel="stylesheet" href="/preview/native-styles.css"></head>');
+  if (context.template.name === 'gift_card') return styled;
+  return styled
+    .replace('<head>', '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">')
+    .replace(/<script[\s\S]*?<\/script>/g, '');
+};
+await fs.writeFile(path.join(output, 'password.html'), await utilityMarkup(passwordLayout, {
+  ...passwordContext, content_for_layout: passwordMain, qa_password_footer: passwordFooter,
+}));
+await fs.writeFile(path.join(output, 'gift-card.html'), await utilityMarkup(giftCardLayout, nativeContext('gift_card', {
+  gift_card: { balance: 200000, code: 'QA-FIXTURE-0000', qr_identifier: 'QA-FIXTURE-0000', enabled: true },
+  shop: { ...shop, url: '/preview/index.html' },
+})));
 const history = await renderFixture('lv-search-history',base);
 const fixtureComparison = '<lv-saved-products data-mode="compare"><p data-lv-list-status role="status"></p><div data-lv-list-content class="lv-comparison-scroll"></div><div data-lv-list-empty hidden>No selected products</div></lv-saved-products>';
 await savePage('interactions.html','<section class="lv-container lv-section"><h1>QA search and comparison</h1><form action="/search" data-qa-history><label for="qa-search">Search fixture</label><input id="qa-search" name="q" type="search">'+history+'<button type="submit">Search</button></form>'+fixtureComparison+'</section>',base,'Search history and comparison fixture');
@@ -416,27 +554,91 @@ const collectionFixture={...base,collection:{...collections.all,image:products[0
 const catalogCards=await Promise.all(products.map((product,index)=>renderFixture('lv-product-card',{...collectionFixture,product,index,section:{id:'qa-catalog'}})));
 const shortcuts=await renderFixture('lv-catalog-shortcuts',{...collectionFixture,results:collectionFixture.collection});
 const catalogGrid='<div class="lv-container lv-section"><div class="lv-v6-catalog-tools"><span>QA Filter / Sort</span><span>'+products.length+' sample products</span></div><div class="lv-v6-catalog-preview-grid">'+catalogCards.join('')+'</div></div>';
-for(const name of ['collection','collection-brand','collection-ingredient']){
+for(const name of ['collection','collection-brand','collection-ingredient','collection-editorial']){
   const suffix = name.split('-')[1] || '';
   const ctx = {...collectionFixture,template:{name:'collection',suffix}};
   const categoryTiles = products.slice(0, 6).map(({ id, title, url, featured_image }) => ({
     id, title, url, image: featured_image, featured_image, all_products_count: 1,
   }));
-  const headingSettings = suffix ? {} : { browse_collections: categoryTiles };
-  await savePage(name+'.html',await renderSection('qa-catalog-heading',{type:'lv-catalog-heading',settings:headingSettings},ctx)+(suffix ? shortcuts : '')+catalogGrid,ctx,'Collection visual fixture');
+  const heading = suffix === 'editorial'
+    ? Object.values((await json('templates/collection.editorial.json')).sections).find((section) => section.type === 'lv-catalog-heading')
+    : { type: 'lv-catalog-heading', settings: suffix ? {} : { browse_collections: categoryTiles } };
+  await savePage(name+'.html',await renderSection('qa-catalog-heading',heading,ctx)+(suffix ? shortcuts : '')+catalogGrid,ctx,'Collection visual fixture');
 }
 const searchCtx={...base,template:{name:'search'},request:{...base.request,page_type:'search'},search:{performed:true,terms:'lip colour',results:products,results_count:products.length}};
 const searchTemplate=await json('templates/search.json');
 const searchHeading=await renderSection('qa-search-heading', searchTemplate.sections.search, searchCtx);
 await savePage('search.html',searchHeading+catalogGrid,searchCtx,'Search visual fixture');
+
+const facetParam = 'filter.p.product_type';
+const facetValues = ['Cleansers', 'Serums', 'Moisturisers'];
+const facetPaths = ['/preview/collection-facets.html', '/preview/search-facets.html'];
+for (const [index, pathname] of facetPaths.entries()) {
+  const isSearch = index === 1;
+  const fixture = isSearch ? searchCtx : collectionFixture;
+  const baseURL = new URL(pathname, 'https://fixture.invalid');
+  if (isSearch) baseURL.searchParams.set('q', 'lip colour');
+  const localHref = (url) => url.pathname + url.search;
+  const routeTemplate = await json(isSearch ? 'templates/search.json' : 'templates/collection.json');
+  const data = Object.values(routeTemplate.sections).find((section) => ['main-collection', 'search-results'].includes(section.type));
+  const sectionId = 'qa-facet-results';
+  const section = await normalizeSection(sectionId, data, fixture);
+  const block = section.blocks.find((item) => item.type === 'filters');
+  function hrefFor(selected) {
+    const url = new URL(baseURL);
+    for (const value of selected) url.searchParams.append(facetParam, value);
+    return localHref(url);
+  }
+  for (let mask = 0; mask < 1 << facetValues.length; mask += 1) {
+    const selected = facetValues.filter((_, bit) => mask & 1 << bit);
+    const shown = selected.length ? products.filter((_, i) => selected.includes(facetValues[i % 3])) : products;
+    const values = facetValues.map((value, bit) => ({
+      label: value, value, param_name: facetParam, active: selected.includes(value),
+      count: products.filter((_, i) => i % 3 === bit).length,
+      url_to_add: hrefFor([...selected, value]),
+      url_to_remove: hrefFor(selected.filter((label) => label !== value)),
+    }));
+    const results = {
+      ...(!isSearch ? fixture.collection : fixture.search),
+      url: pathname, handle: 'qa-facets', products: shown, products_count: shown.length, results: shown, results_count: shown.length,
+      filters: [{ type: 'list', param_name: facetParam, label: 'Product type', values, active_values: values.filter((value) => value.active), url_to_remove: hrefFor([]) }],
+      sort_by: 'best-selling', default_sort_by: 'best-selling', sort_options: [{ name: 'Best selling', value: 'best-selling' }],
+    };
+    const context = {
+      ...fixture, nativeFacets: true, routes: { ...fixture.routes, search_url: pathname },
+      request: { ...fixture.request, path: pathname }, [isSearch ? 'search' : 'collection']: results,
+      section, block, results, results_size: shown.length,
+    };
+    const tools = await renderFixture('filters', context);
+    const children = shown.map((product) => `<li id="${sectionId}-${product.id}" class="product-grid__item" data-page="1" data-product-id="${product.id}" ref="cards[]">${catalogCards[products.indexOf(product)]}</li>`).join('');
+    const grid = await renderFixture('product-grid', {
+      ...context, children, products: shown, paginate: { current_page: 1, pages: 1 }, enable_infinite_scroll: false,
+    });
+    const markup = `<section id="shopify-section-${sectionId}" class="shopify-section"><results-list class="section product-grid-container" section-id="${sectionId}" infinite-scroll="false"><div class="collection-wrapper lv-page-catalog-results grid gap-style">${tools}${grid}</div></results-list></section>`;
+    await fs.writeFile(path.join(output, 'fixtures', path.basename(pathname, '.html') + '-' + mask + '.html'), markup);
+    if (!mask) {
+      const heading = isSearch ? searchHeading : await renderSection('qa-catalog-heading', { type: 'lv-catalog-heading', settings: {} }, context);
+      await savePage(path.basename(pathname), heading + markup, context, 'Native facet controls with local results fixtures');
+    }
+  }
+}
+
 const searchOverlayContext = {
   ...searchCtx, nativeSearch: true,
   settings: { ...settings, empty_state_collection: { ...collections.all, title: 'QA featured products' } },
 };
 await fs.writeFile(path.join(output, 'search-events-stub.js'), `// Shopify analytics adapter for local browser QA only.
-export class SearchUpdateEvent extends CustomEvent {
-  constructor(detail) { super('shopify:search:update', { detail, bubbles: true }); }
+export const StandardEvents = {searchUpdate:'shopify:search:update', collectionUpdate:'shopify:collection:update'};
+class UpdateEvent extends CustomEvent {
   static createPromise() { return Promise.withResolvers(); }
+  static parseProductFilters() { return []; }
+  static getSortKey() { return 'best-selling'; }
+}
+export class SearchUpdateEvent extends UpdateEvent {
+  constructor(detail) { super(StandardEvents.searchUpdate, { detail, bubbles: true }); }
+}
+export class CollectionUpdateEvent extends UpdateEvent {
+  constructor(detail) { super(StandardEvents.collectionUpdate, { detail, bubbles: true }); }
 }
 `);
 const searchMatches = {

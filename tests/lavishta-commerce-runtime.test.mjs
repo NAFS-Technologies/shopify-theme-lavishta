@@ -24,6 +24,7 @@ async function mount(markup = '', options = {}) {
   const nativeTimeout = globalThis.setTimeout;
   install('setTimeout', (...args) => { const id = nativeTimeout(...args); timers.push(id); return id; });
   dom.window.Shopify = { actions: options.actions || { updateCart: async () => ({ cart: {} }), openCart: async () => {} } };
+  if (options.intersectionObserver) dom.window.IntersectionObserver = options.intersectionObserver;
   if (options.storage) for (const [key, value] of Object.entries(options.storage)) dom.window.localStorage.setItem(key, value);
   dom.window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   dom.window.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new dom.window.Event('close')); };
@@ -34,6 +35,8 @@ async function mount(markup = '', options = {}) {
   // Keep the actual runtime and model. Only Horizon's shared scroll owner dependency is isolated.
   const utilityURL = `data:text/javascript,${encodeURIComponent('export const lockScroll = owner => globalThis.__lvLocks.add(owner); export const unlockScroll = owner => globalThis.__lvLocks.delete(owner);')}`;
   source = source.replace("'@theme/utilities'", JSON.stringify(utilityURL));
+  const containerURL = `data:text/javascript,${encodeURIComponent('export const scrollContainerMediaQuery = new window.EventTarget(); export const getIntersectionRoot = () => document.querySelector(".page-wrapper"); // mount ' + caseNumber)}`;
+  source = source.replace("'@theme/scroll-container'", JSON.stringify(containerURL));
   source = source.replace("'./lavishta-bundle.js'", JSON.stringify(new URL('../assets/lavishta-bundle.js', import.meta.url).href));
   const runtime = await import(`data:text/javascript;base64,${Buffer.from(`${source}\n// runtime case ${++caseNumber}`).toString('base64')}`);
   await runtime.initialBundleReady;
@@ -41,6 +44,7 @@ async function mount(markup = '', options = {}) {
   return {
     window: dom.window,
     document: dom.window.document,
+    scrollContainerMediaQuery: (await import(containerURL)).scrollContainerMediaQuery,
     async dispose() {
       await tick();
       for (const timer of timers) clearTimeout(timer);
@@ -172,6 +176,52 @@ test('saved fragment forms have distinct IDs across wishlist and recent sections
       assert.equal(form.querySelector('button').getAttribute('form'), form.id);
       assert.equal(form.querySelector('label').htmlFor, form.querySelector('input').id);
     }
+  } finally { await page.dispose(); }
+});
+
+test('deferred recently viewed reserves its card rows before the shopper reaches it', async () => {
+  const delayed = Promise.withResolvers();
+  const requests = [];
+  const observations = [];
+  const page = await mount(
+    '<div class="page-wrapper"><section data-lv-saved-section><lv-saved-products data-mode="recent" data-limit="2" data-lv-defer-recent data-hide-empty><p data-lv-list-status role="status"></p><div class="lv-saved-grid" data-lv-list-content></div><div data-lv-list-empty hidden></div></lv-saved-products></section></div>',
+    {
+      storage: { 'lavishta:v1:recent': '["serum","cream","balm"]' },
+      intersectionObserver: class {
+        constructor(callback, options) { observations.push({ reveal: () => callback([{ isIntersecting: true }]), options }); }
+        observe() {}
+        disconnect() {}
+      },
+      fetch: async (url) => {
+        const handle = new URL(url).pathname.split('/').at(-1);
+        requests.push(handle);
+        await delayed.promise;
+        return { ok: true, text: async () => `<div data-lv-product-fragment data-handle="${handle}"><div data-lv-product-card><article>${handle}</article></div></div>` };
+      },
+    },
+  );
+  try {
+    const content = page.document.querySelector('[data-lv-list-content]');
+    const status = page.document.querySelector('[data-lv-list-status]');
+    assert.deepEqual(requests, []);
+    assert.equal(content.querySelectorAll('.lv-saved-placeholder[aria-hidden="true"]').length, 2);
+    const wrapper = page.document.querySelector('.page-wrapper');
+    assert.equal(observations[0].options.root, wrapper);
+    wrapper.classList.remove('page-wrapper');
+    page.scrollContainerMediaQuery.dispatchEvent(new page.window.Event('change'));
+    assert.equal(observations[1].options.root, null);
+    observations[0].reveal();
+    assert.deepEqual(requests, []);
+    observations[1].reveal();
+    assert.equal(content.getAttribute('aria-busy'), 'true');
+    assert.equal(status.classList.contains('visually-hidden'), true);
+    delayed.resolve();
+    await tick();
+    assert.deepEqual(requests, ['serum', 'cream']);
+    assert.equal(content.querySelectorAll('.lv-saved-placeholder').length, 0);
+    assert.equal(content.querySelectorAll('article').length, 2);
+    assert.equal(content.hasAttribute('aria-busy'), false);
+    assert.equal(status.textContent, '');
   } finally { await page.dispose(); }
 });
 

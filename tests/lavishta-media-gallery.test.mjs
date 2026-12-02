@@ -95,6 +95,12 @@ for (const [behavior, decode] of [
 
 test('a deferred variant swap keeps the same photo focused after the fullscreen viewer closes', { timeout: 2000 }, async (t) => {
   const { window, document, gallery, selectVariant, lead, changed } = setup(t, { decode: () => Promise.resolve(), viewerOpen: true });
+  const focusOptions = [];
+  const originalFocus = window.HTMLElement.prototype.focus;
+  window.HTMLElement.prototype.focus = function (options) {
+    focusOptions.push(options);
+    originalFocus.call(this, options);
+  };
   const dialog = gallery.querySelector('dialog');
   const gridButtons = [...gallery.querySelectorAll('.media-gallery__grid button')];
   gridButtons[0].focus();
@@ -108,6 +114,7 @@ test('a deferred variant swap keeps the same photo focused after the fullscreen 
   await replacement;
   assert.equal(lead(), 'new');
   assert.equal(document.activeElement.getAttribute('aria-label'), 'Zoom media 3');
+  assert.equal(focusOptions.at(-1)?.preventScroll, true);
 });
 
 test('a gallery swipe cannot turn the next touch into a double-tap zoom', async (t) => {

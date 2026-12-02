@@ -50,10 +50,128 @@ test('a rejected section response is fetched again before a successful response 
   });
 });
 
+test('section morph refreshes references on the retained result grid component', async () => {
+  const dom = new JSDOM('<section><grid-component><ul></ul></grid-component></section>');
+  const { window } = dom;
+  const globals = Object.fromEntries(
+    ['Node', 'Element', 'HTMLElement', 'HTMLDetailsElement', 'HTMLDialogElement', 'HTMLInputElement', 'HTMLOptionElement', 'HTMLTemplateElement', 'HTMLTextAreaElement', 'document', 'DOMParser', 'customElements'].map(key => [key, window[key]])
+  );
+  try {
+    await withGlobals(globals, async () => {
+      const componentURL = dataURL(`
+        export class Component extends HTMLElement {
+          updatedCallback() { this.grid = this.querySelector('ul'); }
+        }
+      `);
+      const { Component } = await import(componentURL);
+      customElements.define('grid-component', Component);
+      const { morph } = await loadAsset('morph', { '@theme/component': componentURL });
+      const section = document.querySelector('section');
+      const liveComponent = section.firstElementChild;
+      morph(section, '<section><grid-component><ul id="updated-grid"></ul></grid-component></section>');
+      await new Promise(queueMicrotask);
+      assert.equal(section.firstElementChild, liveComponent);
+      assert.equal(liveComponent.grid?.id, 'updated-grid');
+    });
+  } finally {
+    window.close();
+  }
+});
+
+test('prepending an earlier result page anchors the first visible card past the inline layout script', async () => {
+  const dom = new JSDOM(`
+    <div class="page-wrapper">
+    <results-list section-id="fixture">
+      <span ref="viewMorePrevious"></span>
+      <ul ref="grid" data-last-page="2"><script></script><li ref="cards[]" data-page="2"></li></ul>
+    </results-list>
+    </div>
+  `, { url: 'https://lavishta.test/collections/all?page=2' });
+  const { window } = dom;
+  const globals = Object.fromEntries(
+    ['HTMLElement', 'DOMParser', 'document', 'customElements'].map(key => [key, window[key]])
+  );
+  const observers = [];
+  class IntersectionObserver {
+    constructor(callback, options) {
+      this.intersect = (entries) => callback(entries, this);
+      this.options = options;
+      observers.push(this);
+    }
+    observe() {}
+    disconnect() { this.disconnected = true; }
+  }
+  window.scrollPosition = 500;
+  const earlierPage = '<ul ref="grid"><li id="previous-card" ref="cards[]" data-page="1"></li></ul>';
+  const list = window.document.querySelector('results-list');
+  const wrapper = list.parentElement;
+  Object.defineProperty(wrapper, 'clientHeight', { value: 900 });
+  window.paginationRoot = wrapper;
+  window.paginationBreakpoint = new window.EventTarget();
+  const currentCard = list.querySelector('li');
+  currentCard.getBoundingClientRect = () => ({ top: list.querySelector('#previous-card') ? 540 : 200 });
+  try {
+    await withGlobals({ ...globals, window, IntersectionObserver, earlierPage }, async () => {
+      const { default: PaginatedList } = await loadAsset('paginated-list', {
+        '@theme/component': dataURL(`
+          export class Component extends HTMLElement {
+            get refs() {
+              return {
+                grid: this.querySelector('ul'),
+                cards: [...this.querySelectorAll('li')],
+                viewMorePrevious: this.querySelector('span'),
+              };
+            }
+            connectedCallback() {}
+            disconnectedCallback() {}
+          }
+        `),
+        '@theme/section-renderer': dataURL('export const sectionRenderer = { getSectionHTML: async () => globalThis.earlierPage };'),
+        '@theme/utilities': dataURL('export const viewTransition = {}; export const requestIdleCallback = callback => callback(); export const yieldToMainThread = async () => {};'),
+        '@theme/paginated-list-aspect-ratio': dataURL('export class PaginatedListAspectRatioHelper {}'),
+        '@shopify/events': dataURL("export const StandardEvents = { searchUpdate: 'search:update', collectionUpdate: 'collection:update' };"),
+        '@theme/scroll-container': dataURL(`
+          export const getIntersectionRoot = () => window.paginationRoot;
+          export const scrollContainerMediaQuery = window.paginationBreakpoint;
+          export const getScrollTop = () => window.scrollPosition;
+          export const scrollTo = ({ top }) => { window.scrollPosition = top; };
+        `),
+      });
+      customElements.define('results-list', PaginatedList);
+      list.pages.set(1, earlierPage);
+      const [desktop] = observers;
+      assert.deepEqual(desktop.options, { root: wrapper, rootMargin: '100px 0px 900px' });
+      window.paginationRoot = null;
+      window.paginationBreakpoint.dispatchEvent(new window.Event('change'));
+      assert.equal(desktop.disconnected, true);
+      const [, mobile] = observers;
+      assert.deepEqual(mobile.options, { root: null, rootMargin: '100px 0px 100px' });
+      const entries = [{ target: list.querySelector('span'), isIntersecting: true }];
+      await desktop.intersect(entries);
+      assert.equal(list.querySelector('#previous-card'), null, 'The previous scroll root cannot append cards');
+      await mobile.intersect(entries);
+      assert.ok(list.querySelector('#previous-card'));
+      assert.equal(window.scrollPosition, 840);
+    });
+  } finally {
+    window.close();
+  }
+});
+
 test('facet updates preserve search type, native option values and in-drawer focus', async () => {
   const dom = new JSDOM(`
     <button id="outside">Outside</button>
     <results-list section-id="fixture">
+    <div class="lv-facet-toolbar">
+      <facets-form-component section-id="fixture" data-page-type="search" id="toolbar">
+        <form ref="facetsForm">
+          <input type="radio" name="sort_by" value="relevance" checked>
+          <input id="price-sort" type="radio" name="sort_by" value="price-ascending">
+          <input type="checkbox" name="filter.v.availability" value="In stock" checked>
+          <input id="low-stock" type="checkbox" name="filter.v.availability" value="Low stock">
+        </form>
+      </facets-form-component>
+    </div>
     <theme-drawer id="filters-drawer" open><dialog open>
     <facets-form-component section-id="fixture" data-page-type="search" data-currency="BDT">
       <form ref="facetsForm">
@@ -74,26 +192,25 @@ test('facet updates preserve search type, native option values and in-drawer foc
     </dialog></theme-drawer>
     <ul class="product-grid"><li data-product-id="123"></li><li data-product-id="234"></li></ul>
     </results-list>
-  `, { url: 'https://lavishta.test/search?q=blush&type=product&options%5Bprefix%5D=last' });
+  `, { url: 'https://lavishta.test/search?q=blush&type=product&options%5Bprefix%5D=last&filter.v.availability=In+stock' });
   const { window } = dom;
   window.matchMedia = () => ({ matches: true });
   window.HTMLElement.prototype.getClientRects = () => [{ width: 1, height: 1 }];
   const globals = Object.fromEntries(
-    ['Element', 'HTMLElement', 'HTMLInputElement', 'FormData', 'customElements', 'document', 'history', 'getComputedStyle', 'KeyboardEvent', 'CustomEvent'].map(key => [key, window[key]])
+    ['Element', 'HTMLElement', 'HTMLAnchorElement', 'HTMLInputElement', 'FormData', 'customElements', 'document', 'history', 'getComputedStyle', 'KeyboardEvent', 'CustomEvent'].map(key => [key, window[key]])
   );
-  const revealed = [];
-  window.document.addEventListener('lavishta:filter-results-rendered', (event) => {
-    revealed.push(event.detail.map(card => card.dataset.productId));
-  });
+  const drawer = window.document.getElementById('filters-drawer');
+  drawer.close = () => drawer.removeAttribute('open');
   let finishRender;
   let renderedUrl;
+  let attempts = 0;
   const render = (_id, { shouldRender, url }) => new Promise((resolve) => {
+    attempts++;
     renderedUrl = url;
     finishRender = () => {
       if (shouldRender()) {
         const current = window.document.getElementById('out-of-stock');
         current.replaceWith(current.cloneNode(true));
-        window.document.querySelector('.product-grid > :first-child').dataset.productId = '456';
       }
       resolve();
     };
@@ -110,6 +227,14 @@ test('facet updates preserve search type, native option values and in-drawer foc
           }
         `),
         '@theme/utilities': dataURL('export const mediaQueryLarge = {addEventListener(){},removeEventListener(){}}; export const debounce=fn=>fn;'),
+        '@theme/scroll-container': dataURL(`
+          export const getScrollTop = () => 240;
+          export const pushScrollState = (state, url, previous) => {
+            history.replaceState({ scrollTop: previous }, '');
+            history.pushState(state, '', url);
+          };
+          export const restoreSavedScrollTop = (top) => { window.restoredFacetScroll = top; };
+        `),
         '@theme/money-formatting': new URL('../assets/money-formatting.js', import.meta.url).href,
         '@shopify/events': dataURL(`
           export const StandardEvents={collectionUpdate:'shopify:collection:update',searchUpdate:'shopify:search:update'};
@@ -122,7 +247,8 @@ test('facet updates preserve search type, native option values and in-drawer foc
           export class CollectionUpdateEvent extends SearchUpdateEvent {}
         `),
       });
-      const form = window.document.querySelector('facets-form-component');
+      const form = drawer.querySelector('facets-form-component');
+      const toolbar = window.document.getElementById('toolbar');
       assert.equal(form.createURLParameters().get('type'), 'product');
       assert.equal(form.createURLParameters().get('q'), 'blush');
 
@@ -159,26 +285,58 @@ test('facet updates preserve search type, native option values and in-drawer foc
 
       form.updateFilters = updateFilters;
       outOfStock.focus();
-      form.updateFilters();
+      toolbar.updateFilters();
+      form.updateFilters(outOfStock);
+      assert.equal(attempts, 1, 'Drawer edits wait for Apply');
       finishRender();
       await new Promise(resolve => setImmediate(resolve));
       const replacement = window.document.getElementById('out-of-stock');
       assert.equal(outOfStock.isConnected, false);
       assert.equal(window.document.activeElement, replacement);
-      assert.deepEqual(revealed, [['456']]);
+      assert.equal(replacement.checked, true, 'An inline response preserves the drawer draft');
 
-      form.updateFilters();
+      drawer.dispatchEvent(new window.CustomEvent('theme-drawer:open', { bubbles: true }));
+      assert.equal(replacement.checked, false, 'Opening again after dismissal drops the draft');
+
+      const sort = window.document.getElementById('price-sort');
+      sort.checked = true;
+      toolbar.updateFilters(sort);
+      const finishStaleRender = finishRender;
+      const lowStock = window.document.getElementById('low-stock');
+      lowStock.checked = true;
+      toolbar.updateFilters(lowStock);
+      const finishSecondStaleRender = finishRender;
+      replacement.checked = true;
+      form.updateFilters(replacement);
+      form.submitFilters({ preventDefault() {} });
+      assert.equal(drawer.hasAttribute('open'), false);
+      assert.equal(attempts, 4);
+      assert.equal(renderedUrl.searchParams.get('sort_by'), 'price-ascending');
+      assert.deepEqual(renderedUrl.searchParams.getAll('filter.v.availability'), ['In stock', 'Low stock', 'Out of stock']);
+      finishStaleRender();
+      finishSecondStaleRender();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(window.document.getElementById('out-of-stock'), replacement, 'The stale response skips the morph');
+      finishRender();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(new URL(window.location.href).searchParams.get('sort_by'), 'price-ascending');
+
+      toolbar.updateFilters();
       const outside = window.document.getElementById('outside');
       outside.focus();
       finishRender();
       await new Promise(resolve => setImmediate(resolve));
       assert.equal(window.document.activeElement, outside);
-      assert.deepEqual(revealed, [['456']]);
 
       assert.equal(form.createURLParameters().has('view'), false);
-      window.history.replaceState(null, '', '/collections/skincare?view=editorial&sort_by=price-descending&page=2');
-      form.dataset.pageType = 'collection';
-      form.updateFilters();
+      window.history.replaceState({ scrollTop: 880 }, '', '/collections/skincare?view=editorial&sort_by=price-descending&page=2');
+      toolbar.dataset.pageType = 'collection';
+      toolbar.restoreFiltersFromHistory(window.location.href);
+      finishRender();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(window.restoredFacetScroll, 880);
+
+      toolbar.updateFilters();
       assert.equal(renderedUrl.searchParams.get('view'), 'editorial');
       assert.equal(renderedUrl.searchParams.has('page'), false);
       finishRender();
@@ -189,6 +347,17 @@ test('facet updates preserve search type, native option values and in-drawer foc
       assert.equal(renderedUrl.searchParams.get('view'), 'editorial');
       finishRender();
       await clearSameCollection;
+
+      window.history.replaceState(null, '', '/collections/skincare?view=editorial&sort_by=price-ascending&filter.p.vendor=One&filter.p.vendor=Two');
+      const removeFirst = toolbar.updateFiltersByURL('/collections/skincare?filter.p.vendor=Two');
+      const finishFirstRemoval = finishRender;
+      const removeSecond = toolbar.updateFiltersByURL('/collections/skincare?filter.p.vendor=One');
+      assert.equal(renderedUrl.searchParams.has('filter.p.vendor'), false);
+      assert.equal(renderedUrl.searchParams.get('view'), 'editorial');
+      assert.equal(renderedUrl.searchParams.get('sort_by'), 'price-ascending');
+      finishFirstRemoval();
+      finishRender();
+      await Promise.all([removeFirst, removeSecond]);
 
       const linkToAnotherCollection = form.updateFiltersByURL('/collections/suncare');
       assert.equal(renderedUrl.searchParams.has('view'), false);
