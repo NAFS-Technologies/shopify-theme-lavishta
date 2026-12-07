@@ -10,6 +10,16 @@
 {% render 'cart-typography-styles' %}
 
 {%- liquid
+  assign cart_form_id = 'cart-form'
+  assign checkout_id = 'checkout'
+  if settings.lv_checkout_district and is_drawer
+    assign cart_form_id = 'cart-drawer-form'
+    assign checkout_id = 'cart-drawer-checkout'
+  endif
+  assign district_required = false
+  if settings.lv_checkout_district and cart.requires_shipping
+    assign district_required = true
+  endif
   assign merchandise_count = cart.item_count
   for item in cart.items
     if item.properties._lv_gift_wrap == '1'
@@ -19,7 +29,7 @@
 -%}
 
 <div class="cart-totals">
-  {% render 'lv-cart-gift-wrap', merchandise_count: merchandise_count, section_id: section_id %}
+  {% render 'lv-cart-gift-wrap', merchandise_count: merchandise_count, section_id: section_id, cart_form_id: cart_form_id %}
   {% if settings.lv_cart_savings and cart.total_discount > 0 %}
     <div class="lv-cart-savings"><span>{% if request.locale.iso_code == 'bn' %}মোট প্রযোজ্য ছাড়{% else %}Discount savings{% endif %}</span><strong>{% render 'lv-money', amount: cart.total_discount %}</strong></div>
   {% endif %}
@@ -83,7 +93,7 @@
                   {{- 'content.seller_note' | t -}}
                 </label>
                 <textarea
-                  form="cart-form"
+                  form="{{ cart_form_id }}"
                   on:input="/updateCartNote"
                   id="cart-note"
                   class="cart-note__instructions"
@@ -294,15 +304,18 @@
 </div>
 
 <div class="cart__ctas">
+  {% if district_required and merchandise_count > 0 %}
+    {% render 'lv-cart-district', form_id: cart_form_id %}
+  {% endif %}
   <button
     type="submit"
-    id="checkout"
+    id="{{ checkout_id }}"
     class="cart__checkout-button button"
     name="checkout"
     {% if merchandise_count == 0 %}
       disabled
     {% endif %}
-    form="cart-form"
+    form="{{ cart_form_id }}"
   >
     <span class="button-text">
       {{ 'content.checkout' | t }}
@@ -322,6 +335,11 @@
 </div>
 
 {% stylesheet %}
+  .cart__ctas:has(lv-cart-district:is(:not(:defined), [data-saved-district=''], [aria-busy='true'])) .additional-checkout-buttons,
+  .cart__ctas:has(lv-cart-district [role='alert']:not([hidden])) .additional-checkout-buttons {
+    display: none;
+  }
+
   .cart-items-component:has(lv-cart-gift-wrap[data-gift-checkout-held]) .additional-checkout-buttons {
     display: none;
   }

@@ -1,0 +1,95 @@
+{% doc %}
+  Renders the shipping district selection for the cart form.
+
+  @param {string} form_id - Unique ID of the native cart form.
+{% enddoc %}
+
+{%- liquid
+  if request.locale.iso_code == 'bn'
+    assign district_label = 'ডেলিভারির জেলা'
+    assign district_prompt = 'জেলা বেছে নিন'
+    assign district_error = 'ডেলিভারির জেলা সংরক্ষণ করা যায়নি। আবার বেছে নিন।'
+  else
+    assign district_label = 'Delivery district'
+    assign district_prompt = 'Select a district'
+    assign district_error = 'Your delivery district could not be saved. Select it again.'
+  endif
+-%}
+{%- assign current_district = cart.attributes['Lavishta district code'] -%}
+{%- assign saved_district = '' -%}
+{%- comment -%} Canonical Bangladesh district options from the Lavishta WooCommerce checkout. {%- endcomment -%}
+{%- capture district_options -%}
+BD-05:Bagerhat|BD-01:Bandarban|BD-02:Barguna|BD-06:Barishal|BD-07:Bhola|BD-03:Bogura|BD-04:Brahmanbaria|BD-09:Chandpur|
+BD-10:Chattogram|BD-12:Chuadanga|BD-11:Cox's Bazar|BD-08:Cumilla|BD-13:Dhaka|BD-14:Dinajpur|BD-15:Faridpur|BD-16:Feni|
+BD-19:Gaibandha|BD-18:Gazipur|BD-17:Gopalganj|BD-20:Habiganj|BD-21:Jamalpur|BD-22:Jashore|BD-25:Jhalokati|BD-23:Jhenaidah|
+BD-24:Joypurhat|BD-29:Khagrachhari|BD-27:Khulna|BD-26:Kishoreganj|BD-28:Kurigram|BD-30:Kushtia|BD-31:Lakshmipur|BD-32:Lalmonirhat|
+BD-36:Madaripur|BD-37:Magura|BD-33:Manikganj|BD-39:Meherpur|BD-38:Moulvibazar|BD-35:Munshiganj|BD-34:Mymensingh|BD-48:Naogaon|
+BD-43:Narail|BD-40:Narayanganj|BD-42:Narsingdi|BD-44:Natore|BD-45:Nawabganj|BD-41:Netrakona|BD-46:Nilphamari|BD-47:Noakhali|
+BD-49:Pabna|BD-52:Panchagarh|BD-51:Patuakhali|BD-50:Pirojpur|BD-53:Rajbari|BD-54:Rajshahi|BD-56:Rangamati|BD-55:Rangpur|
+BD-58:Satkhira|BD-62:Shariatpur|BD-57:Sherpur|BD-59:Sirajganj|BD-61:Sunamganj|BD-60:Sylhet|BD-63:Tangail|BD-64:Thakurgaon
+{%- endcapture -%}
+{%- assign districts = district_options | split: '|' -%}
+{%- capture options -%}
+  {%- for district in districts -%}
+    {%- assign entry = district | strip | split: ':' -%}
+    <option value="{{ entry.first }}" data-skip-node-update
+      {%- if entry.first == current_district %} selected{% assign saved_district = entry.first %}{% endif -%}
+    >{{ entry.last | escape }}</option>
+  {%- endfor -%}
+{%- endcapture -%}
+
+<script src="{{ 'lv-cart-district.js' | asset_url }}" type="module"></script>
+<lv-cart-district data-saved-district="{{ saved_district }}">
+  <label class="cart-primary-typography" for="{{ form_id }}-district">{{ district_label }}</label>
+  <div class="lv-cart-district__control">
+    <select
+      id="{{ form_id }}-district"
+      name="attributes[Lavishta district code]"
+      form="{{ form_id }}"
+      required
+    >
+      <option value="" data-skip-node-update{% if saved_district == blank %} selected{% endif %}>
+        {{ district_prompt }}
+      </option>
+      {{ options }}
+    </select>
+    <span class="lv-cart-district__icon" aria-hidden="true">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+  </div>
+  <p class="cart-item__error" role="alert" hidden>{{ district_error }}</p>
+</lv-cart-district>
+
+{% stylesheet %}
+  lv-cart-district {
+    display: grid;
+    gap: var(--gap-2xs);
+  }
+
+  lv-cart-district [hidden] {
+    display: none;
+  }
+
+  .lv-cart-district__control {
+    position: relative;
+  }
+
+  lv-cart-district select {
+    appearance: none;
+    width: 100%;
+    min-block-size: 44px;
+    padding-inline: var(--padding-sm) calc(2 * var(--padding-sm) + var(--icon-size-2xs));
+    background: var(--color-input-background);
+    color: var(--color-input-text);
+    border: var(--style-border-width-inputs) solid var(--color-input-border);
+    border-radius: var(--style-border-radius-inputs);
+    font: inherit;
+  }
+
+  .lv-cart-district__icon {
+    position: absolute;
+    inset-inline-end: var(--padding-sm);
+    top: 50%;
+    transform: translateY(-50%);
+    width: var(--icon-size-2xs);
+    pointer-events: none;
+  }
+{% endstylesheet %}

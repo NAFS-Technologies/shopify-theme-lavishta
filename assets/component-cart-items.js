@@ -22,7 +22,7 @@ import {
 
 let pendingCartMutation = Promise.resolve();
 
-/** Serializes merchandise and gift-wrap mutations, including across tabs where supported. */
+/** Serializes cart mutations, including across tabs where supported. */
 export function withCartMutationLock(mutate) {
   if (navigator.locks) return navigator.locks.request('lv-cart-mutation', mutate);
   const operation = pendingCartMutation.then(mutate);
@@ -473,11 +473,12 @@ export class CartItemsComponent extends createViewEventElement(Component) {
     }
 
     const giftSave = this.querySelector('lv-cart-gift-wrap')?.prepareCheckout?.();
+    const districtSave = this.querySelector('lv-cart-district')?.prepareCheckout?.();
     let edited = 0;
     for (const input of event.target.querySelectorAll('input[name="updates[]"]')) {
       if (input instanceof HTMLInputElement && input.value !== input.defaultValue) edited++;
     }
-    if (edited > 1 && !giftSave) return;
+    if (edited > 1 && !giftSave && !districtSave) return;
 
     // A keyboard submit leaves focus in the quantity field. Blur queues any
     // genuine change, including a return to the value before a pending save.
@@ -490,13 +491,13 @@ export class CartItemsComponent extends createViewEventElement(Component) {
     if (edited <= 1) this.flushQuantityChanges();
 
     let pending = CartItemsComponent.pendingQuantityUpdates;
-    if (!pending.length && !giftSave) return;
+    if (!pending.length && !giftSave && !districtSave) return;
     event.preventDefault();
 
     let rejected = false;
     CartItemsComponent.#checkoutHolds++;
     try {
-      if (giftSave) rejected = await giftSave;
+      rejected = (await Promise.all([giftSave, districtSave])).some(Boolean);
       while (pending.length) {
         rejected = (await Promise.all(pending)).some(Boolean) || rejected;
         if (edited <= 1) this.flushQuantityChanges();

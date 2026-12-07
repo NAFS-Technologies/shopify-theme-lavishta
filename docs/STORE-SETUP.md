@@ -49,6 +49,8 @@ Connect collections for the product tabs, category tiles, campaigns and cart sug
 
 **Shipping progress starts disabled.** Configure the matching Shopify shipping rule, destination and eligibility requirements before enabling the display. It uses discounted merchandise value excluding gift cards; verify this matches the actual rule. Enter the threshold in major currency units and the ISO currency. A currency mismatch hides the display.
 
+**Require a delivery district starts disabled.** Enable it in the Cart theme settings after Shopify checkout validates the `Lavishta district code` cart attribute and applies the matching delivery rates. Verify the cart page and drawer both carry the selected district into checkout. Product Buy it now is hidden in this mode so shoppers can choose a district in the cart.
+
 **The popup starts disabled.** Supply a real destination and approved copy. An optional expiry must use ISO 8601 with an explicit timezone, e.g. `2027-01-31T23:59:00+06:00`. Invalid/expired dates suppress automatic display. The countdown does not reset or create a discount.
 
 Configure payment gateways, manual/COD instructions, delivery rates, markets, taxes, policies and notifications in Shopify. Theme code cannot enable bKash, COD, SSLCommerz or a courier service by itself. Curated sets group cart additions; automatic bundle discounts, gifts with purchase and volume discounts require Shopify/app configuration.
