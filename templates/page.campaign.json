@@ -12,41 +12,53 @@
     "intro": {
       "type": "lv-discovery-intro",
       "settings": {
-        "heading": "Campaigns & Edits"
+        "heading": "Campaigns & Edits",
+        "description": ""
       }
     },
     "campaigns": {
       "type": "lv-promo-grid",
-      "settings": {
-        "heading": "Explore the beauty edits",
-        "columns": 3
-      },
       "blocks": {
         "first": {
           "type": "tile",
           "settings": {
             "title": "Skincare picks",
-            "collection": "lavishta-skincare",
+            "body": "",
             "image": "shopify://shop_images/lavishta-homepage-hero.jpg",
-            "button": "Shop skincare"
+            "collection": "lavishta-skincare",
+            "link": "",
+            "button": "Shop skincare",
+            "starts_at": "",
+            "ends_at": "",
+            "tone": "neutral"
           }
         },
         "second": {
           "type": "tile",
           "settings": {
             "title": "Makeup picks",
-            "collection": "lavishta-makeup",
+            "body": "",
             "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
-            "button": "Shop makeup"
+            "collection": "lavishta-makeup",
+            "link": "",
+            "button": "Shop makeup",
+            "starts_at": "",
+            "ends_at": "",
+            "tone": "neutral"
           }
         },
         "hairbody": {
           "type": "tile",
           "settings": {
             "title": "Hair and body picks",
-            "collection": "lavishta-hair-body",
+            "body": "",
             "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
-            "button": "Shop hair and body"
+            "collection": "lavishta-hair-body",
+            "link": "",
+            "button": "Shop hair and body",
+            "starts_at": "",
+            "ends_at": "",
+            "tone": "neutral"
           }
         }
       },
@@ -54,22 +66,34 @@
         "first",
         "second",
         "hairbody"
-      ]
+      ],
+      "settings": {
+        "heading": "Explore the beauty edits",
+        "columns": 3
+      }
     },
     "products": {
       "type": "lv-merch-rail",
       "settings": {
         "heading": "Shop current prices",
+        "description": "",
+        "collection": "",
         "use_sale": true,
+        "use_current_collection": false,
+        "ranked": false,
         "product_limit": 8,
+        "desktop_cards": 5,
+        "mobile_cards": "2.25",
         "link_label": "View all offers"
       }
     },
     "terms": {
       "type": "lv-offer-terms",
+      "disabled": true,
       "settings": {
         "heading": "Prices and delivery",
         "content": "<p>Current and regular prices are shown where available. Eligible Standard delivery in Bangladesh is ৳120, with free delivery on orders of ৳3,000 or more. Shopify confirms eligibility and the final delivery charge at checkout.</p>",
+        "collection": "",
         "link": "/policies/shipping-policy",
         "button": "View delivery information"
       }
@@ -77,7 +101,10 @@
     "set": {
       "type": "lv-bundle",
       "settings": {
+        "eyebrow": "",
         "heading": "Build your set",
+        "description": "Pick the products and options you want, then add them together.",
+        "products": [],
         "min_picks": 2,
         "max_picks": 4
       }
@@ -85,6 +112,7 @@
     "apps": {
       "type": "lv-app-integrations",
       "settings": {
+        "heading": "",
         "scope": "always"
       }
     }

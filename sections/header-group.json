@@ -17,14 +17,20 @@
         "purito_offer": {
           "type": "message",
           "settings": {
-            "campaign_product": "purito-wonder-releaf-centella-spot-patch"
+            "text": "",
+            "link": "",
+            "campaign_product": "purito-wonder-releaf-centella-spot-patch",
+            "starts_at": "",
+            "ends_at": ""
           }
         },
         "delivery": {
           "type": "message",
+          "disabled": true,
           "settings": {
             "text": "Free standard delivery on eligible orders of ৳3,000 or more in Bangladesh.",
             "link": "/policies/shipping-policy",
+            "campaign_product": "",
             "starts_at": "",
             "ends_at": ""
           }
@@ -34,6 +40,7 @@
           "settings": {
             "text": "Explore Lavishta’s skincare, makeup, hair and body edits.",
             "link": "/pages/campaigns",
+            "campaign_product": "",
             "starts_at": "",
             "ends_at": ""
           }
