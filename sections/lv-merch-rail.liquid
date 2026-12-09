@@ -5,6 +5,10 @@
   endif
   assign selected_products = selected_collection.products
   assign selected_url = selected_collection.url
+  if section.settings.products != blank
+    assign selected_products = section.settings.products
+    assign selected_url = section.settings.link
+  endif
   if section.settings.use_current_collection and collection != blank
     assign selected_products = collection.products
     assign selected_url = collection.url
@@ -13,21 +17,30 @@
 {% assign in_stock = selected_products | where: 'available', true %}
 {% assign out_of_stock = selected_products | where: 'available', false %}
 {% assign selected_products = in_stock | concat: out_of_stock %}
-{% if selected_products.size > 0 or request.design_mode %}
-  <section class="lv-container lv-section lv-merch lv-retail-merch" style="--lv-rail-desktop: {{ section.settings.desktop_cards }}; --lv-rail-mobile: {{ section.settings.mobile_cards }};" aria-labelledby="lv-merch-{{ section.id }}">
+{% assign shown = 0 %}
+{% capture cards %}
+  {% for product in selected_products %}
+    {% if section.settings.discounted_only %}
+      {% unless product.available and product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price %}{% continue %}{% endunless %}
+    {% endif %}
+    {% assign shown = shown | plus: 1 %}
+    <div class="lv-merch-item">
+      {% if section.settings.ranked %}<span class="lv-rank"><span class="visually-hidden">Position </span>{{ shown }}</span>{% endif %}
+      {% render 'lv-product-card', product: product, index: shown %}
+    </div>
+    {% if shown >= section.settings.product_limit %}{% break %}{% endif %}
+  {% endfor %}
+{% endcapture %}
+{% if shown > 0 or request.design_mode %}
+  <section {% if section.settings.anchor != blank %}id="{{ section.settings.anchor | handleize }}"{% endif %} class="lv-container lv-section lv-merch lv-retail-merch" style="--lv-rail-desktop: {{ section.settings.desktop_cards }}; --lv-rail-mobile: {{ section.settings.mobile_cards }};" aria-labelledby="lv-merch-{{ section.id }}">
     <div class="lv-section-heading">
       <div><h2 id="lv-merch-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div>
       {% if selected_url != blank %}<a class="lv-text-link" href="{{ selected_url }}">{{ section.settings.link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
     </div>
-    {% if selected_products.size > 0 %}
-      {% if selected_products.size > 3 %}{% render 'lv-rail-chrome', part: 'arrows' %}{% endif %}
+    {% if shown > 0 %}
+      {% if shown > 3 %}{% render 'lv-rail-chrome', part: 'arrows' %}{% endif %}
       <div class="lv-product-rail lv-merch-rail{% if section.settings.ranked %} lv-ranked-rail{% endif %}">
-        {% for product in selected_products limit: section.settings.product_limit %}
-          <div class="lv-merch-item">
-            {% if section.settings.ranked %}<span class="lv-rank"><span class="visually-hidden">Position </span>{{ forloop.index }}</span>{% endif %}
-            {% render 'lv-product-card', product: product, index: forloop.index %}
-          </div>
-        {% endfor %}
+        {{ cards }}
       </div>
       {% render 'lv-rail-chrome', part: 'meter' %}
     {% else %}<p class="lv-editor-note">Select a populated collection to show this section.</p>{% endif %}
@@ -44,6 +57,10 @@
       "label": "Heading",
       "default": "Discover beauty"
     },
+    { "type": "product_list", "id": "products", "label": "Curated products", "limit": 12 },
+    { "type": "checkbox", "id": "discounted_only", "label": "Show only available products with a current markdown", "default": false },
+    { "type": "text", "id": "anchor", "label": "Section anchor", "info": "Optional: use this value in a link to jump to the rail." },
+    { "type": "url", "id": "link", "label": "Link for curated products" },
     {
       "type": "textarea",
       "id": "description",

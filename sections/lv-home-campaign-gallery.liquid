@@ -1,0 +1,407 @@
+{% assign photo_sizes = '(min-width: 1100px) 265px, (min-width: 750px) 28vw, 46vw' %}
+<section class="lv-home-campaigns" aria-label="Featured campaigns">
+  <h1 class="visually-hidden">Shop beauty at {{ settings.lv_wordmark | default: shop.name | escape }}</h1>
+  <ul class="lv-home-campaigns__track" role="list">
+    {% for block in section.blocks %}
+      {% liquid
+        assign lead = block.settings.lead
+        assign partner = block.settings.partner
+        assign third = block.settings.third
+        assign lead_index = block.settings.lead_image | minus: 1
+        assign partner_index = block.settings.partner_image | minus: 1
+        assign lead_image = lead.images[lead_index] | default: lead.featured_image
+        assign partner_image = partner.images[partner_index] | default: partner.featured_image
+        assign third_index = block.settings.third_image | minus: 1
+        assign third_image = third.images[third_index] | default: third.featured_image
+        assign loading = 'lazy'
+        assign priority = 'auto'
+        if forloop.first
+          assign loading = 'eager'
+          assign priority = 'high'
+        endif
+      %}
+      <li class="lv-campaign-tile lv-campaign-tile--{{ block.settings.palette }}{% if third_image != blank %} lv-campaign-tile--three{% endif %}" {{ block.shopify_attributes }}>
+        <div class="lv-campaign-tile__copy">
+          <p class="lv-campaign-tile__label">{{ block.settings.label | escape }}</p>
+          <h2>{{ block.settings.heading | escape }}</h2>
+          <p class="lv-campaign-tile__description">{{ block.settings.description | escape }}</p>
+          {% if block.settings.link != blank %}
+            <a class="lv-campaign-tile__action" href="{{ block.settings.link | escape }}">
+              {{ block.settings.cta | escape }}
+              {% render 'lv-icon', name: 'arrow' %}
+            </a>
+          {% endif %}
+        </div>
+        <div class="lv-campaign-tile__art" aria-hidden="true">
+          <span class="lv-campaign-tile__plinth"></span>
+          {% if partner_image != blank %}
+            <span class="lv-campaign-tile__photo lv-campaign-tile__photo--partner" data-art="{{ partner.handle | escape }}" data-art-shot="{{ block.settings.partner_image }}">
+              {{ partner_image | image_url: width: 560 | image_tag: widths: '180, 260, 360, 480, 560', sizes: photo_sizes, alt: '', loading: loading }}
+            </span>
+          {% endif %}
+          {% if third_image != blank %}
+            <span class="lv-campaign-tile__photo lv-campaign-tile__photo--third" data-art="{{ third.handle | escape }}" data-art-shot="{{ block.settings.third_image }}">
+              {{ third_image | image_url: width: 560 | image_tag: widths: '180, 260, 360, 480, 560', sizes: photo_sizes, alt: '', loading: loading }}
+            </span>
+          {% endif %}
+          {% if lead_image != blank %}
+            <span class="lv-campaign-tile__photo lv-campaign-tile__photo--lead" data-art="{{ lead.handle | escape }}" data-art-shot="{{ block.settings.lead_image }}">
+              {{ lead_image | image_url: width: 640 | image_tag: widths: '180, 260, 360, 480, 560, 640', sizes: photo_sizes, alt: '', loading: loading, fetchpriority: priority }}
+            </span>
+          {% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% style %}
+.lv-home-campaigns {
+  --lv-campaign-gutter: clamp(16px, 3.48vw, 50px);
+  margin: 0 auto;
+  padding: clamp(16px, 2vw, 30px) 0 0;
+  width: min(100%, calc(1340px + 2 * var(--lv-campaign-gutter)));
+  color: #261b24;
+}
+
+.lv-home-campaigns__track {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--lv-campaign-gutter);
+}
+
+.lv-campaign-tile {
+  position: relative;
+  min-width: 0;
+  min-height: 385px;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 76% 86%, var(--lv-campaign-light), transparent 59%), var(--lv-campaign-bg);
+  box-shadow: inset 0 0 0 1px rgb(33 22 29 / .055);
+  --lv-campaign-ink: #261b24;
+}
+
+.lv-campaign-tile--lilac {
+  --lv-campaign-bg: #e9dff4;
+  --lv-campaign-light: #f9eef4;
+  --lv-campaign-ring: #f5ebf8;
+  --lv-campaign-shadow: #bfb0d1;
+}
+
+.lv-campaign-tile--peach {
+  --lv-campaign-bg: #ffcdbb;
+  --lv-campaign-light: #fff0d9;
+  --lv-campaign-ring: #ffe3cf;
+  --lv-campaign-shadow: #e18e75;
+}
+
+.lv-campaign-tile--rose {
+  --lv-campaign-bg: #f3d6df;
+  --lv-campaign-light: #fff2df;
+  --lv-campaign-ring: #ffe8dc;
+  --lv-campaign-shadow: #d1a2af;
+}
+
+.lv-campaign-tile__copy {
+  position: relative;
+  z-index: 2;
+  padding: clamp(20px, 2.25vw, 32px);
+}
+
+.lv-campaign-tile__label {
+  margin: 0 0 9px;
+  color: #592842;
+  font-size: .6875rem;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.lv-campaign-tile h2 {
+  color: var(--lv-campaign-ink);
+  margin: 0;
+  font: 680 clamp(1.875rem, 3vw, 2.875rem) / .98 var(--lv-store-display, system-ui, sans-serif);
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+
+.lv-campaign-tile:first-child h2 {
+  font-size: clamp(2.25rem, 3.6vw, 3.55rem);
+}
+
+.lv-campaign-tile__description {
+  max-width: 26ch;
+  margin: 12px 0 15px;
+  color: #3e2835;
+  font-size: .9375rem;
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+
+.lv-campaign-tile__action {
+  display: inline-flex;
+  min-height: 44px;
+  max-width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #2a1925;
+  color: #fff;
+  text-decoration: none;
+  font-size: .8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.lv-campaign-tile__action .lv-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.lv-campaign-tile__action:hover {
+  background: #6e2046;
+}
+
+.lv-campaign-tile__action:focus-visible {
+  outline: 2px solid #2a1925;
+  outline-offset: 3px;
+}
+
+.lv-campaign-tile__art {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lv-campaign-tile__art::before {
+  content: '';
+  position: absolute;
+  inset: 18% -10% -65% 15%;
+  border: 1px solid rgb(255 255 255 / .8);
+  border-radius: 50%;
+  box-shadow: 0 0 0 20px rgb(255 255 255 / .16), 0 0 0 39px rgb(255 255 255 / .13);
+  background: linear-gradient(145deg, var(--lv-campaign-ring) 12%, transparent 68%);
+  transform: rotate(-13deg);
+}
+
+.lv-campaign-tile__plinth {
+  position: absolute;
+  inset: auto -6% 0 20%;
+  height: 29%;
+  border-radius: 50% 50% 0 0 / 52% 52% 0 0;
+  background: linear-gradient(165deg, var(--lv-campaign-ring), var(--lv-campaign-shadow));
+  box-shadow: 0 -1px 0 rgb(255 255 255 / .7);
+  opacity: .78;
+}
+
+.lv-campaign-tile__photo {
+  position: absolute;
+  bottom: 9%;
+  display: block;
+  width: clamp(95px, 12vw, 170px);
+  aspect-ratio: var(--lv-shot-ratio, 1);
+  filter: drop-shadow(5px 8px 6px rgb(61 31 31 / .23));
+  transform-origin: 50% 75%;
+}
+
+.lv-campaign-tile__photo img {
+  position: absolute;
+  inset: var(--lv-shot-y, 0) auto auto var(--lv-shot-x, 0);
+  width: var(--lv-shot-width, 100%);
+  max-width: none;
+  height: auto;
+  clip-path: var(--lv-shot-mask, inset(0 round 12px));
+}
+
+.lv-campaign-tile__photo--lead { right: 15%; transform: rotate(12deg); }
+.lv-campaign-tile__photo--partner { left: 14%; bottom: 11%; transform: rotate(-12deg); }
+.lv-campaign-tile__photo--third { right: 12%; bottom: 13%; transform: rotate(17deg); }
+
+.lv-campaign-tile--lilac .lv-campaign-tile__photo--lead {
+  width: clamp(41px, 4.4vw, 50px);
+  right: 40%;
+  bottom: 8%;
+  transform: rotate(7deg);
+}
+
+.lv-campaign-tile--lilac .lv-campaign-tile__photo--partner {
+  width: clamp(35px, 4vw, 45px);
+  left: 31%;
+  bottom: 11%;
+}
+
+.lv-campaign-tile--lilac .lv-campaign-tile__photo--third {
+  width: clamp(41px, 4.8vw, 55px);
+  right: 20%;
+  bottom: 12%;
+}
+
+.lv-campaign-tile--peach .lv-campaign-tile__photo--lead {
+  right: 13%;
+  width: clamp(85px, 9.5vw, 101px);
+}
+
+.lv-campaign-tile--peach .lv-campaign-tile__photo--partner {
+  left: 13%;
+  width: clamp(107px, 12vw, 147px);
+  bottom: 10%;
+}
+
+.lv-campaign-tile--rose .lv-campaign-tile__photo--lead {
+  right: 10%;
+  width: clamp(90px, 10vw, 114px);
+  bottom: 12%;
+}
+
+.lv-campaign-tile--rose .lv-campaign-tile__photo--partner { left: 12%; }
+
+.lv-campaign-tile__photo[data-art="anua-heartleaf-pore-control-cleansing-oil"][data-art-shot="1"] {
+  --lv-shot-ratio: 0.2859;
+  --lv-shot-width: 380.23%;
+  --lv-shot-x: -246.01%;
+  --lv-shot-y: -4.89%;
+  --lv-shot-mask: polygon(65.3% 7.8%, 69% 6.4%, 76.1% 4.6%, 81.1% 4.7%, 82.3% 6.2%, 82.3% 19.7%, 84.5% 21%, 84.6% 27.2%, 88.4% 28.6%, 90.5% 31%, 90.6% 86.3%, 89.2% 90.6%, 85.5% 94.1%, 81.6% 96%, 76.5% 95.7%, 72.5% 93.5%, 69.2% 90.4%, 67.6% 86.7%, 66.7% 32.3%, 67.7% 29.3%, 72.4% 27.1%, 72.5% 22.2%, 74.9% 19.4%, 74.8% 8.9%, 68.6% 8.9%, 66% 9.8%);
+}
+
+.lv-campaign-tile__photo[data-art="im-from-rice-toner"][data-art-shot="2"] {
+  --lv-shot-ratio: 0.2893;
+  --lv-shot-width: 460.83%;
+  --lv-shot-x: -180.65%;
+  --lv-shot-y: -16.53%;
+  --lv-shot-mask: polygon(40% 13.7%, 57.8% 12.8%, 59.4% 13.6%, 59.4% 26.7%, 60.3% 28.1%, 60.5% 85.7%, 58.8% 87.1%, 40.8% 86.5%, 39.7% 84.6%, 39.5% 29%, 40.3% 27.1%);
+}
+
+.lv-campaign-tile__photo[data-art="beauty-of-joseon-relief-sun-rice-probiotics-spf50pa"][data-art-shot="2"] {
+  --lv-shot-ratio: 0.3537;
+  --lv-shot-width: 384.62%;
+  --lv-shot-x: -144.23%;
+  --lv-shot-y: -19.18%;
+  --lv-shot-mask: polygon(38.2% 15%, 63% 15%, 62.8% 23.3%, 58.8% 72.9%, 58.6% 85.6%, 56.4% 86.8%, 43.1% 86.8%, 41.8% 85.5%, 41.8% 74.4%, 40.6% 71.4%, 38.1% 23.1%);
+}
+
+.lv-campaign-tile__photo[data-art="nyx-duck-plump-high-pigment-plumping-lip-gloss"][data-art-shot="1"] {
+  --lv-shot-ratio: 0.6092;
+  --lv-shot-width: 188.68%;
+  --lv-shot-x: -45.28%;
+  --lv-shot-y: -11.49%;
+  --lv-shot-mask: polygon(24.2% 36.8%, 26% 32.3%, 26.5% 29.7%, 45.3% 30%, 46.1% 33.2%, 48.5% 36.8%, 48.8% 95.4%, 45.2% 96.3%, 25.9% 96.2%, 24.2% 94%, 24.2% 36.8%, 50.9% 45%, 51.5% 60%, 55.6% 59.8%, 60% 58.8%, 60.1% 29.3%, 59.2% 28%, 59.3% 22%, 59.8% 16.1%, 61.2% 12.9%, 63.2% 11.5%, 65.3% 14%, 66.4% 19%, 67.1% 27.3%, 66.1% 30%, 66% 58.9%, 75.8% 60.6%, 75.7% 94.5%, 73.3% 95.7%, 52.9% 95.6%, 51.2% 94.5%, 51.5% 60%, 50.9% 45%);
+}
+
+.lv-campaign-tile__photo[data-art="colourpop-pressed-eyeshadow-powder-palette-uh-huh-honey"][data-art-shot="3"] {
+  --lv-shot-ratio: 0.9784;
+  --lv-shot-width: 110.50%;
+  --lv-shot-x: -3.65%;
+  --lv-shot-y: -4.65%;
+  --lv-shot-mask: polygon(3.6% 12.6%, 92.1% 4.7%, 93.6% 9.5%, 81.9% 21%, 88% 91.3%, 14.3% 96.3%, 10.2% 29.1%);
+}
+
+.lv-campaign-tile__photo[data-art="mac-3-pc-lip-combo-set-by-alex-consani"][data-art-shot="1"] {
+  --lv-shot-ratio: 0.7336;
+  --lv-shot-width: 154.08%;
+  --lv-shot-x: -0.92%;
+  --lv-shot-y: -24.45%;
+  --lv-shot-mask: polygon(8.2% 18.7%, 53.2% 18.4%, 59% 19.8%, 63.8% 23.6%, 64.6% 29%, 64.6% 83.7%, 62.7% 87.9%, 58.4% 89.3%, 6.1% 89.4%, 2.6% 87.3%, 0.9% 82%, 0.9% 26%, 2.8% 21.8%);
+}
+
+.lv-campaign-tile__photo[data-art="gucci-mini-duo-floral-gorgeous-gardenia-perfume-gift-set"][data-art-shot="1"] {
+  --lv-shot-ratio: 1.1879;
+  --lv-shot-width: 102.04%;
+  --lv-shot-x: -1.02%;
+  --lv-shot-y: -9.70%;
+  --lv-shot-mask: polygon(1.7% 8.5%, 64.2% 8.2%, 64.5% 89.7%, 1.6% 90.1%, 1.7% 8.5%, 66.5% 60%, 67.2% 67.7%, 70.2% 62.7%, 70.6% 54%, 76.7% 54%, 77% 63.3%, 81% 68%, 81% 89.2%, 67.2% 89.3%, 67.2% 67.7%, 84% 69%, 84.5% 67.5%, 88.3% 63.3%, 88.7% 54.6%, 93.5% 54.5%, 93.9% 63.7%, 98.2% 68.3%, 98.3% 89.6%, 84% 89.6%, 84% 69%);
+}
+
+body[data-lv-page='index'] .lv-spotlight__trigger {
+  display: none !important;
+}
+
+body[data-lv-page='index'] .lv-section:has(> .lv-section-heading [id^='lv-merch-']) {
+  margin-block-start: 0;
+}
+
+body[data-lv-page='index'] main .lv-brands {
+  margin-block-end: clamp(40px, 4vw, 66px);
+}
+
+#shop-k-beauty { scroll-margin-top: 145px; }
+
+@media (min-width: 1100px) {
+  .lv-campaign-tile:first-child .lv-campaign-tile__art {
+    height: 54%;
+  }
+}
+
+@media (max-width: 989px) {
+  .lv-home-campaigns__track {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-padding-inline: var(--lv-campaign-gutter);
+    scroll-snap-type: inline mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: #baa0ab transparent;
+    padding-block-end: 6px;
+  }
+
+  .lv-campaign-tile {
+    flex: 0 0 min(82vw, 420px);
+    min-height: clamp(325px, 44vw, 365px);
+    scroll-snap-align: start;
+  }
+
+  .lv-campaign-tile h2,
+  .lv-campaign-tile:first-child h2 {
+    font-size: clamp(1.95rem, 6vw, 2.65rem);
+  }
+}
+
+@media (max-width: 399px) {
+  .lv-campaign-tile__copy {
+    padding: 20px;
+  }
+
+  .lv-campaign-tile__description {
+    margin-block: 9px 12px;
+  }
+
+  .lv-campaign-tile--lilac .lv-campaign-tile__photo--partner {
+    bottom: 8%;
+  }
+}
+{% endstyle %}
+{% schema %}
+{
+  "name": "Lavishta campaign gallery",
+  "enabled_on": { "templates": ["index"] },
+  "max_blocks": 3,
+  "blocks": [{
+    "type": "campaign",
+    "name": "Campaign",
+    "settings": [
+      { "type": "text", "id": "label", "label": "Campaign label" },
+      { "type": "text", "id": "heading", "label": "Title" },
+      { "type": "textarea", "id": "description", "label": "Description" },
+      { "type": "text", "id": "cta", "label": "Link label" },
+      { "type": "url", "id": "link", "label": "Link" },
+      { "type": "select", "id": "palette", "label": "Campaign color", "default": "lilac", "options": [
+        { "value": "lilac", "label": "Lilac" }, { "value": "peach", "label": "Peach" }, { "value": "rose", "label": "Rose" }
+      ] },
+      { "type": "product", "id": "lead", "label": "Lead product" },
+      { "type": "range", "id": "lead_image", "label": "Lead photo position", "min": 1, "max": 8, "step": 1, "default": 1 },
+      { "type": "product", "id": "partner", "label": "Second product" },
+      { "type": "range", "id": "partner_image", "label": "Second photo position", "min": 1, "max": 8, "step": 1, "default": 1 },
+      { "type": "product", "id": "third", "label": "Third product" },
+      { "type": "range", "id": "third_image", "label": "Third photo position", "min": 1, "max": 8, "step": 1, "default": 1 }
+    ]
+  }],
+  "presets": [{ "name": "Lavishta campaign gallery" }]
+}
+{% endschema %}

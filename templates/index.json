@@ -107,7 +107,8 @@
         "accessible_name": "Discover Lavishta beauty",
         "autoplay": false,
         "interval": 5
-      }
+      },
+      "disabled": true
     },
     "categories": {
       "type": "lv-categories",
@@ -132,7 +133,8 @@
             "link": "",
             "search_term": "sunscreen",
             "icon": "sun",
-            "tone": "peach"
+            "tone": "peach",
+            "image": "shopify://shop_images/2bd5e7e2-anua-heartleaf-silky-moisture-sun-cream-50ml-anoa-hart-lyf-sylky-moystshr-krym-alshms-6040725.webp"
           }
         },
         "category_3": {
@@ -155,7 +157,8 @@
             "link": "",
             "search_term": "conditioner",
             "icon": "hair",
-            "tone": "mint"
+            "tone": "mint",
+            "image": "shopify://shop_images/782c551c-Rosemary-Pdrn-Scalp-Serum-100ml-100ml.jpg"
           }
         },
         "category_5": {
@@ -166,7 +169,8 @@
             "link": "",
             "search_term": "body lotion",
             "icon": "body",
-            "tone": "peach"
+            "tone": "peach",
+            "image": "shopify://shop_images/3ed18a94-Vanilla-Screnade-Body-Shower-Gel-400ml-400ml.jpg"
           }
         },
         "category_6": {
@@ -199,7 +203,8 @@
             "link": "",
             "search_term": "perfume mist",
             "icon": "fragrance",
-            "tone": "lilac"
+            "tone": "lilac",
+            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg"
           }
         }
       },
@@ -215,7 +220,7 @@
       ],
       "settings": {
         "eyebrow": "",
-        "heading": "Explore categories",
+        "heading": "Shop by category",
         "image_style": "photos",
         "use_collection_product_image": true,
         "link_label": "Shop all",
@@ -458,18 +463,18 @@
     "lv_offers_rail": {
       "type": "lv-merch-rail",
       "settings": {
-        "heading": "Beauty offers",
+        "heading": "Current offers",
         "description": "",
         "collection": "lavishta-current-offers",
         "use_sale": true,
         "use_current_collection": false,
         "ranked": false,
         "product_limit": 8,
-        "desktop_cards": 5,
+        "desktop_cards": 4,
         "mobile_cards": "2.25",
-        "link_label": "View all"
-      },
-      "disabled": true
+        "link_label": "View all offers",
+        "discounted_only": true
+      }
     },
     "lv_timed_campaign": {
       "type": "lv-flash-sale",
@@ -595,7 +600,8 @@
         "heading": "The makeup edit",
         "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
         "show_lookbook": true
-      }
+      },
+      "disabled": true
     },
     "lv_video_edit": {
       "type": "lv-vizup-reels",
@@ -996,17 +1002,93 @@
         "autoplay": false
       },
       "disabled": true
+    },
+    "lv_campaign_gallery": {
+      "type": "lv-home-campaign-gallery",
+      "blocks": {
+        "kbeauty": {
+          "type": "campaign",
+          "settings": {
+            "label": "Skincare in focus",
+            "heading": "The K-beauty edit",
+            "description": "Cleanse, hydrate and protect with Anua, I’m From and Beauty of Joseon.",
+            "cta": "Shop the edit",
+            "link": "#shop-k-beauty",
+            "palette": "lilac",
+            "lead": "anua-heartleaf-pore-control-cleansing-oil",
+            "lead_image": 1,
+            "partner": "im-from-rice-toner",
+            "partner_image": 2,
+            "third": "beauty-of-joseon-relief-sun-rice-probiotics-spf50pa",
+            "third_image": 2
+          }
+        },
+        "offers": {
+          "type": "campaign",
+          "settings": {
+            "label": "Current offers",
+            "heading": "Beauty for less",
+            "description": "Shop current savings on makeup, skincare and tools.",
+            "cta": "Shop offers",
+            "link": "shopify://collections/lavishta-current-offers",
+            "palette": "peach",
+            "lead": "nyx-duck-plump-high-pigment-plumping-lip-gloss",
+            "partner": "colourpop-pressed-eyeshadow-powder-palette-uh-huh-honey",
+            "partner_image": 3
+          }
+        },
+        "sets": {
+          "type": "campaign",
+          "settings": {
+            "label": "Gift sets",
+            "heading": "Beauty, boxed",
+            "description": "Makeup and fragrance sets, ready to give.",
+            "cta": "Shop gift sets",
+            "link": "shopify://collections/lavishta-gift-picks",
+            "palette": "rose",
+            "lead": "mac-3-pc-lip-combo-set-by-alex-consani",
+            "partner": "gucci-mini-duo-floral-gorgeous-gardenia-perfume-gift-set"
+          }
+        }
+      },
+      "block_order": [
+        "kbeauty",
+        "offers",
+        "sets"
+      ],
+      "settings": {}
+    },
+    "lv_kbeauty_edit": {
+      "type": "lv-merch-rail",
+      "settings": {
+        "heading": "Shop the K-beauty edit",
+        "description": "From your first cleanse to daily SPF.",
+        "products": [
+          "anua-heartleaf-pore-control-cleansing-oil",
+          "cosrx-advanced-snail-96-mucin-power-essence-100ml",
+          "im-from-rice-toner",
+          "beauty-of-joseon-relief-sun-rice-probiotics-spf50pa"
+        ],
+        "anchor": "shop-k-beauty",
+        "product_limit": 4,
+        "desktop_cards": 4,
+        "mobile_cards": "2.25",
+        "link_label": "Shop all skincare",
+        "link": "shopify://collections/lavishta-skincare"
+      }
     }
   },
   "order": [
-    "hero",
+    "lv_campaign_gallery",
+    "lv_offers_rail",
     "categories",
     "discover",
+    "lv_kbeauty_edit",
     "brands",
+    "hero",
     "lv_shoppable_edit",
     "lv_inline_heading",
     "lv_home_story_stack",
-    "lv_offers_rail",
     "lv_reviews_spotlight",
     "lv_pinned_edit",
     "lv_press_quotes",
