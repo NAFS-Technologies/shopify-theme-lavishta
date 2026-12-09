@@ -1,6 +1,6 @@
 import { sectionRenderer } from '@theme/section-renderer';
 import { Component } from '@theme/component';
-import { debounce, mediaQueryLarge } from '@theme/utilities';
+import { mediaQueryLarge } from '@theme/utilities';
 import { convertMoneyToMinorUnits, formatMoney } from '@theme/money-formatting';
 import { getScrollTop, pushScrollState, restoreSavedScrollTop } from '@theme/scroll-container';
 import { CollectionUpdateEvent, SearchUpdateEvent, StandardEvents } from '@shopify/events';
@@ -12,7 +12,6 @@ import { CollectionUpdateEvent, SearchUpdateEvent, StandardEvents } from '@shopi
 const SEARCH_QUERY = 'q';
 const lvPendingFilterUpdates = new Map();
 const priceFields = ['filter.v.price.gte', 'filter.v.price.lte'];
-const resultsAnimations = new WeakMap();
 
 function replaceParameters(destination, source, names) {
   for (const name of names) {
@@ -295,17 +294,31 @@ class FacetsFormComponent extends Component {
    */
   async #updateSection(url, { restoreHistory = false, linkUpdate = false } = {}) {
     const id = this.sectionId;
-    if (!restoreHistory && lvPendingFilterUpdates.get(id)?.url.href === url.href) return;
-    const token = { url };
+    const pending = lvPendingFilterUpdates.get(id);
+    if (!restoreHistory && pending?.url.href === url.href) return;
+    const token = { url, startedAt: pending?.startedAt ?? performance.now() };
     lvPendingFilterUpdates.set(id, token);
     const isLatest = () => lvPendingFilterUpdates.get(id) === token;
     const results = () => document.querySelector(`results-list[section-id="${CSS.escape(id)}"]`);
     const currentResults = results();
+    const loadingLabel = currentResults?.querySelector('.lv-facet-count__loading');
+    const section = currentResults?.closest('.shopify-section');
+    let announcement = section?.nextElementSibling;
+    if (section && loadingLabel && !announcement?.matches('.lv-filter-announcement')) {
+      announcement = document.createElement('div');
+      announcement.className = 'lv-filter-announcement visually-hidden';
+      announcement.setAttribute('role', 'status');
+      section.after(announcement);
+    }
     currentResults?.setAttribute('aria-busy', 'true');
     currentResults?.removeAttribute('data-lv-filter-error');
     const progress = window.setTimeout(() => {
-      if (isLatest()) results()?.setAttribute('data-lv-filter-waiting', '');
-    }, 120);
+      if (!isLatest()) return;
+      results()?.setAttribute('data-lv-filter-waiting', '');
+      if (loadingLabel && announcement?.matches('.lv-filter-announcement') && !announcement.textContent) {
+        announcement.textContent = loadingLabel.textContent.trim();
+      }
+    }, Math.max(0, 120 - (performance.now() - token.startedAt)));
 
     const historyScrollTop = restoreHistory ? history.state?.scrollTop : undefined;
 
@@ -329,6 +342,7 @@ class FacetsFormComponent extends Component {
       if (!isLatest() || scrollBeforeMorph === undefined) return;
 
       const newResults = results();
+      if (!restoreHistory && getScrollTop() !== scrollBeforeMorph) restoreSavedScrollTop(scrollBeforeMorph);
       if (!restoreHistory && url.href !== window.location.href) {
         pushScrollState({ scrollTop: getScrollTop() }, url, scrollBeforeMorph);
       }
@@ -345,11 +359,6 @@ class FacetsFormComponent extends Component {
       }
       restoreFacetFocus(newResults, focusBeforeMorph);
 
-      const content = newResults?.querySelector('[data-lv-filter-content]');
-      if (content?.animate && !restoreHistory && document.body.dataset.lvMotion === 'true' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        resultsAnimations.get(content)?.cancel();
-        resultsAnimations.set(content, content.animate([{ opacity: 0.72 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' }));
-      }
       return true;
     } catch {
       if (!isLatest()) return;
@@ -363,6 +372,7 @@ class FacetsFormComponent extends Component {
         lvPendingFilterUpdates.delete(id);
         results()?.removeAttribute('aria-busy');
         results()?.removeAttribute('data-lv-filter-waiting');
+        if (announcement?.matches('.lv-filter-announcement')) announcement.textContent = '';
       }
     }
   }
@@ -536,54 +546,6 @@ class FacetInputsComponent extends Component {
       this.updateFilters(closestInput);
     }
   }
-
-  /**
-   * Fires immediately on pointerdown so a quick tap triggers the prefetch.
-   * @param {PointerEvent} event
-   */
-  prefetchPageImmediate(event) {
-    if (!(event.target instanceof HTMLElement)) return;
-    this.#prefetchOption(event.target);
-  }
-
-  /**
-   * Reads `checked` at call time, so callers must invoke it before the toggle
-   * for the predicted post-toggle URL to be correct.
-   * @param {HTMLElement} optionElement
-   */
-  #prefetchOption(optionElement) {
-    if (this.closest('#filters-drawer')) return;
-    const form = this.closest('form');
-    if (!form) return;
-
-    const inputElement = optionElement.querySelector('input');
-    if (!(inputElement instanceof HTMLInputElement) || inputElement.disabled) return;
-
-    const facetsForm = this.closest('facets-form-component');
-    if (!(facetsForm instanceof FacetsFormComponent)) return;
-
-    const formData = new FormData(form);
-    if (!inputElement.checked) formData.append(inputElement.name, inputElement.value);
-
-    const urlParameters = facetsForm.createURLParameters(formData);
-    const url = new URL(window.location.pathname, window.location.origin);
-
-    for (const [key, value] of urlParameters) url.searchParams.append(key, value);
-
-    if (inputElement.checked) url.searchParams.delete(inputElement.name, inputElement.value);
-
-    sectionRenderer.getSectionHTML(this.sectionId, true, url).catch(() => {});
-  }
-
-  /**
-   * @param {PointerEvent} event
-   */
-  prefetchPage = debounce((event) => {
-    if (!(event.target instanceof HTMLElement)) return;
-    this.#prefetchOption(event.target);
-  }, 200);
-
-  cancelPrefetchPage = () => this.prefetchPage.cancel();
 
   /**
    * Updates the selected facet summary

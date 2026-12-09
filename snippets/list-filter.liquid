@@ -298,9 +298,6 @@
                   >
                     <label
                       class="variant-option__button-label variant-option__button-label--has-swatch"
-                      on:pointerenter="/prefetchPage"
-                      on:pointerleave="/cancelPrefetchPage"
-                      on:pointerdown="/prefetchPageImmediate"
                     >
                       <div
                         class="variant-option__swatch-wrapper"
@@ -391,8 +388,7 @@
                       checked: value.active,
                       id: input_id,
                       disabled: is_disabled,
-                      inputRef: 'facetInputs[]',
-                      events: 'on:pointerenter="/prefetchPage" on:pointerleave="/cancelPrefetchPage" on:pointerdown="/prefetchPageImmediate"'
+                      inputRef: 'facetInputs[]'
                     %}
                   {% endif %}
                 {% endif %}

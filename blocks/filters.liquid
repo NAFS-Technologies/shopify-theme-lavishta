@@ -193,11 +193,16 @@
 
           <div class="lv-facet-tools__views">
             <p class="lv-facet-count" data-testid="products-count" role="status" aria-atomic="true">
-              {%- if products_count > 25000 -%}
-                {{- 'content.item_count_cutoff' | t: count: 25000 -}}
-              {%- else -%}
-                {{- 'content.search_results_resource_products_count' | t: count: products_count -}}
-              {%- endif -%}
+              <span class="lv-facet-count__value">
+                {%- if products_count > 25000 -%}
+                  {{- 'content.item_count_cutoff' | t: count: 25000 -}}
+                {%- else -%}
+                  {{- 'content.search_results_resource_products_count' | t: count: products_count -}}
+                {%- endif -%}
+              </span>
+              <span class="lv-facet-count__loading" aria-hidden="true">
+                {{- 'lavishta.shopping.refreshing_results' | t -}}
+              </span>
             </p>
 
             {% if block_settings.enable_grid_density %}

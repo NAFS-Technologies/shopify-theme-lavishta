@@ -102,16 +102,13 @@
     --padding-inline-end: {{ section.settings.padding-inline-end }}px;
   "
 >
-  <div class="lv-results-progress" role="status">
-    <span class="visually-hidden">{{ 'lavishta.shopping.refreshing_results' | t }}</span>
-  </div>
+  <div class="lv-results-progress" aria-hidden="true"></div>
   <p class="lv-results-retry" role="status">
     {{ 'lavishta.shopping.results_update_failed' | t }}
     <a href="{{ request.path }}">{{ 'lavishta.shopping.retry_results' | t }}</a>
   </p>
   {% if show_compare_preview %}<div class="lv-compare-layout">{% endif %}
   <div
-    data-lv-filter-content
     style="
       grid-column: var(--lv-compare-grid-column, var(--full-width));
       --product-grid-gap-mobile: {{ section.settings.columns_gap_vertical | at_most: 12 }}px {{ section.settings.columns_gap_horizontal | at_most: 12 }}px;
