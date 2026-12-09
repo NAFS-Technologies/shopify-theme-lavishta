@@ -236,7 +236,7 @@
             "description": {
               "type": "custom-liquid",
               "settings": {
-                "custom_liquid": "{% if product.description != blank %}<div class=\"rte\">{{ product.description }}</div>{% endif %}"
+                "custom_liquid": "<style>#shopify-section-{{ section.id }} .lv-page-pdp-gallery media-gallery.sticky-content { top: auto; }</style>{% if product.description != blank %}<div class=\"rte\">{{ product.description }}</div>{% endif %}"
               }
             }
           },
