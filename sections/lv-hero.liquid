@@ -83,12 +83,11 @@
             assign desktop_sizes = '(min-width: 750px) 58vw, 100vw'
             assign mobile_sizes = '100vw'
             if immersive_layout
+              assign mobile_sizes = 'calc(100vw - 16px)'
               if finished_artwork
                 assign desktop_sizes = '(max-width: 767px) calc(100vw - 16px), calc(100vw - 20px)'
-                assign mobile_sizes = 'calc(100vw - 16px)'
               else
-                assign desktop_sizes = '(max-width: 767px) calc(100vw - 68px), calc(67vw - 13.4px - 2 * clamp(40px, 6vw, 82px))'
-                assign mobile_sizes = 'calc(100vw - 68px)'
+                assign desktop_sizes = '(max-width: 767px) calc(100vw - 16px), calc(67vw - 13.4px - 2 * clamp(40px, 6vw, 82px))'
               endif
             elsif finished_artwork
               assign desktop_sizes = '100vw'
@@ -103,9 +102,6 @@
               <div class="lv-v6-hero-art">
                 <picture>
                   {% if block.settings.mobile_image != blank %}
-                    {% if immersive_layout and finished_artwork and mobile_art.height >= 760 and mobile_art.aspect_ratio >= 0.9 and desktop_art.presentation.focal_point.x == 50 and desktop_art.presentation.focal_point.y == 50 and mobile_art.presentation.focal_point.x == 50 and mobile_art.presentation.focal_point.y == 50 %}
-                      <source media="(max-width: 430px) and (min-height: 730px) and (orientation: portrait)" srcset="{{ mobile_art | image_url: width: 360, height: 400, crop: 'center' }} 360w, {{ mobile_art | image_url: width: 432, height: 480, crop: 'center' }} 432w, {{ mobile_art | image_url: width: 540, height: 600, crop: 'center' }} 540w, {{ mobile_art | image_url: width: 684, height: 760, crop: 'center' }} 684w" sizes="{{ mobile_sizes }}">
-                    {% endif %}
                     <source media="(max-width: {% if immersive_layout %}767{% else %}749{% endif %}px)" srcset="{{ mobile_art | image_url: width: 360 }} 360w, {{ mobile_art | image_url: width: 480 }} 480w, {{ mobile_art | image_url: width: 720 }} 720w, {{ mobile_art | image_url: width: 960 }} 960w" sizes="{{ mobile_sizes }}">
                   {% endif %}
                   {{ desktop_art | image_url: width: 2400 | image_tag: widths: '360, 480, 720, 960, 1200, 1440, 1920, 2400', sizes: desktop_sizes, loading: loading, fetchpriority: priority, class: 'lv-v6-hero-image', alt: desktop_alt }}
