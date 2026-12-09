@@ -11,6 +11,14 @@
   "type": "footer",
   "name": "Lavishta footer",
   "sections": {
+    "lv_newsletter_signup": {
+      "type": "lv-newsletter",
+      "disabled": true,
+      "settings": {
+        "heading": "Good beauty. In your inbox.",
+        "description": "New arrivals, beauty finds and offers worth opening."
+      }
+    },
     "footer": {
       "type": "lv-footer",
       "blocks": {
@@ -36,26 +44,25 @@
           }
         }
       },
-      "block_order": ["footer_skincare", "footer_makeup", "footer_hair_body"],
+      "block_order": [
+        "footer_skincare",
+        "footer_makeup",
+        "footer_hair_body"
+      ],
       "settings": {
+        "description": "Skincare, makeup and beauty essentials.",
         "newsletter": true,
         "newsletter_heading": "Beauty updates",
         "newsletter_text": "",
-        "description": "Skincare, makeup and beauty essentials.",
+        "shop_menu": "lavishta-shopping",
+        "help_menu": "lavishta-help",
         "store_heading": "Visit Lavishta",
         "store_text": "Experience Zone\nGulshan, Dhaka",
-        "show_payment_icons": true,
-        "help_menu": "lavishta-help",
-        "shop_menu": "lavishta-shopping"
+        "contact_email": "",
+        "instagram": "",
+        "facebook": "",
+        "show_payment_icons": true
       }
-    },
-    "lv_newsletter_signup": {
-      "type": "lv-newsletter",
-      "settings": {
-        "heading": "Good beauty. In your inbox.",
-        "description": "New arrivals, beauty finds and offers worth opening."
-      },
-      "disabled": true
     },
     "lv_spotlight_picks": {
       "type": "lv-spotlight-picks",
@@ -63,19 +70,27 @@
         "featured_serum": {
           "type": "pick",
           "settings": {
-            "product": "purito-retinol-retinal-2000-nad-serum-30ml"
+            "product": "purito-retinol-retinal-2000-nad-serum-30ml",
+            "heading": "",
+            "description": "",
+            "link": ""
           }
         },
         "featured_cleanser": {
           "type": "pick",
           "settings": {
-            "product": "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml"
+            "product": "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml",
+            "heading": "",
+            "description": "",
+            "link": ""
           }
         },
         "offer_collection": {
           "type": "pick",
           "settings": {
+            "product": "",
             "heading": "Current offers",
+            "description": "",
             "link": "/collections/lavishta-current-offers"
           }
         }
@@ -86,8 +101,8 @@
         "offer_collection"
       ],
       "settings": {
-        "heading": "Spotlight picks",
-        "trigger": "Spotlight picks",
+        "heading": "Offers",
+        "trigger": "Offers",
         "link": "/collections/lavishta-current-offers",
         "link_label": "Explore offers"
       }
