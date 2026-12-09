@@ -379,6 +379,14 @@ body.lv-purevea main[data-template^='collection']:has(.lv-page-catalog-head--bro
 
 body.lv-purevea .lv-page-catalog-results { min-inline-size: 0; }
 
+body.lv-v6.lv-purevea .lv-page-catalog-results .lv-retail-native-card {
+  --lv-card-media-ratio: 1;
+}
+
+body.lv-v6.lv-purevea .lv-page-catalog-results .lv-retail-native-card .card-gallery .product-media__image {
+  object-fit: contain;
+}
+
 body.lv-purevea .lv-page-catalog-results .lv-page-catalog-shortcuts {
   inline-size: min(var(--lv-catalog-content), calc(100% - 2 * var(--lv-catalog-gutter)));
   max-inline-size: none;
