@@ -36,7 +36,6 @@
     <lv-hero class="lv-hero lv-v6-hero lv-hero--{{ section.settings.layout }}" data-autoplay="{{ section.settings.autoplay }}" data-interval="{{ section.settings.interval | times: 1000 }}"{% if immersive_layout %} data-lv-hero-effect="fade" style="--lv-home-slide-period: {{ section.settings.interval }}s"{% if visible_slides > 1 and request.design_mode == false %} data-lv-defer-hero-art{% endif %}{% endif %} aria-roledescription="{{ 'accessibility.slideshow' | t | escape }}" aria-label="{{ section.settings.accessible_name | escape }}" role="region">
       {% if immersive_layout %}
         <noscript>{% style %}.lv-home-hero--immersive [data-lv-defer-hero-art] .lv-v6-hero-art { content-visibility: visible !important; }{% endstyle %}</noscript>
-        <div class="lv-home-hero__wordmark" aria-hidden="true" data-wordmark="{{ settings.lv_wordmark | default: shop.name | downcase | escape }}"></div>
       {% endif %}
       <div class="lv-hero__track" id="lv-hero-track-{{ section.id }}" data-lv-hero-track>
         {% for block in section.blocks limit: visible_slides %}

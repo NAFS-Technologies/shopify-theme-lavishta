@@ -1,4 +1,3 @@
-.lv-home-hero__wordmark,
 .lv-home-feature,
 .lv-home-hero__thumb,
 .lv-home-hero__progress {
@@ -131,7 +130,7 @@ body.lv-purevea main[data-template='index'] .lv-home-hero--immersive lv-hero[dat
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 500ms ease-in-out, visibility 0ms linear 500ms;
+  transition: opacity 320ms ease, visibility 0ms linear 320ms;
 }
 
 body.lv-purevea main[data-template='index'] .lv-home-hero--immersive lv-hero[data-lv-fade] .lv-v6-slide.is-active {
@@ -208,26 +207,6 @@ body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero
 }
 
 body.lv-purevea main[data-template='index'] .lv-home-hero--immersive img[data-lv-hero-image-failed] { opacity: 0; }
-
-body.lv-purevea .lv-home-hero__wordmark {
-  position: absolute;
-  z-index: 3;
-  inset-block-start: 60px;
-  inset-inline-start: var(--lv-home-hero-inset);
-  display: block;
-  max-inline-size: calc(100% - 2 * var(--lv-home-hero-inset));
-  overflow: hidden;
-  color: #e3fa90;
-  transform: scaleX(1.24);
-  transform-origin: left center;
-  font: 400 clamp(82px, 17.35vw, 250px) / .93 var(--lv-store-font, sans-serif);
-  letter-spacing: -.085em;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-body.lv-purevea .lv-home-hero__wordmark:dir(rtl) { transform-origin: right center; }
-body.lv-purevea .lv-home-hero__wordmark::before { content: attr(data-wordmark); }
 
 body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero-copy {
   z-index: 2;
@@ -774,12 +753,6 @@ body.lv-purevea main[data-template='index'] .lv-trust-strip__list svg {
     padding: 110px 26px 155px;
   }
 
-  body.lv-purevea .lv-home-hero__wordmark {
-    inset-block-start: 55px;
-    font-size: clamp(60px, 23.5vw, 154px);
-    letter-spacing: -.07em;
-  }
-
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero-copy {
     inline-size: 100%;
     max-inline-size: none;
@@ -799,7 +772,6 @@ body.lv-purevea main[data-template='index'] .lv-trust-strip__list svg {
   }
 
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero-controls {
-    --lv-store-reveal-y: 0px;
     inset: calc(var(--lv-home-stage) - 41px) 0 auto;
     justify-content: center;
     min-block-size: 36px;
@@ -818,17 +790,14 @@ body.lv-purevea main[data-template='index'] .lv-trust-strip__list svg {
 
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero-controls .lv-hero__dots button span {
     display: block;
-    inline-size: 24px;
+    inline-size: 8px;
     block-size: 8px;
     border-radius: 99px;
     background: #fff;
-    transform: scaleX(.3333);
-    transition: transform 220ms ease;
   }
 
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive .lv-v6-hero-controls .lv-hero__dots button[aria-pressed='true'] span {
-    background: #fff;
-    transform: scaleX(1);
+    inline-size: 24px;
   }
 
   body.lv-purevea main[data-template='index'] .lv-home-hero--immersive button.lv-hero__pause {

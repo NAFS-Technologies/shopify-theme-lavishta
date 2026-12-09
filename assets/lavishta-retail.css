@@ -662,7 +662,7 @@ body.lv-v6 .lv-retail-card,body.lv-v6 .lv-v6-price-row,body.lv-v6 .lv-retail-car
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  lv-hero[data-lv-slide-changed] .lv-v6-slide.is-active .lv-v6-hero-copy {
+  lv-hero[data-lv-slide-changed]:not([data-lv-fade]) .lv-v6-slide.is-active .lv-v6-hero-copy {
     animation: lv-home-content-in 300ms var(--lv-ease);
   }
 

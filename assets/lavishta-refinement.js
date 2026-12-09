@@ -1,4 +1,4 @@
-import { getIntersectionRoot, getScrollEventTarget, getScrollTop, scrollContainerMediaQuery } from '@theme/scroll-container';
+import { getIntersectionRoot, scrollContainerMediaQuery } from '@theme/scroll-container';
 
 // Pause other videos when a shopper starts playing one. Never autoplay.
 document.addEventListener('play', (event) => {
@@ -150,79 +150,3 @@ function observeStorefrontReveals() {
 if ('IntersectionObserver' in window && document.body.dataset.lvMotion === 'true' && !window.Shopify?.designMode) {
   observeStorefrontReveals();
 }
-
-function moveHomeWordmark() {
-  const wordmark = document.querySelector('.lv-home-hero--immersive .lv-home-hero__wordmark');
-  const header = document.querySelector('#header-component[data-lv-navigation][transparent][sticky="always"]');
-  if (!wordmark || !header) return;
-
-  const compact = window.matchMedia('(max-width: 767px)');
-  const direction = getComputedStyle(wordmark).direction === 'rtl' ? -1 : 1;
-  const style = wordmark.style;
-  const body = document.body;
-  let lastPosition = -1;
-  let frame;
-  let scrollTarget;
-  let desktopTravel = 0;
-
-  function measure() {
-    // Locate the untransformed wordmark start before measuring the distance to the compact logo.
-    const offsetParent = wordmark.offsetParent?.getBoundingClientRect();
-    if (offsetParent) {
-      const edge = direction === 1
-        ? offsetParent.left + wordmark.offsetLeft
-        : window.innerWidth - offsetParent.left - wordmark.offsetLeft - wordmark.offsetWidth;
-      desktopTravel = Math.max(0, window.innerWidth / 2 - edge - wordmark.offsetWidth * .12);
-    }
-    lastPosition = -1;
-    update();
-  }
-
-  function update() {
-    frame = undefined;
-    const enabled = motionEnabled();
-    const handoff = compact.matches ? 175 : 300;
-    const position = enabled ? Math.max(0, Math.min(getScrollTop(), handoff + 35)) : 0;
-    body.toggleAttribute('data-lv-home-logo-motion', enabled);
-    body.toggleAttribute('data-lv-home-logo-morph', enabled && position > 1 && position < handoff);
-    if (position === lastPosition) return;
-    lastPosition = position;
-    if (position < 2) {
-      style.removeProperty('--lv-store-logo-scale');
-      style.removeProperty('--lv-store-logo-x');
-      style.removeProperty('--lv-store-logo-y');
-      style.removeProperty('--lv-store-logo-opacity');
-      return;
-    }
-
-    const factor = compact.matches ? Math.min(position / 190, 1) : Math.min(position / 328, 1);
-    const inset = compact.matches ? Math.min(position * .18, 26) : desktopTravel * factor;
-    const lift = compact.matches
-      ? Math.min(position, 45) * .16 + Math.max(position - 45, 0) * .23
-      : Math.min(position, 50) * .46 + Math.max(Math.min(position, 100) - 50, 0) * .22 + Math.max(position - 100, 0) * .025;
-    style.setProperty('--lv-store-logo-scale', String(1 - factor * (compact.matches ? .474 : .8)));
-    style.setProperty('--lv-store-logo-x', `${inset * direction}px`);
-    style.setProperty('--lv-store-logo-y', `${position - lift}px`);
-    style.setProperty('--lv-store-logo-opacity', position < handoff ? '1' : '0');
-  }
-
-  function schedule() {
-    if (!frame) frame = requestAnimationFrame(update);
-  }
-
-  function bindScroll() {
-    scrollTarget?.removeEventListener('scroll', schedule);
-    scrollTarget = getScrollEventTarget();
-    scrollTarget.addEventListener('scroll', schedule, { passive: true });
-    measure();
-  }
-
-  scrollContainerMediaQuery.addEventListener('change', bindScroll);
-  window.addEventListener('resize', measure, { passive: true });
-  window.addEventListener('pageshow', measure);
-  motionPreference?.addEventListener('change', measure);
-  document.fonts?.ready.then(measure);
-  bindScroll();
-}
-
-if (document.body.dataset.lvMotion === 'true' && !window.Shopify?.designMode) moveHomeWordmark();

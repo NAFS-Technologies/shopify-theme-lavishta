@@ -42,7 +42,7 @@ body.lv-v6 .lv-beauty-pairings__grid{cursor:grab}
 body.lv-v6 .lv-retail-card,body.lv-v6 .lv-v6-price-row,body.lv-v6 .lv-retail-card-action{position:relative}
 @keyframes lv-home-content-in{ from { opacity: .68; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: no-preference){
-lv-hero[data-lv-slide-changed] .lv-v6-slide.is-active .lv-v6-hero-copy{animation:lv-home-content-in 300ms var(--lv-ease);}
+lv-hero[data-lv-slide-changed]:not([data-lv-fade]) .lv-v6-slide.is-active .lv-v6-hero-copy{animation:lv-home-content-in 300ms var(--lv-ease);}
 lv-product-tabs[data-lv-tab-changed] .lv-tab-panel:not([hidden]){animation:lv-home-content-in 220ms var(--lv-ease);}
 }
 body.lv-v6{--lv-display-font: var(--font-body--family, system-ui), sans-serif;--lv-display-ink: #241923;--lv-rosewash: #f4e9ee;--lv-paper: #faf8f8;}
@@ -527,7 +527,6 @@ body.lv-purevea #header-component[data-lv-navigation] .search-action .lv-search-
 body.lv-purevea:not(:has(#search-modal-dialog[open])) #header-component[data-lv-navigation][transparent]:not([data-sticky-state='active'], :has(.lv-nav-disclosure[open])){--lv-nav-gutter: clamp(26px, calc(3.4722vw + 10px), 60px);padding-block-start:10px;}
 body.lv-purevea:not(:has(#search-modal-dialog[open], .lv-search-inline [data-search-open])) #header-component[data-lv-navigation][transparent]:not([data-sticky-state='active'], :has(.lv-nav-disclosure[open])){--lv-header-background: transparent;--lv-nav-ink: var(--lv-store-white);--lv-nav-ink-rgb: 255 255 255;--closed-underlay-height: 0px;box-shadow:none;}
 body.lv-purevea:not(:has(#search-modal-dialog[open], .lv-search-inline [data-search-open])) #header-component[data-lv-navigation][transparent]:not([data-sticky-state='active'], :has(.lv-nav-disclosure[open])) .header__row{--cart-bubble-background: var(--lv-store-white);--cart-bubble-text: var(--lv-store-ink);}
-body.lv-purevea[data-lv-page='index']:not(:has(#search-modal-dialog[open], .lv-search-inline [data-search-open])) #header-component[data-lv-navigation][transparent]:not([data-sticky-state='active'], :has(.lv-nav-disclosure[open])) .header-logo{visibility:hidden;}
 body.lv-purevea[data-lv-page='list-collections']:not(:has(#search-modal-dialog[open], .lv-search-inline [data-search-open])) #header-component[data-lv-navigation][transparent]:not([data-sticky-state='active'], :has(.lv-nav-disclosure[open])){--header-logo-display: none;--header-logo-inverse-display: block;}
 body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navigation] .header-logo__transparent-header-image-container .header-logo__image{mix-blend-mode:normal;}
 @media (min-width: 992px){

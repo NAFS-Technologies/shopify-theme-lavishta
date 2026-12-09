@@ -105,7 +105,7 @@
         "layout": "split",
         "visible_slides": 3,
         "accessible_name": "Discover Lavishta beauty",
-        "autoplay": true,
+        "autoplay": false,
         "interval": 5
       }
     },
@@ -594,18 +594,6 @@
     },
     "lv_video_edit": {
       "type": "lv-vizup-reels",
-      "blocks": {
-        "vizup_videos_videos_block_wYfdwB": {
-          "type": "shopify://apps/vizup-videos/blocks/videos-block/eaecaa7b-ab6b-40ae-8ddf-50daa867f3eb",
-          "settings": {
-            "videoc_widget_id": "Lavishta makeup reels",
-            "custom_css": ""
-          }
-        }
-      },
-      "block_order": [
-        "vizup_videos_videos_block_wYfdwB"
-      ],
       "settings": {
         "heading": "Watch & shop",
         "show_lookbook": true
@@ -889,26 +877,30 @@
         "cosrx": {
           "type": "review",
           "settings": {
-            "product": "cosrx-advanced-snail-96-mucin-power-essence-100ml",
-            "portrait": "shopify://shop_images/0e1bd11b-Snail96Essence_8_1080x_8f13b95d-00a7-4fd1-9efc-74dcb3ab0b39.webp"
+            "portrait": "shopify://shop_images/0e1bd11b-Snail96Essence_8_1080x_8f13b95d-00a7-4fd1-9efc-74dcb3ab0b39.webp",
+            "product": "cosrx-advanced-snail-96-mucin-power-essence-100ml"
           }
         },
         "mac": {
           "type": "review",
           "settings": {
-            "product": "mac-matte-lipstick",
-            "portrait": "shopify://shop_images/903195f3-aa80367a54c85d9f38b4b4ea72998501-jpg.webp"
+            "portrait": "shopify://shop_images/903195f3-aa80367a54c85d9f38b4b4ea72998501-jpg.webp",
+            "product": "mac-matte-lipstick"
           }
         },
         "technic": {
           "type": "review",
           "settings": {
-            "product": "technic-colour-correcting-setting-powder-20g",
-            "portrait": "shopify://shop_images/9e086fc3-technic-colour-correcting-setting-powder.jpg"
+            "portrait": "shopify://shop_images/9e086fc3-technic-colour-correcting-setting-powder.jpg",
+            "product": "technic-colour-correcting-setting-powder-20g"
           }
         }
       },
-      "block_order": ["cosrx", "mac", "technic"],
+      "block_order": [
+        "cosrx",
+        "mac",
+        "technic"
+      ],
       "settings": {
         "heading": "Shop the reviews",
         "autoplay": false
@@ -932,23 +924,16 @@
           }
         }
       },
-      "block_order": ["experience", "quality"],
+      "block_order": [
+        "experience",
+        "quality"
+      ],
       "settings": {
         "heading": "The Lavishta experience"
       }
     },
     "lv_brand_reels": {
       "type": "lv-vizup-reels",
-      "blocks": {
-        "vizup_videos_grid_block_W7Lgim": {
-          "type": "shopify://apps/vizup-videos/blocks/grid-block/eaecaa7b-ab6b-40ae-8ddf-50daa867f3eb",
-          "settings": {
-            "sg_grid_id": "Lavishta behind the scenes",
-            "custom_css": ""
-          }
-        }
-      },
-      "block_order": ["vizup_videos_grid_block_W7Lgim"],
       "settings": {
         "heading": "From Lavishta",
         "show_lookbook": false
@@ -961,8 +946,8 @@
           "type": "quote",
           "settings": {
             "publisher": "Allure",
-            "product": "cosrx-advanced-snail-96-mucin-power-essence-100ml",
             "quote": "surprisingly not tacky after a few seconds",
+            "product": "cosrx-advanced-snail-96-mucin-power-essence-100ml",
             "source": "https://www.allure.com/story/best-korean-essences"
           }
         },
@@ -970,8 +955,8 @@
           "type": "quote",
           "settings": {
             "publisher": "Glamour UK",
-            "product": "beauty-of-joseon-relief-sun-rice-probiotics-spf50-pa",
             "quote": "The lightweight texture absorbs quickly",
+            "product": "beauty-of-joseon-relief-sun-rice-probiotics-spf50-pa",
             "source": "https://www.glamourmagazine.co.uk/article/beauty-of-joseon-sunscreen-review"
           }
         },
@@ -979,13 +964,17 @@
           "type": "quote",
           "settings": {
             "publisher": "NBC Selected",
-            "product": "laneige-lip-sleeping-mask-3-g",
             "quote": "Our testers’ lips were noticeably softer by morning",
+            "product": "laneige-lip-sleeping-mask-3-g",
             "source": "https://www.nbcnews.com/select/shopping/laneige-brand-review-rcna611336"
           }
         }
       },
-      "block_order": ["allure", "glamour", "nbc"],
+      "block_order": [
+        "allure",
+        "glamour",
+        "nbc"
+      ],
       "settings": {
         "heading": "Products in the press",
         "autoplay": false
