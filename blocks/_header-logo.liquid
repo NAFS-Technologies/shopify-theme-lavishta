@@ -1,6 +1,7 @@
 {% liquid
   assign block_settings = block.settings
   assign use_inverse_logo = false
+  assign use_home_wordmark = false
   assign create_white_directory_logo = false
 
   if section.settings.enable_transparent_header_home and template.name == 'index' and section.settings.home_inverse_logo == true
@@ -14,6 +15,10 @@
     if settings.logo_inverse == blank and settings.logo != blank
       assign create_white_directory_logo = true
     endif
+  endif
+
+  if template.name == 'index' and section.settings.enable_transparent_header_home and settings.lv_custom_navigation and use_inverse_logo == false
+    assign use_home_wordmark = true
   endif
 
   if use_inverse_logo
@@ -67,8 +72,8 @@
     {% endif %}
     data-testid="header-logo"
   >
-    {% if settings.logo == blank and settings.lv_wordmark != blank %}
-      <span class="lv-wordmark">{{ settings.lv_wordmark | escape }}</span>
+    {% if use_home_wordmark or settings.logo == blank and settings.lv_wordmark != blank %}
+      <span class="lv-wordmark">{{ escaped_logo_text }}</span>
     {% else %}
     {% render 'image',
       image: settings.logo,
