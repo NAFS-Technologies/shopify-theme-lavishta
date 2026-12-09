@@ -887,6 +887,13 @@ body.lv-purevea main[data-template='index'] .lv-trust-strip__list svg {
   body.lv-purevea main[data-template='index'] > .lv-hero-section + .shopify-section {
     padding-block-start: 16px;
   }
+
+  body.lv-purevea .lv-home-hero--immersive .lv-home-feature__details { gap: 3px; }
+
+  body.lv-purevea .lv-home-hero--immersive :is(.lv-home-feature__name, .lv-home-feature__price) {
+    font-size: .875rem;
+    line-height: 1.25;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
