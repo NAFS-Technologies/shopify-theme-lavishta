@@ -405,7 +405,7 @@ body.lv-purevea .lv-home-feature__media {
   display: block;
   overflow: hidden;
   inline-size: 76px;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1;
   border-radius: 6px;
   background: var(--lv-store-paper);
 }
@@ -566,10 +566,6 @@ body.lv-purevea main[data-template='index'] :is(.lv-home-shelf, .lv-retail-merch
   --lv-home-cards: 4;
   grid-auto-columns: calc((100% + var(--lv-home-rail-gap)) / var(--lv-home-cards) - var(--lv-home-rail-gap));
   gap: var(--lv-home-rail-gap);
-}
-
-body.lv-purevea main[data-template='index'] .lv-home-shelf .lv-retail-card .lv-card__media {
-  aspect-ratio: 3 / 4;
 }
 
 @media (min-width: 990px) {

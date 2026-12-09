@@ -379,14 +379,6 @@ body.lv-purevea main[data-template^='collection']:has(.lv-page-catalog-head--bro
 
 body.lv-purevea .lv-page-catalog-results { min-inline-size: 0; }
 
-body.lv-v6.lv-purevea .lv-page-catalog-results .lv-retail-native-card {
-  --lv-card-media-ratio: 1;
-}
-
-body.lv-v6.lv-purevea .lv-page-catalog-results .lv-retail-native-card .card-gallery .product-media__image {
-  object-fit: contain;
-}
-
 body.lv-purevea .lv-page-catalog-results .lv-page-catalog-shortcuts {
   inline-size: min(var(--lv-catalog-content), calc(100% - 2 * var(--lv-catalog-gutter)));
   max-inline-size: none;
@@ -494,32 +486,6 @@ body.lv-purevea .lv-page-catalog-results #ResultsList .pagination { margin-block
 }
 
 @media (max-width: 749px) {
-  body.lv-v6.lv-purevea .lv-page-catalog-results .lv-retail-native-card {
-    --lv-catalog-card-tools-height: 44px;
-    --lv-catalog-card-tools-gap: 4px;
-  }
-
-  body.lv-v6.lv-purevea .lv-page-catalog-results .lv-retail-native-card .lv-card-gallery-frame > .lv-card-tools {
-    position: static;
-    flex-flow: row wrap;
-    gap: 8px;
-    margin-block-start: var(--lv-catalog-card-tools-gap);
-  }
-
-  body.lv-v6.lv-purevea .lv-page-catalog-results .lv-retail-native-card .lv-card-tools .lv-icon-button {
-    min-block-size: var(--lv-catalog-card-tools-height);
-  }
-
-  body.lv-v6.lv-purevea .lv-page-catalog-results [product-grid-view='default'] .lv-retail-native-card .product-card__content > .lv-v6-native-action {
-    grid-area: auto / 1;
-    place-self: start;
-    margin: 0;
-  }
-
-  body.lv-v6.lv-purevea .lv-page-catalog-results [product-grid-view='default'] .lv-retail-native-card :is(a.lv-v6-native-action, .lv-v6-native-action button.quick-add__button) {
-    border: 1px solid var(--lv-store-line);
-  }
-
   body.lv-v6.lv-purevea .lv-page-catalog-results [product-grid-view='list'] .lv-retail-native-card .product-card__content:has(
     > .lv-card-gallery-frame > .lv-card-tools [data-lv-save]
   ),
@@ -527,7 +493,7 @@ body.lv-purevea .lv-page-catalog-results #ResultsList .pagination { margin-block
     > .lv-card-gallery-frame > .lv-card-tools [data-lv-compare]
   ) {
     min-block-size: calc(
-      var(--lv-list-photo-width) + var(--lv-catalog-card-tools-height) + var(--lv-catalog-card-tools-gap) +
+      var(--lv-list-photo-width) + var(--lv-card-tools-height) + var(--lv-card-tools-gap) +
       var(--padding-block-start, 0px) + var(--padding-block-end, 0px)
     );
   }

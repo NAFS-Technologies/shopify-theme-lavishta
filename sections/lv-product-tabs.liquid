@@ -74,7 +74,9 @@
               {% assign placeholder_count = product_count | at_most: section.settings.product_limit %}
               {% for placeholder in (1..placeholder_count) %}
                 <div class="lv-card lv-retail-card lv-tab-skeleton" data-lv-tab-placeholder aria-hidden="true">
-                  <div class="lv-card__media"></div>
+                  <div class="lv-card-gallery-frame{% if settings.lv_wishlist %} lv-tab-skeleton__media--with-tools{% endif %}">
+                    <div class="lv-card__media"></div>
+                  </div>
                   <div class="lv-card__details"></div>
                 </div>
               {% endfor %}
@@ -111,6 +113,13 @@
   .lv-tab-skeleton .lv-card__details {
     box-sizing: content-box;
     min-block-size: 6rem;
+  }
+
+  @media (max-width: 749px) {
+    .lv-tab-skeleton .lv-card__details { min-block-size: calc(6rem + 24px); }
+    .lv-tab-skeleton__media--with-tools {
+      padding-block-end: calc(var(--lv-card-tools-height, 44px) + var(--lv-card-tools-gap, 4px));
+    }
   }
 
   .lv-tab-skeleton .lv-card__details::before {

@@ -144,10 +144,6 @@ body.lv-v6.lv-purevea .lv-directory-row__products .lv-retail-card :is(.lv-card__
   overflow-wrap: anywhere;
 }
 
-body.lv-v6.lv-purevea .lv-directory-row__products .lv-retail-card:not([data-lv-card-layout='compact']) > .lv-card__media {
-  --lv-card-media-ratio: 7 / 10;
-}
-
 .lv-directory-row > .lv-native-pill {
   margin-block-start: 24px;
 }

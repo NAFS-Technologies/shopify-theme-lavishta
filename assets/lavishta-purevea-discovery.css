@@ -473,7 +473,7 @@ body.lv-purevea :is(.lv-page-bundle-layout, .lv-page-routine-main) .lv-bundle-it
 body.lv-purevea :is(.lv-page-bundle-layout, .lv-page-routine-main) .lv-bundle-item__image {
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1;
   padding: 0;
   background: var(--lv-store-paper);
   object-fit: contain;

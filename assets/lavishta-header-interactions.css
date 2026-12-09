@@ -648,7 +648,7 @@ body.lv-purevea .lv-search-panel .predictive-search-results__card .resource-card
 body.lv-purevea .lv-search-panel .predictive-search-results__card .resource-card__media {
   position: relative;
   inline-size: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1;
   overflow: hidden;
   border-radius: 12px;
   background: var(--lv-store-paper, #f4f1f3);
@@ -689,7 +689,7 @@ body.lv-purevea .lv-search-panel .resource-card__content .compare-at-price { col
 .lv-search-panel .lv-search-card__badge--sold { background: var(--lv-store-hover, #ebe5e8); }
 .lv-search-panel .lv-search-card__shop {
   position: absolute;
-  inset-block-start: calc(100cqw * 4 / 3 - 52px);
+  inset-block-start: calc(100cqw - 52px);
   inset-inline-end: 12px;
   z-index: 3;
   display: grid;
@@ -803,7 +803,17 @@ body.lv-purevea .lv-search-panel .resource-card__content .compare-at-price { col
     scroll-snap-type: inline mandatory;
   }
   .lv-search-panel .predictive-search-results__wrapper-products > li { scroll-snap-align: start; }
-  .lv-search-panel .lv-search-card__shop { opacity: 1; transform: none; pointer-events: auto; }
+  .lv-search-panel .lv-search-card__shop {
+    position: relative;
+    inset: auto;
+    inline-size: 44px;
+    block-size: 44px;
+    margin-block-start: 6px;
+    border: 1px solid var(--lv-store-line);
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
   .lv-search-panel .lv-search-card__badge { inset-block-start: 8px; inset-inline-start: 8px; }
   .lv-search-panel .lv-search-panel__footer-inner,
   .lv-search-panel [data-search-state='results']:has(.predictive-search-results__products) .lv-search-panel__footer-inner { padding: 0 var(--lv-search-gutter) max(10px, env(safe-area-inset-bottom)); }
@@ -863,10 +873,12 @@ body.lv-purevea .lv-search-panel .resource-card__content .compare-at-price { col
   }
 
   .lv-search-panel .lv-search-card__shop {
+    position: absolute;
     inset-block-start: 50%;
     inset-inline-end: 0;
     inline-size: 44px;
     block-size: 44px;
+    margin-block-start: 0;
     border: 1px solid var(--lv-store-line, #e9e3e6);
     translate: 0 -50%;
   }

@@ -584,7 +584,7 @@ body.lv-v6 main[data-template='index'] .lv-product-tabs .lv-tab[aria-selected='t
   color: var(--lv-display-ink, #2c2228);
 }
 body.lv-v6 main[data-template='index'] .lv-tab-panel { grid-column: 1 / -1; min-inline-size: 0; }
-body.lv-v6 main[data-template='index'] .lv-retail-card .lv-card__media { aspect-ratio: 4 / 5; }
+body.lv-v6:not(.lv-purevea) main[data-template='index'] .lv-retail-card .lv-card__media { aspect-ratio: 4 / 5; }
 body.lv-v6 main[data-template='index'] .lv-retail-card .lv-card__details { gap: 5px; padding-block-start: 12px; }
 
 @media (min-width: 750px) {

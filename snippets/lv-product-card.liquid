@@ -29,28 +29,30 @@
     endif
   -%}
   <article class="lv-card lv-retail-card{% unless product.available %} lv-card--sold-out{% endunless %}" data-lv-card-layout="{{ card_layout | escape }}" data-product-handle="{{ product.handle | escape }}">
-    <div class="lv-card__media" data-lv-card-motion="{{ settings.lv_card_rollover_motion | default: 'fade' | escape }}">
-      <a href="{{ product.url }}" class="lv-card__image-link" tabindex="-1" aria-hidden="true">
-        {%- if product.featured_image -%}
-          {{ product.featured_image | image_url: width: 720 | image_tag: class: 'lv-card__image', widths: '180, 280, 360, 480, 560, 720', sizes: card_image_sizes, loading: 'lazy', decoding: 'async', alt: card_image_alt }}
-          {%- if hover_image != blank -%}
-            <picture class="lv-retail-card__rollover" aria-hidden="true">
-              <source media="(hover: hover) and (pointer: fine)" data-srcset="{{ hover_image | image_url: width: 180 }} 180w, {{ hover_image | image_url: width: 280 }} 280w, {{ hover_image | image_url: width: 360 }} 360w, {{ hover_image | image_url: width: 480 }} 480w" sizes="{{ card_image_sizes }}">
-              <img class="lv-card__image lv-card__image--hover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="{{ hover_image.width }}" height="{{ hover_image.height }}" loading="lazy" decoding="async" alt="">
-            </picture>
+    <div class="lv-card-gallery-frame">
+      <div class="lv-card__media" data-lv-card-motion="{{ settings.lv_card_rollover_motion | default: 'fade' | escape }}">
+        <a href="{{ product.url }}" class="lv-card__image-link" tabindex="-1" aria-hidden="true">
+          {%- if product.featured_image -%}
+            {{ product.featured_image | image_url: width: 720 | image_tag: class: 'lv-card__image', widths: '180, 280, 360, 480, 560, 720', sizes: card_image_sizes, loading: 'lazy', decoding: 'async', alt: card_image_alt }}
+            {%- if hover_image != blank -%}
+              <picture class="lv-retail-card__rollover" aria-hidden="true">
+                <source media="(hover: hover) and (pointer: fine)" data-srcset="{{ hover_image | image_url: width: 180 }} 180w, {{ hover_image | image_url: width: 280 }} 280w, {{ hover_image | image_url: width: 360 }} 360w, {{ hover_image | image_url: width: 480 }} 480w" sizes="{{ card_image_sizes }}">
+                <img class="lv-card__image lv-card__image--hover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="{{ hover_image.width }}" height="{{ hover_image.height }}" loading="lazy" decoding="async" alt="">
+              </picture>
+            {%- endif -%}
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag: 'lv-card__placeholder' }}
           {%- endif -%}
-        {%- else -%}
-          {{ 'product-1' | placeholder_svg_tag: 'lv-card__placeholder' }}
-        {%- endif -%}
-      </a>
-      {% if product.featured_image %}{% render 'lv-card-sale-ribbon', product: product %}{% endif %}
-      {% render 'lv-card-badge', product: product, class_name: 'lv-card__badge', sold_class: 'lv-card__badge--unavailable' %}
-      {% if settings.lv_wishlist or settings.lv_compare %}{% render 'lv-product-actions', product: product, mode: 'card' %}{% endif %}
-      {% if settings.lv_quick_view and product.available %}
-        <a class="lv-pv-card-preview" data-lv-quick-view="{{ product.handle | escape }}" href="{{ product.url }}" aria-haspopup="dialog" aria-label="{{ 'lavishta.shopping.quick_view_product' | t: title: product.title | escape_once }}">
-          {% render 'lv-icon', name: 'search' %}
         </a>
-      {% endif %}
+        {% if product.featured_image %}{% render 'lv-card-sale-ribbon', product: product %}{% endif %}
+        {% render 'lv-card-badge', product: product, class_name: 'lv-card__badge', sold_class: 'lv-card__badge--unavailable' %}
+        {% if settings.lv_quick_view and product.available %}
+          <a class="lv-pv-card-preview" data-lv-quick-view="{{ product.handle | escape }}" href="{{ product.url }}" aria-haspopup="dialog" aria-label="{{ 'lavishta.shopping.quick_view_product' | t: title: product.title | escape_once }}">
+            {% render 'lv-icon', name: 'search' %}
+          </a>
+        {% endif %}
+      </div>
+      {% if settings.lv_wishlist or settings.lv_compare %}{% render 'lv-product-actions', product: product, mode: 'card' %}{% endif %}
     </div>
     <div class="lv-card__details">
       {%- capture fixed_shade -%}{% render 'lv-card-shade', product: product %}{%- endcapture -%}
