@@ -45,15 +45,29 @@
   <nav class="lv-sm-scroll" data-lv-sm-scroll aria-label="{{ 'lavishta.navigation.main' | t }}">
     <section id="lv-sm-home" class="lv-sm-panel" data-lv-sm-panel data-lv-sm-root>
       <ul class="lv-sm-list lv-sm-root-links" role="list">
-        {% assign home_label = 'lavishta.navigation.home' | t %}
-        {% assign shop_label = 'lavishta.navigation.shop' | t %}
+        {% assign more_label = 'More ways to shop' %}
+        {% if bn %}{% assign more_label = 'কেনাকাটার আরও উপায়' %}{% endif %}
         {% assign brands_label = 'lavishta.navigation.brands' | t %}
-        {% render 'lv-side-menu-row', title: home_label, url: routes.root_url %}
-        {% render 'lv-side-menu-row', title: shop_label, panel: 'lv-sm-shop' %}
-        {% render 'lv-side-menu-row', title: collections_label, panel: 'lv-sm-collections' %}
+        {% assign offers_label = 'lavishta.navigation.offers' | t %}
+        {% for link in menu.links %}
+          {% if link.links.size > 0 %}
+            {% assign panel_id = 'lv-sm-cat-' | append: forloop.index %}
+            {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, panel: panel_id %}
+            {% if link.object.handle == 'lavishta-hair-body' %}
+              {% for child in link.links %}
+                {% if child.object.handle == 'lavishta-fragrance' %}
+                  {% render 'lv-side-menu-row', link: child, title: child.title, url: child.url, current: child.current %}
+                  {% break %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          {% endif %}
+        {% else %}
+          {% render 'lv-side-menu-row', title: categories_label, panel: 'lv-sm-collections' %}
+        {% endfor %}
         {% render 'lv-side-menu-row', title: brands_label, panel: 'lv-sm-brands' %}
-        {% capture lookbook_link %}{% render 'lv-lookbook-link', class: 'lv-sm-row__control' %}{% endcapture %}
-        {% if lookbook_link != blank %}<li class="lv-sm-row">{{ lookbook_link }}</li>{% endif %}
+        {% if sale_url != blank %}{% render 'lv-side-menu-row', title: offers_label, url: sale_url %}{% endif %}
+        {% render 'lv-side-menu-row', title: more_label, panel: 'lv-sm-shop' %}
       </ul>
     </section>
     <section id="lv-sm-shop" class="lv-sm-panel" data-lv-sm-panel aria-labelledby="lv-sm-shop-title" hidden>

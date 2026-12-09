@@ -43,7 +43,8 @@
             "campaign_product": "",
             "starts_at": "",
             "ends_at": ""
-          }
+          },
+          "disabled": true
         }
       },
       "block_order": [

@@ -1,3 +1,55 @@
+{% if section.settings.layout != 'image_cards' %}
+  {% liquid
+    assign menu = settings.lv_department_menu | default: settings.lv_drawer_menu | default: settings.lv_menu
+    assign brands_page = settings.lv_brands_page
+    assign show_brands_link = false
+    if template.suffix == 'brand' and brands_page != blank
+      assign show_brands_link = true
+    endif
+  %}
+  {% capture shortcuts %}
+    {% for department in menu.links %}
+      {% if department.object.id == collection.id %}
+        {% assign shown = 0 %}
+        {% for link in department.links %}
+          {% if link.type == 'collection_link' and link.object.all_products_count > 0 %}
+            <li><a href="{{ link.url | escape }}">{{ link.title | escape }}</a></li>
+            {% assign shown = shown | plus: 1 %}
+            {% if shown == 5 %}{% break %}{% endif %}
+          {% endif %}
+        {% endfor %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+  {% endcapture %}
+  {% assign shortcuts = shortcuts | strip %}
+  <header class="lv-collection-heading-simple">
+    <div class="lv-collection-heading-simple__title">
+      {% if template.suffix == 'brand' and section.settings.show_collection_image and collection.image != blank %}
+        {{ collection.image | image_url: width: 112 | image_tag: widths: '48, 96, 112', sizes: '48px', alt: '' }}
+      {% endif %}
+      <h1>{{ collection.title | escape }}</h1>
+      {% if show_brands_link %}
+        <a class="lv-text-link" href="{{ brands_page.url }}">{% if request.locale.iso_code == 'bn' %}সব ব্র্যান্ড{% else %}All brands{% endif %}</a>
+      {% endif %}
+    </div>
+    {% if shortcuts != blank %}
+      <nav aria-label="{{ 'lavishta.navigation.category' | t | escape }}">
+        <ul role="list">{{ shortcuts }}</ul>
+      </nav>
+    {% endif %}
+    {% if collection.description != blank %}
+      {% if section.settings.open_description %}
+        <div class="rte lv-collection-heading-simple__description">{{ collection.description }}</div>
+      {% else %}
+        <details class="lv-collection-heading-simple__description">
+          <summary>{% if request.locale.iso_code == 'bn' %}বিস্তারিত{% else %}About this collection{% endif %}</summary>
+          <div class="rte">{{ collection.description }}</div>
+        </details>
+      {% endif %}
+    {% endif %}
+  </header>
+{% else %}
 {% liquid
   assign catalog_image = collection.image
   if section.settings.show_collection_image == false
@@ -198,6 +250,8 @@
   {% endif %}
 </header>
 
+{% endif %}
+
 {% stylesheet %}
   body.lv-purevea .lv-catalog-editorial .lv-catalog-masthead__intro.lv-page-catalog-intro {
     row-gap: 24px;
@@ -395,6 +449,73 @@
     body[data-lv-motion='true'] .lv-catalog-editorial__card a:is(:hover, :focus-visible) img { transform: scale(1.045); }
   }
 {% endstylesheet %}
+
+{% style %}
+  .lv-collection-heading-simple {
+    width: min(var(--lv-purevea-content, 1340px), calc(100% - 2 * var(--lv-purevea-gutter, 16px)));
+    margin-inline: auto;
+    padding-block: 12px 16px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .lv-collection-heading-simple__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+  }
+
+  .lv-collection-heading-simple h1 {
+    margin: 0;
+    font: 650 clamp(1.85rem, 3.2vw, 2.65rem) / 1.15 var(--lv-store-display, system-ui);
+    letter-spacing: -.04em;
+    overflow-wrap: anywhere;
+  }
+
+  .lv-collection-heading-simple__title img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+  }
+
+  .lv-collection-heading-simple nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .lv-collection-heading-simple nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 14px;
+    color: inherit;
+    font-size: .875rem;
+    text-decoration: none;
+    border: 1px solid var(--lv-store-line, #e8e4e6);
+    border-radius: 999px;
+  }
+
+  .lv-collection-heading-simple nav a:is(:hover, :focus-visible) {
+    background: var(--lv-store-tint, #f9eff3);
+  }
+
+  .lv-collection-heading-simple__description {
+    max-inline-size: 65ch;
+    color: var(--lv-store-muted, #5d5258);
+    font-size: .875rem;
+  }
+
+  .lv-collection-heading-simple__description summary {
+    min-height: 44px;
+    align-content: center;
+    cursor: pointer;
+  }
+{% endstyle %}
 
 {% schema %}
 {

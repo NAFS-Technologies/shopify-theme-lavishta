@@ -1,127 +1,127 @@
 {% doc %}
-  Desktop storefront navigation with a grouped Shop menu and merchant collection imagery.
+  Department links use the store's assigned navigation. Secondary links share one disclosure.
 {% enddoc %}
 {% liquid
-  assign navigation = settings.lv_department_menu | default: settings.lv_drawer_menu | default: settings.lv_menu
-  assign quick_links = settings.lv_drawer_shortcuts.links
-  assign quick_urls = quick_links | map: 'url'
-  assign navigation_urls = navigation.links | map: 'url'
-  assign sale_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url
-  assign concern_links = settings.lv_drawer_concerns.links
-  assign categories = 'Skincare,Makeup,Hair care,Body care,Fragrance,Beauty tools' | split: ','
-  assign concern_terms = 'Dull skin,Dark spots,Acne,Dryness' | split: ','
-  assign categories_label = 'Categories'
-  assign concern_label = 'Shop by concern'
+  assign merchant_menu = settings.lv_department_menu | default: settings.lv_drawer_menu | default: settings.lv_menu
+  assign more_label = 'More'
+  assign category_label = 'Categories'
   if request.locale.iso_code == 'bn'
-    assign categories_label = 'বিভাগসমূহ'
-    assign concern_label = 'ত্বকের সমস্যা'
+    assign more_label = 'আরও'
+    assign category_label = 'বিভাগসমূহ'
   endif
+  assign primary_handles = 'lavishta-skincare,lavishta-makeup,lavishta-hair-body,lavishta-fragrance' | split: ','
+  assign departments = merchant_menu.links | where: 'type', 'collection_link'
+  assign brands_url = settings.lv_brands_page.url
+  assign offers_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url
 %}
-{%- capture department_items -%}
-  {%- for link in navigation.links -%}
-    {%- unless link.type == 'collection_link' or link.links.size > 0 -%}
-      {%- continue -%}
-    {%- endunless -%}
-    {%- unless link.links.size > 0 -%}
-      {%- if quick_urls contains link.url or link.url == routes.all_products_collection_url -%}
-        {%- continue -%}
-      {%- endif -%}
-    {%- endunless -%}
-    {%- render 'lv-mega-menu-item', link: link -%}
-  {%- endfor -%}
-{%- endcapture -%}
-{%- capture shop_tiles -%}{%- render 'lv-mega-menu-features', menu: navigation, limit: 2, with_campaign: true -%}{%- endcapture -%}
-{%- capture collection_tiles -%}{%- render 'lv-mega-menu-features', menu: navigation, limit: 3 -%}{%- endcapture -%}
-<ul class="lv-nav-list lv-nav-list--desktop" role="list">
-  <li><a href="{{ routes.root_url }}"{% if template.name == 'index' %} aria-current="page"{% endif %}>{{ 'lavishta.navigation.home' | t }}</a></li>
+<ul class="lv-nav-list lv-nav-list--desktop lv-department-nav" role="list">
+  {% for handle in primary_handles %}
+    {% for department in departments %}
+      {% if department.object.handle == handle %}
+        <li><a href="{{ department.url | escape }}"{% if department.current %} aria-current="page"{% endif %}>{{ department.title | escape }}</a></li>
+        {% break %}
+      {% endif %}
+      {% if handle == 'lavishta-fragrance' and department.object.handle == 'lavishta-hair-body' %}
+        {% for child in department.links %}
+          {% if child.object.handle == handle %}
+            <li><a href="{{ child.url | escape }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a></li>
+            {% break %}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+  {% if brands_url != blank %}
+    <li><a href="{{ brands_url | escape }}"{% if request.page_type == 'page' and page.handle == settings.lv_brands_page.handle %} aria-current="page"{% endif %}>{{ 'lavishta.navigation.brands' | t }}</a></li>
+  {% endif %}
+  {% if offers_url != blank %}
+    <li><a href="{{ offers_url | escape }}"{% if request.page_type == 'page' and page.handle == settings.lv_offers_page.handle %} aria-current="page"{% endif %}>{{ 'lavishta.navigation.offers' | t }}</a></li>
+  {% endif %}
   <li>
     <details class="lv-nav-disclosure">
-      <summary>
-        {{ 'lavishta.navigation.shop' | t }}
-        {% render 'lv-icon', name: 'chevron' %}
-      </summary>
+      <summary>{{ more_label }} {% render 'lv-icon', name: 'chevron' %}</summary>
       <div class="lv-mega-panel">
-        <div class="lv-mega-shell lv-mega-shop{% if shop_tiles != blank %} lv-mega-shop--featured{% endif %}">
+        <div class="lv-mega-shell lv-mega-shop">
           <div class="lv-mega-index">
             <ul class="lv-mega-entry lv-mega-quick" role="list">
               <li><a class="lv-mega-start" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a></li>
-              {% for link in quick_links %}
-                {% if link.url != routes.all_products_collection_url or link.links.size > 0 %}
+              {% for link in merchant_menu.links %}
+                {% unless link.links.size > 0 or link.url == brands_url or link.url == offers_url or link.url == routes.all_products_collection_url %}
                   {% render 'lv-mega-menu-item', link: link %}
-                {% endif %}
-              {% else %}
-                <li><a href="{{ routes.all_products_collection_url }}?sort_by=best-selling">{{ 'lavishta.navigation.bestsellers' | t }}</a></li>
-                <li><a href="{{ routes.all_products_collection_url }}?sort_by=created-descending">{{ 'lavishta.navigation.new' | t }}</a></li>
-              {% endfor %}
-              {%- for link in navigation.links -%}
-                {%- if link.type == 'collection_link' or link.links.size > 0 or quick_urls contains link.url or link.url == routes.all_products_collection_url -%}
-                  {%- continue -%}
-                {%- endif -%}
-                {%- render 'lv-mega-menu-item', link: link -%}
-              {%- endfor -%}
-              {% if sale_url != blank and sale_url != routes.all_products_collection_url %}
-                {% unless quick_urls contains sale_url or navigation_urls contains sale_url %}
-                  <li><a href="{{ sale_url | escape }}">{{ 'lavishta.navigation.offers' | t }}</a></li>
                 {% endunless %}
-              {% endif %}
+              {% endfor %}
+              <li><a href="{{ routes.collections_url }}">{{ 'accessibility.link_to_collections' | t }}</a></li>
+              {% capture lookbook %}{% render 'lv-lookbook-link' %}{% endcapture %}
+              {% if lookbook != blank %}<li>{{ lookbook }}</li>{% endif %}
             </ul>
             <div class="lv-mega-column">
-              <p class="lv-mega-title">{{ categories_label | escape }}</p>
+              <p class="lv-mega-title">{{ category_label }}</p>
               <ul role="list">
-                {% if department_items != blank %}{{ department_items }}
-                {% else %}
-                  {% for category in categories %}<li><a href="{{ routes.search_url }}?type=product&amp;q={{ category | url_encode }}">{{ category | escape }}</a></li>{% endfor %}
-                {% endif %}
-              </ul>
-            </div>
-            <div class="lv-mega-column">
-              <p class="lv-mega-title">{{ concern_label | escape }}</p>
-              <ul role="list">
-                {% for link in concern_links %}{% render 'lv-mega-menu-item', link: link %}
-                {% else %}
-                  {% for concern in concern_terms %}<li><a href="{{ routes.search_url }}?type=product&amp;q={{ concern | url_encode }}">{{ concern | escape }}</a></li>{% endfor %}
+                {% for link in merchant_menu.links %}
+                  {% if link.links.size > 0 %}{% render 'lv-mega-menu-item', link: link %}{% endif %}
                 {% endfor %}
               </ul>
             </div>
           </div>
-          {% if shop_tiles != blank %}<div class="lv-mega-features">{{ shop_tiles }}</div>{% endif %}
         </div>
       </div>
     </details>
   </li>
-  <li>
-    {% if collection_tiles != blank %}
-      <details class="lv-nav-disclosure">
-        <summary>{{ 'content.search_results_resource_collections' | t }} {% render 'lv-icon', name: 'chevron' %}</summary>
-        <div class="lv-mega-panel">
-          <div class="lv-mega-shell lv-mega-collections">
-            <div class="lv-mega-features lv-mega-features--collections">{{ collection_tiles }}</div>
-            <a class="lv-mega-collections-all" href="{{ routes.collections_url }}">{{ 'accessibility.link_to_collections' | t }} {% render 'lv-icon', name: 'arrow' %}</a>
-          </div>
-        </div>
-      </details>
-    {% else %}
-      <a href="{{ routes.collections_url }}">{{ 'content.search_results_resource_collections' | t }}</a>
-    {% endif %}
-  </li>
-  <li>
-    {% if settings.lv_brands_page != blank %}
-      <a href="{{ settings.lv_brands_page.url | escape }}"{% if request.page_type == 'page' and page.handle == settings.lv_brands_page.handle %} aria-current="page"{% endif %}>{{ 'lavishta.navigation.brands' | t }}</a>
-    {% else %}
-      <details class="lv-nav-disclosure">
-        <summary>{{ 'lavishta.navigation.brands' | t }} {% render 'lv-icon', name: 'chevron' %}</summary>
-        <div class="lv-mega-panel lv-mega-brands">
-          <ul class="lv-mega-shell lv-mega-brand-list" role="list">
-            {% for vendor in shop.vendors limit: 24 %}
-              <li>{{ vendor | link_to_vendor }}</li>
-            {% else %}
-              <li><a href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a></li>
-            {% endfor %}
-          </ul>
-        </div>
-      </details>
-    {% endif %}
-  </li>
-  {% capture lookbook_link %}{% render 'lv-lookbook-link' %}{% endcapture %}
-  {% if lookbook_link != blank %}<li>{{ lookbook_link }}</li>{% endif %}
 </ul>
+
+{% style %}
+  body.lv-purevea #header-component[data-lv-navigation] .header__row--top > .header__columns:has(.lv-department-nav) {
+    grid-template-rows: minmax(64px, auto) auto;
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation] .header__columns:has(.lv-department-nav) .header__column--left {
+    display: contents;
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation] .lv-desktop-navigation:has(.lv-department-nav) {
+    grid-area: departments;
+    display: flex !important;
+    justify-content: center;
+    min-width: 0;
+    width: 100%;
+    box-shadow: inset 0 1px var(--lv-store-line, #e8e4e6);
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav {
+    margin: 0;
+    padding: 0 16px;
+    gap: clamp(15px, 2vw, 28px);
+    white-space: nowrap;
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li > a {
+    min-height: 44px;
+    align-content: center;
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav .lv-mega-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 992px) and (hover: hover) {
+    body.lv-purevea #header-component[data-lv-navigation]:not([data-menu-style='drawer']) .header__row--top > .header__columns:has(.lv-department-nav) {
+      grid-template-areas: 'left center right' 'departments departments departments';
+    }
+  }
+
+  @media (max-width: 991px), (hover: none) {
+    body.lv-purevea #header-component[data-lv-navigation] .header__row--top > .header__columns:has(.lv-department-nav) {
+      grid-template-areas: 'menu logo search actions' 'departments departments departments departments';
+    }
+
+    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav {
+      justify-content: start;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li:has(> details) {
+      display: none;
+    }
+  }
+{% endstyle %}
