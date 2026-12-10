@@ -117,7 +117,7 @@
           "type": "category",
           "settings": {
             "label": "K-Beauty",
-            "link": "#shop-k-beauty",
+            "link": "shopify://collections/k-beauty-edit",
             "icon": "k-beauty",
             "tone": "lilac"
           }
@@ -936,7 +936,7 @@
             "heading": "K-beauty edit",
             "description": "Cleansers, toners and SPF.",
             "cta": "Shop K-beauty",
-            "link": "#shop-k-beauty",
+            "link": "shopify://collections/k-beauty-edit",
             "palette": "lilac",
             "lead": "anua-heartleaf-pore-control-cleansing-oil",
             "lead_image": 1,
@@ -953,7 +953,7 @@
             "heading": "Makeup edit",
             "description": "Lip color, blush and palettes.",
             "cta": "Shop makeup",
-            "link": "#makeup-picks",
+            "link": "shopify://collections/makeup",
             "palette": "rose",
             "lead": "mac-matte-lipstick",
             "lead_image": 1,
