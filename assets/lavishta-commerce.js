@@ -636,6 +636,11 @@ async function openQuickView(trigger, dialog) {
     if (revision !== quickRevision || !dialog.open) return;
     const content = fragment.querySelector('template[data-lv-quick-content]');
     if (!content) throw new Error(copy("Preview unavailable.","প্রিভিউ পাওয়া যাচ্ছে না।"));
+    const quickOptions = content.content.querySelector('lv-quick-options');
+    if (quickOptions instanceof HTMLElement) {
+      await import('./lavishta-quick-options.js').then(module => module.prepareQuickOptions(quickOptions.dataset.stylesheet)).catch(() => {});
+      if (revision !== quickRevision || !dialog.open) return;
+    }
     body.replaceChildren(uniqueClone(content.content));
     status.textContent = '';
     body.scrollTop = 0;
@@ -777,7 +782,7 @@ document.addEventListener('submit', async (event) => {
   const originalText = button?.textContent;
   const data = new FormData(form);
   const quickControls = form.closest('#lv-quick-view-dialog')
-    ? form.querySelectorAll(':is([data-lv-quick-variant], [data-lv-quick-choice], input[name="quantity"]):enabled')
+    ? form.querySelectorAll(':is([data-lv-quick-variant], [data-lv-quick-choice], [data-lv-picker-toggle], [data-lv-picker-search], [data-lv-picker-choice], input[name="quantity"]):enabled')
     : [];
   form.setAttribute('aria-busy', 'true');
   quickControls.forEach(control => { control.disabled = true; });

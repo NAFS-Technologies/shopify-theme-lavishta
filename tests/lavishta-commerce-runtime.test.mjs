@@ -32,6 +32,7 @@ async function mount(markup = '', options = {}) {
   source = source.replace("'./lavishta-commerce-model.js'", JSON.stringify(modelURL));
   source = source.replace("'./lavishta-premium-model.js'", JSON.stringify(new URL('../assets/lavishta-premium-model.js', import.meta.url).href));
   source = source.replace("'./lavishta-fragment-cache.js'", JSON.stringify(new URL('../assets/lavishta-fragment-cache.js', import.meta.url).href));
+  source = source.replace("'./lavishta-quick-options.js'", JSON.stringify(new URL('../assets/lavishta-quick-options.js', import.meta.url).href));
   // Keep the actual runtime and model. Only Horizon's shared scroll owner dependency is isolated.
   const utilityURL = `data:text/javascript,${encodeURIComponent('export const lockScroll = owner => globalThis.__lvLocks.add(owner); export const unlockScroll = owner => globalThis.__lvLocks.delete(owner);')}`;
   source = source.replace("'@theme/utilities'", JSON.stringify(utilityURL));
@@ -407,6 +408,56 @@ test('quick view preserves valid quantities and locks the chosen variant while a
     shade.click();
     assert.equal(error.hidden, true);
     assert.equal(quantity.value, '4');
+  } finally { await page.dispose(); }
+});
+
+test('large Quick View picker filters labels and codes, skips sold-out options and closes independently', async () => {
+  const fragment = quickFragment.replace('<select id="variant"', '<lv-quick-options class="lv-quick-picker"><select id="variant"')
+    .replace('>Small</option>', '>GC42 Fair</option>')
+    .replace('>Large</option>', '>GC43 Tawny</option>')
+    .replace('>Unavailable</option>', '>GC44 Ivory — Sold out</option>')
+    .replace('</select>', `</select>
+      <button type="button" data-lv-picker-toggle aria-expanded="false"><span data-lv-picker-value>GC42 Fair</span></button>
+      <div data-lv-picker-panel hidden><input type="search" data-lv-picker-search>
+        <div data-lv-picker-results></div><p class="lv-quick-picker__empty" hidden>No results found</p>
+      </div>
+    </lv-quick-options>`);
+  const page = await mount(quickMarkup, { fetch: async () => ({ ok: true, text: async () => fragment }) });
+  try {
+    page.document.querySelector('[data-lv-quick-view]').click();
+    await tick();
+    const dialog = page.document.querySelector('dialog');
+    const picker = dialog.querySelector('lv-quick-options');
+    const toggle = picker.querySelector('[data-lv-picker-toggle]');
+    const panel = picker.querySelector('[data-lv-picker-panel]');
+    const search = panel.querySelector('[data-lv-picker-search]');
+    const setSearch = value => {
+      search.value = value;
+      search.dispatchEvent(new page.window.Event('input', { bubbles: true }));
+    };
+    const key = name => search.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+
+    toggle.click();
+    assert.equal(panel.hidden, false);
+    assert.equal(page.document.activeElement, search);
+    setSearch('ivory');
+    const soldOut = panel.querySelector('[data-lv-picker-choice]:not([hidden])');
+    assert.equal(soldOut.disabled, true);
+    assert.equal(key('Enter'), false);
+    assert.equal(picker.querySelector('select').value, '42');
+    setSearch('no match');
+    assert.equal(panel.querySelector('.lv-quick-picker__empty').hidden, false);
+    key('Escape');
+    assert.equal(panel.hidden, true);
+    assert.equal(dialog.open, true);
+    assert.equal(page.document.activeElement, toggle);
+    toggle.click();
+    setSearch('tawny gc43');
+    key('Enter');
+    assert.equal(picker.querySelector('select').value, '43');
+    assert.equal(toggle.textContent.trim(), 'GC43 Tawny');
+    assert.equal(dialog.querySelector('[data-lv-quick-price]').textContent, '250');
+    assert.equal(toggle.getAttribute('aria-expanded'), 'false');
   } finally { await page.dispose(); }
 });
 

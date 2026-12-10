@@ -831,7 +831,8 @@ body.lv-purevea .lv-quick-view-dialog .lv-quick-shades{display:grid;grid-templat
 body.lv-purevea .lv-quick-view-dialog .lv-quick-shades button{display:inline-flex;text-align:start;justify-content:flex-start;min-inline-size:0;max-inline-size:100%;gap:6px;padding:5px 8px;border-radius:999px;line-height:1.25;overflow-wrap:anywhere;}
 body.lv-purevea .lv-quick-view-dialog .lv-quick-shades button[aria-label]:disabled{border-style:dashed;text-decoration:line-through;}
 body.lv-purevea .lv-quick-view-dialog .lv-quick-shades img{flex:none;inline-size:24px;block-size:24px;border-radius:50%;}
-body.lv-purevea .lv-quick-view-dialog .lv-quick-form :is(select, input){min-block-size:48px;border-color:var(--lv-store-control-line);border-radius:999px;background:var(--lv-store-white);}
+body.lv-purevea .lv-quick-picker:not(:defined) .lv-quick-picker__enhancement{display:none;}
+body.lv-purevea .lv-quick-view-dialog .lv-quick-form :is(select, input:not([data-lv-picker-search])){min-block-size:48px;border-color:var(--lv-store-control-line);border-radius:999px;background:var(--lv-store-white);}
 body.lv-purevea .lv-quick-view-dialog .lv-quick-form__purchase{display:grid;grid-template-columns:minmax(72px, 100px) minmax(0, 1fr);align-items:end;gap:12px;}
 body.lv-purevea .lv-quick-view-dialog .lv-quick-form__quantity{display:grid;gap:6px;}
 @media (max-width: 749px){

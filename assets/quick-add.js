@@ -183,6 +183,10 @@ export class QuickAddComponent extends Component {
       // the current route. Upgrade them before exposing the first purchase tap.
       const { prepareOptionalComponents } = await import('./lavishta-component-loader.js');
       await prepareOptionalComponents(productGrid);
+      const quickOptions = productGrid.querySelector('lv-quick-options');
+      if (quickOptions instanceof HTMLElement) {
+        await import('./lavishta-quick-options.js').then(module => module.prepareQuickOptions(quickOptions.dataset.stylesheet)).catch(() => {});
+      }
       if (!dialogComponent.isCurrent(request)) return;
       const freshContent = /** @type {Element} */ (productGrid.cloneNode(true));
       this.updateQuickAddModal(freshContent);

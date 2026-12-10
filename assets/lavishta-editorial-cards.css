@@ -1111,7 +1111,9 @@ body.lv-purevea .lv-quick-view-dialog .lv-quick-shades img {
   border-radius: 50%;
 }
 
-body.lv-purevea .lv-quick-view-dialog .lv-quick-form :is(select, input) {
+body.lv-purevea .lv-quick-picker:not(:defined) .lv-quick-picker__enhancement { display: none; }
+
+body.lv-purevea .lv-quick-view-dialog .lv-quick-form :is(select, input:not([data-lv-picker-search])) {
   min-block-size: 48px;
   border-color: var(--lv-store-control-line);
   border-radius: 999px;
