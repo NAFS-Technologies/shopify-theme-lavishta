@@ -65,13 +65,21 @@ export class CartItemsComponent extends createViewEventElement(Component) {
     return Array.from(CartItemsComponent.#pendingQuantityUpdates);
   }
 
-  #debouncedOnChange = debounce(
-    /** @param {Event} event */
-    (event) => {
-      if (event instanceof QuantitySelectorUpdateEvent) this.#onQuantityChange(event);
-    },
-    300
-  );
+  /** @type {Map<EventTarget, QuantitySelectorUpdateEvent>} */
+  #queuedQuantityChanges = new Map();
+
+  #saveQuantityChanges = debounce(() => {
+    const changes = [...this.#queuedQuantityChanges.values()];
+    this.#queuedQuantityChanges.clear();
+    for (const change of changes) this.#onQuantityChange(change);
+  }, 300);
+
+  /** @param {Event} event */
+  #queueQuantityChange = (event) => {
+    if (!(event instanceof QuantitySelectorUpdateEvent) || !(event.target instanceof Node) || !this.contains(event.target)) return;
+    this.#queuedQuantityChanges.set(event.target, event);
+    this.#saveQuantityChanges();
+  };
   /** @type {Promise<any> | null} */
   #pendingCartFetch = null;
 
@@ -162,7 +170,7 @@ export class CartItemsComponent extends createViewEventElement(Component) {
     super.connectedCallback();
 
     document.addEventListener(StandardEvents.cartLinesUpdate, this.#handleCartUpdate);
-    document.addEventListener(ThemeEvents.quantitySelectorUpdate, this.#debouncedOnChange);
+    document.addEventListener(ThemeEvents.quantitySelectorUpdate, this.#queueQuantityChange);
     document.addEventListener(StandardEvents.cartDiscountUpdate, this.#handleDiscountUpdate);
     document.addEventListener(StandardEvents.cartNoteUpdate, this.#handleNoteUpdate);
     window.addEventListener('pageshow', this.#handlePageShow);
@@ -172,7 +180,7 @@ export class CartItemsComponent extends createViewEventElement(Component) {
     super.disconnectedCallback();
 
     document.removeEventListener(StandardEvents.cartLinesUpdate, this.#handleCartUpdate);
-    document.removeEventListener(ThemeEvents.quantitySelectorUpdate, this.#debouncedOnChange);
+    document.removeEventListener(ThemeEvents.quantitySelectorUpdate, this.#queueQuantityChange);
     document.removeEventListener(StandardEvents.cartDiscountUpdate, this.#handleDiscountUpdate);
     document.removeEventListener(StandardEvents.cartNoteUpdate, this.#handleNoteUpdate);
     window.removeEventListener('pageshow', this.#handlePageShow);
@@ -623,7 +631,7 @@ export class CartItemsComponent extends createViewEventElement(Component) {
 
   /** Releases a queued quantity edit before a dependent cart change. */
   flushQuantityChanges() {
-    this.#debouncedOnChange.flush();
+    this.#saveQuantityChanges.flush();
   }
 
   /**
