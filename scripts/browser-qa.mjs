@@ -1490,8 +1490,11 @@ try{
   await page.locator('.lv-finder__fields select').first().waitFor();
   assert.equal((await collection.boundingBox()).y,before);
  });
- await interaction('Collection directory carousel controls keep their reserved space',async()=>{
+ await interaction('Collection directory shows categories first and preserves optional carousel controls',async()=>{
   await open('list-collections',390,844);
+  assert.equal(await page.locator('lv-catalog-carousel').count(),0);
+  assert.ok(await page.locator('.lv-directory-finder .lv-directory-category').count() > 0);
+  await open('list-collections-carousel',390,844);
   const position=page.locator('lv-catalog-carousel [data-lv-catalog-position]');
   await position.waitFor();
   const railHeight=()=>position.evaluate(el=>el.closest('lv-catalog-carousel').getBoundingClientRect().height);

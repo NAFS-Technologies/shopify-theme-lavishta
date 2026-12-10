@@ -141,7 +141,7 @@
         "enable_transparent_header_collection": false,
         "collection_inverse_logo": false,
         "text_color_transparent_collection": "",
-        "enable_transparent_header_directory": true
+        "enable_transparent_header_directory": false
       }
     }
   },

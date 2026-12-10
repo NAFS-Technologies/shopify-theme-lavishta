@@ -1,5 +1,6 @@
 {% assign directory_cards = false %}
-{% if request.page_type == 'page' and template.suffix == 'offers' %}{% assign directory_cards = true %}{% endif %}
+{% assign directory_templates = 'offers,campaign' | split: ',' %}
+{% if request.page_type == 'page' and directory_templates contains template.suffix %}{% assign directory_cards = true %}{% endif %}
 {% assign configured_count = 0 %}
 {% assign always_visible = 0 %}
 {% for block in section.blocks %}
@@ -18,7 +19,12 @@
           <article class="lv-promo-tile {% if browse_card %}lv-promo-browse-card{% else %}lv-v6-edit lv-v6-tone--{{ block.settings.tone }}{% endif %}" data-lv-promo-tile data-lv-promo-start="{{ block.settings.starts_at | escape }}" data-lv-promo-end="{{ block.settings.ends_at | escape }}" {% if request.design_mode == false %}{% if block.settings.starts_at != blank or block.settings.ends_at != blank %}hidden{% endif %}{% endif %} {{ block.shopify_attributes }}>
             {% if browse_card %}
               {% assign title = block.settings.title | default: block.settings.collection.title | default: block.settings.button %}
-              {% assign art = block.settings.collection.metafields.custom.lavishta_collection_artwork.value.image.value | default: art %}
+              {% assign collection_artwork = block.settings.collection.metafields.custom.lavishta_collection_artwork.value.image.value %}
+              {% if template.suffix == 'campaign' %}
+                {% assign art = block.settings.image | default: collection_artwork | default: art %}
+              {% else %}
+                {% assign art = collection_artwork | default: art %}
+              {% endif %}
               <a class="lv-promo-browse-card__link" href="{{ target | escape }}">
                 {% if art != blank %}
                   {{ art | image_url: width: 900 | image_tag: loading: 'lazy', widths: '160, 240, 360, 440, 540, 720, 900', sizes: 'auto, (min-width: 1440px) 440px, (min-width: 990px) 32vw, 48vw', class: 'lv-promo-browse-card__image', alt: '' }}
@@ -43,19 +49,21 @@
 {% stylesheet %}
   body.lv-purevea .lv-promo-grid-section .lv-promo-grid--browse {
     display: grid;
+    grid-template-columns: repeat(var(--lv-grid-columns, 3), minmax(0, 1fr));
     gap: clamp(10px, 1.4vw, 20px);
   }
 
-  body.lv-purevea .lv-promo-grid--browse .lv-promo-browse-card {
+  body.lv-purevea .lv-promo-grid-section .lv-promo-grid--browse .lv-promo-browse-card {
     display: flex;
     flex-direction: column;
+    padding: 0;
     overflow: hidden;
     border: 1px solid var(--lv-store-line);
     border-radius: var(--lv-purevea-radius);
     background: var(--lv-store-white, #fff);
   }
 
-  body.lv-purevea .lv-promo-grid--browse .lv-promo-browse-card[hidden] { display: none; }
+  body.lv-purevea .lv-promo-grid-section .lv-promo-grid--browse .lv-promo-browse-card[hidden] { display: none; }
 
   body.lv-purevea .lv-promo-grid--browse .lv-promo-browse-card__link {
     display: flex;

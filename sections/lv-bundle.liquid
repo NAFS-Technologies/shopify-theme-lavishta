@@ -1,11 +1,12 @@
 {%- liquid
   assign bundle_products = section.settings.products
+  assign bundle_section_key = section.id | split: '__' | last
   if bundle_products == blank and product != blank
     assign bundle_products = product.metafields.lavishta.related_products.value
   endif
 -%}
 {%- if bundle_products != blank or request.design_mode -%}
-  <div class="lv-container lv-section{% if template.name == 'page' %} lv-page-bundle{% endif %}">
+  <div{% if template.suffix == 'beauty-sets' and bundle_section_key == 'set' %} id="build-beauty-set" tabindex="-1"{% endif %} class="lv-container lv-section{% if template.name == 'page' %} lv-page-bundle{% endif %}">
     <header class="lv-section-heading"><div>{% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}<h2 class="lv-heading">{{ section.settings.heading | escape }}</h2></div></header>
     {% if section.settings.description != blank %}<p class="lv-list-note">{{ section.settings.description | escape }}</p>{% endif %}
     {%- if bundle_products != blank -%}
@@ -27,6 +28,16 @@
     {%- endif -%}
   </div>
 {%- endif -%}
+{% stylesheet %}
+  body.lv-purevea main[data-template='page.beauty-sets'] #build-beauty-set {
+    scroll-margin-block-start: calc(var(--header-height, 88px) + 16px);
+  }
+
+  body.lv-purevea main[data-template='page.beauty-sets'] .lv-page-bundle-layout .lv-bundle-footer {
+    border: 1px solid var(--lv-store-line);
+    background: var(--lv-purevea-wash);
+  }
+{% endstylesheet %}
 {% schema %}
 {
   "name":"Lavishta curated set","tag":"section",

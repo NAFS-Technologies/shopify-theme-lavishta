@@ -204,7 +204,7 @@
         "icons_style": "arrow",
         "icons_shape": "none",
         "section_width": "page-width",
-        "gap": 86,
+        "gap": 64,
         "background_color": "",
         "banner_image": "shopify://shop_images/lavishta-homepage-hero.jpg",
         "banner_mobile_image": "shopify://shop_images/lavishta-hero-mobile.webp",
@@ -228,8 +228,8 @@
         "directory_category_image_4": "shopify://shop_images/782c551c-Rosemary-Pdrn-Scalp-Serum-100ml-100ml.jpg",
         "directory_category_image_5": "shopify://shop_images/3ed18a94-Vanilla-Screnade-Body-Shower-Gel-400ml-400ml.jpg",
         "directory_category_image_6": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
-        "finder_image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
-        "show_category_rail": true,
+        "finder_image": "",
+        "show_category_rail": false,
         "padding-block-start": 0,
         "padding-block-end": 48
       }

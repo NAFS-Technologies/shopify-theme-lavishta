@@ -12,7 +12,8 @@
     "intro": {
       "type": "lv-discovery-intro",
       "settings": {
-        "heading": "Build your beauty set"
+        "heading": "Build your beauty set",
+        "description": "Mix and match skincare, makeup, and hair care in one set."
       }
     },
     "set": {

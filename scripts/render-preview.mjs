@@ -549,6 +549,18 @@ const standardPage = {
   content: '<p>QA page content and service information.</p><h2>More information</h2><p>Sample content for the standard page template.</p>'
     + `<p><a href="/preview/policy.html">https://lavishta.example/policies/${'long-merchant-document-reference'.replaceAll('-', '').repeat(4)}</a></p>`,
 };
+const directoryContext = nativeContext('list-collections', {
+  collections: Object.assign([...catalogCollections], collections, {
+    skincare: { ...catalogCollections[0], products: products.slice(0, 6), url: '/collections/skincare' },
+    makeup: { ...catalogCollections[1], products: products.slice(2, 8), url: '/collections/makeup' },
+    'lavishta-bath-body': { ...catalogCollections[2], products: products.slice(4, 10), url: '/collections/lavishta-bath-body' },
+  }),
+  fixtureLinks: {
+    'shopify://collections/skincare': '/collections/skincare',
+    'shopify://collections/makeup': '/collections/makeup',
+    'shopify://collections/lavishta-bath-body': '/collections/lavishta-bath-body',
+  },
+});
 const nativePages = [
   ['page', 'page', nativeContext('page', { ...supportContext, page: standardPage, closest: { page: standardPage } }), ['main-page']],
   ['404', '404', nativeContext('404'), ['main-404']],
@@ -559,13 +571,16 @@ const nativePages = [
       article: articleFixture[0], blog: blogFixture, closest: { article: articleFixture[0] },
     }), ['main-blog-post'],
   ]),
-  ['list-collections', 'list-collections', nativeContext('list-collections', {
-    collections: Object.assign([...catalogCollections], { all: collections.all }),
-  }), ['main-collection-list']],
+  ['list-collections', 'list-collections', directoryContext, ['main-collection-list']],
 ];
 for (const [filename, name, context, sectionTypes] of nativePages) {
   await savePage(filename + '.html', await renderTemplate(`templates/${name}.json`, context, sectionTypes), context, `${filename} fixture`);
 }
+const directoryTemplate = await json('templates/list-collections.json');
+const directorySectionId = directoryTemplate.order[0];
+const directorySection = directoryTemplate.sections[directorySectionId];
+directorySection.settings.show_category_rail = true;
+await savePage('list-collections-carousel.html', await renderSection(directorySectionId, directorySection, directoryContext), directoryContext, 'Optional collection directory carousel fixture');
 for (const policy of supportContext.shop.policies) {
   const context = nativeContext('policy', {
     ...supportContext, request: { ...base.request, page_type: 'policy', path: policy.url },

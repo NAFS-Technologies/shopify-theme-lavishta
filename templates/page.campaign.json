@@ -13,7 +13,7 @@
       "type": "lv-discovery-intro",
       "settings": {
         "heading": "Campaigns & Edits",
-        "description": ""
+        "description": "Explore curated skincare, makeup, hair and body edits."
       }
     },
     "campaigns": {
@@ -24,7 +24,7 @@
           "settings": {
             "title": "Skincare picks",
             "body": "",
-            "image": "shopify://shop_images/lavishta-homepage-hero.jpg",
+            "image": "",
             "collection": "skincare",
             "link": "",
             "button": "Shop skincare",
@@ -38,7 +38,7 @@
           "settings": {
             "title": "Makeup picks",
             "body": "",
-            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
+            "image": "",
             "collection": "makeup",
             "link": "",
             "button": "Shop makeup",
@@ -52,7 +52,7 @@
           "settings": {
             "title": "Hair and body picks",
             "body": "",
-            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
+            "image": "",
             "collection": "hair-and-body",
             "link": "",
             "button": "Shop hair and body",
@@ -68,7 +68,7 @@
         "hairbody"
       ],
       "settings": {
-        "heading": "Explore the beauty edits",
+        "heading": "Shop the beauty edits",
         "columns": 3
       }
     },

@@ -9,6 +9,13 @@
  */
 {
   "sections": {
+    "intro": {
+      "type": "lv-discovery-intro",
+      "settings": {
+        "heading": "Build Your Routine",
+        "description": "Choose a morning or evening routine and shop one step at a time."
+      }
+    },
     "main": {
       "type": "lv-routine",
       "blocks": {
@@ -129,6 +136,7 @@
     }
   },
   "order": [
+    "intro",
     "main",
     "evening",
     "lv_routine_finder"

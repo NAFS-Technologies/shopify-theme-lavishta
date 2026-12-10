@@ -5,16 +5,7 @@
     assign step_numbers = '০১,০২,০৩,০৪,০৫,০৬' | split: ','
   endif
 -%}
-{%- if template.suffix == 'routine' and routine_section_key == 'main' -%}
-  <div class="lv-discovery-masthead">
-    <div class="lv-container lv-discovery-masthead__inner">
-      <div class="lv-discovery-intro__content">
-        <h1 class="lv-heading lv-retail-routine-title">{{ page.title | default: section.settings.heading | escape }}</h1>
-      </div>
-    </div>
-  </div>
-{%- endif -%}
-<div class="lv-container lv-section lv-routine lv-retail-routine{% if template.name == 'page' %} lv-page-routine{% endif %}">
+<div{% if template.suffix == 'routine' %}{% if routine_section_key == 'main' %} id="morning-routine" tabindex="-1"{% elsif routine_section_key == 'evening' %} id="evening-routine" tabindex="-1"{% endif %}{% endif %} class="lv-container lv-section lv-routine lv-retail-routine{% if template.name == 'page' %} lv-page-routine{% endif %}">
   <header class="lv-section-heading">
     <div>
       {% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
@@ -86,6 +77,35 @@
   </lv-beauty-bundle>
   </lv-routine-flow>
 </div>
+{% stylesheet %}
+  body.lv-purevea main[data-template='page.routine'] :is(#morning-routine, #evening-routine) {
+    scroll-margin-block-start: calc(var(--header-height, 88px) + 16px);
+  }
+
+  @media (min-width: 750px) {
+    body.lv-purevea main[data-template='page.routine'] .lv-page-routine-main .lv-routine__choices:has(> :only-child) {
+      grid-template-columns: minmax(0, 1fr);
+      max-inline-size: 620px;
+      overflow: visible;
+    }
+
+    body.lv-purevea main[data-template='page.routine'] .lv-routine__choices > .lv-bundle-item:only-child {
+      display: grid;
+      grid-template-columns: minmax(120px, 2fr) minmax(0, 3fr);
+      align-content: start;
+      column-gap: clamp(14px, 2vw, 24px);
+    }
+
+    body.lv-purevea main[data-template='page.routine'] .lv-routine__choices > .lv-bundle-item:only-child > .lv-bundle-item__media {
+      grid-column: 1;
+      grid-row: 1 / span 7;
+      align-self: start;
+      margin: 0;
+    }
+
+    body.lv-purevea main[data-template='page.routine'] .lv-routine__choices > .lv-bundle-item:only-child > :not(.lv-bundle-item__media, legend) { grid-column: 2; }
+  }
+{% endstylesheet %}
 {% schema %}
 {
   "name": "Lavishta routine builder",

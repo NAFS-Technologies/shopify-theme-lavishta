@@ -32,23 +32,26 @@
     {% render 'gap-style', value: section.settings.gap, disable_scaling: true %}
   "
 >
-  <header class="section-resource-list__content lv-native-collections__hero{% if directory_art != blank %} lv-native-collections__hero--photo{% endif %}">
+  <header class="lv-directory-masthead{% if directory_art != blank %} lv-directory-masthead--photo{% endif %}">
+    <div class="lv-directory-masthead__copy lv-support-masthead">
+      {%- content_for 'blocks' -%}
+      <div class="lv-directory-masthead__links">
+        <a class="lv-merch-pill" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
+        {% if directory_index != blank %}<a class="lv-text-link" href="#DirectoryAll-{{ section.id }}">{{ directory_title | escape }}{% render 'lv-icon', name: 'chevron' %}</a>{% endif %}
+      </div>
+    </div>
     {% if directory_art != blank %}
       <picture class="lv-directory-hero__picture">
         {% if section.settings.banner_mobile_image != blank %}
           <source
             media="(max-width: 767px)"
             srcset="{{ section.settings.banner_mobile_image | image_url: width: 390 }} 390w, {{ section.settings.banner_mobile_image | image_url: width: 750 }} 750w"
-            sizes="100vw"
+            sizes="calc(100vw - 32px)"
           >
         {% endif %}
-        {{ directory_art | image_url: width: 2000 | image_tag: widths: '390, 750, 1100, 1440, 2000', sizes: '100vw', alt: '', loading: 'eager', fetchpriority: 'high', class: 'lv-native-collections__hero-image' }}
+        {{ directory_art | image_url: width: 1440 | image_tag: widths: '390, 540, 750, 1100, 1440', sizes: '(min-width: 1440px) 660px, (min-width: 768px) 48vw, calc(100vw - 32px)', alt: '', loading: 'eager', fetchpriority: 'high' }}
       </picture>
     {% endif %}
-    <div class="lv-native-collections__hero-copy">
-      {%- content_for 'blocks' -%}
-      <a class="lv-native-pill" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a>
-    </div>
   </header>
 
   {% paginate collections by 20 %}
@@ -65,15 +68,29 @@
               <a href="{{ category.url }}" class="lv-directory-category">
                 {% if category_image != blank %}
                   <span class="lv-directory-category__image">
-                    {{ category_image | image_url: width: 640 | image_tag: widths: '120, 200, 320, 480, 640', sizes: '(min-width: 750px) 260px, 200px', loading: 'lazy', alt: '' }}
+                    {{ category_image | image_url: width: 640 | image_tag: widths: '120, 200, 320, 480, 640', sizes: 'auto, (min-width: 990px) 17vw, (min-width: 768px) 33vw, 48vw', loading: 'lazy', alt: '' }}
                   </span>
                 {% endif %}
-                <span>{{ category.title | escape }}</span>
+                <span class="lv-directory-category__label">{{ category.title | escape }}{% render 'lv-icon', name: 'arrow' %}</span>
               </a>
             </li>
           {% endif %}
         {%- endfor -%}
       {%- endcapture -%}
+
+      {% if category_links != blank %}
+        <section class="lv-directory-finder" aria-labelledby="DirectoryFinder-{{ section.id }}">
+          {% if finder_art != blank %}
+            <div class="lv-directory-finder__art">
+              {{ finder_art | image_url: width: 1300 | image_tag: widths: '360, 480, 640, 800, 1000, 1300', sizes: '(max-width: 767px) calc(100vw - 32px), (max-width: 1439px) 44vw, 600px', loading: 'lazy', alt: '' }}
+            </div>
+          {% endif %}
+          <div class="lv-directory-finder__body">
+            <h2 class="lv-directory-title" id="DirectoryFinder-{{ section.id }}">{{ category_title | escape }}</h2>
+            <ul class="lv-directory-finder__links" role="list">{{ category_links }}</ul>
+          </div>
+        </section>
+      {% endif %}
 
       {% for row_index in (1..3) %}
         {% liquid
@@ -113,20 +130,6 @@
             {% if feature_image == blank %}
               <a class="lv-native-pill" href="{{ featured_collection.url }}" aria-label="{{ 'actions.view_all' | t | escape }} {{ featured_collection.title | escape }}">{{ 'actions.view_all' | t }}</a>
             {% endif %}
-          </section>
-        {% endif %}
-
-        {% if row_index == 1 and category_links != blank %}
-          <section class="lv-directory-finder" aria-labelledby="DirectoryFinder-{{ section.id }}">
-            {% if finder_art != blank %}
-              <div class="lv-directory-finder__art">
-                {{ finder_art | image_url: width: 1300 | image_tag: widths: '360, 480, 640, 800, 1000, 1300', sizes: '(max-width: 767px) calc(100vw - 32px), (max-width: 1439px) 44vw, 600px', loading: 'lazy', alt: '' }}
-              </div>
-            {% endif %}
-            <div class="lv-directory-finder__body">
-              <h2 class="lv-directory-title" id="DirectoryFinder-{{ section.id }}">{{ category_title | escape }}</h2>
-              <ul class="lv-directory-finder__links" role="list">{{ category_links }}</ul>
-            </div>
           </section>
         {% endif %}
 
@@ -188,8 +191,8 @@
 
     {% if list_items != blank %}
       {% assign list_items_array = list_items | strip | split: '<!--@list/split-->' %}
-      <section class="lv-directory-all" aria-labelledby="DirectoryAll-{{ section.id }}">
-        <h2 class="lv-directory-title" id="DirectoryAll-{{ section.id }}">{{ directory_title | escape }}</h2>
+      <section class="lv-directory-all" id="DirectoryAll-{{ section.id }}" tabindex="-1" aria-labelledby="DirectoryAllTitle-{{ section.id }}">
+        <h2 class="lv-directory-title" id="DirectoryAllTitle-{{ section.id }}">{{ directory_title | escape }}</h2>
         {% render 'resource-list',
           list_items: list_items,
           list_items_array: list_items_array,
