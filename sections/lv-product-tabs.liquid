@@ -40,7 +40,7 @@
         <a class="lv-text-link" data-lv-tab-collection="{{ block.id }}" href="{{ block.settings.collection.url | default: routes.all_products_collection_url }}"{% unless forloop.first %} hidden{% endunless %}>{{ link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
       {% endfor %}
     </div>
-    <div class="lv-tabs lv-v6-segmented" data-lv-tabs role="group" aria-labelledby="lv-shelf-title-{{ section.id }}"{% if display_tabs.size < 2 %} hidden{% endif %}>
+    <div class="lv-tabs lv-v6-segmented" data-lv-tabs{% if section.settings.hide_empty_tabs %} data-lv-compact-tabs{% endif %} role="group" aria-labelledby="lv-shelf-title-{{ section.id }}"{% if display_tabs.size < 2 %} hidden{% endif %}>
       {% for block in display_tabs %}
         <a class="lv-tab" href="{{ block.settings.collection.url | default: routes.all_products_collection_url }}" id="lv-tab-{{ section.id }}-{{ block.id }}"{% if forloop.first %} aria-current="true"{% endif %} data-lv-tab="{{ block.id }}">{{ block.settings.label | default: block.settings.collection.title | escape }}</a>
       {% endfor %}
@@ -137,6 +137,24 @@
   }
 
   @media (max-width: 749px) {
+    body.lv-purevea main[data-template='index'] .lv-home-shelf [data-lv-tabs][data-lv-compact-tabs]:not([hidden]) {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 3px;
+    }
+
+    body.lv-purevea main[data-template='index'] .lv-home-shelf [data-lv-compact-tabs] .lv-tab {
+      display: grid;
+      place-items: center;
+      min-inline-size: 0;
+      padding: 4px 2px;
+      text-align: center;
+      white-space: normal;
+      font-size: .8125rem;
+      line-height: 1.2;
+    }
+
     .lv-tab-skeleton .lv-card__details { min-block-size: calc(6rem + 24px); }
     .lv-tab-skeleton__media--with-tools {
       padding-block-end: calc(var(--lv-card-tools-height, 44px) + var(--lv-card-tools-gap, 4px));
