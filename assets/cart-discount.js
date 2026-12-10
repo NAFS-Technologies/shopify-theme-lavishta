@@ -146,22 +146,31 @@ class CartDiscount extends Component {
     if (!(discountCode instanceof HTMLInputElement) || typeof this.dataset.sectionId !== 'string') return;
 
     const discountCodeValue = discountCode.value;
-
-    const existingDiscounts = this.#existingDiscounts();
-    if (existingDiscounts.includes(discountCodeValue)) return;
-
-    sectionRenderer.abortRender(this.dataset.sectionId);
-    const abortController = this.#createAbortController();
-
-    this.#showDiscountError(null);
-
-    const allDiscountCodes = [...existingDiscounts, discountCodeValue];
-    const deferredPromise = CartDiscountUpdateEvent.createPromise();
-
     this.#pending = true;
     const restoreControls = this.#disableControls();
+    let deferredPromise;
 
     try {
+      // Quantity updates re-render the same section that displays discount feedback.
+      const cartItems = this.closest('main, theme-drawer')?.querySelector('cart-items-component');
+      cartItems?.flushQuantityChanges?.();
+      let quantityUpdates = CartItemsComponent.pendingQuantityUpdates;
+      while (quantityUpdates.length) {
+        await Promise.all(quantityUpdates);
+        if (!this.isConnected) return;
+        cartItems?.flushQuantityChanges?.();
+        quantityUpdates = CartItemsComponent.pendingQuantityUpdates;
+      }
+
+      const existingDiscounts = this.#existingDiscounts();
+      if (existingDiscounts.includes(discountCodeValue)) return;
+
+      sectionRenderer.abortRender(this.dataset.sectionId);
+      const abortController = this.#createAbortController();
+      this.#showDiscountError(null);
+
+      const allDiscountCodes = [...existingDiscounts, discountCodeValue];
+      deferredPromise = CartDiscountUpdateEvent.createPromise();
       this.dispatchEvent(
         new CartDiscountUpdateEvent({
           discountCodes: allDiscountCodes.map((code) => ({ code })),
@@ -255,7 +264,7 @@ class CartDiscount extends Component {
         mode: this.closest('theme-drawer') ? 'hydration' : 'full',
       });
     } catch (error) {
-      deferredPromise.reject(error);
+      deferredPromise?.reject(error);
       this.#reportServiceError(error, 'Failed to apply discount');
     } finally {
       this.#activeFetch = null;

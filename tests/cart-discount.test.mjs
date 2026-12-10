@@ -5,7 +5,7 @@ import { JSDOM } from 'jsdom';
 
 test('discount failure keeps the action and entered state available for a retry', async () => {
   const dom = new JSDOM(`
-    <cart-discount-component data-section-id="cart">
+    <main><cart-items-component></cart-items-component><cart-discount-component data-section-id="cart">
       <form><input name="discount" required><button>Apply</button></form>
       <div id="discount-error" role="alert" class="hidden" ref="cartDiscountError">
         <small class="hidden" ref="cartDiscountErrorDiscountCode">Invalid discount</small>
@@ -13,12 +13,12 @@ test('discount failure keeps the action and entered state available for a retry'
         <small class="hidden" ref="cartDiscountErrorService">Try again</small>
       </div>
       <ul><li class="cart-discount__pill" data-discount-code="EXISTING"><button>Remove</button></li></ul>
-    </cart-discount-component>
+    </cart-discount-component></main>
   `, { runScripts: 'outside-only' });
   const { window } = dom;
   const { document } = window;
   const imports = `
-    const CartItemsComponent = { pendingQuantityUpdates: [] };
+    const CartItemsComponent = { get pendingQuantityUpdates() { return window.pendingQuantityUpdates; } };
     const sectionRenderer = {
       abortRender() {},
       async renderSection() { window.refreshes++; throw new TypeError('Offline'); },
@@ -45,6 +45,7 @@ test('discount failure keeps the action and entered state available for a retry'
   try {
     window.Theme = { routes: { cart_update_url: '/cart/update.js' } };
     window.refreshes = 0;
+    window.pendingQuantityUpdates = [];
     window.eval(imports + script);
 
     const control = document.querySelector('cart-discount-component');
@@ -77,7 +78,18 @@ test('discount failure keeps the action and entered state available for a retry'
     assert.deepEqual(writes, ['EXISTING,NEW']);
 
     response = () => ({ ok: true, json: async () => ({ discount_codes: [{ code: 'NEW', applicable: false }] }) });
-    await submit();
+    const quantityUpdate = Promise.withResolvers();
+    const items = document.querySelector('cart-items-component');
+    items.flushQuantityChanges = () => {
+      window.pendingQuantityUpdates = [quantityUpdate.promise];
+      items.flushQuantityChanges = () => {};
+    };
+    const applying = submit();
+    await Promise.resolve();
+    assert.deepEqual(writes, ['EXISTING,NEW']);
+    window.pendingQuantityUpdates = [];
+    quantityUpdate.resolve();
+    await applying;
     assert.equal(alert(), 'Invalid discount');
     assert.equal(input.getAttribute('aria-invalid'), 'true');
     assert.equal(input.getAttribute('aria-describedby'), 'discount-error');
