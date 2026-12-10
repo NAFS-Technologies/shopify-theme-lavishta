@@ -247,20 +247,51 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
 .lv-collection-overview__art .lv-skincare-shot--eyes { --lv-skin-shot-size: 19px; }
 
 body.lv-purevea .lv-page-catalog-results--collection .lv-facet-toolbar {
-  border-block: 1px solid #eee7ed;
-  background: #fff;
-}
+  border-block: 1px solid var(--lv-store-line);
+  background: var(--lv-store-white);
 
-@media (scripting: enabled) {
-  body.lv-purevea .lv-page-catalog-results--collection .lv-facet-tools__filters > .lv-facet-trigger {
-  display: inline-flex;
-  background: #f2e7ef;
-  border: 1px solid #e3d1df;
-  color: #34212e;
+  .lv-facet-tools { padding-block: 8px; }
+
+  .lv-facet-count {
+    color: var(--lv-store-muted);
+    font-size: .875rem;
+    font-weight: 500;
+  }
+
+  .lv-facet-trigger,
+  .facets--horizontal .lv-facet-inline .facets__summary,
+  .lv-facet-sort__trigger {
+    gap: 10px;
+    padding-inline: 12px;
+    border-color: var(--lv-store-line);
+    border-radius: 8px;
+    background: var(--lv-store-white);
+    font-size: .875rem;
+
+    &:hover { background: var(--lv-store-paper); }
+  }
+
+  .lv-facet-inline details[open] > .facets__summary,
+  .lv-facet-sort__disclosure[open] > .lv-facet-sort__trigger {
+    border-color: var(--lv-store-control-line);
+    background: var(--lv-store-paper);
+  }
+
+  .lv-facet-sort__trigger { inline-size: clamp(9rem, 13vw, 11rem); }
+
+  .lv-facet-density .column-picker { border-radius: 6px; }
+
+  .lv-facet-density .column-options__option-input:checked + .column-picker,
+  .lv-facet-density .column-options__option:hover .column-picker {
+    background: var(--lv-store-paper);
+  }
+
+  .lv-compare-toolbar--compact .lv-compare-mode {
+    font: 500 .875rem/1.5 var(--lv-store-font);
+
+    &::before { flex-basis: 16px; inline-size: 16px; block-size: 16px; }
   }
 }
-
-body.lv-purevea .lv-page-catalog-results--collection .lv-facet-count { color: #3e2b39; font-weight: 650; }
 
 body.lv-purevea .lv-page-catalog-results--collection #ResultsList .product-grid--grid[product-grid-view='default'] {
   --lv-catalog-card-column-gap: 18px;
