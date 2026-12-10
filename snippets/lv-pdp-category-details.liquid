@@ -3,6 +3,7 @@
   @param {product} product - Product to describe.
   @param {string} category - Product detail category.
   @param {boolean} show_description - Include published description content.
+  @param {array} [detail_blocks] - Merchant-configured detail blocks used as fallbacks.
   @param {string} [ingredient_note] - Optional note about checking the ingredient label.
 {% enddoc %}
 {% liquid
@@ -79,6 +80,39 @@
     %}
   {% endfor %}
 {% endif %}
+{% for block in detail_blocks %}
+  {% liquid
+    assign scoped_product = block.settings.pilot_product
+    if block.type != 'detail' or block.settings.content == blank
+      continue
+    endif
+    if scoped_product != blank and scoped_product.id != product.id
+      continue
+    endif
+    assign key = block.settings.heading | downcase | strip
+    capture editor_content
+      echo '<div '
+      echo block.shopify_attributes
+      echo '>'
+      echo block.settings.content
+      echo '</div>'
+    endcapture
+    case key
+      when 'how to use', 'how to apply'
+        if use == blank
+          assign use = editor_content
+        endif
+      when 'ingredients'
+        if ingredients == blank
+          assign ingredients = editor_content
+        endif
+      when 'scent notes'
+        if scent == blank
+          assign scent = editor_content
+        endif
+    endcase
+  %}
+{% endfor %}
 {% liquid
   if beauty.scent_notes.value != blank and category == 'fragrance'
     assign scent = ''

@@ -97,6 +97,20 @@ test('category buying facts use structured values and keep extra details on the 
   assert.doesNotMatch(details, /Gourmand|Vanilla|<summary>Directions</);
 });
 
+test('curated usage and ingredient rows stay ahead of general skincare specs', async () => {
+  const item = { ...product({ material: field('Glass') }), type: 'Face Serum' };
+  const details = await render('sections/lv-beauty-details.liquid', {
+    product: item,
+    section: section({ heading: 'Product details', show_product_information: true, show_description: true, split_description: true }, [
+      { ...block('use', { heading: 'How to use', content: '<p>Apply as directed.</p>', pilot_product: { id: 7 } }), type: 'detail' },
+      { ...block('ingredients', { heading: 'Ingredients', content: '<p>See the product label.</p>' }), type: 'detail' },
+      { ...block('other', { heading: 'Ingredients', content: '<p>Other product.</p>', pilot_product: { id: 8 } }), type: 'detail' },
+    ]),
+  });
+  assert.deepEqual([...details.matchAll(/data-lv-detail="([^"]+)"/g)].map(m => m[1]), ['use', 'ingredients', 'specs']);
+  assert.doesNotMatch(details, /Other product/);
+});
+
 test('product information tabs link to exactly the populated, product-scoped panels', async () => {
   const html = await render('sections/lv-product-information-tabs.liquid', {
     product: product({ how_to_use: field('<p>Apply once.</p>') }),

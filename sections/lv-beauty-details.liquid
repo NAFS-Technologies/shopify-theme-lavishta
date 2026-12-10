@@ -1,5 +1,4 @@
 {% liquid
-  assign beauty = product.metafields.lavishta
   assign has_details = false
   assign split_description = section.settings.split_description
   if template.suffix == 'pdp-pilot'
@@ -9,6 +8,12 @@
     assign detail_product = detail_block.settings.pilot_product
     if detail_product != blank and detail_product.id != product.id
       continue
+    endif
+    assign detail_heading = detail_block.settings.heading | downcase | strip
+    if split_description and section.settings.show_product_information and detail_block.type == 'detail'
+      if detail_heading == 'how to use' or detail_heading == 'how to apply' or detail_heading == 'ingredients' or detail_heading == 'scent notes'
+        continue
+      endif
     endif
     if detail_block.type == '@app' or detail_block.settings.content != blank
       assign has_details = true
@@ -21,7 +26,7 @@
         capture category
           render 'lv-pdp-category', product: product
         endcapture
-        render 'lv-pdp-category-details', product: product, category: category, show_description: section.settings.show_description, ingredient_note: section.settings.ingredient_note
+        render 'lv-pdp-category-details', product: product, category: category, show_description: section.settings.show_description, detail_blocks: section.blocks, ingredient_note: section.settings.ingredient_note
       else
         render 'lv-product-detail-rows', product: product, detail_id: section.id, show_description: section.settings.show_description, ingredient_note: section.settings.ingredient_note
       endif
@@ -57,7 +62,12 @@
           {% assign detail_product = block.settings.pilot_product %}
           {% if detail_product != blank and detail_product.id != product.id %}{% continue %}{% endif %}
           {% assign heading = block.settings.heading | downcase | strip %}
-          {% if split_description and category == 'fragrance' and heading == 'scent notes' and beauty.scent_notes.value != blank %}{% continue %}{% endif %}
+          {% if split_description and section.settings.show_product_information %}
+            {% case heading %}
+              {% when 'how to use', 'how to apply', 'ingredients', 'scent notes' %}
+                {% if block.type == 'detail' %}{% continue %}{% endif %}
+            {% endcase %}
+          {% endif %}
           {% case block.type %}
             {% when 'detail' %}
               {% if block.settings.content != blank %}
