@@ -24,6 +24,8 @@ function defineQuickOptions() {
   if (customElements.get('lv-quick-options')) return;
 
   customElements.define('lv-quick-options', class extends HTMLElement {
+    #openListeners;
+
     connectedCallback() {
       this.addEventListener('click', this.#onClick);
       this.addEventListener('input', this.#onSearch);
@@ -31,6 +33,8 @@ function defineQuickOptions() {
     }
 
     disconnectedCallback() {
+      const panel = this.querySelector('[data-lv-picker-panel]');
+      if (panel && !panel.hidden) this.#close(this.querySelector('[data-lv-picker-toggle]'), panel, false);
       this.removeEventListener('click', this.#onClick);
       this.removeEventListener('input', this.#onSearch);
       this.removeEventListener('keydown', this.#onKeydown);
@@ -78,9 +82,19 @@ function defineQuickOptions() {
         });
         const results = panel.querySelector('[data-lv-picker-results]');
         results.replaceChildren(...rows);
-        panel.hidden = false;
-        toggle.setAttribute('aria-expanded', 'true');
         this.#filter(panel, '');
+        this.#position(toggle, panel, 0);
+        panel.style.removeProperty('--lv-picker-space');
+        // The top layer keeps choices reachable inside Quick View's scrolling dialog.
+        if (panel.showPopover && window.CSS?.supports('selector(:popover-open)')) {
+          panel.setAttribute('popover', 'manual');
+        }
+        panel.hidden = false;
+        if (panel.hasAttribute('popover')) panel.showPopover();
+        const preferredHeight = panel.offsetHeight;
+        this.#position(toggle, panel, preferredHeight);
+        toggle.setAttribute('aria-expanded', 'true');
+        this.#watchOpen(toggle, panel, preferredHeight);
 
         const selected = rows[select.selectedIndex];
         if (selected) {
@@ -150,10 +164,59 @@ function defineQuickOptions() {
       next?.focus();
     };
 
-    #close(toggle, panel) {
+    #position(toggle, panel, preferredHeight) {
+      const anchor = toggle.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const top = (viewport?.offsetTop ?? 0) + 8;
+      const bottom = top + (viewport?.height ?? window.innerHeight) - 16;
+      const left = (viewport?.offsetLeft ?? 0) + 8;
+      const right = left + (viewport?.width ?? document.documentElement.clientWidth) - 16;
+      const spaceAbove = anchor.top - top - 8;
+      const spaceBelow = bottom - anchor.bottom - 8;
+      const above = spaceBelow < preferredHeight && spaceAbove > spaceBelow;
+      const width = Math.min(anchor.width, Math.max(0, right - left));
+      panel.toggleAttribute('data-lv-picker-above', above);
+      panel.style.setProperty('--lv-picker-space', `${Math.max(0, above ? spaceAbove : spaceBelow)}px`);
+      panel.style.setProperty('--lv-picker-top', `${anchor.bottom + 8}px`);
+      panel.style.setProperty('--lv-picker-bottom', `${window.innerHeight - anchor.top + 8}px`);
+      panel.style.setProperty('--lv-picker-left', `${Math.max(left, Math.min(anchor.left, right - width))}px`);
+      panel.style.setProperty('--lv-picker-width', `${width}px`);
+    }
+
+    #watchOpen(toggle, panel, preferredHeight) {
+      this.#openListeners = new AbortController();
+      const { signal } = this.#openListeners;
+      const dialog = this.closest('dialog');
+      const dismiss = event => {
+        // Safari can briefly focus the modal itself when a choice is clicked.
+        if (event.type === 'focusin' && event.target === dialog) return;
+        if (!event.composedPath().includes(this)) this.#close(toggle, panel, false);
+      };
+      const reposition = event => {
+        if (!event.composedPath().includes(panel)) this.#position(toggle, panel, preferredHeight);
+      };
+      document.addEventListener('pointerdown', dismiss, { capture: true, signal });
+      document.addEventListener('focusin', dismiss, { capture: true, signal });
+      window.addEventListener('scroll', reposition, { capture: true, passive: true, signal });
+      window.addEventListener('resize', reposition, { signal });
+      window.visualViewport?.addEventListener('resize', reposition, { signal });
+      window.visualViewport?.addEventListener('scroll', reposition, { passive: true, signal });
+      dialog?.addEventListener('close', () => this.#close(toggle, panel, false), { signal });
+      if (window.IntersectionObserver) {
+        const observer = new window.IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) this.#close(toggle, panel, false);
+        });
+        observer.observe(toggle);
+        signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+      }
+    }
+
+    #close(toggle, panel, restoreFocus = true) {
+      this.#openListeners?.abort();
+      if (panel.hasAttribute('popover')) panel.hidePopover();
       panel.hidden = true;
       toggle.setAttribute('aria-expanded', 'false');
-      toggle.focus({ preventScroll: true });
+      if (restoreFocus) toggle.focus({ preventScroll: true });
     }
   });
 }

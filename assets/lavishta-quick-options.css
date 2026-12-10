@@ -6,6 +6,8 @@ body.lv-purevea .lv-quick-picker {
 
 body.lv-purevea .lv-quick-picker:defined > select { display: none; }
 
+body.lv-purevea .lv-quick-picker__enhancement { position: relative; }
+
 body.lv-purevea .lv-quick-picker__toggle,
 body.lv-purevea .lv-quick-picker__panel input {
   inline-size: 100%;
@@ -42,19 +44,48 @@ body.lv-purevea .lv-quick-picker :is(button, input):focus-visible {
 }
 
 body.lv-purevea .lv-quick-picker__panel {
-  margin-block-start: 8px;
+  --lv-picker-travel: -5px;
+  position: absolute;
+  z-index: var(--layer-heightened, 8);
+  inset: calc(100% + 8px) 0 auto;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-block-size: min(300px, var(--lv-picker-space, 100dvh));
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
   padding: 8px;
   border: 1px solid var(--lv-store-line);
   border-radius: var(--lv-purevea-radius);
   background: var(--lv-store-white);
+  color: var(--lv-store-ink);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 14%);
+}
+
+body.lv-purevea .lv-quick-picker__panel[data-lv-picker-above] {
+  --lv-picker-travel: 5px;
+  inset-block: auto calc(100% + 8px);
+}
+
+body.lv-purevea .lv-quick-picker__panel[popover] {
+  position: fixed;
+  inset: var(--lv-picker-top) auto auto var(--lv-picker-left);
+  inline-size: var(--lv-picker-width);
+}
+
+body.lv-purevea .lv-quick-picker__panel[popover][data-lv-picker-above] {
+  inset: auto auto var(--lv-picker-bottom) var(--lv-picker-left);
 }
 
 body.lv-purevea .lv-quick-picker__panel input {
+  flex: none;
   padding: 8px 12px;
   border-radius: 8px;
 }
 
 body.lv-purevea .lv-quick-picker__results {
+  min-block-size: 44px;
   max-block-size: min(232px, 34dvh);
   margin-block-start: 6px;
   padding: 3px;
@@ -125,3 +156,35 @@ body.lv-purevea .lv-quick-picker__empty {
 }
 
 body.lv-purevea .lv-quick-picker [hidden] { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  body.lv-purevea .lv-quick-picker__toggle svg {
+    transition: rotate 160ms var(--lv-store-ease, ease-out);
+  }
+
+  body.lv-purevea .lv-quick-picker__panel {
+    transition: opacity 160ms var(--lv-store-ease, ease-out),
+      translate 160ms var(--lv-store-ease, ease-out);
+  }
+
+  @supports (transition-behavior: allow-discrete) {
+    body.lv-purevea .lv-quick-picker__panel {
+      transition: opacity 160ms var(--lv-store-ease, ease-out),
+        translate 160ms var(--lv-store-ease, ease-out),
+        display 160ms allow-discrete, overlay 160ms allow-discrete;
+    }
+
+    body.lv-purevea .lv-quick-picker__panel[hidden] {
+      opacity: 0;
+      translate: 0 var(--lv-picker-travel);
+      pointer-events: none;
+    }
+  }
+
+  @starting-style {
+    body.lv-purevea .lv-quick-picker__panel:not([hidden]) {
+      opacity: 0;
+      translate: 0 var(--lv-picker-travel);
+    }
+  }
+}

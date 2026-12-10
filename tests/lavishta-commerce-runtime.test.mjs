@@ -453,6 +453,8 @@ test('Quick View picker handles search, sold-out options and keyboard navigation
     assert.equal(page.document.activeElement, toggle);
     toggle.click();
     setSearch('tawny gc43');
+    dialog.dispatchEvent(new page.window.FocusEvent('focusin', { bubbles: true, relatedTarget: search }));
+    assert.equal(panel.hidden, false);
     key('Enter');
     assert.equal(picker.querySelector('select').value, '43');
     assert.equal(toggle.textContent.trim(), 'GC43 Tawny');
@@ -466,6 +468,14 @@ test('Quick View picker handles search, sold-out options and keyboard navigation
     assert.equal(page.document.activeElement.textContent, 'GC42 Fair');
     page.document.activeElement.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
     assert.equal(page.document.activeElement, toggle);
+    const closeDialog = dialog.querySelector('[data-lv-close]');
+    closeDialog.focus();
+    assert.equal(panel.hidden, true);
+    assert.equal(page.document.activeElement, closeDialog);
+    toggle.click();
+    closeDialog.dispatchEvent(new page.window.Event('pointerdown', { bubbles: true }));
+    assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+    assert.equal(dialog.open, true);
   } finally { await page.dispose(); }
 });
 
