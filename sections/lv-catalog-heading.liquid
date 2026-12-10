@@ -1,4 +1,6 @@
-{% if section.settings.layout != 'image_cards' %}
+{% if collection.handle == 'skincare' and template.suffix == blank %}
+  {% render 'lv-skincare-overview', collection: collection %}
+{% elsif section.settings.layout != 'image_cards' %}
   {% liquid
     assign menu = settings.lv_department_menu | default: settings.lv_drawer_menu | default: settings.lv_menu
     assign brands_page = settings.lv_brands_page

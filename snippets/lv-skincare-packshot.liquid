@@ -1,0 +1,36 @@
+{% doc %}
+  Displays a crop of the original Shopify photo for a Skincare category.
+  @param {string} slot - Skincare category artwork name
+  @param {boolean} [lead] - Eagerly prioritize the main hero photograph
+{% enddoc %}
+{% liquid
+  case slot
+    when 'cleansers'
+      assign sku = all_products['anua-heartleaf-pore-control-cleansing-oil']
+      assign shot = sku.images[0]
+    when 'serums'
+      assign sku = all_products['anua-niacinamide-10-txa-4-dark-spot-correcting-serum']
+      assign shot = sku.images[2]
+    when 'moisturizers'
+      assign sku = all_products['cosrx-advanced-snail-92-all-in-one-cream']
+      assign shot = sku.images[1]
+    when 'toners'
+      assign sku = all_products['im-from-rice-toner']
+      assign shot = sku.images[1]
+    when 'sunscreen'
+      assign sku = all_products['beauty-of-joseon-relief-sun-rice-probiotics-spf50pa']
+      assign shot = sku.images[1]
+    when 'eyes'
+      assign sku = all_products['beauty-of-joseon-revive-eye-serum-ginseng-retinal']
+      assign shot = sku.images[0]
+  endcase
+  assign priority = 'auto'
+  if lead
+    assign priority = 'high'
+  endif
+%}
+{% if shot != blank %}
+  <span class="lv-skincare-shot lv-skincare-shot--{{ slot | escape }}" aria-hidden="true">
+    {{ shot | image_url: width: 440 | image_tag: widths: '160, 240, 320, 440', sizes: '(min-width: 1000px) 270px, 185px', alt: '', loading: 'eager', fetchpriority: priority }}
+  </span>
+{% endif %}

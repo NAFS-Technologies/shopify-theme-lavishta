@@ -15,21 +15,21 @@
         "makeup_photo": {
           "type": "editorial_card",
           "settings": {
-            "collection": "lavishta-makeup",
+            "collection": "makeup",
             "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg"
           }
         },
         "skincare_photo": {
           "type": "editorial_card",
           "settings": {
-            "collection": "lavishta-skincare",
+            "collection": "skincare",
             "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
           }
         },
         "sunscreen_photo": {
           "type": "editorial_card",
           "settings": {
-            "collection": "lavishta-sunscreen",
+            "collection": "sunscreen",
             "image": "shopify://shop_images/2bd5e7e2-anua-heartleaf-silky-moisture-sun-cream-50ml-anoa-hart-lyf-sylky-moystshr-krym-alshms-6040725.webp"
           }
         }

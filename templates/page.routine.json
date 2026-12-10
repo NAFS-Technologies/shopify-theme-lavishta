@@ -122,7 +122,7 @@
         "mode": "beauty",
         "require_collection": true,
         "show_unconfigured": false,
-        "collection": "lavishta-skincare",
+        "collection": "skincare",
         "budget_currency": "BDT",
         "budget_values": "1500,2000,2500,3000"
       }

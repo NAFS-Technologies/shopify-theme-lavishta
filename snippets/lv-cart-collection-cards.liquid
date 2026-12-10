@@ -3,9 +3,9 @@
   @param {string} [context] - Use drawer for the single-card carousel.
 {% enddoc %}
 {% if context == 'drawer' %}
-  {% assign collection_handles = 'lavishta-new-arrivals,lavishta-makeup,lavishta-skincare' | split: ',' %}
+  {% assign collection_handles = 'lavishta-new-arrivals,makeup,skincare' | split: ',' %}
 {% else %}
-  {% assign collection_handles = 'lavishta-skincare,lavishta-makeup,lavishta-hair-body' | split: ',' %}
+  {% assign collection_handles = 'skincare,makeup,hair-and-body' | split: ',' %}
 {% endif %}
 {% assign card_count = 0 %}
 {% capture slides %}

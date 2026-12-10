@@ -8,7 +8,7 @@
   assign tile_count = 0
   assign campaign_link = ''
   assign used_handles = '|'
-  assign fallback_handles = settings.empty_state_collection.handle | append: ',lavishta-new-arrivals,lavishta-skincare,lavishta-makeup' | split: ','
+  assign fallback_handles = settings.empty_state_collection.handle | append: ',lavishta-new-arrivals,skincare,makeup' | split: ','
   if with_campaign
     assign campaign_link = settings.lv_menu_feature_link
     assign campaign_art = settings.lv_menu_feature_image

@@ -120,6 +120,18 @@
     >
       {% liquid
         assign featured_media = product.featured_media
+        assign skincare_media = nil
+        if catalog_card and request.page_type == 'collection' and collection.handle == 'skincare' and template.suffix == blank and product.featured_media.id == product.media.first.id and product.selected_variant == blank
+          case product.handle
+            when 'axis-y-dark-spot-correcting-glow-serum', 'cosrx-acne-pimple-master-patch', 'cosrx-salicylic-acid-daily-gentle-cleanser', 'cosrx-advanced-snail-92-all-in-one-cream', 'im-from-rice-toner'
+              assign skincare_media = product.media[1]
+            when 'dr-althea-345-relief-cream'
+              assign skincare_media = product.media[5]
+          endcase
+          if skincare_media.media_type == 'image'
+            assign featured_media = skincare_media
+          endif
+        endif
 
         assign featured_media_loading = 'lazy'
         assign featured_media_sizes = 'auto, ' | append: image_sizes
@@ -174,7 +186,10 @@
           # product.featured_media updates based on search context and filters applied
 
           assign other_media = product.media | reject: 'src', product.featured_media
-          assign media_list_to_show = product.featured_media | concat: other_media
+          if skincare_media.media_type == 'image'
+            assign other_media = product.media | reject: 'id', featured_media.id
+          endif
+          assign media_list_to_show = featured_media | concat: other_media
 
           # Don't overfetch media if we don't need to
           assign max_visible_slide_count = 1

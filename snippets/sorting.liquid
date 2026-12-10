@@ -5,6 +5,7 @@
   @param {string} sort_by - Current Shopify sort value
   @param {string} suffix - ID suffix for toolbar or drawer controls
   @param {string} section_id - Section containing the filters
+  @param {boolean} [collapse_drawer] - Start the drawer sort control closed
 {%- enddoc -%}
 
 {%- if results.sort_options.size > 0 -%}
@@ -14,7 +15,7 @@
   <sorting-filter-component class="sorting-filter lv-facet-sort" on:change="/updateFilterAndSorting" on:keydown="/closeWithEscape">
     <details
       class="lv-facet-sort__disclosure{% if suffix == 'overflow' %} lv-facet-sort__disclosure--drawer{% endif %}"
-      {% if suffix == 'overflow' %}open{% else %}data-auto-close-details="desktop"{% endif %}
+      {% if suffix == 'overflow' %}{% unless collapse_drawer %}open{% endunless %}{% else %}data-auto-close-details="desktop"{% endif %}
     >
       <summary class="lv-facet-sort__trigger">
         {%- if suffix == 'overflow' -%}

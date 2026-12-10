@@ -53,7 +53,7 @@
           {% if link.links.size > 0 %}
             {% assign panel_id = 'lv-sm-cat-' | append: forloop.index %}
             {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, panel: panel_id %}
-            {% if link.object.handle == 'lavishta-hair-body' %}
+            {% if link.object.handle == 'hair-and-body' %}
               {% for child in link.links %}
                 {% if child.object.handle == 'lavishta-fragrance' %}
                   {% render 'lv-side-menu-row', link: child, title: child.title, url: child.url, current: child.current %}

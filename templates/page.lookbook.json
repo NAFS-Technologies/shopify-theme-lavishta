@@ -22,7 +22,7 @@
               "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml",
               "purito-retinol-retinal-2000-nad-serum-30ml"
             ],
-            "collection": "lavishta-skincare",
+            "collection": "skincare",
             "card_layout": "editorial"
           }
         },
@@ -36,7 +36,7 @@
               "mac-matte-lipstick",
               "sheglam-true-stain-liquid-lip-liner"
             ],
-            "collection": "lavishta-makeup",
+            "collection": "makeup",
             "card_layout": "framed"
           }
         },
@@ -50,7 +50,7 @@
               "olaplex-moisturize-and-mend-leave-in-conditioner-30ml",
               "saltair-santal-bloom-5-aha-serum-deodorant-50ml"
             ],
-            "collection": "lavishta-hair-body",
+            "collection": "hair-and-body",
             "card_layout": "action"
           }
         },
@@ -73,7 +73,7 @@
             "heading": "Sun care",
             "featured_product": "round-lab-birch-juice-mild-up-sunscreen-50ml",
             "scene_layout": "split",
-            "collection": "lavishta-sunscreen",
+            "collection": "sunscreen",
             "card_layout": "centered"
           }
         },
@@ -87,7 +87,7 @@
               "byoma-hydrating-milky-toner-150ml",
               "numbuzin-no-5-vitamin-glutathione-dark-spot-laser-50ml"
             ],
-            "collection": "lavishta-skincare",
+            "collection": "skincare",
             "card_layout": "tonal"
           }
         }
@@ -110,7 +110,7 @@
         "spotlight_heading": "Sun care",
         "spotlight_image": "shopify://shop_images/c36e4f57-Birch-Juice-Mild-up-Sunscreen-50ml-50ml.webp",
         "spotlight_product": "round-lab-birch-juice-mild-up-sunscreen-50ml",
-        "spotlight_collection": "lavishta-sunscreen",
+        "spotlight_collection": "sunscreen",
         "mosaic_heading": "More beauty looks",
         "mosaic_parallax": true,
         "edit_heading": "The makeup edit",
@@ -131,7 +131,7 @@
             "heading": "Everyday skincare",
             "description": "Cleanser, toner and sunscreen.",
             "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
-            "collection": "lavishta-skincare",
+            "collection": "skincare",
             "products": [
               "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml",
               "byoma-hydrating-milky-toner-150ml",
@@ -145,7 +145,7 @@
             "heading": "Colour for lips and eyes",
             "description": "Lipstick, lip liner and an eyeshadow palette.",
             "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
-            "collection": "lavishta-makeup",
+            "collection": "makeup",
             "products": [
               "sheglam-mauve-mood-palette",
               "mac-matte-lipstick",
@@ -159,7 +159,7 @@
             "heading": "Hair & body",
             "description": "Scalp serum, leave-in conditioner and body mist.",
             "image": "shopify://shop_images/782c551c-Rosemary-Pdrn-Scalp-Serum-100ml-100ml.jpg",
-            "collection": "lavishta-hair-body",
+            "collection": "hair-and-body",
             "products": [
               "aromatica-rosemary-pdrn-scalp-serum-100ml",
               "olaplex-moisturize-and-mend-leave-in-conditioner-30ml",

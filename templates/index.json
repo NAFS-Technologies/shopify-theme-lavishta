@@ -43,7 +43,7 @@
             "secondary_label": "",
             "secondary_link": "",
             "caption": "",
-            "collection": "lavishta-skincare",
+            "collection": "skincare",
             "featured_product": "byoma-hydrating-milky-toner-150ml",
             "product_offset": 3,
             "visual_label": "",
@@ -61,7 +61,7 @@
             "secondary_label": "",
             "secondary_link": "",
             "caption": "",
-            "collection": "lavishta-makeup",
+            "collection": "makeup",
             "featured_product": "sheglam-mauve-mood-palette",
             "product_offset": 6,
             "visual_label": "",
@@ -80,7 +80,7 @@
             "secondary_link": "/collections/all?sort_by=created-descending",
             "caption": "",
             "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
-            "collection": "lavishta-hair-body",
+            "collection": "hair-and-body",
             "featured_product": "kitsch-pistachio-latte-hair-body-perfume-mist-50ml",
             "product_offset": 9,
             "visual_label": "",
@@ -117,7 +117,7 @@
           "type": "category",
           "settings": {
             "label": "Skincare",
-            "collection": "lavishta-skincare",
+            "collection": "skincare",
             "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
             "link": "",
             "search_term": "",
@@ -129,7 +129,7 @@
           "type": "category",
           "settings": {
             "label": "Sunscreen",
-            "collection": "lavishta-sunscreen",
+            "collection": "sunscreen",
             "link": "",
             "search_term": "sunscreen",
             "icon": "sun",
@@ -141,7 +141,7 @@
           "type": "category",
           "settings": {
             "label": "Makeup",
-            "collection": "lavishta-makeup",
+            "collection": "makeup",
             "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
             "link": "",
             "search_term": "",
@@ -250,7 +250,7 @@
           "type": "collection",
           "settings": {
             "label": "Skincare",
-            "collection": "lavishta-skincare",
+            "collection": "skincare",
             "link_label": "Explore the collection"
           }
         },
@@ -258,7 +258,7 @@
           "type": "collection",
           "settings": {
             "label": "Makeup",
-            "collection": "lavishta-makeup",
+            "collection": "makeup",
             "link_label": "Explore the collection"
           }
         },
@@ -266,7 +266,7 @@
           "type": "collection",
           "settings": {
             "label": "Hair & body",
-            "collection": "lavishta-hair-body",
+            "collection": "hair-and-body",
             "link_label": "Explore the collection"
           }
         },
@@ -275,7 +275,7 @@
           "settings": {
             "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
             "heading": "Skincare essentials",
-            "link": "/collections/lavishta-skincare",
+            "link": "/collections/skincare",
             "link_label": "Shop skincare"
           },
           "disabled": true
@@ -285,7 +285,7 @@
           "settings": {
             "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
             "heading": "Makeup favourites",
-            "link": "/collections/lavishta-makeup",
+            "link": "/collections/makeup",
             "link_label": "Shop makeup"
           },
           "disabled": true
@@ -649,7 +649,7 @@
             "heading": "Shop hair and body",
             "body": "Explore haircare, body care and fragrance in one place.",
             "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
-            "link": "shopify://collections/lavishta-hair-body",
+            "link": "shopify://collections/hair-and-body",
             "link_label": "Shop hair and body"
           }
         }
@@ -668,14 +668,14 @@
         "skin": {
           "type": "collection",
           "settings": {
-            "collection": "lavishta-skincare",
+            "collection": "skincare",
             "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
           }
         },
         "makeup": {
           "type": "collection",
           "settings": {
-            "collection": "lavishta-makeup",
+            "collection": "makeup",
             "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg"
           }
         },
@@ -836,9 +836,9 @@
         "heading": "The skincare edit",
         "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
         "image_heading": "Skincare essentials",
-        "image_link": "/collections/lavishta-skincare",
+        "image_link": "/collections/skincare",
         "link_label": "Shop skincare",
-        "collection": "lavishta-skincare",
+        "collection": "skincare",
         "product_limit": 8
       },
       "disabled": true
@@ -851,7 +851,7 @@
           "settings": {
             "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
             "label": "Skincare at Lavishta",
-            "link": "/collections/lavishta-skincare"
+            "link": "/collections/skincare"
           }
         },
         "beauty": {
@@ -867,7 +867,7 @@
           "settings": {
             "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
             "label": "Makeup at Lavishta",
-            "link": "/collections/lavishta-makeup"
+            "link": "/collections/makeup"
           }
         },
         "scent": {
@@ -875,7 +875,7 @@
           "settings": {
             "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
             "label": "Hair and body at Lavishta",
-            "link": "/collections/lavishta-hair-body"
+            "link": "/collections/hair-and-body"
           }
         }
       },
@@ -1074,7 +1074,7 @@
         "desktop_cards": 4,
         "mobile_cards": "2.25",
         "link_label": "Shop all skincare",
-        "link": "shopify://collections/lavishta-skincare"
+        "link": "shopify://collections/skincare"
       }
     }
   },

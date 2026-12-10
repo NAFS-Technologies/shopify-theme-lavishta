@@ -42,6 +42,7 @@
     {% render 'skip-to-content-link', href: '#ResultsList', text: 'accessibility.skip_to_results_list' %}
 
     <div
+      {% if collection.handle == 'skincare' and template.suffix == blank %}id="SkincareResults"{% endif %}
       class="collection-wrapper lv-page-catalog-results grid gap-style{% if section.settings.product_grid_width == 'full-width' %} collection-wrapper--grid-full-width{% endif %}"
     >
       {% if template.suffix != blank %}{% render 'lv-catalog-shortcuts', results: collection %}{% endif %}
