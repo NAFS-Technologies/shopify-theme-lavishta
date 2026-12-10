@@ -24,12 +24,14 @@
     {% endif %}
   </header>
   <div class="cart-page__items lv-page-bag-items">
-    {% unless cart_is_empty %}
-      {% render 'lv-shipping-goal' %}
-      <div class="lv-page-bag-caption"><span>{% if request.locale.iso_code == 'bn' %}আপনার পণ্য{% else %}Your items{% endif %}</span><span>{% if request.locale.iso_code == 'bn' %}পরিমাণ ও মূল্য{% else %}Quantity &amp; price{% endif %}</span></div>
-    {% endunless %}
     {{ items }}
   </div>
-  {% unless cart_is_empty %}<aside class="cart-page__summary lv-page-bag-summary" aria-label="{% if request.locale.iso_code == 'bn' %}অর্ডারের সারাংশ{% else %}Order summary{% endif %}"><h2>{% if request.locale.iso_code == 'bn' %}অর্ডারের সারাংশ{% else %}Order summary{% endif %}</h2>{{ summary }}</aside>{% endunless %}
+  {% unless cart_is_empty %}
+    <aside class="cart-page__summary lv-page-bag-summary" aria-labelledby="lv-cart-summary-heading">
+      <h2 id="lv-cart-summary-heading">{% if request.locale.iso_code == 'bn' %}অর্ডারের সারাংশ{% else %}Order summary{% endif %}</h2>
+      {{ summary }}
+      {% render 'lv-shipping-goal' %}
+    </aside>
+  {% endunless %}
   {{ extra }}
 </div>

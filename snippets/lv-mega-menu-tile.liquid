@@ -1,6 +1,7 @@
 {% doc %}
   Featured destination card shared by the desktop and mobile menus.
   @param {image} [image] - Merchant collection or campaign image
+  @param {image} [companion_image] - Second packshot for a collection edit
   @param {boolean} [product_image] - Fit a product photo inside the tile rather than cropping it
   @param {string} url - Collection or campaign destination
   @param {string} title - Destination title
@@ -8,8 +9,11 @@
 {% enddoc %}
 <a class="lv-mega-feature--image lv-mega-tile{% if image == blank %} lv-mega-tile--text{% endif %}" href="{{ url | escape }}">
   {% if image != blank %}
-    <div class="lv-mega-tile__media{% if product_image %} lv-mega-tile__media--product{% endif %}">
+    <div class="lv-mega-tile__media{% if product_image %} lv-mega-tile__media--product{% endif %}{% if companion_image != blank %} lv-mega-tile__media--pair{% endif %}">
       {{ image | image_url: width: 720 | image_tag: widths: '240, 360, 540, 720', sizes: '(min-width: 1440px) 312px, (min-width: 992px) 24vw, 285px', loading: 'lazy', alt: '' }}
+      {% if companion_image != blank %}
+        {{ companion_image | image_url: width: 360 | image_tag: widths: '160, 240, 360', sizes: '(min-width: 992px) 16vw, 42vw', loading: 'lazy', alt: '' }}
+      {% endif %}
     </div>
   {% endif %}
   <div class="lv-mega-tile__label">

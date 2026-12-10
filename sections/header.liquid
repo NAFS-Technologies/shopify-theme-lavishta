@@ -353,7 +353,7 @@
   class="{{ class }}"
   data-theme-color="rgb({{ section.settings.background_color_top.rgb | default: settings.page_background_color.rgb }})"
   data-bubble-style="{{ section.settings.bubble_style }}"
-  {% if settings.lv_custom_navigation %}data-lv-navigation data-lv-compact-enabled="{% if template.name == 'index' %}false{% else %}{{ settings.lv_compact_header }}{% endif %}"{% endif %}
+  {% if settings.lv_custom_navigation %}data-lv-navigation data-lv-compact-enabled="{{ settings.lv_compact_header }}"{% endif %}
   {% if transparent %}
     transparent="{{ transparent }}"
   {% endif %}

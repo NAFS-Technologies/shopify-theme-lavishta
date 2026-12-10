@@ -64,7 +64,7 @@
         class="predictive-search-results__card predictive-search-results__card--product"
         {% if is_suggestion %}ref="resultsItems[]"{% endif %}
       >
-        {% render 'lv-card-badge', product: product, class_name: 'lv-search-card__badge', sold_class: 'lv-search-card__badge--sold', sale_class: 'lv-search-card__badge--sale' %}
+        {% render 'lv-card-badge', product: product, kind: 'sold_out', class_name: 'lv-search-card__badge', sold_class: 'lv-search-card__badge--sold' %}
         {% render 'resource-card',
           resource_type: 'product',
           resource: product,

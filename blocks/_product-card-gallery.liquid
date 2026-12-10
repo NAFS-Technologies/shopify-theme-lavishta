@@ -5,13 +5,7 @@
 
 {% capture children %}
   {% unless product == blank %}
-    {% liquid
-      assign lv_exact_sale = false
-      if product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price
-        assign lv_exact_sale = true
-      endif
-    %}
-    {%- if product.available == false or lv_exact_sale -%}
+    {%- if product.available == false -%}
       <div
         class="product-badges product-badges--{{ settings.badge_position }}"
         style="
@@ -19,7 +13,7 @@
             --badge-font-family: var(--font-{{ settings.badge_font_family }}--family); --badge-font-weight: var(--font-{{ settings.badge_font_family }}--weight); --badge-text-transform: {{ settings.badge_text_transform }};
         "
       >
-        {% render 'lv-card-badge', product: product, class_name: 'product-badges__badge product-badges__badge--rectangle', sold_class: 'color-custom-badge-sold-out', sale_class: 'color-custom-badge-sale' %}
+        {% render 'lv-card-badge', product: product, kind: 'sold_out', class_name: 'product-badges__badge product-badges__badge--rectangle', sold_class: 'color-custom-badge-sold-out' %}
       </div>
     {%- endif -%}
     {% if settings.lv_quick_view and product.available %}
@@ -30,7 +24,7 @@
         aria-label="{{ 'lavishta.shopping.quick_view_product' | t: title: product.title | escape_once }}"
         {% if settings.quick_add %}on:click="product-card/openQuickShop"{% else %}data-lv-quick-view="{{ product.handle | escape }}"{% endif %}
       >
-        {% render 'lv-icon', name: 'search' %}
+        {% render 'lv-icon', name: 'eye' %}
       </a>
     {% endif %}
   {% endunless %}

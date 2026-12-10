@@ -7,6 +7,31 @@
 {%- enddoc -%}
 
 {% stylesheet %}
+  .lv-cart-button-copy {
+    display: contents;
+  }
+
+  button[data-lv-cart-pending] {
+    position: relative;
+    cursor: progress;
+  }
+
+  button[data-lv-cart-pending] > :is(.lv-cart-button-copy, .add-to-cart-icon, .add-to-cart-text, .add-to-cart__added) {
+    visibility: hidden;
+  }
+
+  button[data-lv-cart-pending]::after {
+    content: attr(data-lv-cart-adding);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .quick-add__button[data-lv-cart-pending]::after {
+    font-size: min(0.75rem, 3vw);
+  }
+
   /* Add to cart button */
   .button[id^='BuyButtons-ProductSubmitButton-'] {
     position: relative;

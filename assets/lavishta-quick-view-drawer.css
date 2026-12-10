@@ -5,7 +5,7 @@
     --lv-quick-drawer-ease: var(--lv-store-ease, ease);
     inset: 0;
     inset-inline-start: auto;
-    inline-size: min(480px, 100%);
+    inline-size: min(448px, 100%);
     block-size: 100dvh;
     max-block-size: none;
     margin: 0;
@@ -27,36 +27,6 @@
 
   body.lv-purevea .quick-add-modal[data-lv-quick-layout='drawer'].dialog-closing {
     animation: lv-quick-drawer-out 190ms var(--lv-quick-drawer-ease) both;
-  }
-
-  body.lv-purevea dialog[data-lv-quick-layout='drawer'] :is(.lv-quick-shop__header, .lv-commerce-dialog__top) {
-    position: static;
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-block-size: 64px;
-    padding-inline: var(--lv-quick-shop-inset) 12px;
-    border-block-end: 1px solid var(--lv-store-line);
-  }
-
-  body.lv-purevea dialog[data-lv-quick-layout='drawer'] h2:is(#lv-native-quick-shop-title, #lv-quick-view-title) {
-    position: static !important;
-    inline-size: auto;
-    block-size: auto;
-    margin: 0;
-    padding: 0;
-    overflow: visible;
-    clip: auto;
-    clip-path: none;
-    white-space: normal;
-    font-size: 1.125rem;
-    font-weight: 700;
-  }
-
-  body.lv-purevea dialog[data-lv-quick-layout='drawer'] :is(.lv-quick-shop__header, .lv-commerce-dialog__top) button {
-    color: var(--lv-store-ink, #151515);
   }
 
   body.lv-purevea dialog[data-lv-quick-layout='drawer'] :is(.lv-quick-shop__panel, [data-lv-quick-body]) {
@@ -82,7 +52,7 @@
   body.lv-purevea .quick-add-modal[data-lv-quick-layout='drawer'] .product-details { grid-area: auto / 1; }
 
   body.lv-purevea dialog[data-lv-quick-layout='drawer'] :is(.product-media-container, .product-media__image, .lv-quick-image) {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 10;
   }
 
   body.lv-purevea dialog[data-lv-quick-layout='drawer'] .lv-quick-shop__footer {

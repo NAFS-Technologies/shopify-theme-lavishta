@@ -64,9 +64,6 @@
   "
 >
   {% if cart.empty? or force_empty %}
-    {% if context != 'drawer' %}
-      {% render 'lv-cart-collection-cards' %}
-    {% endif %}
     {%- if shop.customer_accounts_enabled and customer == null -%}
       <p>
         {{ 'actions.log_in_html' | t: link: routes.account_login_url }}
@@ -82,6 +79,9 @@
       </span>
       {% render 'lv-icon', name: 'arrow' %}
     </a>
+    {% if context != 'drawer' %}
+      {% render 'lv-cart-collection-cards' %}
+    {% endif %}
   {%- else -%}
     <span
       class="visually-hidden"
@@ -439,6 +439,9 @@
                   role="cell"
                   headers="productTotal"
                 >
+                  {% if context != 'drawer' %}
+                    <span class="lv-cart-line-total-label" aria-hidden="true">{{ 'content.product_total' | t }}</span>
+                  {% endif %}
                   <text-component value="{{ price | strip_html }}"
                     ><bdi>{{ price }}</bdi></text-component
                   >
@@ -808,6 +811,42 @@
     height: var(--icon-size-xs);
     margin-inline: var(--margin-3xs) var(--margin-xs);
     margin-block-start: var(--margin-3xs);
+  }
+
+  .lv-cart-line-total-label {
+    display: none;
+  }
+
+  @container cart-items (max-width: 500px) {
+    .lv-page-bag .cart-items__table-row {
+      grid-template-columns: clamp(2.5rem, 15cqi, 4.5rem) minmax(0, 1fr);
+      grid-template-areas:
+        'media details'
+        'media quantity'
+        'media error'
+        'media price';
+    }
+
+    .lv-page-bag .cart-items__details {
+      overflow-wrap: anywhere;
+    }
+
+    .lv-page-bag .cart-items__price {
+      min-width: 0;
+      padding-block-start: var(--padding-2xs);
+      text-align: start;
+      font-weight: 650;
+    }
+
+    .lv-cart-line-total-label {
+      display: inline;
+      margin-inline-end: var(--gap-2xs);
+      font-weight: 400;
+    }
+
+    .lv-page-bag .cart-items__quantity-controls {
+      flex-wrap: wrap;
+    }
   }
 
   @container cart-items (min-width: 720px) {

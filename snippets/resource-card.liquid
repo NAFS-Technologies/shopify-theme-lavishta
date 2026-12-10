@@ -162,7 +162,9 @@
     </p>
 
     {% if resource_type == 'product' %}
-      {% render 'price', product_resource: resource, show_unit_price: true %}
+      {% assign show_card_saving = false %}
+      {% if style == 'search-row' %}{% assign show_card_saving = true %}{% endif %}
+      {% render 'price', product_resource: resource, show_unit_price: true, show_card_saving: show_card_saving %}
     {% elsif resource_type == 'collection' and single_thumbnail_collection == false %}
       <p class="resource-card__subtext paragraph">
         {{- 'content.search_results_resource_products_count' | t: count: resource.all_products_count -}}

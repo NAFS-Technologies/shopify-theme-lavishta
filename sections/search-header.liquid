@@ -23,14 +23,7 @@
     "
   >
     {% capture heading_text %}
-      <h1>
-        {%- if search_summary != blank and search.terms.size <= 28 -%}
-          <span class="visually-hidden">{{ heading_key | t }} </span>
-          <span class="lv-page-search-query">{{ search.terms | escape }}</span>
-        {%- else -%}
-          {{ heading_key | t }}
-        {%- endif -%}
-      </h1>
+      <h1>{{ heading_key | t }}</h1>
     {% endcapture %}
 
     <lv-search-heading class="lv-page-search-heading">
@@ -41,6 +34,20 @@
     </lv-search-heading>
     <div class="lv-page-search-field">
       {% content_for 'block', id: 'search', type: '_search-input' %}
+      {% if search_summary != blank %}
+        <lv-search-refinements
+          class="lv-search-refinements"
+          data-query="{{ search.terms | escape }}"
+          data-suggestions-url="{{ routes.predictive_search_url | append: '.json' }}"
+          data-search-url="{{ routes.search_url }}"
+          data-search-types="{{ search.types | join: ',' | escape }}"
+          data-sort-by="{{ search.default_sort_by | escape }}"
+          hidden
+        >
+          <ul role="list" aria-label="{{ 'content.search_results_resource_queries' | t }}"></ul>
+        </lv-search-refinements>
+        <script src="{{ 'lv-search-refinements.js' | asset_url }}" type="module" fetchpriority="low"></script>
+      {% endif %}
     </div>
     {% unless search.performed %}
       <nav class="lv-page-search-discover" aria-label="{{ 'lavishta.navigation.discover' | t }}">

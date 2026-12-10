@@ -1,9 +1,10 @@
 body.lv-purevea:has(.lv-page-bag.cart-page--empty) .lv-cart-recommendations{display:none;}
 body.lv-purevea .lv-page-bag:not(.cart-page--empty){grid-template-columns:minmax(0, 1fr) minmax(290px, .45fr);grid-template-rows:auto auto min-content 1fr;gap:14px clamp(24px, 5vw, 76px);}
 body.lv-purevea .lv-page-bag:not(.cart-page--empty) .cart-page__items{grid-row:3;}
-body.lv-purevea .lv-page-bag .lv-page-bag-caption{padding:10px 0 14px;color:var(--lv-store-muted);font-size:14px;}
 body.lv-purevea :is(.lv-page-bag, .lv-page-bag-drawer) .lv-shipping-goal{flex:0 0 auto;width:min(100%, 500px);margin:0 auto 20px;padding:8px 0 0;border:0;text-align:center;}
 body.lv-purevea :is(.lv-page-bag, .lv-page-bag-drawer) .lv-shipping-goal p{margin-block-end:20px;font:500 16px / 24px var(--lv-store-font);}
+body.lv-purevea .lv-page-bag .lv-shipping-goal{margin:16px 0 0;padding:12px 0 0;border-block-start:1px solid var(--lv-store-line);text-align:start;}
+body.lv-purevea .lv-page-bag .lv-shipping-goal p{margin-block-end:8px;font-size:14px;line-height:1.4;}
 .lv-shipping-goal__track{height:5px;border-radius:5px;background:var(--lv-store-paper);}
 .lv-shipping-goal__fill{display:block;inline-size:var(--lv-shipping-progress);block-size:100%;border-radius:inherit;background:var(--lv-store-ink);}
 @media (prefers-reduced-motion: no-preference){
@@ -20,7 +21,7 @@ body.lv-purevea :is(.lv-page-bag, .lv-page-bag-drawer) :is(.cart-items__empty-bu
 body.lv-purevea :is(.lv-page-bag, .lv-page-bag-drawer) .cart-items__empty-button svg{width:18px;height:18px;transition:translate 240ms ease;}
 body.lv-purevea :is(.lv-page-bag, .lv-page-bag-drawer) .cart-items__empty-button{min-inline-size:202px;}
 body.lv-purevea :is(.lv-page-bag, .lv-page-bag-drawer) .cart-items__empty-button:hover svg{translate:3px 0;}
-body.lv-purevea .lv-page-bag .cart-items__empty-button{margin-top:40px;}
+body.lv-purevea .lv-page-bag .cart-items__empty-button{margin-block-start:16px;}
 .lv-purevea-collection-rail{--lv-cart-slide-width: calc((100% - 16px) / 3);width:100%;margin-block-start:40px;}
 .lv-purevea-collection-rail slideshow-slides{--slideshow-gap: 8px;overflow-x:auto;}
 .lv-purevea-collection-rail slideshow-slide{--slide-width: var(--lv-cart-slide-width);padding-block-end:2px;}
