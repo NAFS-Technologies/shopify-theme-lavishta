@@ -1515,7 +1515,7 @@ try{
   assert.ok(ingredientRow.y>=concernRow.y+concernRow.height);
   assert.equal(ingredientRow.width,concernRow.width);
   await open('ingredients',390,844);
-  assert.deepEqual(await page.locator('.lv-ingredient__actions .lv-merch-pill').evaluateAll(links=>links.map(link=>link.pathname)),ingredientPaths);
+  assert.deepEqual(await page.locator('.lv-page-ingredient-grid .lv-ingredient__shop').evaluateAll(links=>links.map(link=>link.pathname)),ingredientPaths);
   assert.equal(await page.locator('.lv-ingredient__image--artwork').count(),6);
  });
  await interaction('Brand and ingredient directories provide direct keyboard navigation',async()=>{

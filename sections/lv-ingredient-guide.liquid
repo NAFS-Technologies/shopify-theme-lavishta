@@ -1,67 +1,76 @@
 <section class="lv-section lv-ingredients lv-page-ingredient-directory" aria-labelledby="IngredientsTitle-{{ section.id }}">
-  <header class="lv-merch-masthead">
-    <div class="lv-container">
+  <div class="lv-container">
+    <header class="lv-ingredient-hero lv-support-masthead">
       <h1 class="lv-heading" id="IngredientsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
       {% if section.settings.intro != blank %}<p>{{ section.settings.intro | escape }}</p>{% endif %}
-    </div>
-  </header>
-  <div class="lv-container">
-    {% if section.blocks.size > 3 %}
-      {% capture ingredient_index %}
-        {% for block in section.blocks %}
-          {% if block.settings.name != blank %}
-            <li><a href="#Ingredient-{{ section.id }}-{{ block.id }}">{{ block.settings.name | escape }}</a></li>
-          {% endif %}
-        {% endfor %}
-      {% endcapture %}
-      {% assign ingredient_index = ingredient_index | strip %}
-      {% if ingredient_index != blank %}
-        <nav class="lv-ingredient-index" aria-label="{% if request.locale.iso_code == 'bn' %}উপাদানে যান{% else %}Jump to an ingredient{% endif %}">
-          <ul role="list">{{ ingredient_index }}</ul>
-        </nav>
+      {% if section.blocks.size > 3 %}
+        {% capture ingredient_index %}
+          {% for block in section.blocks %}
+            {% if block.settings.name != blank %}
+              <li><a href="#Ingredient-{{ section.id }}-{{ block.id }}">{{ block.settings.name | escape }}</a></li>
+            {% endif %}
+          {% endfor %}
+        {% endcapture %}
+        {% assign ingredient_index = ingredient_index | strip %}
+        {% if ingredient_index != blank %}
+          <nav class="lv-ingredient-index" aria-label="{% if request.locale.iso_code == 'bn' %}উপাদানে যান{% else %}Jump to an ingredient{% endif %}">
+            <ul role="list">{{ ingredient_index }}</ul>
+          </nav>
+        {% endif %}
       {% endif %}
+    </header>
+    {% if section.blocks.size > 0 %}
+      <section class="lv-ingredient-catalog" aria-labelledby="IngredientCatalogTitle-{{ section.id }}">
+        <h2 class="lv-heading" id="IngredientCatalogTitle-{{ section.id }}">{% if request.locale.iso_code == 'bn' %}উপাদান অনুযায়ী কেনাকাটা{% else %}Shop by ingredient{% endif %}</h2>
+        <div class="lv-ingredient-grid lv-retail-ingredient-list lv-page-ingredient-grid">
+          {% for block in section.blocks %}
+            {% if block.settings.name == blank and request.design_mode == false %}{% continue %}{% endif %}
+            {% liquid
+              assign ingredient_query = block.settings.query | default: block.settings.name | url_encode
+              assign ingredient_url = block.settings.collection.url
+              if ingredient_url == blank
+                assign ingredient_url = routes.search_url | append: '?type=product&q=' | append: ingredient_query
+              endif
+              assign ingredient_artwork = block.settings.collection.metafields.custom.lavishta_collection_artwork.value.image.value
+              assign ingredient_image = ingredient_artwork | default: block.settings.image | default: block.settings.collection.image
+            %}
+            <article class="lv-ingredient lv-retail-ingredient" id="Ingredient-{{ section.id }}-{{ block.id }}" tabindex="-1" {{ block.shopify_attributes }}>
+              <a class="lv-ingredient__shop" href="{{ ingredient_url | escape }}" aria-labelledby="IngredientName-{{ section.id }}-{{ block.id }}">
+                {% if ingredient_image != blank %}
+                  <div class="lv-ingredient__image{% if ingredient_artwork != blank %} lv-ingredient__image--artwork{% endif %}">
+                    {{ ingredient_image | image_url: width: 900 | image_tag: widths: '160, 240, 360, 480, 540, 720, 900', sizes: 'auto, (min-width: 1440px) 440px, (min-width: 990px) 32vw, 48vw', loading: 'lazy', alt: '' }}
+                  </div>
+                {% endif %}
+                <div class="lv-ingredient__heading">
+                  <h3 id="IngredientName-{{ section.id }}-{{ block.id }}">{{ block.settings.name | escape }}</h3>
+                  {% render 'lv-icon', name: 'arrow' %}
+                </div>
+              </a>
+              {% if block.settings.eyebrow != blank or block.settings.description != blank or block.settings.detail_page.url != blank %}
+                <div class="lv-ingredient__info">
+                  {% if block.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
+                  {% if block.settings.description != blank %}<p>{{ block.settings.description | escape }}</p>{% endif %}
+                  {% if block.settings.detail_page.url != blank %}<a class="lv-text-link lv-ingredient__guide" href="{{ block.settings.detail_page.url | escape }}">{% if request.locale.iso_code == 'bn' %}উপাদান সম্পর্কে জানুন{% else %}Ingredient guide{% endif %}<span class="visually-hidden"> — {{ block.settings.name | escape }}</span></a>{% endif %}
+                </div>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      </section>
     {% endif %}
-    <div class="lv-ingredient-grid lv-retail-ingredient-list lv-page-ingredient-grid">
-      {% for block in section.blocks %}
-        {% if block.settings.name == blank and request.design_mode == false %}{% continue %}{% endif %}
-        {% liquid
-          assign ingredient_query = block.settings.query | default: block.settings.name | url_encode
-          assign ingredient_url = block.settings.collection.url
-          if ingredient_url == blank
-            assign ingredient_url = routes.search_url | append: '?type=product&q=' | append: ingredient_query
-          endif
-          assign ingredient_artwork = block.settings.collection.metafields.custom.lavishta_collection_artwork.value.image.value
-          assign ingredient_image = ingredient_artwork | default: block.settings.image | default: block.settings.collection.image
-          assign ingredient_sizes = 'auto, (min-width: 1440px) 440px, (min-width: 990px) 32vw, (min-width: 750px) 48vw, calc(100vw - 32px)'
-        %}
-        <article class="lv-ingredient lv-retail-ingredient" id="Ingredient-{{ section.id }}-{{ block.id }}" tabindex="-1" {{ block.shopify_attributes }}>
-          {% if ingredient_image != blank %}
-            <div class="lv-ingredient__image{% if ingredient_artwork != blank %} lv-ingredient__image--artwork{% endif %}">
-              {{ ingredient_image | image_url: width: 900 | image_tag: widths: '240, 360, 480, 540, 720, 900', sizes: ingredient_sizes, loading: 'lazy', alt: '' }}
-            </div>
-          {% endif %}
-          <div class="lv-ingredient__content">
-            {% if block.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
-            <h2>{{ block.settings.name | escape }}</h2>
-            {% if block.settings.description != blank %}<p>{{ block.settings.description | escape }}</p>{% endif %}
-            <div class="lv-ingredient__actions">
-              <a class="lv-merch-pill" href="{{ ingredient_url | escape }}">{% if request.locale.iso_code == 'bn' %}পণ্য দেখুন{% else %}Explore products{% endif %}<span class="visually-hidden"> — {{ block.settings.name | escape }}</span>{% render 'lv-icon', name: 'arrow' %}</a>
-              {% if block.settings.detail_page.url != blank %}<a class="lv-text-link lv-ingredient__guide" href="{{ block.settings.detail_page.url }}">{% if request.locale.iso_code == 'bn' %}উপাদান সম্পর্কে জানুন{% else %}Ingredient guide{% endif %}<span class="visually-hidden"> — {{ block.settings.name | escape }}</span></a>{% endif %}
-            </div>
-          </div>
-        </article>
-      {% endfor %}
-    </div>
     {% if page.content != blank %}<div class="lv-ingredients__extra rte">{{ page.content }}</div>{% endif %}
   </div>
 </section>
 
 {% stylesheet %}
-body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index {
-  margin-block-start: clamp(20px, 3.5vw, 40px);
-  padding-block-end: 16px;
-  border-block-end: 1px solid var(--lv-store-line);
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-hero {
+  margin-block-start: clamp(20px, 4.2vw, 60px);
+  padding: clamp(24px, 5.3vw, 76px);
+  border-radius: var(--lv-purevea-radius);
+  background: var(--lv-purevea-wash);
 }
+
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index { margin-block-start: 4px; }
 
 body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index ul {
   display: flex;
@@ -72,8 +81,6 @@ body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index ul {
   list-style: none;
 }
 
-body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index li { min-inline-size: 0; }
-
 body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index a {
   display: inline-flex;
   align-items: center;
@@ -81,22 +88,31 @@ body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index a {
   padding: 6px 14px;
   border: 1px solid var(--lv-store-line);
   border-radius: var(--lv-purevea-pill);
+  background: var(--lv-store-white, #fff);
   color: var(--lv-store-ink);
   font: 600 14px / 1.3 var(--lv-store-font);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index a:is(:hover, :focus-visible) { background: var(--lv-store-paper); }
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index a:hover { background: var(--lv-store-paper); }
+
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-catalog {
+  margin-block-start: clamp(32px, 5vw, 64px);
+}
+
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-catalog > .lv-heading {
+  margin: 0 0 clamp(14px, 2vw, 20px);
+  font: 600 var(--lv-type-h2) / 1.2 var(--lv-store-display);
+  letter-spacing: -.04em;
+}
 
 body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-block-start: clamp(24px, 4.5vw, 64px);
+  gap: clamp(10px, 1.4vw, 20px);
+  margin: 0;
 }
-
-body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index + .lv-page-ingredient-grid { margin-block-start: clamp(18px, 3vw, 36px); }
 
 body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-retail-ingredient {
   display: flex;
@@ -107,11 +123,20 @@ body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-retai
   border: 1px solid var(--lv-store-line);
   border-radius: var(--lv-purevea-radius);
   background: var(--lv-store-white, #fff);
+  scroll-margin-block-start: calc(var(--header-height, 88px) + 16px);
 }
 
-body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingredient__image {
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__shop {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  color: var(--lv-store-ink);
+  text-decoration: none;
+}
+
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__image {
   position: relative;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--lv-store-paper);
 }
@@ -125,57 +150,42 @@ body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingre
   aspect-ratio: auto;
   object-fit: cover;
   border-radius: 0;
-  background: transparent;
 }
 
-body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingredient__image--artwork {
-  aspect-ratio: 4 / 3;
-}
-
-body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-retail-ingredient .lv-ingredient__content {
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__heading {
   display: flex;
   flex: 1;
-  flex-direction: column;
-  padding: clamp(12px, 1.4vw, 20px);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-block-size: 52px;
+  padding: 12px clamp(10px, 1.4vw, 20px);
+}
+
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__heading h3 {
+  margin: 0;
+  font: 600 clamp(15px, 1.4vw, 20px) / 1.25 var(--lv-store-display);
   overflow-wrap: anywhere;
 }
 
-body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingredient__content h2 {
-  margin: 0;
-  font: 600 clamp(21px, 2.2vw, 29px) / 1.2 var(--lv-store-display);
-  letter-spacing: -.035em;
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__heading .lv-icon { flex: none; inline-size: 16px; block-size: 16px; }
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__shop:hover { background: var(--lv-store-paper); }
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__shop:focus-visible { outline: 2px solid var(--lv-store-ink); outline-offset: -3px; }
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__shop:focus-visible .lv-ingredient__heading { text-decoration: underline; }
+
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__info {
+  padding: 0 clamp(10px, 1.4vw, 20px) 12px;
+  color: var(--lv-store-muted);
+  overflow-wrap: anywhere;
 }
 
-body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingredient__content :is(p, .lv-eyebrow) { margin: 8px 0 0; color: var(--lv-store-muted); }
-body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__actions { display: flex; flex-wrap: wrap; gap: 8px; padding-block-start: 16px; margin-top: auto; }
-body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingredient__actions .lv-merch-pill { padding: 7px 14px; margin: 0; }
-body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__actions .lv-ingredient__guide {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-  margin: 0;
-  padding: 0 8px;
-  color: var(--lv-store-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__info p { margin: 0 0 8px; }
+body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__guide { display: inline-flex; align-items: center; min-block-size: 44px; }
 body.lv-purevea .lv-page-ingredient-directory .lv-ingredients__extra { max-width: 70ch; margin: clamp(36px, 4vw, 64px) auto 0; }
 
-body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid > article[id] {
-  scroll-margin-block-start: calc(var(--header-height, 88px) + 16px);
-}
-
-@media (min-width: 750px) and (max-width: 989px) {
+@media (max-width: 989px) {
   body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 749px) {
-  body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
   }
 }
 {% endstylesheet %}

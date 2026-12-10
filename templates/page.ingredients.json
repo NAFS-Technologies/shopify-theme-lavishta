@@ -13,7 +13,7 @@
       "type": "lv-ingredient-guide",
       "settings": {
         "heading": "Ingredients",
-        "intro": "Know what you are looking for? Explore formulas by ingredient, then check the product details to find your fit."
+        "intro": "Browse skincare collections by ingredient."
       },
       "blocks": {
         "ingredient_1": {
