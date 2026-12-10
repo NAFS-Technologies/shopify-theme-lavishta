@@ -1069,7 +1069,10 @@ try{
   const dialog=page.locator('#lv-quick-view-dialog');
   await dialog.locator('.lv-quick-view-content').waitFor();
   assert.equal(await dialog.evaluate(el=>el.open),true);
-  assert.ok(await dialog.evaluate(el=>el.getBoundingClientRect().width>=window.innerWidth-2));
+  assert.ok(await dialog.evaluate(el=>{
+   const {left, right} = el.getBoundingClientRect();
+   return left >= 10 && Math.abs(left - (innerWidth - right)) < 2;
+  }), 'Quick View is centered with space on both sides');
   await dialog.locator('[data-lv-close]').click();
   await page.waitForFunction(()=>!document.querySelector('#lv-quick-view-dialog')?.open);
  });

@@ -5,6 +5,7 @@
   @param {object} [block] - The block object
   @param {object} section - The section object.
   @param {object} product - The current product object (used to determine selected variant state).
+  @param {boolean} [lv_quick_shop] - Use compact Quick View option controls.
 {%- enddoc -%}
 
 {% assign block_settings = block.settings %}
@@ -87,6 +88,10 @@
             endif
           endif
 
+          if lv_quick_shop and lv_shade_count > 12
+            assign variant_style = 'dropdowns'
+          endif
+
           if variant_style == 'buttons' and settings.variant_button_width == 'equal-width-buttons'
             assign fieldset_id = section.id | append: '-' | append: product_resource.id | append: '-' | append: product_option.name | handleize
             assign option_id_attribute = 'data-option-id="' | append: fieldset_id | append: '"'
@@ -107,7 +112,7 @@
               {{- selected_option_label | escape -}}
             </span>
           </div>
-        {%- elsif variant_style == 'swatch' or block_settings.variant_style == 'buttons' -%}
+        {%- elsif variant_style == 'swatch' or variant_style == 'buttons' -%}
           <fieldset
             class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}{% if lv_editorial_shade %} lv-editorial-shades{% if lv_shade_count > 8 %} lv-editorial-shades--many{% endif %}{% endif %}"
             data-fieldset-index="{{ fieldset_index }}"
@@ -213,7 +218,7 @@
             {% endif %}
           </fieldset>
           {%- assign fieldset_index = fieldset_index | plus: 1 -%}
-        {%- elsif block_settings.variant_style == 'dropdowns' -%}
+        {%- elsif variant_style == 'dropdowns' or block_settings.variant_style == 'dropdowns' -%}
           {%
             # There is an opportunity to build a custom select component that will allow us to style the select element further (animation for dropdown, swatches shown in the dropdown options, etc)
             # It's too bad as it mean rebuilding baked in behaviours but I think we've already done that for the locale selectors

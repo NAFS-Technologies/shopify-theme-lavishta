@@ -30,7 +30,7 @@
     "lv_sale_collection": "lavishta-current-offers",
     "lv_compare_differences": true,
     "lv_quick_view": true,
-    "lv_quick_view_layout": "drawer",
+    "lv_quick_view_layout": "modal",
     "lv_wishlist": true,
     "lv_compare": true,
     "lv_recently_viewed": true,

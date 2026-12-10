@@ -448,6 +448,13 @@ class QuickAddDialog extends DialogComponent {
         if (!request || !this.isCurrent(request) || !detail?.html) return;
 
         const { html } = detail;
+        const currentMedia = this.querySelector('[data-lv-quick-shop-media]');
+        const nextMedia = html.querySelector('[data-lv-quick-shop-media]');
+        if (currentMedia && nextMedia) {
+          currentMedia.toggleAttribute('hidden', nextMedia.hasAttribute('hidden'));
+          morph(currentMedia, nextMedia);
+        }
+
         const anchorElement = /** @type {HTMLAnchorElement} */ (html.querySelector('.view-product-title a'));
         const viewMoreDetailsLink = /** @type {HTMLAnchorElement} */ (this.querySelector('.view-product-title a'));
         const fullProductLink = /** @type {HTMLAnchorElement} */ (this.querySelector('.lv-quick-shop__product-link'));
