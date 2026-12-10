@@ -12,6 +12,9 @@
   assign quick_image = quick_variant.featured_media.preview_image | default: product_resource.featured_image
   assign quick_image_alt = quick_image.alt | default: product_resource.title
   assign quick_image_sizes = '(min-width: 950px) 360px, (min-width: 750px) 42vw, 110px'
+  if settings.lv_quick_view_layout == 'drawer'
+    assign quick_image_sizes = '(min-width: 750px) 116px, 104px'
+  endif
 %}
 
 <product-component

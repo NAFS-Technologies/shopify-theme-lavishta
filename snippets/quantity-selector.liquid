@@ -11,6 +11,7 @@
   @param {number} [min] - override the minimum quantity (e.g., 0 for quick order list)
   @param {block} [block] - The block object, used for Shopify editor attributes.
   @param {string} [wrapper_class] - Extra class for the wrapper, used to scope block-level CSS variable overrides so surface-level styles (e.g. quick-add modal) can override them.
+  @param {boolean} [quick_view] - Compact Quick View control without the volume-pricing block.
 {%- enddoc -%}
 
 {% liquid
@@ -72,6 +73,7 @@
       ref="quantityInput"
       aria-live="polite"
       aria-label="{{ 'accessibility.quantity' | t }}"
+      {% if quick_view %}inputmode="numeric" required{% endif %}
       {% if line_index %}
         data-cart-line="{{ line_index | plus: 1 }}"
       {% endif %}
@@ -100,7 +102,7 @@
     </button>
   </{{ component_name }}>
 
-  {%- if line_index == null -%}
+  {%- if line_index == null and quick_view != true -%}
     {%- liquid
       # Check if variant has volume pricing
       assign has_volume_pricing = false

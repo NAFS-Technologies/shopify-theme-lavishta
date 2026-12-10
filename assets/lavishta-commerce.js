@@ -664,6 +664,12 @@ function syncQuickVariant(scope, initial = false) {
   if (option.dataset.max) quantity.max = option.dataset.max;
   else quantity.removeAttribute('max');
   if (initial || !quantity.value || !quantity.validity.valid) quantity.value = quantity.min;
+  const picker = quantity.closest('quantity-selector-component');
+  if (picker) {
+    picker.dataset.variantId = option.value;
+    quantity.dataset.cartQuantity = option.dataset.cartQuantity || '0';
+    picker.updateButtonStates?.();
+  }
   if (!initial) {
     const error = scope.querySelector('[data-lv-form-error]');
     if (error) error.hidden = true;
@@ -782,7 +788,7 @@ document.addEventListener('submit', async (event) => {
   const originalText = button?.textContent;
   const data = new FormData(form);
   const quickControls = form.closest('#lv-quick-view-dialog')
-    ? form.querySelectorAll(':is([data-lv-quick-variant], [data-lv-quick-choice], [data-lv-picker-toggle], [data-lv-picker-search], [data-lv-picker-choice], input[name="quantity"]):enabled')
+    ? form.querySelectorAll(':is([data-lv-quick-variant], [data-lv-quick-choice], [data-lv-picker-toggle], [data-lv-picker-search], [data-lv-picker-choice], .quantity-selector button, input[name="quantity"]):enabled')
     : [];
   form.setAttribute('aria-busy', 'true');
   quickControls.forEach(control => { control.disabled = true; });

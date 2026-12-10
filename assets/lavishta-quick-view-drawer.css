@@ -5,8 +5,13 @@ body.lv-purevea [data-lv-quick-layout='drawer'] {
 body.lv-purevea [data-lv-quick-layout='drawer']::backdrop { background: rgb(0 0 0 / 54%); }
 
 body.lv-purevea [data-lv-quick-layout='drawer'] :is(.lv-quick-shop__header, .lv-commerce-dialog__top) {
-  min-block-size: 60px;
-  background: var(--lv-store-tint);
+  min-block-size: 56px;
+  padding-block: 6px;
+  background: linear-gradient(110deg, var(--lv-store-tint), var(--lv-store-white));
+}
+
+body.lv-purevea [data-lv-quick-layout='drawer'] :is(.lv-quick-shop__header h2, .lv-commerce-dialog__top h2) {
+  font-size: 17px;
 }
 
 body.lv-purevea [data-lv-quick-layout='drawer'] :is(.quick-add-modal__close, .lv-commerce-dialog__top button) {
@@ -29,13 +34,66 @@ body.lv-purevea [data-lv-quick-layout='drawer'] :is(.view-product-title a, .lv-q
   font-size: var(--lv-type-h4, 20px);
 }
 
-body.lv-purevea [data-lv-quick-layout='drawer'] .lv-quick-shop__footer {
+body.lv-purevea [data-lv-quick-layout='drawer'] :is(.lv-quick-shop__footer, .lv-quick-view__footer) {
+  min-inline-size: 0;
   border-block-start: 1px solid var(--lv-store-line);
-  padding-block: 4px calc(4px + env(safe-area-inset-bottom));
+  padding: 2px var(--lv-quick-shop-inset);
+  background: var(--lv-store-paper);
+}
+
+body.lv-purevea [data-lv-quick-layout='drawer'] .lv-quick-shop__footer {
+  padding-block-end: calc(2px + env(safe-area-inset-bottom));
+}
+
+body.lv-purevea [data-lv-quick-layout='drawer'] .lv-quick-view__footer {
+  grid-column: 1 / -1;
+  margin-inline: calc(-1 * var(--lv-quick-shop-inset));
+  margin-block-end: calc(-1 * var(--lv-quick-shop-inset));
+}
+
+body.lv-purevea [data-lv-quick-layout='drawer'] .lv-quick-shop__product-link {
+  justify-content: space-between;
+  inline-size: 100%;
+  color: var(--lv-store-muted);
 }
 
 body.lv-purevea [data-lv-quick-layout='drawer'] .lv-quick-shop__product-link:is(:hover, :focus-visible) {
+  color: var(--lv-store-ink);
   text-decoration: underline;
+}
+
+body.lv-purevea .lv-quick-view-dialog[data-lv-quick-layout='drawer'] .lv-quick-form__purchase {
+  grid-template-columns: minmax(0, 124px) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 10px;
+}
+
+body.lv-purevea .lv-quick-view-dialog[data-lv-quick-layout='drawer'] .quantity-selector {
+  min-inline-size: 0;
+  border: 1px solid var(--lv-store-line);
+  border-radius: 999px;
+  color: var(--lv-store-ink);
+}
+
+body.lv-purevea .lv-quick-view-dialog[data-lv-quick-layout='drawer'] .quantity-selector :is(button, input) {
+  background: transparent;
+  color: inherit;
+  border: 0;
+}
+
+body.lv-purevea .lv-quick-view-dialog[data-lv-quick-layout='drawer'] .quantity-selector button {
+  inline-size: 40px;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  border-radius: 999px;
+}
+
+body.lv-purevea .lv-quick-view-dialog[data-lv-quick-layout='drawer'] .quantity-selector input[type='number'] {
+  flex: 1;
+  padding: 0;
+  inline-size: 0;
+  min-inline-size: 3ch;
+  min-block-size: 44px;
 }
 
 @media (max-width: 749px) {
@@ -43,8 +101,15 @@ body.lv-purevea [data-lv-quick-layout='drawer'] .lv-quick-shop__product-link:is(
     --buy-button-preferred-width: 140px;
   }
 
-  body.lv-purevea [data-lv-quick-layout='drawer'] .lv-quick-shop__panel {
+  body.lv-purevea .quick-add-modal[data-lv-quick-layout='drawer'] .lv-quick-shop__panel {
+    display: grid;
+    overflow: hidden;
     padding-block-end: 0;
+  }
+
+  body.lv-purevea .quick-add-modal[data-lv-quick-layout='drawer'] .quick-add-modal__content {
+    overflow: auto;
+    scroll-padding-block: var(--lv-quick-shop-inset);
   }
 }
 
@@ -55,7 +120,7 @@ body.lv-purevea [data-lv-quick-layout='drawer'] .lv-quick-shop__product-link:is(
     --lv-quick-drawer-ease: var(--lv-store-ease, ease);
     inset: 16px 16px auto;
     inset-inline-start: auto;
-    inline-size: min(428px, calc(100% - 32px));
+    inline-size: min(446px, calc(100% - 32px));
     block-size: fit-content;
     max-block-size: calc(100dvh - 32px);
     margin: 0;
@@ -111,7 +176,7 @@ body.lv-purevea [data-lv-quick-layout='drawer'] .lv-quick-shop__product-link:is(
     .quick-add-modal__content:has(> .lv-quick-shop__media:not([hidden])),
     .lv-quick-view-content:has(> .lv-quick-view-media)
   ) {
-    grid-template-columns: 120px minmax(0, 1fr);
+    grid-template-columns: 116px minmax(0, 1fr);
     align-items: start;
   }
 
