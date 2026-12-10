@@ -529,14 +529,33 @@
 .lv-search-panel__pending::after { inline-size: 25%; background: var(--lv-search-ink); animation: lv-search-progress 850ms ease-in-out infinite alternate both; }
 .lv-search-panel :is(.lv-search-panel__pending, .lv-search-panel__error, .predictive-search-results__no-results) { margin: 0; color: var(--lv-search-muted); font-size: 15px; overflow-wrap: anywhere; }
 .lv-search-panel .predictive-search-results__no-results {
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+.lv-search-panel .predictive-search-results__no-results h3 {
+  margin: 0;
   color: var(--lv-search-ink);
   font-size: clamp(16px, 1.4vw, 20px);
   font-weight: 650;
-  text-align: center;
+}
+.lv-search-recovery p { margin: 0; }
+.lv-search-recovery ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 16px;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.lv-search-recovery .lv-text-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
 }
 .lv-search-panel__results { position: relative; min-inline-size: 0; }
-.lv-search-panel [data-search-state]:not([data-search-state='idle'], :has([data-search-discovery-results])) .lv-search-panel__workspace { padding-block-end: 18px; }
-.lv-search-panel [data-search-state]:not([data-search-state='idle'], :has([data-search-discovery-results])) .lv-search-panel__footer { display: block; }
+.lv-search-panel [data-search-state]:not([data-search-state='idle']) .lv-search-panel__workspace { padding-block-end: 18px; }
+.lv-search-panel [data-search-state]:not([data-search-state='idle']) .lv-search-panel__footer { display: block; }
 
 .lv-search-panel__footer { flex: none; }
 .lv-search-panel__footer-inner { padding: 5px var(--lv-search-gutter) 42px; }
@@ -773,7 +792,9 @@ body.lv-purevea .lv-search-panel .resource-card__content .compare-at-price { col
   .lv-search-panel .lv-search-panel__workspace:has([data-search-discovery-results] .predictive-search-results__products) .lv-search-panel__results,
   .lv-search-panel .lv-search-panel__workspace:has([data-search-discovery-results] .predictive-search-results__products) .lv-search-panel__discovery,
   .lv-search-panel .predictive-search-results__inner:has(.lv-search-suggestions-column):has(.predictive-search-results__products) :is(.lv-search-suggestions-column, .predictive-search-results__products) { grid-area: auto; grid-column: 1; }
-  .lv-search-panel .lv-search-suggestions-column { order: 1; }
+  .lv-search-panel .lv-search-suggestions-column { gap: 12px; }
+  .lv-search-panel .lv-search-suggestions-column .predictive-search-results__title { margin-block-end: 4px; }
+  .lv-search-panel :is(.lv-search-resource-link, .predictive-search-results__pill) { min-block-size: 44px; }
   .lv-search-panel .lv-search-shortcuts--panel { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .lv-search-panel .lv-search-shortcuts__group + .lv-search-shortcuts__group { border-block-start: 1px solid var(--lv-store-line, #e9e3e6); padding-block-start: 20px; }
 
@@ -803,6 +824,33 @@ body.lv-purevea .lv-search-panel .resource-card__content .compare-at-price { col
     scroll-snap-type: inline mandatory;
   }
   .lv-search-panel .predictive-search-results__wrapper-products > li { scroll-snap-align: start; }
+  .lv-search-panel .lv-search-product-matches .predictive-search-results__wrapper-products {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+    margin-inline-end: 0;
+    padding-inline-end: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  body.lv-purevea .lv-search-panel .lv-search-product-matches .resource-card {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+  }
+  body.lv-purevea .lv-search-panel .lv-search-product-matches .resource-card__content { gap: 2px; }
+  body.lv-purevea .lv-search-panel .lv-search-product-matches .resource-card__title.paragraph {
+    margin-block-start: 0;
+    font-size: 14px;
+  }
+  .lv-search-panel .lv-search-product-matches .lv-search-card__badge--sale { display: none; }
+  .lv-search-panel .lv-search-product-matches .lv-search-card__badge--sold {
+    max-inline-size: 60px;
+    min-block-size: 0;
+    padding: 3px 6px;
+    font-size: 11px;
+    line-height: 1.25;
+  }
   .lv-search-panel .lv-search-card__shop {
     position: relative;
     inset: auto;
@@ -815,8 +863,10 @@ body.lv-purevea .lv-search-panel .resource-card__content .compare-at-price { col
     pointer-events: auto;
   }
   .lv-search-panel .lv-search-card__badge { inset-block-start: 8px; inset-inline-start: 8px; }
+  .lv-search-panel__footer { border-block-start: 1px solid var(--lv-store-line, #e9e3e6); }
   .lv-search-panel .lv-search-panel__footer-inner,
-  .lv-search-panel [data-search-state='results']:has(.predictive-search-results__products) .lv-search-panel__footer-inner { padding: 0 var(--lv-search-gutter) max(10px, env(safe-area-inset-bottom)); }
+  .lv-search-panel [data-search-state='results']:has(.predictive-search-results__products) .lv-search-panel__footer-inner { padding: 0 var(--lv-search-gutter) env(safe-area-inset-bottom); }
+  .lv-search-panel__submit { justify-content: center; inline-size: 100%; }
 }
 
 @container lv-search-drawer (max-height: 480px) {

@@ -75,13 +75,14 @@
 
         {% if displayed_products.size > 0 %}
           {% capture title %}{{ 'content.search_results_resource_products' | t }} ({{ displayed_products.size }}){% endcapture %}
-          {% render 'predictive-search-products-list', title: title, products: displayed_products, is_suggestion: true, product_controls: true %}
+          {% render 'predictive-search-products-list', title: title, products: displayed_products, is_suggestion: true %}
         {% endif %}
 
         {% if search_results_count == 0 and predictive_search.resources.queries.size == 0 %}
-          <p class="predictive-search-results__no-results">
-            {{ 'content.search_results_no_results' | t: terms: terms }}
-          </p>
+          <div class="predictive-search-results__no-results">
+            <h3>{{ 'accessibility.search_results_no_results' | t: query: terms }}</h3>
+            {% render 'lv-search-recovery' %}
+          </div>
         {% endif %}
       {% else %}
         {%- liquid

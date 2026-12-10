@@ -681,7 +681,11 @@ for (const [index, pathname] of facetPaths.entries()) {
 
 const searchOverlayContext = {
   ...searchCtx, nativeSearch: true,
-  settings: { ...settings, empty_state_collection: { ...collections.all, title: 'QA featured products' } },
+  settings: {
+    ...settings,
+    empty_state_collection: { ...collections.all, title: 'QA featured products' },
+    lv_search_shortcuts: { links: [{ title: 'Shop skincare', url: '/preview/collection.html' }] },
+  },
 };
 await fs.writeFile(path.join(output, 'search-events-stub.js'), `// Shopify analytics adapter for local browser QA only.
 export const StandardEvents = {searchUpdate:'shopify:search:update', collectionUpdate:'shopify:collection:update'};
@@ -718,3 +722,16 @@ await fs.writeFile(path.join(output, 'fixtures', 'search-recent.html'), await re
   search: { performed: true, terms: 'id:9001', results: [products[1]] },
 }));
 await savePage('search-overlay.html', '<section class="lv-container lv-section"><h1>Search preview</h1><button type="button" class="lv-button" data-lv-search>Open fixture search</button></section>', searchOverlayContext, 'Predictive search fixture');
+for (const filtered of [false, true]) {
+  const context = {
+    ...searchOverlayContext, qaNativeBlocks: true,
+    search: {
+      performed: true, terms: 'lip & cheek', results: [], results_count: 0, types: ['product'],
+      sort_by: 'price-ascending',
+      filters: filtered ? [{ type: 'list', active_values: [{ label: 'Serums', value: 'Serums' }] }] : [],
+    },
+  };
+  const name = filtered ? 'search-filtered-empty' : 'search-no-matches';
+  const markup = await renderTemplate('templates/search.json', context, ['search-header', 'search-results']);
+  await savePage(name + '.html', markup, context, 'Search recovery fixture');
+}

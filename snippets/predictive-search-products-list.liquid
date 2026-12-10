@@ -14,6 +14,9 @@
 {%- liquid
   assign limit = limit | default: 8
   assign image_sizes = '(min-width: 1400px) and (hover: hover) 204px, (min-width: 992px) and (hover: hover) 16vw, (min-width: 350px) 203px, 58vw'
+  if is_suggestion
+    assign image_sizes = '(min-width: 1400px) and (hover: hover) 204px, (min-width: 992px) and (hover: hover) 16vw, 64px'
+  endif
   if order_ids != blank
     assign product_keys = order_ids
   else
@@ -22,7 +25,7 @@
 -%}
 
 <div
-  class="predictive-search-results__products{% if is_recent %} recently-viewed-wrapper{% endif %}"
+  class="predictive-search-results__products{% if is_suggestion %} lv-search-product-matches{% endif %}{% if is_recent %} recently-viewed-wrapper{% endif %}"
   {% if products_test_id %}data-testid="{{ products_test_id }}"{% endif %}
 >
   <div class="lv-search-products__heading{% if product_controls %} lv-search-products__heading--with-controls{% endif %}">
@@ -73,7 +76,7 @@
           style: 'search-row',
           product_view_context: 'search'
         %}
-        {% if settings.lv_quick_view and product.available %}
+        {% if settings.lv_quick_view and product.available and is_suggestion != true %}
           <a
             class="lv-search-card__shop"
             data-lv-quick-view="{{ product.handle | escape }}"

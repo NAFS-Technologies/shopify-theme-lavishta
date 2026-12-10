@@ -737,6 +737,7 @@ try{
    const trigger=page.getByRole('button',{name:'Open fixture search'});
    const panel=page.locator('#search-modal-dialog');
    const field=panel.getByRole('combobox');
+   const submit=panel.getByRole('button',{name:'See all results'});
    const state=name=>panel.locator(`[data-search-state="${name}"]`).waitFor();
    await trigger.click();
    await panel.waitFor();
@@ -751,6 +752,7 @@ try{
 
    await field.fill('slow');
    await state('pending');
+   assert.equal(await submit.isVisible(),true);
    await page.waitForFunction(()=>document.querySelector('#search-modal [role="status"]')?.textContent.includes('Searching'));
    await field.fill('serum');
    await state('results');
@@ -788,24 +790,37 @@ try{
    assert.equal(await trigger.evaluate(element=>document.activeElement===element),true);
    await trigger.click();
    await panel.waitFor();
+   await field.fill('serum');
+   await state('results');
+   const mobileCard = panel.locator('.lv-search-product-matches .resource-card').first();
+   assert.equal(await mobileCard.evaluate(element=>getComputedStyle(element).display),'grid');
+   assert.match(await panel.locator('.lv-search-product-matches .lv-page-search-vendor').first().innerText(),/^QA /i);
    await page.evaluate(()=>{
     Object.defineProperty(visualViewport,'height',{configurable:true,value:355});
     visualViewport.dispatchEvent(new Event('resize'));
    });
-   await field.fill('serum');
-   await state('results');
    assert.equal(await panel.getByRole('heading',{name:'Recently viewed'}).count(),0);
+   assert.equal(await panel.locator('.lv-search-product-matches [data-lv-quick-view]').count(),0);
    await page.waitForFunction(()=>{
     const panel=document.querySelector('#search-modal-dialog');
     const item=panel.querySelector('.predictive-search-results__card--product .resource-card__title');
     const submit=panel.querySelector('.lv-search-panel__submit');
-    return item && item.getBoundingClientRect().bottom<submit.getBoundingClientRect().top &&
+    const card=item?.closest('.resource-card');
+    return card && getComputedStyle(card).display==='grid' &&
       submit.getBoundingClientRect().bottom<=visualViewport.height;
    });
+   const footerBox = await submit.boundingBox();
+   await panel.locator('.lv-search-panel__body').evaluate(element=>element.scrollTop=element.scrollHeight);
+   assert.deepEqual(await submit.boundingBox(),footerBox);
    await page.evaluate(()=>{delete visualViewport.height;visualViewport.dispatchEvent(new Event('resize'))});
    await field.fill('unknown');
    await state('empty');
-   assert.match(await panel.locator('.predictive-search-results__no-results').textContent(),/No results found/);
+   const recovery=panel.locator('.predictive-search-results__no-results');
+   assert.equal(await recovery.getByRole('heading').textContent(),'No results found for "unknown"');
+   assert.equal(await recovery.getByRole('link',{name:'Shop skincare'}).getAttribute('href'),'/preview/collection.html');
+   assert.equal(await recovery.getByRole('link',{name:'Shop all beauty',exact:true}).isVisible(),true);
+   assert.equal(await field.inputValue(),'unknown');
+   assert.equal(await submit.isVisible(),true);
    await field.fill('offline');
    await state('unavailable');
    await page.evaluate(()=>{
@@ -818,7 +833,7 @@ try{
    });
    await page.evaluate(()=>{delete visualViewport.height;visualViewport.dispatchEvent(new Event('resize'))});
    assert.match(await panel.locator('.lv-search-panel__error').textContent(),/Suggestions are unavailable/);
-   await field.press('Enter');
+   await submit.click();
    await page.waitForURL(url=>url.pathname==='/search'&&url.searchParams.get('q')==='offline');
    assert.equal(new URL(page.url()).searchParams.get('options[prefix]'),'last');
    assert.deepEqual(errors,[]);
@@ -827,6 +842,19 @@ try{
    await page.unroute('**/search/suggest?*');
    await page.unroute('**/search?*');
   }
+ });
+ await interaction('Search results recover from empty queries and active filters',async()=>{
+  await open('search-no-matches',390);
+  const recovery=page.locator('.lv-page-search-empty');
+  assert.equal(await recovery.getByRole('heading').innerText(),'No results found for "lip & cheek"');
+  assert.equal(await recovery.getByRole('link',{name:'Shop skincare'}).getAttribute('href'),'/preview/collection.html');
+  assert.equal(await page.locator('main input[name="q"]').inputValue(),'lip & cheek');
+  await open('search-filtered-empty',390);
+  assert.equal(await recovery.getByRole('heading').innerText(),'No products match these filters');
+  const clear=recovery.getByRole('link',{name:'Clear filters',exact:true});
+  const reset=new URL(await clear.getAttribute('href'),origin);
+  assert.equal(reset.pathname,'/search');
+  assert.deepEqual(Object.fromEntries(reset.searchParams),{type:'product',q:'lip & cheek','options[prefix]':'last',sort_by:'price-ascending'});
  });
  await interaction('Desktop header search submits a native GET without JavaScript',async()=>{
   const plain = await browser.newPage({viewport:{width:1440,height:900},javaScriptEnabled:false});

@@ -1,0 +1,23 @@
+{% doc %}
+  Renders next steps for a search with no matches.
+{% enddoc %}
+
+<div class="lv-search-recovery">
+  <p>
+    {% if request.locale.iso_code == 'bn' %}
+      বানান চেক করুন বা কোনো ব্র্যান্ড, উপাদান অথবা পণ্যের ধরন দিয়ে খুঁজুন।
+    {% else %}
+      Check the spelling or try a brand, ingredient, or product type.
+    {% endif %}
+  </p>
+  <ul class="list-unstyled" role="list">
+    {% if settings.lv_search_shortcuts.links.size > 0 %}
+      {% for link in settings.lv_search_shortcuts.links limit: 3 %}
+        <li><a class="lv-text-link" href="{{ link.url | escape }}">{{ link.title | escape }}</a></li>
+      {% endfor %}
+    {% elsif settings.lv_brands_page != blank %}
+      <li><a class="lv-text-link" href="{{ settings.lv_brands_page.url }}">{{ 'lavishta.navigation.brands' | t }}</a></li>
+    {% endif %}
+    <li><a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a></li>
+  </ul>
+</div>

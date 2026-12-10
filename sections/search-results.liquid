@@ -62,26 +62,41 @@
         assign reset_query = search.terms | url_encode
         assign escaped_query = search.terms | escape
         assign reset_url = routes.search_url | append: '?type=product&q=' | append: reset_query | append: '&options%5Bprefix%5D=last'
+        if search.sort_by != blank
+          assign reset_sort = search.sort_by | url_encode
+          assign reset_url = reset_url | append: '&sort_by=' | append: reset_sort
+        endif
       -%}
 
       {% capture empty_content %}
         <div class="lv-page-search-empty">
           <h2>
             {% if active_filters %}
-              {{ 'content.no_products_found' | t }}
+              {% if request.locale.iso_code == 'bn' %}
+                এই ফিল্টারগুলোর সঙ্গে কোনো পণ্য মেলেনি
+              {% else %}
+                No products match these filters
+              {% endif %}
+            {% elsif search.terms != blank %}
+              {{ 'accessibility.search_results_no_results' | t: query: escaped_query }}
             {% else %}
               {{ 'content.no_results_found' | t }}
             {% endif %}
           </h2>
           {% if active_filters %}
-            <p>{{ 'content.use_fewer_filters_html' | t: link: reset_url, class: 'main-collection-grid__empty-link' }}</p>
-          {% elsif search.terms != blank %}
-            <p>{{ 'content.search_results_no_results_check_spelling' | t: terms: escaped_query }}</p>
+            <p>
+              {% if request.locale.iso_code == 'bn' %}
+                আরও ফলাফল দেখতে কম ফিল্টার ব্যবহার করুন।
+              {% else %}
+                Try fewer filters to see more results for your search.
+              {% endif %}
+            </p>
+            <a class="lv-text-link" href="{{ reset_url | escape }}">
+              {% if request.locale.iso_code == 'bn' %}ফিল্টার সরান{% else %}Clear filters{% endif %}
+            </a>
+          {% else %}
+            {% render 'lv-search-recovery' %}
           {% endif %}
-          <a class="lv-text-link" href="{{ routes.all_products_collection_url }}">
-            {{ 'lavishta.navigation.shop_all' | t }}
-            {% render 'lv-icon', name: 'arrow' %}
-          </a>
         </div>
       {% endcapture %}
 

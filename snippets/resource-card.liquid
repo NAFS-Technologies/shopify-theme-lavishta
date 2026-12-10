@@ -150,8 +150,8 @@
 
   <div class="resource-card__content">
     {% if style == 'search-row' and resource_type == 'product' %}
-      {% assign category_label = resource.type | default: resource.vendor %}
-      {% if category_label != blank %}<span class="lv-page-search-vendor">{{ category_label | escape }}</span>{% endif %}
+      {% assign vendor_label = resource.vendor | default: resource.type %}
+      {% if vendor_label != blank %}<span class="lv-page-search-vendor">{{ vendor_label | escape }}</span>{% endif %}
     {% endif %}
     <p class="resource-card__title{% if style == 'overlay' %} h5{%else %} paragraph{% endif %}">
       {%- if style == 'search-row' and resource_type == 'product' -%}
