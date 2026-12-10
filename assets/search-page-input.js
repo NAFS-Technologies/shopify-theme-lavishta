@@ -11,15 +11,6 @@ import { debounce } from '@theme/utilities';
 class SearchPageInputComponent extends Component {
   requiredRefs = ['searchPageInput'];
 
-  /** @param {MouseEvent} event */
-  clearSearch(event) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const input = this.refs.searchPageInput;
-    input.value = '';
-    input.focus();
-  }
-
   /**
    * Handles the keydown event on the search input and resets the search when
    * empty and Escape is pressed.

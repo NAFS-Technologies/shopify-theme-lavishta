@@ -178,7 +178,6 @@ body.lv-purevea .lv-facet-sort__trigger {
 }
 
 body.lv-purevea .lv-facet-sort__trigger::-webkit-details-marker { display: none; }
-.lv-facet-sort__compact { display: none; }
 body.lv-purevea .lv-facet-toolbar .lv-facet-sort__trigger { inline-size: calc(16ch + 54px); }
 body.lv-purevea .lv-facet-toolbar .lv-facet-sort__value {
   max-inline-size: 16ch;
@@ -857,46 +856,6 @@ body.lv-purevea .lv-facet-toolbar .lv-facet-tools .lv-facet-inline.lv-facet-inli
   body.lv-purevea #filters-drawer .theme-drawer__dialog { --theme-drawer-width: 100vw; }
   body.lv-purevea .lv-active-filters__label { flex-basis: 100%; }
   body.lv-purevea .lv-active-filters :is(.lv-active-filters__chip, .lv-active-filters__clear) { min-block-size: 44px; }
-
-  body.lv-purevea .lv-facet-toolbar .lv-facet-form[data-page-type='search'] .lv-facet-tools {
-    gap: 4px 8px;
-    margin-block-start: 6px;
-    padding-block: 0 8px;
-    border-block-end: 1px solid var(--lv-filter-line);
-  }
-
-  body.lv-purevea .lv-facet-toolbar .lv-facet-form[data-page-type='search'] .lv-facet-count {
-    flex: 1 1 auto;
-    grid-template-columns: minmax(0, 1fr);
-    font-size: .875rem;
-    white-space: normal;
-  }
-
-  body.lv-purevea .lv-facet-toolbar .lv-facet-form[data-page-type='search'] .lv-facet-toolbar-sort {
-    display: block;
-    order: 0;
-  }
-
-  body.lv-purevea .lv-facet-toolbar .lv-facet-form[data-page-type='search'] :is(.lv-facet-trigger, .lv-facet-sort__trigger) {
-    min-block-size: 44px;
-    inline-size: auto;
-    padding-inline: 10px;
-    gap: 6px;
-    font-size: .875rem;
-  }
-
-  body.lv-purevea .lv-facet-toolbar .lv-facet-form[data-page-type='search'] .lv-facet-trigger .svg-wrapper {
-    inline-size: 16px;
-    block-size: 16px;
-  }
-
-  body.lv-purevea .lv-facet-toolbar .lv-facet-form[data-page-type='search'] .lv-facet-sort__compact { display: inline; }
-  body.lv-purevea .lv-facet-toolbar .lv-facet-form[data-page-type='search'] .lv-facet-sort__value {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    clip-path: inset(50%);
-  }
 }
 
 html:not(.lv-js) body.lv-purevea :is(.lv-facet-trigger, .lv-facet-density) { visibility: hidden; }

@@ -664,10 +664,7 @@ for (const [index, pathname] of facetPaths.entries()) {
       ...(!isSearch ? fixture.collection : fixture.search),
       url: pathname, handle: 'qa-facets', products: shown, products_count: shown.length, results: shown, results_count: shown.length,
       filters: [{ type: 'list', param_name: facetParam, label: 'Product type', values, active_values: values.filter((value) => value.active), url_to_remove: hrefFor([]) }],
-      sort_by: 'best-selling', default_sort_by: 'best-selling', sort_options: [
-        { name: 'Best selling', value: 'best-selling' },
-        ...(isSearch ? [{ name: 'Price, low to high', value: 'price-ascending' }] : []),
-      ],
+      sort_by: 'best-selling', default_sort_by: 'best-selling', sort_options: [{ name: 'Best selling', value: 'best-selling' }],
     };
     const context = {
       ...fixture, nativeFacets: true, routes: { ...fixture.routes, search_url: pathname },
