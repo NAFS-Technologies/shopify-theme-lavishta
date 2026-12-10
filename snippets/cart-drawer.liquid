@@ -339,8 +339,19 @@
 
   @media (max-width: 749px) {
     #cart-drawer .cart-drawer__inner .cart-drawer__content > .cart-drawer__summary {
+      max-block-size: 65%;
       gap: 8px;
       padding-block: 12px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    #cart-drawer .cart-drawer__summary .cart-totals {
+      min-block-size: 0;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+    }
+
+    #cart-drawer .cart-drawer__summary .cart__ctas {
+      flex-shrink: 0;
     }
   }
 

@@ -34,6 +34,12 @@
     {{ items }}
   </div>
   {% unless cart_is_empty %}
+    <div class="lv-page-bag-summary-shortcut">
+      <a class="button button-secondary" href="#lv-cart-summary-heading">
+        {{ summary_heading }}
+        {% render 'lv-icon', name: 'chevron' %}
+      </a>
+    </div>
     <aside class="cart-page__summary lv-page-bag-summary" aria-labelledby="lv-cart-summary-heading">
       <h2 id="lv-cart-summary-heading" tabindex="-1">{{ summary_heading }}</h2>
       {% render 'lv-shipping-goal', compact: true %}

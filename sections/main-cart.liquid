@@ -107,6 +107,39 @@
     }
   }
 
+  .lv-page-bag-summary-shortcut {
+    display: none;
+  }
+
+  @media (max-width: 749px) {
+    body.lv-purevea .lv-page-bag-links .lv-page-bag-links__summary {
+      display: none;
+    }
+
+    body.lv-purevea .lv-page-bag-summary-shortcut {
+      position: sticky;
+      inset-block-end: 0;
+      z-index: var(--layer-raised);
+      display: block;
+      padding-block: 8px calc(8px + env(safe-area-inset-bottom));
+      background: var(--color-background);
+    }
+
+    .lv-page-bag-summary-shortcut .button {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      min-block-size: 44px;
+      inline-size: 100%;
+    }
+
+    .lv-page-bag-summary-shortcut .lv-icon {
+      inline-size: 14px;
+      block-size: 14px;
+    }
+  }
+
   .cart-page {
     display: grid;
     grid-template-columns: 1fr;
