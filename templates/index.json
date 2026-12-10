@@ -1062,7 +1062,7 @@
         "lipstick"
       ],
       "settings": {
-        "heading": "Shop makeup by category",
+        "heading": "Shop makeup",
         "image_style": "photos",
         "use_collection_artwork": true,
         "link_label": "Find your shade",
@@ -1072,8 +1072,15 @@
     "lv_makeup_edit": {
       "type": "lv-merch-rail",
       "settings": {
-        "heading": "The makeup edit",
-        "collection": "makeup",
+        "heading": "Makeup picks",
+        "products": [
+          "mac-matte-lipstick",
+          "essence-i-love-extreme-crazy-volume-mascara",
+          "sheglam-color-bloom-liquid-blush-matte-finish",
+          "colourpop-pressed-eyeshadow-powder-palette-uh-huh-honey"
+        ],
+        "anchor": "makeup-picks",
+        "link": "shopify://collections/makeup",
         "product_limit": 4,
         "desktop_cards": 4,
         "mobile_cards": "2.25",
@@ -1103,8 +1110,8 @@
   "order": [
     "lv_campaign_gallery",
     "categories",
-    "lv_makeup_categories",
     "lv_makeup_edit",
+    "lv_makeup_categories",
     "lv_kbeauty_edit",
     "lv_skin_concerns",
     "discover",

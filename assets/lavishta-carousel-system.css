@@ -49,6 +49,7 @@ body.lv-purevea .lv-recent-rail {
 body.lv-purevea .lv-recent-rail > * { scroll-snap-align: start; min-inline-size: 0; }
 
 @media (max-width: 749px) {
+  #makeup-picks .lv-merch-rail { --lv-carousel-size: calc(50% - 6px); }
   body.lv-purevea main[data-template] :is(.lv-bundle-grid, .lv-routine__choices, .lv-v6-edits, .lv-featured-brands) {
     grid-auto-columns: var(--lv-carousel-size) !important;
     gap: var(--lv-carousel-gap) !important;
@@ -204,10 +205,9 @@ body.lv-purevea [data-lv-cloud]:focus-within { mask-image: none; }
   body.lv-purevea [data-lv-cloud] { mask-image: none; }
 }
 
-/* Four curated products fill the K-beauty shelf on desktop. A fractional
-   preview is useful only when a fifth product actually exists. */
+/* Show all four cards on the curated desktop shelves. */
 @media (min-width: 990px) {
-  body.lv-purevea main[data-template='index'] #shop-k-beauty .lv-product-rail:has(> .lv-merch-item:nth-child(4):last-child) {
+  body.lv-purevea main[data-template='index'] :is(#shop-k-beauty,#makeup-picks) .lv-product-rail:has(> .lv-merch-item:nth-child(4):last-child) {
     grid-auto-columns: calc((100% - 3 * var(--lv-carousel-gap)) / 4) !important;
   }
 }
