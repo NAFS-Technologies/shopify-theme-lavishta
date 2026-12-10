@@ -30,18 +30,18 @@
             "collection": "concealer"
           }
         },
-        "bb_cc_creams": {
+        "blush": {
           "type": "ingredient",
           "settings": {
-            "name": "BB & CC Creams",
-            "collection": "bb-cc-creams"
+            "name": "Blush",
+            "collection": "blush"
           }
         }
       },
       "block_order": [
         "foundation",
         "concealer",
-        "bb_cc_creams"
+        "blush"
       ]
     }
   },
