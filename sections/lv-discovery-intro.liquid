@@ -33,12 +33,7 @@
           </a>
         {% endif %}
       {% elsif page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}
-      {% if template.suffix == 'routine' %}
-        <nav class="lv-shopping-intro__links" aria-label="{% if request.locale.iso_code == 'bn' %}রুটিন বেছে নিন{% else %}Choose a routine{% endif %}">
-          <a class="lv-merch-pill" href="#morning-routine">{% if request.locale.iso_code == 'bn' %}সকালের রুটিন{% else %}Morning routine{% endif %}</a>
-          <a class="lv-merch-pill lv-merch-pill--secondary" href="#evening-routine">{% if request.locale.iso_code == 'bn' %}সন্ধ্যার রুটিন{% else %}Evening routine{% endif %}</a>
-        </nav>
-      {% elsif template.suffix == 'beauty-sets' %}
+      {% if template.suffix == 'beauty-sets' %}
         <div class="lv-shopping-intro__links">
           <a class="lv-merch-pill" href="#build-beauty-set">{% if request.locale.iso_code == 'bn' %}পণ্য বেছে নিন{% else %}Choose your products{% endif %}{% render 'lv-icon', name: 'chevron' %}</a>
         </div>

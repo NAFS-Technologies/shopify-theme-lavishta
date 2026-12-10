@@ -1,12 +1,18 @@
 {
   "sections": {
+    "intro": {
+      "type": "lv-discovery-intro",
+      "settings": {
+        "heading": "Build your routine",
+        "description": "Select the skincare essentials you need and add them to your bag together."
+      }
+    },
     "main": {
       "type": "lv-routine-essentials",
       "settings": {
-        "heading": "Build your routine",
-        "description": "Select the skincare essentials you need and add them to your bag together.",
         "skincare": "skincare",
-        "browse_label": "Shop all skincare"
+        "browse_label": "Shop all skincare",
+        "heading": "Skincare essentials"
       },
       "blocks": {
         "cleanse": {
@@ -37,8 +43,15 @@
           }
         }
       },
-      "block_order": ["cleanse", "moisturise", "protect"]
+      "block_order": [
+        "cleanse",
+        "moisturise",
+        "protect"
+      ]
     }
   },
-  "order": ["main"]
+  "order": [
+    "intro",
+    "main"
+  ]
 }

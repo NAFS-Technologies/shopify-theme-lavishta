@@ -36,6 +36,7 @@
       assign high_res_url = media.preview_image | image_url: width: 3840
     endif
     assign fetch_priority = 'auto'
+    assign image_decoding = 'async'
     assign preload_main = false
     if loading == blank
       if is_main_product_media
@@ -46,6 +47,7 @@
     endif
     if is_main_product_media and loading != 'lazy'
       assign fetch_priority = 'high'
+      assign image_decoding = 'auto'
       if request.page_type == 'product' and preview_image_only != true
         assign preload_main = true
       endif
@@ -64,7 +66,7 @@
       data_max_resolution: high_res_url,
       fetchpriority: fetch_priority,
       preload: preload_main,
-      decoding: 'async',
+      decoding: image_decoding,
       style: focal_point_style,
       ref: image_ref
   }}
