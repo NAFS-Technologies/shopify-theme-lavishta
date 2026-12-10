@@ -1,0 +1,142 @@
+{% assign groups = 'concern,ingredient' | split: ',' %}
+<div class="lv-home-skin lv-container">
+  {% for group in groups %}
+    {% assign blocks = section.blocks | where: 'type', group %}
+    {% assign heading_key = group | append: '_heading' %}
+    {% capture tiles %}
+      {% for block in blocks %}
+        {% liquid
+          assign collection = block.settings.collection
+          assign artwork = collection.metafields.custom.lavishta_collection_artwork.value.image.value | default: collection.image
+          assign title = block.settings.title | default: collection.title
+        %}
+        {% if collection.url != blank %}
+          <li {{ block.shopify_attributes }}>
+            <a class="lv-home-skin__link" href="{{ collection.url | escape }}">
+              {% if artwork != blank %}
+                {{ artwork | image_url: width: 192 | image_tag: widths: '48, 64, 96, 128, 192', sizes: '(max-width: 749px) 44px, 52px', loading: 'lazy', alt: '', class: 'lv-home-skin__art' }}
+              {% endif %}
+              <span>{{ title | escape }}</span>
+              {% render 'lv-icon', name: 'arrow' %}
+            </a>
+          </li>
+        {% elsif request.design_mode %}
+          <li class="lv-editor-note" {{ block.shopify_attributes }}>Select a collection to display this card.</li>
+        {% endif %}
+      {% endfor %}
+    {% endcapture %}
+    {% assign tiles = tiles | strip %}
+    {% if tiles != blank %}
+      <section class="lv-home-skin__group lv-home-skin__group--{{ group }}" aria-labelledby="LvSkinTitle-{{ section.id }}-{{ group }}">
+        <div class="lv-home-skin__heading">
+          <h2 class="lv-heading" id="LvSkinTitle-{{ section.id }}-{{ group }}">{{ section.settings[heading_key] | escape }}</h2>
+          {% if group == 'ingredient' and section.settings.ingredient_link != blank and section.settings.ingredient_link_label != blank %}
+            <a class="lv-text-link" href="{{ section.settings.ingredient_link | escape }}">{{ section.settings.ingredient_link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
+          {% endif %}
+        </div>
+        <ul class="lv-home-skin__list" role="list">{{ tiles }}</ul>
+      </section>
+    {% endif %}
+  {% endfor %}
+</div>
+
+{% stylesheet %}
+  .lv-home-skin {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+    gap: clamp(18px, 2.1vw, 32px);
+    inline-size: min(var(--lv-home-width, 1340px), calc(100% - 2 * var(--lv-home-inset, 16px)));
+    margin-inline: auto;
+    padding: clamp(28px, 4vw, 64px) 0 0;
+  }
+
+  .lv-home-skin:not(:has(section)) { display: none; }
+  .lv-home-skin:has(> section:only-child) { grid-template-columns: minmax(0, 1fr); }
+
+  .lv-home-skin__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    column-gap: 12px;
+    min-block-size: 44px;
+    margin-block-end: 10px;
+  }
+
+  .lv-home-skin__heading h2 { margin: 0; }
+  .lv-home-skin__heading .lv-text-link { min-block-size: 44px; }
+  .lv-home-skin__heading .lv-text-link > .lv-icon { flex: none; }
+
+  .lv-home-skin__list {
+    display: grid;
+    grid-template-columns: repeat(var(--lv-skin-columns, 4), minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lv-home-skin__group--ingredient { --lv-skin-columns: 3; }
+
+  .lv-home-skin__link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 68px;
+    block-size: 100%;
+    padding: 6px;
+    border: 1px solid var(--lv-store-line, #e8e1e5);
+    border-radius: 10px;
+    background: var(--lv-store-white, #fff);
+    color: var(--lv-store-ink, #27202a);
+    text-decoration: none;
+    font-size: .875rem;
+    font-weight: 650;
+    line-height: 1.2;
+  }
+
+  .lv-home-skin__link > span { min-inline-size: 0; overflow-wrap: anywhere; }
+  .lv-home-skin__link > .lv-icon { inline-size: 14px; block-size: 14px; margin-inline-start: auto; flex: none; }
+  .lv-home-skin__art { display: block; inline-size: 52px; block-size: 52px; flex: none; object-fit: contain; border-radius: 6px; }
+  .lv-home-skin__link:hover { background: var(--lv-store-tint, #fbf4f8); border-color: var(--lv-store-ink, #27202a); }
+  .lv-home-skin__link:focus-visible { outline: 2px solid var(--lv-store-ink, #27202a); outline-offset: 2px; }
+
+  @media (max-width: 1199px) {
+    .lv-home-skin { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (max-width: 749px) {
+    .lv-home-skin__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lv-home-skin__link { min-block-size: 58px; }
+    .lv-home-skin__art { inline-size: 44px; block-size: 44px; }
+  }
+
+  @media (max-width: 400px) {
+    .lv-home-skin__link > .lv-icon { display: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Shop skincare by need",
+  "enabled_on": { "templates": ["index"] },
+  "max_blocks": 16,
+  "settings": [
+    { "type": "text", "id": "concern_heading", "label": "Concern heading", "default": "Shop by skin concern" },
+    { "type": "text", "id": "ingredient_heading", "label": "Ingredient heading", "default": "Shop by ingredient" },
+    { "type": "text", "id": "ingredient_link_label", "label": "Guide link label", "default": "Ingredient guide" },
+    { "type": "url", "id": "ingredient_link", "label": "Ingredient guide link" }
+  ],
+  "blocks": [
+    { "type": "concern", "name": "Concern", "settings": [
+      { "type": "text", "id": "title", "label": "Label" },
+      { "type": "collection", "id": "collection", "label": "Collection" }
+    ] },
+    { "type": "ingredient", "name": "Ingredient", "settings": [
+      { "type": "text", "id": "title", "label": "Label" },
+      { "type": "collection", "id": "collection", "label": "Collection" }
+    ] }
+  ],
+  "presets": [{ "name": "Shop skincare by need" }]
+}
+{% endschema %}

@@ -709,46 +709,128 @@
       "disabled": true
     },
     "lv_skin_concerns": {
-      "type": "lv-discovery-links",
+      "type": "lv-home-skin-discovery",
       "blocks": {
-        "acne": {
-          "type": "link",
+        "acne_prone": {
+          "type": "concern",
           "settings": {
-            "title": "Acne",
+            "title": "Acne-prone skin",
             "collection": "acne-prone-skincare"
           }
         },
-        "dark_spots": {
-          "type": "link",
+        "dark_spot": {
+          "type": "concern",
           "settings": {
             "title": "Dark spots",
             "collection": "dark-spot-skincare"
           }
         },
         "dry_skin": {
-          "type": "link",
+          "type": "concern",
           "settings": {
             "title": "Dry skin",
             "collection": "dry-skin-skincare"
           }
         },
         "sensitive_skin": {
-          "type": "link",
+          "type": "concern",
           "settings": {
             "title": "Sensitive skin",
             "collection": "sensitive-skin-skincare"
           }
+        },
+        "oil_control": {
+          "type": "concern",
+          "settings": {
+            "title": "Oil control",
+            "collection": "oil-control-skincare"
+          }
+        },
+        "skin_barrier": {
+          "type": "concern",
+          "settings": {
+            "title": "Skin barrier",
+            "collection": "skin-barrier-skincare"
+          }
+        },
+        "dull_skin": {
+          "type": "concern",
+          "settings": {
+            "title": "Dull skin",
+            "collection": "dull-skin-skincare"
+          }
+        },
+        "pigmentation": {
+          "type": "concern",
+          "settings": {
+            "title": "Uneven tone",
+            "collection": "pigmentation-skincare"
+          }
+        },
+        "niacinamide": {
+          "type": "ingredient",
+          "settings": {
+            "title": "Niacinamide",
+            "collection": "niacinamide-skincare"
+          }
+        },
+        "centella": {
+          "type": "ingredient",
+          "settings": {
+            "title": "Centella",
+            "collection": "centella-skincare"
+          }
+        },
+        "ceramide": {
+          "type": "ingredient",
+          "settings": {
+            "title": "Ceramides",
+            "collection": "ceramide-skincare"
+          }
+        },
+        "hyaluronic_acid": {
+          "type": "ingredient",
+          "settings": {
+            "title": "Hyaluronic acid",
+            "collection": "hyaluronic-acid-skincare"
+          }
+        },
+        "vitamin_c": {
+          "type": "ingredient",
+          "settings": {
+            "title": "Vitamin C",
+            "collection": "vitamin-c-skincare"
+          }
+        },
+        "retinol": {
+          "type": "ingredient",
+          "settings": {
+            "title": "Retinol",
+            "collection": "retinol-skincare"
+          }
         }
       },
       "block_order": [
-        "acne",
-        "dark_spots",
+        "acne_prone",
+        "dark_spot",
         "dry_skin",
-        "sensitive_skin"
+        "sensitive_skin",
+        "oil_control",
+        "skin_barrier",
+        "dull_skin",
+        "pigmentation",
+        "niacinamide",
+        "centella",
+        "ceramide",
+        "hyaluronic_acid",
+        "vitamin_c",
+        "retinol"
       ],
       "settings": {
-        "heading": "Shop by skin concern",
-        "layout": "grid"
+        "concern_heading": "Shop by skin concern",
+        "ingredient_heading": "Shop by ingredient",
+        "ingredient_link_label": "Ingredient guide",
+        "ingredient_link": "shopify://pages/ingredients"
       }
     },
     "lv_home_shopping_help": {
@@ -1036,8 +1118,8 @@
   "order": [
     "lv_campaign_gallery",
     "categories",
-    "lv_skin_concerns",
     "lv_kbeauty_edit",
+    "lv_skin_concerns",
     "discover",
     "lv_video_edit",
     "lv_offers_rail",

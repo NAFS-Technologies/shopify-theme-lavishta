@@ -1474,15 +1474,22 @@ try{
  await interaction('Homepage concern cards and the ingredient guide link to dedicated collections',async()=>{
   await open('index',390,844);
   const concerns=page.getByRole('region',{name:'Shop by skin concern'});
-  assert.deepEqual(await concerns.locator('a').evaluateAll(links=>links.map(link=>link.pathname)),[
-   '/collections/acne-prone-skincare','/collections/dark-spot-skincare','/collections/dry-skin-skincare','/collections/sensitive-skin-skincare',
-  ]);
-  await open('ingredients',390,844);
-  assert.deepEqual(await page.locator('.lv-ingredient__actions .lv-merch-pill').evaluateAll(links=>links.map(link=>link.pathname)),[
+  const ingredients=page.getByRole('region',{name:'Shop by ingredient',exact:true});
+  const ingredientPaths=[
    '/collections/niacinamide-skincare','/collections/centella-skincare','/collections/ceramide-skincare',
    '/collections/hyaluronic-acid-skincare','/collections/vitamin-c-skincare','/collections/retinol-skincare',
+  ];
+  assert.deepEqual(await concerns.locator('a').evaluateAll(links=>links.map(link=>link.pathname)),[
+   '/collections/acne-prone-skincare','/collections/dark-spot-skincare','/collections/dry-skin-skincare','/collections/sensitive-skin-skincare',
+   '/collections/oil-control-skincare','/collections/skin-barrier-skincare','/collections/dull-skin-skincare','/collections/pigmentation-skincare',
   ]);
-  assert.equal(await page.locator('.lv-ingredient__image').count(),0);
+  assert.deepEqual(await ingredients.locator('li a').evaluateAll(links=>links.map(link=>link.pathname)),ingredientPaths);
+  assert.equal(await ingredients.getByRole('link',{name:'Ingredient guide'}).getAttribute('href'),'/preview/ingredients.html');
+  assert.equal(await concerns.locator('img.lv-home-skin__art').count(),8);
+  assert.equal(await ingredients.locator('img.lv-home-skin__art').count(),6);
+  await open('ingredients',390,844);
+  assert.deepEqual(await page.locator('.lv-ingredient__actions .lv-merch-pill').evaluateAll(links=>links.map(link=>link.pathname)),ingredientPaths);
+  assert.equal(await page.locator('.lv-ingredient__image--artwork').count(),6);
  });
  await interaction('Brand and ingredient directories provide direct keyboard navigation',async()=>{
   await open('brands',390,844);

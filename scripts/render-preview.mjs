@@ -216,10 +216,15 @@ products[0].metafields.lavishta.related_products = { value: products.slice(1, 4)
 const collections = { all: { id: 1, title: 'QA beauty collection', url: '/preview/index.html', products, products_count: products.length } };
 for (const handle of [
   'acne-prone-skincare', 'dark-spot-skincare', 'dry-skin-skincare', 'sensitive-skin-skincare',
+  'oil-control-skincare', 'skin-barrier-skincare', 'dull-skin-skincare', 'pigmentation-skincare',
   'niacinamide-skincare', 'centella-skincare', 'ceramide-skincare', 'hyaluronic-acid-skincare',
   'vitamin-c-skincare', 'retinol-skincare',
 ]) {
-  collections[handle] = { handle, url: '/collections/' + handle };
+  collections[handle] = {
+    handle,
+    url: '/collections/' + handle,
+    metafields: { custom: { lavishta_collection_artwork: { value: { image: { value: products[0].featured_image } } } } },
+  };
 }
 settings.lv_sale_collection = collections.all;
 settings.lv_cart_upsell_collection = collections.all;
@@ -395,8 +400,9 @@ async function savePage(filename, body, context, label) {
   await fs.writeFile(path.join(output, filename), document);
 }
 
-await savePage('index.html', await renderTemplate('templates/index.json', base), base, 'V6 retail catalog layout');
-await savePage('index-motion.html', await renderTemplate('templates/index.json', base), {...base,motionEnabled:true}, 'Motion-enabled local performance fixture');
+const homeContext = { ...base, fixtureLinks: { 'shopify://pages/ingredients': '/preview/ingredients.html' } };
+await savePage('index.html', await renderTemplate('templates/index.json', homeContext), homeContext, 'V6 retail catalog layout');
+await savePage('index-motion.html', await renderTemplate('templates/index.json', homeContext), {...homeContext,motionEnabled:true}, 'Motion-enabled local performance fixture');
 // The default has three published campaigns. Keep the full optional carousel and bottom navigation regression fixtures.
 const barContext={...base,settings:{...settings,lv_mobile_navigation:true}};
 await savePage('mobile-bar.html',await renderTemplate('templates/index.json',barContext),barContext,'Optional bottom navigation');
