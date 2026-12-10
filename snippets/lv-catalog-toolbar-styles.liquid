@@ -40,7 +40,20 @@ body.lv-purevea :is(.lv-page-catalog-results--collection, .lv-page-search-result
   }
 
   .lv-compare-toolbar--compact .lv-compare-mode {
+    gap: 8px;
+    padding-inline: 12px;
+    min-block-size: 44px;
+    border: 1px solid var(--lv-store-line);
+    border-radius: 8px;
+    background: var(--lv-store-white);
     font: 500 .875rem/1.5 var(--lv-store-font);
+
+    &:hover { background: var(--lv-store-paper); }
+
+    &[aria-pressed='true'] {
+      border-color: var(--lv-store-control-line);
+      background: var(--lv-store-tint);
+    }
 
     &::before { flex-basis: 16px; inline-size: 16px; block-size: 16px; }
   }
@@ -60,6 +73,14 @@ body.lv-purevea:has(#header-component:is([sticky='always'], [sticky='scroll-up']
 
 @media (min-width: 750px) {
   body.lv-purevea results-list:defined .lv-facet-toolbar { align-self: start; }
+
+  body.lv-purevea .lv-page-catalog-results .lv-facet-toolbar {
+    .lv-facet-tools { gap: 8px 16px; padding-block: 8px; }
+    .lv-facet-tools__views { gap: 12px; }
+    :is(.lv-facet-trigger, .facets--horizontal .lv-facet-inline .facets__summary, .lv-facet-sort__trigger) {
+      min-block-size: 44px;
+    }
+  }
 }
 
 @media (max-width: 749px) {
@@ -96,29 +117,10 @@ body.lv-purevea:has(#header-component:is([sticky='always'], [sticky='scroll-up']
     }
 
     .lv-facet-trigger,
-    .lv-compare-toolbar--compact .lv-compare-mode {
-      min-block-size: 44px;
-      gap: 5px;
-      padding-inline: 6px;
-      font-size: .8125rem;
-    }
-
-    .lv-facet-trigger .svg-wrapper {
-      inline-size: 16px;
-      block-size: 16px;
-    }
-
-    .lv-compare-toolbar--compact .lv-compare-mode {
-      &::before { flex-basis: 14px; inline-size: 14px; block-size: 14px; }
-
-      border: 1px solid var(--lv-store-line);
-      border-radius: 8px;
-      background: var(--lv-store-white);
-    }
-
-    .lv-compare-toolbar--compact .lv-compare-mode[aria-pressed='true'] {
-      border-color: var(--lv-store-control-line);
-      background: var(--lv-store-tint);
+    .lv-compare-toolbar--compact .lv-compare-mode::before {
+      flex-basis: 14px;
+      inline-size: 14px;
+      block-size: 14px;
     }
 
     .lv-compare-toolbar--compact .lv-compare-open {

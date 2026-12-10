@@ -50,7 +50,7 @@ test('the catalog default uses the pilot purchase order and a single native prod
   const { sections, order } = parse(await readFile(new URL('templates/product.json', root), 'utf8'));
   const purchase = sections.main.blocks['product-details'];
   assert.deepEqual(purchase.block_order.slice(0, 6), [
-    'price_tVjtKg', 'variant_picker_R3rGDr', 'lv_category_facts', 'lv_product_inventory', 'lv_pdp_policies', 'buy_buttons_eYQEYi',
+    'price_tVjtKg', 'variant_picker_R3rGDr', 'lv_category_facts', 'lv_product_inventory', 'buy_buttons_eYQEYi', 'lv_pdp_policies',
   ]);
   assert.equal(Object.values(purchase.blocks).filter((item) => item.type === 'buy-buttons').length, 1);
   assert.equal(sections.beauty_details.settings.show_product_information, true);

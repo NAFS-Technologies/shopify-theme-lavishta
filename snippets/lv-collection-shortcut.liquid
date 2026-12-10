@@ -15,7 +15,7 @@
   if artwork != blank or image == blank and category.image != blank
     assign photo_class = photo_class | append: ' lv-collection-overview__photo--assigned'
     assign art_class = art_class | append: ' lv-collection-overview__art--assigned'
-    assign photo_sizes = '(max-width: 749px) clamp(58px, 18vw, 80px), clamp(84px, 9vw, 128px)'
+    assign photo_sizes = '(max-width: 749px) clamp(58px, 18vw, 80px), (max-width: 989px) clamp(84px, 12vw, 108px), clamp(84px, 9vw, 128px)'
   endif
 %}
 <li {{ block.shopify_attributes }}>
