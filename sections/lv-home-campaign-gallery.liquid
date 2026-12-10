@@ -1,7 +1,7 @@
 {% assign photo_sizes = '(min-width: 1100px) 265px, (min-width: 750px) 28vw, 46vw' %}
 <section class="lv-home-campaigns" aria-label="Featured campaigns">
   <h1 class="visually-hidden">Shop beauty at {{ settings.lv_wordmark | default: shop.name | escape }}</h1>
-  <ul class="lv-home-campaigns__track{% if section.blocks.size == 4 %} lv-home-campaigns__track--four{% endif %}" role="list">
+  <ul id="lv-campaigns-{{ section.id }}" class="lv-home-campaigns__track" role="list">
     {% for block in section.blocks %}
       {% liquid
         assign lead = block.settings.lead
@@ -70,6 +70,11 @@
       </li>
     {% endfor %}
   </ul>
+  {% if section.blocks.size > 1 %}
+    <div class="lv-home-campaigns__controls" data-lv-rail-controls>
+      {% render 'lv-rail-chrome', part: 'arrows' %}
+    </div>
+  {% endif %}
 </section>
 {% style %}
 .lv-home-campaigns {
@@ -81,22 +86,35 @@
 }
 
 .lv-home-campaigns__track {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
+  display: flex;
   gap: 14px;
   list-style: none;
   margin: 0;
   padding: 0 var(--lv-campaign-gutter);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: var(--lv-campaign-gutter);
+  scroll-snap-type: inline mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #baa0ab transparent;
 }
 
-.lv-home-campaigns__track--four {
-  grid-template-columns: minmax(0, 1.25fr) repeat(3, minmax(0, 1fr));
+.lv-home-campaigns__controls {
+  padding-inline: var(--lv-campaign-gutter);
+}
+
+.lv-home-campaigns .lv-rail-controls:not([hidden]) {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 0;
 }
 
 .lv-campaign-tile {
   position: relative;
   min-width: 0;
-  min-height: 385px;
+  flex: 0 0 clamp(290px, 31%, 424px);
+  min-height: 350px;
+  scroll-snap-align: start;
   isolation: isolate;
   overflow: clip;
   border-radius: 14px;
@@ -129,7 +147,7 @@
 .lv-campaign-tile__copy {
   position: relative;
   z-index: 2;
-  padding: clamp(20px, 2.25vw, 32px);
+  padding: clamp(20px, 2vw, 28px);
 }
 
 .lv-campaign-tile__label {
@@ -145,13 +163,9 @@
 .lv-campaign-tile h2 {
   color: var(--lv-campaign-ink);
   margin: 0;
-  font: 680 clamp(1.875rem, 3vw, 2.875rem) / .98 var(--lv-store-display, system-ui, sans-serif);
+  font: 680 clamp(1.875rem, 2.5vw, 2.5rem) / 1 var(--lv-store-display, system-ui, sans-serif);
   letter-spacing: -.055em;
   text-wrap: balance;
-}
-
-.lv-campaign-tile:first-child h2 {
-  font-size: clamp(2.25rem, 3.6vw, 3.55rem);
 }
 
 .lv-campaign-tile__description {
@@ -231,6 +245,7 @@
   aspect-ratio: var(--lv-shot-ratio, 1);
   filter: drop-shadow(5px 8px 6px rgb(61 31 31 / .23));
   transform-origin: 50% 75%;
+  scale: .86;
 }
 
 .lv-campaign-tile__photo img {
@@ -374,40 +389,16 @@ body[data-lv-page='index'] main .lv-brands {
 
 #shop-k-beauty, #makeup-picks { scroll-margin-top: 145px; }
 
-@media (min-width: 1100px) {
-  .lv-campaign-tile:first-child .lv-campaign-tile__art {
-    height: 54%;
-  }
+@media (max-width: 989px) {
+  .lv-campaign-tile { flex-basis: clamp(275px, 46%, 400px); }
 }
 
-@media (min-width: 1200px) {
-  .lv-home-campaigns__track--four .lv-campaign-tile { min-height: 410px; }
-  .lv-home-campaigns__track--four .lv-campaign-tile__copy { padding: clamp(21px, 1.95vw, 32px); }
-  .lv-home-campaigns__track--four .lv-campaign-tile h2 { font-size: clamp(1.9rem, 2.5vw, 2.875rem); }
-  .lv-home-campaigns__track--four .lv-campaign-tile:first-child h2 { font-size: clamp(2.1rem, 2.85vw, 3.55rem); }
-}
-
-@media (max-width: 1199px) {
-  .lv-home-campaigns__track {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    scroll-padding-inline: var(--lv-campaign-gutter);
-    scroll-snap-type: inline mandatory;
-    scrollbar-width: thin;
-    scrollbar-color: #baa0ab transparent;
-    padding-block-end: 6px;
-  }
+@media (max-width: 599px) {
+  .lv-home-campaigns__track { gap: 12px; }
 
   .lv-campaign-tile {
-    flex: 0 0 min(82vw, 420px);
-    min-height: clamp(325px, 44vw, 365px);
-    scroll-snap-align: start;
-  }
-
-  .lv-campaign-tile h2,
-  .lv-campaign-tile:first-child h2 {
-    font-size: clamp(1.95rem, 6vw, 2.65rem);
+    flex-basis: min(86%, 365px);
+    min-height: 320px;
   }
 }
 
