@@ -685,7 +685,9 @@ for (const [index, pathname] of facetPaths.entries()) {
     const markup = `<section id="shopify-section-${sectionId}" class="shopify-section"><results-list class="section product-grid-container" section-id="${sectionId}" infinite-scroll="false"><div class="collection-wrapper lv-page-catalog-results grid gap-style">${tools}${grid}</div></results-list></section>`;
     await fs.writeFile(path.join(output, 'fixtures', path.basename(pathname, '.html') + '-' + mask + '.html'), markup);
     if (!mask) {
-      const heading = isSearch ? searchHeading : await renderSection('qa-catalog-heading', { type: 'lv-catalog-heading', settings: {} }, context);
+      const heading = isSearch
+        ? await renderSection('qa-search-heading', searchTemplate.sections.search, context)
+        : await renderSection('qa-catalog-heading', { type: 'lv-catalog-heading', settings: {} }, context);
       await savePage(path.basename(pathname), heading + markup, context, 'Native facet controls with local results fixtures');
     }
   }

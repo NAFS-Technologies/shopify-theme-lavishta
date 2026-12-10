@@ -686,7 +686,7 @@ try{
   try {
    for (const width of [390,1440]) {
     await open('search-facets',width);
-    const refinements = page.locator('lv-search-refinements');
+    const refinements = page.locator('.lv-page-search-field lv-search-refinements');
     await refinements.waitFor();
     assert.deepEqual(await refinements.getByRole('link').allTextContents(),['tint','balm']);
     assert.equal(await page.locator('.lv-search-results-query').innerText(),'lip colour');
@@ -696,12 +696,26 @@ try{
     assert.equal(destination.searchParams.get('type'),'product');
     assert.equal(destination.searchParams.get('sort_by'),'best-selling');
     assert.equal(destination.searchParams.get('_psq'),'lip colour');
-    const [filters, row, count] = await Promise.all([
+    const [filters, field, row, count] = await Promise.all([
      page.locator('.lv-facet-tools--search .lv-facet-tools__filters').boundingBox(),
+     page.locator('.lv-page-search-field input[name=q]').boundingBox(),
      refinements.boundingBox(),
      page.getByTestId('products-count').boundingBox(),
     ]);
-    assert.ok(filters.y < row.y && row.y < count.y);
+    assert.ok(field.y + field.height <= row.y && row.y < filters.y && filters.y < count.y);
+
+    if (width === 390) {
+     const results = page.locator('results-list');
+     await results.locator('.lv-facet-trigger').click();
+     const panel = results.locator('#filters-drawer-panel');
+     const id = await panel.locator('input[type=checkbox][value="Serums"]').getAttribute('id');
+     await panel.locator(`label[for="${id}"]`).click();
+     await panel.getByRole('button',{name:'Apply Now'}).click();
+     await page.waitForURL(url => url.searchParams.get('filter.p.product_type') === 'Serums');
+     await refinements.waitFor({state:'hidden'});
+     await page.goBack();
+     await refinements.waitFor({state:'visible'});
+    }
    }
   } finally {
    await page.unroute(endpoint);

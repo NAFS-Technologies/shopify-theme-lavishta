@@ -1,3 +1,4 @@
+import { StandardEvents } from '@shopify/events';
 import { createFragmentCache } from './lavishta-fragment-cache.js';
 
 const suggestions = createFragmentCache({ ttlMs: 60_000, maxEntries: 10 });
@@ -7,11 +8,14 @@ class LavishtaSearchRefinements extends HTMLElement {
 
   async connectedCallback() {
     const list = this.querySelector('ul');
-    const { query, suggestionsUrl, searchUrl, searchTypes, sortBy } = this.dataset;
-    if (!list || !query || !suggestionsUrl || !searchUrl) return;
+    const { query, suggestionsUrl, searchUrl, searchTypes } = this.dataset;
+    if (!list || !query || !suggestionsUrl || !searchUrl || !this.closest('main')?.querySelector('.lv-facet-tools--search')) return;
 
     this.#request = new AbortController();
     const { signal } = this.#request;
+    document.addEventListener(StandardEvents.searchUpdate, this.#sync, { signal });
+    window.addEventListener('popstate', this.#sync, { signal });
+
     const endpoint = new URL(suggestionsUrl, location.origin);
     endpoint.searchParams.set('q', query);
     endpoint.searchParams.set('resources[type]', 'query');
@@ -40,7 +44,6 @@ class LavishtaSearchRefinements extends HTMLElement {
         const destination = new URL(suggestion.url, location.origin);
         if (destination.origin !== location.origin || destination.pathname !== searchPath || !destination.searchParams.get('q')) continue;
         if (searchTypes) destination.searchParams.set('type', searchTypes);
-        if (sortBy) destination.searchParams.set('sort_by', sortBy);
         destination.searchParams.set('options[prefix]', 'last');
 
         const link = document.createElement('a');
@@ -59,11 +62,27 @@ class LavishtaSearchRefinements extends HTMLElement {
       }
 
       list.replaceChildren(...links);
-      this.hidden = links.length === 0;
+      this.#sync();
     } catch {
       if (!signal.aborted) this.hidden = true;
     }
   }
+
+  #sync = () => {
+    const params = new URLSearchParams(location.search);
+    const links = this.querySelectorAll('a');
+    const hasFilters = [...params].some(([key, value]) => key.startsWith('filter.') && value !== '');
+    this.hidden = hasFilters || links.length === 0;
+    if (this.hidden) return;
+
+    const sortBy = params.get('sort_by') || this.dataset.sortBy;
+    for (const link of links) {
+      const destination = new URL(link.href);
+      if (sortBy) destination.searchParams.set('sort_by', sortBy);
+      else destination.searchParams.delete('sort_by');
+      link.href = destination.href;
+    }
+  };
 
   disconnectedCallback() {
     this.#request?.abort();

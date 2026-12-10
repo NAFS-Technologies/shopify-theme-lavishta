@@ -306,6 +306,11 @@ body.lv-purevea .lv-facet-tools--search .lv-facet-count__value {
   letter-spacing: 0;
 }
 
+.lv-page-search-field .lv-search-refinements:not([hidden]) {
+  display: block;
+  margin-block-start: 8px;
+}
+
 .lv-search-refinements ul {
   display: flex;
   flex-wrap: wrap;
