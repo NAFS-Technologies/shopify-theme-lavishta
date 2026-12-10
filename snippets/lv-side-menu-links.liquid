@@ -4,6 +4,7 @@
   @param {string} prefix
   @param {string} mode
   @param {string[]} [excluded_urls] - Flat links already shown above the department list
+  @param {string} [promoted_url] - A flat child link placed on the drawer home
 {% enddoc %}
 {% for link in menu.links %}
   {% assign panel_id = prefix | append: '-' | append: forloop.index %}
@@ -21,6 +22,7 @@
       {% unless link.url == blank or link.url == '#' %}<a class="lv-sm-view-all" href="{{ link.url | escape }}">{{ 'lavishta.navigation.explore' | t }} {{ link.title | escape }} <span aria-hidden="true">→</span></a>{% endunless %}
       <ul class="lv-sm-list" role="list">
         {% for child in link.links %}
+          {% if child.url == promoted_url and child.links.size == 0 %}{% continue %}{% endif %}
           {% assign child_id = panel_id | append: '-' | append: forloop.index %}
           {% if child.links.size > 0 %}{% render 'lv-side-menu-row', link: child, title: child.title, url: child.url, panel: child_id %}{% else %}{% render 'lv-side-menu-row', link: child, title: child.title, url: child.url, current: child.current %}{% endif %}
         {% endfor %}

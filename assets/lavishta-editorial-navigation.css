@@ -909,22 +909,8 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-row__control:
   text-underline-offset: .25em;
 }
 
-body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-features {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: min(285px, calc(100vw - 65px));
-  gap: 8px;
+#lv-menu-dialog .lv-sm-features {
   margin-block-start: 16px;
-  margin-inline-end: calc(-1 * var(--lv-sm-gutter));
-  padding-inline-end: var(--lv-sm-gutter);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  touch-action: pan-x pan-y;
-}
-
-body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-features > a {
-  scroll-snap-align: start;
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-footer {

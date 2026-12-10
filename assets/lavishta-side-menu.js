@@ -107,7 +107,7 @@ export class SideMenu {
       const multiplier = this.rtl ? -1 : 1;
       const shift = (direction === 'forward' ? 24 : -18) * multiplier;
       this.animation = panel.animate(
-        [{ transform: `translateX(${shift}px)`, opacity: 0.45 }, { transform: 'translateX(0)', opacity: 1 }],
+        [{ transform: `translateX(${shift}px)` }, { transform: 'translateX(0)' }],
         { duration: 210, easing: 'cubic-bezier(.22,.68,.3,1)' }
       );
     }

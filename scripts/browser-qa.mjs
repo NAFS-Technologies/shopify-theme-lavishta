@@ -980,6 +980,12 @@ try{
   await open('navigation',390,844);
   await page.locator('#header-component .lv-mobile-menu-trigger [data-lv-dialog="lv-menu-dialog"]').click();
   const mobileMenu=page.locator('#lv-menu-dialog');
+  await mobileMenu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-shop"]').click();
+  const moreMobile=mobileMenu.locator('#lv-sm-shop');
+  assert.equal(await moreMobile.locator('[data-lv-sm-push="lv-sm-collections"]').count(),0);
+  assert.equal(await moreMobile.getByText('New Arrivals',{exact:true}).count(),1);
+  assert.match(await moreMobile.locator('.lv-mega-tile img').getAttribute('src'),/product-4\.svg/);
+  await mobileMenu.locator('[data-lv-sm-back]').click();
   await mobileMenu.locator('[data-lv-sm-search]').click();
   await mobileMenu.waitFor({state:'hidden'});
   await page.locator('#search-modal-dialog[open]').waitFor();
@@ -997,8 +1003,7 @@ try{
   assert.equal(await trigger.getAttribute('aria-expanded'),'true');
   assert.equal(await menu.locator('[data-lv-sm-close]').evaluate(el=>el===document.activeElement),true);
   const shop=menu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-shop"]');
-  await shop.click();
-  const collections=menu.locator('#lv-sm-shop [data-lv-sm-push="lv-sm-collections"]');
+  const collections=menu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-collections"]');
   await collections.click();
   const skincare=menu.locator('#lv-sm-collections [data-lv-sm-push]').first();
   await skincare.click();
@@ -1012,6 +1017,7 @@ try{
   };
   await escapeTo(skincare);
   await escapeTo(collections);
+  await shop.click();
   await escapeTo(shop);
   const brands=menu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-brands"]');
   assert.equal(await menu.locator('[data-lv-sm-brand]').count(),0,'Unopened brand panel should be inert');
@@ -1405,10 +1411,9 @@ try{
     await menu.waitFor();
     assert.ok(await menu.evaluate(el=>el.open));
     assert.ok(await mobile.evaluate(()=>window.lvQATouchStarts>0),'Menu tap must deliver a touch event');
-    await menu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-shop"]').tap({timeout:6000});
-    await menu.locator('#lv-sm-shop [data-lv-sm-push="lv-sm-collections"]').tap({timeout:6000});
+    await menu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-collections"]').tap({timeout:6000});
     await menu.locator('[data-lv-sm-back]').tap();
-    assert.equal(await menu.locator('#lv-sm-shop').isVisible(),true);
+    assert.equal(await menu.locator('#lv-sm-home').isVisible(),true);
     await menu.locator('[data-lv-sm-close]').tap();
     await mobile.waitForFunction(()=>!document.querySelector('#lv-menu-dialog')?.open);
     await mobile.locator('.lv-card__add[data-lv-quick-view]:visible').first().tap({timeout:10000});

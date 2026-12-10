@@ -16,27 +16,15 @@
   assign offers_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url
 %}
 {%- capture more_feature -%}
-  {% for link in departments %}
-    {% if link.object.handle == 'lavishta-new-arrivals' %}
-      {% assign art = link.object.image %}
-      {% assign product_image = false %}
-      {% if art == blank %}
-        {% for product in link.object.products limit: 12 %}
-          {% if product.available and product.gift_card? == false and product.featured_image != blank %}
-            {% assign art = product.featured_image %}
-            {% assign product_image = true %}
-            {% break %}
-          {% endif %}
-        {% endfor %}
-      {% endif %}
-      {% if art != blank %}
-        {% render 'lv-mega-menu-tile', image: art, product_image: product_image, url: link.url, title: link.title %}
-        {% assign featured_url = link.url %}
-      {% endif %}
-      {% break %}
-    {% endif %}
-  {% endfor %}
+  {%- for link in departments -%}
+    {%- if link.object.handle == 'lavishta-new-arrivals' -%}
+      {%- render 'lv-new-arrivals-menu-tile', link: link -%}
+      {%- assign featured_url = link.url -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
 {%- endcapture -%}
+{%- if more_feature == blank -%}{%- assign featured_url = '' -%}{%- endif -%}
 <ul class="lv-nav-list lv-nav-list--desktop lv-department-nav" role="list">
   {% for handle in primary_handles %}
     {% for department in departments %}

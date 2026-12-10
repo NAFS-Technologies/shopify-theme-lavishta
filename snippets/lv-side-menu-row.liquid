@@ -6,12 +6,13 @@
   @param {string} [panel]
   @param {boolean} [current]
   @param {boolean} [with_art] - Render collection artwork in the primary drawer
+  @param {image} [art] - Preferred thumbnail
 {% enddoc %}
 {% capture row_content %}
   {% liquid
     assign menu_art = ''
     if with_art and settings.lv_drawer_images != false and link.type == 'collection_link'
-      assign menu_art = link.object.image | default: link.object.products.first.featured_image
+      assign menu_art = art | default: link.object.image | default: link.object.products.first.featured_image
     endif
   %}
   {% if menu_art != blank %}<span class="lv-page-nav-art">{{ menu_art | image_url: width: 132 | image_tag: widths: '44, 88, 132', sizes: '44px', loading: 'lazy', class: 'lv-sm-thumb', alt: '' }}</span>{% endif %}
