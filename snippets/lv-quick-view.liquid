@@ -7,20 +7,13 @@
   {% assign variant = product.selected_or_first_available_variant %}
   {% assign quick_image = variant.featured_image | default: product.featured_image %}
   {% if quick_image %}
-    {% assign quick_image_sizes = '(min-width: 950px) 360px, (min-width: 750px) 42vw, 110px' %}
-    {% if settings.lv_quick_view_layout == 'drawer' %}
-      {% assign quick_image_sizes = '(min-width: 750px) 400px, 110px' %}
-    {% endif %}
     <div class="lv-quick-view-media">
       {% assign quick_alt = quick_image.alt | default: product.title %}
-      {{ quick_image | image_url: width: 900 | image_tag: widths: '112, 224, 360, 540, 720, 900', sizes: quick_image_sizes, class: 'lv-quick-image', alt: quick_alt, decoding: 'async' }}
+      {{ quick_image | image_url: width: 900 | image_tag: widths: '200, 360, 480, 720, 900', sizes: '(min-width: 950px) 404px, (min-width: 750px) 46vw, calc(100vw - 32px)', class: 'lv-quick-image', alt: quick_alt, decoding: 'async' }}
     </div>
   {% endif %}
   <div class="lv-quick-view-details">
     <header>
-      {% if product.vendor != blank %}
-        <p class="lv-quick-shop__vendor">{{ product.vendor | escape }}</p>
-      {% endif %}
       <h3>{% render 'lv-display-title', product: product %}</h3>
       <div class="lv-quick-pricing" aria-live="polite">
         <p data-lv-quick-price class="lv-quick-price">{% render 'lv-money', amount: variant.price %}</p>
@@ -30,62 +23,31 @@
         </span>
       </div>
     </header>
+    {% if product.description != blank %}
+      <p class="lv-quick-shop__description">{{ product.description | strip_html | strip_newlines | truncate: 240 | escape }}</p>
+    {% endif %}
     {% if product.available and product.requires_selling_plan == false and product.selling_plan_groups.size == 0 and product.gift_card? == false and product.variants_count <= 100 %}
       {% assign form_id = 'lv-quick-' | append: product.id %}
       {% form 'product', product, id: form_id, data-lv-product-form: '', class: 'lv-quick-form' %}
-        {% assign volume = product.metafields.lavishta.volume.value %}
-        {% liquid
-          assign quick_option = product.options.first | downcase | strip
-          assign is_shade = false
-          if quick_option == 'shade' or quick_option == 'color' or quick_option == 'colour'
-            assign is_shade = true
-          endif
-          assign show_quick_shades = false
-          if settings.lv_shade_images and is_shade and product.options.size == 1 and product.variants_count > 1 and product.variants_count <= 8
-            assign show_quick_shades = true
-          endif
-          assign select_id = form_id | append: '-variant'
-          assign option_label = 'lavishta.shopping.choose_options' | t
-          if product.has_only_default_variant
-            assign option_label = 'lavishta.shopping.product' | t
-          endif
-          assign hide_variant_control = show_quick_shades
-          if product.has_only_default_variant and volume == blank
-            assign hide_variant_control = true
-          endif
-        %}
-        {% capture options_markup %}
-        <select id="{{ select_id }}" name="id" data-lv-quick-variant{% if hide_variant_control %} hidden{% endif %}>
+        <label for="{{ form_id }}-variant">{% if product.has_only_default_variant %}{{ 'lavishta.shopping.product' | t }}{% else %}{{ 'lavishta.shopping.choose_options' | t }}{% endif %}</label>
+        <select id="{{ form_id }}-variant" name="id" data-lv-quick-variant>
           {% assign variant_batches = product.variants_count | plus: 49 | divided_by: 50 %}
           {% for batch in (1..variant_batches) %}
           {% assign variant_offset = forloop.index0 | times: 50 %}
           {% for item in product.variants limit: 50 offset: variant_offset %}
             {% capture item_price %}{% render 'lv-money', amount: item.price %}{% endcapture %}
             {% capture item_compare %}{% render 'lv-money', amount: item.compare_at_price %}{% endcapture %}
-            <option value="{{ item.id }}" {% if item.id == variant.id %}selected{% endif %} {% unless item.available %}disabled{% endunless %} {% if product.variants_count > 12 and item.featured_image != blank %}data-lv-picker-image="{{ item.featured_image | image_url: width: 64 }}" {% endif %}data-price="{{ item_price | strip_html | escape }}" data-compare-price="{% if item.compare_at_price > item.price %}{{ item_compare | strip_html | escape }}{% endif %}"{% assign option_image = item.featured_image | default: product.featured_image %}{% if option_image != blank %} data-image="{{ option_image | image_url: width: 900 }}" data-image-srcset="{{ option_image | image_url: width: 112 }} 112w, {{ option_image | image_url: width: 224 }} 224w, {{ option_image | image_url: width: 360 }} 360w, {{ option_image | image_url: width: 540 }} 540w, {{ option_image | image_url: width: 720 }} 720w, {{ option_image | image_url: width: 900 }} 900w" data-image-width="{{ option_image.width }}" data-image-height="{{ option_image.height }}" data-image-alt="{{ option_image.alt | default: product.title | escape }}"{% endif %} data-min="{{ item.quantity_rule.min | default: 1 }}" data-step="{{ item.quantity_rule.increment | default: 1 }}" data-max="{{ item.quantity_rule.max }}">{% if product.has_only_default_variant %}{% assign standard_label = 'lavishta.shopping.standard' | t %}{{ volume | default: standard_label | escape }}{% else %}{{ item.title | replace: escaped_comma, ', ' | escape }}{% endif %}{% unless item.available %} — {{ 'lavishta.shopping.sold_out' | t }}{% endunless %}</option>
+            <option value="{{ item.id }}" {% if item.id == variant.id %}selected{% endif %} {% unless item.available %}disabled{% endunless %} data-price="{{ item_price | strip_html | escape }}" data-compare-price="{% if item.compare_at_price > item.price %}{{ item_compare | strip_html | escape }}{% endif %}"{% assign option_image = item.featured_image | default: product.featured_image %}{% if option_image != blank %} data-image="{{ option_image | image_url: width: 900 }}" data-image-srcset="{{ option_image | image_url: width: 200 }} 200w, {{ option_image | image_url: width: 360 }} 360w, {{ option_image | image_url: width: 480 }} 480w, {{ option_image | image_url: width: 720 }} 720w, {{ option_image | image_url: width: 900 }} 900w" data-image-width="{{ option_image.width }}" data-image-height="{{ option_image.height }}" data-image-alt="{{ option_image.alt | default: product.title | escape }}"{% endif %} data-min="{{ item.quantity_rule.min | default: 1 }}" data-step="{{ item.quantity_rule.increment | default: 1 }}" data-max="{{ item.quantity_rule.max }}">{% if product.has_only_default_variant %}{% assign standard_label = 'lavishta.shopping.standard' | t %}{{ product.metafields.lavishta.volume.value | default: standard_label | escape }}{% else %}{{ item.title | replace: escaped_comma, ', ' | escape }}{% endif %}{% unless item.available %} — {{ 'lavishta.shopping.sold_out' | t }}{% endunless %}</option>
           {% endfor %}
           {% endfor %}
         </select>
-        {% endcapture %}
-        {% if product.variants_count > 12 %}
-          {% assign selected_label = variant.title | replace: escaped_comma, ', ' %}
-          {% render 'lv-quick-option-picker', select_id: select_id, option_label: option_label, selected_label: selected_label, options_markup: options_markup, shades: is_shade %}
-        {% else %}
-          <label for="{{ select_id }}"{% if hide_variant_control %} hidden{% endif %}>{{ option_label }}</label>
-          {{ options_markup }}
-        {% endif %}
-        {% if show_quick_shades %}
-          <div class="lv-quick-shades" role="group" aria-label="{{ product.options.first | escape }}">
-            {% for item in product.variants %}
-              {% assign shade_name = item.title | replace: escaped_comma, ', ' | escape %}
-              <button type="button" data-lv-quick-choice="{{ item.id }}" aria-pressed="{% if item.id == variant.id %}true{% else %}false{% endif %}"{% unless item.available %} disabled aria-label="{{ shade_name }} — {{ 'lavishta.shopping.sold_out' | t | escape }}"{% endunless %}>
-                {% if item.featured_image != blank %}
-                  {{ item.featured_image | image_url: width: 64 | image_tag: loading: 'lazy', widths: '32, 64', sizes: '24px', alt: '' }}
-                {% endif %}
-                <span>{{ shade_name }}</span>
-              </button>
-            {% endfor %}
-          </div>
+        {% assign quick_option = product.options.first | downcase | strip %}
+        {% if settings.lv_shade_images and product.options.size == 1 and product.variants_count > 1 and product.variants_count <= 24 %}
+          {% if quick_option == 'shade' or quick_option == 'color' or quick_option == 'colour' %}
+            <div class="lv-quick-shades" role="group" aria-label="{{ product.options.first | escape }}">
+              {% for item in product.variants %}<button type="button" data-lv-quick-choice="{{ item.id }}" aria-pressed="{% if item.id == variant.id %}true{% else %}false{% endif %}"{% unless item.available %} disabled{% endunless %}>{% if item.featured_image != blank %}{{ item.featured_image | image_url: width: 96 | image_tag: loading: 'lazy', widths: '48, 96', sizes: '44px', alt: '' }}{% endif %}<span>{{ item.title | replace: escaped_comma, ', ' | escape }}</span></button>{% endfor %}
+            </div>
+          {% endif %}
         {% endif %}
         <div class="lv-quick-form__purchase">
           <div class="lv-quick-form__quantity">
@@ -97,6 +59,6 @@
         <p data-lv-form-error role="alert" hidden></p>
       {% endform %}
     {% elsif product.available == false %}<p>{{ 'lavishta.shopping.sold_out_note' | t }}</p>{% else %}<p>{{ 'lavishta.shopping.purchase_options' | t }}</p>{% endif %}
-    <a class="lv-text-link" data-lv-quick-detail href="{{ variant.url | default: product.url }}">{{ 'lavishta.shopping.full_product' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
+    <a class="lv-text-link" data-lv-quick-detail href="{{ variant.url | default: product.url }}">{{ 'lavishta.shopping.full_product' | t }}</a>
   </div>
 </div>

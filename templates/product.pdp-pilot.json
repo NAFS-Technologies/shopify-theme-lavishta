@@ -188,9 +188,9 @@
             "lv_beauty_facts": {
               "type": "lv-beauty-summary",
               "settings": {
-                "show_format": false,
-                "show_skin_types": false,
-                "show_concerns": false,
+                "show_format": true,
+                "show_skin_types": true,
+                "show_concerns": true,
                 "show_ingredients": false,
                 "show_saved_actions": true
               },
@@ -221,16 +221,11 @@
                 "padding-inline-end": 0
               },
               "blocks": {}
-            },
-            "lv_category_facts": {
-              "type": "lv-pdp-facts",
-              "settings": {}
             }
           },
           "block_order": [
             "price_tVjtKg",
             "variant_picker_R3rGDr",
-            "lv_category_facts",
             "lv_product_inventory",
             "lv_pdp_policies",
             "buy_buttons_eYQEYi",

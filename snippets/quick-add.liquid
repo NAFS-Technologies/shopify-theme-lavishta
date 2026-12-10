@@ -54,7 +54,7 @@
     assign render_choose = true
   endif
 
-  if uses_selling_plans or product.gift_card?
+  if uses_selling_plans
     assign initial_button = 'choose'
     assign render_add = false
     assign render_choose = true

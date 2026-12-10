@@ -1,7 +1,3 @@
-{%- doc -%}
-  Renders the native variant options for a product.
-  @param {boolean} [lv_quick_shop] - Whether the block is rendered in Quick View.
-{%- enddoc -%}
 {% liquid
   assign product_resource = closest.product
   if request.visual_preview_mode and product_resource == blank
@@ -14,7 +10,7 @@
     assign sold_out_shades = 0
     assign option = product_resource.options_with_values.first
     assign option_name = option.name | downcase | strip
-    if lv_quick_shop != true and request.page_type == 'product' and product.id == product_resource.id and product_resource.options.size == 1 and block.settings.variant_style == 'buttons' and option.values.size > 8
+    if request.page_type == 'product' and product.id == product_resource.id and product_resource.options.size == 1 and block.settings.variant_style == 'buttons' and option.values.size > 8
       if option_name == 'color' or option_name == 'colour' or option_name == 'shade'
         assign unavailable_count = option.values | where: 'available', false | size
         if unavailable_count < option.values.size
@@ -25,14 +21,14 @@
   %}
   {% if sold_out_shades > 0 %}
     <div class="lv-pdp-shades">
-      {% render 'variant-main-picker', product_resource: product_resource, block: block, section: section, product: product, lv_quick_shop: lv_quick_shop %}
+      {% render 'variant-main-picker', product_resource: product_resource, block: block, section: section, product: product %}
       <label class="lv-pdp-shades__toggle">
         <input type="checkbox">
         {% if request.locale.iso_code == 'bn' %}স্টক শেষ হওয়া শেড দেখুন{% else %}Show sold-out shades{% endif %} <span>({{ sold_out_shades }})</span>
       </label>
     </div>
   {% else %}
-    {% render 'variant-main-picker', product_resource: product_resource, block: block, section: section, product: product, lv_quick_shop: lv_quick_shop %}
+    {% render 'variant-main-picker', product_resource: product_resource, block: block, section: section, product: product %}
   {% endif %}
 {% endunless %}
 

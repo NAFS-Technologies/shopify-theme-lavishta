@@ -1,8 +1,5 @@
 {% liquid
   assign selected_collection = section.settings.collection
-  if selected_collection == blank and request.page_type == 'page' and template.suffix == 'ingredient-detail'
-    assign selected_collection = page.metafields.lavishta.ingredient_collection.value
-  endif
   if section.settings.use_sale and selected_collection == blank
     assign selected_collection = settings.lv_sale_collection
   endif
@@ -38,22 +35,14 @@
   <section {% if section.settings.anchor != blank %}id="{{ section.settings.anchor | handleize }}"{% endif %} class="lv-container lv-section lv-merch lv-retail-merch" style="--lv-rail-desktop: {{ section.settings.desktop_cards }}; --lv-rail-mobile: {{ section.settings.mobile_cards }};" aria-labelledby="lv-merch-{{ section.id }}">
     <div class="lv-section-heading">
       <div><h2 id="lv-merch-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div>
-      {% if request.page_type != 'index' and selected_url != blank and section.settings.link_label != blank %}<a class="lv-text-link" href="{{ selected_url }}">{{ section.settings.link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
+      {% if selected_url != blank %}<a class="lv-text-link" href="{{ selected_url }}">{{ section.settings.link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
     </div>
     {% if shown > 0 %}
-      {% if request.page_type != 'index' and shown > 3 %}{% render 'lv-rail-chrome', part: 'arrows' %}{% endif %}
+      {% if shown > 3 %}{% render 'lv-rail-chrome', part: 'arrows' %}{% endif %}
       <div class="lv-product-rail lv-merch-rail{% if section.settings.ranked %} lv-ranked-rail{% endif %}">
         {{ cards }}
       </div>
       {% render 'lv-rail-chrome', part: 'meter' %}
-      {% if request.page_type == 'index' %}
-        <div class="lv-product-tabs__footer" data-lv-rail-controls>
-          {% if selected_url != blank and section.settings.link_label != blank %}
-            <a class="lv-text-link" href="{{ selected_url }}">{{ section.settings.link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
-          {% endif %}
-          {% render 'lv-rail-chrome', part: 'arrows' %}
-        </div>
-      {% endif %}
     {% else %}<p class="lv-editor-note">Select a populated collection to show this section.</p>{% endif %}
   </section>
 {% endif %}

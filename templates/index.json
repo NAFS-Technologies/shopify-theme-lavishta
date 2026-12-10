@@ -118,6 +118,7 @@
           "settings": {
             "label": "Skincare",
             "collection": "skincare",
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
             "link": "",
             "search_term": "",
             "icon": "skincare",
@@ -128,11 +129,12 @@
           "type": "category",
           "settings": {
             "label": "Sunscreen",
-            "collection": "legacy-sunscreen",
+            "collection": "sunscreen",
             "link": "",
             "search_term": "sunscreen",
             "icon": "sun",
-            "tone": "peach"
+            "tone": "peach",
+            "image": "shopify://shop_images/2bd5e7e2-anua-heartleaf-silky-moisture-sun-cream-50ml-anoa-hart-lyf-sylky-moystshr-krym-alshms-6040725.webp"
           }
         },
         "category_3": {
@@ -140,6 +142,7 @@
           "settings": {
             "label": "Makeup",
             "collection": "makeup",
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
             "link": "",
             "search_term": "",
             "icon": "lipstick",
@@ -154,7 +157,8 @@
             "link": "",
             "search_term": "conditioner",
             "icon": "hair",
-            "tone": "mint"
+            "tone": "mint",
+            "image": "shopify://shop_images/782c551c-Rosemary-Pdrn-Scalp-Serum-100ml-100ml.jpg"
           }
         },
         "category_5": {
@@ -165,7 +169,8 @@
             "link": "",
             "search_term": "body lotion",
             "icon": "body",
-            "tone": "peach"
+            "tone": "peach",
+            "image": "shopify://shop_images/3ed18a94-Vanilla-Screnade-Body-Shower-Gel-400ml-400ml.jpg"
           }
         },
         "category_6": {
@@ -198,7 +203,8 @@
             "link": "",
             "search_term": "perfume mist",
             "icon": "fragrance",
-            "tone": "lilac"
+            "tone": "lilac",
+            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg"
           }
         }
       },
@@ -216,6 +222,7 @@
         "eyebrow": "",
         "heading": "Shop by category",
         "image_style": "photos",
+        "use_collection_product_image": true,
         "link_label": "Shop all",
         "link": ""
       }
@@ -483,21 +490,75 @@
     "lv_ingredient_links": {
       "type": "lv-discovery-links",
       "blocks": {
-        "shade": {
+        "centella": {
           "type": "link",
-          "settings": { "title": "Find your shade", "link": "shopify://pages/shade-finder" }
+          "settings": {
+            "title": "Centella",
+            "image": "shopify://shop_images/8094143b-No.5-Vitamin-Glutathione-Dark-Spot-Laser-50ml-50ml.jpg",
+            "collection": "centella",
+            "link": ""
+          }
         },
-        "ingredients": {
+        "niacinamide": {
           "type": "link",
-          "settings": { "title": "Explore skincare ingredients", "link": "shopify://pages/ingredients" }
+          "settings": {
+            "title": "Niacinamide",
+            "image": "shopify://shop_images/6e758c3a-Retinol-Retinal-2000-Nad-Serum-30ml-30ml.webp",
+            "collection": "niacinamide",
+            "link": ""
+          }
         },
-        "routine": {
+        "vitamin_c": {
           "type": "link",
-          "settings": { "title": "Build a skincare routine", "link": "shopify://pages/routine" }
+          "settings": {
+            "title": "Vitamin C",
+            "image": "shopify://shop_images/8094143b-No.5-Vitamin-Glutathione-Dark-Spot-Laser-50ml-50ml.jpg",
+            "collection": "vitamin-c",
+            "link": ""
+          }
+        },
+        "ceramides": {
+          "type": "link",
+          "settings": {
+            "title": "Ceramides",
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
+            "collection": "ceramides",
+            "link": ""
+          }
+        },
+        "hyaluronic": {
+          "type": "link",
+          "settings": {
+            "title": "Hyaluronic acid",
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
+            "collection": "hyaluronic-acid",
+            "link": ""
+          }
+        },
+        "retinol": {
+          "type": "link",
+          "settings": {
+            "title": "Retinol",
+            "image": "shopify://shop_images/6e758c3a-Retinol-Retinal-2000-Nad-Serum-30ml-30ml.webp",
+            "collection": "retinol",
+            "link": ""
+          }
         }
       },
-      "block_order": ["shade", "ingredients", "routine"],
-      "settings": { "heading": "Beauty guides", "layout": "grid" }
+      "block_order": [
+        "centella",
+        "niacinamide",
+        "vitamin_c",
+        "ceramides",
+        "hyaluronic",
+        "retinol"
+      ],
+      "settings": {
+        "heading": "Shop by ingredient",
+        "description": "",
+        "columns": 3
+      },
+      "disabled": true
     },
     "lv_shoppable_edit": {
       "type": "lv-shoppable-image",
@@ -1019,12 +1080,11 @@
   },
   "order": [
     "lv_campaign_gallery",
-    "categories",
-    "lv_kbeauty_edit",
-    "discover",
     "lv_offers_rail",
+    "categories",
+    "discover",
+    "lv_kbeauty_edit",
     "brands",
-    "lv_ingredient_links",
     "hero",
     "lv_shoppable_edit",
     "lv_inline_heading",
@@ -1032,6 +1092,7 @@
     "lv_reviews_spotlight",
     "lv_pinned_edit",
     "lv_press_quotes",
+    "lv_ingredient_links",
     "lv_video_edit",
     "lv_trusted_customers",
     "lv_brand_reels",
