@@ -42,6 +42,7 @@ class StickyAddToCartComponent extends Component {
   /** @type {IntersectionObserver | null} */
   #mainBottomObserver = null;
 
+  /** @type {ResizeObserver | null} */
   #barResizeObserver = null;
 
   #purchaseButtonOutsideViewport = false;
@@ -60,6 +61,7 @@ class StickyAddToCartComponent extends Component {
   /** @type {number} */
   #currentQuantity = 1;
 
+  /** @type {HTMLElement | null} */
   #footer = null;
   #footerInViewport = false;
   #footerVisible = false;

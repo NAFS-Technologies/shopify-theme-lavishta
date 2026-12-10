@@ -1328,6 +1328,10 @@ body.lv-purevea .lv-editorial-product .lv-pdp-pilot .product-form-buttons .add-t
   .lv-pdp-pilot__summary .lv-more-less__desktop-excerpt { display: none; }
   .lv-pdp-pilot__summary .lv-more-less__mobile-extra { display: inline; }
 
+  .lv-pdp-pilot__summary:has(> details:not([open])) > span:first-child::after {
+    content: "…";
+  }
+
   .lv-pdp-pilot__delivery { padding: 8px 10px; line-height: 1.35; }
 
   @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
