@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [preview]
+        target: [live]
         device: [mobile, desktop]
     steps:
       - uses: actions/checkout@v4
