@@ -11,7 +11,7 @@
 body.lv-purevea .lv-page-pdp-grid media-gallery[data-lv-product-gallery] :is(slideshow-slide, .media-gallery__grid > li) {
   min-inline-size: 0;
   min-block-size: 0;
-  border-radius: max(var(--media-radius, 0px), var(--lv-purevea-radius));
+  border-radius: var(--media-radius, 0px);
   background: var(--lv-gallery-tile);
 }
 
@@ -110,7 +110,7 @@ body.lv-purevea .lv-page-pdp-grid media-gallery[data-lv-product-gallery] .slides
   min-inline-size: 44px;
   min-block-size: 44px;
   border: 1px solid var(--lv-gallery-line);
-  border-radius: max(var(--thumbnail-radius, 0px), 6px);
+  border-radius: var(--thumbnail-radius, 0px);
   color: var(--lv-gallery-ink);
   background: var(--lv-gallery-tile);
 }

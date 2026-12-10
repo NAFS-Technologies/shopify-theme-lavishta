@@ -19,21 +19,10 @@ body.lv-purevea .lv-support-masthead {
   overflow: visible;
 }
 
-body.lv-purevea :is(.lv-page-help, .lv-page-contact, .lv-page-store) .lv-support-masthead,
-body.lv-purevea .lv-page-about .lv-page-about-hero:has(.lv-support-masthead) {
-  border: 1px solid var(--lv-store-line);
-  border-radius: var(--lv-purevea-radius);
-  background: var(--lv-purevea-wash);
-}
-
-body.lv-purevea :is(.lv-page-help, .lv-page-contact, .lv-page-store) .lv-support-masthead {
-  padding: clamp(20px, 3.2vw, 48px);
-}
-
 body.lv-purevea .lv-support-masthead h1 {
   max-inline-size: min(27ch, 890px);
   margin: 0;
-  font: 600 var(--lv-type-h1)/1.2 var(--lv-store-display);
+  font: 600 var(--lv-type-h2)/1.2 var(--lv-store-display);
   letter-spacing: -.04em;
   text-wrap: balance;
   color: var(--lv-store-ink);
@@ -81,6 +70,10 @@ body.lv-purevea :is(.lv-page-about, .lv-page-help, .lv-page-contact, .lv-page-st
   border-color: var(--lv-store-ink);
   background: var(--lv-store-paper);
   color: var(--lv-store-ink);
+}
+
+body.lv-purevea :is(.lv-page-contact, .lv-page-help, .lv-page-store) .lv-support-masthead h1 {
+  font-size: var(--lv-type-h1);
 }
 
 /* Frequently asked questions */
@@ -220,18 +213,12 @@ body.lv-purevea .lv-page-help .lv-help__policies a {
 body.lv-purevea .lv-faq-results .lv-detail {
   min-inline-size: 0;
   border: 0;
+  border-block-end: 1px solid var(--lv-store-line);
   border-radius: 0;
   background: transparent;
 }
 
 body.lv-purevea .lv-faq-results .lv-page-faq-answers:has(> :not([hidden])) {
-  padding-inline: clamp(12px, 2vw, 24px);
-  border: 1px solid var(--lv-store-line);
-  border-radius: var(--lv-purevea-radius);
-  background: var(--lv-store-white);
-}
-
-body.lv-purevea .lv-faq-results .lv-detail:not([hidden]) ~ .lv-detail:not([hidden]) {
   border-block-start: 1px solid var(--lv-store-line);
 }
 
@@ -243,9 +230,8 @@ body.lv-purevea .lv-faq-results .lv-detail summary {
   letter-spacing: -.04em;
 }
 
-body.lv-purevea .lv-faq-results .lv-detail summary:is(:hover, :focus-visible) {
-  text-decoration: underline;
-  text-underline-offset: .2em;
+body.lv-purevea .lv-faq-results .lv-detail summary:hover {
+  color: var(--lv-store-muted);
 }
 
 body.lv-purevea .lv-faq-results .lv-faq-indicator {
@@ -313,7 +299,6 @@ body.lv-purevea .lv-page-contact .lv-page-contact-help {
   display: grid;
   gap: 0;
   padding: clamp(16px, 2.8vw, 32px);
-  border: 1px solid var(--lv-store-line);
   border-radius: var(--lv-purevea-radius);
   background: var(--lv-store-paper);
 }
@@ -354,11 +339,6 @@ body.lv-purevea .lv-page-contact .lv-page-contact-phone bdi {
 
 body.lv-purevea .lv-page-contact .lv-page-contact-form {
   inline-size: min(100%, 720px);
-  min-inline-size: 0;
-  padding: clamp(16px, 2.8vw, 32px);
-  border: 1px solid var(--lv-store-line);
-  border-radius: var(--lv-purevea-radius);
-  background: var(--lv-store-white);
 }
 
 body.lv-purevea .lv-page-contact :is(.lv-page-contact-help, .lv-page-contact-form) h2 {
@@ -583,7 +563,7 @@ body.lv-purevea .lv-offer-terms__copy .rte {
 body.lv-purevea .lv-page-support-links .lv-support-links__grid > a {
   min-block-size: 76px;
   padding: 14px 16px;
-  border: 1px solid var(--lv-store-line);
+  border: 1px solid transparent;
   border-radius: var(--lv-purevea-radius);
   background: var(--lv-store-paper);
 }

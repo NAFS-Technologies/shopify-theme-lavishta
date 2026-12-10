@@ -117,8 +117,8 @@ body:has(.lv-collection-overview) .lv-breadcrumbs,
 body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: none; }
 
 .lv-collection-overview {
-  --lv-collection-gutter: var(--lv-store-gutter, 16px);
-  width: min(var(--lv-store-width, 1340px), calc(100% - 2 * var(--lv-collection-gutter)));
+  --lv-collection-gutter: clamp(16px, 3.48vw, 50px);
+  width: min(1340px, calc(100% - 2 * var(--lv-collection-gutter)));
   margin: 0 auto;
   padding-block-start: 20px;
 }
@@ -127,9 +127,9 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
   flex: 1 1 min-content;
   min-inline-size: 0;
   margin: 0;
-  color: var(--lv-store-ink, #201b1e);
-  font: 600 var(--lv-type-h1, 1.875rem) / 1.18 var(--lv-store-display, system-ui);
-  letter-spacing: -.04em;
+  color: var(--lv-store-ink, #27202a);
+  font: 650 1.875rem / 1.15 var(--lv-store-display, system-ui);
+  letter-spacing: -.03em;
   overflow-wrap: anywhere;
 }
 
@@ -138,22 +138,18 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
-  margin-block-end: 16px;
-  padding: clamp(12px, 2vw, 24px);
-  border: 1px solid var(--lv-store-line);
-  border-radius: var(--lv-purevea-radius);
-  background: var(--lv-purevea-wash);
+  margin-block-end: 12px;
 }
 
-.lv-collection-overview__brand { width: 44px; height: 44px; object-fit: contain; mix-blend-mode: multiply; }
+.lv-collection-overview__brand { width: 44px; height: 44px; object-fit: contain; }
 .lv-collection-overview__cover {
   display: block;
   width: 64px;
   height: 64px;
   flex: none;
-  border-radius: var(--lv-purevea-radius);
+  border-radius: 10px;
   object-fit: contain;
-  background: var(--lv-store-white);
+  background: var(--lv-store-paper, #f5f3f1);
 }
 .lv-collection-overview__brands { margin-inline-start: auto; }
 .lv-collection-overview__categories { padding-block-end: 18px; }
@@ -162,9 +158,8 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
   min-height: 44px;
   align-content: center;
   padding: 6px;
-  border: 1px solid var(--lv-store-line);
-  border-radius: var(--lv-purevea-radius);
-  background: var(--lv-store-paper);
+  border-radius: 8px;
+  background: #f5f3f1;
 }
 
 .lv-collection-overview__categories ul {
@@ -180,8 +175,7 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
   display: grid;
   gap: 8px;
   justify-items: center;
-  border-radius: var(--lv-purevea-radius);
-  color: var(--lv-store-ink, #201b1e);
+  color: var(--lv-store-ink, #27202a);
   text-decoration: none;
 }
 
@@ -192,8 +186,8 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
   height: var(--lv-collection-tile-height);
   place-items: center;
   overflow: hidden;
-  border-radius: var(--lv-purevea-radius);
-  background: var(--lv-store-paper);
+  border-radius: 8px;
+  background: #f5f3f1;
 }
 
 .lv-collection-overview__art--assigned {
@@ -220,12 +214,12 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
   text-align: center;
 }
 
-.lv-collection-overview__category:is(:hover, :focus-visible) .lv-collection-overview__label {
+.lv-collection-overview__category:hover .lv-collection-overview__label {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.lv-collection-overview a:focus-visible { outline: 2px solid var(--lv-store-ink); outline-offset: 3px; }
+.lv-collection-overview a:focus-visible { outline: 2px solid #653056; outline-offset: 3px; }
 
 .lv-skincare-shot {
   position: relative;
@@ -253,8 +247,8 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
 .lv-collection-overview__art .lv-skincare-shot--eyes { --lv-skin-shot-size: 19px; }
 
 body.lv-purevea .lv-page-catalog-results--collection .lv-facet-toolbar {
-  border-block: 1px solid var(--lv-store-line);
-  background: var(--lv-store-white);
+  border-block: 1px solid #eee7ed;
+  background: #fff;
 }
 
 @media (scripting: enabled) {

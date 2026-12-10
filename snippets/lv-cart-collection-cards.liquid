@@ -11,7 +11,7 @@
 {% capture slides %}
   {% for collection_handle in collection_handles %}
     {% assign card_collection = collections[collection_handle] %}
-    {% assign card_image = card_collection.metafields.custom.lavishta_collection_artwork.value.image.value | default: card_collection.featured_image | default: card_collection.products.first.featured_image %}
+    {% assign card_image = card_collection.featured_image | default: card_collection.products.first.featured_image %}
     {% if card_collection != blank and card_image != blank %}
       {% capture card %}
         <a class="lv-purevea-collection-card" href="{{ card_collection.url }}">

@@ -98,11 +98,10 @@
 
 {% style %}
   body.lv-purevea .lv-page-brand-directory .lv-brand-hero {
-    inline-size: min(var(--lv-store-width), calc(100% - 2 * var(--lv-store-gutter)));
-    min-block-size: clamp(220px, 25vw, 340px);
-    margin: clamp(12px, 2vw, 24px) auto 0;
-    border: 1px solid var(--lv-store-line);
-    border-radius: var(--lv-purevea-radius);
+    inline-size: 100%;
+    min-block-size: clamp(250px, 28vw, 400px);
+    margin: 0;
+    border-radius: 0;
   }
 
   .lv-brand-hero picture {
@@ -120,7 +119,7 @@
 
   body.lv-purevea .lv-brand-hero .lv-heading {
     margin: 0;
-    font: 600 var(--lv-type-h1) / 1.2 var(--lv-store-display);
+    font: 600 clamp(40px, 4.167vw, 60px) / 1.06 var(--lv-store-display);
     letter-spacing: -.043em;
     color: inherit;
   }
@@ -152,7 +151,7 @@
   }
 
   @media (max-width: 749px) {
-    body.lv-purevea .lv-page-brand-directory .lv-brand-hero { min-block-size: 220px; }
+    body.lv-purevea .lv-page-brand-directory .lv-brand-hero { min-block-size: clamp(265px, 76vw, 340px); }
     body.lv-purevea .lv-page-brand-featured .lv-featured-brand__media { aspect-ratio: 4 / 3; }
   }
 {% endstyle %}

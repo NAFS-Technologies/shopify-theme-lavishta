@@ -1,5 +1,5 @@
 body.lv-purevea .lv-directory-editorial {
-  --lv-directory-gutter: var(--lv-store-gutter, 16px);
+  --lv-directory-gutter: 16px;
   --lv-directory-art-track: 2fr;
   --lv-directory-products-track: 3fr;
   --lv-directory-control-inset: max(var(--lv-directory-gutter), calc((100% - var(--lv-purevea-content)) / 2));
@@ -117,9 +117,9 @@ body.lv-purevea .lv-directory-editorial .lv-native-collections__hero h1 {
   align-items: center;
   min-block-size: 44px;
   padding: 8px 22px;
-  border-radius: var(--lv-purevea-pill);
+  border-radius: 99px;
   background: var(--lv-store-white);
-  border: 1px solid var(--lv-store-line);
+  box-shadow: inset 0 0 0 1px #00000020;
   color: var(--lv-store-ink);
   font: 600 14px / 1.25 var(--lv-store-font, system-ui);
 }
@@ -152,10 +152,6 @@ body.lv-v6.lv-purevea .lv-directory-row__products .lv-retail-card :is(.lv-card__
   display: grid;
   gap: clamp(24px, 2.3vw, 33px);
   align-items: center;
-  padding: clamp(14px, 3vw, 32px);
-  border: 1px solid var(--lv-store-line);
-  border-radius: var(--lv-purevea-radius);
-  background: var(--lv-purevea-wash);
 }
 
 .lv-directory-finder:has(.lv-directory-finder__art) {
@@ -200,7 +196,7 @@ body.lv-v6.lv-purevea .lv-directory-row__products .lv-retail-card :is(.lv-card__
   min-block-size: 44px;
   padding-block-end: 4px;
   color: inherit;
-  font: 600 clamp(.8125rem, 1.25vw, 1.125rem) / 1.3 var(--lv-store-display, system-ui);
+  font: 600 clamp(.8125rem, 1.25vw, 1.125rem) / 1.3 var(--lv-store-font, system-ui);
   overflow-wrap: anywhere;
   text-decoration: none;
 }
@@ -332,6 +328,12 @@ body.lv-purevea .lv-directory-editorial .lv-directory-all .resource-list {
   }
 }
 
+@media (min-width: 1200px) {
+  body.lv-purevea .lv-directory-editorial {
+    --lv-directory-gutter: 50px;
+  }
+}
+
 @media (max-width: 767px) {
   body.lv-purevea .lv-directory-editorial {
     row-gap: calc(var(--gap, 86px) * .56);
@@ -366,5 +368,9 @@ body.lv-purevea .lv-directory-editorial .lv-directory-all .resource-list {
 
   .lv-directory-finder:has(.lv-directory-finder__art) {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lv-directory-finder__body {
+    padding-inline: 16px;
   }
 }
