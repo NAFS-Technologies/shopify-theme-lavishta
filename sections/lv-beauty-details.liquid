@@ -33,6 +33,7 @@
     {% endcase %}
   {% endfor %}
 {% endcapture %}
+{%- comment -%}Keep the brand link available when there are no product-detail rows to label.{%- endcomment -%}
 {% assign details = details | strip %}
 {% capture brand_card %}
   {% if product.vendor != blank %}
