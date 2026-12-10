@@ -64,9 +64,6 @@
   "
 >
   {% if cart.empty? or force_empty %}
-    {% if context != 'drawer' %}
-      {% render 'lv-cart-collection-cards' %}
-    {% endif %}
     {%- if shop.customer_accounts_enabled and customer == null -%}
       <p>
         {{ 'actions.log_in_html' | t: link: routes.account_login_url }}
@@ -82,6 +79,9 @@
       </span>
       {% render 'lv-icon', name: 'arrow' %}
     </a>
+    {% if context != 'drawer' %}
+      {% render 'lv-cart-collection-cards' %}
+    {% endif %}
   {%- else -%}
     <span
       class="visually-hidden"
@@ -326,41 +326,12 @@
                     {%- endif -%}
                   </div>
 
-                  <div class="cart-items__unit-price-wrapper">
-                    <div>
-                      {% if item.original_price != item.final_price %}
-                        <span class="visually-hidden">{{ 'content.price_sale' | t }}</span>
-                        <span
-                          ><bdi>{{ item.final_price | money }}</bdi></span
-                        >
-                        <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
-                        <s class="compare-at-price">
-                          {% if item.variant.compare_at_price > item.original_price %}
-                            <bdi>{{ item.variant.compare_at_price | money }}</bdi>
-                          {% else %}
-                            <bdi>{{ item.original_price | money }}</bdi>
-                          {% endif %}
-                        </s>
-                      {% else %}
-                        {% if item.variant.compare_at_price > item.original_price %}
-                          <span class="visually-hidden">{{ 'content.price_sale' | t }}</span>
-                        {% else %}
-                          <span class="visually-hidden">{{ 'content.price' | t }}</span>
-                        {% endif %}
-
-                        <span
-                          ><bdi>{{ item.original_price | money }}</bdi></span
-                        >
-
-                        {% if item.variant.compare_at_price > item.original_price %}
-                          <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
-                          <s class="compare-at-price"
-                            ><bdi>{{ item.variant.compare_at_price | money }}</bdi></s
-                          >
-                        {% endif %}
-                      {% endif %}
+                  {%- if item.quantity > 1 -%}
+                    <div class="cart-items__unit-price-wrapper">
+                      {%- capture each_price -%}{% render 'lv-money', amount: item.final_price %}{%- endcapture -%}
+                      <bdi>{{ 'content.each' | t: price: each_price }}</bdi>
                     </div>
-                  </div>
+                  {%- endif -%}
                 </td>
                 <td
                   class="cart-items__quantity"
@@ -426,11 +397,15 @@
                   </div>
                 </td>
                 {%- liquid
+                  assign compare_price = item.variant.compare_at_price | default: 0 | at_least: item.original_price
+                  assign compare_line_price = compare_price | times: item.quantity
                   if settings.currency_code_enabled_cart_items
                     assign price = item.final_line_price | money_with_currency
                     assign unit_price = item.unit_price | money_with_currency
                   else
-                    assign price = item.final_line_price | money
+                    capture price
+                      render 'lv-money', amount: item.final_line_price
+                    endcapture
                     assign unit_price = item.unit_price | money
                   endif
                 -%}
@@ -439,9 +414,19 @@
                   role="cell"
                   headers="productTotal"
                 >
-                  <text-component value="{{ price | strip_html }}"
-                    ><bdi>{{ price }}</bdi></text-component
-                  >
+                  {% if context != 'drawer' and item.quantity > 1 %}
+                    <span class="lv-cart-line-total-label" aria-hidden="true">{{ 'content.product_total' | t }}</span>
+                  {% endif %}
+                  <span class="cart-items__line-prices">
+                    {%- if compare_line_price > item.final_line_price -%}
+                      <span class="visually-hidden">{{ 'content.price_sale' | t }}</span>
+                    {%- endif -%}
+                    <text-component value="{{ price | strip_html | escape }}"><bdi>{{ price }}</bdi></text-component>
+                    {%- if compare_line_price > item.final_line_price -%}
+                      <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
+                      <s class="compare-at-price"><bdi>{% render 'lv-money', amount: compare_line_price %}</bdi></s>
+                    {%- endif -%}
+                  </span>
                   {%- if item.unit_price_measurement -%}
                     <div class="cart-items__price-unit cart-secondary-typography">
                       {% render 'unit-price', price: unit_price, measurement: item.unit_price_measurement %}
@@ -747,6 +732,20 @@
     line-height: var(--line-height);
   }
 
+  .cart-items__line-prices {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: inherit;
+    gap: var(--gap-3xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cart-items__line-prices .compare-at-price {
+    color: var(--color-foreground-subdued);
+    font-size: var(--font-size--xs);
+    font-weight: 400;
+  }
+
   .cart-items__price-unit {
     font-size: var(--font-size--xs);
     padding-block-start: var(--padding-2xs);
@@ -810,6 +809,63 @@
     margin-block-start: var(--margin-3xs);
   }
 
+  .lv-cart-line-total-label {
+    display: none;
+  }
+
+  @container cart-items (width < 720px) {
+    .lv-page-bag .cart-items__table-row {
+      grid-template-columns: clamp(2.5rem, 15cqi, 4.5rem) minmax(0, 1fr) fit-content(33%);
+      grid-template-areas:
+        'media details details'
+        'media quantity price'
+        'media error error';
+    }
+
+    .lv-page-bag .cart-items__details {
+      overflow-wrap: anywhere;
+    }
+
+    .lv-page-bag .cart-items__price {
+      min-width: 0;
+      align-self: center;
+      padding-block-start: var(--padding-2xs);
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+
+    .lv-cart-line-total-label {
+      display: block;
+      margin-block-end: var(--margin-3xs);
+      font-size: var(--font-size--xs);
+      font-weight: 400;
+    }
+
+    .lv-page-bag :is(.cart-items__quantity, .cart-items__quantity-controls) {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .lv-page-bag .cart-items__quantity-controls {
+      flex-wrap: wrap;
+    }
+  }
+
+  @container cart-items (max-width: 320px) {
+    .lv-page-bag .cart-items__table-row {
+      grid-template-columns: clamp(2.5rem, 15cqi, 4.5rem) minmax(0, 1fr);
+      grid-template-areas:
+        'media details'
+        'media quantity'
+        'media error'
+        'media price';
+    }
+
+    .lv-page-bag .cart-items__price {
+      text-align: start;
+    }
+  }
+
   @container cart-items (min-width: 720px) {
     /* Cart page: original layout */
     .cart-items__table-row {
@@ -836,6 +892,10 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
+    }
+
+    .lv-page-bag .cart-items__table-row {
+      grid-template-columns: 6rem minmax(0, 1fr) minmax(max-content, .72fr) minmax(var(--cart-item-price-width), auto);
     }
 
     /* Cart drawer: separate areas for variants and unit price */

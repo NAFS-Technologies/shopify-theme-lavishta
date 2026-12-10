@@ -15,24 +15,11 @@
           assign brand_url = block.settings.label | url_for_vendor
         endif
         assign brand_url = brand_url | default: search_url
-        assign brand_key = block.settings.label | handleize
-        assign source_keys = 'cosrx,beauty-of-joseon,anua,skin1004,axis-y' | split: ','
-        assign brand_logo = block.settings.logo
-        if brand_logo == blank and source_keys contains brand_key
-          assign logo_filename = 'lavishta-brand-logo-' | append: brand_key | append: '.png'
-          assign brand_logo = images[logo_filename]
-        endif
-        assign is_im_from = false
-        if brand_logo == blank and brand_key == 'im-from'
-          assign is_im_from = true
-        endif
       %}
-      <li {{ block.shopify_attributes }}><a class="lv-brand{% if brand_logo == blank and is_im_from == false %} lv-brand--text{% endif %}{% if is_im_from %} lv-brand--dark-logo{% endif %}" href="{{ brand_url }}">
+      <li {{ block.shopify_attributes }}><a class="lv-brand{% if block.settings.logo == blank %} lv-brand--text{% endif %}" href="{{ brand_url }}">
         <span class="lv-v6-brand-mark">
-          {% if brand_logo != blank %}
-            {{ brand_logo | image_url: width: 360 | image_tag: widths: '120, 180, 240, 360', sizes: '(min-width: 750px) 152px, 100px', loading: 'lazy', alt: block.settings.label }}
-          {% elsif is_im_from %}
-            <img src="{{ 'lavishta-brand-logo-im-from.svg' | file_url }}" width="173" height="30" loading="lazy" alt="{{ block.settings.label | escape }}">
+          {% if block.settings.logo != blank %}
+            {{ block.settings.logo | image_url: width: 360 | image_tag: widths: '120, 180, 240, 360', sizes: '(min-width: 750px) 152px, 120px', loading: 'lazy', alt: block.settings.label }}
           {% else %}
             <span class="lv-brand__name lv-brand__name--{{ block.settings.style }}">{{ block.settings.label | escape }}</span>
           {% endif %}
@@ -45,56 +32,6 @@
     {% endfor %}
   </ul>
 </div>
-{% style %}
-  body.lv-purevea main[data-template='index'] #shopify-section-{{ section.id }} .lv-brands .lv-v6-brand-grid .lv-brand {
-    background: #fff;
-    min-block-size: clamp(76px, 8vw, 120px);
-    overflow: hidden;
-  }
-  body.lv-purevea main[data-template='index'] #shopify-section-{{ section.id }} .lv-brands .lv-v6-brand-grid .lv-v6-brand-mark {
-    display: grid;
-    place-items: center;
-    inline-size: 100%;
-    max-inline-size: 150px;
-    min-block-size: 38px;
-    block-size: auto;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    background: transparent;
-  }
-  body.lv-purevea main[data-template='index'] #shopify-section-{{ section.id }} .lv-brands .lv-v6-brand-grid .lv-v6-brand-mark img {
-    display: block;
-    inline-size: min(100%, 136px);
-    block-size: 38px;
-    object-fit: contain;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-  }
-  body.lv-purevea main[data-template='index'] #shopify-section-{{ section.id }} .lv-brands .lv-v6-brand-grid .lv-brand.lv-brand--dark-logo {
-    background: #191919 !important;
-    color: #fff;
-  }
-  body.lv-purevea main[data-template='index'] #shopify-section-{{ section.id }} .lv-brands .lv-v6-brand-grid .lv-brand:focus-visible {
-    outline: 2px solid #a50047;
-    outline-offset: 2px;
-  }
-  @media (max-width: 749px) {
-    body.lv-purevea main[data-template='index'] #shopify-section-{{ section.id }} .lv-brands .lv-v6-brand-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    body.lv-purevea main[data-template='index'] #shopify-section-{{ section.id }} .lv-brands .lv-v6-brand-grid .lv-brand {
-      min-block-size: 76px;
-      padding: 8px;
-    }
-    body.lv-purevea main[data-template='index'] #shopify-section-{{ section.id }} .lv-brands .lv-v6-brand-grid .lv-v6-brand-mark img {
-      block-size: 32px;
-      max-inline-size: 100%;
-    }
-  }
-{% endstyle %}
 {% schema %}
 {
   "name":"Lavishta brand rail","tag":"section","max_blocks":24,

@@ -1,5 +1,6 @@
 {% doc %}
   Renders the configured free-shipping progress for the cart's currency.
+  @param {boolean} [compact] - Use the cart drawer's compact status.
 {% enddoc %}
 {%- liquid
   assign goal_currency = settings.lv_free_shipping_currency | upcase | strip
@@ -19,18 +20,21 @@
   endif
 -%}
 {%- if settings.lv_free_shipping_enabled and threshold > 0 and active_currency == goal_currency -%}
-  <div class="lv-shipping-goal" style="--lv-shipping-progress: {{ progress }}%;">
+  <div class="lv-shipping-goal{% if compact %} lv-shipping-goal--compact{% endif %}" style="--lv-shipping-progress: {{ progress }}%;">
     <p role="status">
       {%- if remaining > 0 -%}
-        {% if request.locale.iso_code == 'bn' %}ফ্রি ডেলিভারির ন্যূনতম মূল্য পূরণ করতে আরও <strong>{{ remaining | money }}</strong> যোগ করুন।{% else %}Add <strong>{{ remaining | money }}</strong> to reach the free shipping threshold.{% endif %}
+        {%- capture remaining_money -%}{% render 'lv-money', amount: remaining %}{%- endcapture -%}
+        {% if request.locale.iso_code == 'bn' %}ফ্রি ডেলিভারির ন্যূনতম মূল্য পূরণ করতে আরও <strong>{{ remaining_money }}</strong> যোগ করুন।{% else %}Add <strong>{{ remaining_money }}</strong> more to reach the free shipping threshold.{% endif %}
       {%- else -%}
-        <strong>{% if request.locale.iso_code == 'bn' %}ফ্রি ডেলিভারির ন্যূনতম মূল্য পূরণ হয়েছে।{% else %}You’ve reached the free shipping threshold.{% endif %}</strong>
+        <strong>{% if request.locale.iso_code == 'bn' %}ফ্রি ডেলিভারির ন্যূনতম মূল্য পূরণ হয়েছে।{% else %}Free shipping threshold met.{% endif %}</strong>
       {%- endif -%}
     </p>
-    <progress class="visually-hidden" value="{{ progress }}" max="100" aria-label="{% if request.locale.iso_code == 'bn' %}ফ্রি ডেলিভারির অগ্রগতি{% else %}Progress towards free shipping{% endif %}">{{ progress | round }}%</progress>
-    <div class="lv-shipping-goal__track" aria-hidden="true">
-      <span class="lv-shipping-goal__fill"></span>
-    </div>
-    <small>{% if request.locale.iso_code == 'bn' %}শুধু প্রযোজ্য গন্তব্যের জন্য। চেকআউটে ডেলিভারি নিশ্চিত হবে।{% else %}Eligible destinations only. Final shipping is confirmed at checkout.{% endif %}</small>
+    {% if compact != true or remaining > 0 %}
+      <progress class="visually-hidden" value="{{ progress }}" max="100" aria-label="{% if request.locale.iso_code == 'bn' %}ফ্রি ডেলিভারির অগ্রগতি{% else %}Progress toward free shipping{% endif %}">{{ progress | round }}%</progress>
+      <div class="lv-shipping-goal__track" aria-hidden="true">
+        <span class="lv-shipping-goal__fill"></span>
+      </div>
+    {% endif %}
+    <small>{% if request.locale.iso_code == 'bn' %}শুধু প্রযোজ্য গন্তব্যের জন্য।{% else %}Eligible destinations only.{% endif %}</small>
   </div>
 {%- endif -%}

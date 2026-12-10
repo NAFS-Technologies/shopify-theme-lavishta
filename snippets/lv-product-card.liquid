@@ -34,7 +34,7 @@
       <div class="lv-card__media" data-lv-card-motion="{{ settings.lv_card_rollover_motion | default: 'fade' | escape }}">
         <a href="{{ product.url }}" class="lv-card__image-link" tabindex="-1" aria-hidden="true">
           {%- if card_asset != blank -%}
-            <img class="lv-card__image" src="{{ card_asset | asset_url }}" srcset="{{ card_asset | replace: '.webp', '-w500.webp' | asset_url }} 500w, {{ card_asset | asset_url }} 720w" sizes="{{ card_image_sizes }}" width="720" height="640" loading="lazy" decoding="async" alt="">
+            <img class="lv-card__image" src="{{ card_asset | asset_url }}" width="720" height="640" loading="lazy" decoding="async" alt="">
           {%- elsif product.featured_image -%}
             {{ product.featured_image | image_url: width: 720 | image_tag: class: 'lv-card__image', widths: '180, 280, 360, 480, 560, 720', sizes: card_image_sizes, loading: 'lazy', decoding: 'async', alt: card_image_alt }}
             {%- if hover_image != blank -%}

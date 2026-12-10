@@ -66,6 +66,13 @@
     cursor: pointer;
   }
 
+  .lv-quick-picker:not(:defined) > .variant-option__select {
+    appearance: auto;
+    min-block-size: 44px;
+    border: 1px solid var(--color-variant-border);
+    border-radius: var(--style-border-radius-inputs);
+  }
+
   .variant-option__select-wrapper .icon {
     position: absolute;
     inset-inline-end: var(--padding-md);
@@ -399,6 +406,22 @@
 
   .variant-option__button-label:has([data-option-available='false']) {
     color: rgb(var(--color-variant-text-rgb) / var(--opacity-60));
+  }
+
+  .lv-named-shades legend ~ .variant-option__button-label:has([data-option-available='false']),
+  .lv-named-shades .lv-editorial-shades__choices .variant-option__button-label:has([data-option-available='false']) {
+    border: 1px dashed currentColor;
+  }
+
+  .lv-named-shades .variant-option__button-label:has([data-option-available='false']) {
+    &::before,
+    &::after {
+      display: none;
+    }
+
+    .variant-option__button-label__text {
+      text-decoration: line-through;
+    }
   }
 
   .variant-option__button-label--has-swatch:hover {

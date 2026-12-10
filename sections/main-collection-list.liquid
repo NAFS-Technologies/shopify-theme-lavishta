@@ -57,7 +57,8 @@
         {%- for category in section.settings.directory_categories -%}
           {% liquid
             assign category_photo_key = 'directory_category_image_' | append: forloop.index
-            assign category_image = section.settings[category_photo_key] | default: category.image | default: category.featured_image
+            assign category_artwork = category.metafields.custom.lavishta_collection_artwork.value.image.value
+            assign category_image = category_artwork | default: section.settings[category_photo_key] | default: category.image | default: category.featured_image
           %}
           {% if category != blank %}
             <li>
@@ -84,7 +85,8 @@
             assign collection_handle = collection_url | split: '/collections/' | last | split: '?' | first | split: '#' | first | split: '/' | first
             assign featured_collection = collections[collection_handle]
           endif
-          assign feature_image = section.settings[image_key] | default: featured_collection.image | default: featured_collection.featured_image
+          assign feature_artwork = featured_collection.metafields.custom.lavishta_collection_artwork.value.image.value
+          assign feature_image = feature_artwork | default: section.settings[image_key] | default: featured_collection.image | default: featured_collection.featured_image
           assign row_heading_id = 'DirectoryFeature-' | append: section.id | append: '-' | append: row_index
         %}
         {% if featured_collection.products.size > 0 %}

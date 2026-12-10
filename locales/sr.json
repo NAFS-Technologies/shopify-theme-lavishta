@@ -393,6 +393,7 @@
       "quick_view": "Quick view",
       "quick_view_product": "Quick view {{ title }}",
       "shade_count": "{{ count }} shades",
+      "option_count": "{{ count }} options",
       "size_count": "{{ count }} sizes",
       "choose_options": "Choose options",
       "refreshing_results": "Updating results",

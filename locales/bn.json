@@ -386,6 +386,7 @@
       "quick_view": "দ্রুত দেখুন",
       "quick_view_product": "{{ title }} দ্রুত দেখুন",
       "shade_count": "{{ count }}টি শেড",
+      "option_count": "{{ count }}টি অপশন",
       "size_count": "{{ count }}টি সাইজ",
       "choose_options": "অপশন বেছে নিন",
       "refreshing_results": "ফলাফল আপডেট হচ্ছে",

@@ -86,10 +86,6 @@
   {% if shop.customer_accounts_enabled %}
     {% liquid
       assign account_actions_style = ''
-      assign defer_hidden_account = false
-      if settings.lv_custom_navigation and request.design_mode == false
-        assign defer_hidden_account = true
-      endif
       if display_style == 'text' and section
         assign actions_font = section.settings.actions_font | default: 'body'
         assign font_obj = settings.type_heading_font
@@ -109,7 +105,6 @@
     <div
       class="account-button header-actions__action{% if display_style == 'text' %} account-button--text{% endif %} color-custom-popover"
     >
-      {% if defer_hidden_account %}<template data-lv-desktop-account>{% endif %}
       <shopify-account
         menu="{{ customer_account_menu }}"
         {% if account_actions_style != blank %}
@@ -135,24 +130,6 @@
           </span>
         {% endif %}
       </shopify-account>
-      {% if defer_hidden_account %}
-        </template>
-        <noscript><a href="{{ routes.account_url }}" aria-label="{{ 'content.account_title' | t | escape }}">{{ account_icon }}</a></noscript>
-        <script>
-          (() => {
-            const host = document.currentScript.parentElement;
-            const template = host.querySelector('[data-lv-desktop-account]');
-            const media = matchMedia('(min-width: 992px) and (hover: hover)');
-            const mount = () => {
-              if (!media.matches || !template.isConnected) return;
-              template.replaceWith(template.content);
-              media.removeEventListener('change', mount);
-            };
-            if (media.matches) mount();
-            else media.addEventListener('change', mount);
-          })();
-        </script>
-      {% endif %}
     </div>
   {% endif %}
 

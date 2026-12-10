@@ -14,11 +14,11 @@ body.lv-purevea .lv-campaign-bar {
   min-block-size: 40px;
   padding-inline: 12px;
   border: 0;
-  border-radius: 999px;
-  background: var(--lv-store-tint, var(--lv-purevea-lavender));
+  border-radius: var(--lv-purevea-radius);
+  background: var(--lv-purevea-wash);
   color: var(--lv-store-ink);
-  font: 600 16px / 1 var(--lv-store-font, sans-serif);
-  letter-spacing: .06em;
+  font: 600 .875rem / 1.35 var(--lv-store-font, sans-serif);
+  letter-spacing: 0;
 }
 
 body.lv-purevea .lv-campaign-bar__messages > div {
@@ -92,7 +92,8 @@ body.lv-purevea #header-component[data-lv-navigation] {
   --lv-header-background: var(--lv-store-white);
   --lv-nav-ink: var(--lv-store-ink);
   --lv-nav-ink-rgb: var(--lv-store-ink-rgb, 0 0 0);
-  --lv-nav-gutter: clamp(16px, 3.4722vw, 50px);
+  --lv-nav-gutter: var(--lv-store-gutter, 50px);
+  --lv-nav-pill: var(--lv-store-tint);
   --lv-nav-width: min(var(--lv-purevea-content, 1340px), calc(100% - 2 * var(--lv-nav-gutter)));
   --header-logo-display: block;
   --header-logo-inverse-display: none;
@@ -153,6 +154,15 @@ body.lv-purevea #header-component[data-lv-navigation] :is(.header-actions__actio
   border: 0;
   background: transparent;
   box-shadow: none;
+}
+
+#header-component[data-lv-navigation] :is(.header-actions__action, .lv-mobile-menu-trigger .lv-icon-button, .search-action button) {
+  border-radius: 50%;
+  transition: background-color 140ms ease;
+
+  &:is(:hover, :active) {
+    background-color: color-mix(in srgb, currentColor 9%, transparent);
+  }
 }
 
 body.lv-purevea #header-component[data-lv-navigation] :is(.header-actions__action, .lv-mobile-menu-trigger) :is(.lv-icon, .svg-wrapper) {
@@ -219,6 +229,9 @@ body.lv-purevea:not(:has(#search-modal-dialog[open], .lv-search-inline [data-sea
   --lv-header-background: transparent;
   --lv-nav-ink: var(--lv-store-white);
   --lv-nav-ink-rgb: 255 255 255;
+  --lv-nav-pill: color-mix(in srgb, currentColor 18%, transparent);
+  --lv-nav-search-fill: color-mix(in srgb, currentColor 8%, transparent);
+  --lv-nav-search-line: color-mix(in srgb, currentColor 22%, transparent);
   --closed-underlay-height: 0px;
   box-shadow: none;
 }
@@ -253,14 +266,14 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
   }
 
   body.lv-purevea #header-component[data-lv-navigation] .lv-nav-list--desktop {
-    gap: clamp(15px, 1.67vw, 24px);
+    gap: clamp(2px, .5vw, 8px);
     flex-wrap: nowrap;
   }
 
   body.lv-purevea #header-component[data-lv-navigation] :is(.lv-nav-list--desktop > li > a, .lv-nav-list--desktop > li > details > summary) {
     min-height: 44px;
-    padding: 0;
-    position: relative;
+    padding-inline: clamp(6px, .75vw, 11px);
+    border-radius: var(--lv-purevea-pill);
     color: var(--lv-nav-ink);
     font: 600 16px / 1.5 var(--lv-store-display, sans-serif);
     letter-spacing: -.02em;
@@ -273,21 +286,10 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
     height: 14px;
   }
 
-  body.lv-purevea #header-component[data-lv-navigation] :is(.lv-nav-list--desktop > li > a, .lv-nav-list--desktop > li > details > summary)::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 10px;
-    border-block-end: 1px solid currentColor;
-    opacity: 0;
-    scale: .75 1;
-    transition: opacity 160ms ease, scale 220ms ease;
-  }
-
-  body.lv-purevea #header-component[data-lv-navigation] :is(.lv-nav-list--desktop > li > a, .lv-nav-list--desktop > li > details > summary):is(:hover, :focus-visible, [aria-current='page'])::after,
-  body.lv-purevea #header-component[data-lv-navigation] .lv-nav-list--desktop > li > details[open] > summary::after {
-    opacity: 1;
-    scale: 1 1;
+  body.lv-purevea #header-component[data-lv-navigation] :is(.lv-nav-list--desktop > li > a, .lv-nav-list--desktop > li > details > summary):is(:hover, :focus-visible, [aria-current='page'], .lv-department-active),
+  body.lv-purevea #header-component[data-lv-navigation] .lv-nav-list--desktop > li > details[open] > summary {
+    background: var(--lv-nav-pill);
+    text-decoration: none;
   }
 
   body.lv-purevea #header-component[data-lv-navigation]:not([data-menu-style='drawer']) .header__row .header__column--right {
@@ -329,7 +331,7 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
 
   body.lv-purevea #header-component[data-lv-navigation] .lv-nav-list--desktop .lv-mega-panel {
     max-height: calc(100dvh - var(--header-group-height, 88px));
-    width: calc(var(--lv-nav-width) - 16px);
+    width: var(--lv-nav-width);
     margin-inline: auto;
     padding: 8px 0 12px;
     background: transparent;
@@ -342,16 +344,62 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
     width: 100%;
     max-width: none;
     margin: 0 auto;
-    padding: 50px 32px;
-    border-radius: 12px;
+    padding: clamp(20px, 2.5vw, 36px);
+    border: 1px solid var(--lv-store-line);
+    border-radius: var(--lv-purevea-radius);
     color: var(--lv-store-ink);
-    background: var(--lv-store-white);
+    background: var(--lv-store-paper);
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation] {
+    .lv-mega-department {
+      display: grid;
+      gap: clamp(16px, 3vw, 42px);
+    }
+
+    .lv-mega-department--featured {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .lv-mega-department__links,
+    .lv-mega-shop > .lv-mega-index {
+      min-inline-size: 0;
+      padding: clamp(12px, 1.5vw, 22px);
+      border-radius: var(--lv-purevea-radius);
+      background: var(--lv-store-white);
+    }
+
+    .lv-mega-department__all {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-block-size: 44px;
+      font: 650 clamp(20px, 2.1vw, 29px) / 1.2 var(--lv-store-display, sans-serif);
+      letter-spacing: -.04em;
+    }
+
+    .lv-mega-department__categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+      column-gap: clamp(12px, 1.6vw, 24px);
+      margin-block-start: 6px;
+      padding: 0;
+
+      > li {
+        border-block-end: 1px solid var(--lv-store-line);
+      }
+
+      > li > :is(a, details) {
+        min-block-size: 44px;
+      }
+    }
   }
 
   body.lv-purevea #header-component[data-lv-navigation] .lv-mega-shop--featured {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: clamp(16px, 3vw, 42px);
     align-items: start;
   }
 
@@ -371,17 +419,17 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
   body.lv-purevea #header-component[data-lv-navigation] .lv-mega-panel :is(li > a, .lv-mega-branch summary) {
     display: flex;
     align-items: center;
-    min-height: 38px;
-    padding: 4px 0;
+    min-height: 44px;
+    padding: 4px 8px;
+    border-radius: 6px;
     color: var(--lv-store-ink);
     font: 500 16px / 1.625 var(--lv-store-font, sans-serif);
     letter-spacing: -.02em;
   }
 
   body.lv-purevea #header-component[data-lv-navigation] .lv-mega-panel .lv-mega-entry :is(li > a, .lv-mega-branch summary) {
-    min-height: 34px;
-    font: 600 18px / 1.2 var(--lv-store-display, sans-serif);
-    letter-spacing: -.04em;
+    min-height: 44px;
+    font: 600 var(--lv-type-body) / 1.35 var(--lv-store-font, sans-serif);
   }
 
   body.lv-purevea #header-component[data-lv-navigation] .lv-mega-panel :is(ul, li) {
@@ -392,14 +440,14 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
     color: var(--lv-store-ink);
     text-decoration: underline;
     text-underline-offset: .25em;
-    background: transparent;
+    background: var(--lv-store-tint);
   }
 
   body.lv-purevea #header-component[data-lv-navigation] .lv-mega-panel .lv-mega-title {
     min-height: 0;
-    margin: 0 0 6px;
-    color: var(--lv-store-muted);
-    font: 600 18px / 1.2 var(--lv-store-display, sans-serif);
+    margin: 0 8px 6px;
+    color: var(--lv-store-ink);
+    font: 600 var(--lv-type-h5) / 1.2 var(--lv-store-display, sans-serif);
     text-transform: none;
     letter-spacing: -.04em;
   }
@@ -443,7 +491,7 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
     position: absolute;
     inset: 100% 0 auto;
     height: 100dvh;
-    background: rgb(0 0 0 / .72);
+    background: rgb(var(--lv-store-ink-rgb) / .36);
     opacity: 0;
     pointer-events: none;
     transition: opacity 300ms ease-in-out, visibility 300ms allow-discrete;
@@ -465,13 +513,13 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
 
 @media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
   html.lv-js:not(.shopify-design-mode) body.lv-purevea[data-lv-motion='true'] .lv-nav-disclosure[open] :is(
-    .lv-mega-shop > .lv-mega-features,
+    :is(.lv-mega-shop, .lv-mega-department) > .lv-mega-features,
     .lv-mega-features--collections > .lv-mega-tile
   ):not(:focus-within) {
     --lv-store-reveal-opacity: 0;
     --lv-store-reveal-y: 0px;
     --lv-store-reveal-x: var(--lv-mega-reveal-x, 30px);
-    animation: lv-store-reveal 1s ease var(--lv-mega-reveal-delay, 0ms) both;
+    animation: lv-store-reveal 320ms ease-out var(--lv-mega-reveal-delay, 0ms) both;
   }
 
   .lv-mega-features:dir(rtl) { --lv-mega-reveal-x: -30px; }
@@ -484,8 +532,9 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
   display: block;
   min-width: 0;
   padding: 0;
-  border: 0;
-  background: none;
+  border: 1px solid var(--lv-store-line);
+  border-radius: var(--lv-purevea-radius);
+  background: var(--lv-store-white);
   box-shadow: none;
   color: var(--lv-store-ink);
   text-decoration: none;
@@ -495,7 +544,7 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
   width: 100%;
   aspect-ratio: 312 / 210;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: calc(var(--lv-purevea-radius) - 1px) calc(var(--lv-purevea-radius) - 1px) 0 0;
   background: var(--lv-store-paper);
 }
 
@@ -524,8 +573,8 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  min-height: 64px;
-  padding: 8px;
+  min-height: 56px;
+  padding: 8px 12px;
   color: inherit;
   background: none;
   font: 600 var(--lv-type-h5, 18px) / 1.2 var(--lv-store-display, sans-serif);
@@ -635,25 +684,28 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation {
   --lv-sm-gutter: 24px;
+  --sm-motion: 220ms;
+  --sm-ease: cubic-bezier(.22,.68,.3,1);
   --lv-ink: var(--lv-store-ink);
   --lv-muted: var(--lv-store-muted);
   --lv-line: var(--lv-store-line);
   --lv-accent: var(--lv-store-accent);
   --lv-soft: var(--lv-store-tint, var(--lv-store-paper));
   width: min(375px, 100%);
-  background: var(--lv-store-white);
+  background: var(--lv-store-paper);
   box-shadow: none;
   font-family: var(--lv-store-font, sans-serif);
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation::backdrop {
-  background: rgb(0 0 0 / .72);
+  background: rgb(32 27 30 / .52);
   backdrop-filter: none;
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-header {
   padding: env(safe-area-inset-top, 0px) max(var(--lv-sm-gutter), env(safe-area-inset-right)) 0 max(var(--lv-sm-gutter), env(safe-area-inset-left));
-  border: 0;
+  border-block-end: 1px solid var(--lv-store-line);
+  background: var(--lv-purevea-wash);
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-top {
@@ -669,6 +721,7 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-logo {
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-logo img {
   max-width: 110px;
   max-height: 46px;
+  mix-blend-mode: multiply;
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation [data-lv-sm-close] {
@@ -708,7 +761,7 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-back .lv-icon
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-scroll {
-  padding: 0 max(var(--lv-sm-gutter), env(safe-area-inset-right)) 20px max(var(--lv-sm-gutter), env(safe-area-inset-left));
+  padding: 12px max(var(--lv-sm-gutter), env(safe-area-inset-right)) 20px max(var(--lv-sm-gutter), env(safe-area-inset-left));
   overflow-x: hidden;
   scrollbar-width: none;
   touch-action: pan-x pan-y;
@@ -723,7 +776,7 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-brand-control
   inset-block-start: 0;
   z-index: 1;
   padding-block: 2px 6px;
-  background: var(--lv-store-white);
+  background: var(--lv-store-paper);
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-brand-input {
@@ -760,6 +813,7 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation h2.visually-hidden {
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-row {
   border: 0;
+  border-block-end: 1px solid var(--lv-store-line);
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-row__control {
@@ -778,8 +832,50 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-row__control 
   color: var(--lv-store-ink);
 }
 
-body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-page-nav-art {
-  display: none;
+#lv-menu-dialog .lv-sm-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  margin-block: 4px 12px;
+  padding-inline: 14px;
+  border: 1px solid var(--lv-store-line);
+  border-radius: 999px;
+  color: var(--lv-store-ink);
+  background: var(--lv-store-white);
+  text-decoration: none;
+
+  .lv-icon {
+    inline-size: 18px;
+    block-size: 18px;
+  }
+}
+
+body.lv-purevea #lv-menu-dialog.lv-page-navigation {
+  .lv-sm-root-links .lv-sm-row__control {
+    min-block-size: 56px;
+    font-size: 18px;
+  }
+
+  :is(.lv-sm-search, .lv-sm-row__control):is(:active, :focus-visible) {
+    background: var(--lv-store-tint);
+  }
+
+  .lv-page-nav-art {
+    flex: 0 0 44px;
+    block-size: 44px;
+    overflow: hidden;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--lv-store-tint);
+
+    img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+  }
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-shortcuts {
@@ -810,28 +906,14 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-row__control:
   text-underline-offset: .25em;
 }
 
-body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-features {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: min(285px, calc(100vw - 65px));
-  gap: 8px;
+#lv-menu-dialog .lv-sm-features {
   margin-block-start: 16px;
-  margin-inline-end: calc(-1 * var(--lv-sm-gutter));
-  padding-inline-end: var(--lv-sm-gutter);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  touch-action: pan-x pan-y;
-}
-
-body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-features > a {
-  scroll-snap-align: start;
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-footer {
   padding: 10px max(var(--lv-sm-gutter), env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom, 0px)) max(var(--lv-sm-gutter), env(safe-area-inset-left));
-  border: 0;
-  background: var(--lv-store-paper);
+  border-block-start: 1px solid var(--lv-store-line);
+  background: var(--lv-purevea-wash);
   box-shadow: none;
 }
 
@@ -887,10 +969,20 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation[data-lv-sm-child] .l
   }
 }
 
+body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-page-navigation) :is(a, summary, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  body.lv-purevea #header-component[data-lv-navigation] :is(.lv-nav-list--desktop > li > a, .lv-nav-list--desktop > li > details > summary)::after,
   body.lv-purevea #header-component[data-lv-navigation]::after,
   body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-page-navigation) .lv-mega-tile :is(img, .lv-mega-tile__arrow) {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #header-component[data-lv-navigation] :is(.header-actions__action, .lv-icon-button, .search-action button) {
     transition: none;
   }
 }

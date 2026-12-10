@@ -2,11 +2,10 @@
   Renders a shared collection feature from merchant artwork, with available product images as a fallback.
   @param {object} link - Collection navigation link
   @param {string} [title] - Override the visible destination label
-  @param {boolean} [prefer_navigation_art] - Prefer dedicated collection artwork
 {% enddoc %}
 {%- liquid
   assign art = link.object.image
-  if request.page_type != 'index' or prefer_navigation_art
+  if request.page_type != 'index'
     assign art = link.object.metafields.custom.lavishta_collection_artwork.value.image.value | default: art
   endif
   if art == blank
@@ -24,9 +23,6 @@
   endif
   if art != blank
     assign tile_title = title | default: link.title
-    if prefer_navigation_art and title == blank
-      assign tile_title = 'lavishta.navigation.explore' | t | append: ' ' | append: link.title
-    endif
     render 'lv-mega-menu-tile', image: art, companion_image: companion_image, product_image: product_image, url: link.url, title: tile_title, collection_handle: link.object.handle, current: link.current
   endif
 -%}

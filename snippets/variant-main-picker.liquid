@@ -5,6 +5,7 @@
   @param {object} [block] - The block object
   @param {object} section - The section object.
   @param {object} product - The current product object (used to determine selected variant state).
+  @param {boolean} [lv_quick_shop] - Use compact Quick View option controls.
 {%- enddoc -%}
 
 {% assign block_settings = block.settings %}
@@ -65,14 +66,18 @@
           assign option_name_label = product_option.name
           assign selected_option_label = product_option.selected_value | replace: escaped_comma, ', '
           assign lv_visual_shade = false
-          assign lv_editorial_shade = false
+          assign lv_product_shade = false
           assign lv_shade_count = product_option.values.size
+          assign lv_enhanced_picker = false
+          assign lv_searchable_option = false
+          assign lv_is_shade = false
           if lv_option_name == 'shade' or lv_option_name == 'color' or lv_option_name == 'colour'
+            assign lv_is_shade = true
             if request.locale.iso_code == 'en' and option_name_label == lv_option_name
               assign option_name_label = lv_option_name | capitalize
             endif
-            if request.page_type == 'product' and product_resource.id == product.id and section.settings.enable_sticky_add_to_cart != nil
-              assign lv_editorial_shade = true
+            if lv_quick_shop != true and request.page_type == 'product' and product_resource.id == product.id and section.settings.enable_sticky_add_to_cart != nil
+              assign lv_product_shade = true
             endif
             if settings.lv_shade_images and swatch_count == 0 and block_settings.variant_style == 'buttons'
               assign lv_visual_shade = true
@@ -85,6 +90,45 @@
             else
               assign variant_style = 'swatch'
             endif
+          endif
+
+          if lv_product_shade
+            assign lv_enhanced_picker = true
+          elsif lv_quick_shop
+            if lv_is_shade or lv_shade_count > 12
+              assign lv_enhanced_picker = true
+            endif
+          endif
+          if lv_enhanced_picker
+            assign variant_style = 'dropdowns'
+            if lv_shade_count > 8
+              assign lv_searchable_option = true
+            endif
+          endif
+
+          assign lv_named_shades = false
+          if lv_is_shade and variant_style == 'swatch'
+            for shade in product_option.values
+              assign shade_media = shade.variant.featured_media
+              if shade_media == blank and shade.product_url
+                assign shade_media = shade.variant.product.featured_media
+              endif
+              if shade.swatch.image == blank and shade.swatch.color == blank
+                unless settings.show_variant_image and shade_media != blank
+                  assign lv_named_shades = true
+                  assign variant_style = 'buttons'
+                  break
+                endunless
+              endif
+            endfor
+          elsif lv_visual_shade and variant_style == 'buttons'
+            for shade in product_option.values
+              if shade.variant.featured_media.preview_image == blank
+                assign lv_named_shades = true
+                assign lv_visual_shade = false
+                break
+              endif
+            endfor
           endif
 
           if variant_style == 'buttons' and settings.variant_button_width == 'equal-width-buttons'
@@ -107,35 +151,28 @@
               {{- selected_option_label | escape -}}
             </span>
           </div>
-        {%- elsif variant_style == 'swatch' or block_settings.variant_style == 'buttons' -%}
+        {%- elsif variant_style == 'swatch' or variant_style == 'buttons' -%}
           <fieldset
-            class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}{% if lv_editorial_shade %} lv-editorial-shades{% if lv_shade_count > 8 %} lv-editorial-shades--many{% endif %}{% endif %}"
+            class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}{% if lv_named_shades %} lv-named-shades{% endif %}"
             data-fieldset-index="{{ fieldset_index }}"
             ref="fieldsets[]"
             {{ option_id_attribute }}
           >
             <legend>
-              {%- if lv_editorial_shade -%}
-                <span class="lv-editorial-shades__name">{{ option_name_label | escape }}:</span>
-              {%- else -%}
-                {{ option_name_label | escape -}}
-                {%- if variant_style == 'swatch' or lv_visual_shade -%}:{%- endif -%}
-              {%- endif -%}
-              {%- if variant_style == 'swatch' or lv_visual_shade or lv_editorial_shade -%}
+              {{ option_name_label | escape -}}
+              {%- if variant_style == 'swatch' or lv_visual_shade or lv_named_shades -%}:
                 {{ ' ' }}<span class="variant-option__swatch-value">{{ selected_option_label | escape }}</span>
               {%- endif %}
             </legend>
-            {%- if lv_editorial_shade -%}<div class="lv-editorial-shades__choices">{%- endif -%}
             {%- for product_option_value in product_option.values -%}
               {% assign option_value_label = product_option_value.name | default: product_option_value | replace: escaped_comma, ', ' %}
               {% if option_value_label.size > longest_value and option_id_attribute %}
                 {% assign longest_value = option_value_label.size %}
               {% endif %}
-              {% assign lv_shade_image = blank %}
+              {% assign lv_shade_image = nil %}
               {% if lv_visual_shade %}{% assign lv_shade_image = product_option_value.variant.featured_media.preview_image %}{% endif %}
               <label
-                class="variant-option__button-label{% if variant_style == 'swatch' %} variant-option__button-label--has-swatch{% endif %}{% if lv_shade_image != blank %} lv-shade-choice{% endif %}"
-                {% if lv_editorial_shade %}title="{{ option_value_label | escape }}"{% endif %}
+                class="variant-option__button-label{% if variant_style == 'swatch' %} variant-option__button-label--has-swatch{% endif %}{% if lv_shade_image %} lv-shade-choice{% endif %}"
               >
                 <input
                   type="radio"
@@ -186,13 +223,11 @@
                       data-key="variant-option-pill"
                     ></span>
                   {% endif %}
-                  {%- if lv_shade_image != blank -%}
-                    {%- if lv_editorial_shade -%}
-                      {{ lv_shade_image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '64, 96, 160', sizes: '(min-width: 750px) 80px, 54px', alt: '', class: 'lv-shade-image' }}
-                    {%- else -%}
-                      {{ lv_shade_image | image_url: width: 96 | image_tag: loading: 'lazy', widths: '48, 96', sizes: '48px', alt: '', class: 'lv-shade-image' }}
-                    {%- endif -%}
+                  {%- if lv_shade_image -%}
+                    {{ lv_shade_image | image_url: width: 96 | image_tag: loading: 'lazy', widths: '48, 96', sizes: '48px', alt: '', class: 'lv-shade-image' }}
                   {%- endif -%}
+                {% endif %}
+                {% if variant_style != 'swatch' %}
                   <span
                     class="variant-option__button-label__text"
                     data-key="variant-option-text"
@@ -200,10 +235,11 @@
                     {{- option_value_label | escape -}}
                   </span>
                 {% endif %}
-                {% render 'strikethrough-variant', product_option: product_option_value %}
+                {% unless lv_named_shades %}
+                  {% render 'strikethrough-variant', product_option: product_option_value %}
+                {% endunless %}
               </label>
             {%- endfor -%}
-            {%- if lv_editorial_shade -%}</div>{%- endif -%}
             {% if option_id_attribute %}
               {% style %}
                 [data-option-id="{{ fieldset_id }}"] {
@@ -213,7 +249,7 @@
             {% endif %}
           </fieldset>
           {%- assign fieldset_index = fieldset_index | plus: 1 -%}
-        {%- elsif block_settings.variant_style == 'dropdowns' -%}
+        {%- elsif variant_style == 'dropdowns' or block_settings.variant_style == 'dropdowns' -%}
           {%
             # There is an opportunity to build a custom select component that will allow us to style the select element further (animation for dropdown, swatches shown in the dropdown options, etc)
             # It's too bad as it mean rebuilding baked in behaviours but I think we've already done that for the locale selectors
@@ -228,18 +264,16 @@
             endif
           %}
 
-          <div class="variant-option variant-option--dropdowns">
-            <label for="Option-{{ block.id }}-{{ forloop.index0 }}">{{ option_name_label | escape }}</label>
-            <div
-              class="variant-option__select-wrapper"
-              style="
-                {%- if property_being_updated  -%}
-                  --variant-picker-swatch-width: clamp(10px,{{ new_width }}px, 50px);
-                {%- endif -%}
-              "
-            >
+          {% assign select_id = 'Option-' | append: block.id | append: '-' | append: forloop.index0 %}
+          {% liquid
+            assign unavailable_label = 'content.unavailable' | t
+            if lv_is_shade and product_resource.options.size == 1
+              assign unavailable_label = 'products.product.sold_out' | t
+            endif
+          %}
+          {% capture options_markup %}
               <select
-                id="Option-{{ block.id }}-{{ forloop.index0 }}"
+                id="{{ select_id }}"
                 name="options[{{ product_option.name | escape }}]"
                 class="variant-option__select"
               >
@@ -252,28 +286,69 @@
                     data-option-value-id="{{ product_option_value.id }}"
                     data-variant-id="{{ product_option_value.variant.id }}"
                     data-connected-product-url="{{ product_option_value.product_url }}"
+                    {% if lv_enhanced_picker %}
+                      data-option-available="{{ product_option_value.available }}"
+                      {% if product_option_value.available == false and lv_is_shade and product_resource.options.size == 1 %}disabled{% endif %}
+                      {% assign shade_photo = product_option_value.variant.featured_media.preview_image %}
+                      {% if shade_photo == blank and product_option_value.product_url %}
+                        {% assign shade_photo = product_option_value.variant.product.featured_media.preview_image %}
+                      {% endif %}
+                      {% render 'lv-shade-picker-media',
+                        swatch: product_option_value.swatch,
+                        image: shade_photo,
+                        show_swatches: block_settings.show_swatches,
+                        show_images: settings.lv_shade_images,
+                        prefer_variant_image: settings.show_variant_image
+                      %}
+                    {% endif %}
                     {% if product_option_value.selected %}
                       selected="selected"
                     {% endif %}
                   >
                     {% if product_option_value.available == false %}
-                      {{ option_value_label | escape }} - {{ 'content.unavailable' | t }}
+                      {{ option_value_label | escape }} — {{ unavailable_label | escape }}
                     {% else %}
                       {{ option_value_label | escape }}
                     {% endif %}
                   </option>
                 {%- endfor -%}
               </select>
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                class="icon icon-caret"
-                viewBox="0 0 10 6"
-              >
-                {%- render 'icon', icon: 'caret' -%}
-              </svg>
+          {% endcapture %}
+
+          {% if lv_enhanced_picker %}
+            <div class="variant-option variant-option--dropdowns">
+              {% render 'lv-quick-option-picker',
+                select_id: select_id,
+                option_label: option_name_label,
+                selected_label: selected_option_label,
+                options_markup: options_markup,
+                shades: lv_is_shade,
+                searchable: lv_searchable_option
+              %}
             </div>
-          </div>
+          {% else %}
+            <div class="variant-option variant-option--dropdowns">
+              <label for="{{ select_id }}">{{ option_name_label | escape }}</label>
+              <div
+                class="variant-option__select-wrapper"
+                style="
+                  {%- if property_being_updated  -%}
+                    --variant-picker-swatch-width: clamp(10px,{{ new_width }}px, 50px);
+                  {%- endif -%}
+                "
+              >
+                {{ options_markup }}
+                <svg
+                  aria-hidden="true"
+                  focusable="false"
+                  class="icon icon-caret"
+                  viewBox="0 0 10 6"
+                >
+                  {%- render 'icon', icon: 'caret' -%}
+                </svg>
+              </div>
+            </div>
+          {% endif %}
         {%- endif -%}
       {%- endfor -%}
 
@@ -286,7 +361,3 @@
 
 {% render 'swatch-styles' %}
 {% render 'variant-picker-styles' %}
-
-{% stylesheet %}
-  .lv-editorial-shades__choices { display: contents; }
-{% endstylesheet %}

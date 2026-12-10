@@ -15,15 +15,14 @@ function dispose(rail) {
   const state = rails.get(rail);
   if (!state) return;
   state.controller.abort();
-  state.release();
-  if (state.reserved) state.meter.setAttribute('data-lv-rail-idle', '');
-  else state.meter.remove();
+  state.release?.();
+  if (state.meter) {
+    if (state.reserved) state.meter.setAttribute('data-lv-rail-idle', '');
+    else state.meter.remove();
+  }
   rails.delete(rail);
 }
-function mount(rail) {
-  if (rails.has(rail) || rail.closest('[data-lv-tab-panel][hidden]')) return;
-  const controller = new AbortController();
-  const {signal} = controller;
+function mountMeter(rail) {
   const reserved = rail.nextElementSibling?.matches('.lv-v6-rail-meter[data-lv-rail-idle]');
   const meter = reserved ? rail.nextElementSibling : document.createElement('div');
   if (!reserved) {
@@ -43,7 +42,14 @@ function mount(rail) {
     indicator.style.transform = 'translateX(' + ((1-visible) * progress / Math.max(visible,.01) * 100) + '%)';
   };
   const release = subscribeRail(rail, update, {children:true});
-  rails.set(rail,{controller,meter,reserved,release});
+  return {meter, reserved, release};
+}
+function mount(rail) {
+  if (rails.has(rail) || rail.closest('[data-lv-tab-panel][hidden]')) return;
+  const controller = new AbortController();
+  const {signal} = controller;
+  const state = rail.hasAttribute('data-lv-home-rail') ? {release: null} : mountMeter(rail);
+  rails.set(rail, {controller, ...state});
   if (!rail.hasAttribute('tabindex')) rail.tabIndex=0;
   let pointer=null, suppress=false;
   rail.addEventListener('pointerdown',e=>{

@@ -197,32 +197,3 @@ initializeCampaigns();
 updateCountdowns();
 document.addEventListener('visibilitychange', updateCountdowns);
 document.addEventListener('shopify:section:load', (event) => { initializeDialogs(event.target); initializeCampaigns(event.target); updateCountdowns(); });
-
-const categoryPreviewSelection = new WeakMap();
-function showCategoryPreview(event) {
-  if (!(event.target instanceof Element)) return;
-  if (event.type === 'pointerover' && (event.pointerType === 'touch' || !desktopMenuMedia.matches)) return;
-  const link = event.target.closest('.lv-mega-department__categories > li > a');
-  if (!link || (event.type === 'pointerover' && link.contains(event.relatedTarget))) return;
-  const panel = link.closest('.lv-mega-department');
-  const feature = panel?.querySelector('[data-lv-category-feature]');
-  if (!feature || feature.contains(document.activeElement)) return;
-  const template = link.parentElement.querySelector(':scope > template[data-lv-category-preview]') || panel.querySelector('template[data-lv-category-default]');
-  if (!template || categoryPreviewSelection.get(feature) === template) return;
-  feature.replaceChildren(template.content.cloneNode(true));
-  categoryPreviewSelection.set(feature, template);
-  const tile = feature.firstElementChild;
-  if (tile?.animate && document.body.dataset.lvMotion !== 'false' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    tile.animate([{ opacity: .45 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
-  }
-}
-document.addEventListener('pointerover', showCategoryPreview);
-document.addEventListener('focusin', showCategoryPreview);
-document.addEventListener('toggle', (event) => {
-  if (!(event.target instanceof Element) || !event.target.matches('.lv-nav-disclosure') || event.target.open) return;
-  event.target.querySelectorAll('[data-lv-category-feature]').forEach((feature) => {
-    const template = feature.parentElement.querySelector('template[data-lv-category-default]');
-    if (template && categoryPreviewSelection.has(feature)) feature.replaceChildren(template.content.cloneNode(true));
-    categoryPreviewSelection.delete(feature);
-  });
-}, true);

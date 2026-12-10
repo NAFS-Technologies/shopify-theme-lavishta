@@ -4,7 +4,7 @@
   assign more_url = section.settings.link | default: settings.lv_offers_page.url | default: settings.lv_sale_collection.url
   assign show_spotlight = request.design_mode
   case request.page_type
-    when 'index', 'collection', 'list-collections', 'product', 'search'
+    when 'collection', 'list-collections', 'product', 'search'
       assign show_spotlight = true
     when 'page'
       if template.suffix == 'offers' or template.suffix == 'campaign' or template.suffix == 'lookbook'

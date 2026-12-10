@@ -401,8 +401,9 @@ body.lv-purevea .lv-active-filters__chip :is(.svg-wrapper, .swatch) {
 body.lv-purevea #filters-drawer .theme-drawer__dialog {
   --theme-drawer-width: min(100vw, 400px);
   --theme-drawer-padding: 16px;
-  --animation-speed: 180ms;
-  --lv-filter-entry: -100%;
+  --animation-speed: 220ms;
+  --lv-filter-entry: 100%;
+  --lv-filter-ease: cubic-bezier(.22, 1, .36, 1);
   margin: 0;
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
@@ -412,17 +413,18 @@ body.lv-purevea #filters-drawer .theme-drawer__dialog {
   color: var(--lv-store-ink);
 }
 
-body.lv-purevea #filters-drawer .theme-drawer__dialog:dir(rtl) { --lv-filter-entry: 100%; }
+body.lv-purevea #filters-drawer .theme-drawer__dialog:dir(rtl) { --lv-filter-entry: -100%; }
 
 body.lv-purevea #filters-drawer .theme-drawer__dialog[open] {
-  inset-inline: 0 auto;
+  inset-inline: auto 0;
 }
 
 body.lv-purevea #filters-drawer .theme-drawer__dialog--opening {
-  animation: lv-filter-slide-in var(--animation-speed) ease-out both;
+  animation: lv-filter-slide-in var(--animation-speed) var(--lv-filter-ease) both;
 }
 
 body.lv-purevea #filters-drawer .theme-drawer__dialog--closing {
+  --animation-speed: 180ms;
   animation: lv-filter-slide-in var(--animation-speed) ease-out reverse both;
 }
 
@@ -436,12 +438,14 @@ body.lv-purevea #filters-drawer .theme-drawer__dialog::backdrop { background: rg
   @supports (overlay: auto) and (transition-behavior: allow-discrete) {
     body.lv-purevea #filters-drawer .theme-drawer__dialog[open] {
       animation: none;
-      transition: translate var(--animation-speed) ease-out;
+      transition: translate var(--animation-speed) var(--lv-filter-ease);
     }
 
     body.lv-purevea #filters-drawer .theme-drawer__dialog--closing { translate: var(--lv-filter-entry) 0; }
 
-    body.lv-purevea #filters-drawer .theme-drawer__dialog::backdrop { transition: opacity 150ms linear; }
+    body.lv-purevea #filters-drawer .theme-drawer__dialog::backdrop {
+      transition: opacity var(--animation-speed) var(--lv-filter-ease);
+    }
     body.lv-purevea #filters-drawer .theme-drawer__dialog--closing::backdrop { opacity: 0; }
 
     @starting-style {
@@ -895,4 +899,3 @@ html:not(.lv-js) body.lv-purevea .lv-facet-form__apply { display: inline-flex; m
     }
   }
 }
-

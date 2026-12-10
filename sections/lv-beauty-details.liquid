@@ -1,10 +1,19 @@
 {% liquid
-  assign beauty = product.metafields.lavishta
   assign has_details = false
+  assign split_description = section.settings.split_description
+  if template.suffix == 'pdp-pilot'
+    assign split_description = true
+  endif
   for detail_block in section.blocks
     assign detail_product = detail_block.settings.pilot_product
     if detail_product != blank and detail_product.id != product.id
       continue
+    endif
+    assign detail_heading = detail_block.settings.heading | downcase | strip
+    if split_description and section.settings.show_product_information and detail_block.type == 'detail'
+      if detail_heading == 'how to use' or detail_heading == 'how to apply' or detail_heading == 'ingredients' or detail_heading == 'scent notes'
+        continue
+      endif
     endif
     if detail_block.type == '@app' or detail_block.settings.content != blank
       assign has_details = true
@@ -12,20 +21,30 @@
     endif
   endfor
   if section.settings.show_product_information
-    if section.settings.show_description and product.description != blank
-      assign has_details = true
-    elsif beauty.skin_types.value != blank or beauty.concerns.value != blank or beauty.key_ingredients.value != blank or beauty.benefits.value != blank or beauty.how_to_use.value != blank or beauty.ingredients.value != blank or beauty.routine_step.value != blank or beauty.origin.value != blank or beauty.texture.value != blank or beauty.volume.value != blank
+    capture detail_content
+      if split_description
+        capture category
+          render 'lv-pdp-category', product: product
+        endcapture
+        render 'lv-pdp-category-details', product: product, category: category, show_description: section.settings.show_description, detail_blocks: section.blocks, ingredient_note: section.settings.ingredient_note
+      else
+        render 'lv-product-detail-rows', product: product, detail_id: section.id, show_description: section.settings.show_description, ingredient_note: section.settings.ingredient_note
+      endif
+    endcapture
+    assign detail_content = detail_content | strip
+    if detail_content != blank
       assign has_details = true
     endif
   endif
   assign related_products = beauty.related_products.value | reject: 'id', product.id
 %}
 {% if has_details %}
-  <section class="lv-section lv-beauty-details lv-page-product-story" aria-labelledby="BeautyDetails-{{ section.id }}">
+  <section class="lv-section lv-beauty-details lv-page-product-story{% if split_description %} lv-pdp-compact-details{% endif %}"{% if split_description %} data-lv-detail-category="{{ category }}"{% endif %} aria-labelledby="BeautyDetails-{{ section.id }}">
     <div class="lv-container lv-beauty-details__layout">
       <div class="lv-beauty-details__intro lv-page-product-story-nav">
         <h2 class="lv-heading" id="BeautyDetails-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
-        {% if product.vendor != blank %}<a href="{{ product.vendor | url_for_vendor | escape }}" class="lv-page-brand-link">{{ product.vendor | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
+        {% if product.vendor != blank %}<a href="{{ product.vendor | url_for_vendor | escape }}" class="lv-page-brand-link">{% if split_description and request.locale.iso_code != 'bn' %}Shop {% endif %}{{ product.vendor | escape }}{% if split_description and request.locale.iso_code == 'bn' %} দেখুন{% endif %}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
+        {% unless split_description %}
         {% capture story_links %}
           {% if beauty.how_to_use.value != blank %}<a href="#LvUse-{{ section.id }}" data-lv-disclosure-jump>{{ 'lavishta.shopping.how_to_use' | t }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
           {% if beauty.ingredients.value != blank or beauty.key_ingredients.value != blank %}<a href="#LvIngredients-{{ section.id }}" data-lv-disclosure-jump>{{ 'lavishta.shopping.ingredients' | t }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
@@ -35,19 +54,20 @@
         {% if section.settings.show_product_information and story_links != blank %}
           <nav aria-label="{{ section.settings.heading | escape }}" class="lv-editorial-product-story__links">{{ story_links }}</nav>
         {% endif %}
+        {% endunless %}
       </div>
       <div class="lv-beauty-details__accordions">
-        {% if section.settings.show_product_information %}
-          {% render 'lv-product-detail-rows',
-            product: product,
-            detail_id: section.id,
-            show_description: section.settings.show_description,
-            ingredient_note: section.settings.ingredient_note
-          %}
-        {% endif %}
+        {{ detail_content }}
         {% for block in section.blocks %}
           {% assign detail_product = block.settings.pilot_product %}
           {% if detail_product != blank and detail_product.id != product.id %}{% continue %}{% endif %}
+          {% assign heading = block.settings.heading | downcase | strip %}
+          {% if split_description and section.settings.show_product_information %}
+            {% case heading %}
+              {% when 'how to use', 'how to apply', 'ingredients', 'scent notes' %}
+                {% if block.type == 'detail' %}{% continue %}{% endif %}
+            {% endcase %}
+          {% endif %}
           {% case block.type %}
             {% when 'detail' %}
               {% if block.settings.content != blank %}
@@ -84,6 +104,7 @@
   "settings": [
     { "type": "text", "id": "heading", "label": "Heading", "default": "The details" },
     { "type": "checkbox", "id": "show_product_information", "label": "Show built-in product information", "default": true },
+    { "type": "checkbox", "id": "split_description", "label": "Show description headings as expandable rows", "default": false },
     { "type": "checkbox", "id": "show_description", "label": "Show product description", "default": true },
     { "type": "checkbox", "id": "show_pairings", "label": "Show curated product pairings", "default": true },
     { "type": "text", "id": "ingredient_note", "label": "Ingredient note", "default": "Refer to the ingredient list on your product packaging for the most current information." }

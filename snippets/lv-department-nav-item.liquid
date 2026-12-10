@@ -37,25 +37,15 @@
                   {% if seen_urls contains url_key %}{% continue %}{% endif %}
                   {% assign seen_urls = seen_urls | append: url_key %}
                 {% endif %}
-                {% render 'lv-mega-menu-item', link: link, category_preview: true %}
+                {% render 'lv-mega-menu-item', link: link %}
               {% endfor %}
             </ul>
           </div>
           {% if feature_card != blank %}
-            <div class="lv-mega-features" data-lv-category-feature>{{ feature_card }}</div><template data-lv-category-default>{{ feature_card }}</template>
+            <div class="lv-mega-features">{{ feature_card }}</div>
           {% endif %}
         </div>
       </div>
     </details>
   {% endif %}
 </li>
-
-{% stylesheet %}
-  #header-component[data-lv-navigation] .lv-mega-department [data-lv-category-feature] .lv-mega-tile__media {
-    aspect-ratio: 2.6 / 1;
-    min-block-size: 0;
-  }
-  #header-component[data-lv-navigation] .lv-mega-department [data-lv-category-feature] .lv-mega-tile__media img {
-    object-fit: contain;
-  }
-{% endstylesheet %}
