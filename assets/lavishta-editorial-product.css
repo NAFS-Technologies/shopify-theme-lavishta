@@ -141,7 +141,7 @@ body.lv-purevea .lv-editorial-product .lv-pdp-discount:not([hidden]) {
 body.lv-purevea .lv-editorial-product .product-details .lv-pdp-title {
   margin: 0;
   color: var(--lv-pdp-ink);
-  font: 600 var(--lv-type-h3, 24px)/1.2 var(--lv-pdp-display);
+  font: 600 var(--lv-type-h1, 1.75rem)/1.2 var(--lv-pdp-display);
   letter-spacing: -.04em;
   text-transform: none;
   text-wrap: pretty;
@@ -1180,7 +1180,7 @@ body.lv-purevea .lv-editorial-product .lv-pdp-pilot {
 
 body.lv-purevea .lv-pdp-pilot__heading .lv-pdp-title {
   margin: 0;
-  font: 600 22px/1.2 var(--lv-pdp-display);
+  font: 600 var(--lv-type-h1, 1.75rem)/1.2 var(--lv-pdp-display);
   letter-spacing: -.025em;
   overflow-wrap: anywhere;
 }
@@ -1196,7 +1196,15 @@ body.lv-purevea .lv-pdp-pilot__heading .lv-pdp-title {
 .lv-pdp-pilot__summary {
   margin: 0;
   color: var(--lv-pdp-muted);
+  font-size: var(--lv-type-body, 1rem);
+  line-height: 1.5;
   max-inline-size: 55ch;
+}
+
+.lv-pdp-pilot__vendor {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
 }
 
 .lv-pdp-pilot__review-link {
@@ -1295,10 +1303,6 @@ body.lv-purevea .lv-editorial-product .lv-pdp-pilot .product-form-buttons .add-t
 
   body.lv-purevea .lv-editorial-product .lv-pdp-pilot:not(.product-information--media-none) > .product-details {
     grid-area: 2 / 2;
-  }
-
-  body.lv-purevea .lv-pdp-pilot__heading .lv-pdp-title {
-    font-size: 24px;
   }
 }
 

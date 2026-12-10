@@ -40,7 +40,7 @@ body.lv-purevea .lv-search-section-head .lv-page-search-heading {
 body.lv-purevea .lv-search-section-head .lv-page-search-heading h1 {
   margin: 0;
   color: inherit;
-  font: 600 var(--lv-type-h2, 22.4px)/1.2 var(--lv-store-display);
+  font: 600 var(--lv-type-h1, 1.75rem)/1.2 var(--lv-store-display);
   letter-spacing: -.04em;
 }
 
@@ -59,9 +59,6 @@ body.lv-purevea .lv-search-section-head:not([class*='color-custom-']) .lv-page-s
 }
 
 body.lv-purevea .lv-search-section-head .lv-page-search-head--results .lv-page-search-heading h1 {
-  font-size: clamp(24px, 2.25vw, 32px);
-  font-weight: 650;
-  line-height: 1.15;
   text-align: start;
 }
 

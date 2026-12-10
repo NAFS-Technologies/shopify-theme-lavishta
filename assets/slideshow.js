@@ -152,6 +152,7 @@ export class Slideshow extends Component {
     if (this.#scroll) {
       const { scroller } = this.refs;
       scroller.removeEventListener('mousedown', this.#handleMouseDown);
+      scroller.removeEventListener('focusout', this.#handleSlideFocusOut);
       this.#scroll.destroy();
     }
 
@@ -202,7 +203,7 @@ export class Slideshow extends Component {
         // A revealed slide keeps its aria-hidden state only while it is the current slide and is no
         // longer hidden (a variant image the product card just chose). Every other revealed slide
         // leaves the slideshow; a selection that moves to it exposes it again below.
-        if (slide.hasAttribute('hidden') || slide !== currentSlide) slide.setAttribute('aria-hidden', 'true');
+        if (slide.hasAttribute('hidden') || slide !== currentSlide) this.#setSlideAccessible(slide, false);
       }
     }
 
@@ -218,7 +219,7 @@ export class Slideshow extends Component {
         // Force the slide to be revealed if it is hidden
         if (requestedSlide.hasAttribute('hidden')) {
           requestedSlide.setAttribute('reveal', '');
-          requestedSlide.setAttribute('aria-hidden', 'false');
+          this.#setSlideAccessible(requestedSlide, true);
         }
 
         return this.slides.indexOf(requestedSlide);
@@ -298,7 +299,7 @@ export class Slideshow extends Component {
 
     const previousIndex = this.current;
 
-    slide.setAttribute('aria-hidden', 'false');
+    this.#setSlideAccessible(slide, true);
 
     if (this.#scroll) {
       this.#scroll.to(slide, { instant });
@@ -541,7 +542,7 @@ export class Slideshow extends Component {
     }
 
     if (this.refs.slides?.[0]) {
-      this.refs.slides[0].setAttribute('aria-hidden', 'false');
+      this.#setSlideAccessible(this.refs.slides[0], true);
     }
   }
 
@@ -561,6 +562,7 @@ export class Slideshow extends Component {
     });
 
     scroller.addEventListener('mousedown', this.#handleMouseDown);
+    scroller.addEventListener('focusout', this.#handleSlideFocusOut);
 
     this.addEventListener('mouseenter', this.suspend);
     this.addEventListener('mouseleave', this.resume);
@@ -946,6 +948,26 @@ export class Slideshow extends Component {
     });
   }
 
+  #handleSlideFocusOut = () => {
+    this.#updateVisibleSlides();
+  };
+
+  /**
+   * @param {HTMLElement} slide
+   * @param {boolean} visible
+   */
+  #setSlideAccessible(slide, visible) {
+    const hidden = !visible && !slide.contains(document.activeElement);
+    slide.setAttribute('aria-hidden', String(hidden));
+
+    if (slide.getAttribute('on:click')?.startsWith('/select/')) {
+      // Keep the slide surface clickable when a partial slide is visible at the edge.
+      for (const child of slide.children) child.toggleAttribute('inert', hidden);
+    } else {
+      slide.inert = hidden;
+    }
+  }
+
   #updateVisibleSlides() {
     const { slides } = this;
     if (!slides || !slides.length) return 0;
@@ -962,7 +984,7 @@ export class Slideshow extends Component {
       // Update aria-hidden based on visibility
       slides.forEach((slide) => {
         const isVisible = visibleSlides.includes(slide);
-        slide.setAttribute('aria-hidden', `${!isVisible}`);
+        this.#setSlideAccessible(slide, isVisible);
       });
     });
 

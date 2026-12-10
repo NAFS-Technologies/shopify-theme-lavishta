@@ -474,7 +474,10 @@
   letter-spacing: -.02em;
 }
 
-.lv-search-panel .search-input:focus-visible { outline: 0; }
+.lv-search-panel__field:has(.search-input:focus-visible) {
+  outline: 2px solid var(--lv-store-ink, #201b1e);
+  outline-offset: 2px;
+}
 .lv-search-panel .search-input::-webkit-search-cancel-button { appearance: none; }
 .lv-search-panel .search-input::placeholder { color: var(--lv-search-muted); opacity: 1; }
 

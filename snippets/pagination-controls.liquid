@@ -44,9 +44,8 @@
           </a>
         {%- else -%}
           <span
-            aria-label="{{ 'content.pagination.previous' | t }}"
             class="pagination__link pagination__link--arrow pagination__link--disabled"
-            aria-disabled="true"
+            aria-hidden="true"
           >
             {{ 'icon-chevron-left.svg' | inline_asset_content }}
           </span>
@@ -149,9 +148,8 @@
           </a>
         {%- else -%}
           <span
-            aria-label="{{ 'content.pagination.next' | t }}"
             class="pagination__link pagination__link--arrow pagination__link--disabled"
-            aria-disabled="true"
+            aria-hidden="true"
           >
             {{ 'icon-chevron-right.svg' | inline_asset_content }}
           </span>
