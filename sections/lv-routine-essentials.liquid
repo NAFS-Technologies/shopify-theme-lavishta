@@ -1,0 +1,231 @@
+<div class="lv-routine-essentials">
+  <header class="lv-routine-essentials__intro">
+    <h1 class="lv-routine-essentials__title">{{ section.settings.heading | escape }}</h1>
+    {% if section.settings.description != blank %}
+      <p>{{ section.settings.description | escape }}</p>
+    {% endif %}
+  </header>
+
+  <lv-beauty-bundle data-currency="{{ cart.currency.iso_code | escape }}">
+    {% assign selectable_count = 0 %}
+    <ol class="lv-routine-essentials__list" role="list">
+      {% for block in section.blocks %}
+        {%- liquid
+          assign product = block.settings.product
+          assign variant = product.selected_or_first_available_variant
+          assign can_select = false
+          if product.available and product.has_only_default_variant and variant.available
+            unless product.gift_card? or product.requires_selling_plan or product.selling_plan_groups.size > 0 or variant.quantity_rule.min > 1 or variant.quantity_rule.increment > 1
+              assign can_select = true
+              assign selectable_count = selectable_count | plus: 1
+            endunless
+          endif
+        -%}
+        <li class="lv-routine-essentials__step" data-lv-bundle-row data-product-title="{{ product.title | escape }}" {{ block.shopify_attributes }}>
+          {% if product.featured_image != blank %}
+            <div class="lv-routine-essentials__image">
+              {{ product.featured_image | image_url: width: 224 | image_tag: widths: '72, 112, 144, 224', sizes: '(min-width: 750px) 112px, 72px', alt: '' }}
+            </div>
+          {% endif %}
+          <div class="lv-routine-essentials__details">
+            <h2>{{ forloop.index }}. {{ block.settings.heading | escape }}</h2>
+            {% if block.settings.timing != blank %}
+              <p class="lv-routine-essentials__timing">{{ block.settings.timing | escape }}</p>
+            {% endif %}
+            {% if product != blank %}
+              <a class="lv-routine-essentials__product" href="{{ product.url }}">{{ product.title | escape }}</a>
+              <p class="lv-routine-essentials__price">
+                {% if product.price_varies %}
+                  {% assign minimum_price = product.price_min | money %}
+                  {{ 'content.price_from' | t: price: minimum_price }}
+                {% else %}
+                  {{ product.price | money }}
+                {% endif %}
+                {% unless product.available %}
+                  <span> · {{ 'lavishta.shopping.sold_out' | t }}</span>
+                {% endunless %}
+              </p>
+            {% endif %}
+            {% if block.settings.collection != blank %}
+              {% if product == blank or product.available == false %}
+                <a class="lv-routine-essentials__product" href="{{ block.settings.collection.url }}">
+                  {{ block.settings.collection.title | escape }}
+                </a>
+              {% endif %}
+            {% endif %}
+          </div>
+          {% if can_select %}
+            <label class="lv-routine-essentials__pick">
+              <input type="checkbox" data-lv-include>
+              {% if request.locale.iso_code == 'bn' %}বেছে নিন{% else %}Select{% endif %}
+              <span class="visually-hidden">{{ product.title | escape }}</span>
+            </label>
+            <select data-lv-variant hidden>
+              <option value="{{ variant.id }}" data-price="{{ variant.price }}" data-min="1" data-increment="1" data-max="{{ variant.quantity_rule.max }}">
+                {{ product.title | escape }}
+              </option>
+            </select>
+            <input type="number" data-lv-quantity value="1" min="1" step="1" hidden>
+          {% elsif product.available %}
+            <a class="lv-routine-essentials__option" href="{{ product.url }}">{{ 'lavishta.shopping.choose_options' | t }}</a>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+    {% if selectable_count > 0 %}
+      <div class="lv-routine-essentials__checkout">
+        <div class="lv-routine-essentials__subtotal" aria-live="polite">
+          <p data-lv-bundle-subtotal hidden>
+            <span>{% if request.locale.iso_code == 'bn' %}সাবটোটাল{% else %}Subtotal{% endif %}</span>
+            <strong></strong>
+          </p>
+        </div>
+        <button type="button" class="lv-button" data-lv-bundle-add disabled hidden>{{ 'actions.add_to_cart' | t }}</button>
+        <p class="lv-commerce-error" data-lv-bundle-error role="alert" tabindex="-1" hidden></p>
+      </div>
+    {% endif %}
+  </lv-beauty-bundle>
+
+  {% if section.settings.skincare != blank and section.settings.browse_label != blank %}
+    <a class="lv-routine-essentials__browse" href="{{ section.settings.skincare.url }}">
+      {{ section.settings.browse_label | escape }} <span aria-hidden="true">→</span>
+    </a>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .lv-routine-essentials {
+    --routine-line: rgb(var(--color-foreground-rgb) / 0.16);
+    --routine-muted: rgb(var(--color-foreground-rgb) / 0.75);
+    width: min(850px, calc(100% - 32px));
+    margin-inline: auto;
+    padding-block: clamp(28px, 5vw, 64px);
+  }
+
+  .lv-routine-essentials__intro { margin-block-end: clamp(20px, 3vw, 32px); }
+  .lv-routine-essentials .lv-routine-essentials__title {
+    margin: 0;
+    font-size: clamp(30px, 4vw, 46px);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+  .lv-routine-essentials__intro p {
+    margin: 8px 0 0;
+    color: var(--routine-muted);
+    font-size: 1rem;
+  }
+
+  .lv-routine-essentials__list { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--routine-line); }
+
+  .lv-routine-essentials__step {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(12px, 3vw, 24px);
+    padding-block: 16px;
+    border-block-end: 1px solid var(--routine-line);
+  }
+
+  .lv-routine-essentials__image {
+    grid-column: 1;
+    grid-row: 1;
+    aspect-ratio: 1;
+    padding: 5px;
+    background: #faf7f8;
+    border-radius: 8px;
+  }
+  .lv-routine-essentials__image img { width: 100%; height: 100%; object-fit: contain; }
+  .lv-routine-essentials__details { grid-column: 2; grid-row: 1; }
+  .lv-routine-essentials__details h2 {
+    margin: 0;
+    font-size: clamp(17px, 2.2vw, 22px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .lv-routine-essentials__timing { margin: 3px 0 8px; color: var(--routine-muted); font-size: 0.875rem; }
+  .lv-routine-essentials__product { color: inherit; font-size: 0.875rem; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
+  .lv-routine-essentials__price { margin: 3px 0 0; font-size: 0.875rem; font-weight: 650; }
+  .lv-routine-essentials__price span { color: var(--routine-muted); font-weight: 400; }
+
+  .lv-routine-essentials__pick,
+  .lv-routine-essentials__option {
+    display: inline-flex;
+    grid-column: 3;
+    grid-row: 1;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding-inline: 12px;
+    border: 1px solid var(--routine-line);
+    border-radius: 8px;
+    color: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .lv-routine-essentials lv-beauty-bundle:not(:defined) .lv-routine-essentials__pick,
+  .lv-routine-essentials lv-beauty-bundle:not(:defined) .lv-routine-essentials__checkout { display: none; }
+  .lv-routine-essentials__pick:hover,
+  .lv-routine-essentials__option:hover { border-color: currentColor; }
+  .lv-routine-essentials__pick:has(:checked) {
+    border-color: var(--lv-accent, #d90063);
+    background: #fff3f7;
+  }
+  .lv-routine-essentials__pick:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
+  .lv-routine-essentials__pick input { width: 16px; height: 16px; margin: 0; accent-color: var(--lv-accent, #d90063); cursor: pointer; }
+  .lv-routine-essentials__checkout {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 8px 20px;
+    padding-block: 18px 4px;
+  }
+  .lv-routine-essentials__checkout button { min-block-size: 44px; }
+  .lv-routine-essentials__checkout .lv-commerce-error { grid-column: 1 / -1; }
+  .lv-routine-essentials__subtotal p { margin: 0; }
+  .lv-routine-essentials__subtotal strong { display: block; }
+  .lv-routine-essentials__browse {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-block-start: 10px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (min-width: 750px) {
+    .lv-routine-essentials__step { grid-template-columns: 112px minmax(0, 1fr) auto; }
+  }
+
+  @media (max-width: 409px) {
+    .lv-routine-essentials__step { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; }
+    .lv-routine-essentials__pick, .lv-routine-essentials__option { padding-inline: 7px; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Routine essentials",
+  "tag": "section",
+  "max_blocks": 3,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Build your routine" },
+    { "type": "text", "id": "description", "label": "Introduction", "default": "Select the skincare essentials you need and add them to your bag together." },
+    { "type": "collection", "id": "skincare", "label": "Skincare collection" },
+    { "type": "text", "id": "browse_label", "label": "Collection link text", "default": "Shop all skincare" }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Routine step",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Step name" },
+        { "type": "text", "id": "timing", "label": "When to use" },
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "collection", "id": "collection", "label": "Alternative collection" }
+      ]
+    }
+  ]
+}
+{% endschema %}

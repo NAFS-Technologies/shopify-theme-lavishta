@@ -1,144 +1,44 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
-    "intro": {
-      "type": "lv-discovery-intro",
-      "settings": {
-        "heading": "Build Your Routine",
-        "description": "Choose a morning or evening routine and shop one step at a time."
-      }
-    },
     "main": {
-      "type": "lv-routine",
+      "type": "lv-routine-essentials",
+      "settings": {
+        "heading": "Build your routine",
+        "description": "Select the skincare essentials you need and add them to your bag together.",
+        "skincare": "skincare",
+        "browse_label": "Shop all skincare"
+      },
       "blocks": {
         "cleanse": {
           "type": "step",
           "settings": {
-            "heading": "Cleanse",
-            "description": "Find a cleanser you enjoy using.",
-            "search_term": "cleanser",
-            "products": [
-              "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml"
-            ]
-          }
-        },
-        "hydrate": {
-          "type": "step",
-          "settings": {
-            "heading": "Hydrate",
-            "description": "Explore toners and essences.",
-            "search_term": "toner",
-            "products": [
-              "byoma-hydrating-milky-toner-150ml"
-            ]
+            "heading": "Cleanser",
+            "timing": "Morning and evening",
+            "product": "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml",
+            "collection": "lavishta-cleansers"
           }
         },
         "moisturise": {
           "type": "step",
           "settings": {
-            "heading": "Moisturise",
-            "description": "Choose your daily moisturiser.",
-            "search_term": "moisturizer",
-            "products": [
-              "cosrx-oil-free-ultra-moisturizing-lotion-with-birch-sap-100ml"
-            ]
+            "heading": "Moisturiser",
+            "timing": "Morning and evening",
+            "product": "cosrx-oil-free-ultra-moisturizing-lotion-with-birch-sap-100ml",
+            "collection": "moisturizer"
           }
         },
         "protect": {
           "type": "step",
           "settings": {
-            "heading": "Protect",
-            "description": "Finish your daytime routine with sunscreen.",
-            "search_term": "sunscreen",
-            "products": [
-              "round-lab-birch-juice-mild-up-sunscreen-50ml"
-            ]
+            "heading": "Sunscreen",
+            "timing": "Morning",
+            "product": "round-lab-birch-juice-mild-up-sunscreen-50ml",
+            "collection": "sunscreen"
           }
         }
       },
-      "block_order": [
-        "cleanse",
-        "hydrate",
-        "moisturise",
-        "protect"
-      ],
-      "settings": {
-        "heading": "Build your morning routine",
-        "routine_label": "Morning"
-      }
-    },
-    "evening": {
-      "type": "lv-routine",
-      "blocks": {
-        "cleanse": {
-          "type": "step",
-          "settings": {
-            "heading": "Cleanse",
-            "description": "Choose a cleanser.",
-            "search_term": "cleanser",
-            "products": [
-              "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml"
-            ]
-          }
-        },
-        "treat": {
-          "type": "step",
-          "settings": {
-            "heading": "Treat",
-            "description": "Explore treatments based on your needs and product directions.",
-            "search_term": "serum",
-            "products": [
-              "purito-retinol-retinal-2000-nad-serum-30ml"
-            ]
-          }
-        },
-        "moisturise": {
-          "type": "step",
-          "settings": {
-            "heading": "Moisturize",
-            "description": "Finish with your moisturizer.",
-            "search_term": "moisturizer",
-            "products": [
-              "cosrx-oil-free-ultra-moisturizing-lotion-with-birch-sap-100ml"
-            ]
-          }
-        }
-      },
-      "block_order": [
-        "cleanse",
-        "treat",
-        "moisturise"
-      ],
-      "settings": {
-        "heading": "Build your evening routine",
-        "routine_label": "Evening"
-      }
-    },
-    "lv_routine_finder": {
-      "type": "lv-finder",
-      "settings": {
-        "heading": "Discover products for your routine",
-        "mode": "beauty",
-        "require_collection": true,
-        "show_unconfigured": false,
-        "collection": "skincare",
-        "budget_currency": "BDT",
-        "budget_values": "1500,2000,2500,3000"
-      }
+      "block_order": ["cleanse", "moisturise", "protect"]
     }
   },
-  "order": [
-    "intro",
-    "main",
-    "evening",
-    "lv_routine_finder"
-  ]
+  "order": ["main"]
 }
