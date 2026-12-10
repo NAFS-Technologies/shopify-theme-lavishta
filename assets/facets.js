@@ -318,7 +318,7 @@ class FacetsFormComponent extends Component {
       if (loadingLabel && announcement?.matches('.lv-filter-announcement') && !announcement.textContent) {
         announcement.textContent = loadingLabel.textContent.trim();
       }
-    }, Math.max(0, 120 - (performance.now() - token.startedAt)));
+    }, Math.max(0, 240 - (performance.now() - token.startedAt)));
 
     const historyScrollTop = restoreHistory ? history.state?.scrollTop : undefined;
 

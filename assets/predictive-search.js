@@ -250,12 +250,12 @@ class PredictiveSearchComponent extends Component {
 
   #setState(state, status = '') {
     const { predictiveSearchResults, searchStatus } = this.refs;
-    this.dataset.searchState = state;
     const pending = state === 'pending';
+    if (!pending || this.dataset.searchState !== 'pending') searchStatus.textContent = status;
+    this.dataset.searchState = state;
     predictiveSearchResults.inert = pending;
     predictiveSearchResults.setAttribute('aria-busy', String(pending));
     this.#updateCombobox();
-    searchStatus.textContent = status;
   }
 
   #updateCombobox() {
@@ -353,9 +353,11 @@ class PredictiveSearchComponent extends Component {
     }
 
     this.#setState('pending');
-    this.#announceTimer = setTimeout(() => {
-      this.refs.searchStatus.textContent = this.refs.searchPending.textContent.trim();
-    }, 300);
+    if (!this.refs.searchStatus.textContent) {
+      this.#announceTimer = setTimeout(() => {
+        this.refs.searchStatus.textContent = this.refs.searchPending.textContent.trim();
+      }, 300);
+    }
     this.#searchTimer = setTimeout(() => this.#loadResults(query), SEARCH_DEBOUNCE);
   }
 

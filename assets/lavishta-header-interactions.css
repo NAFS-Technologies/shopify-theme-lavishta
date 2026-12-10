@@ -569,29 +569,27 @@
 .lv-search-panel__recent:empty,
 .lv-search-panel [data-search-state]:not([data-search-state='idle']) .lv-search-panel__recent { display: none; }
 .lv-search-panel [data-search-state='unavailable'] .lv-search-panel__error { display: block; }
-.lv-search-panel [data-search-state='pending'] .lv-search-panel__pending {
-  display: block;
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 4;
-  padding-block: 14px 9px;
-  pointer-events: none;
-  background: var(--lv-store-white, #fff);
-  animation: lv-search-appear 140ms ease-out 280ms both;
+.lv-search-panel__icon > span { grid-area: 1 / 1; }
+
+.lv-search-panel [data-search-state='pending']:has([ref='searchStatus']:not(:empty)) {
+  .lv-search-panel__icon > .svg-wrapper { visibility: hidden; }
+
+  .lv-search-panel__pending {
+    display: block;
+    inline-size: 18px;
+    block-size: 18px;
+    border: 2px solid var(--lv-store-line);
+    border-block-start-color: var(--lv-store-accent);
+    border-inline-end-color: var(--lv-store-accent);
+    border-radius: 50%;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: lv-search-spin 750ms linear infinite;
+    }
+  }
 }
 
-.lv-search-panel__pending::before,
-.lv-search-panel__pending::after {
-  content: "";
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  block-size: 2px;
-}
-
-.lv-search-panel__pending::before { inline-size: 100%; background: var(--lv-store-line, #e9e3e6); }
-.lv-search-panel__pending::after { inline-size: 25%; background: var(--lv-search-ink); animation: lv-search-progress 850ms ease-in-out infinite alternate both; }
-.lv-search-panel :is(.lv-search-panel__pending, .lv-search-panel__error, .predictive-search-results__no-results) { margin: 0; color: var(--lv-search-muted); font-size: 15px; overflow-wrap: anywhere; }
+.lv-search-panel :is(.lv-search-panel__error, .predictive-search-results__no-results) { margin: 0; color: var(--lv-search-muted); font-size: 15px; overflow-wrap: anywhere; }
 .lv-search-panel .predictive-search-results__no-results {
   display: grid;
   gap: 12px;
@@ -1222,16 +1220,13 @@ body.lv-purevea .lv-search-panel .resource-card__content .compare-at-price { col
 }
 
 @keyframes lv-search-results-enter { from { opacity: .65; translate: 0 3px; } }
-@keyframes lv-search-appear { from { opacity: 0; } }
-@keyframes lv-search-progress { to { inset-inline-start: 75%; } }
+@keyframes lv-search-spin { to { rotate: 1turn; } }
 
 @media (prefers-reduced-motion: reduce) {
   .lv-search-panel[open],
   .lv-search-panel[open]::backdrop,
   .lv-search-inline :is(.lv-search-panel__popup, .search-input),
   .lv-search-panel :is(.resource-card__image, .lv-search-card__shop) { transition: none; }
-  .lv-search-panel .lv-search-panel__pending,
-  .lv-search-panel .lv-search-panel__pending::after { animation: none; }
 }
 html:not(.lv-js) .lv-theme header-actions .lv-header-cart-drawer-trigger {
   visibility: hidden;

@@ -56,6 +56,9 @@
         <label for="{{ input_id }}" class="visually-hidden">{{ 'content.search_input_label' | t }}</label>
         <button type="submit" class="button-unstyled lv-search-panel__icon"{% if inline %} tabindex="-1"{% endif %} aria-label="{{ 'content.search' | t }}">
           <span class="svg-wrapper" aria-hidden="true">{% render 'lv-icon', name: 'search' %}</span>
+          <span class="lv-search-panel__pending" aria-hidden="true" ref="searchPending">
+            <span class="visually-hidden">{{ pending_label }}</span>
+          </span>
         </button>
         <input
           class="search-input"
@@ -98,7 +101,6 @@
       <div class="lv-search-panel__body" ref="searchBody">
         <div class="lv-search-panel__workspace">
           <div class="lv-search-panel__results">
-            <p class="lv-search-panel__pending" aria-hidden="true" ref="searchPending">{{ pending_label }}</p>
             <p class="lv-search-panel__error" ref="searchError">{{ unavailable_label }}</p>
             <div class="predictive-search-form__content" ref="predictiveSearchResults">
               {% render 'predictive-search-empty-state',

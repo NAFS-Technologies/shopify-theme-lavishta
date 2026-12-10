@@ -56,9 +56,7 @@ body.lv-purevea .lv-facet-toolbar .lv-facet-count {
 
 body.lv-purevea .lv-facet-count > span { grid-area: 1 / 1; }
 body.lv-purevea .lv-facet-count__value:lang(en) { text-transform: capitalize; }
-body.lv-purevea .lv-facet-count__loading { visibility: hidden; }
-body.lv-purevea results-list[data-lv-filter-waiting] .lv-facet-count__loading { visibility: visible; }
-body.lv-purevea results-list[data-lv-filter-waiting] .lv-facet-count__value { visibility: hidden; }
+body.lv-purevea .lv-facet-count__loading { display: none; }
 
 body.lv-purevea .lv-facet-toolbar .lv-facet-trigger,
 body.lv-purevea .lv-facet-toolbar .facets--horizontal .lv-facet-inline .facets__summary,
