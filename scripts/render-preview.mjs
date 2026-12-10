@@ -392,6 +392,7 @@ async function savePage(filename, body, context, label) {
   if (['collection', 'search'].includes(context.template.name)) sheetNames.push('lavishta-editorial-catalog.css', 'lavishta-editorial-filters.css');
   if (context.template.name === 'product') sheetNames.push('lavishta-editorial-product.css', 'lavishta-editorial-gallery.css');
   if (context.template.name === 'search') sheetNames.push('lavishta-editorial-search.css');
+  if (pageType === 'cart') sheetNames.push('lavishta-cart-page.css');
   if (context.template.suffix === 'lookbook') sheetNames.push('lavishta-editorial-lookbook.css');
   sheetNames.push('lavishta-purevea-motion.css', 'lavishta-header-interactions.css', 'lavishta-carousel-system.css');
   if (context.request.design_mode || context.settings.lv_custom_navigation === false) sheetNames.push('lavishta-native-menu.css');

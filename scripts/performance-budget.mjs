@@ -12,7 +12,7 @@ const measured=new Map();
 const measure=name=>{if(!measured.has(name)){const data=fs.readFileSync(path.join(root,name));measured.set(name,{bytes:data.length,gzip:gzipSync(data).length,brotli:brotliCompressSync(data).length})}return measured.get(name)};
 const total=names=>[...new Set(names)].map(measure).reduce((sum,value)=>Object.fromEntries(Object.keys(value).map(k=>[k,sum[k]+value[k]])),{bytes:0,gzip:0,brotli:0});
 const motion='lavishta-purevea-motion.css';
-const extras={index:['lavishta-editorial-home.css'],collection:['lavishta-editorial-catalog.css','lavishta-editorial-filters.css'],product:['lavishta-editorial-product.css','lavishta-editorial-gallery.css'],search:['lavishta-editorial-catalog.css','lavishta-editorial-filters.css','lavishta-editorial-search.css'],cart:[],page:['lavishta-purevea-discovery.css','lavishta-purevea-support.css','lavishta-purevea-native.css']};
+const extras={index:['lavishta-editorial-home.css'],collection:['lavishta-editorial-catalog.css','lavishta-editorial-filters.css'],product:['lavishta-editorial-product.css','lavishta-editorial-gallery.css'],search:['lavishta-editorial-catalog.css','lavishta-editorial-filters.css','lavishta-editorial-search.css'],cart:['lavishta-cart-page.css'],page:['lavishta-purevea-discovery.css','lavishta-purevea-support.css','lavishta-purevea-native.css']};
 const names=route=>[...stylesForRoute(manifest,route),motion,...extras[route]];
 const caps={index:402000,collection:423000,product:448000,search:430000,cart:380000,page:440000};
 const routes=Object.fromEntries(routeNames.map(route=>[route,{requests:names(route).length,...total(names(route)),cap:caps[route]}]));
