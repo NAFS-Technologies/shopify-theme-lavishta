@@ -1,12 +1,22 @@
+{% liquid
+  assign image_sizes = '(min-width: 990px) 12vw, 24vw'
+  if section.settings.use_collection_artwork
+    assign columns = section.blocks.size | at_least: 1 | at_most: 8
+    assign image_sizes = '(min-width: 1024px) 16vw, 31vw'
+  endif
+%}
 <nav class="lv-container lv-section lv-categories lv-retail-categories" aria-label="{{ section.settings.heading | escape }}">
   <div class="lv-section-heading">
     <div>{% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}<h2 class="lv-heading">{{ section.settings.heading | escape }}</h2></div>
     {% if section.settings.link_label != blank %}<a class="lv-text-link" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
   </div>
-  <ul class="lv-categories__grid" role="list" aria-label="{{ section.settings.heading | escape }}">
+  <ul class="lv-categories__grid"{% if section.settings.use_collection_artwork %} style="--lv-category-cols: {{ columns }}; --lv-category-mobile: 3;"{% endif %} role="list" aria-label="{{ section.settings.heading | escape }}">
     {% for block in section.blocks %}
       {% liquid
         assign category_image = block.settings.image
+        if section.settings.use_collection_artwork and category_image == blank
+          assign category_image = block.settings.collection.metafields.custom.lavishta_collection_artwork.value.image.value
+        endif
         assign category_subject = block.settings.icon | default: 'skincare'
         assign category_art = 'lv-category-' | append: category_subject | append: '-editorial.webp'
         assign query = block.settings.search_term | default: block.settings.label | url_encode
@@ -15,26 +25,28 @@
       %}
       <li {{ block.shopify_attributes }}>
         <a href="{{ category_url }}" class="lv-category">
-          <span class="lv-category__image lv-category__image--{{ block.settings.tone }}">
-            {% if section.settings.image_style != 'icons' and category_image != blank %}
-              {{ category_image | image_url: width: 640 | image_tag: widths: '120, 180, 240, 360, 480, 640', sizes: '(min-width: 990px) 12vw, 24vw', loading: 'lazy', alt: '' }}
-            {% elsif section.settings.image_style != 'icons' %}
-              <img src="{{ category_art | asset_url }}" srcset="{{ category_art | replace: '.webp', '-w240.webp' | asset_url }} 240w, {{ category_art | asset_url }} 384w" sizes="auto, (min-width: 1440px) 162px, (min-width: 990px) 12vw, 24vw" width="384" height="384" loading="lazy" decoding="async" alt="">
-            {% else %}
-              <svg viewBox="0 0 80 80" fill="none" aria-hidden="true">
-                {% case block.settings.icon %}
-                  {% when 'sun' %}<circle cx="40" cy="40" r="13"/><path d="M40 13v7m0 40v7M13 40h7m40 0h7M21 21l5 5m28 28 5 5M21 59l5-5m28-28 5-5"/>
-                  {% when 'lipstick' %}<path d="M28 40h24v26H28zM31 40V22l18-9v27M28 51h24"/><path d="M31 23h18"/>
-                  {% when 'hair' %}<path d="M25 67V33c0-13 6-20 15-20s15 7 15 20v34M33 32v27m7-32v37m7-32v27"/>
-                  {% when 'body' %}<rect x="26" y="29" width="28" height="39" rx="6"/><path d="M35 29V18h18m-13 0v-7m-9 32h18M53 18v8"/>
-                  {% when 'eyes' %}<path d="M12 40s11-15 28-15 28 15 28 15-11 15-28 15S12 40 12 40Z"/><circle cx="40" cy="40" r="8"/><path d="m21 25-4-6m23 2v-8m19 12 4-6"/>
-                  {% when 'tools' %}<path d="M35 38h10v30H35zM29 13h22v12c0 8-4 13-11 13s-11-5-11-13V13Z"/><path d="M35 13v13m10-13v13M35 48h10"/>
-                  {% when 'fragrance' %}<path d="M24 34h32v31H24zM32 34V22h16v12M34 22V12h12v10M31 45h18v10H31z"/>
-                  {% else %}<rect x="25" y="27" width="30" height="40" rx="5"/><path d="M33 27V15h14v12M31 42h18m-18 7h12M31 57h18"/>
-                {% endcase %}
-              </svg>
-            {% endif %}
-          </span>
+          {% unless section.settings.use_collection_artwork and section.settings.image_style != 'icons' and category_image == blank %}
+            <span class="lv-category__image lv-category__image--{{ block.settings.tone }}">
+              {% if section.settings.image_style != 'icons' and category_image != blank %}
+                {{ category_image | image_url: width: 640 | image_tag: widths: '120, 180, 240, 360, 480, 640', sizes: image_sizes, loading: 'lazy', alt: '' }}
+              {% elsif section.settings.image_style != 'icons' %}
+                <img src="{{ category_art | asset_url }}" srcset="{{ category_art | replace: '.webp', '-w240.webp' | asset_url }} 240w, {{ category_art | asset_url }} 384w" sizes="auto, (min-width: 1440px) 162px, (min-width: 990px) 12vw, 24vw" width="384" height="384" loading="lazy" decoding="async" alt="">
+              {% else %}
+                <svg viewBox="0 0 80 80" fill="none" aria-hidden="true">
+                  {% case block.settings.icon %}
+                    {% when 'sun' %}<circle cx="40" cy="40" r="13"/><path d="M40 13v7m0 40v7M13 40h7m40 0h7M21 21l5 5m28 28 5 5M21 59l5-5m28-28 5-5"/>
+                    {% when 'lipstick' %}<path d="M28 40h24v26H28zM31 40V22l18-9v27M28 51h24"/><path d="M31 23h18"/>
+                    {% when 'hair' %}<path d="M25 67V33c0-13 6-20 15-20s15 7 15 20v34M33 32v27m7-32v37m7-32v27"/>
+                    {% when 'body' %}<rect x="26" y="29" width="28" height="39" rx="6"/><path d="M35 29V18h18m-13 0v-7m-9 32h18M53 18v8"/>
+                    {% when 'eyes' %}<path d="M12 40s11-15 28-15 28 15 28 15-11 15-28 15S12 40 12 40Z"/><circle cx="40" cy="40" r="8"/><path d="m21 25-4-6m23 2v-8m19 12 4-6"/>
+                    {% when 'tools' %}<path d="M35 38h10v30H35zM29 13h22v12c0 8-4 13-11 13s-11-5-11-13V13Z"/><path d="M35 13v13m10-13v13M35 48h10"/>
+                    {% when 'fragrance' %}<path d="M24 34h32v31H24zM32 34V22h16v12M34 22V12h12v10M31 45h18v10H31z"/>
+                    {% else %}<rect x="25" y="27" width="30" height="40" rx="5"/><path d="M33 27V15h14v12M31 42h18m-18 7h12M31 57h18"/>
+                  {% endcase %}
+                </svg>
+              {% endif %}
+            </span>
+          {% endunless %}
           <span class="lv-category__label">{{ block.settings.label | escape }}{% render 'lv-icon', name: 'arrow' %}</span>
         </a>
       </li>
@@ -44,7 +56,7 @@
 {% schema %}
 {
   "name":"Lavishta categories","tag":"section","max_blocks":12,
-  "settings":[{"type":"text","id":"eyebrow","label":"Eyebrow"},{"type":"text","id":"heading","label":"Heading","default":"What are you looking for?"},{"type":"select","id":"image_style","label":"Category visual style","options":[{"value":"icons","label":"Consistent line icons"},{"value":"photos","label":"Lavishta category artwork"}],"default":"photos"},{"type":"text","id":"link_label","label":"Link label","default":"Shop all beauty"},{"type":"url","id":"link","label":"Link"}],
+  "settings":[{"type":"text","id":"eyebrow","label":"Eyebrow"},{"type":"text","id":"heading","label":"Heading","default":"What are you looking for?"},{"type":"select","id":"image_style","label":"Category visual style","options":[{"value":"icons","label":"Consistent line icons"},{"value":"photos","label":"Lavishta category artwork"}],"default":"photos"},{"type":"checkbox","id":"use_collection_artwork","label":"Use linked collection artwork","default":false},{"type":"text","id":"link_label","label":"Link label","default":"Shop all beauty"},{"type":"url","id":"link","label":"Link"}],
   "blocks":[{"type":"category","name":"Category","settings":[{"type":"text","id":"label","label":"Category name","default":"Skincare"},{"type":"collection","id":"collection","label":"Collection"},{"type":"image_picker","id":"image","label":"Custom category artwork"},{"type":"url","id":"link","label":"Custom link"},{"type":"text","id":"search_term","label":"Fallback search term"},{"type":"select","id":"icon","label":"Category artwork subject","default":"skincare","options":[{"value":"skincare","label":"Skincare"},{"value":"sun","label":"Suncare"},{"value":"lipstick","label":"Makeup"},{"value":"hair","label":"Hair"},{"value":"body","label":"Body"},{"value":"eyes","label":"Eyes"},{"value":"tools","label":"Tools"},{"value":"fragrance","label":"Fragrance"}]},{"type":"select","id":"tone","label":"Background","default":"rose","options":[{"value":"rose","label":"Rose"},{"value":"lilac","label":"Lilac"},{"value":"peach","label":"Peach"},{"value":"mint","label":"Mint"}]}]}],
   "presets":[{"name":"Lavishta categories","blocks":[{"type":"category","settings":{"label":"Skincare","icon":"skincare","tone":"rose"}},{"type":"category","settings":{"label":"Sunscreen","icon":"sun","tone":"peach"}},{"type":"category","settings":{"label":"Makeup","icon":"lipstick","tone":"lilac"}},{"type":"category","settings":{"label":"Haircare","icon":"hair","tone":"mint"}},{"type":"category","settings":{"label":"Body care","icon":"body","tone":"peach"}},{"type":"category","settings":{"label":"Eye care","icon":"eyes","tone":"rose"}},{"type":"category","settings":{"label":"Beauty tools","icon":"tools","tone":"mint"}},{"type":"category","settings":{"label":"Fragrance","icon":"fragrance","tone":"lilac"}}]}]
 }

@@ -620,94 +620,6 @@
       "settings": {},
       "disabled": true
     },
-    "lv_home_faq": {
-      "type": "lv-home-faq",
-      "blocks": {
-        "delivery": {
-          "type": "question",
-          "settings": {
-            "question": "Where can I see delivery rates?",
-            "answer": "<p><a href=\"/policies/shipping-policy\">Delivery information</a> lists delivery areas and current rates. Your final shipping charge is shown at checkout.</p>"
-          }
-        },
-        "shade": {
-          "type": "question",
-          "settings": {
-            "question": "How do I find my shade?",
-            "answer": "<p>Use <a href=\"/pages/shade-finder\">Find Your Shade</a> to browse by finish and coverage. On the product page, check the shade name and photos.</p>"
-          }
-        },
-        "returns": {
-          "type": "question",
-          "settings": {
-            "question": "Where do I find the returns policy?",
-            "answer": "<p>Read <a href=\"/policies/refund-policy\">Returns &amp; refunds</a> for eligibility and the steps to request a return.</p>"
-          }
-        },
-        "visit": {
-          "type": "question",
-          "settings": {
-            "question": "Can I visit Lavishta in person?",
-            "answer": "<p>Yes. Our <a href=\"/pages/store\">Experience Zone</a> is in Gulshan, Dhaka. The store page has the address and directions.</p>"
-          }
-        }
-      },
-      "block_order": [
-        "delivery",
-        "shade",
-        "returns",
-        "visit"
-      ],
-      "settings": {
-        "heading": "Shopping questions",
-        "intro": "<p>Delivery, returns, shade selection, and visiting the Lavishta Experience Zone.</p>",
-        "button_label": "Read all FAQs",
-        "button_link": "shopify://pages/faq",
-        "open_first": true
-      },
-      "disabled": true
-    },
-    "lv_home_destinations": {
-      "type": "lv-home-destinations",
-      "blocks": {
-        "about": {
-          "type": "destination",
-          "settings": {
-            "eyebrow": "",
-            "title": "About Lavishta",
-            "image": "shopify://shop_images/lavishta-homepage-hero.jpg",
-            "link": "shopify://pages/about"
-          }
-        },
-        "journal": {
-          "type": "destination",
-          "settings": {
-            "eyebrow": "",
-            "title": "Read the Lavishta Journal",
-            "image": "shopify://shop_images/8094143b-No.5-Vitamin-Glutathione-Dark-Spot-Laser-50ml-50ml.jpg",
-            "link": "shopify://blogs/news"
-          }
-        },
-        "store": {
-          "type": "destination",
-          "settings": {
-            "eyebrow": "Gulshan, Dhaka",
-            "title": "Visit our Experience Zone",
-            "image": "shopify://shop_images/c36e4f57-Birch-Juice-Mild-up-Sunscreen-50ml-50ml.webp",
-            "link": "shopify://pages/store"
-          }
-        }
-      },
-      "block_order": [
-        "about",
-        "journal",
-        "store"
-      ],
-      "settings": {
-        "heading": "About, journal and store"
-      },
-      "disabled": true
-    },
     "lv_skin_concerns": {
       "type": "lv-home-skin-discovery",
       "blocks": {
@@ -1095,6 +1007,79 @@
       ],
       "settings": {}
     },
+    "lv_makeup_categories": {
+      "type": "lv-categories",
+      "blocks": {
+        "foundation": {
+          "type": "category",
+          "settings": {
+            "label": "Foundation",
+            "collection": "foundation"
+          }
+        },
+        "concealer": {
+          "type": "category",
+          "settings": {
+            "label": "Concealer",
+            "collection": "concealer"
+          }
+        },
+        "blush": {
+          "type": "category",
+          "settings": {
+            "label": "Blush",
+            "collection": "blush"
+          }
+        },
+        "eyeshadow": {
+          "type": "category",
+          "settings": {
+            "label": "Eyeshadow",
+            "collection": "eyeshadow"
+          }
+        },
+        "eyeliner": {
+          "type": "category",
+          "settings": {
+            "label": "Eyeliner",
+            "collection": "eyeliner"
+          }
+        },
+        "lipstick": {
+          "type": "category",
+          "settings": {
+            "label": "Lipstick",
+            "collection": "lipstick"
+          }
+        }
+      },
+      "block_order": [
+        "foundation",
+        "concealer",
+        "blush",
+        "eyeshadow",
+        "eyeliner",
+        "lipstick"
+      ],
+      "settings": {
+        "heading": "Shop makeup by category",
+        "image_style": "photos",
+        "use_collection_artwork": true,
+        "link_label": "Find your shade",
+        "link": "shopify://pages/shade-finder"
+      }
+    },
+    "lv_makeup_edit": {
+      "type": "lv-merch-rail",
+      "settings": {
+        "heading": "The makeup edit",
+        "collection": "makeup",
+        "product_limit": 4,
+        "desktop_cards": 4,
+        "mobile_cards": "2.25",
+        "link_label": "Shop all makeup"
+      }
+    },
     "lv_kbeauty_edit": {
       "type": "lv-merch-rail",
       "settings": {
@@ -1118,6 +1103,8 @@
   "order": [
     "lv_campaign_gallery",
     "categories",
+    "lv_makeup_categories",
+    "lv_makeup_edit",
     "lv_kbeauty_edit",
     "lv_skin_concerns",
     "discover",
@@ -1134,9 +1121,7 @@
     "lv_press_quotes",
     "lv_trusted_customers",
     "lv_brand_reels",
-    "lv_home_faq",
     "lv_social_photos",
-    "lv_home_destinations",
     "lv_v2_store",
     "lv_timed_campaign",
     "routine"

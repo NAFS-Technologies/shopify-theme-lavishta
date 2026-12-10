@@ -623,7 +623,7 @@ body.lv-v6.lv-purevea [data-lv-home-rail] {
 
 body.lv-purevea main[data-template='index'] .lv-retail-categories .lv-categories__grid {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--lv-category-cols, 8), minmax(0, 1fr));
   gap: 12px var(--lv-home-rail-gap);
   list-style: none;
   margin: 0;
@@ -802,7 +802,7 @@ body.lv-purevea main[data-template='index'] .lv-trust-strip__list svg {
 
 @media (max-width: 1023px) {
   body.lv-purevea main[data-template='index'] .lv-retail-categories .lv-categories__grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--lv-category-mobile, 4), minmax(0, 1fr));
   }
 
   body.lv-purevea main[data-template='index'] .lv-retail-categories .lv-category__label {
