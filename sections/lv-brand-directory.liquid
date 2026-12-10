@@ -1,5 +1,6 @@
 {% unless request.design_mode %}<script src="{{ 'lavishta-beauty.js' | asset_url }}" type="module"></script>{% endunless %}
 {% assign brands = shop.vendors | sort_natural %}
+{% assign banner = section.settings.banner_image | default: section.settings.banner_mobile_image %}
 {% capture featured_brands %}
   {% for block in section.blocks %}
     {% liquid
@@ -15,7 +16,7 @@
         <a class="lv-featured-brand" href="{{ brand_href | escape }}">
           {% if brand_image != blank %}
             <div class="lv-featured-brand__media">
-              {{ brand_image | image_url: width: 800 | image_tag: widths: '220, 360, 480, 640, 800', sizes: '(min-width: 1440px) 440px, (min-width: 750px) 32vw, 44vw', loading: 'lazy', class: 'lv-featured-brand__image', alt: '' }}
+              {{ brand_image | image_url: width: 800 | image_tag: widths: '220, 360, 480, 640, 800', sizes: 'auto, (min-width: 1440px) 440px, (min-width: 990px) 32vw, 48vw', loading: 'lazy', class: 'lv-featured-brand__image', alt: '' }}
             </div>
           {% endif %}
           <div class="lv-featured-brand__copy">
@@ -30,31 +31,31 @@
 {% endcapture %}
 {% assign featured_brands = featured_brands | strip %}
 <section class="lv-section lv-brands-directory lv-page-brand-directory" aria-labelledby="BrandsTitle-{{ section.id }}">
-  <header class="lv-brand-hero lv-native-collections__hero{% if section.settings.banner_image != blank %} lv-native-collections__hero--photo{% endif %}">
-    {% if section.settings.banner_image != blank %}
-      <picture>
-        {% if section.settings.banner_mobile_image != blank %}
-          <source
-            media="(max-width: 749px)"
-            srcset="{{ section.settings.banner_mobile_image | image_url: width: 375 }} 375w, {{ section.settings.banner_mobile_image | image_url: width: 750 }} 750w, {{ section.settings.banner_mobile_image | image_url: width: 1100 }} 1100w"
-            sizes="100vw"
-          >
-        {% endif %}
-        {{ section.settings.banner_image | image_url: width: 2000 | image_tag: widths: '390, 750, 1100, 1440, 2000', sizes: '100vw', alt: '', loading: 'eager', fetchpriority: 'high', class: 'lv-native-collections__hero-image' }}
-      </picture>
-    {% endif %}
-    <div class="lv-native-collections__hero-copy">
-      <h1 class="lv-heading" id="BrandsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
-      {% if section.settings.intro != blank %}<p>{{ section.settings.intro | escape }}</p>{% endif %}
-      {% if featured_brands != blank and brands.size > 0 %}
-        <a class="lv-native-pill lv-brand-directory-jump" href="#BrandDirectory-{{ section.id }}">
-          {% if request.locale.iso_code == 'bn' %}সব ব্র্যান্ড দেখুন{% else %}Browse all brands{% endif %}
-          {% render 'lv-icon', name: 'chevron' %}
-        </a>
-      {% endif %}
-    </div>
-  </header>
   <div class="lv-container">
+    <header class="lv-brand-hero{% if banner != blank %} lv-brand-hero--photo{% endif %}">
+      <div class="lv-brand-hero__copy lv-support-masthead">
+        <h1 class="lv-heading" id="BrandsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
+        {% if section.settings.intro != blank %}<p>{{ section.settings.intro | escape }}</p>{% endif %}
+        {% if featured_brands != blank and brands.size > 0 %}
+          <a class="lv-merch-pill lv-brand-directory-jump" href="#BrandDirectory-{{ section.id }}">
+            {% if request.locale.iso_code == 'bn' %}সব ব্র্যান্ড দেখুন{% else %}Browse all brands{% endif %}
+            {% render 'lv-icon', name: 'chevron' %}
+          </a>
+        {% endif %}
+      </div>
+      {% if banner != blank %}
+        <picture class="lv-brand-hero__media">
+          {% if section.settings.banner_mobile_image != blank %}
+            <source
+              media="(max-width: 749px)"
+              srcset="{{ section.settings.banner_mobile_image | image_url: width: 375 }} 375w, {{ section.settings.banner_mobile_image | image_url: width: 750 }} 750w, {{ section.settings.banner_mobile_image | image_url: width: 1100 }} 1100w"
+              sizes="calc(100vw - 32px)"
+            >
+          {% endif %}
+          {{ banner | image_url: width: 1440 | image_tag: widths: '390, 540, 750, 1100, 1440', sizes: '(min-width: 1440px) 660px, (min-width: 750px) 48vw, calc(100vw - 32px)', alt: '', loading: 'eager', fetchpriority: 'high' }}
+        </picture>
+      {% endif %}
+    </header>
     {% if featured_brands != blank %}
       <section class="lv-page-brand-featured" aria-labelledby="FeaturedBrandsTitle-{{ section.id }}">
         <h2 class="lv-heading" id="FeaturedBrandsTitle-{{ section.id }}">{% if request.locale.iso_code == 'bn' %}নির্বাচিত ব্র্যান্ড{% else %}Featured brands{% endif %}</h2>
@@ -96,65 +97,110 @@
   </div>
 </section>
 
-{% style %}
+{% stylesheet %}
   body.lv-purevea .lv-page-brand-directory .lv-brand-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-block-start: clamp(20px, 4.2vw, 60px);
+    overflow: hidden;
+    border-radius: var(--lv-purevea-radius);
+    background: var(--lv-purevea-wash);
+  }
+
+  body.lv-purevea .lv-page-brand-directory .lv-brand-hero--photo {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+
+  body.lv-purevea .lv-page-brand-directory .lv-brand-hero__copy {
+    align-content: center;
+    padding: clamp(24px, 5.3vw, 76px);
+  }
+
+  body.lv-purevea .lv-page-brand-directory .lv-brand-directory-jump { gap: 8px; margin-block-start: 6px; }
+  body.lv-purevea .lv-page-brand-directory .lv-brand-directory-jump .lv-icon { inline-size: 14px; block-size: 14px; }
+
+  body.lv-purevea .lv-page-brand-directory .lv-brand-hero__media {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    min-block-size: clamp(220px, 22vw, 330px);
+  }
+
+  body.lv-purevea .lv-page-brand-directory .lv-brand-hero__media img {
+    position: absolute;
+    inset: 0;
+    display: block;
     inline-size: 100%;
-    min-block-size: clamp(250px, 28vw, 400px);
-    margin: 0;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brands {
+    gap: clamp(10px, 1.4vw, 20px);
+    margin-block-start: clamp(14px, 2vw, 20px);
+  }
+
+  body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brand {
+    padding: 0;
+    border: 1px solid var(--lv-store-line);
+    background: var(--lv-store-white, #fff);
+  }
+
+  body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brand__media {
+    aspect-ratio: 1;
     border-radius: 0;
   }
 
-  .lv-brand-hero picture {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
+  body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brand__image { mix-blend-mode: normal; }
+
+  body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brand__copy {
+    min-block-size: 54px;
+    padding: 12px 34px 12px clamp(10px, 1.4vw, 20px);
   }
 
-  body.lv-purevea .lv-brand-hero .lv-native-collections__hero-image { opacity: .48; }
-
-  body.lv-purevea .lv-brand-hero .lv-native-collections__hero-copy {
-    gap: 12px;
-    max-inline-size: 560px;
+  body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brand__copy span {
+    font: 600 clamp(15px, 1.4vw, 20px) / 1.25 var(--lv-store-display);
   }
 
-  body.lv-purevea .lv-brand-hero .lv-heading {
-    margin: 0;
-    font: 600 var(--lv-type-h1, 2.5rem) / 1.2 var(--lv-store-display);
-    letter-spacing: -.043em;
-    color: inherit;
+  body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brand > .lv-icon { inset-block-end: 19px; }
+
+  body.lv-purevea .lv-page-brand-directory .lv-page-brand-filters .lv-brand-search input {
+    border: 1px solid var(--lv-store-line);
+    background: var(--lv-store-white, #fff);
   }
 
-  .lv-brand-hero p {
-    margin: 0;
-    font: 500 var(--lv-type-body) / 1.5 var(--lv-store-font);
-    text-wrap: balance;
-  }
-
-  body.lv-purevea .lv-brand-hero .lv-brand-directory-jump { gap: 8px; margin-block-start: 8px; }
-  .lv-brand-hero .lv-brand-directory-jump .lv-icon { inline-size: 14px; block-size: 14px; }
-
-  body.lv-purevea .lv-page-brand-featured .lv-featured-brand__media {
-    aspect-ratio: 16 / 10;
-  }
-
-  body.lv-purevea .lv-page-brand-filters .lv-brand-alphabet {
-    flex-wrap: nowrap;
+  body.lv-purevea .lv-page-brand-directory .lv-page-brand-filters .lv-brand-alphabet {
+    flex-wrap: wrap;
     gap: 3px;
-    overflow-x: auto;
   }
 
-  body.lv-purevea .lv-page-brand-filters .lv-brand-alphabet button { flex: none; min-inline-size: 44px; }
+  body.lv-purevea .lv-page-brand-directory .lv-page-brand-filters .lv-brand-alphabet button { flex: none; min-inline-size: 44px; }
 
   body.lv-purevea .lv-page-brand-directory :is(.lv-featured-brand, input, .lv-brand-alphabet button, .lv-brand-list a):focus-visible {
     outline: 2px solid var(--lv-store-ink);
     outline-offset: -2px;
   }
 
-  @media (max-width: 749px) {
-    body.lv-purevea .lv-page-brand-directory .lv-brand-hero { min-block-size: clamp(265px, 76vw, 340px); }
-    body.lv-purevea .lv-page-brand-featured .lv-featured-brand__media { aspect-ratio: 4 / 3; }
+  @media (max-width: 989px) {
+    body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brands {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      padding: 0;
+      overflow: visible;
+    }
+
+    body.lv-purevea .lv-page-brand-directory .lv-page-brand-filters .lv-brand-alphabet {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
   }
-{% endstyle %}
+
+  @media (max-width: 749px) {
+    body.lv-purevea .lv-page-brand-directory .lv-brand-hero--photo { grid-template-columns: minmax(0, 1fr); }
+    body.lv-purevea .lv-page-brand-directory .lv-brand-hero__media { min-block-size: 0; aspect-ratio: 5 / 2; }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
