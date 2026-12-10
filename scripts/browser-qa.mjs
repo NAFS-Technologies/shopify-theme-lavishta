@@ -1211,7 +1211,18 @@ try{
   await trigger.click();
   await shop.click();
   await page.setViewportSize({width:1440,height:900});
-  await menu.waitFor({state:'hidden'});
+  // The compact sitewide header deliberately keeps the drawer available on
+  // desktop. Resize closes it only when its original trigger becomes hidden.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  if(await trigger.isVisible() && await menu.evaluate(el=>el.open)){
+   assert.equal(await trigger.getAttribute('aria-expanded'),'true');
+   await page.keyboard.press('Escape'); // return from the child panel
+   await page.keyboard.press('Escape'); // close the root drawer
+   await menu.waitFor({state:'hidden'});
+   assert.equal(await trigger.evaluate(el=>el===document.activeElement),true);
+  }else{
+   await menu.waitFor({state:'hidden'});
+  }
   assert.equal(await trigger.getAttribute('aria-expanded'),'false');
   await open('index',1440,900);
   await page.emulateMedia({reducedMotion:'no-preference'});
