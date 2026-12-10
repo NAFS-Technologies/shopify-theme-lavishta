@@ -105,10 +105,10 @@ export class SideMenu {
     this.scroll.scrollTop = top;
     if (this.motion && direction !== 'none' && typeof panel.animate === 'function') {
       const multiplier = this.rtl ? -1 : 1;
-      const shift = (direction === 'forward' ? 24 : -18) * multiplier;
+      const shift = (direction === 'forward' ? 100 : -100) * multiplier;
       this.animation = panel.animate(
-        [{ transform: `translateX(${shift}px)` }, { transform: 'translateX(0)' }],
-        { duration: 210, easing: 'cubic-bezier(.22,.68,.3,1)' }
+        [{ transform: `translateX(${shift}%)` }, { transform: 'translateX(0)' }],
+        { duration: 500, easing: 'cubic-bezier(.3,1,.3,1)' }
       );
     }
     return true;
@@ -147,7 +147,7 @@ export class SideMenu {
     };
     const onEnd = (event) => { if (event.target === this.dialog && event.propertyName === 'transform') done(); };
     this.dialog.addEventListener('transitionend', onEnd);
-    this.closeTimer = setTimeout(done, 280);
+    this.closeTimer = setTimeout(done, 350);
     this.closeCleanup = () => { clearTimeout(this.closeTimer); this.dialog.removeEventListener('transitionend', onEnd); };
   }
 
@@ -175,16 +175,6 @@ export class SideMenu {
     }
     if (target.closest('[data-lv-sm-close]')) { this.close(); return; }
     if (target.closest('[data-lv-sm-back]')) { this.back(); return; }
-    if (target.closest('[data-lv-sm-search]') && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-      const opener = [...document.querySelectorAll('#header-component button[aria-controls="search-modal-dialog"]')]
-        .find(button => button.getClientRects().length);
-      if (opener && typeof document.querySelector('#search-modal')?.showDialog === 'function') {
-        event.preventDefault();
-        this.dialog.addEventListener('close', () => opener.click(), { once: true });
-        this.close();
-        return;
-      }
-    }
     const child = target.closest('[data-lv-sm-push]');
     if (child) { this.push(child); return; }
     const letter = target.closest('[data-lv-sm-letter]');

@@ -12,6 +12,9 @@ const ERROR_MESSAGE_DISPLAY_DURATION = 10000;
 // Button re-enable delay after error - prevents rapid repeat attempts
 const ERROR_BUTTON_REENABLE_DELAY = 1000;
 
+// Success message display duration for screen readers
+const SUCCESS_MESSAGE_DISPLAY_DURATION = 5000;
+
 /**
  * @typedef {Parameters<typeof showCartAddFeedback>[0]} CartAddFeedback
  */
@@ -107,11 +110,6 @@ export class ProductFormComponent extends Component {
 
   /** @type {CartAddFeedback | null} */
   #stickyFeedback = null;
-
-  #addPending = false;
-
-  /** @type {HTMLButtonElement | undefined} */
-  #pendingButton;
 
   /** @type {number | undefined} */
   #timeout;
@@ -254,7 +252,6 @@ export class ProductFormComponent extends Component {
   /** @param {Event} event */
   handleSubmit(event) {
     event.preventDefault();
-    if (this.#addPending) return;
 
     let feedback = this.#stickyFeedback;
     const button = event instanceof SubmitEvent ? event.submitter : null;
@@ -269,7 +266,6 @@ export class ProductFormComponent extends Component {
     }
 
     if (this.#variantChangeInProgress) {
-      this.#beginAdd(feedback?.button);
       // The image represents the previous variant until the picker has settled.
       this.#addToCartQueue.push(this.#createQueuedAddToCartItem(feedback && { ...feedback, image: '' }));
       return;
@@ -373,19 +369,168 @@ export class ProductFormComponent extends Component {
       formData.set('quantity', overrideQuantity.toString());
     }
 
-    const sections = this.#cartSections;
-    if (sections.length) formData.set('sections', sections.join(','));
-
-    const quantity = Number(formData.get('quantity')) || this.#getQuantity();
-    const merchandiseId = String(formData.get('id') || '');
-    const fetchCfg = fetchConfig('javascript', { body: formData });
-    this.#beginAdd(feedback?.button);
-    this.#sendAdd([{ merchandiseId, quantity }], {
-      ...fetchCfg,
-      headers: { ...fetchCfg.headers, Accept: 'application/json' },
-    }, feedback).finally(() => {
-      if (event) cartPerformance.measureFromEvent('add:user-action', event);
+    const cartItemsComponents = document.querySelectorAll('cart-items-component');
+    let cartItemComponentsSectionIds = [];
+    cartItemsComponents.forEach((item) => {
+      if (item instanceof HTMLElement && item.dataset.sectionId) {
+        cartItemComponentsSectionIds.push(item.dataset.sectionId);
+      }
+      formData.append('sections', cartItemComponentsSectionIds.join(','));
     });
+
+    const itemCount = Number(formData.get('quantity')) || Number(this.dataset.quantityDefault);
+    const deferredEventPromise = CartLinesUpdateEvent.createPromise();
+
+    this.dispatchEvent(
+      new CartLinesUpdateEvent({
+        action: 'add',
+        context: 'product',
+        lines: [
+          {
+            merchandiseId: /** @type {string} */ (formData.get('id')),
+            quantity: itemCount,
+          },
+        ],
+        promise: deferredEventPromise.promise,
+      })
+    );
+
+    const fetchCfg = fetchConfig('javascript', { body: formData });
+
+    fetch(Theme.routes.cart_add_url, {
+      ...fetchCfg,
+      headers: {
+        ...fetchCfg.headers,
+        Accept: 'text/html',
+      },
+    })
+      .then(async (httpResponse) => {
+        const response = await httpResponse.json();
+        if (!httpResponse.ok && !response.status) throw new Error('Add to cart failed');
+        return response;
+      })
+      .then(async (response) => {
+        if (response.status) {
+          this.dispatchEvent(
+            new CartErrorEvent({
+              error: response.message || 'Add to cart failed',
+              code: 'INVALID',
+              detail: {
+                description: response.description,
+                errors: response.errors,
+              },
+            })
+          );
+
+          // Fetch the updated cart to get the actual total quantity for this variant
+          this.#refreshCart()
+            .then((ajaxCart) =>
+              deferredEventPromise.resolve({
+                cart: CartLinesUpdateEvent.createCartFromAjaxResponse(ajaxCart),
+                detail: {
+                  didError: true,
+                  items: ajaxCart.items,
+                  source: 'product-form-component',
+                  sourceId: this.id.toString(),
+                  itemCount,
+                  productId: this.dataset.productId,
+                },
+              })
+            )
+            .catch(deferredEventPromise.reject);
+
+          if (!addToCartTextError) return;
+          addToCartTextError.classList.remove('hidden');
+
+          // Reuse the text node if the user is spam-clicking
+          const textNode = addToCartTextError.childNodes[2];
+          if (textNode) {
+            textNode.textContent = response.message;
+          } else {
+            const newTextNode = document.createTextNode(response.message);
+            addToCartTextError.appendChild(newTextNode);
+          }
+
+          // Create or get existing error live region for screen readers
+          this.#setLiveRegionText(response.message);
+
+          this.#timeout = setTimeout(() => {
+            if (!addToCartTextError) return;
+            addToCartTextError.classList.add('hidden');
+
+            // Clear the announcement
+            this.#clearLiveRegionText();
+          }, ERROR_MESSAGE_DISPLAY_DURATION);
+
+          return;
+        } else {
+          const id = formData.get('id');
+
+          if (addToCartTextError) {
+            addToCartTextError.classList.add('hidden');
+            addToCartTextError.removeAttribute('aria-live');
+          }
+
+          if (!id) throw new Error('Form ID is required');
+
+          // Add aria-live region to inform screen readers that the item was added
+          // Get the added text from any add-to-cart button
+          const anyAddToCartButton = allAddToCartContainers[0]?.refs.addToCartButton;
+          if (anyAddToCartButton) {
+            const addedTextElement = anyAddToCartButton.querySelector('.add-to-cart-text--added');
+            const addedText = addedTextElement?.textContent?.trim() || Theme.translations.added;
+
+            this.#setLiveRegionText(addedText);
+
+            setTimeout(() => {
+              this.#clearLiveRegionText();
+            }, SUCCESS_MESSAGE_DISPLAY_DURATION);
+          }
+
+          // Fetch the updated cart to get the actual total quantity for this variant
+          await this.#refreshCart()
+            .then((ajaxCart) => {
+              const cart = CartLinesUpdateEvent.createCartFromAjaxResponse(ajaxCart);
+              const cartFeedbackShown = feedback ? showCartAddFeedback(feedback) : false;
+              deferredEventPromise.resolve({
+                cart,
+                detail: {
+                  items: ajaxCart.items,
+                  source: 'product-form-component',
+                  sourceId: this.id.toString(),
+                  itemCount,
+                  productId: this.dataset.productId,
+                  sections: response.sections,
+                  cartFeedbackShown,
+                  didError: false,
+                },
+              });
+
+              if (this.#getVariantIdInput()) {
+                this.#updateCartQuantity(ajaxCart);
+              }
+
+              return ajaxCart;
+            })
+            .catch(deferredEventPromise.reject);
+        }
+      })
+      .catch((error) => {
+        console.error(error);
+        deferredEventPromise.reject(error);
+
+        this.dispatchEvent(
+          new CartErrorEvent({
+            error: error?.message || 'Network error during add to cart',
+            code: 'SERVICE_UNAVAILABLE',
+          })
+        );
+      })
+      .finally(() => {
+        if (event) {
+          cartPerformance.measureFromEvent('add:user-action', event);
+        }
+      });
   }
 
   /**
@@ -393,123 +538,148 @@ export class ProductFormComponent extends Component {
    * @param {CartAddFeedback | null} feedback
    */
   #processBatchAddToCart(items, feedback) {
-    this.#sendAdd(items.map(({ variantId, quantity }) => ({ merchandiseId: variantId, quantity })), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        items: items.map(({ variantId, quantity }) => ({ id: Number(variantId), quantity })),
-        sections: this.#cartSections.join(','),
-      }),
-    }, feedback);
-  }
+    if (items.length === 0) return;
 
-  get #cartSections() {
-    const ids = [...document.querySelectorAll('cart-items-component[data-section-id]')]
-      .map((component) => component.getAttribute('data-section-id')).filter(Boolean);
-    return [...new Set(ids)].slice(0, 5);
-  }
-
-  /** @param {HTMLButtonElement} [button] */
-  #beginAdd(button) {
-    this.#addPending = true;
-    this.#pendingButton = button;
-    button?.setAttribute('data-lv-cart-pending', '');
-    button?.setAttribute('aria-busy', 'true');
-    button?.setAttribute('aria-disabled', 'true');
-  }
-
-  #finishAdd() {
-    this.#pendingButton?.removeAttribute('data-lv-cart-pending');
-    this.#pendingButton?.removeAttribute('aria-busy');
-    this.#pendingButton?.removeAttribute('aria-disabled');
-    this.#pendingButton = undefined;
-    this.#addPending = false;
-  }
-
-  /**
-   * @param {Array<{merchandiseId: string, quantity: number}>} lines
-   * @param {RequestInit} options
-   * @param {CartAddFeedback | null} [feedback]
-   */
-  async #sendAdd(lines, options, feedback) {
-    const deferred = CartLinesUpdateEvent.createPromise();
-    deferred.promise.catch(() => {});
-
-    this.dispatchEvent(new CartLinesUpdateEvent({
-      action: 'add', context: 'product', lines, promise: deferred.promise,
-    }));
-
-    try {
-      const httpResponse = await fetch(Theme.routes.cart_add_url, options);
-      const response = await httpResponse.json();
-      if (!httpResponse.ok && !response.status) throw new Error('Add to cart failed');
-
-      const didError = Boolean(response.status);
-      if (didError) {
-        const message = response.description || response.message;
-        this.dispatchEvent(new CartErrorEvent({
-          error: message || 'Add to cart failed',
-          code: 'INVALID',
-          detail: { description: response.description, errors: response.errors },
-        }));
-        this.#showAddError(message || Theme.translations.add_to_cart_error);
-      } else {
-        this.refs.addToCartTextError?.classList.add('hidden');
-        this.#pendingButton?.removeAttribute('data-lv-cart-pending');
-        if (feedback) showCartAddFeedback(feedback);
-        this.#announceAdd({ cart: true });
-      }
-
-      // Bundled section HTML remains usable even if the separate cart read fails.
-      const ajaxCart = await this.#refreshCart().catch(() => null);
-      deferred.resolve({
-        cart: ajaxCart ? CartLinesUpdateEvent.createCartFromAjaxResponse(ajaxCart) : null,
-        detail: {
-          items: ajaxCart?.items,
-          source: 'product-form-component',
-          sourceId: this.id.toString(),
-          productId: this.dataset.productId,
-          sections: didError ? undefined : response.sections,
-          cartFeedbackShown: !didError,
-          didError,
-        },
-      });
-      if (ajaxCart) this.#updateCartQuantity(ajaxCart);
-    } catch (error) {
-      this.#announceAdd({ cart: true, unconfirmed: true });
-      deferred.reject(error);
-      this.dispatchEvent(new CartErrorEvent({
-        error: error?.message || 'Network error during add to cart',
-        code: 'SERVICE_UNAVAILABLE',
-      }));
-    } finally {
-      this.#finishAdd();
-    }
-  }
-
-  /** @param {string} message */
-  #showAddError(message) {
     const { addToCartTextError } = this.refs;
-    if (!addToCartTextError) {
-      this.#announceAdd({ message });
-      return;
+
+    if (this.#timeout) clearTimeout(this.#timeout);
+
+    const cartItemsComponents = document.querySelectorAll('cart-items-component');
+    const cartItemComponentsSectionIds = [];
+    for (const item of cartItemsComponents) {
+      if (item instanceof HTMLElement && item.dataset.sectionId) {
+        cartItemComponentsSectionIds.push(item.dataset.sectionId);
+      }
     }
 
-    addToCartTextError.classList.remove('hidden');
-    const textNode = addToCartTextError.childNodes[2];
-    if (textNode) textNode.textContent = message;
-    else addToCartTextError.appendChild(document.createTextNode(message));
-    this.#setLiveRegionText(message);
+    const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
+    const deferredEventPromise = CartLinesUpdateEvent.createPromise();
 
-    this.#timeout = setTimeout(() => {
-      addToCartTextError.classList.add('hidden');
-      this.#clearLiveRegionText();
-    }, ERROR_MESSAGE_DISPLAY_DURATION);
-  }
+    this.dispatchEvent(
+      new CartLinesUpdateEvent({
+        action: 'add',
+        context: 'product',
+        lines: items.map((item) => ({
+          merchandiseId: item.variantId,
+          quantity: item.quantity,
+        })),
+        promise: deferredEventPromise.promise,
+      })
+    );
 
-  /** @param {{message?: string, cart?: boolean, unconfirmed?: boolean}} detail */
-  #announceAdd(detail) {
-    document.dispatchEvent(new CustomEvent('lv:cart-notice', { detail }));
+    const payload = {
+      items: items.map((item) => ({
+        id: Number(item.variantId),
+        quantity: item.quantity,
+      })),
+      sections: cartItemComponentsSectionIds.join(','),
+    };
+
+    fetch(Theme.routes.cart_add_url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(payload),
+    })
+      .then(async (httpResponse) => {
+        const response = await httpResponse.json();
+        if (!httpResponse.ok && !response.status) throw new Error('Add to cart failed');
+        return response;
+      })
+      .then(async (response) => {
+        if (response.status) {
+          this.dispatchEvent(
+            new CartErrorEvent({
+              error: response.message || 'Add to cart failed',
+              code: 'INVALID',
+              detail: {
+                description: response.description,
+                errors: response.errors,
+              },
+            })
+          );
+
+          this.#refreshCart()
+            .then((ajaxCart) =>
+              deferredEventPromise.resolve({
+                cart: CartLinesUpdateEvent.createCartFromAjaxResponse(ajaxCart),
+                detail: {
+                  didError: true,
+                  items: ajaxCart.items,
+                  source: 'product-form-component',
+                  sourceId: this.id.toString(),
+                  itemCount: totalQuantity,
+                  productId: this.dataset.productId,
+                },
+              })
+            )
+            .catch(deferredEventPromise.reject);
+
+          if (!addToCartTextError) return;
+          addToCartTextError.classList.remove('hidden');
+          const textNode = addToCartTextError.childNodes[2];
+          if (textNode) {
+            textNode.textContent = response.message;
+          } else {
+            addToCartTextError.appendChild(document.createTextNode(response.message));
+          }
+          this.#setLiveRegionText(response.message);
+
+          this.#timeout = setTimeout(() => {
+            addToCartTextError.classList.add('hidden');
+            this.#clearLiveRegionText();
+          }, ERROR_MESSAGE_DISPLAY_DURATION);
+
+          return;
+        }
+
+        if (addToCartTextError) {
+          addToCartTextError.classList.add('hidden');
+          addToCartTextError.removeAttribute('aria-live');
+        }
+
+        const allAddToCartContainers = /** @type {NodeListOf<AddToCartComponent>} */ (
+          this.querySelectorAll('add-to-cart-component')
+        );
+        const anyAddToCartButton = allAddToCartContainers[0]?.refs.addToCartButton;
+        if (anyAddToCartButton) {
+          const addedTextElement = anyAddToCartButton.querySelector('.add-to-cart-text--added');
+          const addedText = addedTextElement?.textContent?.trim() || Theme.translations.added;
+          this.#setLiveRegionText(addedText);
+          setTimeout(() => this.#clearLiveRegionText(), SUCCESS_MESSAGE_DISPLAY_DURATION);
+        }
+
+        const cart = await this.#refreshCart();
+        const authoritativeCart = CartLinesUpdateEvent.createCartFromAjaxResponse(cart);
+        const cartFeedbackShown = feedback ? showCartAddFeedback(feedback) : false;
+        deferredEventPromise.resolve({
+          cart: authoritativeCart,
+          detail: {
+            items: cart.items,
+            source: 'product-form-component',
+            sourceId: this.id.toString(),
+            itemCount: totalQuantity,
+            productId: this.dataset.productId,
+            sections: response.sections,
+            cartFeedbackShown,
+            didError: false,
+          },
+        });
+        this.#updateCartQuantity(cart);
+      })
+      .catch((error) => {
+        console.error(error);
+        deferredEventPromise.reject(error);
+
+        this.dispatchEvent(
+          new CartErrorEvent({
+            error: error?.message || 'Network error during add to cart',
+            code: 'SERVICE_UNAVAILABLE',
+          })
+        );
+      });
   }
 
   /**
@@ -719,10 +889,7 @@ export class ProductFormComponent extends Component {
         if (this.refs.variantId) this.refs.variantId.value = '';
         this.refs.addToCartButtonContainer?.disable();
         this.refs.acceleratedCheckoutButtonContainer?.setAttribute('hidden','true');
-        if (this.#addToCartQueue.length) {
-          this.#addToCartQueue = [];
-          this.#finishAdd();
-        }
+        this.#addToCartQueue = [];
       }
     } finally {
       // Only clear the flag if no newer variant selection has started
@@ -760,8 +927,7 @@ export class ProductFormComponent extends Component {
       }
     }
 
-    if (resolvedItems.length) this.#processBatchAddToCart(resolvedItems, feedback);
-    else this.#finishAdd();
+    this.#processBatchAddToCart(resolvedItems, feedback);
   }
 
   /**

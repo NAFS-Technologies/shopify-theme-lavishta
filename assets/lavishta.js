@@ -9,7 +9,7 @@ const desktopMenuSelector = '.lv-nav-list--desktop > li > .lv-nav-disclosure';
 const hoverMenus = new WeakSet();
 const hoverTimers = new WeakMap();
 const hasEditorialHeader = document.body.classList.contains('lv-purevea');
-const desktopMenuMedia = window.matchMedia(hasEditorialHeader ? '(min-width: 992px) and (hover: hover) and (pointer: fine)' : '(min-width: 750px)');
+const desktopMenuMedia = window.matchMedia(hasEditorialHeader ? '(min-width: 992px) and (hover: hover)' : '(min-width: 750px)');
 
 function closeDialog(dialog) {
   if (!dialog?.open) return;
@@ -101,11 +101,11 @@ function handleDesktopMenuHover(event) {
       if (menu.closest('header-component')?.querySelector('[data-search-inline][data-search-open]')) return;
       hoverMenus.add(menu);
       menu.open = true;
-    }, 90));
+    }, 100));
   } else if (event.type === 'pointerleave' && hoverMenus.has(menu)) {
     hoverTimers.set(menu, setTimeout(() => {
       if (hoverMenus.has(menu) && !menu.contains(document.activeElement)) menu.open = false;
-    }, 160));
+    }, 200));
   }
 }
 
