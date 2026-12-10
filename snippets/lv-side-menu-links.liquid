@@ -38,7 +38,7 @@
             {% if child.url == promoted_url or child.url == link.url %}{% continue %}{% endif %}
           {% endif %}
           {% assign child_id = panel_id | append: '-' | append: forloop.index %}
-          {% if child.links.size > 0 %}{% render 'lv-side-menu-row', link: child, title: child.title, url: child.url, panel: child_id %}{% else %}{% render 'lv-side-menu-row', link: child, title: child.title, url: child.url, current: child.current %}{% endif %}
+          {% if child.links.size > 0 %}{% render 'lv-side-menu-row', link: child, title: child.title, url: child.url, panel: child_id, with_art: true %}{% else %}{% render 'lv-side-menu-row', link: child, title: child.title, url: child.url, current: child.current, with_art: true %}{% endif %}
         {% endfor %}
       </ul>
     </section>
@@ -49,7 +49,7 @@
           <div class="lv-page-nav-child-head"><h2 id="{{ child_id }}-title" class="lv-sm-panel-title" tabindex="-1">{{ child.title | escape }}</h2></div>
           {% unless child.url == blank or child.url == '#' %}<a class="lv-sm-view-all" href="{{ child.url | escape }}">{{ 'lavishta.navigation.explore' | t }} {{ child.title | escape }} <span aria-hidden="true">→</span></a>{% endunless %}
           <ul class="lv-sm-list" role="list">
-            {% for grandchild in child.links %}{% render 'lv-side-menu-row', link: grandchild, title: grandchild.title, url: grandchild.url, current: grandchild.current %}{% endfor %}
+            {% for grandchild in child.links %}{% render 'lv-side-menu-row', link: grandchild, title: grandchild.title, url: grandchild.url, current: grandchild.current, with_art: true %}{% endfor %}
           </ul>
         </section>
       {% endif %}
