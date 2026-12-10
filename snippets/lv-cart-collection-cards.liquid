@@ -13,10 +13,22 @@
     {% assign card_collection = collections[collection_handle] %}
     {% assign card_image = card_collection.featured_image | default: card_collection.products.first.featured_image %}
     {% if card_collection != blank and card_image != blank %}
+      {% liquid
+        assign card_loading = 'lazy'
+        assign card_priority = 'auto'
+        assign card_sizes = '(min-width: 750px) 380px, 85vw'
+        if context != 'drawer'
+          assign card_sizes = '(min-width: 750px) 380px, calc((100vw - 44px) / 1.25)'
+          if request.page_type == 'cart' and card_count == 0
+            assign card_loading = 'eager'
+            assign card_priority = 'high'
+          endif
+        endif
+      %}
       {% capture card %}
         <a class="lv-purevea-collection-card" href="{{ card_collection.url }}">
           <div class="lv-purevea-collection-card__media">
-            {{ card_image | image_url: width: 800 | image_tag: widths: '320, 480, 640, 800', sizes: '(min-width: 750px) 380px, 85vw', loading: 'lazy', alt: '' }}
+            {{ card_image | image_url: width: 800 | image_tag: widths: '320, 480, 640, 800', sizes: card_sizes, loading: card_loading, fetchpriority: card_priority, alt: '' }}
           </div>
           <div class="lv-purevea-collection-card__text">
             <span>

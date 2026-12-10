@@ -25,15 +25,15 @@
           assign partner_priority = 'auto'
           assign third_priority = 'auto'
           assign lead_priority = 'auto'
-          if partner_image != blank
+          if third_image != blank
+            assign third_priority = 'high'
+            assign preload_third = true
+          elsif partner_image != blank
             assign partner_priority = 'high'
             assign preload_partner = true
           elsif lead_image != blank
             assign lead_priority = 'high'
             assign preload_lead = true
-          elsif third_image != blank
-            assign third_priority = 'high'
-            assign preload_third = true
           endif
         endif
       %}

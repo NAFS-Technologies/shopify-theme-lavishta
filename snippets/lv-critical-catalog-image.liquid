@@ -1,0 +1,35 @@
+{%- comment -%}Early responsive preload for the first catalog card or the empty cart's first collection.
+  Restrict to first-page standard grid results; avoid preloading personalized/skincare replacement art.
+{%- endcomment -%}
+{%- if request.design_mode == false -%}
+  {%- liquid
+    assign lv_lcp_image = nil
+    assign lv_lcp_widths = '180,240,352,480,560,640,832,1200,1600'
+    assign lv_lcp_sizes = 'calc((100vw - 40px) / 2)'
+    assign lv_first_page = current_page | default: 1
+    if lv_first_page == 1
+      if request.page_type == 'collection' and collection.handle != 'skincare'
+        assign lv_lcp_product = collection.products.first
+        assign lv_lcp_image = lv_lcp_product.featured_media.preview_image
+      elsif request.page_type == 'search' and search.performed
+        assign lv_lcp_product = search.results | where: 'object_type', 'product' | first
+        assign lv_lcp_image = lv_lcp_product.featured_media.preview_image
+      elsif request.page_type == 'cart' and cart.empty?
+        assign lv_lcp_widths = '320,480,640,800'
+        assign lv_lcp_sizes = 'calc((100vw - 44px) / 1.25)'
+        assign lv_cart_handles = 'skincare,makeup,hair-and-body' | split: ','
+        for lv_handle in lv_cart_handles
+          assign lv_collection = collections[lv_handle]
+          assign lv_lcp_image = lv_collection.featured_image | default: lv_collection.products.first.featured_image
+          if lv_collection != blank and lv_lcp_image != blank
+            break
+          endif
+        endfor
+      endif
+    endif
+    assign lv_lcp_widths = lv_lcp_widths | split: ','
+  -%}
+  {%- if lv_lcp_image != blank -%}
+    <link rel="preload" as="image" media="(max-width: 749px)" fetchpriority="high" imagesizes="{{ lv_lcp_sizes }}" imagesrcset="{%- for lv_width in lv_lcp_widths -%}{%- assign lv_numeric_width = lv_width | plus: 0 -%}{{ lv_lcp_image | image_url: width: lv_numeric_width | escape }} {{ lv_width }}w{% unless forloop.last %}, {% endunless %}{%- endfor -%}">
+  {%- endif -%}
+{%- endif -%}

@@ -254,3 +254,19 @@ test('native catalog rules are isolated to catalog routes and the PDP preloads a
   assert.match(gallery,/240, 320, 352, 480, 640, 832, 960, 1080, 1200, 1600, 1920, 2560, 3840/);
   assert.match(campaign,/fetchpriority: partner_priority, preload: preload_partner/);
 });
+
+test('critical catalog preloads are bounded to the first page and the active empty cart', async () => {
+  const [layout,source,card,cart,home]=await Promise.all([
+    'layout/theme.liquid','snippets/lv-critical-catalog-image.liquid','blocks/_product-card.liquid',
+    'snippets/lv-cart-collection-cards.liquid','sections/lv-home-campaign-gallery.liquid'
+  ].map(name=>readFile(new URL('../'+name,import.meta.url),'utf8')));
+  assert.ok(layout.indexOf("render 'lv-critical-catalog-image'") < layout.indexOf("render 'stylesheets'"));
+  assert.match(source,/lv_first_page == 1/);
+  assert.match(source,/collection\.handle != 'skincare'/);
+  assert.match(source,/search\.results \| where: 'object_type', 'product' \| first/);
+  assert.match(source,/request\.page_type == 'cart' and cart\.empty\?/);
+  assert.match(card,/replace_first: 'sizes="auto, ', 'sizes="'/);
+  assert.match(cart,/card_count == 0/);
+  assert.match(cart,/loading: card_loading, fetchpriority: card_priority/);
+  assert.match(home,/if third_image != blank\s+assign third_priority = 'high'/);
+});
