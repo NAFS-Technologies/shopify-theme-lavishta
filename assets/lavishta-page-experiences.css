@@ -377,6 +377,25 @@ body.lv-v6 .lv-page-pdp variant-picker {
   border-block-start: 1px solid var(--lv-line);
   padding-block-start: 16px;
 }
+body.lv-v6 .lv-page-pdp .lv-pdp-shades { inline-size: 100%; min-inline-size: 0; }
+body.lv-v6 .lv-page-pdp .lv-pdp-shades:not(:has(.lv-pdp-shades__toggle input:checked)) .variant-option__button-label:has(input[data-option-available='false']:not(:checked)) {
+  display: none;
+}
+body.lv-v6 .lv-page-pdp .lv-pdp-shades__toggle {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  gap: 7px;
+  color: var(--lv-muted);
+  font-size: .82rem;
+  cursor: pointer;
+}
+body.lv-v6 .lv-page-pdp .lv-pdp-shades__toggle input {
+  accent-color: #583644;
+  inline-size: 16px;
+  block-size: 16px;
+  margin: 0;
+}
 body.lv-v6 .lv-page-pdp .variant-option:has(.lv-shade-choice) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 88px), 1fr));
@@ -476,12 +495,14 @@ body.lv-v6 .lv-page-bag-section{padding-block:24px 40px}
 body.lv-v6 .lv-page-bag:not(.cart-page--empty){display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,.52fr);grid-template-rows:auto auto 1fr;gap:20px 36px}
 body.lv-v6 .lv-page-bag-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;grid-column:1/-1;padding-block:8px 16px;border-bottom:1px solid var(--lv-line)}
 body.lv-v6 .lv-page-bag .cart-page__items{grid-column:1;grid-row:2;min-width:0}
+body.lv-v6 .lv-page-bag-caption{display:flex;justify-content:space-between;color:var(--lv-muted);font-size:.77rem;padding:10px 0;border-bottom:1px solid var(--lv-line)}
 body.lv-v6 .lv-page-bag .lv-page-bag-summary{grid-column:2;grid-row:2/4;align-self:start;background:var(--lv-soft);padding:22px;border-radius:7px;min-width:0}
 body.lv-v6 .lv-page-bag-summary>h2{font-size:1.22rem;margin:0 0 16px;letter-spacing:-.025em}
 body.lv-v6 .lv-page-bag-summary .cart-summary,body.lv-v6 .lv-page-bag-summary .cart-summary__inner{display:flex;flex-direction:column;width:100%;padding:0;position:static;gap:16px;border:0;background:transparent}
 body.lv-v6 .lv-page-bag-summary .cart-totals{padding:0;border:0;background:none;width:100%}
 body.lv-v6 .lv-page-bag .cart__checkout-button,body.lv-v6 .lv-page-bag-drawer .cart__checkout-button{display:flex;justify-content:center;gap:12px;min-height:52px}
 body.lv-v6 .lv-page-bag .cart-page__more-blocks{grid-column:1}
+body.lv-v6 .lv-page-bag-drawer .lv-page-drawer-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:650}
 body.lv-v6 .lv-page-bag-drawer .cart-drawer__summary{padding-block:10px 16px;gap:8px}
 body.lv-v6 .lv-page-bag-drawer .lv-page-drawer-lines{padding:0 2px}
 /* Brand index: distinct masthead, filters, featured stores and directory. */

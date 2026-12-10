@@ -183,10 +183,6 @@ export class QuickAddComponent extends Component {
       // the current route. Upgrade them before exposing the first purchase tap.
       const { prepareOptionalComponents } = await import('./lavishta-component-loader.js');
       await prepareOptionalComponents(productGrid);
-      const quickOptions = productGrid.querySelector('lv-quick-options');
-      if (quickOptions instanceof HTMLElement) {
-        await import(quickOptions.dataset.module || './lavishta-quick-options.js').then(module => module.prepareQuickOptions(quickOptions.dataset.stylesheet)).catch(() => {});
-      }
       if (!dialogComponent.isCurrent(request)) return;
       const freshContent = /** @type {Element} */ (productGrid.cloneNode(true));
       this.updateQuickAddModal(freshContent);
@@ -407,7 +403,6 @@ class QuickAddDialog extends DialogComponent {
     const content = this.querySelector('#quick-add-modal-content');
     const status = this.querySelector('[ref="status"]');
     content?.removeAttribute('aria-busy');
-    if (ready) this.#syncProductLink();
     if (status instanceof HTMLElement) status.textContent = ready ? '' : status.dataset.error || '';
   }
 
@@ -435,10 +430,9 @@ class QuickAddDialog extends DialogComponent {
    * @param {CartLinesUpdateEvent} event - The cart lines update event
    */
   handleCartUpdate = (event) => {
-    const request = this.#productRequest;
     event.promise
       ?.then(({ detail }) => {
-        if (!request || !this.isCurrent(request) || detail?.didError) return;
+        if (detail?.didError) return;
         this.closeDialog();
       })
       .catch((error) => {
@@ -454,28 +448,19 @@ class QuickAddDialog extends DialogComponent {
         if (!request || !this.isCurrent(request) || !detail?.html) return;
 
         const { html } = detail;
-        const currentMedia = this.querySelector('[data-lv-quick-shop-media]');
-        const nextMedia = html.querySelector('[data-lv-quick-shop-media]');
-        if (currentMedia && nextMedia) {
-          currentMedia.toggleAttribute('hidden', nextMedia.hasAttribute('hidden'));
-          morph(currentMedia, nextMedia);
-        }
+        const anchorElement = /** @type {HTMLAnchorElement} */ (html.querySelector('.view-product-title a'));
+        const viewMoreDetailsLink = /** @type {HTMLAnchorElement} */ (this.querySelector('.view-product-title a'));
+        const fullProductLink = /** @type {HTMLAnchorElement} */ (this.querySelector('.lv-quick-shop__product-link'));
 
-        const currentTitle = this.querySelector('.view-product-title');
-        const nextTitle = html.querySelector('.view-product-title');
-        if (currentTitle && nextTitle) morph(currentTitle, nextTitle);
-        this.#syncProductLink();
+        if (!anchorElement) return;
+
+        if (viewMoreDetailsLink) viewMoreDetailsLink.href = anchorElement.href;
+        if (fullProductLink) fullProductLink.href = anchorElement.href;
       })
       .catch((error) => {
         if (error?.name !== 'AbortError') console.warn('[quick-add] Event promise rejected:', error);
       });
   };
-
-  #syncProductLink() {
-    const selectedProductUrl = this.querySelector('.view-product-title a')?.getAttribute('href');
-    const link = this.querySelector('.lv-quick-shop__product-link');
-    if (selectedProductUrl && link instanceof HTMLAnchorElement) link.href = selectedProductUrl;
-  }
 
   #handleDialogClose = () => {
     this.#productRequest = null;

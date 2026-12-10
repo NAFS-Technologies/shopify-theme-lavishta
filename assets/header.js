@@ -54,15 +54,7 @@ class HeaderComponent extends Component {
    * @type {number}
    */
   #lastScrollTop = 0;
-  #lvScrollState = null;
-  #lvNav = null;
-  #lvNavObserver = null;
-  #lvHeaderListeners = null;
-  #lvHeaderLead = 0;
-  #lvDensity = 0;
-  #lvReveal = 1;
-  #lvMotionTime = 0;
-  #lvReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  #lvScrollState = { direction: 'none', anchor: 0 };
 
   /**
    * A timeout to allow for hiding animation, when sticky behavior is 'scroll-up'
@@ -177,10 +169,9 @@ class HeaderComponent extends Component {
   #handleBreakpointChange = () => {
     const stickyMode = this.getAttribute('sticky');
     if (!stickyMode) return;
-    this.#lvScrollState = null;
+    this.#lvScrollState = { direction: 'none', anchor: getScrollTop() };
     this.dataset.scrollDirection = 'none';
     this.parentElement?.style.removeProperty('--lv-expanded-header-height');
-    if (this.#lvNav) this.#measureAdaptiveHeader();
 
     // Rebind scroll listener
     if (this.#scrollContainer) {
@@ -198,13 +189,13 @@ class HeaderComponent extends Component {
   #handleWindowScroll = () => {
     if (this.#scrollRafId !== null) return;
 
-    this.#scrollRafId = requestAnimationFrame((time) => {
+    this.#scrollRafId = requestAnimationFrame(() => {
       this.#scrollRafId = null;
-      this.#updateScrollState(time);
+      this.#updateScrollState();
     });
   };
 
-  #updateScrollState = (time) => {
+  #updateScrollState = () => {
     const stickyMode = this.getAttribute('sticky');
     if (!this.#offscreen && stickyMode !== 'always') return;
 
@@ -212,8 +203,20 @@ class HeaderComponent extends Component {
     if (stickyMode === 'always') {
       if (this.#hasTransparentNavigation) this.#syncTransparentStickyState(scrollTop);
 
-      if (this.#lvNav) {
-        this.#updateAdaptiveHeader(scrollTop, time);
+      if (this.dataset.lvCompactEnabled === 'true') {
+        const { direction } = this.#lvScrollState;
+        this.#lvScrollState = compactHeaderState(this.#lvScrollState, scrollTop);
+        if (this.#lvScrollState.direction !== direction) {
+          if (!this.hasAttribute('transparent') && this.#lvScrollState.direction === 'down') {
+            const section = this.parentElement;
+            if (section) {
+              // Scroll can reverse while the optional row is still expanding.
+              const reserved = Number.parseFloat(section.style.getPropertyValue('--lv-expanded-header-height')) || 0;
+              section.style.setProperty('--lv-expanded-header-height', `${Math.max(this.offsetHeight, reserved)}px`);
+            }
+          }
+          this.dataset.scrollDirection = this.#lvScrollState.direction;
+        }
         this.#lastScrollTop = scrollTop;
         return;
       }
@@ -264,72 +267,8 @@ class HeaderComponent extends Component {
     this.#lastScrollTop = scrollTop;
   };
 
-  #measureAdaptiveHeader() {
-    const section = this.parentElement;
-    if (!section || !this.#lvNav) return;
-    this.#lvHeaderLead = 0;
-    for (let preceding = section.previousElementSibling; preceding; preceding = preceding.previousElementSibling) {
-      this.#lvHeaderLead += preceding.offsetHeight;
-    }
-    this.style.setProperty('--lv-nav-expanded-height', `${this.#lvNav.offsetHeight}px`);
-    if (!this.hasAttribute('transparent')) {
-      const expandedHeight = this.offsetHeight + 12 * this.#lvDensity +
-        this.#lvNav.offsetHeight * (1 - this.#lvReveal);
-      section.style.setProperty('--lv-expanded-header-height', `${Math.ceil(expandedHeight)}px`);
-    }
-    this.#handleWindowScroll();
-  }
-
-  #updateAdaptiveHeader(scrollTop, time) {
-    const navigationFocused = this.#lvNav.contains(document.activeElement);
-    const keyboardInHeader = this.contains(document.activeElement) && document.activeElement?.matches(':focus-visible');
-    const menuOpen = this.#lvNav.querySelector('.lv-nav-disclosure[open]');
-    const overlayOpen = Boolean(document.querySelector('dialog[open], .lv-search-inline [data-search-open], #filters-drawer[open]'));
-    const browsing = !overlayOpen && (navigationFocused || keyboardInHeader || Boolean(menuOpen));
-    const locked = overlayOpen || browsing;
-    const next = compactHeaderState(this.#lvScrollState, scrollTop, this.#lvHeaderLead, locked);
-    if (locked) {
-      next.density = this.#lvDensity;
-      next.reveal = browsing ? 1 : this.#lvReveal;
-    }
-    this.#lvScrollState = next;
-    this.dataset.scrollDirection = next.direction;
-
-    const elapsed = this.#lvMotionTime ? Math.min(50, time - this.#lvMotionTime) : 16;
-    const blend = 1 - Math.exp(-elapsed / 40);
-    const approach = (current, target) => locked || this.#lvReducedMotion.matches || Math.abs(target - current) < .01
-      ? target
-      : current + (target - current) * blend;
-    this.#lvDensity = approach(this.#lvDensity, next.density);
-    this.#lvReveal = approach(this.#lvReveal, next.reveal);
-    this.style.setProperty('--lv-header-density', this.#lvDensity.toFixed(4));
-    this.style.setProperty('--lv-nav-reveal', this.#lvReveal.toFixed(4));
-    this.#lvNav.inert = this.#lvReveal < 1;
-    this.#lvNav.toggleAttribute('data-lv-nav-folding', this.#lvNav.inert);
-
-    const moving = this.#lvDensity !== next.density || this.#lvReveal !== next.reveal;
-    this.#lvMotionTime = moving ? time : 0;
-    if (moving) this.#handleWindowScroll();
-  }
-
-  #connectAdaptiveHeader() {
-    if (!this.matches('[data-lv-navigation][data-lv-compact-enabled="true"][sticky="always"]') || window.Shopify?.designMode) return;
-    this.#lvNav = this.querySelector('.header__row--top .lv-desktop-navigation:has(.lv-department-nav)');
-    if (!this.#lvNav) return;
-    this.toggleAttribute('data-lv-adaptive-header', true);
-    this.#lvNavObserver = new ResizeObserver(() => this.#measureAdaptiveHeader());
-    this.#lvNavObserver.observe(this.#lvNav);
-    this.#lvHeaderListeners = new AbortController();
-    const { signal } = this.#lvHeaderListeners;
-    for (const type of ['focusin', 'focusout', 'toggle', 'close']) {
-      document.addEventListener(type, this.#handleWindowScroll, { capture: true, signal });
-    }
-    this.#measureAdaptiveHeader();
-  }
-
   connectedCallback() {
     super.connectedCallback();
-    this.#connectAdaptiveHeader();
     this.#resizeObserver.observe(this);
     this.addEventListener('overflowMinimum', this.#handleOverflowMinimum);
 
@@ -348,21 +287,6 @@ class HeaderComponent extends Component {
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    this.#lvHeaderListeners?.abort();
-    this.#lvNavObserver?.disconnect();
-    if (this.#lvNav) {
-      this.#lvNav.inert = false;
-      this.#lvNav.removeAttribute('data-lv-nav-folding');
-      this.#lvNav = null;
-    }
-    this.#lvScrollState = null;
-    this.#lvDensity = 0;
-    this.#lvReveal = 1;
-    this.removeAttribute('data-lv-adaptive-header');
-    this.style.removeProperty('--lv-header-density');
-    this.style.removeProperty('--lv-nav-reveal');
-    this.style.removeProperty('--lv-nav-expanded-height');
-    this.parentElement?.style.removeProperty('--lv-expanded-header-height');
     this.#resizeObserver.disconnect();
     this.#intersectionObserver?.disconnect();
     this.removeEventListener('overflowMinimum', this.#handleOverflowMinimum);

@@ -42,7 +42,6 @@ class CartIcon extends Component {
     super.connectedCallback();
 
     document.addEventListener(StandardEvents.cartLinesUpdate, this.onCartUpdate);
-    document.addEventListener('reeltap:cart-updated', this.#onReelTapCartUpdate);
     window.addEventListener('pageshow', this.onPageShow);
     this.ensureCartBubbleIsCorrect();
 
@@ -56,7 +55,6 @@ class CartIcon extends Component {
     super.disconnectedCallback();
 
     document.removeEventListener(StandardEvents.cartLinesUpdate, this.onCartUpdate);
-    document.removeEventListener('reeltap:cart-updated', this.#onReelTapCartUpdate);
     window.removeEventListener('pageshow', this.onPageShow);
     this.#historyCartController?.abort();
     this.#historyCartController = null;
@@ -80,26 +78,16 @@ class CartIcon extends Component {
     event.promise
       ?.then(({ cart, detail }) => {
         const itemCount = cart?.totalQuantity ?? (detail?.didError ? undefined : detail?.itemCount);
-        this.#applyCartCount(itemCount, event.action === 'add' && !detail?.didError && !detail?.cartFeedbackShown);
+        if (!this.isConnected || !Number.isInteger(itemCount) || itemCount < 0) return;
+
+        this.#cartRenderRevision += 1;
+        this.#historyCartController?.abort();
+        this.renderCartBubble(itemCount, event.action === 'add' && !detail?.didError && !detail?.cartFeedbackShown);
       })
       .catch((error) => {
         if (error?.name !== 'AbortError') console.warn('[cart-icon] Event promise rejected:', error);
       });
   };
-
-  /** @param {Event} event */
-  #onReelTapCartUpdate = (event) => {
-    if (event instanceof CustomEvent) this.#applyCartCount(event.detail?.cart?.item_count, false);
-  };
-
-  /** @param {number | undefined} itemCount @param {boolean} animate */
-  #applyCartCount(itemCount, animate) {
-    if (!this.isConnected || itemCount === undefined || !Number.isInteger(itemCount) || itemCount < 0) return;
-
-    this.#cartRenderRevision += 1;
-    this.#historyCartController?.abort();
-    this.renderCartBubble(itemCount, animate);
-  }
 
   /**
    * Renders the cart bubble.

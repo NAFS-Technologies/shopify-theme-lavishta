@@ -24,31 +24,14 @@ let quickController;
 let quickRevision = 0;
 const enabled = (kind) => config[kind] !== 'false';
 
-function announce(message, { cart = false } = {}) {
+function announce(message) {
   const notice = document.querySelector('[data-lv-notice]');
   if (!notice) return;
-  const status = notice.querySelector('[role="status"]') || notice;
-  const viewCart = notice.querySelector('[data-lv-notice-cart]');
   clearTimeout(noticeTimer);
-  status.textContent = message;
-  if (viewCart) viewCart.hidden = !cart;
+  notice.textContent = message;
   notice.dataset.visible = 'true';
-
-  const hideAfterDelay = () => {
-    noticeTimer = setTimeout(() => {
-      if (!notice.matches(':hover, :focus-within')) delete notice.dataset.visible;
-      else hideAfterDelay();
-    }, 6000);
-  };
-  hideAfterDelay();
+  noticeTimer = setTimeout(() => { delete notice.dataset.visible; }, 6000);
 }
-
-document.addEventListener('lv:cart-notice', ({ detail }) => {
-  const message = detail.unconfirmed
-    ? copy('Check your cart before trying again.', 'আবার চেষ্টা করার আগে কার্ট দেখুন।')
-    : detail.message || config.copyAdded || 'Added to cart.';
-  announce(message, { cart: detail.cart });
-});
 
 function refreshControls(scope = document) {
   for (const [kind, attribute] of [['wishlist', 'data-lv-save'], ['compare', 'data-lv-compare']]) {
@@ -523,11 +506,6 @@ function closeCommerceDialogs() {
 
 /** One mutation only. A failed response is never retried automatically. */
 async function addItems(items, source) {
-  const confirm = () => {
-    closeCommerceDialogs();
-    announce(config.copyAdded || 'Added to cart.', { cart: true });
-  };
-
   if (window.Shopify?.actions?.updateCart) {
     const result = await window.Shopify.actions.updateCart({
       lines: items.map((item) => ({
@@ -537,7 +515,6 @@ async function addItems(items, source) {
       })),
     }, { event: { context: 'product', detail: { source: 'lavishta-commerce' } } });
     if (result.userErrors?.length) throw new Error(result.userErrors.map((error) => error.message).join(' '));
-    confirm();
   } else {
     // Use the same standard events and section response contract as Horizon's product form.
     const { CartLinesUpdateEvent, CartErrorEvent } = await import('@shopify/events');
@@ -547,30 +524,39 @@ async function addItems(items, source) {
     source.dispatchEvent(new CartLinesUpdateEvent({
       action: 'add', context: 'product', lines: items.map((item) => ({ merchandiseId: String(item.id), quantity: item.quantity })), promise: deferred.promise,
     }));
-    let result;
+    let mutationSucceeded = false;
     try {
       const response = await fetch(config.add || `${root}cart/add.js`, {
         method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ items, sections: sectionIds, sections_url: location.pathname }),
       });
-      result = await response.json();
+      const result = await response.json();
       if (!response.ok || result.status) throw new Error(result.description || result.message || copy("This item could not be added to your bag.","পণ্যটি ব্যাগে যোগ করা যায়নি।"));
+      mutationSucceeded = true;
+      const cartResponse = await fetch(`${root}cart.js`, { credentials: 'same-origin', cache: 'no-store' });
+      if (!cartResponse.ok) throw new Error(copy("Your bag needs to refresh.","ব্যাগটি রিফ্রেশ করতে হবে।"));
+      const cart = await cartResponse.json();
+      deferred.resolve({ cart: CartLinesUpdateEvent.createCartFromAjaxResponse(cart), detail: { items: cart.items, sections: result.sections, source: 'lavishta-commerce', didError: false } });
     } catch (error) {
       deferred.reject(error);
+      if (mutationSucceeded) {
+        // An add succeeded but the subsequent refresh failed. Navigate; never offer a duplicate retry.
+        location.assign(config.cart || `${root}cart`);
+        return;
+      }
       source.dispatchEvent(new CartErrorEvent({ error: error.message || copy("Could not update your bag.","ব্যাগ আপডেট করা যায়নি।"), code: 'INVALID' }));
       throw error;
     }
-
-    confirm();
-    const cart = await fetch(`${root}cart.js`, { credentials: 'same-origin', cache: 'no-store' })
-      .then((response) => response.ok ? response.json() : null)
-      .catch(() => null);
-
-    deferred.resolve({
-      cart: cart ? CartLinesUpdateEvent.createCartFromAjaxResponse(cart) : null,
-      detail: { items: cart?.items, sections: result.sections, source: 'lavishta-commerce', didError: false, cartFeedbackShown: true },
-    });
   }
+  closeCommerceDialogs();
+  announce((config.copyAdded || 'Added to your bag.'));
+  // Cart presentation errors do not turn a successful add into a failed add.
+  try {
+    if (location.pathname === new URL(config.cart || `${root}cart`,location.origin).pathname) return;
+    if (window.Shopify?.actions?.openCart) await window.Shopify.actions.openCart();
+    else if (document.querySelector('theme-drawer#cart-drawer')?.open) document.querySelector('theme-drawer#cart-drawer').open();
+    else location.assign(config.cart || `${root}cart`);
+  } catch { location.assign(config.cart || `${root}cart`); }
 }
 
 // Restore only eligible, server-confirmed removals. No timer or automatic
@@ -636,11 +622,6 @@ async function openQuickView(trigger, dialog) {
     if (revision !== quickRevision || !dialog.open) return;
     const content = fragment.querySelector('template[data-lv-quick-content]');
     if (!content) throw new Error(copy("Preview unavailable.","প্রিভিউ পাওয়া যাচ্ছে না।"));
-    const quickOptions = content.content.querySelector('lv-quick-options');
-    if (quickOptions instanceof HTMLElement) {
-      await import(quickOptions.dataset.module || './lavishta-quick-options.js').then(module => module.prepareQuickOptions(quickOptions.dataset.stylesheet)).catch(() => {});
-      if (revision !== quickRevision || !dialog.open) return;
-    }
     body.replaceChildren(uniqueClone(content.content));
     status.textContent = '';
     body.scrollTop = 0;
@@ -663,11 +644,7 @@ function syncQuickVariant(scope, initial = false) {
   quantity.step = option.dataset.step || '1';
   if (option.dataset.max) quantity.max = option.dataset.max;
   else quantity.removeAttribute('max');
-  if (initial || !quantity.value || !quantity.validity.valid) quantity.value = quantity.min;
-  if (!initial) {
-    const error = scope.querySelector('[data-lv-form-error]');
-    if (error) error.hidden = true;
-  }
+  quantity.value = quantity.min;
   const price = scope.querySelector('[data-lv-quick-price]');
   if (price) price.textContent = option.dataset.price;
   const original = scope.querySelector('[data-lv-quick-original]');
@@ -780,15 +757,11 @@ document.addEventListener('submit', async (event) => {
   const button = form.querySelector('[type="submit"]');
   const error = form.querySelector('[data-lv-form-error]');
   const originalText = button?.textContent;
-  const data = new FormData(form);
-  const quickControls = form.closest('#lv-quick-view-dialog')
-    ? form.querySelectorAll(':is([data-lv-quick-variant], [data-lv-quick-choice], [data-lv-picker-toggle], [data-lv-picker-search], [data-lv-picker-choice], input[name="quantity"]):enabled')
-    : [];
   form.setAttribute('aria-busy', 'true');
-  quickControls.forEach(control => { control.disabled = true; });
   if (button) { button.disabled = true; button.textContent = (config.copyAdding || 'Adding…'); }
   if (error) error.hidden = true;
   try {
+    const data = new FormData(form);
     const id = String(data.get('id') || '');
     const quantity = Number(data.get('quantity') || 1);
     if (!/^\d+$/.test(id) || !Number.isSafeInteger(quantity) || quantity < 1) throw new Error(copy("Choose a product option before adding to bag.","ব্যাগে যোগ করার আগে পণ্যের অপশন বেছে নিন।"));
@@ -805,7 +778,6 @@ document.addEventListener('submit', async (event) => {
     announce(message);
   } finally {
     form.removeAttribute('aria-busy');
-    quickControls.forEach(control => { control.disabled = false; });
     if (button) { button.disabled = false; button.textContent = originalText; }
   }
 });

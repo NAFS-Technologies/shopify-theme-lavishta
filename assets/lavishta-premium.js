@@ -77,7 +77,7 @@ if (document.querySelector('lv-search-history')) {
 // Native swipe rails remain scrollable; controls are optional enhancements for mouse/keyboard users.
 const enhancedRails = new Map();
 const railViewport = window.matchMedia('(min-width: 750px)');
-const railSelector = '.lv-product-rail:not([data-lv-home-rail]),.lv-brands__rail:not(.lv-v6-brand-grid),.lv-categories__rail,.lv-video-rail';
+const railSelector = '.lv-product-rail,.lv-brands__rail:not(.lv-v6-brand-grid),.lv-categories__rail,.lv-video-rail';
 function releaseRail(rail) {
   const entry=enhancedRails.get(rail);
   if (!entry) return;
@@ -125,10 +125,7 @@ function enhanceRails(root = document) {
   });
 }
 enhanceRails();
-railViewport.addEventListener('change', () => {
-  if (railViewport.matches) enhanceRails();
-  else for (const rail of enhancedRails.keys()) releaseRail(rail);
-});
+railViewport.addEventListener('change',()=>{if(railViewport.matches)enhanceRails();else for(const rail of enhancedRails.keys())releaseRail(rail);});
 document.addEventListener('shopify:section:load',e=>enhanceRails(e.target));
 document.addEventListener('lv:tab-change',e=>enhanceRails(e.target));
 

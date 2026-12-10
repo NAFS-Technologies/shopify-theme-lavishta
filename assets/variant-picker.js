@@ -47,13 +47,6 @@ export default class VariantPicker extends Component {
 
     this.addEventListener('change', this.variantChanged.bind(this));
     this.#resizeObserver.observe(this);
-
-    const enhancedPicker = this.querySelector('lv-quick-options[data-module]');
-    if (enhancedPicker instanceof HTMLElement && !enhancedPicker.matches(':defined')) {
-      import(enhancedPicker.dataset.module)
-        .then(({ prepareQuickOptions }) => prepareQuickOptions(enhancedPicker.dataset.stylesheet))
-        .catch(() => {}); // The native select remains available.
-    }
   }
 
   disconnectedCallback() {
