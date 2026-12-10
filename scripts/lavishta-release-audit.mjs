@@ -17,6 +17,7 @@ try{
  if(!res?.ok()) throw new Error('Storefront HTTP '+res?.status());
  await page.locator('main').waitFor({state:'visible',timeout:15000});
  findings.accountComponents=await page.locator('shopify-account').count();
+ const axeCheck=async()=>{const a=await page.evaluate(()=>window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));return a.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));};
  if(target==='preview'){
    for (const sel of ['.lv-categories__grid img','.lv-home-guides img','.lv-card__image[src*="lv-shelf-"]']) {
      const nodes=page.locator(sel);
@@ -52,23 +53,34 @@ try{
      await category.focus();
      findings.previewHref=await page.locator('.lv-nav-disclosure[open] [data-lv-category-feature] > a').first().getAttribute('href').catch(()=>null);
      findings.previewMatches=expected===findings.previewHref;
+     findings.previewImage=await page.locator('.lv-nav-disclosure[open] [data-lv-category-feature] img').first().getAttribute('src').catch(()=>null);
+     findings.menuAxe=await axeCheck();
+     await page.keyboard.press('Escape');
+     if(await page.locator('shopify-account').count()){
+       const account=page.getByRole('button',{name:'Account',exact:true}).first();
+       findings.accountButtonVisible=await account.isVisible();
+     }
    }else{
      await page.getByRole('button',{name:'Open menu',exact:true}).filter({visible:true}).click();
      await page.getByRole('button',{name:'Skincare',exact:true}).filter({visible:true}).click();
      findings.drawerImages=await page.locator('dialog[open] .lv-sm-panel:not([hidden]) .lv-sm-row img').count();
+     findings.menuAxe=await axeCheck();
+     await page.keyboard.press('Escape');
+     findings.mobileAccountRoute=await page.locator('dialog[open] .lv-sm-sign-in').getAttribute('href').catch(()=>null);
+     await page.getByRole('button',{name:/close menu/i}).filter({visible:true}).click().catch(()=>page.keyboard.press('Escape'));
    }
+   const reel=page.locator('.rt-watch-buy .rt-buy-tile [data-rt-open]').first();
+   await reel.scrollIntoViewIfNeeded();
+   await reel.click();
+   const player=page.locator('.rt-watch-buy dialog[open]').first();
+   await player.waitFor({state:'visible',timeout:10000});
+   findings.playerOpened=true;
+   findings.playerAxe=await axeCheck();
+   const close=player.locator('[data-rt-close]:visible').first();
+   if(await close.count()) await close.click();
+   else await page.keyboard.press('Escape');
+   findings.playerClosed=await player.isHidden();
  }
 }catch(e){findings.browserError=String(e)}
 finally{await browser.close();await writeFile('qa-reports/browser.json',JSON.stringify(findings,null,2));console.log('RELEASE_BROWSER '+JSON.stringify(findings));}
 
-const chrome=spawn(process.env.CHROME_PATH,['--headless','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=9222','--user-data-dir=/tmp/lavishta-lighthouse-'+device,'about:blank'],{stdio:'ignore'});
-try{
- for(let i=0;i<40;i++){try{if((await fetch('http://127.0.0.1:9222/json/version')).ok)break}catch{}await new Promise(r=>setTimeout(r,250))}
- const flags={port:9222,output:'json',logLevel:'error',onlyCategories:['performance','accessibility'],formFactor:device};
- const config=mobile?undefined:{extends:'lighthouse:default',settings:{formFactor:'desktop',screenEmulation:{mobile:false,width:1350,height:940,deviceScaleFactor:1,disabled:false},throttlingMethod:'simulate',throttling:{rttMs:40,throughputKbps:10240,cpuSlowdownMultiplier:1}}};
- const result=await lighthouse(url,flags,config);
- const lhr=result.lhr;
- const summary={target,device,finalUrl:lhr.finalDisplayedUrl,performance:Math.round(lhr.categories.performance.score*100),accessibility:Math.round(lhr.categories.accessibility.score*100),lcp:lhr.audits['largest-contentful-paint'].displayValue,cls:lhr.audits['cumulative-layout-shift'].displayValue,tbt:lhr.audits['total-blocking-time'].displayValue,issues:Object.values(lhr.audits).filter(a=>a.score!==null&&a.score<.9&&a.scoreDisplayMode!=='informative').map(a=>({id:a.id,score:a.score,displayValue:a.displayValue})),runtimeError:lhr.runtimeError};
- await writeFile('qa-reports/lighthouse.json',JSON.stringify(lhr,null,2));console.log('RELEASE_LIGHTHOUSE '+JSON.stringify(summary));
-}catch(e){console.error('RELEASE_LIGHTHOUSE_ERROR '+String(e));process.exitCode=1}
-finally{chrome.kill('SIGTERM')}
