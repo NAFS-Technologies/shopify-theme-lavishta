@@ -1,74 +1,4 @@
-{% liquid
-  assign study = product.metafields.lavishta.consumer_study.value
-  assign heading = study.title.value
-  if section.settings.product == blank or section.settings.product.id == product.id
-    assign heading = section.settings.heading | default: heading
-  endif
-  if heading == blank
-    assign heading = 'Consumer study results'
-    if request.locale.iso_code == 'bn'
-      assign heading = 'ভোক্তা গবেষণার ফলাফল'
-    endif
-  endif
-  assign source = study.source.value
-  assign source_url = study.source_url.value
-  assign methodology = study.methodology.value
-  assign photo = study.image.value | default: product.featured_image
-  assign results = study.results.value
-  assign manual = false
-  if section.settings.product.id == product.id and section.settings.source != blank and section.settings.methodology != blank and section.blocks.size > 0
-    assign manual = true
-    assign source = section.settings.source
-    assign source_url = section.settings.source_url
-    assign methodology = section.settings.methodology
-    assign photo = section.settings.image | default: product.featured_image
-    assign results = section.blocks
-  endif
-%}
-
-{% capture entries %}
-  {% if source != blank and methodology != blank %}
-    {% for result in results limit: 6 %}
-      {% if manual %}
-        {% assign statement = result.settings.statement %}
-        {% assign percent = result.settings.percent %}
-      {% else %}
-        {% assign statement = result.statement.value %}
-        {% assign percent = result.percent.value %}
-      {% endif %}
-      {% if statement != blank and percent != nil and percent >= 0 and percent <= 100 %}
-        <li class="lv-product-study__result" {% if manual %}{{ result.shopify_attributes }}{% endif %}>
-          <strong>{{ percent }}%</strong>
-          <p>{{ statement | escape }}</p>
-        </li>
-      {% endif %}
-    {% endfor %}
-  {% endif %}
-{% endcapture %}
-{% assign entries = entries | strip %}
-
-{% if entries != blank %}
-  <section class="lv-product-study" aria-labelledby="ProductStudy-{{ section.id }}">
-    {% if photo != blank %}
-      <div class="lv-product-study__photo">
-        {{ photo | image_url: width: 1100 | image_tag: widths: '360, 540, 720, 880, 1100', sizes: '(min-width: 1000px) 39vw, (min-width: 750px) 40vw, 100vw', loading: 'lazy', alt: '' }}
-      </div>
-    {% endif %}
-    <div class="lv-product-study__report">
-      <h2 id="ProductStudy-{{ section.id }}">{{ heading | escape }}</h2>
-      <ul class="lv-product-study__results list-unstyled" role="list">{{ entries }}</ul>
-      <p class="lv-product-study__source">
-        {% if source_url != blank %}<a href="{{ source_url | escape }}">{{ source | escape }}</a>{% else %}{{ source | escape }}{% endif %}
-      </p>
-      <p class="lv-product-study__method">{{ methodology | escape | newline_to_br }}</p>
-    </div>
-  </section>
-{% elsif request.design_mode %}
-  <p class="lv-editor-note">Add product-specific study outcomes, their source, and study details such as the sample and duration.</p>
-  {% for block in section.blocks %}<div class="lv-editor-note" {{ block.shopify_attributes }}>{{ block.settings.statement | default: 'Study result' | escape }}</div>{% endfor %}
-{% endif %}
-
-{% stylesheet %}
+{% style %}
   .lv-product-study {
     inline-size: var(--lv-pdp-stage-width, calc(100% - 32px));
     max-inline-size: 1340px;
@@ -142,7 +72,78 @@
       grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
     }
   }
-{% endstylesheet %}
+{% endstyle %}
+{% liquid
+  assign study = product.metafields.lavishta.consumer_study.value
+  assign heading = study.title.value
+  if section.settings.product == blank or section.settings.product.id == product.id
+    assign heading = section.settings.heading | default: heading
+  endif
+  if heading == blank
+    assign heading = 'Consumer study results'
+    if request.locale.iso_code == 'bn'
+      assign heading = 'ভোক্তা গবেষণার ফলাফল'
+    endif
+  endif
+  assign source = study.source.value
+  assign source_url = study.source_url.value
+  assign methodology = study.methodology.value
+  assign photo = study.image.value | default: product.featured_image
+  assign results = study.results.value
+  assign manual = false
+  if section.settings.product.id == product.id and section.settings.source != blank and section.settings.methodology != blank and section.blocks.size > 0
+    assign manual = true
+    assign source = section.settings.source
+    assign source_url = section.settings.source_url
+    assign methodology = section.settings.methodology
+    assign photo = section.settings.image | default: product.featured_image
+    assign results = section.blocks
+  endif
+%}
+
+{% capture entries %}
+  {% if source != blank and methodology != blank %}
+    {% for result in results limit: 6 %}
+      {% if manual %}
+        {% assign statement = result.settings.statement %}
+        {% assign percent = result.settings.percent %}
+      {% else %}
+        {% assign statement = result.statement.value %}
+        {% assign percent = result.percent.value %}
+      {% endif %}
+      {% if statement != blank and percent != nil and percent >= 0 and percent <= 100 %}
+        <li class="lv-product-study__result" {% if manual %}{{ result.shopify_attributes }}{% endif %}>
+          <strong>{{ percent }}%</strong>
+          <p>{{ statement | escape }}</p>
+        </li>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+{% endcapture %}
+{% assign entries = entries | strip %}
+
+{% if entries != blank %}
+  <section class="lv-product-study" aria-labelledby="ProductStudy-{{ section.id }}">
+    {% if photo != blank %}
+      <div class="lv-product-study__photo">
+        {{ photo | image_url: width: 1100 | image_tag: widths: '360, 540, 720, 880, 1100', sizes: '(min-width: 1000px) 39vw, (min-width: 750px) 40vw, 100vw', loading: 'lazy', alt: '' }}
+      </div>
+    {% endif %}
+    <div class="lv-product-study__report">
+      <h2 id="ProductStudy-{{ section.id }}">{{ heading | escape }}</h2>
+      <ul class="lv-product-study__results list-unstyled" role="list">{{ entries }}</ul>
+      <p class="lv-product-study__source">
+        {% if source_url != blank %}<a href="{{ source_url | escape }}">{{ source | escape }}</a>{% else %}{{ source | escape }}{% endif %}
+      </p>
+      <p class="lv-product-study__method">{{ methodology | escape | newline_to_br }}</p>
+    </div>
+  </section>
+{% elsif request.design_mode %}
+  <p class="lv-editor-note">Add product-specific study outcomes, their source, and study details such as the sample and duration.</p>
+  {% for block in section.blocks %}<div class="lv-editor-note" {{ block.shopify_attributes }}>{{ block.settings.statement | default: 'Study result' | escape }}</div>{% endfor %}
+{% endif %}
+
+
 
 {% schema %}
 {

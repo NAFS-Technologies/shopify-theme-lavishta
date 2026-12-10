@@ -1,61 +1,4 @@
-<section class="lv-section lv-about lv-page-about" aria-labelledby="AboutTitle-{{ section.id }}">
-  <div class="lv-container">
-    <div class="lv-page-about-hero{% if section.settings.image != blank %} lv-page-about-hero--image{% endif %}">
-      <header class="lv-support-masthead">
-        {% if section.settings.eyebrow != blank %}<p class="lv-support-overline">{{ section.settings.eyebrow | escape }}</p>{% endif %}
-        <h1 class="lv-heading" id="AboutTitle-{{ section.id }}">{{ section.settings.heading | default: page.title | escape }}</h1>
-        {% if section.settings.story != blank %}<div class="lv-about__story rte">{{ section.settings.story }}</div>{% endif %}
-      </header>
-      {% if section.settings.image != blank %}
-        <div class="lv-page-about-image">
-          {{ section.settings.image | image_url: width: 1440 | image_tag: widths: '360, 540, 720, 960, 1200, 1440', sizes: '(min-width: 1440px) 720px, (min-width: 900px) 50vw, calc(100vw - 32px)', loading: 'eager' }}
-        </div>
-      {% endif %}
-    </div>
-
-    {% if page.content != blank %}
-      <div class="lv-about__extra rte">{{ page.content }}</div>
-    {% endif %}
-
-    {% if section.blocks.size > 0 %}
-      <div class="lv-page-about-paths">
-        {% for block in section.blocks %}
-          <div class="lv-about__path" {{ block.shopify_attributes }}>
-            {% if block.settings.heading != blank %}<h2>{{ block.settings.heading | escape }}</h2>{% endif %}
-            {% if block.settings.text != blank %}<p>{{ block.settings.text | escape }}</p>{% endif %}
-            {% if block.settings.label != blank and block.settings.link != blank %}
-              <a class="lv-text-link" href="{{ block.settings.link | escape }}">{{ block.settings.label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
-            {% endif %}
-          </div>
-        {% endfor %}
-      </div>
-    {% endif %}
-
-    {% if section.settings.commitment_text != blank %}
-      <div class="lv-page-about-commitment">
-        <div>
-          {% if section.settings.commitment_heading != blank %}<h2>{{ section.settings.commitment_heading | escape }}</h2>{% endif %}
-          <div class="rte">{{ section.settings.commitment_text }}</div>
-        </div>
-        {% if section.settings.commitment_link != blank and section.settings.commitment_label != blank %}
-          <a class="lv-button lv-button--secondary" href="{{ section.settings.commitment_link | escape }}">{{ section.settings.commitment_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
-        {% endif %}
-      </div>
-    {% endif %}
-
-    {% if settings.lv_store_page != blank %}
-      <a class="lv-page-about-visit" href="{{ settings.lv_store_page.url }}">
-        {% render 'lv-icon', name: 'pin' %}
-        <div>
-          <h2>{{ 'lavishta.navigation.visit' | t }}</h2>
-          <p>{% if request.locale.iso_code == 'bn' %}এক্সপেরিয়েন্স জোন সম্পর্কে জানুন।{% else %}Explore our Experience Zone.{% endif %}</p>
-        </div>
-        {% render 'lv-icon', name: 'arrow' %}
-      </a>
-    {% endif %}
-  </div>
-</section>
-{% stylesheet %}
+{% style %}
 /* Brand story */
 body.lv-purevea .lv-page-about .lv-page-about-hero {
   display: grid;
@@ -161,7 +104,65 @@ body.lv-purevea .lv-page-about .lv-page-about-visit {
   padding: clamp(18px, 3.4vw, 40px);
   background: var(--lv-purevea-wash);
 }
-{% endstylesheet %}
+{% endstyle %}
+<section class="lv-section lv-about lv-page-about" aria-labelledby="AboutTitle-{{ section.id }}">
+  <div class="lv-container">
+    <div class="lv-page-about-hero{% if section.settings.image != blank %} lv-page-about-hero--image{% endif %}">
+      <header class="lv-support-masthead">
+        {% if section.settings.eyebrow != blank %}<p class="lv-support-overline">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+        <h1 class="lv-heading" id="AboutTitle-{{ section.id }}">{{ section.settings.heading | default: page.title | escape }}</h1>
+        {% if section.settings.story != blank %}<div class="lv-about__story rte">{{ section.settings.story }}</div>{% endif %}
+      </header>
+      {% if section.settings.image != blank %}
+        <div class="lv-page-about-image">
+          {{ section.settings.image | image_url: width: 1440 | image_tag: widths: '360, 540, 720, 960, 1200, 1440', sizes: '(min-width: 1440px) 720px, (min-width: 900px) 50vw, calc(100vw - 32px)', loading: 'eager' }}
+        </div>
+      {% endif %}
+    </div>
+
+    {% if page.content != blank %}
+      <div class="lv-about__extra rte">{{ page.content }}</div>
+    {% endif %}
+
+    {% if section.blocks.size > 0 %}
+      <div class="lv-page-about-paths">
+        {% for block in section.blocks %}
+          <div class="lv-about__path" {{ block.shopify_attributes }}>
+            {% if block.settings.heading != blank %}<h2>{{ block.settings.heading | escape }}</h2>{% endif %}
+            {% if block.settings.text != blank %}<p>{{ block.settings.text | escape }}</p>{% endif %}
+            {% if block.settings.label != blank and block.settings.link != blank %}
+              <a class="lv-text-link" href="{{ block.settings.link | escape }}">{{ block.settings.label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if section.settings.commitment_text != blank %}
+      <div class="lv-page-about-commitment">
+        <div>
+          {% if section.settings.commitment_heading != blank %}<h2>{{ section.settings.commitment_heading | escape }}</h2>{% endif %}
+          <div class="rte">{{ section.settings.commitment_text }}</div>
+        </div>
+        {% if section.settings.commitment_link != blank and section.settings.commitment_label != blank %}
+          <a class="lv-button lv-button--secondary" href="{{ section.settings.commitment_link | escape }}">{{ section.settings.commitment_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if settings.lv_store_page != blank %}
+      <a class="lv-page-about-visit" href="{{ settings.lv_store_page.url }}">
+        {% render 'lv-icon', name: 'pin' %}
+        <div>
+          <h2>{{ 'lavishta.navigation.visit' | t }}</h2>
+          <p>{% if request.locale.iso_code == 'bn' %}এক্সপেরিয়েন্স জোন সম্পর্কে জানুন।{% else %}Explore our Experience Zone.{% endif %}</p>
+        </div>
+        {% render 'lv-icon', name: 'arrow' %}
+      </a>
+    {% endif %}
+  </div>
+</section>
+
 
 {% schema %}
 {

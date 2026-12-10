@@ -1,57 +1,4 @@
-{%- liquid
-  assign heading_id = 'LvHomeDestinationsTitle-' | append: section.id
-  assign rendered_cards = 0
--%}
-
-{%- capture cards -%}
-  {%- for block in section.blocks -%}
-    {%- assign title = block.settings.title | strip -%}
-    {%- assign image = block.settings.image -%}
-    {%- if title != blank and block.settings.link != blank -%}
-      {%- assign rendered_cards = rendered_cards | plus: 1 -%}
-      <li class="lv-home-destinations__item" {{ block.shopify_attributes }}>
-        <a class="lv-home-destinations__card{% if image == blank %} lv-home-destinations__card--text{% endif %}" href="{{ block.settings.link | escape }}">
-          {%- if image != blank -%}
-            <div class="lv-home-destinations__media">
-              {{ image | image_url: width: 1500 | image_tag: widths: '240, 320, 480, 640, 960, 1280, 1500', sizes: '(min-width: 990px) 33vw, (min-width: 750px) 32vw, 66vw', loading: 'lazy', alt: '' }}
-            </div>
-          {%- endif -%}
-          <div class="lv-home-destinations__copy">
-            {%- if block.settings.eyebrow != blank -%}<p class="lv-home-destinations__eyebrow">{{ block.settings.eyebrow | escape }}</p>{%- endif -%}
-            <h3>{{ title | escape }}</h3>
-          </div>
-        </a>
-      </li>
-    {%- elsif request.design_mode -%}
-      <li class="lv-home-destinations__editor-note" {{ block.shopify_attributes }}>Add a title and link for this destination.</li>
-    {%- endif -%}
-  {%- endfor -%}
-{%- endcapture -%}
-{%- assign cards = cards | strip -%}
-
-{%- if cards != blank -%}
-  <section class="lv-home-destinations"{% if section.settings.heading != blank %} aria-labelledby="{{ heading_id }}"{% endif %}>
-    {%- if section.settings.heading != blank -%}
-      <h2 id="{{ heading_id }}" class="lv-container lv-home-destinations__title">
-        {% render 'lv-icon', name: 'sparkle' %}
-        <span>{{ section.settings.heading | escape }}</span>
-        {% render 'lv-icon', name: 'sparkle' %}
-      </h2>
-    {%- endif -%}
-    <ul
-      class="lv-home-destinations__list{% if rendered_cards > 1 %} lv-home-destinations__list--multiple{% endif %}"
-      role="list"
-      {% if rendered_cards > 1 %}tabindex="0"{% endif %}
-      {% if section.settings.heading != blank %}aria-labelledby="{{ heading_id }}"{% endif %}
-    >
-      {{ cards }}
-    </ul>
-  </section>
-{%- elsif request.design_mode -%}
-  <p class="lv-container lv-home-destinations__editor-note">Add a destination block to display these cards.</p>
-{%- endif -%}
-
-{% stylesheet %}
+{% style %}
   .lv-home-destinations {
     padding-block: clamp(48px, 5.55vw, 80px);
     color: var(--lv-store-ink, #111);
@@ -221,7 +168,61 @@
       transform: scale(1.045);
     }
   }
-{% endstylesheet %}
+{% endstyle %}
+{%- liquid
+  assign heading_id = 'LvHomeDestinationsTitle-' | append: section.id
+  assign rendered_cards = 0
+-%}
+
+{%- capture cards -%}
+  {%- for block in section.blocks -%}
+    {%- assign title = block.settings.title | strip -%}
+    {%- assign image = block.settings.image -%}
+    {%- if title != blank and block.settings.link != blank -%}
+      {%- assign rendered_cards = rendered_cards | plus: 1 -%}
+      <li class="lv-home-destinations__item" {{ block.shopify_attributes }}>
+        <a class="lv-home-destinations__card{% if image == blank %} lv-home-destinations__card--text{% endif %}" href="{{ block.settings.link | escape }}">
+          {%- if image != blank -%}
+            <div class="lv-home-destinations__media">
+              {{ image | image_url: width: 1500 | image_tag: widths: '240, 320, 480, 640, 960, 1280, 1500', sizes: '(min-width: 990px) 33vw, (min-width: 750px) 32vw, 66vw', loading: 'lazy', alt: '' }}
+            </div>
+          {%- endif -%}
+          <div class="lv-home-destinations__copy">
+            {%- if block.settings.eyebrow != blank -%}<p class="lv-home-destinations__eyebrow">{{ block.settings.eyebrow | escape }}</p>{%- endif -%}
+            <h3>{{ title | escape }}</h3>
+          </div>
+        </a>
+      </li>
+    {%- elsif request.design_mode -%}
+      <li class="lv-home-destinations__editor-note" {{ block.shopify_attributes }}>Add a title and link for this destination.</li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign cards = cards | strip -%}
+
+{%- if cards != blank -%}
+  <section class="lv-home-destinations"{% if section.settings.heading != blank %} aria-labelledby="{{ heading_id }}"{% endif %}>
+    {%- if section.settings.heading != blank -%}
+      <h2 id="{{ heading_id }}" class="lv-container lv-home-destinations__title">
+        {% render 'lv-icon', name: 'sparkle' %}
+        <span>{{ section.settings.heading | escape }}</span>
+        {% render 'lv-icon', name: 'sparkle' %}
+      </h2>
+    {%- endif -%}
+    <ul
+      class="lv-home-destinations__list{% if rendered_cards > 1 %} lv-home-destinations__list--multiple{% endif %}"
+      role="list"
+      {% if rendered_cards > 1 %}tabindex="0"{% endif %}
+      {% if section.settings.heading != blank %}aria-labelledby="{{ heading_id }}"{% endif %}
+    >
+      {{ cards }}
+    </ul>
+  </section>
+{%- elsif request.design_mode -%}
+  <p class="lv-container lv-home-destinations__editor-note">Add a destination block to display these cards.</p>
+{%- endif -%}
+
+
 
 {% schema %}
 {

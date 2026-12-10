@@ -1,93 +1,4 @@
-{% liquid
-  assign catalog_title = 'Shop by ingredient'
-  assign jump_label = 'Jump to an ingredient'
-  assign desktop_art_width = '(min-width: 1440px) 440px, (min-width: 990px) 32vw'
-  if template.suffix == 'skin-concerns'
-    assign catalog_title = 'Shop by concern'
-    assign jump_label = 'Jump to a skin concern'
-    assign desktop_art_width = '(min-width: 1440px) 330px, (min-width: 990px) 24vw'
-    if request.locale.iso_code == 'bn'
-      assign catalog_title = 'ত্বকের সমস্যা অনুযায়ী কেনাকাটা'
-      assign jump_label = 'ত্বকের সমস্যা বেছে নিন'
-    endif
-  elsif template.suffix == 'shade-finder'
-    assign catalog_title = 'Browse by product type'
-    assign jump_label = 'Jump to a product type'
-    if request.locale.iso_code == 'bn'
-      assign catalog_title = 'পণ্যের ধরন অনুযায়ী দেখুন'
-      assign jump_label = 'পণ্যের ধরন বেছে নিন'
-    endif
-  elsif request.locale.iso_code == 'bn'
-    assign catalog_title = 'উপাদান অনুযায়ী কেনাকাটা'
-    assign jump_label = 'উপাদানে যান'
-  endif
-  assign artwork_sizes = 'auto, ' | append: desktop_art_width | append: ', 48vw'
-%}
-<section class="lv-section lv-ingredients lv-page-ingredient-directory" aria-labelledby="IngredientsTitle-{{ section.id }}">
-  <div class="lv-container">
-    <header class="lv-ingredient-hero lv-support-masthead">
-      <h1 class="lv-heading" id="IngredientsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
-      {% if section.settings.intro != blank %}<p>{{ section.settings.intro | escape }}</p>{% endif %}
-      {% if section.blocks.size > 3 %}
-        {% capture ingredient_index %}
-          {% for block in section.blocks %}
-            {% if block.settings.name != blank %}
-              <li><a href="#Ingredient-{{ section.id }}-{{ block.id }}">{{ block.settings.name | escape }}</a></li>
-            {% endif %}
-          {% endfor %}
-        {% endcapture %}
-        {% assign ingredient_index = ingredient_index | strip %}
-        {% if ingredient_index != blank %}
-          <nav class="lv-ingredient-index" aria-label="{{ jump_label | escape }}">
-            <ul role="list">{{ ingredient_index }}</ul>
-          </nav>
-        {% endif %}
-      {% endif %}
-    </header>
-    {% if section.blocks.size > 0 %}
-      <section class="lv-ingredient-catalog" aria-labelledby="IngredientCatalogTitle-{{ section.id }}">
-        <h2 class="lv-heading" id="IngredientCatalogTitle-{{ section.id }}">{{ catalog_title | escape }}</h2>
-        <div class="lv-ingredient-grid lv-retail-ingredient-list lv-page-ingredient-grid{% if template.suffix == 'skin-concerns' %} lv-page-ingredient-grid--concerns{% endif %}">
-          {% for block in section.blocks %}
-            {% if block.settings.name == blank and request.design_mode == false %}{% continue %}{% endif %}
-            {% liquid
-              assign ingredient_query = block.settings.query | default: block.settings.name | url_encode
-              assign ingredient_url = block.settings.collection.url
-              if ingredient_url == blank
-                assign ingredient_url = routes.search_url | append: '?type=product&q=' | append: ingredient_query
-              endif
-              assign ingredient_artwork = block.settings.collection.metafields.custom.lavishta_collection_artwork.value.image.value
-              assign ingredient_image = ingredient_artwork | default: block.settings.image | default: block.settings.collection.image
-            %}
-            <article class="lv-ingredient lv-retail-ingredient" id="Ingredient-{{ section.id }}-{{ block.id }}" tabindex="-1" {{ block.shopify_attributes }}>
-              <a class="lv-ingredient__shop" href="{{ ingredient_url | escape }}" aria-labelledby="IngredientName-{{ section.id }}-{{ block.id }}">
-                {% if ingredient_image != blank %}
-                  <div class="lv-ingredient__image{% if ingredient_artwork != blank %} lv-ingredient__image--artwork{% endif %}">
-                    {{ ingredient_image | image_url: width: 900 | image_tag: widths: '160, 240, 360, 480, 540, 720, 900', sizes: artwork_sizes, loading: 'lazy', alt: '' }}
-                  </div>
-                {% endif %}
-                <div class="lv-ingredient__heading">
-                  <h3 id="IngredientName-{{ section.id }}-{{ block.id }}">{{ block.settings.name | escape }}</h3>
-                  {% render 'lv-icon', name: 'arrow' %}
-                </div>
-              </a>
-              {% if block.settings.eyebrow != blank or block.settings.description != blank or block.settings.detail_page.url != blank %}
-                <div class="lv-ingredient__info">
-                  {% if block.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
-                  {% if block.settings.description != blank %}<p>{{ block.settings.description | escape }}</p>{% endif %}
-                  {% if block.settings.detail_page.url != blank %}<a class="lv-text-link lv-ingredient__guide" href="{{ block.settings.detail_page.url | escape }}">{% if request.locale.iso_code == 'bn' %}উপাদান সম্পর্কে জানুন{% else %}Ingredient guide{% endif %}<span class="visually-hidden"> — {{ block.settings.name | escape }}</span></a>{% endif %}
-                </div>
-              {% endif %}
-            </article>
-          {% endfor %}
-        </div>
-      </section>
-    {% endif %}
-    {% if page.content != blank %}<div class="lv-ingredients__extra rte">{{ page.content }}</div>{% endif %}
-  </div>
-</section>
-
-{% stylesheet %}
+{% style %}
 body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-hero {
   margin-block-start: clamp(20px, 4.2vw, 60px);
   padding: clamp(24px, 5.3vw, 76px);
@@ -219,7 +130,97 @@ body.lv-purevea .lv-page-ingredient-directory .lv-ingredients__extra { max-width
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-{% endstylesheet %}
+{% endstyle %}
+{% liquid
+  assign catalog_title = 'Shop by ingredient'
+  assign jump_label = 'Jump to an ingredient'
+  assign desktop_art_width = '(min-width: 1440px) 440px, (min-width: 990px) 32vw'
+  if template.suffix == 'skin-concerns'
+    assign catalog_title = 'Shop by concern'
+    assign jump_label = 'Jump to a skin concern'
+    assign desktop_art_width = '(min-width: 1440px) 330px, (min-width: 990px) 24vw'
+    if request.locale.iso_code == 'bn'
+      assign catalog_title = 'ত্বকের সমস্যা অনুযায়ী কেনাকাটা'
+      assign jump_label = 'ত্বকের সমস্যা বেছে নিন'
+    endif
+  elsif template.suffix == 'shade-finder'
+    assign catalog_title = 'Browse by product type'
+    assign jump_label = 'Jump to a product type'
+    if request.locale.iso_code == 'bn'
+      assign catalog_title = 'পণ্যের ধরন অনুযায়ী দেখুন'
+      assign jump_label = 'পণ্যের ধরন বেছে নিন'
+    endif
+  elsif request.locale.iso_code == 'bn'
+    assign catalog_title = 'উপাদান অনুযায়ী কেনাকাটা'
+    assign jump_label = 'উপাদানে যান'
+  endif
+  assign artwork_sizes = 'auto, ' | append: desktop_art_width | append: ', 48vw'
+%}
+<section class="lv-section lv-ingredients lv-page-ingredient-directory" aria-labelledby="IngredientsTitle-{{ section.id }}">
+  <div class="lv-container">
+    <header class="lv-ingredient-hero lv-support-masthead">
+      <h1 class="lv-heading" id="IngredientsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
+      {% if section.settings.intro != blank %}<p>{{ section.settings.intro | escape }}</p>{% endif %}
+      {% if section.blocks.size > 3 %}
+        {% capture ingredient_index %}
+          {% for block in section.blocks %}
+            {% if block.settings.name != blank %}
+              <li><a href="#Ingredient-{{ section.id }}-{{ block.id }}">{{ block.settings.name | escape }}</a></li>
+            {% endif %}
+          {% endfor %}
+        {% endcapture %}
+        {% assign ingredient_index = ingredient_index | strip %}
+        {% if ingredient_index != blank %}
+          <nav class="lv-ingredient-index" aria-label="{{ jump_label | escape }}">
+            <ul role="list">{{ ingredient_index }}</ul>
+          </nav>
+        {% endif %}
+      {% endif %}
+    </header>
+    {% if section.blocks.size > 0 %}
+      <section class="lv-ingredient-catalog" aria-labelledby="IngredientCatalogTitle-{{ section.id }}">
+        <h2 class="lv-heading" id="IngredientCatalogTitle-{{ section.id }}">{{ catalog_title | escape }}</h2>
+        <div class="lv-ingredient-grid lv-retail-ingredient-list lv-page-ingredient-grid{% if template.suffix == 'skin-concerns' %} lv-page-ingredient-grid--concerns{% endif %}">
+          {% for block in section.blocks %}
+            {% if block.settings.name == blank and request.design_mode == false %}{% continue %}{% endif %}
+            {% liquid
+              assign ingredient_query = block.settings.query | default: block.settings.name | url_encode
+              assign ingredient_url = block.settings.collection.url
+              if ingredient_url == blank
+                assign ingredient_url = routes.search_url | append: '?type=product&q=' | append: ingredient_query
+              endif
+              assign ingredient_artwork = block.settings.collection.metafields.custom.lavishta_collection_artwork.value.image.value
+              assign ingredient_image = ingredient_artwork | default: block.settings.image | default: block.settings.collection.image
+            %}
+            <article class="lv-ingredient lv-retail-ingredient" id="Ingredient-{{ section.id }}-{{ block.id }}" tabindex="-1" {{ block.shopify_attributes }}>
+              <a class="lv-ingredient__shop" href="{{ ingredient_url | escape }}" aria-labelledby="IngredientName-{{ section.id }}-{{ block.id }}">
+                {% if ingredient_image != blank %}
+                  <div class="lv-ingredient__image{% if ingredient_artwork != blank %} lv-ingredient__image--artwork{% endif %}">
+                    {{ ingredient_image | image_url: width: 900 | image_tag: widths: '160, 240, 360, 480, 540, 720, 900', sizes: artwork_sizes, loading: 'lazy', alt: '' }}
+                  </div>
+                {% endif %}
+                <div class="lv-ingredient__heading">
+                  <h3 id="IngredientName-{{ section.id }}-{{ block.id }}">{{ block.settings.name | escape }}</h3>
+                  {% render 'lv-icon', name: 'arrow' %}
+                </div>
+              </a>
+              {% if block.settings.eyebrow != blank or block.settings.description != blank or block.settings.detail_page.url != blank %}
+                <div class="lv-ingredient__info">
+                  {% if block.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
+                  {% if block.settings.description != blank %}<p>{{ block.settings.description | escape }}</p>{% endif %}
+                  {% if block.settings.detail_page.url != blank %}<a class="lv-text-link lv-ingredient__guide" href="{{ block.settings.detail_page.url | escape }}">{% if request.locale.iso_code == 'bn' %}উপাদান সম্পর্কে জানুন{% else %}Ingredient guide{% endif %}<span class="visually-hidden"> — {{ block.settings.name | escape }}</span></a>{% endif %}
+                </div>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+    {% if page.content != blank %}<div class="lv-ingredients__extra rte">{{ page.content }}</div>{% endif %}
+  </div>
+</section>
+
+
 
 {% schema %}
 {

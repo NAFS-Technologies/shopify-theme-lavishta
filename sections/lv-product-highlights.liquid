@@ -1,75 +1,4 @@
-{% liquid
-  assign beauty = product.metafields.lavishta
-  assign benefits = beauty.benefits.value
-  assign ingredients = beauty.key_ingredients.value
-  assign profiles = beauty.editorial_benefits.value
-  assign heading = 'Product highlights'
-  assign visible_cards = 0
-  if request.locale.iso_code == 'bn'
-    assign heading = 'পণ্যের বিশেষত্ব'
-  endif
-%}
-{% capture cards %}
-  {% if section.settings.product.id == product.id %}
-    {% for block in section.blocks %}
-      {% if block.settings.heading != blank %}
-        {% assign visible_cards = visible_cards | plus: 1 %}
-        {% assign photo = block.settings.image %}
-        {% if photo == blank and section.settings.show_product_image %}{% assign photo = product.featured_image %}{% endif %}
-        {% render 'lv-pdp-benefit-tile', heading: block.settings.heading, image: photo, description: block.settings.description, editor_attributes: block.shopify_attributes %}
-      {% elsif request.design_mode %}
-        <li class="lv-editor-note" {{ block.shopify_attributes }}>Add an approved benefit and an optional image.</li>
-      {% endif %}
-    {% endfor %}
-  {% endif %}
-  {% if visible_cards == 0 %}
-    {% for profile in profiles limit: 6 %}
-      {% assign photo = profile.image.value %}
-      {% if photo == blank and section.settings.show_product_image %}{% assign photo = product.featured_image %}{% endif %}
-      {% if profile.title.value != blank %}
-        {% assign visible_cards = visible_cards | plus: 1 %}
-        {% render 'lv-pdp-benefit-tile', heading: profile.title.value, image: photo, description: profile.description.value %}
-      {% endif %}
-    {% endfor %}
-  {% endif %}
-  {% if visible_cards == 0 %}
-    {% for benefit in benefits limit: 6 %}
-      {% assign photo = nil %}
-      {% if section.settings.show_product_image %}
-        {% assign photo = product.images[forloop.index0] | default: product.featured_image %}
-      {% endif %}
-      {% assign visible_cards = visible_cards | plus: 1 %}
-      {% render 'lv-pdp-benefit-tile', heading: benefit, image: photo %}
-    {% endfor %}
-  {% endif %}
-{% endcapture %}
-
-{% if visible_cards > 0 or ingredients != blank or request.design_mode %}
-  <section class="lv-pdp-benefits" aria-labelledby="ProductHighlights-{{ section.id }}">
-    <h2 id="ProductHighlights-{{ section.id }}">{{ section.settings.heading | default: heading | escape }}</h2>
-    {% if visible_cards > 0 %}
-      <ul class="lv-pdp-benefits__tiles list-unstyled" role="list" tabindex="0" aria-labelledby="ProductHighlights-{{ section.id }}">
-        {{ cards }}
-      </ul>
-    {% elsif request.design_mode %}
-      {% if cards contains 'lv-editor-note' %}
-        <ul class="list-unstyled" role="list">{{ cards }}</ul>
-      {% else %}
-        <p class="lv-editor-note">Select the product these cards describe, or add verified benefits to its metafields.</p>
-      {% endif %}
-    {% endif %}
-    {% if ingredients != blank %}
-      <div class="lv-pdp-benefits__ingredients">
-        <h3>{{ 'lavishta.shopping.key_ingredients' | t }}</h3>
-        <ul class="list-unstyled" role="list">
-          {% for ingredient in ingredients %}<li>{{ ingredient | escape }}</li>{% endfor %}
-        </ul>
-      </div>
-    {% endif %}
-  </section>
-{% endif %}
-
-{% stylesheet %}
+{% style %}
   .lv-pdp-benefits {
     inline-size: var(--lv-pdp-stage-width, calc(100% - 32px));
     max-inline-size: 1340px;
@@ -160,7 +89,79 @@
     html:not(.shopify-design-mode) body[data-lv-motion='true'] .lv-pdp-benefits__photo img { transition: transform 450ms ease; }
     html:not(.shopify-design-mode) body[data-lv-motion='true'] .lv-pdp-benefits__tile:hover img { transform: scale(1.05); }
   }
-{% endstylesheet %}
+{% endstyle %}
+{% liquid
+  assign beauty = product.metafields.lavishta
+  assign benefits = beauty.benefits.value
+  assign ingredients = beauty.key_ingredients.value
+  assign profiles = beauty.editorial_benefits.value
+  assign heading = 'Product highlights'
+  assign visible_cards = 0
+  if request.locale.iso_code == 'bn'
+    assign heading = 'পণ্যের বিশেষত্ব'
+  endif
+%}
+{% capture cards %}
+  {% if section.settings.product.id == product.id %}
+    {% for block in section.blocks %}
+      {% if block.settings.heading != blank %}
+        {% assign visible_cards = visible_cards | plus: 1 %}
+        {% assign photo = block.settings.image %}
+        {% if photo == blank and section.settings.show_product_image %}{% assign photo = product.featured_image %}{% endif %}
+        {% render 'lv-pdp-benefit-tile', heading: block.settings.heading, image: photo, description: block.settings.description, editor_attributes: block.shopify_attributes %}
+      {% elsif request.design_mode %}
+        <li class="lv-editor-note" {{ block.shopify_attributes }}>Add an approved benefit and an optional image.</li>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  {% if visible_cards == 0 %}
+    {% for profile in profiles limit: 6 %}
+      {% assign photo = profile.image.value %}
+      {% if photo == blank and section.settings.show_product_image %}{% assign photo = product.featured_image %}{% endif %}
+      {% if profile.title.value != blank %}
+        {% assign visible_cards = visible_cards | plus: 1 %}
+        {% render 'lv-pdp-benefit-tile', heading: profile.title.value, image: photo, description: profile.description.value %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  {% if visible_cards == 0 %}
+    {% for benefit in benefits limit: 6 %}
+      {% assign photo = nil %}
+      {% if section.settings.show_product_image %}
+        {% assign photo = product.images[forloop.index0] | default: product.featured_image %}
+      {% endif %}
+      {% assign visible_cards = visible_cards | plus: 1 %}
+      {% render 'lv-pdp-benefit-tile', heading: benefit, image: photo %}
+    {% endfor %}
+  {% endif %}
+{% endcapture %}
+
+{% if visible_cards > 0 or ingredients != blank or request.design_mode %}
+  <section class="lv-pdp-benefits" aria-labelledby="ProductHighlights-{{ section.id }}">
+    <h2 id="ProductHighlights-{{ section.id }}">{{ section.settings.heading | default: heading | escape }}</h2>
+    {% if visible_cards > 0 %}
+      <ul class="lv-pdp-benefits__tiles list-unstyled" role="list" tabindex="0" aria-labelledby="ProductHighlights-{{ section.id }}">
+        {{ cards }}
+      </ul>
+    {% elsif request.design_mode %}
+      {% if cards contains 'lv-editor-note' %}
+        <ul class="list-unstyled" role="list">{{ cards }}</ul>
+      {% else %}
+        <p class="lv-editor-note">Select the product these cards describe, or add verified benefits to its metafields.</p>
+      {% endif %}
+    {% endif %}
+    {% if ingredients != blank %}
+      <div class="lv-pdp-benefits__ingredients">
+        <h3>{{ 'lavishta.shopping.key_ingredients' | t }}</h3>
+        <ul class="list-unstyled" role="list">
+          {% for ingredient in ingredients %}<li>{{ ingredient | escape }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </section>
+{% endif %}
+
+
 
 {% schema %}
 {

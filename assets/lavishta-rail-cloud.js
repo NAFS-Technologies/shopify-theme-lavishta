@@ -17,7 +17,7 @@ if(root){
     for(const [rail,release] of rails)if(!rail.isConnected){release();rails.delete(rail)}
     for(const rail of root.querySelectorAll(selector)){
       if(!rails.has(rail))rails.set(rail,subscribeRail(rail,geometry=>update(rail,geometry)));
-      else update(rail);
+      else rails.get(rail).refresh();
     }
   });
   refresh();

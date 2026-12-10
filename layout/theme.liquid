@@ -27,6 +27,7 @@
     {%- render 'view-transition-opt-in' -%}
 
     {%- render 'meta-tags' -%}
+    {%- render 'lv-critical-product-image' -%}
     {{ 'lv-instrument-sans.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
     {{ 'lv-epilogue.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
     {%- render 'stylesheets' -%}
@@ -94,6 +95,9 @@
     {% endif %}
 
     {{ content_for_header }}
+    {% if request.design_mode or request.page_type == 'collection' or request.page_type == 'search' %}
+      {{ 'lavishta-native-facets.css' | asset_url | stylesheet_tag }}
+    {% endif %}
   </head>
 
   <body data-lv-rail-navigation="{{ settings.lv_rail_navigation }}" data-lv-motion="{{ settings.lv_section_motion }}" data-lv-motion-style="{{ settings.lv_section_motion_style | default: 'lift' }}" data-lv-spacing="{{ settings.lv_section_spacing | default: 'balanced' }}" data-lv-page="{{ request.page_type }}" class="lv-theme lv-retail lv-v6 lv-purevea{% if settings.lv_mobile_navigation %} lv-has-mobile-bar{% endif %} page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">

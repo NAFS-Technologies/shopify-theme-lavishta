@@ -1,97 +1,4 @@
-{% liquid
-  assign heading = section.settings.heading
-  assign transcript_label = 'Transcript'
-  assign playback_unavailable = 'This video couldn’t play.'
-  if request.locale.iso_code == 'bn'
-    assign transcript_label = 'ভিডিওর লিখিত বিবরণ'
-    assign playback_unavailable = 'ভিডিওটি চালানো যায়নি।'
-  endif
-%}
-
-{% capture video_cards %}
-  {% for block in section.blocks %}
-    {% liquid
-      assign video = block.settings.video
-      assign product = block.settings.product
-    %}
-    {% if video != blank and product != blank %}
-      {% liquid
-        assign video_title = block.settings.title | default: product.title
-        assign poster = video.preview_image | default: product.featured_image
-      %}
-      <li class="lv-video-tile lv-home-videos__tile" {{ block.shopify_attributes }}>
-        <div class="lv-home-videos__frame">
-          <div class="lv-home-videos__media">
-            <video
-              class="lv-video-tile__video lv-home-videos__video"
-              controls
-              playsinline
-              preload="none"
-              aria-label="{{ video_title | escape }}"
-              {% if poster != blank %}poster="{{ poster | image_url: width: 680 }}"{% endif %}
-              {% if block.settings.captions != blank %}crossorigin="anonymous"{% endif %}
-            >
-              {% for source in video.sources %}
-                <source src="{{ source.url | escape }}" type="{{ source.mime_type | escape }}">
-              {% endfor %}
-              {% if block.settings.captions != blank %}
-                <track kind="captions" src="{{ block.settings.captions | escape }}" srclang="{{ block.settings.language | escape }}" label="{{ block.settings.language | escape }}" default>
-              {% endif %}
-            </video>
-            <div class="lv-home-videos__product">
-              <a class="lv-home-videos__product-link" href="{{ product.url }}"{% if product.featured_image != blank %} aria-label="{{ 'lavishta.shopping.view_product' | t | escape }}: {{ product.title | escape }}"{% endif %}>
-                {% if product.featured_image != blank %}
-                  {{ product.featured_image | image_url: width: 164 | image_tag: widths: '52, 104, 164', sizes: '52px', loading: 'lazy', alt: '' }}
-                {% endif %}
-                <span>
-                  <span class="lv-home-videos__name">{% render 'lv-display-title', product: product %}</span>
-                  <span class="lv-home-videos__price">
-                    {% if product.price_varies %}{{ 'lavishta.shopping.from' | t }}{% endif %}
-                    {% if product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price %}
-                      <s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: product.compare_at_price %}</s>
-                    {% endif %}
-                    <strong>{% render 'lv-money', amount: product.price %}</strong>
-                    {% unless product.available %}{{ 'lavishta.shopping.sold_out' | t }}{% endunless %}
-                  </span>
-                </span>
-              </a>
-              {% render 'lv-lookbook-product-action', product: product, appearance: 'bag' %}
-            </div>
-          </div>
-        </div>
-        <p class="lv-video-transcript" role="status" data-lv-video-status hidden>{{ playback_unavailable }}</p>
-        {% if block.settings.transcript != blank %}
-          <details class="lv-home-videos__transcript">
-            <summary>{{ transcript_label }}</summary>
-            <p>{{ block.settings.transcript | escape | newline_to_br }}</p>
-          </details>
-        {% endif %}
-      </li>
-    {% elsif request.design_mode %}
-      <li class="lv-video-tile lv-home-videos__tile" {{ block.shopify_attributes }}>
-        <p class="lv-editor-note">Select a Shopify-hosted video and its featured product.</p>
-      </li>
-    {% endif %}
-  {% endfor %}
-{% endcapture %}
-{% assign video_cards = video_cards | strip %}
-
-{% if video_cards != blank %}
-  <script src="{{ 'lavishta-shoppable-video.js' | asset_url }}" type="module"></script>
-  <section class="lv-home-videos" data-lv-shoppable-videos{% if heading != blank %} aria-labelledby="HomeVideos-{{ section.id }}"{% endif %}>
-    <div class="lv-home-videos__intro">
-      {% if heading != blank %}<h2 id="HomeVideos-{{ section.id }}">{{ heading | escape }}</h2>{% endif %}
-      {% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}
-      {% if section.settings.show_lookbook %}{% render 'lv-lookbook-link', class: 'lv-home-videos__lookbook' %}{% endif %}
-      <div class="lv-home-videos__controls" data-lv-rail-controls></div>
-    </div>
-    <ul class="lv-video-rail lv-home-videos__rail" role="list" tabindex="0"{% if heading != blank %} aria-labelledby="HomeVideos-{{ section.id }}"{% endif %}>
-      {{ video_cards }}
-    </ul>
-  </section>
-{% endif %}
-
-{% stylesheet %}
+{% style %}
   body.lv-purevea .lv-home-videos {
     --lv-home-videos-gutter: var(--lv-purevea-gutter, 16px);
     --lv-home-videos-width: var(--lv-purevea-content, 1340px);
@@ -330,7 +237,101 @@
       display: none;
     }
   }
-{% endstylesheet %}
+{% endstyle %}
+{% liquid
+  assign heading = section.settings.heading
+  assign transcript_label = 'Transcript'
+  assign playback_unavailable = 'This video couldn’t play.'
+  if request.locale.iso_code == 'bn'
+    assign transcript_label = 'ভিডিওর লিখিত বিবরণ'
+    assign playback_unavailable = 'ভিডিওটি চালানো যায়নি।'
+  endif
+%}
+
+{% capture video_cards %}
+  {% for block in section.blocks %}
+    {% liquid
+      assign video = block.settings.video
+      assign product = block.settings.product
+    %}
+    {% if video != blank and product != blank %}
+      {% liquid
+        assign video_title = block.settings.title | default: product.title
+        assign poster = video.preview_image | default: product.featured_image
+      %}
+      <li class="lv-video-tile lv-home-videos__tile" {{ block.shopify_attributes }}>
+        <div class="lv-home-videos__frame">
+          <div class="lv-home-videos__media">
+            <video
+              class="lv-video-tile__video lv-home-videos__video"
+              controls
+              playsinline
+              preload="none"
+              aria-label="{{ video_title | escape }}"
+              {% if poster != blank %}poster="{{ poster | image_url: width: 680 }}"{% endif %}
+              {% if block.settings.captions != blank %}crossorigin="anonymous"{% endif %}
+            >
+              {% for source in video.sources %}
+                <source src="{{ source.url | escape }}" type="{{ source.mime_type | escape }}">
+              {% endfor %}
+              {% if block.settings.captions != blank %}
+                <track kind="captions" src="{{ block.settings.captions | escape }}" srclang="{{ block.settings.language | escape }}" label="{{ block.settings.language | escape }}" default>
+              {% endif %}
+            </video>
+            <div class="lv-home-videos__product">
+              <a class="lv-home-videos__product-link" href="{{ product.url }}"{% if product.featured_image != blank %} aria-label="{{ 'lavishta.shopping.view_product' | t | escape }}: {{ product.title | escape }}"{% endif %}>
+                {% if product.featured_image != blank %}
+                  {{ product.featured_image | image_url: width: 164 | image_tag: widths: '52, 104, 164', sizes: '52px', loading: 'lazy', alt: '' }}
+                {% endif %}
+                <span>
+                  <span class="lv-home-videos__name">{% render 'lv-display-title', product: product %}</span>
+                  <span class="lv-home-videos__price">
+                    {% if product.price_varies %}{{ 'lavishta.shopping.from' | t }}{% endif %}
+                    {% if product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price %}
+                      <s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: product.compare_at_price %}</s>
+                    {% endif %}
+                    <strong>{% render 'lv-money', amount: product.price %}</strong>
+                    {% unless product.available %}{{ 'lavishta.shopping.sold_out' | t }}{% endunless %}
+                  </span>
+                </span>
+              </a>
+              {% render 'lv-lookbook-product-action', product: product, appearance: 'bag' %}
+            </div>
+          </div>
+        </div>
+        <p class="lv-video-transcript" role="status" data-lv-video-status hidden>{{ playback_unavailable }}</p>
+        {% if block.settings.transcript != blank %}
+          <details class="lv-home-videos__transcript">
+            <summary>{{ transcript_label }}</summary>
+            <p>{{ block.settings.transcript | escape | newline_to_br }}</p>
+          </details>
+        {% endif %}
+      </li>
+    {% elsif request.design_mode %}
+      <li class="lv-video-tile lv-home-videos__tile" {{ block.shopify_attributes }}>
+        <p class="lv-editor-note">Select a Shopify-hosted video and its featured product.</p>
+      </li>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% assign video_cards = video_cards | strip %}
+
+{% if video_cards != blank %}
+  <script src="{{ 'lavishta-shoppable-video.js' | asset_url }}" type="module"></script>
+  <section class="lv-home-videos" data-lv-shoppable-videos{% if heading != blank %} aria-labelledby="HomeVideos-{{ section.id }}"{% endif %}>
+    <div class="lv-home-videos__intro">
+      {% if heading != blank %}<h2 id="HomeVideos-{{ section.id }}">{{ heading | escape }}</h2>{% endif %}
+      {% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}
+      {% if section.settings.show_lookbook %}{% render 'lv-lookbook-link', class: 'lv-home-videos__lookbook' %}{% endif %}
+      <div class="lv-home-videos__controls" data-lv-rail-controls></div>
+    </div>
+    <ul class="lv-video-rail lv-home-videos__rail" role="list" tabindex="0"{% if heading != blank %} aria-labelledby="HomeVideos-{{ section.id }}"{% endif %}>
+      {{ video_cards }}
+    </ul>
+  </section>
+{% endif %}
+
+
 
 {% schema %}
 {

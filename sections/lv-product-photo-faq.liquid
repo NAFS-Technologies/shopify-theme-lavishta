@@ -1,74 +1,4 @@
-{%- liquid
-  assign title_id = 'ProductPhotoFaq-' | append: section.id
-  assign list_id = 'ProductPhotoFaqList-' | append: section.id
-  assign image = section.settings.image | default: product.featured_image
-  assign support_page = section.settings.support_page
-  assign support_label = section.settings.support_label | default: support_page.title
-  assign open_next = section.settings.open_first
-  assign applies_to_product = true
-  assign product_ids = section.settings.only_products | map: 'id'
-  if product_ids != blank
-    unless product_ids contains product.id
-      assign applies_to_product = false
-    endunless
-  endif
--%}
-
-{%- capture questions -%}
-  {%- for block in section.blocks -%}
-    {%- if block.settings.question != blank and block.settings.answer != blank -%}
-      <details class="lv-product-photo-faq__item" name="{{ list_id }}"{% if open_next %} open{% endif %} {{ block.shopify_attributes }}>
-        <summary><span>{{ block.settings.question | escape }}</span><span class="lv-faq-indicator" aria-hidden="true"></span></summary>
-        <div class="lv-product-photo-faq__answer rte">{{ block.settings.answer }}</div>
-      </details>
-      {%- assign open_next = false -%}
-    {%- elsif request.design_mode -%}
-      <p class="lv-product-photo-faq__editor-note" {{ block.shopify_attributes }}>Add a question and answer.</p>
-    {%- endif -%}
-  {%- endfor -%}
-{%- endcapture -%}
-{%- assign questions = questions | strip -%}
-
-{%- if applies_to_product == false -%}
-  {%- if request.design_mode -%}
-    <p class="lv-container lv-product-photo-faq__editor-note">Preview a product selected under Only show for these products.</p>
-  {%- endif -%}
-{%- elsif questions != blank -%}
-  <section class="lv-product-photo-faq lv-container"{% if section.settings.heading != blank %} aria-labelledby="{{ title_id }}"{% endif %}>
-    {%- if image != blank or section.settings.image_heading != blank or support_page.url != blank -%}
-      <div class="lv-product-photo-faq__visual{% if section.settings.image == blank %} lv-product-photo-faq__visual--product{% endif %}">
-        {%- if image != blank -%}
-          {{ image | image_url: width: 1280 | image_tag: widths: '360, 540, 720, 900, 1080, 1280', sizes: '(min-width: 1440px) 570px, (min-width: 750px) 42vw, calc(100vw - 32px)', loading: 'lazy' }}
-        {%- endif -%}
-        {%- if section.settings.image_heading != blank or support_page.url != blank -%}
-          <div class="lv-product-photo-faq__visual-copy">
-            {%- if section.settings.image_heading != blank -%}
-              <p>{{ section.settings.image_heading | escape }}</p>
-            {%- endif -%}
-            {%- if support_page.url != blank -%}
-              <a href="{{ support_page.url }}">{{ support_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
-            {%- endif -%}
-          </div>
-        {%- endif -%}
-      </div>
-    {%- endif -%}
-    <div class="lv-product-photo-faq__content">
-      {%- if section.settings.heading != blank or section.settings.intro != blank -%}
-        <header class="lv-product-photo-faq__heading">
-          {%- if section.settings.heading != blank -%}
-            <h2 id="{{ title_id }}">{{ section.settings.heading | escape }}</h2>
-          {%- endif -%}
-          {{ section.settings.intro }}
-        </header>
-      {%- endif -%}
-      <div class="lv-product-photo-faq__items">{{ questions }}</div>
-    </div>
-  </section>
-{%- elsif request.design_mode -%}
-  <p class="lv-container lv-product-photo-faq__editor-note">Add a question block to display this section.</p>
-{%- endif -%}
-
-{% stylesheet %}
+{% style %}
   .lv-product-photo-faq {
     display: grid;
     gap: 48px;
@@ -294,7 +224,78 @@
       }
     }
   }
-{% endstylesheet %}
+{% endstyle %}
+{%- liquid
+  assign title_id = 'ProductPhotoFaq-' | append: section.id
+  assign list_id = 'ProductPhotoFaqList-' | append: section.id
+  assign image = section.settings.image | default: product.featured_image
+  assign support_page = section.settings.support_page
+  assign support_label = section.settings.support_label | default: support_page.title
+  assign open_next = section.settings.open_first
+  assign applies_to_product = true
+  assign product_ids = section.settings.only_products | map: 'id'
+  if product_ids != blank
+    unless product_ids contains product.id
+      assign applies_to_product = false
+    endunless
+  endif
+-%}
+
+{%- capture questions -%}
+  {%- for block in section.blocks -%}
+    {%- if block.settings.question != blank and block.settings.answer != blank -%}
+      <details class="lv-product-photo-faq__item" name="{{ list_id }}"{% if open_next %} open{% endif %} {{ block.shopify_attributes }}>
+        <summary><span>{{ block.settings.question | escape }}</span><span class="lv-faq-indicator" aria-hidden="true"></span></summary>
+        <div class="lv-product-photo-faq__answer rte">{{ block.settings.answer }}</div>
+      </details>
+      {%- assign open_next = false -%}
+    {%- elsif request.design_mode -%}
+      <p class="lv-product-photo-faq__editor-note" {{ block.shopify_attributes }}>Add a question and answer.</p>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign questions = questions | strip -%}
+
+{%- if applies_to_product == false -%}
+  {%- if request.design_mode -%}
+    <p class="lv-container lv-product-photo-faq__editor-note">Preview a product selected under Only show for these products.</p>
+  {%- endif -%}
+{%- elsif questions != blank -%}
+  <section class="lv-product-photo-faq lv-container"{% if section.settings.heading != blank %} aria-labelledby="{{ title_id }}"{% endif %}>
+    {%- if image != blank or section.settings.image_heading != blank or support_page.url != blank -%}
+      <div class="lv-product-photo-faq__visual{% if section.settings.image == blank %} lv-product-photo-faq__visual--product{% endif %}">
+        {%- if image != blank -%}
+          {{ image | image_url: width: 1280 | image_tag: widths: '360, 540, 720, 900, 1080, 1280', sizes: '(min-width: 1440px) 570px, (min-width: 750px) 42vw, calc(100vw - 32px)', loading: 'lazy' }}
+        {%- endif -%}
+        {%- if section.settings.image_heading != blank or support_page.url != blank -%}
+          <div class="lv-product-photo-faq__visual-copy">
+            {%- if section.settings.image_heading != blank -%}
+              <p>{{ section.settings.image_heading | escape }}</p>
+            {%- endif -%}
+            {%- if support_page.url != blank -%}
+              <a href="{{ support_page.url }}">{{ support_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    <div class="lv-product-photo-faq__content">
+      {%- if section.settings.heading != blank or section.settings.intro != blank -%}
+        <header class="lv-product-photo-faq__heading">
+          {%- if section.settings.heading != blank -%}
+            <h2 id="{{ title_id }}">{{ section.settings.heading | escape }}</h2>
+          {%- endif -%}
+          {{ section.settings.intro }}
+        </header>
+      {%- endif -%}
+      <div class="lv-product-photo-faq__items">{{ questions }}</div>
+    </div>
+  </section>
+{%- elsif request.design_mode -%}
+  <p class="lv-container lv-product-photo-faq__editor-note">Add a question block to display this section.</p>
+{%- endif -%}
+
+
 
 {% schema %}
 {

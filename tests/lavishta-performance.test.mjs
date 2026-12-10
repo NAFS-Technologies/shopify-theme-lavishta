@@ -222,3 +222,35 @@ test('browsing a product card prefetches only when its Choose Options button get
   }));
   assert.deepEqual(warm.mock.calls.map(call => call.arguments[0]), ['https://lavishta.test/products/lipstick']);
 });
+
+test('rail geometry batches all reads before visual writes and cancels removed subscribers', async () => {
+  const {createRailMonitor}=await import('../assets/lavishta-frame.js');
+  let scheduled,cancelled=0;
+  const calls=[];
+  const queue=callback=>{const task=()=>{scheduled=callback};task.cancel=()=>{scheduled=null;cancelled++};return task};
+  const rail=name=>({children:[],get clientWidth(){calls.push('read '+name);return 100},scrollWidth:300,scrollLeft:0,addEventListener(){},removeEventListener(){}});
+  const monitor=createRailMonitor({Resize:null,frame:queue,deferInitial:true});
+  const a=monitor.subscribe(rail('a'),()=>calls.push('write a'));
+  const b=monitor.subscribe(rail('b'),()=>calls.push('write b'));
+  assert.deepEqual(calls,[]);
+  scheduled();
+  assert.deepEqual(calls,['read a','read b','write a','write b']);
+  a.refresh();a();b();
+  assert.equal(scheduled,null);
+  assert.ok(cancelled);
+});
+test('native catalog rules are isolated to catalog routes and the PDP preloads a responsive image', async () => {
+  const [layout,filters,list,asset,preload,gallery,campaign]=await Promise.all([
+    'layout/theme.liquid','blocks/filters.liquid','snippets/list-filter.liquid','assets/lavishta-native-facets.css',
+    'snippets/lv-critical-product-image.liquid','snippets/product-media-gallery-content.liquid','sections/lv-home-campaign-gallery.liquid'
+  ].map(name=>readFile(new URL('../'+name,import.meta.url),'utf8')));
+  assert.doesNotMatch(filters,/{% stylesheet %}/);
+  assert.doesNotMatch(list,/{% stylesheet %}/);
+  assert.ok(asset.includes('.facets'));
+  assert.match(layout,/if request.design_mode or request.page_type == 'collection' or request.page_type == 'search' %}\s*{{ 'lavishta-native-facets.css'/);
+  assert.ok(layout.indexOf("render 'lv-critical-product-image'") < layout.indexOf("render 'stylesheets'"));
+  assert.match(preload,/media="\(max-width: 749px\)"[^>]+imagesizes=/);
+  assert.match(preload,/selected_or_first_available_variant.featured_media/);
+  assert.match(gallery,/240, 320, 352, 480, 640, 832, 960, 1080, 1200, 1600, 1920, 2560, 3840/);
+  assert.match(campaign,/fetchpriority: partner_priority, preload: preload_partner/);
+});

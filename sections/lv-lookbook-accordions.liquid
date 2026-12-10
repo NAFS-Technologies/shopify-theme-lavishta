@@ -1,96 +1,4 @@
-{%- liquid
-  assign title_id = 'LookbookLooks-' | append: section.id
-  assign open_first = section.settings.open_first
--%}
-
-{%- capture looks -%}
-  {%- for block in section.blocks -%}
-    {%- liquid
-      assign collection = block.settings.collection
-      assign products = block.settings.products | default: collection.products
-      assign lead_product = products.first
-      assign banner = block.settings.image | default: collection.featured_image | default: lead_product.featured_image
-      assign mobile_banner = block.settings.mobile_image
-      assign title = block.settings.heading | default: collection.title | default: lead_product.title
-      assign description = block.settings.description | strip_html | strip
-    -%}
-    {%- if title != blank and products.size > 0 -%}
-      <details
-        class="lv-lookbook-looks__item"
-        name="{{ title_id }}"
-        {% if open_first %}open{% endif %}
-        {{ block.shopify_attributes }}
-      >
-        <summary id="{{ title_id }}-{{ block.id }}">
-          <span class="lv-lookbook-looks__summary-copy">
-            <span>{{ title | escape }}</span>
-            {%- if description != blank -%}
-              <span class="lv-lookbook-looks__description">{{ description | escape }}</span>
-            {%- endif -%}
-          </span>
-          <span class="lv-lookbook-looks__icon" aria-hidden="true">{% render 'lv-icon', name: 'chevron' %}</span>
-        </summary>
-        <div class="lv-lookbook-looks__panel{% if banner == blank %} lv-lookbook-looks__panel--products-only{% endif %}">
-          {%- if banner != blank -%}
-            <div class="lv-lookbook-looks__banner">
-              <picture>
-                {%- if mobile_banner != blank -%}
-                  <source
-                    media="(max-width: 749px)"
-                    srcset="{{ mobile_banner | image_url: width: 360 }} 360w, {{ mobile_banner | image_url: width: 540 }} 540w, {{ mobile_banner | image_url: width: 750 }} 750w"
-                    sizes="calc(100vw - 32px)"
-                    width="{{ mobile_banner.width }}"
-                    height="{{ mobile_banner.height }}"
-                  >
-                {%- endif -%}
-                {{ banner | image_url: width: 1400 | image_tag: widths: '360, 540, 750, 960, 1120, 1400',
-                  sizes: '(min-width: 1440px) 557px, (min-width: 750px) 40vw, calc(100vw - 32px)', loading: 'lazy', alt: ''
-                }}
-              </picture>
-              {%- if collection != blank -%}
-                <a class="lv-lookbook-looks__shop" href="{{ collection.url }}">
-                  {{ 'actions.view_all' | t }}
-                  <span class="visually-hidden"> {{ collection.title | escape }}</span>
-                  {% render 'lv-icon', name: 'arrow' %}
-                </a>
-              {%- endif -%}
-            </div>
-          {%- endif -%}
-          <div class="lv-lookbook-looks__products">
-            <div class="lv-lookbook-looks__controls" data-lv-rail-controls></div>
-            <ul class="lv-lookbook-looks__rail lv-product-rail" role="list" aria-labelledby="{{ title_id }}-{{ block.id }}" tabindex="0">
-              {%- for item in products limit: section.settings.product_limit -%}
-                {%- assign card_index = block.id | append: '-look-' | append: forloop.index -%}
-                <li>{% render 'lv-product-card', product: item, index: card_index %}</li>
-              {%- endfor -%}
-            </ul>
-            {% render 'lv-rail-chrome', part: 'meter' %}
-            {%- if banner == blank and collection != blank -%}
-              <a class="lv-lookbook-looks__all" href="{{ collection.url }}">{{ 'actions.view_all' | t }} {{ collection.title | escape }}</a>
-            {%- endif -%}
-          </div>
-        </div>
-      </details>
-      {%- assign open_first = false -%}
-    {%- elsif request.design_mode -%}
-      <p class="lv-editor-note" {{ block.shopify_attributes }}>Select a collection with products or choose featured products for this look.</p>
-    {%- endif -%}
-  {%- endfor -%}
-{%- endcapture -%}
-{%- assign looks = looks | strip -%}
-
-{%- if looks != blank -%}
-  <section class="lv-lookbook-looks lv-container"{% if section.settings.heading != blank %} aria-labelledby="{{ title_id }}"{% endif %}>
-    {%- if section.settings.heading != blank -%}
-      <h2 id="{{ title_id }}">{{ section.settings.heading | escape }}</h2>
-    {%- endif -%}
-    {{ looks }}
-  </section>
-{%- elsif request.design_mode -%}
-  <p class="lv-editor-note">Add a look to feature a collection or group of products.</p>
-{%- endif -%}
-
-{% stylesheet %}
+{% style %}
   .lv-lookbook-looks {
     padding-block: clamp(48px, 6vw, 90px);
     color: var(--lv-store-ink, #121212);
@@ -285,7 +193,100 @@
       }
     }
   }
-{% endstylesheet %}
+{% endstyle %}
+{%- liquid
+  assign title_id = 'LookbookLooks-' | append: section.id
+  assign open_first = section.settings.open_first
+-%}
+
+{%- capture looks -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign collection = block.settings.collection
+      assign products = block.settings.products | default: collection.products
+      assign lead_product = products.first
+      assign banner = block.settings.image | default: collection.featured_image | default: lead_product.featured_image
+      assign mobile_banner = block.settings.mobile_image
+      assign title = block.settings.heading | default: collection.title | default: lead_product.title
+      assign description = block.settings.description | strip_html | strip
+    -%}
+    {%- if title != blank and products.size > 0 -%}
+      <details
+        class="lv-lookbook-looks__item"
+        name="{{ title_id }}"
+        {% if open_first %}open{% endif %}
+        {{ block.shopify_attributes }}
+      >
+        <summary id="{{ title_id }}-{{ block.id }}">
+          <span class="lv-lookbook-looks__summary-copy">
+            <span>{{ title | escape }}</span>
+            {%- if description != blank -%}
+              <span class="lv-lookbook-looks__description">{{ description | escape }}</span>
+            {%- endif -%}
+          </span>
+          <span class="lv-lookbook-looks__icon" aria-hidden="true">{% render 'lv-icon', name: 'chevron' %}</span>
+        </summary>
+        <div class="lv-lookbook-looks__panel{% if banner == blank %} lv-lookbook-looks__panel--products-only{% endif %}">
+          {%- if banner != blank -%}
+            <div class="lv-lookbook-looks__banner">
+              <picture>
+                {%- if mobile_banner != blank -%}
+                  <source
+                    media="(max-width: 749px)"
+                    srcset="{{ mobile_banner | image_url: width: 360 }} 360w, {{ mobile_banner | image_url: width: 540 }} 540w, {{ mobile_banner | image_url: width: 750 }} 750w"
+                    sizes="calc(100vw - 32px)"
+                    width="{{ mobile_banner.width }}"
+                    height="{{ mobile_banner.height }}"
+                  >
+                {%- endif -%}
+                {{ banner | image_url: width: 1400 | image_tag: widths: '360, 540, 750, 960, 1120, 1400',
+                  sizes: '(min-width: 1440px) 557px, (min-width: 750px) 40vw, calc(100vw - 32px)', loading: 'lazy', alt: ''
+                }}
+              </picture>
+              {%- if collection != blank -%}
+                <a class="lv-lookbook-looks__shop" href="{{ collection.url }}">
+                  {{ 'actions.view_all' | t }}
+                  <span class="visually-hidden"> {{ collection.title | escape }}</span>
+                  {% render 'lv-icon', name: 'arrow' %}
+                </a>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+          <div class="lv-lookbook-looks__products">
+            <div class="lv-lookbook-looks__controls" data-lv-rail-controls></div>
+            <ul class="lv-lookbook-looks__rail lv-product-rail" role="list" aria-labelledby="{{ title_id }}-{{ block.id }}" tabindex="0">
+              {%- for item in products limit: section.settings.product_limit -%}
+                {%- assign card_index = block.id | append: '-look-' | append: forloop.index -%}
+                <li>{% render 'lv-product-card', product: item, index: card_index %}</li>
+              {%- endfor -%}
+            </ul>
+            {% render 'lv-rail-chrome', part: 'meter' %}
+            {%- if banner == blank and collection != blank -%}
+              <a class="lv-lookbook-looks__all" href="{{ collection.url }}">{{ 'actions.view_all' | t }} {{ collection.title | escape }}</a>
+            {%- endif -%}
+          </div>
+        </div>
+      </details>
+      {%- assign open_first = false -%}
+    {%- elsif request.design_mode -%}
+      <p class="lv-editor-note" {{ block.shopify_attributes }}>Select a collection with products or choose featured products for this look.</p>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign looks = looks | strip -%}
+
+{%- if looks != blank -%}
+  <section class="lv-lookbook-looks lv-container"{% if section.settings.heading != blank %} aria-labelledby="{{ title_id }}"{% endif %}>
+    {%- if section.settings.heading != blank -%}
+      <h2 id="{{ title_id }}">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+    {{ looks }}
+  </section>
+{%- elsif request.design_mode -%}
+  <p class="lv-editor-note">Add a look to feature a collection or group of products.</p>
+{%- endif -%}
+
+
 
 {% javascript %}
   document.addEventListener('shopify:block:select', (event) => {
