@@ -15,8 +15,26 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  body.lv-purevea {
+    --lv-store-reveal-duration: 300ms;
+    --lv-store-image-duration: 250ms;
+    --lv-store-reveal-y: 8px;
+    --lv-store-reveal-opacity: .90;
+    --lv-store-detail-duration: 200ms;
+    --lv-store-reveal-stagger: 25ms;
+  }
+  @media (min-width: 990px) {
+    body.lv-purevea {
+      --lv-store-reveal-duration: 500ms;
+      --lv-store-image-duration: 400ms;
+      --lv-store-reveal-y: 16px;
+      --lv-store-reveal-opacity: .88;
+      --lv-store-detail-duration: 220ms;
+      --lv-store-reveal-stagger: 50ms;
+    }
+  }
   html.lv-js:not(.shopify-design-mode) body.lv-purevea[data-lv-motion='true'] [data-lv-entering]:not(:focus-within) {
-    animation: lv-store-reveal 260ms var(--lv-store-ease, ease-out) var(--lv-store-reveal-delay, 0ms) both;
+    animation: lv-store-reveal var(--lv-store-reveal-duration) var(--lv-store-ease, ease-out) calc(var(--lv-store-reveal-delay, 0) * var(--lv-store-reveal-stagger)) both;
   }
 
   body.lv-purevea[data-lv-motion-style='fade'] {
@@ -32,7 +50,7 @@
     .lv-purevea-footer__photos img
   ) {
     --lv-store-image-start-scale: 1.025;
-    animation: lv-store-image-arrive 300ms var(--lv-store-ease, ease-out) var(--lv-store-reveal-delay, 0ms) both;
+    animation: lv-store-image-arrive var(--lv-store-image-duration) var(--lv-store-ease, ease-out) calc(var(--lv-store-reveal-delay, 0) * var(--lv-store-reveal-stagger)) both;
   }
 
   @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
@@ -41,7 +59,7 @@
       interpolate-size: allow-keywords;
       opacity: 0;
       overflow: clip;
-      transition: block-size 260ms ease, opacity 240ms ease, content-visibility 260ms allow-discrete;
+      transition: block-size var(--lv-store-detail-duration, 220ms) ease, opacity 180ms ease, content-visibility var(--lv-store-detail-duration, 220ms) allow-discrete;
     }
 
     html.lv-js:not(.shopify-design-mode) body.lv-purevea[data-lv-motion='true'] details.lv-detail[open]::details-content {

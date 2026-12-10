@@ -74,6 +74,13 @@
     {% if request.design_mode %}<script src="{{ 'lavishta-beauty.js' | asset_url }}" type="module"></script>{% endif %}
     <script src="{{ 'lavishta-mobile.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-refinement.js' | asset_url }}" type="module"></script>
+    {% if settings.lv_section_motion and request.design_mode == false %}
+      <script type="module">
+        const media=matchMedia('(min-width:990px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+        const load=()=>{if(media.matches){media.removeEventListener('change',load);import({{ 'lavishta-desktop-scroll.js' | asset_url | json }});}};
+        media.addEventListener('change',load);load();
+      </script>
+    {% endif %}
     <script src="{{ 'lavishta-experience.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-premium.js' | asset_url }}" type="module"></script>
     <script src="{{ 'lavishta-retail.js' | asset_url }}" type="module"></script>

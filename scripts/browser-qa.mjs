@@ -412,6 +412,32 @@ try{
    assert.equal(await card.locator('.lv-card__badge, form, [data-lv-quick-view]').count(), 0);
   }
  });
+ await interaction('Desktop wheel easing settles and leaves mobile, reduced motion and rails native',async()=>{
+  await open('index-motion',1440,900);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  try {
+   const root=page.locator('.page-wrapper');
+   await root.evaluate(e=>e.scrollTo({top:0,behavior:'instant'}));
+   await page.waitForFunction(()=>matchMedia('(min-width:990px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches);
+   const sample=await root.evaluate(e=>{
+    const event=new WheelEvent('wheel',{deltaY:240,bubbles:true,cancelable:true});
+    e.dispatchEvent(event);
+    return {prevented:event.defaultPrevented,initial:e.scrollTop};
+   });
+   assert.ok(sample.prevented,'Desktop coarse wheel activates easing');
+   assert.equal(sample.initial,0,'Wheel does not jump immediately');
+   await page.waitForFunction(()=>Math.abs(document.querySelector('.page-wrapper').scrollTop-240)<=1);
+   const rail=page.locator('.lv-product-rail:visible').first();
+   assert.equal(await rail.evaluate(e=>{const event=new WheelEvent('wheel',{deltaY:240,bubbles:true,cancelable:true});e.dispatchEvent(event);return event.defaultPrevented}),false);
+   await page.emulateMedia({reducedMotion:'reduce'});
+   await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+   assert.equal(await root.evaluate(e=>{const event=new WheelEvent('wheel',{deltaY:240,bubbles:true,cancelable:true});e.dispatchEvent(event);return event.defaultPrevented}),false);
+   await page.setViewportSize({width:390,height:844});
+   await page.emulateMedia({reducedMotion:'no-preference'});
+   assert.equal(await root.evaluate(e=>{const event=new WheelEvent('wheel',{deltaY:240,bubbles:true,cancelable:true});e.dispatchEvent(event);return event.defaultPrevented}),false);
+   assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).getPropertyValue('--lv-store-reveal-duration').trim()),'300ms');
+  }finally{await page.emulateMedia({reducedMotion:'reduce'})}
+ });
  await interaction('Content rails keep exact fractional previews across viewport sizes', async()=>{
   for(const width of [320,390,768,1440,1920]){
    await open('index',width);
