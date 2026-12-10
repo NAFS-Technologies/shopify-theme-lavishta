@@ -1300,11 +1300,6 @@ html:not(.shopify-design-mode) .lv-theme product-recommendations:has([data-has-r
 .lv-theme .lv-brands__rail{gap:12px;grid-auto-columns:minmax(140px,1fr)}
 .lv-theme .lv-brands{border-block:none}
 .lv-brand:hover,.lv-brand:focus-visible{border-color:var(--lv-accent)}
-.lv-shopping-services ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;list-style:none;padding:0;margin:0}
-.lv-shopping-services li{min-width:0;border-top:1px solid var(--lv-line)}
-.lv-shopping-services li a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px;font-size:.92rem;font-weight:550;color:var(--lv-ink);text-decoration:none}
-.lv-shopping-services li a:hover{color:var(--lv-accent)}
-.lv-shopping-services li a span:last-child{color:var(--lv-muted)}
 .lv-theme .lv-concern{border-radius:var(--lv-radius);background:var(--lv-product-surface)}
 @media(hover:hover) and (pointer:fine){
 .lv-category:hover .lv-category__image img{transform:scale(1.035)}
@@ -1316,7 +1311,6 @@ html:not(.shopify-design-mode) .lv-theme product-recommendations:has([data-has-r
 .lv-category__label,.lv-theme .lv-category__label{font-size:.76rem}
 .lv-brand,.lv-theme .lv-brand{min-height:58px;padding:7px 4px}
 .lv-brand__name,.lv-theme .lv-brand__name{font-size:.85rem}
-.lv-shopping-services ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
 .lv-shopping-services li a{font-size:.8rem;min-height:52px}
 }
 .lv-card,.lv-theme .lv-card{display:flex;flex-direction:column;min-width:0;height:100%;color:var(--lv-ink)}

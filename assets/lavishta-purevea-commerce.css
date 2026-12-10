@@ -1,13 +1,18 @@
 /* Shopping help */
-body.lv-purevea .lv-shopping-services ul {
+.lv-shopping-services ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-body.lv-purevea .lv-shopping-services li {
-  border: 0;
-}
-
-body.lv-purevea .lv-shopping-services li a {
+.lv-shopping-services li a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
   min-block-size: 66px;
   padding: 12px 16px;
   border: 1px solid var(--lv-store-line);
@@ -18,13 +23,13 @@ body.lv-purevea .lv-shopping-services li a {
   text-decoration: none;
 }
 
-body.lv-purevea .lv-shopping-services li a:is(:hover, :focus-visible) {
+.lv-shopping-services li a:is(:hover, :focus-visible) {
   background: var(--lv-purevea-wash);
   border-color: var(--lv-store-control-line);
   color: var(--lv-store-ink);
 }
 
-body.lv-purevea .lv-shopping-services li a .lv-shopping-services__arrow {
+.lv-shopping-services__arrow {
   display: grid;
   flex: 0 0 34px;
   block-size: 34px;
@@ -45,12 +50,12 @@ body.lv-purevea .lv-shopping-services li a .lv-shopping-services__arrow {
 }
 
 @media (max-width: 749px) {
-  body.lv-purevea .lv-shopping-services ul {
+  .lv-shopping-services ul {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
 
-  body.lv-purevea .lv-shopping-services li a {
+  .lv-shopping-services li a {
     min-block-size: 54px;
     padding-block: 8px;
   }
@@ -305,54 +310,8 @@ body.lv-purevea .lv-page-footer .lv-footer-contact p {
 }
 
 .lv-purevea-footer__instagram {
-  --lv-footer-instagram-shift: -50%;
-  display: block;
-  min-height: 44px;
-  overflow: clip;
-  font: 600 16px / 24px var(--lv-store-font);
-  text-transform: uppercase;
-}
-
-.lv-purevea-footer__instagram:dir(rtl) {
-  --lv-footer-instagram-shift: 50%;
-}
-
-.lv-purevea-footer__instagram-track {
-  display: flex;
-  width: max-content;
-  min-width: 200%;
-}
-
-.lv-purevea-footer__instagram-group {
-  display: flex;
-  flex: 1 0 50%;
-  align-items: center;
-  justify-content: space-around;
-  gap: 16px;
-  min-height: 44px;
-  padding-inline: 8px;
-}
-
-.lv-purevea-footer__instagram .lv-icon {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-  color: var(--lv-purevea-lime);
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    body.lv-purevea[data-lv-motion='true'] .lv-purevea-footer__instagram:not(:hover, :focus-within) .lv-purevea-footer__instagram-track {
-      animation: lv-footer-instagram-scroll linear both;
-      animation-timeline: view(block);
-      animation-range: entry 0% exit 100%;
-    }
-  }
-}
-
-@keyframes lv-footer-instagram-scroll {
-  to { translate: var(--lv-footer-instagram-shift) 0; }
+  min-block-size: 44px;
+  margin-block-start: 8px;
 }
 
 .lv-purevea-footer__wordmark {
