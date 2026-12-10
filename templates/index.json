@@ -601,42 +601,6 @@
       "settings": {},
       "disabled": true
     },
-    "lv_home_collection_tabs": {
-      "type": "lv-home-collection-tabs",
-      "blocks": {
-        "skin": {
-          "type": "collection",
-          "settings": {
-            "collection": "skincare",
-            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
-          }
-        },
-        "makeup": {
-          "type": "collection",
-          "settings": {
-            "collection": "makeup",
-            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg"
-          }
-        },
-        "hair": {
-          "type": "collection",
-          "settings": {
-            "collection": "lavishta-haircare",
-            "image": "shopify://shop_images/782c551c-Rosemary-Pdrn-Scalp-Serum-100ml-100ml.jpg"
-          }
-        }
-      },
-      "block_order": [
-        "skin",
-        "makeup",
-        "hair"
-      ],
-      "settings": {
-        "heading": "Explore the collections",
-        "product_limit": 4
-      },
-      "disabled": true
-    },
     "lv_home_faq": {
       "type": "lv-home-faq",
       "blocks": {
@@ -725,49 +689,82 @@
       },
       "disabled": true
     },
-    "lv_inline_heading": {
-      "type": "lv-inline-editorial-heading",
+    "lv_skin_concerns": {
+      "type": "lv-discovery-links",
       "blocks": {
-        "discover": {
-          "type": "phrase",
+        "acne": {
+          "type": "link",
           "settings": {
-            "text": "Discover"
+            "title": "Acne",
+            "link": "/search?type=product&q=acne"
           }
         },
-        "skin": {
-          "type": "image",
+        "dark_spots": {
+          "type": "link",
           "settings": {
-            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
+            "title": "Dark spots",
+            "link": "/search?type=product&q=dark+spot"
           }
         },
-        "care": {
-          "type": "phrase",
+        "dry_skin": {
+          "type": "link",
           "settings": {
-            "text": "skincare and"
+            "title": "Dry skin",
+            "link": "/search?type=product&q=dry+skin"
           }
         },
-        "color": {
-          "type": "image",
+        "sensitive_skin": {
+          "type": "link",
           "settings": {
-            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg"
-          }
-        },
-        "shop": {
-          "type": "phrase",
-          "settings": {
-            "text": "makeup at Lavishta"
+            "title": "Sensitive skin",
+            "link": "/search?type=product&q=sensitive+skin"
           }
         }
       },
       "block_order": [
-        "discover",
-        "skin",
-        "care",
-        "color",
-        "shop"
+        "acne",
+        "dark_spots",
+        "dry_skin",
+        "sensitive_skin"
       ],
-      "settings": {},
-      "disabled": true
+      "settings": {
+        "heading": "Shop by skin concern",
+        "layout": "grid"
+      }
+    },
+    "lv_home_shopping_help": {
+      "type": "lv-shopping-services",
+      "blocks": {
+        "delivery": {
+          "type": "destination",
+          "settings": {
+            "label": "Delivery information",
+            "page": "delivery"
+          }
+        },
+        "returns": {
+          "type": "destination",
+          "settings": {
+            "label": "Returns & refunds",
+            "link": "/policies/refund-policy"
+          }
+        },
+        "store": {
+          "type": "destination",
+          "settings": {
+            "label": "Visit our Gulshan store",
+            "page": "store"
+          }
+        }
+      },
+      "block_order": [
+        "delivery",
+        "returns",
+        "store"
+      ],
+      "settings": {
+        "heading": "Shopping help"
+      }
     },
     "lv_pinned_edit": {
       "type": "lv-pinned-product-edit",
@@ -1020,14 +1017,15 @@
   "order": [
     "lv_campaign_gallery",
     "categories",
+    "lv_skin_concerns",
     "lv_kbeauty_edit",
     "discover",
     "lv_offers_rail",
     "brands",
     "lv_ingredient_links",
+    "lv_home_shopping_help",
     "hero",
     "lv_shoppable_edit",
-    "lv_inline_heading",
     "lv_home_story_stack",
     "lv_reviews_spotlight",
     "lv_pinned_edit",
@@ -1035,7 +1033,6 @@
     "lv_video_edit",
     "lv_trusted_customers",
     "lv_brand_reels",
-    "lv_home_collection_tabs",
     "lv_home_faq",
     "lv_social_photos",
     "lv_home_destinations",
