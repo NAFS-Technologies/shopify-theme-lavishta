@@ -13,7 +13,7 @@
       "type": "lv-ingredient-guide",
       "settings": {
         "heading": "Find Your Shade",
-        "intro": "Browse complexion products and check the available shades on each product page."
+        "intro": "Explore foundation, concealer, and blush. Check each product page for available shades."
       },
       "blocks": {
         "foundation": {
