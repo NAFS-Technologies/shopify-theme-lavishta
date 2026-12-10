@@ -528,24 +528,27 @@ try{
  await interaction('Home campaign, first product shelf and compact product actions',async()=>{
   await open('index',390,844);
   const hero=page.locator('lv-hero').first();
-  assert.equal(await hero.locator('[data-lv-hero-slide]').count(),3);
-  assert.equal(await hero.locator('[data-lv-hero-controls]').count(),1);
+  assert.equal(await hero.locator('[data-lv-hero-slide]').count(),1);
+  assert.equal(await hero.locator('[data-lv-hero-controls]').count(),0);
   assert.ok(await page.locator('.lv-v6-campaign-grid').count());
   assert.ok(await page.locator('main lv-product-tabs').count());
-  const firstShelf=page.locator('.lv-hero-section + .shopify-section lv-product-tabs');
+  const firstShelf=page.locator('main lv-product-tabs').first();
   assert.equal(await firstShelf.count(),1);
   assert.match(await firstShelf.locator('[aria-selected="true"]').textContent(), /New arrivals/);
   const firstSlide=hero.locator('[data-lv-hero-slide]').first();
   const mobileArt=await firstSlide.locator('.lv-v6-hero-art').boundingBox();
   const mobileCopy=await firstSlide.locator('.lv-v6-hero-copy').boundingBox();
   assert.ok(mobileArt&&mobileCopy&&mobileArt.width>=372&&mobileArt.width<=382);
-  assert.ok(mobileArt.height>=590&&mobileArt.height<=610);
-  assert.ok(mobileCopy.y>mobileArt.y&&mobileCopy.y+mobileCopy.height<=mobileArt.y+mobileArt.height+2);
-  assert.equal(await hero.locator('[data-lv-hero-go]').count(),3);
-  assert.ok(await hero.locator('.lv-home-hero__wordmark').isVisible());
+  assert.ok(mobileArt.height<=232);
+  assert.ok(mobileCopy.y>=mobileArt.y+mobileArt.height-1);
+  assert.equal(await firstSlide.locator('.lv-v6-hero-image').evaluate(image=>getComputedStyle(image).objectFit),'contain');
+  const category=await page.locator('main .lv-category').first().boundingBox();
+  assert.ok(category&&category.y+category.height<844);
+  assert.equal(await hero.getAttribute('data-autoplay'),'false');
+  assert.ok(await page.locator('#header-component .header-logo').isVisible());
+  assert.equal(await page.locator('#header-component').getAttribute('transparent'),null);
   assert.equal(await firstSlide.locator('picture source[media="(max-width: 767px)"]').count(),1);
   assert.equal(await firstSlide.locator('.lv-v6-hero-art img').getAttribute('fetchpriority'),'high');
-  assert.equal(await hero.locator('[data-lv-hero-slide]').nth(1).locator('.lv-v6-hero-art img').getAttribute('loading'),'lazy');
   assert.equal(await page.locator('main .lv-card__preview').count(),0);
   assert.ok(await page.locator('main .lv-v6-price-row').count()>0);
   assert.ok(await page.locator('main .lv-category__image img').count()>0);
@@ -561,10 +564,9 @@ try{
   const desktopCopy=await firstSlide.locator('.lv-v6-hero-copy').boundingBox();
   const desktopArt=await firstSlide.locator('.lv-v6-hero-art').boundingBox();
   assert.ok(desktopCampaign.width>=1418&&desktopCampaign.width<=1422);
-  assert.ok(desktopArt.height>=810&&desktopArt.height<=830);
+  assert.ok(desktopArt.height<=480);
   assert.ok(desktopArt.x<=desktopCopy.x&&desktopArt.y<=desktopCopy.y);
   assert.ok(desktopCopy.width<=desktopCampaign.width*.6);
-  assert.equal(await hero.locator('[data-lv-hero-go] img:visible').count(),3);
   const pageHeading=page.getByRole('heading',{level:1});
   assert.equal(await pageHeading.count(),1);
   assert.equal((await pageHeading.textContent()).trim(),(await firstSlide.locator('.lv-v6-hero-title').textContent()).trim());
@@ -573,9 +575,6 @@ try{
    return getComputedStyle(title).fontFamily.includes('Epilogue')
     && [...document.fonts].some(font=>font.family.replaceAll('"','')==='Epilogue'&&font.status==='loaded');
   }));
-  await hero.locator('[data-lv-hero-go]').nth(1).click();
-  await hero.locator('[data-lv-hero-slide].is-active').getByRole('heading',{level:2}).waitFor();
-  assert.equal(await pageHeading.count(),1);
   await page.locator('.lv-product-rail').first().scrollIntoViewIfNeeded();
   const rail=page.locator('.lv-product-rail').first();
   await rail.focus();
@@ -890,6 +889,9 @@ try{
   assert.equal(await menu.evaluate(el=>el.open),true);
   assert.equal(await trigger.getAttribute('aria-expanded'),'true');
   assert.equal(await menu.locator('[data-lv-sm-close]').evaluate(el=>el===document.activeElement),true);
+  const spotlight=menu.locator('#lv-sm-home .lv-sm-spotlight a');
+  assert.equal(await spotlight.getAttribute('href'),'/preview/campaign.html');
+  await spotlight.locator('img').evaluate(image=>image.decode());
   const shop=menu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-shop"]');
   await shop.click();
   const collections=menu.locator('#lv-sm-shop [data-lv-sm-push="lv-sm-collections"]');

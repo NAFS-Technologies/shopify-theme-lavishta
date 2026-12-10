@@ -184,6 +184,8 @@ settings.lv_menu = { links: [] };
 settings.lv_promo_enabled = false;
 settings.lv_campaign_shortcut = false;
 settings.lv_menu_feature_image = null;
+settings.lv_drawer_campaign_image = {src: '/assets/lavishta-hero.webp'};
+settings.lv_drawer_campaign_link = '/preview/campaign.html';
 settings.lv_search_shortcuts = {links:[]};
 settings.lv_rewards_url = settings.lv_account_reorder_url = settings.lv_account_wishlist_url = null;
 settings.lv_quick_view = settings.lv_wishlist = settings.lv_compare = settings.lv_recently_viewed = true;

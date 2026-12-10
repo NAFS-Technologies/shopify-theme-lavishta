@@ -3,7 +3,7 @@
     <div>{% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}<h2 class="lv-heading">{{ section.settings.heading | escape }}</h2></div>
     <a class="lv-text-link" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
   </div>
-  {% if section.blocks.size > 3 %}{% render 'lv-rail-chrome', part: 'arrows' %}{% endif %}
+  {% if request.page_type != 'index' and section.blocks.size > 3 %}{% render 'lv-rail-chrome', part: 'arrows' %}{% endif %}
   <ul class="lv-categories__rail" role="list" aria-label="{{ section.settings.heading | escape }}">
     {% for block in section.blocks %}
       {% liquid
@@ -20,7 +20,11 @@
         <a href="{{ category_url }}" class="lv-category">
           <span class="lv-category__image lv-category__image--{{ block.settings.tone }}">
             {% if section.settings.image_style != 'icons' and category_image != blank %}
-              {{ category_image | image_url: width: 640 | image_tag: widths: '120, 180, 240, 360, 480, 640', sizes: '(min-width: 1250px) 270px, (min-width: 750px) 20vw, 45vw', loading: 'lazy', alt: '' }}
+              {% if request.page_type == 'index' %}
+                {{ category_image | image_url: width: 216 | image_tag: widths: '72, 108, 144, 216', sizes: '(min-width: 990px) 108px, 72px', loading: 'lazy', alt: '' }}
+              {% else %}
+                {{ category_image | image_url: width: 640 | image_tag: widths: '120, 180, 240, 360, 480, 640', sizes: '(min-width: 1250px) 270px, (min-width: 750px) 20vw, 45vw', loading: 'lazy', alt: '' }}
+              {% endif %}
             {% else %}
               <svg viewBox="0 0 80 80" fill="none" aria-hidden="true">
                 {% case block.settings.icon %}
@@ -41,7 +45,7 @@
       </li>
     {% endfor %}
   </ul>
-  {% render 'lv-rail-chrome', part: 'meter' %}
+  {% if request.page_type != 'index' %}{% render 'lv-rail-chrome', part: 'meter' %}{% endif %}
 </nav>
 {% schema %}
 {

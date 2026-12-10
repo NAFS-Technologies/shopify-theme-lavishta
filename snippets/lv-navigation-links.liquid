@@ -14,6 +14,7 @@
   assign brands_url = settings.lv_brands_page.url
   assign offers_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url
 %}
+{% capture shop_tiles %}{% render 'lv-mega-menu-features', menu: merchant_menu, limit: 2, with_campaign: true %}{% endcapture %}
 <ul class="lv-nav-list lv-nav-list--desktop lv-department-nav" role="list">
   {% for handle in primary_handles %}
     {% for department in departments %}
@@ -41,7 +42,7 @@
     <details class="lv-nav-disclosure">
       <summary>{{ more_label }} {% render 'lv-icon', name: 'chevron' %}</summary>
       <div class="lv-mega-panel">
-        <div class="lv-mega-shell lv-mega-shop">
+        <div class="lv-mega-shell lv-mega-shop{% if shop_tiles != blank %} lv-mega-shop--featured{% endif %}">
           <div class="lv-mega-index">
             <ul class="lv-mega-entry lv-mega-quick" role="list">
               <li><a class="lv-mega-start" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a></li>
@@ -63,6 +64,7 @@
               </ul>
             </div>
           </div>
+          {% if shop_tiles != blank %}<div class="lv-mega-features">{{ shop_tiles }}</div>{% endif %}
         </div>
       </div>
     </details>
@@ -97,6 +99,10 @@
   body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li > a {
     min-height: 44px;
     align-content: center;
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav .lv-mega-panel {
+    white-space: normal;
   }
 
   body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav .lv-mega-index {

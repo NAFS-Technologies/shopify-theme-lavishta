@@ -225,7 +225,7 @@ body.lv-purevea :is(.lv-page-saved--compare, .lv-utility-dialog--compare) .lv-co
 body.lv-purevea :is(.lv-page-saved--compare, .lv-utility-dialog--compare) .lv-comparison-table tbody tr:last-child th:first-child{border-end-start-radius:var(--lv-purevea-radius);}
 body.lv-purevea :is(.lv-page-saved--compare, .lv-utility-dialog--compare) .lv-comparison-product{gap:8px;color:var(--lv-store-ink);font-weight:600;}
 body.lv-purevea :is(.lv-page-saved--compare, .lv-utility-dialog--compare) .lv-comparison-product:is(:hover, :focus-visible){text-decoration:underline;text-underline-offset:3px;}
-body.lv-purevea :is(.lv-page-saved--compare, .lv-utility-dialog--compare) .lv-comparison-product__image{inline-size:min(100%, 172px);block-size:auto;aspect-ratio:1;border-radius:var(--lv-purevea-radius);background:var(--lv-store-paper);}
+body.lv-purevea :is(.lv-page-saved--compare, .lv-utility-dialog--compare) .lv-comparison-product__image{inline-size:100%;block-size:clamp(76px, 20vw, 172px);border-radius:var(--lv-purevea-radius);background:var(--lv-store-paper);}
 body.lv-purevea :is(.lv-page-saved--compare, .lv-utility-dialog--compare) .lv-comparison-tools{padding:0;margin-block-end:16px;}
 body.lv-purevea :is(.lv-page-saved--compare, .lv-utility-dialog--compare) .lv-comparison-toggle{border:1px solid var(--lv-store-line);border-radius:var(--lv-purevea-pill);background:var(--lv-store-paper);color:var(--lv-store-ink);}
 body.lv-purevea :is(.lv-page-saved--compare, .lv-utility-dialog--compare) .lv-comparison-toggle[aria-pressed='true']{border-color:var(--lv-store-primary);background:var(--lv-store-primary);color:var(--lv-store-primary-text);}

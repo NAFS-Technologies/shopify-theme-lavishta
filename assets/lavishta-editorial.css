@@ -17,6 +17,9 @@ body.lv-purevea {
   --lv-store-paper: #f4f1f3;
   --lv-store-hover: #ebe5e8;
   --lv-store-tint: #fff3f7;
+  --lv-discovery-plum: #351a2d;
+  --lv-discovery-rose: #f7dce6;
+  --lv-discovery-wash: linear-gradient(118deg, #fff5f7, #f8edf2 55%, #f0e8fa);
   --lv-store-sale: #d9e9a7;
   --lv-store-primary: var(--color-primary-button-background, #201b1e);
   --lv-store-primary-hover: var(--color-primary-button-hover-background, #3a2e35);
