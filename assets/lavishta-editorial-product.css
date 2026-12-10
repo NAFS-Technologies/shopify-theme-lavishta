@@ -183,7 +183,6 @@ body.lv-purevea .lv-editorial-product .product-details product-price [ref='price
   align-items: baseline;
   flex-wrap: wrap;
   gap: 7px;
-  font-variant-numeric: tabular-nums;
 }
 
 body.lv-purevea .lv-editorial-product .product-details product-price .price {
@@ -196,6 +195,10 @@ body.lv-purevea .lv-editorial-product .product-details product-price .compare-at
   color: var(--lv-store-muted);
   font: 700 14px/1.5 var(--lv-pdp-display);
   letter-spacing: -.384px;
+}
+
+body.lv-purevea .lv-editorial-product .product-details product-price :is(.price, .compare-at-price) {
+  font-variant-numeric: tabular-nums;
 }
 
 body.lv-purevea .lv-editorial-product .product-details .tax-note {
@@ -998,11 +1001,11 @@ body.lv-purevea main[data-template^='product'] .sticky-add-to-cart__variant {
 body.lv-purevea main[data-template^='product'] .sticky-add-to-cart__price {
   grid-area: 2 / 2;
   align-self: start;
-  font-variant-numeric: tabular-nums;
 }
 
 body.lv-purevea main[data-template^='product'] .sticky-add-to-cart__price :is(.price, .compare-at-price) {
   font: 700 1rem/1.5 var(--lv-pdp-display);
+  font-variant-numeric: tabular-nums;
   letter-spacing: -.02em;
 }
 
