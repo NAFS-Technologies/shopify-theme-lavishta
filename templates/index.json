@@ -1073,6 +1073,7 @@
       "type": "lv-merch-rail",
       "settings": {
         "heading": "Makeup picks",
+        "show_makeup_hero": true,
         "products": [
           "mac-matte-lipstick",
           "essence-i-love-extreme-crazy-volume-mascara",
