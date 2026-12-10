@@ -5,23 +5,29 @@ export function cloudEdges({max,scrollLeft,clientWidth}) {
   const pos=Math.min(max,Math.abs(scrollLeft));
   return pos<2?'end':max-pos<2?'start':'both';
 }
-const root=typeof document!=='undefined'&&document.querySelector('main');
-if(root){
+const headerSelector='#header-component[data-lv-navigation] :is(.menu-list--mobile .menu-list__scroll-container,.lv-department-nav)';
+const roots=typeof document!=='undefined'?[document.querySelector('main'),document.querySelector('#header-group')].filter(Boolean):[];
+if(roots.length){
+  const railSelector=selector+','+headerSelector;
+  const compactHeader=matchMedia('(max-width: 991px), (hover: none), (pointer: coarse)');
   const rails=new Map();
   const update=(rail,geometry={clientWidth:rail.clientWidth,max:rail.scrollWidth-rail.clientWidth,scrollLeft:rail.scrollLeft})=>{
-    const next=cloudEdges(geometry);
+    const next=rail.matches('.lv-department-nav')&&!compactHeader.matches?'':cloudEdges(geometry);
     if(next){if(rail.dataset.lvCloud!==next)rail.dataset.lvCloud=next}
     else delete rail.dataset.lvCloud;
   };
   const refresh=frameTask(()=>{
     for(const [rail,release] of rails)if(!rail.isConnected){release();rails.delete(rail)}
-    for(const rail of root.querySelectorAll(selector)){
-      if(!rails.has(rail))rails.set(rail,subscribeRail(rail,geometry=>update(rail,geometry)));
+    for(const root of roots)for(const rail of root.querySelectorAll(railSelector)){
+      const header=rail.matches(headerSelector);
+      if(!rails.has(rail))rails.set(rail,subscribeRail(rail,geometry=>update(rail,geometry),{children:header}));
       else rails.get(rail).refresh();
     }
   });
   refresh();
-  new MutationObserver(records=>{
-    if(records.some(r=>r.target.closest?.(selector)||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches(selector)||n.querySelector(selector)))))refresh();
-  }).observe(root,{childList:true,subtree:true});
+  compactHeader.addEventListener('change',refresh);
+  const observer=new MutationObserver(records=>{
+    if(records.some(r=>r.target.closest?.(railSelector)||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches(railSelector)||n.querySelector(railSelector)))))refresh();
+  });
+  for(const root of roots)observer.observe(root,{childList:true,subtree:true});
 }

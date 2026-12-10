@@ -451,6 +451,36 @@ try{
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
  });
+ await interaction('Compact header rail uses directional cloud and aligned touch targets',async()=>{
+  await open('index',320);
+  const rail=page.locator('#header-component .lv-department-nav');
+  await rail.waitFor();
+  const actions=await page.locator('#header-component .header__row--top :is(.lv-mobile-menu-trigger button,.search-action button,header-actions .header-actions__action):visible').evaluateAll(items=>items.map(e=>{const r=e.getBoundingClientRect();return {width:r.width,height:r.height,center:r.top+r.height/2}}));
+  assert.ok(actions.length>=3 && actions.every(a=>a.width>=44&&a.height>=44&&Math.abs(a.center-actions[0].center)<1),JSON.stringify(actions));
+  if(await rail.evaluate(e=>e.scrollWidth-e.clientWidth>=3)){
+   await rail.and(page.locator('[data-lv-cloud="end"]')).waitFor();
+   await rail.evaluate(e=>e.scrollLeft=e.scrollWidth);
+   await rail.and(page.locator('[data-lv-cloud="start"]')).waitFor();
+   await rail.locator(':scope > li > a:visible').last().focus();
+   assert.equal(await rail.evaluate(e=>getComputedStyle(e).maskImage),'none');
+  }
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await open('index',1440);
+  assert.equal(await page.locator('#header-component .lv-department-nav').evaluate(e=>getComputedStyle(e).maskImage),'none');
+ });
+ await interaction('Four curated K-beauty products align to both desktop gutters without an empty peek',async()=>{
+  for(const width of [1440,1920]){
+   await open('index',width);
+   const rail=page.locator('#shop-k-beauty .lv-product-rail');
+   // The local sample catalog can omit a curated production handle. Complete
+   // the layout-only fixture without modifying any real storefront product data.
+   await rail.evaluate(e=>{while(e.children.length<4){const item=document.createElement('div');item.className='lv-merch-item';item.setAttribute('aria-hidden','true');e.append(item)}});
+   assert.equal(await rail.locator(':scope > .lv-merch-item').count(),4);
+   const metrics=await rail.evaluate(e=>({client:e.clientWidth,scroll:e.scrollWidth,first:e.firstElementChild.getBoundingClientRect().left,last:e.lastElementChild.getBoundingClientRect().right,left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right}));
+   assert.ok(metrics.scroll<=metrics.client+1,'Four cards do not create horizontal overflow');
+   assert.ok(Math.abs(metrics.first-metrics.left)<=1.5 && Math.abs(metrics.last-metrics.right)<=1.5,'Four cards fill the shelf');
+  }
+ });
  await interaction('Cloud cue follows only available rail edges and releases on keyboard focus',async()=>{
   for(const width of [390,1440]){
    await open('index',width);

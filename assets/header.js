@@ -63,6 +63,7 @@ class HeaderComponent extends Component {
   #lvReveal = 1;
   #lvMotionTime = 0;
   #lvReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  #lvCompactMenu = window.matchMedia('(max-width: 991px), (hover: none), (pointer: coarse)');
 
   /**
    * A timeout to allow for hiding animation, when sticky behavior is 'scroll-up'
@@ -275,7 +276,7 @@ class HeaderComponent extends Component {
     // Read measurements together, before updating either custom property.
     const navHeight = this.#lvNav.offsetHeight;
     const expandedHeight = this.hasAttribute('transparent') ? null :
-      this.offsetHeight + 12 * this.#lvDensity + navHeight * (1 - this.#lvReveal);
+      this.offsetHeight + (this.#lvCompactMenu.matches ? 0 : 12) * this.#lvDensity + navHeight * (1 - this.#lvReveal);
     const navSize = `${navHeight}px`;
     if (this.style.getPropertyValue('--lv-nav-expanded-height') !== navSize)
       this.style.setProperty('--lv-nav-expanded-height', navSize);
@@ -404,6 +405,24 @@ document.addEventListener(
 
 onDocumentLoaded(() => {
   const headerGroup = document.querySelector('#header-group');
+
+  // Restore only a fresh back/forward document; native bfcache preserves the rail.
+  const mobileRail = () => [...(headerGroup?.querySelectorAll('[data-lv-navigation] :is(.lv-department-nav, .menu-list--mobile .menu-list__scroll-container)') || [])].find(rail => rail.clientWidth && rail.scrollWidth > rail.clientWidth);
+  const historyKey = 'lv-header-scroll:' + location.pathname + location.search;
+  if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+    const rail = mobileRail();
+    if (rail?.clientWidth) try {
+      const position = sessionStorage.getItem(historyKey);
+      if (position !== null && Number.isFinite(Number(position))) rail.scrollLeft = Number(position);
+    } catch { /* storage may be disabled */ }
+  }
+  window.addEventListener('pagehide', () => {
+    const rail = mobileRail();
+    if (rail?.clientWidth) try {
+      sessionStorage.setItem(historyKey, String(rail.scrollLeft));
+    } catch { /* storage may be disabled */ }
+  });
+
 
   // Note: Initial header heights are set via inline script in theme.liquid
   // This ResizeObserver handles dynamic updates after page load

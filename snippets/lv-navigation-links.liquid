@@ -359,17 +359,26 @@
     body.lv-purevea #header-component[data-lv-navigation] .header__row--top > .header__columns:has(.lv-department-nav) {
       grid-template-areas: 'menu logo search actions' 'departments departments departments departments';
       grid-template-rows: minmax(64px, auto) auto;
+      row-gap: 0;
+    }
+
+    body.lv-purevea #header-component[data-lv-navigation][data-lv-adaptive-header] .header__row--top > .header__columns:has(.lv-department-nav) {
+      row-gap: 0;
     }
 
     body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav {
       width: 100%;
       padding: 0;
-      gap: 8px;
+      gap: 20px;
       flex-wrap: nowrap;
-      justify-content: safe center;
+      justify-content: flex-start;
       overflow-x: auto;
-      scroll-padding-inline: 8px;
+      overscroll-behavior-inline: contain;
+      scrollbar-width: none;
+      scroll-padding-inline: 4px;
     }
+
+    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav::-webkit-scrollbar { display: none; }
 
     body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li {
       flex: 0 0 auto;
@@ -379,7 +388,7 @@
       display: flex;
       align-items: center;
       min-block-size: 48px;
-      padding: 0 6px;
+      padding: 0 2px;
       font: 550 1rem / 1.25 var(--lv-store-font, sans-serif);
       white-space: nowrap;
       text-decoration: none;
@@ -390,6 +399,7 @@
       text-decoration: underline;
       text-underline-offset: .38em;
       text-decoration-thickness: 2px;
+      text-decoration-color: var(--lv-store-accent, #e6006e);
     }
 
     body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li > a:focus-visible {
