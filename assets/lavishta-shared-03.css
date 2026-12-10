@@ -914,7 +914,7 @@ body.lv-purevea[data-lv-motion='true'] .lv-purevea-footer__instagram:not(:hover,
 }
 @keyframes lv-footer-instagram-scroll{ to { translate: var(--lv-footer-instagram-shift) 0; } }
 .lv-purevea-footer__wordmark{display:inline-flex;align-items:center;min-height:44px;max-width:100%;color:var(--lv-store-ink);font:600 var(--lv-type-h2) / 1.2 var(--lv-store-display);letter-spacing:-.04em;overflow-wrap:anywhere;}
-.lv-purevea-footer__wordmark img{display:block;width:160px;max-width:100%;height:auto;}
+.lv-purevea-footer__wordmark img{display:block;width:160px;max-width:100%;height:auto;mix-blend-mode:multiply;}
 body.lv-purevea .lv-page-footer .lv-footer-description{max-width:32ch;margin:4px 0 0;color:var(--lv-footer-muted);font:inherit;font-size:14px;}
 body.lv-purevea .lv-page-footer .lv-social-links{margin-block-start:12px;}
 body.lv-purevea .lv-page-footer .lv-footer-bottom{gap:12px 24px;padding-block-start:16px;border-color:var(--lv-footer-line);color:var(--lv-footer-muted);font:500 var(--lv-type-body) / 1.5 var(--lv-store-font);letter-spacing:-.02em;}
