@@ -64,7 +64,6 @@
               <div class="cart-drawer__content lv-purevea-cart-drawer__empty" aria-label="{{ 'accessibility.cart' | t }}">
                 <div class="lv-purevea-cart-drawer__message">
                   <h3>{{ 'content.your_cart_is_empty' | t }}</h3>
-                  <p>{% if request.locale.iso_code == 'bn' %}আপনার পছন্দের পণ্য কার্টে যোগ করুন।{% else %}Add your favorite items to your cart.{% endif %}</p>
                   {% render 'cart-products', force_empty: true, context: 'drawer' %}
                 </div>
                 {% render 'lv-cart-collection-cards', context: 'drawer' %}
@@ -157,15 +156,9 @@
 
   .cart-drawer__items .cart-items__table-row {
     grid-template-columns: clamp(48px, 21cqi, 76px) minmax(0, 1fr) auto;
-    padding-bottom: 14px;
+    padding-block-end: var(--padding-md);
     border-bottom: var(--style-border-width) solid rgb(var(--color-foreground-rgb) / var(--opacity-10-25));
-    margin-bottom: 14px;
-  }
-
-  body.lv-purevea #cart-drawer .cart-items__title {
-    font-size: 15px;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
+    margin-block-end: var(--margin-md);
   }
 
   .cart-drawer__items .cart-items__media-container {
@@ -181,6 +174,19 @@
 
   #cart-drawer :is(.cart-items__price, .cart-totals__total-label, .cart-totals__total-value) {
     font-weight: 650;
+  }
+
+  body.lv-purevea #cart-drawer :is(.theme-drawer__title, .lv-purevea-cart-drawer__message h3) {
+    font-family: var(--lv-store-display);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -.025em;
+  }
+
+  @media (min-width: 750px) {
+    body.lv-purevea #cart-drawer .theme-drawer__title {
+      font-size: var(--lv-type-h3);
+    }
   }
 
   #cart-drawer .theme-drawer__close-button:focus-visible {

@@ -326,41 +326,12 @@
                     {%- endif -%}
                   </div>
 
-                  <div class="cart-items__unit-price-wrapper">
-                    <div>
-                      {% if item.original_price != item.final_price %}
-                        <span class="visually-hidden">{{ 'content.price_sale' | t }}</span>
-                        <span
-                          ><bdi>{{ item.final_price | money }}</bdi></span
-                        >
-                        <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
-                        <s class="compare-at-price">
-                          {% if item.variant.compare_at_price > item.original_price %}
-                            <bdi>{{ item.variant.compare_at_price | money }}</bdi>
-                          {% else %}
-                            <bdi>{{ item.original_price | money }}</bdi>
-                          {% endif %}
-                        </s>
-                      {% else %}
-                        {% if item.variant.compare_at_price > item.original_price %}
-                          <span class="visually-hidden">{{ 'content.price_sale' | t }}</span>
-                        {% else %}
-                          <span class="visually-hidden">{{ 'content.price' | t }}</span>
-                        {% endif %}
-
-                        <span
-                          ><bdi>{{ item.original_price | money }}</bdi></span
-                        >
-
-                        {% if item.variant.compare_at_price > item.original_price %}
-                          <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
-                          <s class="compare-at-price"
-                            ><bdi>{{ item.variant.compare_at_price | money }}</bdi></s
-                          >
-                        {% endif %}
-                      {% endif %}
+                  {%- if item.quantity > 1 -%}
+                    <div class="cart-items__unit-price-wrapper">
+                      {%- capture each_price -%}{% render 'lv-money', amount: item.final_price %}{%- endcapture -%}
+                      <bdi>{{ 'content.each' | t: price: each_price }}</bdi>
                     </div>
-                  </div>
+                  {%- endif -%}
                 </td>
                 <td
                   class="cart-items__quantity"
@@ -426,11 +397,15 @@
                   </div>
                 </td>
                 {%- liquid
+                  assign compare_price = item.variant.compare_at_price | default: 0 | at_least: item.original_price
+                  assign compare_line_price = compare_price | times: item.quantity
                   if settings.currency_code_enabled_cart_items
                     assign price = item.final_line_price | money_with_currency
                     assign unit_price = item.unit_price | money_with_currency
                   else
-                    assign price = item.final_line_price | money
+                    capture price
+                      render 'lv-money', amount: item.final_line_price
+                    endcapture
                     assign unit_price = item.unit_price | money
                   endif
                 -%}
@@ -442,9 +417,16 @@
                   {% if context != 'drawer' %}
                     <span class="lv-cart-line-total-label" aria-hidden="true">{{ 'content.product_total' | t }}</span>
                   {% endif %}
-                  <text-component value="{{ price | strip_html }}"
-                    ><bdi>{{ price }}</bdi></text-component
-                  >
+                  <span class="cart-items__line-prices">
+                    {%- if compare_line_price > item.final_line_price -%}
+                      <span class="visually-hidden">{{ 'content.price_sale' | t }}</span>
+                    {%- endif -%}
+                    <text-component value="{{ price | strip_html | escape }}"><bdi>{{ price }}</bdi></text-component>
+                    {%- if compare_line_price > item.final_line_price -%}
+                      <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
+                      <s class="compare-at-price"><bdi>{% render 'lv-money', amount: compare_line_price %}</bdi></s>
+                    {%- endif -%}
+                  </span>
                   {%- if item.unit_price_measurement -%}
                     <div class="cart-items__price-unit cart-secondary-typography">
                       {% render 'unit-price', price: unit_price, measurement: item.unit_price_measurement %}
@@ -748,6 +730,20 @@
     display: block;
     font-size: var(--font-size--sm);
     line-height: var(--line-height);
+  }
+
+  .cart-items__line-prices {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: inherit;
+    gap: var(--gap-3xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cart-items__line-prices .compare-at-price {
+    color: var(--color-foreground-subdued);
+    font-size: var(--font-size--xs);
+    font-weight: 400;
   }
 
   .cart-items__price-unit {

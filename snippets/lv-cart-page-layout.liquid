@@ -14,14 +14,12 @@
   </nav>
   <header class="cart-page__title lv-page-bag-heading">
     <div>{{ title }}</div>
-    {% if cart_is_empty %}
-      <p>{% if request.locale.iso_code == 'bn' %}আপনার পছন্দের পণ্য কার্টে যোগ করুন।{% else %}Add your favorite items to your cart.{% endif %}</p>
-    {% else %}
+    {% unless cart_is_empty %}
       <a class="lv-text-link" href="{{ routes.all_products_collection_url }}">
         {% render 'lv-icon', name: 'left' %}
         {{ 'actions.continue_shopping' | t }}
       </a>
-    {% endif %}
+    {% endunless %}
   </header>
   <div class="cart-page__items lv-page-bag-items">
     {{ items }}
