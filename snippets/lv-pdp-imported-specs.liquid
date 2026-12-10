@@ -38,7 +38,8 @@
       {%- if name == 'product type' and value != blank -%}
         {%- if value == type or title contains value -%}{% continue %}{%- endif -%}
       {%- endif -%}
-      <li>{{ item | split: '</li>' | first }}</li>
+      {%- assign item_markup = item | split: '</li>' | first | strip -%}
+      <li>{{ item_markup }}</li>
     {%- endfor -%}
   {%- endcapture -%}
   {%- if items_markup != blank -%}<ul>{{ items_markup }}</ul>{%- endif -%}
