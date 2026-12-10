@@ -675,7 +675,7 @@ for (const [index, pathname] of facetPaths.entries()) {
       sort_by: 'best-selling', default_sort_by: 'best-selling', sort_options: [{ name: 'Best selling', value: 'best-selling' }],
     };
     const context = {
-      ...fixture, nativeFacets: true, routes: { ...fixture.routes, search_url: pathname, predictive_search_url: '/preview/related-searches' },
+      ...fixture, nativeFacets: true, nativeHeader: true, routes: { ...fixture.routes, search_url: pathname, predictive_search_url: '/preview/related-searches' },
       request: { ...fixture.request, path: pathname }, [isSearch ? 'search' : 'collection']: results,
       section, block, results, results_size: shown.length,
     };

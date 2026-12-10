@@ -653,6 +653,56 @@ try{
   assert.ok(await page.locator('.lv-page-contact-fields input[type=email]').isVisible());
   assert.equal(await page.locator('.lv-page-contact-fields textarea').getAttribute('name'),'contact[body]');
  });
+ await interaction('Catalog toolbar folds on downward scroll and returns on upward scroll',async()=>{
+  for(const name of ['collection-facets','search-facets']) {
+   for(const width of [390,1440]) {
+    await open(name,width);
+    if (width === 1440) await page.emulateMedia({reducedMotion:'no-preference'});
+    const results = page.locator('results-list');
+    const toolbar = results.locator('.lv-facet-toolbar');
+    await results.waitFor();
+    const getScroll = () => page.evaluate(() => (innerWidth >= 990 ? document.querySelector('.page-wrapper') : document.scrollingElement).scrollTop);
+    const scroll = y => page.evaluate(top => (innerWidth >= 990 ? document.querySelector('.page-wrapper') : document.scrollingElement).scrollTo({top,behavior:'instant'}),y);
+    const snapshot = () => toolbar.evaluate(e => {
+     const g=e.getBoundingClientRect(), s=getComputedStyle(e), header=document.querySelector('#header-component');
+     return {y:g.top, offset:parseFloat(s.insetBlockStart)+(innerWidth>=990 ? document.querySelector('.page-wrapper').getBoundingClientRect().top : 0), hidden:e.closest('results-list').hasAttribute('data-lv-toolbar-hidden'), opacity:s.opacity, pointer:s.pointerEvents, duration:s.transitionDuration, header:header?.getBoundingClientRect().bottom};
+    });
+    assert.ok(await results.getAttribute('data-lv-toolbar-scroll') !== null);
+    await results.locator('#ResultsList').evaluate(e => { e.style.minBlockSize = '300vh'; });
+    const initial = await snapshot();
+    await scroll(Math.ceil(initial.y)+280);
+    await page.waitForFunction(() => document.querySelector('results-list').hasAttribute('data-lv-toolbar-hidden'));
+    const down = await getScroll();
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.lv-facet-toolbar')).opacity==='0');
+    const hidden = await snapshot();
+    assert.equal(hidden.pointer,'none');
+    assert.ok(width===1440 ? hidden.duration==='0.18s, 0.18s' : parseFloat(hidden.duration)<.001, JSON.stringify(hidden));
+    await scroll(down-5);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal((await snapshot()).hidden,true);
+    await toolbar.locator('.lv-facet-trigger').focus();
+    await page.keyboard.press('Shift');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.lv-facet-toolbar')).opacity==='1');
+    await toolbar.locator('.lv-facet-trigger').blur();
+    await scroll(down-50);
+    await page.waitForFunction(() => {
+     const toolbar=document.querySelector('.lv-facet-toolbar');
+     return !toolbar.closest('results-list').hasAttribute('data-lv-toolbar-hidden') &&
+      getComputedStyle(toolbar).opacity==='1' && ['none','0px'].includes(getComputedStyle(toolbar).translate);
+    });
+    const shown = await snapshot();
+    assert.ok(Math.abs(shown.y-shown.offset)<2,JSON.stringify({name,width,shown}));
+    assert.ok(shown.y >= shown.header-2,JSON.stringify({name,width,shown}));
+    await toolbar.locator('.lv-facet-trigger').click();
+    await page.waitForFunction(() => document.querySelector('#filters-drawer-panel').open);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('#filters-drawer-panel').open);
+    await scroll(0);
+    await page.waitForFunction(() => !document.querySelector('results-list').hasAttribute('data-lv-toolbar-hidden'));
+    await page.emulateMedia({reducedMotion:'reduce'});
+   }
+  }
+ });
  await interaction('Collection and search drawers apply filters on submit',async()=>{
   async function choose(scope, value) {
    const input = scope.locator(`input[type="checkbox"][value="${value}"]`);
