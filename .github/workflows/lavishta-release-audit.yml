@@ -1,7 +1,7 @@
 name: Lavishta release audit (temporary QA branch)
 on:
   push:
-    branches: [qa/lavishta-release-2026-12-10]
+    branches: [qa/lavishta-final-mobile-2026-12-10]
 permissions:
   contents: read
 jobs:
