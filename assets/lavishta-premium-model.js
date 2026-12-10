@@ -1,13 +1,28 @@
 /** Pure, testable UI helpers. */
-export function compactHeaderState(previous, scrollTop, topThreshold = 140, movement = 14) {
+export function compactHeaderState(previous, scrollTop, lead = 0, locked = false) {
   const position = Math.max(0, Number(scrollTop) || 0);
-  if (position <= topThreshold) return { direction: 'none', anchor: position };
-  const anchor = Number.isFinite(previous?.anchor) ? previous.anchor : position;
-  const direction = previous?.direction || 'none';
+  const distance = Math.max(0, position - lead - 8);
+  const density = Math.min(1, distance / 112);
+  if (!previous || (!locked && distance === 0)) {
+    return { direction: distance ? 'down' : 'none', anchor: position, density, reveal: 1 - density };
+  }
+  if (locked) return { ...previous, anchor: position };
+
+  const { anchor, direction } = previous;
   const delta = position - anchor;
-  if (delta >= movement) return { direction: 'down', anchor: position };
-  if (delta <= -movement) return { direction: 'up', anchor: position };
-  return { direction, anchor };
+  const reversing = direction === 'up' ? delta > 0 : delta < 0;
+  const threshold = direction === 'up' ? 18 : 16;
+  if (reversing && Math.abs(delta) < threshold) return previous;
+
+  const travel = Math.max(0, Math.abs(delta) - (reversing ? threshold : 0));
+  const nextDirection = delta === 0 ? direction : delta > 0 ? 'down' : 'up';
+  const reveal = previous.reveal + (nextDirection === 'up' ? travel / 48 : -travel / 64);
+  return {
+    direction: nextDirection,
+    anchor: position,
+    density,
+    reveal: Math.max(1 - density, Math.min(1, reveal)),
+  };
 }
 export function cleanSearch(value) {
   if (typeof value !== 'string') return '';
