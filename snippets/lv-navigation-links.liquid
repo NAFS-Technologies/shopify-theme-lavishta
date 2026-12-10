@@ -252,55 +252,43 @@
 
     body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav {
       width: 100%;
-      padding: 8px 0;
+      padding: 0;
       gap: 8px;
-      align-items: stretch;
-      justify-content: center;
+      flex-wrap: nowrap;
+      justify-content: safe center;
+      overflow-x: auto;
+      scroll-padding-inline: 8px;
     }
 
     body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li {
-      display: flex;
-      flex: 1 1 0;
-      min-inline-size: 0;
+      flex: 0 0 auto;
     }
 
     body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li > a {
       display: flex;
-      flex: 1;
       align-items: center;
-      justify-content: center;
-      min-block-size: 46px;
-      padding: 6px 4px;
-      border-radius: 10px;
-      background: var(--lv-store-paper, #f4f1f3);
-      color: var(--lv-store-ink, #201b1e);
-      font: 600 1rem / 1.25 var(--lv-store-font, sans-serif);
-      text-align: center;
-      white-space: normal;
-      overflow-wrap: anywhere;
+      min-block-size: 48px;
+      padding: 0 6px;
+      font: 550 1rem / 1.25 var(--lv-store-font, sans-serif);
+      white-space: nowrap;
       text-decoration: none;
     }
 
-    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li > a:is([aria-current='page'], .lv-department-active, :active) {
-      background: var(--lv-store-tint, #fff3f7);
-      box-shadow: inset 0 0 0 1px currentColor;
+    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li > a:is([aria-current='page'], .lv-department-active) {
+      font-weight: 650;
+      text-decoration: underline;
+      text-underline-offset: .38em;
+      text-decoration-thickness: 2px;
     }
 
     body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li > a:focus-visible {
       outline: 2px solid currentColor;
-      outline-offset: 2px;
+      outline-offset: -2px;
     }
 
     body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li > details,
     body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li:has(> details):not(:has(> .lv-department-link--compact)) {
       display: none;
-    }
-  }
-
-  @media (max-width: 599px) {
-    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 {% endstyle %}
