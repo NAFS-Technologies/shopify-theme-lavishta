@@ -44,16 +44,17 @@ export class DialogComponent extends Component {
 
   /**
    * Shows the dialog.
+   * @param {{ immediate?: boolean }} [options] - Keep focus within the initiating user gesture.
    */
-  showDialog() {
+  showDialog({ immediate = false } = {}) {
     const { dialog } = this.refs;
 
     if (dialog.open) return;
 
     this.#previousScrollY = getScrollTop();
 
-    // Prevent layout thrashing by separating DOM reads from DOM writes
-    requestAnimationFrame(() => {
+    const open = () => {
+      if (dialog.open || !dialog.isConnected) return;
       lockScroll(dialog);
 
       dialog.showModal();
@@ -62,7 +63,10 @@ export class DialogComponent extends Component {
       this.addEventListener('click', this.#handleClick);
       this.addEventListener('keydown', this.#handleKeyDown);
       dialog.addEventListener('close', this.#handleNativeClose);
-    });
+    };
+
+    if (immediate) open();
+    else requestAnimationFrame(open);
   }
 
   /**

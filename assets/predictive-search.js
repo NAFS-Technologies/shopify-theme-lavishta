@@ -24,6 +24,7 @@ class PredictiveSearchComponent extends Component {
   #recentRequest;
   #idleResults;
   #selectedOption;
+  #inlineReturnFocus;
   #searchTimer;
   #announceTimer;
   #predictiveSearchSupported = true;
@@ -108,13 +109,16 @@ class PredictiveSearchComponent extends Component {
     }
   }
 
-  focusSearch() {
+  focusSearch({ returnFocus } = {}) {
+    this.#inlineReturnFocus = returnFocus;
     this.refs.searchInput.focus({ preventScroll: true });
     this.#openInline();
   }
 
   dismissInline() {
-    this.refs.searchInput.focus({ preventScroll: true });
+    const target = this.#inlineReturnFocus;
+    const focusTarget = target?.getClientRects().length ? target : this.refs.searchInput;
+    focusTarget.focus({ preventScroll: true });
     this.closeInline();
   }
 
@@ -150,6 +154,7 @@ class PredictiveSearchComponent extends Component {
   }
 
   closeInline() {
+    this.#inlineReturnFocus = undefined;
     if (this.refs.searchPopup.hidden) return;
     this.refs.searchPopup.hidden = true;
     this.refs.searchPopup.inert = true;

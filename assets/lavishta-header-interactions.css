@@ -960,6 +960,45 @@ body.lv-purevea .lv-search-panel .resource-card__content .compare-at-price { col
   .dialog-modal.lv-search-panel { inline-size: 100%; }
 }
 
+
+#search-modal-dialog[data-search-from-side-menu][open]:not(.dialog-closing) {
+  opacity: 1;
+  translate: none;
+  transition: none;
+
+  &::backdrop {
+    opacity: 1;
+    transition: none;
+  }
+}
+
+@media (min-width: 992px) and (hover: hover) and (pointer: fine) {
+  #search-modal-dialog[data-search-from-side-menu] {
+    --lv-side-search-inset: clamp(12px, 6vh, 56px);
+    inset-block-start: var(--lv-side-search-inset);
+    max-block-size: calc(100dvh - 2 * var(--lv-side-search-inset));
+  }
+
+  #search-modal-dialog[data-search-from-side-menu]::backdrop { background: rgb(32 27 30 / .52); }
+
+  #search-modal-dialog[data-search-from-side-menu] .lv-search-panel__masthead {
+    padding-block-start: 20px;
+    padding-inline: var(--lv-search-gutter) calc(var(--lv-search-gutter) + 52px);
+  }
+
+  #search-modal-dialog[data-search-from-side-menu] .lv-search-panel__field {
+    position: static;
+    inline-size: 100%;
+  }
+
+  #search-modal-dialog[data-search-from-side-menu] .lv-search-panel__close {
+    inset-block-start: 20px;
+    inset-inline-end: var(--lv-search-gutter);
+  }
+
+  #search-modal-dialog[data-search-from-side-menu] .lv-search-panel__workspace { padding-block-start: 16px; }
+}
+
 @container lv-search-drawer (max-height: 480px) {
   .lv-search-panel__masthead { padding-block: max(4px, env(safe-area-inset-top)) 8px; }
   .lv-search-panel__top { margin-block-end: 2px; }

@@ -133,9 +133,9 @@ export class SideMenu {
     focus(frame.trigger);
   }
 
-  close() {
+  close(immediate = false) {
     if (!this.dialog.open || this.closing) return;
-    if (!this.motion) { this.dialog.close(); this.finish(); return; }
+    if (immediate || !this.motion) { this.dialog.close(); this.finish(); return; }
     this.closing = true;
     this.dialog.dataset.state = 'closing';
     // The timeout is a fallback for backgrounded tabs or a cancelled CSS transition.
@@ -176,12 +176,24 @@ export class SideMenu {
     if (target.closest('[data-lv-sm-close]')) { this.close(); return; }
     if (target.closest('[data-lv-sm-back]')) { this.back(); return; }
     if (target.closest('[data-lv-sm-search]') && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-      const opener = [...document.querySelectorAll('#header-component button[aria-controls="search-modal-dialog"]')]
-        .find(button => button.getClientRects().length);
-      if (opener && typeof document.querySelector('#search-modal')?.showDialog === 'function') {
+      const inline = document.querySelector('#header-component predictive-search-component[data-search-inline]');
+      const field = inline?.querySelector('[ref="searchInput"]')?.getBoundingClientRect();
+      if (typeof inline?.focusSearch === 'function' && field?.width > 0 && field.top >= 0 && field.bottom <= window.innerHeight) {
         event.preventDefault();
-        this.dialog.addEventListener('close', () => opener.click(), { once: true });
-        this.close();
+        const returnFocus = this.trigger;
+        this.close(true);
+        inline.focusSearch({ returnFocus });
+        return;
+      }
+
+      const search = document.getElementById('search-modal');
+      const searchPanel = search?.querySelector('#search-modal-dialog');
+      if (typeof search?.showDialog === 'function' && searchPanel && !searchPanel.open) {
+        event.preventDefault();
+        this.close(true);
+        searchPanel.setAttribute('data-search-from-side-menu', '');
+        search.addEventListener('dialog:close', () => searchPanel.removeAttribute('data-search-from-side-menu'), { once: true });
+        search.showDialog({ immediate: true });
         return;
       }
     }
