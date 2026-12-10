@@ -3,7 +3,7 @@
   <div class="lv-section-heading">
     <div>{% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}<h2 class="lv-heading">{{ section.settings.heading | escape }}</h2></div>
     {% assign brand_directory = section.settings.link | default: settings.lv_brands_page.url %}
-    {% if brand_directory != blank %}<a class="lv-text-link" href="{{ brand_directory }}">{{ section.settings.link_label | escape }}</a>{% endif %}
+    {% if brand_directory != blank and section.settings.link_label != blank %}<a class="lv-text-link" href="{{ brand_directory }}">{{ section.settings.link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
   </div>
   <ul class="lv-brands__rail lv-v6-brand-grid" role="list">
     {% for block in section.blocks %}

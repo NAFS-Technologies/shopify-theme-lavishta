@@ -3,9 +3,9 @@
   {% if block.settings.link != blank or block.settings.collection != blank %}{% assign configured_count = configured_count | plus: 1 %}{% endif %}
 {% endfor %}
 {% if configured_count > 0 or request.design_mode %}
-<section class="lv-container lv-section lv-discovery-links lv-v6-department-panel" aria-labelledby="lv-links-{{ section.id }}">
+<section class="lv-container lv-section lv-discovery-links{% if section.settings.layout != 'grid' %} lv-v6-department-panel{% endif %}" aria-labelledby="lv-links-{{ section.id }}">
   <div class="lv-section-heading"><div><h2 id="lv-links-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div></div>
-  <ul class="lv-discovery-links__rail" role="list" style="--lv-link-columns: {{ section.settings.columns }};">
+  <ul class="{% if section.settings.layout == 'grid' %}lv-discovery-links__grid{% else %}lv-discovery-links__rail{% endif %}" role="list" style="--lv-link-columns: {{ section.settings.columns }};">
     {% for block in section.blocks %}
       {% assign target = block.settings.link | default: block.settings.collection.url %}
       {% assign art = block.settings.image | default: block.settings.collection.image %}
@@ -20,9 +20,19 @@
       {% endif %}
     {% endfor %}
   </ul>
-  {% render 'lv-rail-chrome', part: 'meter' %}
+  {% if section.settings.layout != 'grid' %}{% render 'lv-rail-chrome', part: 'meter' %}{% endif %}
 </section>
 {% endif %}
+{% stylesheet %}
+  .lv-discovery-links__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 12px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+{% endstylesheet %}
 {% schema %}
 {
   "name": "Lavishta discovery links",
@@ -40,9 +50,17 @@
       "label": "Description"
     },
     {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [{ "value": "rail", "label": "Scrollable rail" }, { "value": "grid", "label": "Grid" }],
+      "default": "rail"
+    },
+    {
       "type": "range",
       "id": "columns",
       "label": "Desktop tiles",
+      "visible_if": "{{ section.settings.layout == 'rail' }}",
       "min": 3,
       "max": 8,
       "step": 1,
