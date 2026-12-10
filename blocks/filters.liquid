@@ -102,9 +102,9 @@
   assign overflow_component_id = 'FacetFiltersFormComponent--' | append: section.id | append: '-overflow'
   assign drawer_label = 'content.filters' | t
   assign apply_label = 'actions.apply' | t
-  if request.locale.iso_code == 'en'
-    assign drawer_label = 'Filter'
-    assign apply_label = 'Apply Now'
+  if page_type == 'search' and request.locale.iso_code == 'en'
+    assign drawer_label = 'Filter results'
+    assign apply_label = 'Apply filters'
   endif
   assign collection_facets = false
   if request.page_type == 'collection'
@@ -172,7 +172,7 @@
                 aria-haspopup="dialog"
               >
                 <span class="svg-wrapper" aria-hidden="true">{{ 'icon-filter.svg' | inline_asset_content }}</span>
-                <span>{% if collection_facets %}{{ drawer_label | escape }}{% else %}{{ 'content.filters' | t }}{% endif %}</span>
+                <span>{{ drawer_label | escape }}</span>
                 {% if total_active_values > 0 %}
                   <span class="lv-facet-badge" aria-hidden="true">{{ total_active_values }}</span>
                   <span class="visually-hidden">{{ 'accessibility.filter_count' | t: count: total_active_values }}</span>

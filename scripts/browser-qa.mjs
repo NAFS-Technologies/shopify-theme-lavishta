@@ -653,7 +653,7 @@ try{
   assert.ok(await page.locator('.lv-page-contact-fields input[type=email]').isVisible());
   assert.equal(await page.locator('.lv-page-contact-fields textarea').getAttribute('name'),'contact[body]');
  });
- await interaction('Catalog toolbar folds on downward scroll and returns on upward scroll',async()=>{
+ await interaction('Catalog header and toolbar fold and return together',async()=>{
   for(const name of ['collection-facets','search-facets']) {
    for(const width of [390,1440]) {
     await open(name,width);
@@ -665,7 +665,8 @@ try{
     const scroll = y => page.evaluate(top => (innerWidth >= 990 ? document.querySelector('.page-wrapper') : document.scrollingElement).scrollTo({top,behavior:'instant'}),y);
     const snapshot = () => toolbar.evaluate(e => {
      const g=e.getBoundingClientRect(), s=getComputedStyle(e), header=document.querySelector('#header-component');
-     return {y:g.top, offset:parseFloat(s.insetBlockStart)+(innerWidth>=990 ? document.querySelector('.page-wrapper').getBoundingClientRect().top : 0), hidden:e.closest('results-list').hasAttribute('data-lv-toolbar-hidden'), opacity:s.opacity, pointer:s.pointerEvents, duration:s.transitionDuration, header:header?.getBoundingClientRect().bottom};
+     const h=getComputedStyle(header.closest('.header-section'));
+     return {y:g.top, offset:parseFloat(s.insetBlockStart)+(innerWidth>=990 ? document.querySelector('.page-wrapper').getBoundingClientRect().top : 0), hidden:e.closest('results-list').hasAttribute('data-lv-toolbar-hidden'), opacity:s.opacity, pointer:s.pointerEvents, duration:s.transitionDuration, header:header.getBoundingClientRect().bottom, headerOpacity:h.opacity, headerDuration:h.transitionDuration, toolbarTranslate:s.translate, headerTranslate:h.translate};
     });
     assert.ok(await results.getAttribute('data-lv-toolbar-scroll') !== null);
     await results.locator('#ResultsList').evaluate(e => { e.style.minBlockSize = '300vh'; });
@@ -676,6 +677,9 @@ try{
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.lv-facet-toolbar')).opacity==='0');
     const hidden = await snapshot();
     assert.equal(hidden.pointer,'none');
+    assert.equal(hidden.headerOpacity,'0');
+    assert.equal(hidden.toolbarTranslate,hidden.headerTranslate);
+    assert.equal(hidden.duration,hidden.headerDuration);
     assert.ok(width===1440 ? hidden.duration==='0.18s, 0.18s' : parseFloat(hidden.duration)<.001, JSON.stringify(hidden));
     await scroll(down-5);
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -683,6 +687,7 @@ try{
     await toolbar.locator('.lv-facet-trigger').focus();
     await page.keyboard.press('Shift');
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.lv-facet-toolbar')).opacity==='1');
+    assert.equal((await snapshot()).headerOpacity,'1');
     await toolbar.locator('.lv-facet-trigger').blur();
     await scroll(down-50);
     await page.waitForFunction(() => {
@@ -691,6 +696,7 @@ try{
       getComputedStyle(toolbar).opacity==='1' && ['none','0px'].includes(getComputedStyle(toolbar).translate);
     });
     const shown = await snapshot();
+    assert.equal(shown.headerOpacity,'1');
     assert.ok(Math.abs(shown.y-shown.offset)<2,JSON.stringify({name,width,shown}));
     assert.ok(shown.y >= shown.header-2,JSON.stringify({name,width,shown}));
     await toolbar.locator('.lv-facet-trigger').click();
@@ -734,8 +740,8 @@ try{
   await results.locator('.lv-facet-trigger').click();
   await panel.waitFor();
   await choose(panel,'Serums');
-  assert.equal(await cards.count(),8,'drawer keeps the current results until Apply Now');
-  await panel.getByRole('button',{name:'Apply Now'}).click();
+  assert.equal(await cards.count(),8,'drawer keeps the current results until filters are applied');
+  await panel.getByRole('button',{name:'Apply filters'}).click();
   await page.waitForURL(url => url.searchParams.get('filter.p.product_type') === 'Serums');
   await panel.waitFor({state:'hidden'});
   assert.equal(await cards.count(),3);
@@ -786,7 +792,7 @@ try{
     assert.ok(Math.abs(drawer.x + drawer.width - width) < 2);
     const id = await panel.locator('input[type=checkbox][value="Serums"]').getAttribute('id');
     await panel.locator(`label[for="${id}"]`).click();
-    await panel.getByRole('button',{name:'Apply Now'}).click();
+    await panel.getByRole('button',{name:'Apply filters'}).click();
     await page.waitForURL(url => url.searchParams.get('filter.p.product_type') === 'Serums');
     await refinements.waitFor({state:'hidden'});
     await page.goBack();

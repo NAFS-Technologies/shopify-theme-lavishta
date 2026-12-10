@@ -58,18 +58,32 @@ body.lv-purevea:has(#header-component:is([sticky='always'], [sticky='scroll-up']
   --lv-toolbar-sticky-offset: var(--header-height, 0px);
 }
 
-body.lv-purevea results-list[data-lv-toolbar-hidden] .lv-facet-toolbar:not(:has(:focus-visible, details[open])) {
-  opacity: 0;
-  pointer-events: none;
-}
+body.lv-purevea:has(results-list[data-lv-toolbar-scroll]) {
+  :is(.header-section:has(> #header-component[sticky='always']), results-list[data-lv-toolbar-scroll] .lv-facet-toolbar) {
+    opacity: var(--lv-catalog-bars-opacity, 1);
 
-@media (prefers-reduced-motion: no-preference) {
-  body.lv-purevea results-list[data-lv-toolbar-scroll] .lv-facet-toolbar:not(:has(:focus-visible)) {
-    transition: translate 180ms ease-out, opacity 180ms ease-out;
+    @media (prefers-reduced-motion: no-preference) {
+      translate: var(--lv-catalog-bars-translate, none);
+      transition: translate var(--lv-catalog-bars-duration, 180ms) ease-out,
+        opacity var(--lv-catalog-bars-duration, 180ms) ease-out;
+    }
   }
 
-  body.lv-purevea results-list[data-lv-toolbar-hidden] .lv-facet-toolbar:not(:has(:focus-visible, details[open])) {
-    translate: 0 -100%;
+  &:has(:is(.header-section, .lv-facet-toolbar) :focus-visible) {
+    --lv-catalog-bars-duration: 0ms;
+  }
+}
+
+body.lv-purevea:has(results-list[data-lv-toolbar-hidden]):not(:has(
+  :is(.header-section, .lv-facet-toolbar) :is(:focus-visible, details[open]),
+  dialog[open],
+  .lv-search-inline [data-search-open]
+)) {
+  --lv-catalog-bars-opacity: 0;
+  --lv-catalog-bars-translate: 0 calc(-1 * var(--header-height, 60px));
+
+  :is(.header-section > #header-component[sticky='always'], results-list[data-lv-toolbar-scroll] .lv-facet-toolbar) {
+    pointer-events: none;
   }
 }
 {% endstyle %}
