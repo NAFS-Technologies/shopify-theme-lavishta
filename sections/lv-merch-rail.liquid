@@ -48,18 +48,14 @@
   <section {% if rail_anchor != blank %}id="{{ rail_anchor }}"{% endif %} class="lv-container lv-section lv-merch lv-retail-merch" style="--lv-rail-desktop: {{ section.settings.desktop_cards }}; --lv-rail-mobile: {{ section.settings.mobile_cards }};" aria-labelledby="lv-merch-{{ section.id }}">
     <div class="lv-section-heading">
       <div><h2 id="lv-merch-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div>
-      {% if request.page_type != 'index' and selected_url != blank and section.settings.link_label != blank %}<a class="lv-text-link" href="{{ selected_url }}">{{ section.settings.link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
+      {% if selected_url != blank and section.settings.link_label != blank %}<a class="lv-text-link" href="{{ selected_url }}">{{ section.settings.link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
     </div>
     {% if shown > 0 %}
       {% if request.page_type != 'index' and shown > 3 %}{% render 'lv-rail-chrome', part: 'arrows' %}{% endif %}
       <div class="lv-product-rail lv-merch-rail{% if section.settings.ranked %} lv-ranked-rail{% endif %}"{% if request.page_type == 'index' %} data-lv-home-rail role="region" aria-label="{{ section.settings.heading | escape }}"{% endif %}>
         {{ cards }}
       </div>
-      {% if request.page_type == 'index' %}
-        {% render 'lv-home-rail-footer', url: selected_url, label: section.settings.link_label %}
-      {% else %}
-        {% render 'lv-rail-chrome', part: 'meter' %}
-      {% endif %}
+      {% unless request.page_type == 'index' %}{% render 'lv-rail-chrome', part: 'meter' %}{% endunless %}
     {% else %}<p class="lv-editor-note">Select a populated collection to show this section.</p>{% endif %}
   </section>
 {% endif %}

@@ -19,6 +19,10 @@
   <div class="lv-home-shelf__heading">
     <div class="lv-section-heading">
       <div>{% if section.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}<h2 id="lv-shelf-title-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.body != blank %}<p class="lv-section-description">{{ section.settings.body | escape }}</p>{% endif %}</div>
+      {% for block in display_tabs %}
+        {% assign link_label = block.settings.link_label | default: 'Explore the collection' %}
+        <a class="lv-text-link" data-lv-tab-collection="{{ block.id }}" href="{{ block.settings.collection.url | default: routes.all_products_collection_url }}"{% unless forloop.first %} hidden{% endunless %}>{{ link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
+      {% endfor %}
     </div>
     <div class="lv-tabs lv-v6-segmented" data-lv-tabs role="group" aria-labelledby="lv-shelf-title-{{ section.id }}"{% if display_tabs.size < 2 %} hidden{% endif %}>
       {% for block in display_tabs %}
@@ -87,8 +91,6 @@
               {% for product in products limit: section.settings.product_limit %}{% assign card_index = block.id | append: '-' | append: forloop.index %}{% render 'lv-product-card', product: product, index: card_index %}{% endfor %}
             {% endif %}
           </div>
-          {% assign link_label = block.settings.link_label | default: 'Explore the collection' %}
-          {% render 'lv-home-rail-footer', url: product_url, label: link_label %}
         {% else %}
           <div class="lv-catalog-empty">
             <p class="lv-catalog-empty__title">{{ section.settings.empty_heading | escape }}</p>

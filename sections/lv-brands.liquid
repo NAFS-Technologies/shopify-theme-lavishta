@@ -27,7 +27,7 @@
         {% if section.settings.show_captions and block.settings.caption != blank %}
           <span class="lv-brand__caption">{{ block.settings.caption | escape }}</span>
         {% endif %}
-        {% render 'lv-icon', name: 'arrow' %}
+        {% unless request.page_type == 'index' %}{% render 'lv-icon', name: 'arrow' %}{% endunless %}
       </a></li>
     {% endfor %}
   </ul>

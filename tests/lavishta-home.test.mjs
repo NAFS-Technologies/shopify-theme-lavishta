@@ -312,6 +312,8 @@ test('configured collection tabs support keyboard focus, unique control relation
     assert.equal(initial.window.document.querySelector('[data-lv-tabs]').hidden, false);
     assert.equal(initial.window.document.querySelectorAll('[data-lv-tab-panel]:not([hidden])').length, 1);
     assert.equal(initial.window.document.querySelector('[data-lv-tab="collection-1"]').getAttribute('href'), '/collections/collection-1');
+    const headerLink = initial.window.document.querySelector('.lv-section-heading [data-lv-tab-collection]:not([hidden])');
+    assert.equal(headerLink.getAttribute('href'), '/collections/collection-0');
   } finally { initial.window.close(); }
   const env = environment(markup);
   try {
@@ -330,6 +332,9 @@ test('configured collection tabs support keyboard focus, unique control relation
     assert.equal(tabs[1].getAttribute('aria-selected'), 'true');
     assert.equal(panels[1].hidden, false);
     assert.equal(panels[0].hidden, true);
+    const headerLinks = env.document.querySelectorAll('.lv-section-heading [data-lv-tab-collection]:not([hidden])');
+    assert.equal(headerLinks.length, 1);
+    assert.equal(headerLinks[0].getAttribute('href'), '/collections/collection-1');
     assert.equal(tabs.filter((tab) => tab.tabIndex === 0).length, 1);
     env.key(tabs[1], 'End');
     assert.equal(env.document.activeElement, tabs[3]);

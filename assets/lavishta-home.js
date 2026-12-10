@@ -247,6 +247,7 @@ class LavishtaProductTabs extends HTMLElement {
     this.controller = new AbortController();
     const { signal } = this.controller;
     this.tabs = [...this.querySelectorAll('[data-lv-tab]')];
+    this.collectionLinks = [...this.querySelectorAll('[data-lv-tab-collection]')];
     this.panels = [...this.querySelectorAll('[data-lv-tab-panel]')];
     this.tabLoads = new Map();
     if (!this.tabs.length) return;
@@ -303,6 +304,7 @@ class LavishtaProductTabs extends HTMLElement {
     const changed = this.activeTab !== undefined && this.activeTab !== current;
     if (changed) this.setAttribute('data-lv-tab-changed', '');
     this.activeTab = current;
+    this.collectionLinks.forEach(link => { link.hidden = link.dataset.lvTabCollection !== current.dataset.lvTab; });
     this.tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1; });
     this.panels.forEach((panel) => {
       const active = panel.dataset.lvTabPanel === current.dataset.lvTab;
