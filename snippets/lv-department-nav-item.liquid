@@ -11,7 +11,7 @@
       assign seen_urls = department.url | url_encode | prepend: '|' | append: '|'
     %}
     {%- capture feature_card -%}
-      {%- render 'lv-collection-menu-tile', link: department, title: explore_title, prefer_products: true -%}
+      {%- render 'lv-collection-menu-tile', link: department, title: explore_title -%}
     {%- endcapture -%}
     <details class="lv-nav-disclosure">
       <summary{% if department.active %} class="lv-department-active"{% endif %}{% if department.current %} aria-current="page"{% endif %}>

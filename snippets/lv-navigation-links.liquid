@@ -189,6 +189,11 @@
     background: linear-gradient(110deg, var(--lv-menu-card-start), var(--lv-menu-card-end));
   }
 
+  body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-page-navigation) [data-menu-collection] .lv-mega-tile__media:not(.lv-mega-tile__media--product) img {
+    object-fit: contain;
+    padding-block: 6px;
+  }
+
   body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-page-navigation) .lv-mega-tile__media--pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

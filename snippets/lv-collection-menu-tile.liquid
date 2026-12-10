@@ -1,13 +1,10 @@
 {% doc %}
-  Renders a shared collection feature from available products or the merchant collection image.
+  Renders a shared collection feature from merchant artwork, with available product images as a fallback.
   @param {object} link - Collection navigation link
   @param {string} [title] - Override the visible destination label
-  @param {boolean} [prefer_products] - Prefer packshots over the collection image
 {% enddoc %}
 {%- liquid
-  unless prefer_products
-    assign art = link.object.image
-  endunless
+  assign art = link.object.image
   if art == blank
     for product in link.object.products limit: 12
       if product.available and product.gift_card? == false and product.featured_image != blank
@@ -20,7 +17,6 @@
         endif
       endif
     endfor
-    assign art = art | default: link.object.image
   endif
   if art != blank
     assign tile_title = title | default: link.title

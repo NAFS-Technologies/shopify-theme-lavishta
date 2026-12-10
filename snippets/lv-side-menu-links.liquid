@@ -22,7 +22,7 @@
       {% assign explore_title = 'lavishta.navigation.explore' | t | append: ' ' | append: link.title %}
       {%- capture feature_card -%}
         {%- if with_features and settings.lv_drawer_images != false and link.type == 'collection_link' and link.url != blank -%}
-          {%- render 'lv-collection-menu-tile', link: link, title: explore_title, prefer_products: true -%}
+          {%- render 'lv-collection-menu-tile', link: link, title: explore_title -%}
         {%- endif -%}
       {%- endcapture -%}
       {% if feature_card != blank %}
