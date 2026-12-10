@@ -377,25 +377,6 @@ body.lv-v6 .lv-page-pdp variant-picker {
   border-block-start: 1px solid var(--lv-line);
   padding-block-start: 16px;
 }
-body.lv-v6 .lv-page-pdp .lv-pdp-shades { inline-size: 100%; min-inline-size: 0; }
-body.lv-v6 .lv-page-pdp .lv-pdp-shades:not(:has(.lv-pdp-shades__toggle input:checked)) .variant-option__button-label:has(input[data-option-available='false']:not(:checked)) {
-  display: none;
-}
-body.lv-v6 .lv-page-pdp .lv-pdp-shades__toggle {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-  gap: 7px;
-  color: var(--lv-muted);
-  font-size: .82rem;
-  cursor: pointer;
-}
-body.lv-v6 .lv-page-pdp .lv-pdp-shades__toggle input {
-  accent-color: #583644;
-  inline-size: 16px;
-  block-size: 16px;
-  margin: 0;
-}
 body.lv-v6 .lv-page-pdp .variant-option:has(.lv-shade-choice) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 88px), 1fr));

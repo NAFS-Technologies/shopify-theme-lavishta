@@ -66,6 +66,13 @@
     cursor: pointer;
   }
 
+  .lv-quick-picker:not(:defined) > .variant-option__select {
+    appearance: auto;
+    min-block-size: 44px;
+    border: 1px solid var(--color-variant-border);
+    border-radius: var(--style-border-radius-inputs);
+  }
+
   .variant-option__select-wrapper .icon {
     position: absolute;
     inset-inline-end: var(--padding-md);

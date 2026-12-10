@@ -63,17 +63,33 @@ function defineQuickOptions() {
             image.loading = 'lazy';
             image.width = image.height = 32;
             button.append(image);
+          } else if (option.dataset.lvPickerColor) {
+            const swatch = document.createElement('span');
+            swatch.className = 'lv-quick-picker__swatch';
+            swatch.style.backgroundColor = option.dataset.lvPickerColor;
+            swatch.setAttribute('aria-hidden', 'true');
+            button.append(swatch);
           }
           const name = document.createElement('span');
+          name.className = 'lv-quick-picker__choice-name';
           name.textContent = option.textContent.trim();
           button.append(name);
           return button;
         });
-        panel.querySelector('[data-lv-picker-results]').replaceChildren(...rows);
+        const results = panel.querySelector('[data-lv-picker-results]');
+        results.replaceChildren(...rows);
         panel.hidden = false;
         toggle.setAttribute('aria-expanded', 'true');
         this.#filter(panel, '');
-        if (search && (event.detail === 0 || window.matchMedia?.('(pointer: fine)').matches)) search.focus();
+
+        const selected = rows[select.selectedIndex];
+        if (selected) {
+          const bottom = selected.getBoundingClientRect().bottom;
+          results.scrollTop = Math.max(0, bottom - results.getBoundingClientRect().bottom);
+        }
+        if (search && (event.detail === 0 || window.matchMedia?.('(pointer: fine)').matches)) {
+          search.focus({ preventScroll: true });
+        }
         return;
       }
 
@@ -137,7 +153,7 @@ function defineQuickOptions() {
     #close(toggle, panel) {
       panel.hidden = true;
       toggle.setAttribute('aria-expanded', 'false');
-      toggle.focus();
+      toggle.focus({ preventScroll: true });
     }
   });
 }

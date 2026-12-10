@@ -200,12 +200,13 @@ test('purchase-panel countdown renders an active sale before scripts run', async
   ])) assert.equal(html.trim(), '');
 });
 
-test('Quick View uses a consistent shade list with optional photos, and PDP always shows shade names', async () => {
+test('product pages and both Quick View paths share shade search, real visuals and stock states', async () => {
   const image = { src: '/products/nude.jpg' };
-  for (const complete of [false, true]) {
+  for (const count of [2, 9]) {
     const variants = [
-      { id: 11, title: 'Black', available: false, featured_image: complete ? image : null },
-      { id: 12, title: 'Nude', available: true, featured_image: image },
+      { id: 11, title: 'Black', option1: 'Black', available: false },
+      { id: 12, title: 'Nude', option1: 'Nude', available: true, featured_image: image },
+      ...Array.from({ length: count - 2 }, (_, index) => ({ id: 20 + index, title: `Shade ${index}`, available: true })),
     ];
     const shadeProduct = {
       ...product(),
@@ -218,7 +219,8 @@ test('Quick View uses a consistent shade list with optional photos, and PDP alwa
           id: variant.id,
           name: variant.title,
           available: variant.available,
-          selected: variant.available,
+          selected: variant.id === 12,
+          swatch: variant.id === 11 ? { color: { rgb: '0 0 0' } } : null,
           variant: {
             ...variant,
             featured_media: variant.featured_image ? { preview_image: variant.featured_image } : null,
@@ -236,7 +238,7 @@ test('Quick View uses a consistent shade list with optional photos, and PDP alwa
       product: shadeProduct,
       product_resource: shadeProduct,
       settings: { lv_shade_images: true },
-      block: block('variants', { variant_style: 'buttons' }),
+      block: block('variants', { variant_style: 'buttons', show_swatches: true }),
     };
 
     const native = await render('snippets/variant-main-picker.liquid', {
@@ -244,35 +246,28 @@ test('Quick View uses a consistent shade list with optional photos, and PDP alwa
       request: { page_type: 'product', locale: { iso_code: 'en' } },
       section: section({ enable_sticky_add_to_cart: true }),
     });
-    const { document } = new JSDOM(native).window;
-    const group = document.querySelector('fieldset');
-    assert.ok(group.classList.contains('lv-named-shades'));
-    assert.deepEqual([...group.querySelectorAll('.variant-option__button-label__text')].map((label) => label.textContent.trim()), ['Black', 'Nude']);
-    assert.equal(group.querySelectorAll('img').length, complete ? 2 : 1);
-    assert.equal(group.querySelectorAll('.lv-shade-choice').length, 0);
-    assert.equal(group.querySelector('[aria-disabled="true"]').getAttribute('aria-label'), 'Black - sold_out');
-    assert.equal(group.querySelector(':checked').getAttribute('data-variant-id'), '12');
-
-    const quickOptions = [
+    const pickerViews = [
+      { html: native, selectedValue: 'data-variant-id' },
       {
         html: await render('snippets/variant-main-picker.liquid', { ...context, lv_quick_shop: true }),
-        unavailable: '[data-option-available="false"]',
         selectedValue: 'data-variant-id',
       },
       {
         html: await render('snippets/lv-quick-view.liquid', context),
-        unavailable: ':disabled',
         selectedValue: 'value',
       },
     ];
-    for (const { html, unavailable, selectedValue } of quickOptions) {
+    for (const { html, selectedValue } of pickerViews) {
       const { document } = new JSDOM(html).window;
       const picker = document.querySelector('lv-quick-options');
       assert.equal(picker.querySelector('label').textContent.trim(), 'Color');
       assert.equal(picker.querySelector('[data-lv-picker-value]').textContent.trim(), 'Nude');
-      assert.ok(picker.querySelector('[data-lv-picker-search]').hidden);
-      assert.equal(picker.querySelectorAll('option[data-lv-picker-image]').length, complete ? 2 : 1);
-      assert.match(picker.querySelector(`option${unavailable}`).textContent.trim(), /^Black/);
+      assert.equal(picker.querySelector('[data-lv-picker-search]').hidden, count <= 8);
+      assert.equal(picker.querySelectorAll('option').length, count);
+      assert.equal(picker.querySelectorAll('option[data-lv-picker-image]').length, 1, picker.querySelector('select').outerHTML);
+      const black = picker.querySelector('option:disabled');
+      assert.match(black.textContent.trim(), /^Black — sold_out$/);
+      assert.equal(black.dataset.lvPickerColor, 'rgb(0 0 0)');
       assert.equal(picker.querySelector('option:checked').getAttribute(selectedValue), '12');
     }
   }

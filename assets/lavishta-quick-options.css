@@ -81,18 +81,22 @@ body.lv-purevea .lv-quick-picker__choice {
   cursor: pointer;
 }
 
-body.lv-purevea .lv-quick-picker__results:has(img) .lv-quick-picker__choice {
+body.lv-purevea .lv-quick-picker__results:has(img, .lv-quick-picker__swatch) .lv-quick-picker__choice {
   grid-template-columns: 32px minmax(0, 1fr) 14px;
 }
 
-body.lv-purevea .lv-quick-picker__results:has(img) .lv-quick-picker__choice span { grid-column: 2; }
+body.lv-purevea .lv-quick-picker__results:has(img, .lv-quick-picker__swatch) .lv-quick-picker__choice-name { grid-column: 2; }
 
-body.lv-purevea .lv-quick-picker__choice img {
+body.lv-purevea .lv-quick-picker__choice :is(img, .lv-quick-picker__swatch) {
   inline-size: 32px;
   block-size: 32px;
   border-radius: 5px;
   background: var(--lv-store-paper);
   object-fit: contain;
+}
+
+body.lv-purevea .lv-quick-picker__swatch {
+  border: 1px solid var(--lv-store-line);
 }
 
 body.lv-purevea .lv-quick-picker__choice:is(:enabled:hover, [aria-pressed='true']) {

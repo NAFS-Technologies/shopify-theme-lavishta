@@ -1,0 +1,27 @@
+{%- doc -%}
+  Outputs Shopify shade media attributes for a shared picker option.
+  @param {object} [swatch] - The Shopify color or image swatch.
+  @param {object} [image] - The variant preview image.
+  @param {boolean} [show_images] - Whether to show variant photos.
+  @param {boolean} [prefer_variant_image] - Prefer a variant photo over a Shopify swatch.
+  @param {boolean} [show_swatches] - Whether to show Shopify swatches.
+{%- enddoc -%}
+
+{%- liquid
+  assign picker_image = nil
+  assign picker_color = nil
+  if show_images and prefer_variant_image and image
+    assign picker_image = image
+  elsif show_swatches and swatch.image
+    assign picker_image = swatch.image
+  elsif show_swatches and swatch.color
+    assign picker_color = swatch.color.rgb
+  elsif show_images
+    assign picker_image = image
+  endif
+-%}
+{% if picker_image %}
+  data-lv-picker-image="{{ picker_image | image_url: width: 64 | escape }}"
+{% elsif picker_color %}
+  data-lv-picker-color="rgb({{ picker_color | escape }})"
+{% endif %}
