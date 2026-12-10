@@ -34,3 +34,32 @@ test('drawer uses collection thumbnails and brand gallery retains accessible fal
   assert.match(reels, /justify-content: safe center/);
   assert.match(reels, /min-height: 44px/);
 });
+
+test('hidden account component stays inert until desktop header is available', async () => {
+  const src = await read('snippets/header-actions.liquid');
+  const code = src.match(/<script>\s*(\(\(\) => \{[\s\S]*?\}\)\(\);)\s*<\/script>/)[1];
+  let callback;
+  const query = { matches: false, addEventListener(_event, fn) { callback=fn; }, removeEventListener() {} };
+  const markup = '<div><template data-lv-desktop-account><shopify-account></shopify-account></template><script>'+code+'</script></div>';
+  const mobile = new JSDOM(markup, {runScripts:'dangerously', beforeParse(win){win.matchMedia=()=>query;}});
+  assert.equal(mobile.window.document.querySelector('shopify-account'), null);
+  query.matches=true;
+  callback();
+  assert.equal(mobile.window.document.querySelectorAll('shopify-account').length, 1);
+  mobile.window.close();
+  const desktop = new JSDOM(markup, {runScripts:'dangerously', beforeParse(win){win.matchMedia=()=>query;}});
+  assert.equal(desktop.window.document.querySelectorAll('shopify-account').length,1);
+  desktop.window.close();
+});
+
+test('mobile merchandising derivatives exist and preserve original fallback', async () => {
+  const {readdir} = await import('node:fs/promises');
+  const filenames = await readdir(new URL('../assets/', import.meta.url));
+  for (const [stem, width] of [['lv-category-',240],['lv-guide-',320],['lv-shelf-',500]]) {
+    const originals=filenames.filter(n=>n.startsWith(stem)&&n.endsWith('.webp')&&(stem!=='lv-category-'||n.endsWith('-editorial.webp'))&&!/-w\d+\.webp$/.test(n));
+    assert.ok(originals.length>0);
+    for (const filename of originals) assert.ok(filenames.includes(filename.replace('.webp','-w'+width+'.webp')),filename);
+  }
+  const hero = await read('sections/lv-home-campaign-gallery.liquid');
+  assert.match(hero, /third_image \| image_url:[^\n]+fetchpriority: priority, preload: forloop.first/);
+});
