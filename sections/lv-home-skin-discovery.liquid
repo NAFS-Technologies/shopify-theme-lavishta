@@ -35,7 +35,9 @@
       <section class="lv-home-skin__group lv-home-skin__group--{{ group }}" aria-labelledby="LvSkinTitle-{{ section.id }}-{{ group }}">
         <div class="lv-home-skin__heading">
           <h2 class="lv-heading" id="LvSkinTitle-{{ section.id }}-{{ group }}">{{ section.settings[heading_key] | escape }}</h2>
-          {% if group == 'ingredient' and section.settings.ingredient_link != blank and section.settings.ingredient_link_label != blank %}
+          {% if group == 'concern' and pages['skin-concerns'].url != blank %}
+            <a class="lv-text-link" href="{{ pages['skin-concerns'].url | escape }}">{% if request.locale.iso_code == 'bn' %}ত্বকের সমস্যা নির্দেশিকা{% else %}Skin concern guide{% endif %}{% render 'lv-icon', name: 'arrow' %}</a>
+          {% elsif group == 'ingredient' and section.settings.ingredient_link != blank and section.settings.ingredient_link_label != blank %}
             <a class="lv-text-link" href="{{ section.settings.ingredient_link | escape }}">{{ section.settings.ingredient_link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
           {% endif %}
         </div>

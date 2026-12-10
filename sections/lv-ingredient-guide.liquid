@@ -1,3 +1,21 @@
+{% liquid
+  assign catalog_title = 'Shop by ingredient'
+  assign jump_label = 'Jump to an ingredient'
+  assign desktop_art_width = '(min-width: 1440px) 440px, (min-width: 990px) 32vw'
+  if template.suffix == 'skin-concerns'
+    assign catalog_title = 'Shop by concern'
+    assign jump_label = 'Jump to a skin concern'
+    assign desktop_art_width = '(min-width: 1440px) 330px, (min-width: 990px) 24vw'
+    if request.locale.iso_code == 'bn'
+      assign catalog_title = 'ত্বকের সমস্যা অনুযায়ী কেনাকাটা'
+      assign jump_label = 'ত্বকের সমস্যা বেছে নিন'
+    endif
+  elsif request.locale.iso_code == 'bn'
+    assign catalog_title = 'উপাদান অনুযায়ী কেনাকাটা'
+    assign jump_label = 'উপাদানে যান'
+  endif
+  assign artwork_sizes = 'auto, ' | append: desktop_art_width | append: ', 48vw'
+%}
 <section class="lv-section lv-ingredients lv-page-ingredient-directory" aria-labelledby="IngredientsTitle-{{ section.id }}">
   <div class="lv-container">
     <header class="lv-ingredient-hero lv-support-masthead">
@@ -13,7 +31,7 @@
         {% endcapture %}
         {% assign ingredient_index = ingredient_index | strip %}
         {% if ingredient_index != blank %}
-          <nav class="lv-ingredient-index" aria-label="{% if request.locale.iso_code == 'bn' %}উপাদানে যান{% else %}Jump to an ingredient{% endif %}">
+          <nav class="lv-ingredient-index" aria-label="{{ jump_label | escape }}">
             <ul role="list">{{ ingredient_index }}</ul>
           </nav>
         {% endif %}
@@ -21,8 +39,8 @@
     </header>
     {% if section.blocks.size > 0 %}
       <section class="lv-ingredient-catalog" aria-labelledby="IngredientCatalogTitle-{{ section.id }}">
-        <h2 class="lv-heading" id="IngredientCatalogTitle-{{ section.id }}">{% if request.locale.iso_code == 'bn' %}উপাদান অনুযায়ী কেনাকাটা{% else %}Shop by ingredient{% endif %}</h2>
-        <div class="lv-ingredient-grid lv-retail-ingredient-list lv-page-ingredient-grid">
+        <h2 class="lv-heading" id="IngredientCatalogTitle-{{ section.id }}">{{ catalog_title | escape }}</h2>
+        <div class="lv-ingredient-grid lv-retail-ingredient-list lv-page-ingredient-grid{% if template.suffix == 'skin-concerns' %} lv-page-ingredient-grid--concerns{% endif %}">
           {% for block in section.blocks %}
             {% if block.settings.name == blank and request.design_mode == false %}{% continue %}{% endif %}
             {% liquid
@@ -38,7 +56,7 @@
               <a class="lv-ingredient__shop" href="{{ ingredient_url | escape }}" aria-labelledby="IngredientName-{{ section.id }}-{{ block.id }}">
                 {% if ingredient_image != blank %}
                   <div class="lv-ingredient__image{% if ingredient_artwork != blank %} lv-ingredient__image--artwork{% endif %}">
-                    {{ ingredient_image | image_url: width: 900 | image_tag: widths: '160, 240, 360, 480, 540, 720, 900', sizes: 'auto, (min-width: 1440px) 440px, (min-width: 990px) 32vw, 48vw', loading: 'lazy', alt: '' }}
+                    {{ ingredient_image | image_url: width: 900 | image_tag: widths: '160, 240, 360, 480, 540, 720, 900', sizes: artwork_sizes, loading: 'lazy', alt: '' }}
                   </div>
                 {% endif %}
                 <div class="lv-ingredient__heading">
@@ -182,6 +200,12 @@ body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__info {
 body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__info p { margin: 0 0 8px; }
 body.lv-purevea .lv-page-ingredient-directory .lv-ingredient__guide { display: inline-flex; align-items: center; min-block-size: 44px; }
 body.lv-purevea .lv-page-ingredient-directory .lv-ingredients__extra { max-width: 70ch; margin: clamp(36px, 4vw, 64px) auto 0; }
+
+@media (min-width: 990px) {
+  body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid--concerns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 
 @media (max-width: 989px) {
   body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid {

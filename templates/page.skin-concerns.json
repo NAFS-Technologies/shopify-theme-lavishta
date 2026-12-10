@@ -1,0 +1,82 @@
+{
+  "sections": {
+    "main": {
+      "type": "lv-ingredient-guide",
+      "settings": {
+        "heading": "Skin Concerns",
+        "intro": "Browse skincare collections by the concern you want to address."
+      },
+      "blocks": {
+        "acne_prone": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Acne-prone skin",
+            "collection": "acne-prone-skincare"
+          }
+        },
+        "dark_spot": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Dark spots",
+            "collection": "dark-spot-skincare"
+          }
+        },
+        "dry_skin": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Dry skin",
+            "collection": "dry-skin-skincare"
+          }
+        },
+        "sensitive_skin": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Sensitive skin",
+            "collection": "sensitive-skin-skincare"
+          }
+        },
+        "oil_control": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Oil control",
+            "collection": "oil-control-skincare"
+          }
+        },
+        "skin_barrier": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Skin barrier",
+            "collection": "skin-barrier-skincare"
+          }
+        },
+        "dull_skin": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Dull skin",
+            "collection": "dull-skin-skincare"
+          }
+        },
+        "pigmentation": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Uneven tone",
+            "collection": "pigmentation-skincare"
+          }
+        }
+      },
+      "block_order": [
+        "acne_prone",
+        "dark_spot",
+        "dry_skin",
+        "sensitive_skin",
+        "oil_control",
+        "skin_barrier",
+        "dull_skin",
+        "pigmentation"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

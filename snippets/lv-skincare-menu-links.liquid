@@ -10,6 +10,24 @@
     assign entries = 'Acne|acne-prone-skincare,Dark Spots|dark-spot-skincare,Dryness|dry-skin-skincare,Sensitivity|sensitive-skin-skincare,Pigmentation|pigmentation-skincare,Oil Control|oil-control-skincare,Skin Barrier|skin-barrier-skincare,Dullness|dull-skin-skincare' | split: ','
   endif
 -%}
+{%- if group == 'concerns' and pages['skin-concerns'].url != blank -%}
+  {%- liquid
+    assign concern_guide = pages['skin-concerns']
+    assign guide_title = 'Skin Concern Guide'
+    assign guide_current = false
+    if page.handle == concern_guide.handle
+      assign guide_current = true
+    endif
+    if request.locale.iso_code == 'bn'
+      assign guide_title = 'ত্বকের সমস্যা নির্দেশিকা'
+    endif
+  -%}
+  {%- if drawer -%}
+    {% render 'lv-side-menu-row', title: guide_title, url: concern_guide.url, current: guide_current %}
+  {%- else -%}
+    <li><a href="{{ concern_guide.url | escape }}"{% if guide_current %} aria-current="page"{% endif %}>{{ guide_title | escape }}</a></li>
+  {%- endif -%}
+{%- endif -%}
 {%- for entry in entries -%}
   {%- assign parts = entry | split: '|' -%}
   {%- assign destination = collections[parts.last] -%}

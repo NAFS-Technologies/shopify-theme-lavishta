@@ -237,7 +237,7 @@ const base = { settings, collections, routes, shop, cart, request: { page_type: 
 // Shopify global drops remain accessible inside isolated Liquid render snippets.
 // Set them per fixture so an empty catalog never inherits populated fixture data.
 function renderFixture(name, context) {
-  engine.options.globals = {settings:context.settings, shop:context.shop, routes:context.routes, collections:context.collections, request:context.request, localization:context.localization, cart:context.cart, template:context.template, product:context.product, page:context.page, search:context.search, pages:context.pages ?? {campaigns:{url:'/preview/lookbook.html'}}, section:context.section, blog:context.blog, article:context.article};
+  engine.options.globals = {settings:context.settings, shop:context.shop, routes:context.routes, collections:context.collections, request:context.request, localization:context.localization, cart:context.cart, template:context.template, product:context.product, page:context.page, search:context.search, pages:context.pages ?? {campaigns:{url:'/preview/lookbook.html'}, 'skin-concerns':{handle:'skin-concerns',url:'/preview/skin-concerns.html'}}, section:context.section, blog:context.blog, article:context.article};
   return engine.renderFile(name,context);
 }
 
@@ -512,7 +512,7 @@ const ingredientPages = {
     metafields: { lavishta: { ingredient_collection: { value: collections.all } } },
   },
 };
-for (const name of ['brands', 'store', 'faq', 'ingredients', 'about','beauty-finder','beauty-sets','budget','campaign','compare','gifts','ingredient-detail','lookbook','minis','rankings','routine','shade-finder','wishlist','contact','account-hub']) {
+for (const name of ['brands', 'store', 'faq', 'ingredients', 'skin-concerns', 'about','beauty-finder','beauty-sets','budget','campaign','compare','gifts','ingredient-detail','lookbook','minis','rankings','routine','shade-finder','wishlist','contact','account-hub']) {
   const supportPage = ['about', 'contact', 'faq', 'store'].includes(name);
   const page = name === 'ingredient-detail' ? ingredientPages['ingredient-niacinamide'] : {
     title: name === 'contact' ? 'Contact' : name, url: `/preview/${name}.html`,
@@ -781,7 +781,7 @@ const navigationMenu = {
 const navigationContext = {
   ...searchOverlayContext,
   nativeHeader: true,
-  pages: { ...searchOverlayContext.pages, ingredients: { url: '/pages/ingredients' } },
+  pages: { ...searchOverlayContext.pages, ingredients: { url: '/pages/ingredients' }, 'skin-concerns': { handle: 'skin-concerns', url: '/preview/skin-concerns.html' } },
   shop: { ...searchOverlayContext.shop, vendors: [...searchOverlayContext.shop.vendors, 'Purito', 'Numbuzin', 'Round Lab'] },
   template: { name: 'index' },
   request: { ...searchOverlayContext.request, page_type: 'index' },

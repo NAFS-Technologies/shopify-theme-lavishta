@@ -1130,6 +1130,10 @@ try{
    assert.equal(await popup.getByRole('link',{name:child,exact:true}).getAttribute('href'),path);
    await page.keyboard.press('Escape');
   }
+  const concernMenu=page.locator('.lv-department-nav summary').and(page.getByText('Shop by Concern',{exact:true}));
+  await concernMenu.press('ArrowDown');
+  assert.equal(await concernMenu.locator('..').getByRole('link',{name:'Skin Concern Guide'}).getAttribute('href'),'/preview/skin-concerns.html');
+  await page.keyboard.press('Escape');
   await page.locator('.lv-department-nav summary').and(page.getByText('Brands',{exact:true})).press('ArrowDown');
   const brands=page.locator('.lv-department-nav details[open] .lv-mega-panel');
   assert.equal(new URL(await brands.getByRole('link',{name:'Purito',exact:true}).getAttribute('href'),origin).searchParams.get('q'),'Purito');
@@ -1142,6 +1146,7 @@ try{
   await concernTrigger.click();
   const concerns=mobileMenu.locator('#lv-sm-concerns');
   assert.equal(await concerns.getByRole('link',{name:'Acne',exact:true}).getAttribute('href'),'/collections/acne-prone-skincare');
+  assert.equal(await concerns.getByRole('link',{name:'Skin Concern Guide'}).getAttribute('href'),'/preview/skin-concerns.html');
   await mobileMenu.locator('[data-lv-sm-back]').click();
   assert.equal(await concernTrigger.evaluate(e=>e===document.activeElement),true);
   await mobileMenu.locator('#lv-sm-home').getByRole('button',{name:'Ingredients',exact:true}).click();
@@ -1501,12 +1506,13 @@ try{
    '/collections/niacinamide-skincare','/collections/centella-skincare','/collections/ceramide-skincare',
    '/collections/hyaluronic-acid-skincare','/collections/vitamin-c-skincare','/collections/retinol-skincare',
   ];
-  assert.deepEqual(await concerns.locator('a').evaluateAll(links=>links.map(link=>link.pathname)),[
+  assert.deepEqual(await concerns.locator('li a').evaluateAll(links=>links.map(link=>link.pathname)),[
    '/collections/acne-prone-skincare','/collections/dark-spot-skincare','/collections/dry-skin-skincare','/collections/sensitive-skin-skincare',
    '/collections/oil-control-skincare','/collections/skin-barrier-skincare','/collections/dull-skin-skincare','/collections/pigmentation-skincare',
   ]);
   assert.deepEqual(await ingredients.locator('li a').evaluateAll(links=>links.map(link=>link.pathname)),ingredientPaths);
   assert.equal(await ingredients.getByRole('link',{name:'Ingredient guide'}).getAttribute('href'),'/preview/ingredients.html');
+  assert.equal(await concerns.getByRole('link',{name:'Skin concern guide'}).getAttribute('href'),'/preview/skin-concerns.html');
   assert.equal(await concerns.locator('img.lv-home-skin__art').count(),8);
   assert.equal(await ingredients.locator('img.lv-home-skin__art').count(),6);
   await page.setViewportSize({width:1440,height:900});
@@ -1517,6 +1523,12 @@ try{
   await open('ingredients',390,844);
   assert.deepEqual(await page.locator('.lv-page-ingredient-grid .lv-ingredient__shop').evaluateAll(links=>links.map(link=>link.pathname)),ingredientPaths);
   assert.equal(await page.locator('.lv-ingredient__image--artwork').count(),6);
+  await open('skin-concerns',390,844);
+  const directory=page.getByRole('region',{name:'Shop by concern',exact:true});
+  assert.equal(await directory.locator('.lv-ingredient__image--artwork').count(),8);
+  assert.equal(await directory.getByRole('link',{name:'Uneven tone',exact:true}).getAttribute('href'),'/collections/pigmentation-skincare');
+  await page.getByRole('navigation',{name:'Jump to a skin concern'}).getByRole('link',{name:'Dry skin'}).press('Enter');
+  assert.equal(await directory.locator('article:target').evaluate(el=>el===document.activeElement),true);
  });
  await interaction('Brand and ingredient directories provide direct keyboard navigation',async()=>{
   await open('brands',390,844);
