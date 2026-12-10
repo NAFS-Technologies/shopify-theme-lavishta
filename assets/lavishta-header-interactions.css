@@ -977,14 +977,14 @@ body.lv-purevea .lv-search-panel .resource-card__content .compare-at-price { col
     inline-size: 100%;
     padding: 0;
     border: 0;
-    background: color-mix(in srgb, currentColor 6%, transparent);
+    background: var(--lv-nav-search-fill, var(--lv-purevea-wash));
   }
 
   .lv-search-inline .search-input {
     display: block;
     inline-size: 100%;
     padding-inline: 44px;
-    border: 1px solid transparent;
+    border: 1px solid var(--lv-nav-search-line, var(--lv-store-line));
     border-radius: inherit;
     transition: background-color 140ms ease, border-color 140ms ease;
   }
@@ -1011,13 +1011,14 @@ body.lv-purevea .lv-search-panel .resource-card__content .compare-at-price { col
     position: absolute;
     inset: 100% 0 auto;
     z-index: 10;
-    inline-size: min(1324px, calc(100vw - 2 * var(--lv-store-gutter, 50px) - 16px));
+    inline-size: var(--lv-nav-width);
     max-block-size: calc(100dvh - var(--header-group-height, 88px) - 24px);
     margin: 8px auto 0;
     overflow: hidden;
     background: var(--lv-store-white, #fff);
     color: var(--lv-search-ink);
-    border-radius: 12px;
+    border: 1px solid var(--lv-store-line);
+    border-radius: var(--lv-purevea-radius);
     opacity: 1;
     transition:
       opacity var(--lv-search-panel-duration) var(--lv-search-panel-ease),
