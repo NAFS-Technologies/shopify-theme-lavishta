@@ -53,12 +53,21 @@
         {% assign discovery_label = 'Ingredients' %}
         {% if request.locale.iso_code == 'bn' %}{% assign discovery_label = 'উপাদান' %}{% endif %}
       {% endif %}
+      {%- capture discovery_feature -%}
+        {%- render 'lv-skincare-menu-links', group: group, feature: true -%}
+      {%- endcapture -%}
       <li>
         <details class="lv-nav-disclosure">
           <summary>{{ discovery_label | escape }} {% render 'lv-icon', name: 'chevron' %}</summary>
           <div class="lv-mega-panel">
-            <div class="lv-mega-shell">
-              <ul class="lv-mega-department__categories" role="list">{{ collection_links }}</ul>
+            <div class="lv-mega-shell lv-mega-department{% if discovery_feature != blank %} lv-mega-department--featured{% endif %}">
+              <div class="lv-mega-department__links">
+                <p class="lv-mega-title">{{ discovery_label | escape }}</p>
+                <ul class="lv-mega-department__categories" role="list">{{ collection_links }}</ul>
+              </div>
+              {% if discovery_feature != blank %}
+                <div class="lv-mega-features">{{ discovery_feature }}</div>
+              {% endif %}
             </div>
           </div>
         </details>
@@ -82,6 +91,32 @@
         {%- endfor -%}
       {%- endif -%}
     {%- endcapture -%}
+    {%- if brand_links != blank -%}
+      {%- assign brand_directory_title = 'lavishta.navigation.all_brands' | t -%}
+      {%- assign brand_directory_card = false -%}
+      {%- assign brand_directory_current = false -%}
+      {%- if request.page_type == 'page' and page.handle == settings.lv_brands_page.handle -%}
+        {%- assign brand_directory_current = true -%}
+      {%- endif -%}
+      {%- capture brand_feature -%}
+        {%- for link in settings.lv_drawer_brands.links limit: 6 -%}
+          {%- if link.type != 'collection_link' or link.url == brands_url -%}{%- continue -%}{%- endif -%}
+          {%- capture brand_tile -%}
+            {%- render 'lv-collection-menu-tile', link: link, prefer_navigation_art: true -%}
+          {%- endcapture -%}
+          {%- if brand_tile != blank -%}
+            {{- brand_tile -}}
+            {%- break -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- if brand_feature == blank and settings.lv_drawer_campaign_image != blank -%}
+        {%- assign brand_directory_card = true -%}
+        {%- capture brand_feature -%}
+          {%- render 'lv-mega-menu-tile', image: settings.lv_drawer_campaign_image, url: brands_url, title: brand_directory_title, collection_handle: 'brands', current: brand_directory_current -%}
+        {%- endcapture -%}
+      {%- endif -%}
+    {%- endif -%}
     <li>
       <a href="{{ brands_url | escape }}"{% if brand_links != blank %} class="lv-department-link--compact"{% endif %}{% if request.page_type == 'page' and page.handle == settings.lv_brands_page.handle %} aria-current="page"{% endif %}>{{ 'lavishta.navigation.brands' | t }}</a>
       {% if brand_links != blank %}
@@ -90,12 +125,17 @@
             {{ 'lavishta.navigation.brands' | t }} {% render 'lv-icon', name: 'chevron' %}
           </summary>
           <div class="lv-mega-panel">
-            <div class="lv-mega-shell">
+            <div class="lv-mega-shell lv-mega-department{% if brand_feature != blank %} lv-mega-department--featured{% endif %}">
               <div class="lv-mega-department__links">
                 <p class="lv-mega-title">{% if request.locale.iso_code == 'bn' %}নির্বাচিত ব্র্যান্ড{% else %}Featured Brands{% endif %}</p>
                 <ul class="lv-mega-department__categories" role="list">{{ brand_links }}</ul>
-                <a class="lv-text-link" href="{{ brands_url | escape }}">{{ 'lavishta.navigation.all_brands' | t }} {% render 'lv-icon', name: 'arrow' %}</a>
+                {% unless brand_directory_card %}
+                  <a class="lv-text-link" href="{{ brands_url | escape }}"{% if brand_directory_current %} aria-current="page"{% endif %}>{{ brand_directory_title | escape }} {% render 'lv-icon', name: 'arrow' %}</a>
+                {% endunless %}
               </div>
+              {% if brand_feature != blank %}
+                <div class="lv-mega-features">{{ brand_feature }}</div>
+              {% endif %}
             </div>
           </div>
         </details>

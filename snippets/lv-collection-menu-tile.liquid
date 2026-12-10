@@ -1,16 +1,23 @@
 {% doc %}
   Renders a shared collection feature from merchant artwork, with available product images as a fallback.
-  @param {object} link - Collection navigation link
+  @param {object} [link] - Collection navigation link
+  @param {collection} [menu_collection] - Collection supplied without a navigation link
   @param {string} [title] - Override the visible destination label
   @param {boolean} [prefer_navigation_art] - Prefer dedicated collection artwork
 {% enddoc %}
 {%- liquid
-  assign art = link.object.image
+  assign menu_collection = menu_collection | default: link.object
+  assign tile_url = link.url | default: menu_collection.url
+  assign tile_current = link.current
+  if collection.handle == menu_collection.handle
+    assign tile_current = true
+  endif
+  assign art = menu_collection.image
   if request.page_type != 'index' or prefer_navigation_art
-    assign art = link.object.metafields.custom.lavishta_collection_artwork.value.image.value | default: art
+    assign art = menu_collection.metafields.custom.lavishta_collection_artwork.value.image.value | default: art
   endif
   if art == blank
-    for product in link.object.products limit: 12
+    for product in menu_collection.products limit: 12
       if product.available and product.gift_card? == false and product.featured_image != blank
         if art == blank
           assign art = product.featured_image
@@ -22,11 +29,11 @@
       endif
     endfor
   endif
-  if art != blank
-    assign tile_title = title | default: link.title
+  if art != blank and tile_url != blank
+    assign tile_title = title | default: link.title | default: menu_collection.title
     if prefer_navigation_art and title == blank
       assign tile_title = 'lavishta.navigation.explore' | t | append: ' ' | append: link.title
     endif
-    render 'lv-mega-menu-tile', image: art, companion_image: companion_image, product_image: product_image, url: link.url, title: tile_title, collection_handle: link.object.handle, current: link.current
+    render 'lv-mega-menu-tile', image: art, companion_image: companion_image, product_image: product_image, url: tile_url, title: tile_title, collection_handle: menu_collection.handle, current: tile_current
   endif
 -%}

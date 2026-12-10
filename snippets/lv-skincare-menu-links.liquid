@@ -2,6 +2,7 @@
   Renders published skincare collections as desktop or drawer menu links.
   @param {string} group - Concerns or ingredients
   @param {boolean} [drawer] - Uses the side menu row for each collection
+  @param {boolean} [feature] - Renders the first collection feature with suitable artwork
 {% enddoc %}
 {%- liquid
   if group == 'ingredients'
@@ -10,7 +11,7 @@
     assign entries = 'Acne|acne-prone-skincare,Dark Spots|dark-spot-skincare,Dryness|dry-skin-skincare,Sensitivity|sensitive-skin-skincare,Pigmentation|pigmentation-skincare,Oil Control|oil-control-skincare,Skin Barrier|skin-barrier-skincare,Dullness|dull-skin-skincare' | split: ','
   endif
 -%}
-{%- if group == 'concerns' and pages['skin-concerns'].url != blank -%}
+{%- if group == 'concerns' and pages['skin-concerns'].url != blank and feature != true -%}
   {%- liquid
     assign concern_guide = pages['skin-concerns']
     assign guide_title = 'Skin Concern Guide'
@@ -32,7 +33,16 @@
   {%- assign parts = entry | split: '|' -%}
   {%- assign destination = collections[parts.last] -%}
   {%- if destination.url != blank -%}
-    {%- if drawer -%}
+    {%- if feature -%}
+      {%- assign feature_title = 'lavishta.navigation.explore' | t | append: ' ' | append: parts.first -%}
+      {%- capture collection_feature -%}
+        {%- render 'lv-collection-menu-tile', menu_collection: destination, title: feature_title, prefer_navigation_art: true -%}
+      {%- endcapture -%}
+      {%- if collection_feature != blank -%}
+        {{- collection_feature -}}
+        {%- break -%}
+      {%- endif -%}
+    {%- elsif drawer -%}
       {%- assign current = false -%}
       {%- if collection.handle == destination.handle -%}{%- assign current = true -%}{%- endif -%}
       {% render 'lv-side-menu-row', title: parts.first, url: destination.url, current: current %}
