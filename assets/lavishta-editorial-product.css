@@ -1248,14 +1248,6 @@ body.lv-purevea .lv-pdp-pilot__heading .lv-pdp-title {
   max-inline-size: 55ch;
 }
 
-.lv-pdp-pilot__summary .lv-more-less__mobile-extra {
-  display: none;
-}
-
-@media (min-width: 750px) {
-  .lv-pdp-pilot__summary.lv-more-less--mobile-disclosure .lv-more-less__disclosure { display: none; }
-}
-
 .lv-pdp-pilot__vendor {
   display: inline-flex;
   align-items: center;
@@ -1325,27 +1317,7 @@ body.lv-purevea .lv-editorial-product .lv-pdp-pilot .product-form-buttons .add-t
   body.lv-purevea .lv-pdp-pilot__heading .lv-pdp-title { font-size: clamp(22px, 6vw, 25px); }
   .lv-pdp-pilot__vendor { font-size: 13px; }
   .lv-pdp-pilot__summary { font-size: 14px; line-height: 1.45; }
-  .lv-pdp-pilot__summary .lv-more-less__desktop-excerpt { display: none; }
-  .lv-pdp-pilot__summary .lv-more-less__mobile-extra { display: inline; }
-
-  .lv-pdp-pilot__summary:has(> details:not([open])) > span:first-child::after {
-    content: "…";
-  }
-
   .lv-pdp-pilot__delivery { padding: 8px 10px; line-height: 1.35; }
-
-  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
-    @media (prefers-reduced-motion: no-preference) {
-      .lv-pdp-pilot__summary .lv-more-less__disclosure::details-content {
-        block-size: 0;
-        overflow: clip;
-        interpolate-size: allow-keywords;
-        transition: block-size 220ms ease, content-visibility 220ms allow-discrete;
-      }
-
-      .lv-pdp-pilot__summary .lv-more-less__disclosure[open]::details-content { block-size: auto; }
-    }
-  }
 
   .lv-pdp-pilot .product-details .group-block-content:has(> .lv-pdp-pilot__delivery + .buy-buttons-block) {
     reading-flow: flex-visual;

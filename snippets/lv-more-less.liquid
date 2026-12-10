@@ -1,46 +1,17 @@
 {% doc %}
-  Accessible native disclosure for plain descriptive text. No JavaScript required.
-  @param {string} text - Full plain description
-  @param {number} [limit] - Number of words initially visible
-  @param {number} [mobile_limit] - Shorter excerpt when the caller styles the mobile and desktop continuations
+  Shows a faded preview of a description when the full text exceeds the available lines.
+  @param {string} [text] - Plain description
+  @param {string} [html] - Trusted Shopify rich text, rendered as provided
   @param {string} [class] - Optional styling class
 {% enddoc %}
-{%- liquid
-  assign full_text = text | strip
-  assign word_limit = limit | default: 22
-  assign words = full_text | split: ' '
-  assign excerpt = words | slice: 0, word_limit | join: ' '
-  assign remainder = words | slice: word_limit, words.size | join: ' ' | strip
-  assign comfortable_limit = word_limit | plus: 5
-  if words.size <= comfortable_limit
-    assign excerpt = full_text
-    assign remainder = ''
-  endif
-
-  assign mobile_extra = ''
-  assign mobile_only = false
-  assign mobile_threshold = mobile_limit | default: word_limit | plus: 3
-  if mobile_limit != blank and words.size > mobile_threshold
-    assign desktop_words = excerpt | split: ' '
-    assign mobile_extra = desktop_words | slice: mobile_limit, desktop_words.size | join: ' '
-    assign excerpt = desktop_words | slice: 0, mobile_limit | join: ' '
-    if remainder == ''
-      assign mobile_only = true
-    endif
-  endif
--%}
-{%- if full_text != blank -%}
-  <div class="lv-more-less {{ class }}{% if mobile_only %} lv-more-less--mobile-disclosure{% endif %}">
-    <span>{{ excerpt | escape_once }}</span>
-    {%- if mobile_extra != blank -%}<span class="lv-more-less__desktop-excerpt"> {{ mobile_extra | escape_once }}</span>{%- endif -%}
-    {% if remainder != blank or mobile_extra != blank %}
-      <details class="lv-more-less__disclosure">
-        <summary class="lv-more-less__button"><span class="lv-more-less__more">{{ 'actions.show_more' | t }}</span><span class="lv-more-less__less">{{ 'actions.show_less' | t }}</span></summary>
-        <span class="lv-more-less__remainder">
-          {%- if mobile_extra != blank -%}<span class="lv-more-less__mobile-extra">{{ mobile_extra | escape_once }} </span>{%- endif -%}
-          {{- remainder | escape_once -}}
-        </span>
-      </details>
-    {% endif %}
+<lv-more-less class="lv-more-less {{ class }}">
+  <div class="lv-more-less__viewport">
+    <div class="lv-more-less__text{% if html != blank %} rte{% endif %}">
+      {%- if html != blank -%}{{ html }}{%- else -%}{{ text | escape_once }}{%- endif -%}
+    </div>
   </div>
-{%- endif -%}
+  <button class="lv-more-less__button" type="button" aria-expanded="false" hidden>
+    <span>{{ 'actions.show_more' | t }}</span>
+    <span>{{ 'actions.show_less' | t }}</span>
+  </button>
+</lv-more-less>

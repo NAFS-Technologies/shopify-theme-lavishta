@@ -353,6 +353,7 @@ async function savePage(filename, body, context, label) {
     shell += '<script type="module" src="/assets/lavishta-ingredient-carousel.js"></script>';
   }
   if (html.includes('<lv-catalog-carousel')) shell += '<script type="module" src="/assets/lavishta-catalog-carousel.js"></script>';
+  if (html.includes('<lv-more-less')) shell += '<script type="module" src="/assets/lv-more-less.js"></script>';
   if (context.nativeComparison) {
     imports['@theme/component'] = '/assets/component.js';
     shell += '<script type="module" src="/assets/comparison-slider.js"></script>';

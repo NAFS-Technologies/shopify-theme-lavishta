@@ -95,7 +95,7 @@
 
 {% if collection.description != blank %}
   <div class="lv-collection-description">
-    <div class="rte">{{ collection.description }}</div>
+    {% render 'lv-more-less', html: collection.description %}
   </div>
 {% endif %}
 
@@ -108,7 +108,7 @@
     line-height: 1.55;
   }
 
-  .lv-collection-description > .rte {
+  .lv-collection-description > .lv-more-less {
     max-inline-size: 70ch;
   }
 {% endstylesheet %}

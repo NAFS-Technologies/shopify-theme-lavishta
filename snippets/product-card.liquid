@@ -134,7 +134,7 @@
       {% if catalog_list_card and product.description != blank %}
         {% assign description_excerpt = product.description | replace: '</p>', '</p> ' | replace: '</li>', '</li> ' | strip_html | strip %}
         {% if description_excerpt != blank %}
-          {% render 'lv-more-less', text: description_excerpt, limit: 32, class: 'lv-native-list-description' %}
+          {% render 'lv-more-less', text: description_excerpt, class: 'lv-native-list-description' %}
         {% endif %}
       {% endif %}
       {% if product.available == false %}

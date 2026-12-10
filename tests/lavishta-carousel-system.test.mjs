@@ -27,13 +27,18 @@ test('native rails share heading grid and recent rail keeps its original saved-p
   assert.match(preview, /lavishta-carousel-system\.css/);
 });
 
-test('More/Less is a native accessible disclosure without extra global JS', async () => {
-  const [snippet, css, heading] = await Promise.all(['snippets/lv-more-less.liquid', 'assets/lavishta-carousel-system.css', 'snippets/lv-pdp-pilot-heading.liquid'].map(read));
-  assert.match(snippet, /<details class="lv-more-less__disclosure">/);
-  assert.match(snippet, /<summary class="lv-more-less__button">/);
-  assert.match(snippet, /words \| slice: word_limit, words.size/);
+test('More/Less keeps all text and only loads behavior when the component is present', async () => {
+  const [snippet, css, heading, scripts, component] = await Promise.all([
+    'snippets/lv-more-less.liquid', 'assets/lavishta-carousel-system.css', 'snippets/lv-pdp-pilot-heading.liquid',
+    'snippets/scripts.liquid', 'assets/lv-more-less.js'
+  ].map(read));
+  assert.match(snippet, /<lv-more-less class=/);
+  assert.match(snippet, /{{ html }}.*{{ text \| escape_once }}/);
+  assert.match(snippet, /<button[^>]+aria-expanded="false" hidden>/);
   assert.match(css, /min-block-size: 44px/);
-  assert.match(css, /lv-more-less__disclosure\[open\]/);
+  assert.match(css, /mask-image: linear-gradient/);
+  assert.match(component, /setAttribute\('aria-expanded'/);
+  assert.match(scripts, /"selector":"lv-more-less","url":{{ 'lv-more-less\.js' \| asset_url \| json }}/);
   assert.doesNotMatch(heading, /truncatewords/);
   assert.match(heading, /render 'lv-more-less'/);
 });
