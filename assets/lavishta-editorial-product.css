@@ -41,7 +41,10 @@ body.lv-purevea main[data-template^='product'] .lv-breadcrumbs li + li::before {
     flex-wrap: wrap;
   }
 
-  body.lv-purevea main[data-template^='product'] .lv-breadcrumbs li[aria-current='page'] { display: none; }
+  body.lv-purevea main[data-template^='product'] .lv-breadcrumbs li[aria-current='page'],
+  body.lv-purevea main[data-template^='product'] .lv-breadcrumbs:not(:has(li:nth-child(3))) {
+    display: none;
+  }
 }
 
 body.lv-purevea .lv-editorial-product {
