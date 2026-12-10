@@ -222,10 +222,17 @@
           <div class="lv-facet-tools__views">
             <p class="lv-facet-count" data-testid="products-count"{% unless page_type == 'search' %} role="status" aria-atomic="true"{% endunless %}>
               <span class="lv-facet-count__value">
-                {%- if products_count > 25000 -%}
+                {%- if page_type == 'search' and results.terms != blank -%}
+                  <bdi class="lv-search-results-query">{{ results.terms | escape }}</bdi>
+                  <span class="lv-search-results-total">
+                    {%- if products_count > 25000 -%}
+                      {{- 'content.item_count_cutoff' | t: count: 25000 -}}
+                    {%- else -%}
+                      {{- 'content.search_results_resource_products_count' | t: count: products_count -}}
+                    {%- endif -%}
+                  </span>
+                {%- elsif products_count > 25000 -%}
                   {{- 'content.item_count_cutoff' | t: count: 25000 -}}
-                {%- elsif page_type == 'search' and results.terms != blank -%}
-                  {{- 'accessibility.search_results_count' | t: count: products_count, query: results.terms | escape_once -}}
                 {%- else -%}
                   {{- 'content.search_results_resource_products_count' | t: count: products_count -}}
                 {%- endif -%}

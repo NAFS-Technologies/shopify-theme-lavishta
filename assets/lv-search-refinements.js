@@ -27,7 +27,9 @@ class LavishtaSearchRefinements extends HTMLElement {
       if (signal.aborted || !Array.isArray(queries)) return;
 
       const searchPath = new URL(searchUrl, location.origin).pathname;
-      const seen = new Set([query.trim().toLocaleLowerCase()]);
+      const currentQuery = query.trim();
+      const normalizedQuery = currentQuery.toLocaleLowerCase();
+      const seen = new Set([normalizedQuery]);
       const links = [];
       for (const suggestion of queries) {
         if (typeof suggestion?.text !== 'string' || typeof suggestion.url !== 'string') continue;
@@ -43,7 +45,12 @@ class LavishtaSearchRefinements extends HTMLElement {
 
         const link = document.createElement('a');
         link.href = destination.href;
-        link.textContent = label;
+        if (key.startsWith(normalizedQuery + ' ')) {
+          link.textContent = label.slice(currentQuery.length).trimStart();
+          link.setAttribute('aria-label', label);
+        } else {
+          link.textContent = label;
+        }
         const item = document.createElement('li');
         item.append(link);
         links.push(item);

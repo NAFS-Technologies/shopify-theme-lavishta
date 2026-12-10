@@ -685,7 +685,10 @@ try{
     await open('search-facets',width);
     const refinements = page.locator('lv-search-refinements');
     await refinements.waitFor();
-    assert.deepEqual(await refinements.getByRole('link').allTextContents(),['Lip colour tint','Lip colour balm']);
+    assert.deepEqual(await refinements.getByRole('link').allTextContents(),['tint','balm']);
+    assert.equal(await page.locator('.lv-search-results-query').innerText(),'lip colour');
+    assert.match(await page.locator('.lv-search-results-total').innerText(),/^8 products$/i);
+    assert.equal(await refinements.getByRole('link',{name:'Lip colour tint',exact:true}).count(),1);
     const destination = new URL(await refinements.getByRole('link').first().getAttribute('href'));
     assert.equal(destination.searchParams.get('type'),'product');
     assert.equal(destination.searchParams.get('sort_by'),'best-selling');
