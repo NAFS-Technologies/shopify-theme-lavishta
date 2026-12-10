@@ -37,14 +37,14 @@
       >
         <div class="view-product-title">
           {% render 'lv-card-badge', product: product_resource, class_name: 'lv-quick-shop__badge', sold_class: 'lv-quick-shop__badge--unavailable' %}
+          {% if product_resource.vendor != blank %}
+            <p class="lv-quick-shop__vendor">{{ product_resource.vendor | escape }}</p>
+          {% endif %}
           <a href="{{ product_resource.selected_or_first_available_variant.url }}">
-            {{- product_resource.title -}}
+            {% render 'lv-display-title', product: product_resource %}
           </a>
         </div>
         {% content_for 'block', type: 'price', id: 'price', closest.product: product_resource, lv_quick_shop: true %}
-        {% if product_resource.description != blank %}
-          <p class="lv-quick-shop__description">{{ product_resource.description | strip_html | strip_newlines | truncate: 240 | escape }}</p>
-        {% endif %}
         {% content_for 'block', type: 'product-inventory', id: 'inventory', closest.product: product_resource %}
         {% content_for 'block', type: 'variant-picker', id: 'variant-picker', closest.product: product_resource %}
         {% content_for 'block', type: 'buy-buttons', id: 'buy-buttons', closest.product: product_resource %}
