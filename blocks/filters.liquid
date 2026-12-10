@@ -277,7 +277,7 @@
 {% endif %}
 
 {% if enable_filtering %}
-  <theme-drawer id="filters-drawer" data-skip-node-update no-persist overlay class="lv-filter-drawer{% if page_type == 'search' %} lv-filter-drawer--search{% endif %} color-custom-drawer">
+  <theme-drawer id="filters-drawer" data-skip-node-update no-persist overlay class="lv-filter-drawer color-custom-drawer">
     <dialog id="filters-drawer-panel" ref="panel" data-skip-node-update class="theme-drawer__dialog" aria-labelledby="filters-drawer-heading">
       <facets-form-component
         class="facets facets--drawer facets__form-wrapper facets-drawer__form-wrapper"

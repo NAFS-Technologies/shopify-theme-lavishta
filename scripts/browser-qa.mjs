@@ -653,7 +653,7 @@ try{
   assert.ok(await page.locator('.lv-page-contact-fields input[type=email]').isVisible());
   assert.equal(await page.locator('.lv-page-contact-fields textarea').getAttribute('name'),'contact[body]');
  });
- await interaction('Native collection facets update in place and search drawer applies on submit',async()=>{
+ await interaction('Collection and search drawers apply filters on submit',async()=>{
   async function choose(scope, value) {
    const input = scope.locator(`input[type="checkbox"][value="${value}"]`);
    const id = await input.getAttribute('id');
@@ -661,12 +661,16 @@ try{
   }
   const results = page.locator('results-list');
   const cards = results.locator('.product-grid:not([product-grid-view="zoom-out"]) > [data-product-id]');
+  const panel = results.locator('#filters-drawer-panel');
   await open('collection-facets',1440);
   await page.waitForFunction(() => customElements.get('facets-form-component') && document.querySelector('results-list[initialized]'));
   await page.evaluate(() => { window.lvFacetSameDocument = true; });
-  const inline = results.locator('.lv-facet-inline');
-  await inline.locator('summary').first().click();
-  await choose(inline,'Cleansers');
+  await results.locator('.lv-facet-trigger').click();
+  const drawer = await panel.boundingBox();
+  assert.ok(Math.abs(drawer.x + drawer.width - 1440) < 2);
+  await choose(panel,'Cleansers');
+  assert.equal(await cards.count(),8);
+  await panel.getByRole('button',{name:'Show results'}).click();
   await page.waitForURL(url => url.searchParams.get('filter.p.product_type') === 'Cleansers');
   assert.equal(await cards.count(),3);
   assert.ok(await page.evaluate(() => window.lvFacetSameDocument));
@@ -678,7 +682,6 @@ try{
   await page.goto(origin + '/preview/search-facets.html?q=lip+colour', {waitUntil:'load'});
   await page.waitForFunction(() => customElements.get('theme-drawer') && document.querySelector('results-list[initialized]'));
   await results.locator('.lv-facet-trigger').click();
-  const panel = results.locator('#filters-drawer-panel');
   await panel.waitFor();
   await choose(panel,'Serums');
   assert.equal(await cards.count(),8,'drawer keeps the current results until Apply Now');
