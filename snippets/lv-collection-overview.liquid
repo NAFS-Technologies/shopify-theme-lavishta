@@ -166,11 +166,6 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
 .lv-collection-overview__brands { margin-inline-start: auto; }
 .lv-collection-overview__categories { padding-block-end: 18px; }
 .lv-collection-overview__photo { width: var(--lv-collection-tile-height); max-width: 100%; height: var(--lv-collection-tile-height); object-fit: contain; mix-blend-mode: multiply; }
-.lv-collection-overview__photo--assigned {
-  border-radius: 8px;
-  mix-blend-mode: normal;
-}
-.lv-collection-overview__art--assigned { background: transparent; }
 .lv-collection-overview__category:not(:has(.lv-collection-overview__art)) {
   min-height: 44px;
   align-content: center;
@@ -205,6 +200,21 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
   overflow: hidden;
   border-radius: 8px;
   background: #f5f3f1;
+}
+
+.lv-collection-overview__art--assigned {
+  inline-size: min(100%, clamp(84px, 9vw, 128px));
+  block-size: auto;
+  aspect-ratio: 1;
+  background: transparent;
+}
+
+.lv-collection-overview__photo--assigned {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  mix-blend-mode: normal;
 }
 
 .lv-collection-overview__label {
@@ -300,6 +310,7 @@ body.lv-purevea .lv-page-catalog-results--collection #ResultsList .product-grid-
   .lv-collection-overview__categories ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; }
   .lv-collection-overview__category { gap: 5px; }
   .lv-collection-overview__art { --lv-skin-shot-scale: .67; --lv-collection-tile-height: 55px; }
+  .lv-collection-overview__art--assigned { inline-size: min(100%, clamp(64px, 22vw, 100px)); }
   .lv-collection-overview__label { font-size: .75rem; }
   html.lv-js body.lv-purevea .lv-page-catalog-results--collection .lv-facet-toolbar .lv-facet-density { display: none; }
   body.lv-purevea .lv-page-catalog-results--collection .lv-facet-toolbar .lv-facet-tools { gap: 6px 10px; }

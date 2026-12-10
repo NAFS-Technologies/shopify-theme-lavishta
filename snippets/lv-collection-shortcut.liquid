@@ -11,9 +11,11 @@
   assign shortcut_image = artwork | default: image | default: category.image
   assign photo_class = 'lv-collection-overview__photo'
   assign art_class = 'lv-collection-overview__art'
+  assign photo_sizes = '(max-width: 749px) 55px, 90px'
   if artwork != blank or image == blank and category.image != blank
     assign photo_class = photo_class | append: ' lv-collection-overview__photo--assigned'
     assign art_class = art_class | append: ' lv-collection-overview__art--assigned'
+    assign photo_sizes = '(max-width: 749px) clamp(64px, 22vw, 100px), clamp(84px, 9vw, 128px)'
   endif
 %}
 <li {{ block.shopify_attributes }}>
@@ -21,7 +23,7 @@
     {% if shortcut_image != blank or packshot != blank %}
       <span class="{{ art_class }}">
         {% if shortcut_image != blank %}
-          {{ shortcut_image | image_url: width: 240 | image_tag: widths: '80, 120, 160, 240', sizes: '(max-width: 749px) 55px, 90px', class: photo_class, alt: '' }}
+          {{ shortcut_image | image_url: width: 384 | image_tag: widths: '80, 120, 160, 192, 240, 320, 384', sizes: photo_sizes, class: photo_class, alt: '' }}
         {% else %}
           {% render 'lv-skincare-packshot', slot: packshot %}
         {% endif %}
