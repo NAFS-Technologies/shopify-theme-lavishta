@@ -785,7 +785,7 @@ document.addEventListener('submit', async (event) => {
   if (form.hasAttribute('aria-busy') || !form.reportValidity()) return;
   const button = form.querySelector('[type="submit"]');
   const error = form.querySelector('[data-lv-form-error]');
-  const originalText = button?.textContent;
+  const content = button && [...button.childNodes];
   const data = new FormData(form);
   const quickControls = form.closest('#lv-quick-view-dialog')
     ? form.querySelectorAll(':is([data-lv-quick-variant], [data-lv-quick-choice], [data-lv-picker-toggle], [data-lv-picker-search], [data-lv-picker-choice], .quantity-selector button, input[name="quantity"]):enabled')
@@ -812,7 +812,7 @@ document.addEventListener('submit', async (event) => {
   } finally {
     form.removeAttribute('aria-busy');
     quickControls.forEach(control => { control.disabled = false; });
-    if (button) { button.disabled = false; button.textContent = originalText; }
+    if (button) { button.disabled = false; button.replaceChildren(...content); }
   }
 });
 
