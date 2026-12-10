@@ -397,6 +397,23 @@ document.addEventListener(
 onDocumentLoaded(() => {
   const headerGroup = document.querySelector('#header-group');
 
+  // Restore only a fresh back/forward document; native bfcache preserves the rail.
+  const mobileRail = () => headerGroup?.querySelector('[data-lv-navigation] .menu-list--mobile .menu-list__scroll-container');
+  const historyKey = 'lv-header-scroll:' + location.pathname + location.search;
+  if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+    const rail = mobileRail();
+    if (rail?.clientWidth) try {
+      const position = sessionStorage.getItem(historyKey);
+      if (position !== null && Number.isFinite(Number(position))) rail.scrollLeft = Number(position);
+    } catch { /* storage may be disabled */ }
+  }
+  window.addEventListener('pagehide', () => {
+    const rail = mobileRail();
+    if (rail?.clientWidth) try {
+      sessionStorage.setItem(historyKey, String(rail.scrollLeft));
+    } catch { /* storage may be disabled */ }
+  });
+
   // Note: Initial header heights are set via inline script in theme.liquid
   // This ResizeObserver handles dynamic updates after page load
 
