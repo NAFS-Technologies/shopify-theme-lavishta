@@ -46,7 +46,7 @@ body.lv-purevea :is(.lv-page-catalog-results--collection, .lv-page-search-result
   }
 }
 
-body.lv-purevea results-list[data-lv-toolbar-scroll] .lv-facet-toolbar {
+body.lv-purevea results-list:defined .lv-facet-toolbar {
   position: sticky;
   inset-block-start: var(--lv-toolbar-sticky-offset, 0px);
   align-self: start;
@@ -54,36 +54,15 @@ body.lv-purevea results-list[data-lv-toolbar-scroll] .lv-facet-toolbar {
 }
 
 body.lv-purevea:has(#header-component:is([sticky='always'], [sticky='scroll-up'][data-sticky-state='active']))
-  results-list[data-lv-toolbar-scroll] {
+  results-list:defined {
   --lv-toolbar-sticky-offset: var(--header-height, 0px);
 }
 
-body.lv-purevea:has(results-list[data-lv-toolbar-scroll]) {
-  :is(.header-section:has(> #header-component[sticky='always']), results-list[data-lv-toolbar-scroll] .lv-facet-toolbar) {
-    opacity: var(--lv-catalog-bars-opacity, 1);
-
-    @media (prefers-reduced-motion: no-preference) {
-      translate: var(--lv-catalog-bars-translate, none);
-      transition: translate var(--lv-catalog-bars-duration, 180ms) ease-out,
-        opacity var(--lv-catalog-bars-duration, 180ms) ease-out;
-    }
-  }
-
-  &:has(:is(.header-section, .lv-facet-toolbar) :focus-visible) {
-    --lv-catalog-bars-duration: 0ms;
-  }
-}
-
-body.lv-purevea:has(results-list[data-lv-toolbar-hidden]):not(:has(
-  :is(.header-section, .lv-facet-toolbar) :is(:focus-visible, details[open]),
-  dialog[open],
-  .lv-search-inline [data-search-open]
-)) {
-  --lv-catalog-bars-opacity: 0;
-  --lv-catalog-bars-translate: 0 calc(-1 * var(--header-height, 60px));
-
-  :is(.header-section > #header-component[sticky='always'], results-list[data-lv-toolbar-scroll] .lv-facet-toolbar) {
-    pointer-events: none;
+@media (min-width: 992px) and (hover: hover) and (pointer: fine) {
+  body.lv-purevea #header-component[data-lv-navigation]:not([data-menu-style='drawer']) .header__column--left > .lv-mobile-menu-trigger {
+    display: flex;
+    grid-area: left;
+    justify-self: start;
   }
 }
 {% endstyle %}

@@ -1,10 +1,7 @@
 import { mediaQueryLarge, startViewTransition } from '@theme/utilities';
 import PaginatedList from '@theme/paginated-list';
-import { getScrollEventTarget, getScrollTop, scrollContainerMediaQuery } from '@theme/scroll-container';
 
 const PRODUCT_CARD_IMAGE_SELECTOR = '.product-media__image';
-const TOOLBAR_SELECTOR = ':is(.lv-page-catalog-results--collection, .lv-page-search-results) > .lv-facet-toolbar';
-const TOOLBAR_SCROLL_THRESHOLD = 16;
 
 /**
  * A custom element that renders a paginated results list.
@@ -16,11 +13,6 @@ export default class ResultsList extends PaginatedList {
   /** @type {string | undefined} */
   #layout;
   #layoutRevision = 0;
-  #toolbarHidden = false;
-  #toolbarScrollAnchor = 0;
-  /** @type {EventTarget | undefined} */
-  #toolbarScrollTarget;
-  #toolbarScrollFrame = 0;
 
   #gridObserver = new MutationObserver(() => this.#syncProductCardImageSizes());
 
@@ -29,14 +21,12 @@ export default class ResultsList extends PaginatedList {
 
     mediaQueryLarge.addEventListener('change', this.#handleMediaQueryChange);
     this.#observeGrid();
-    this.#observeToolbar();
     this.setAttribute('initialized', '');
   }
 
   updatedCallback() {
     super.updatedCallback();
     this.#observeGrid();
-    this.#observeToolbar();
   }
 
   disconnectedCallback() {
@@ -45,74 +35,6 @@ export default class ResultsList extends PaginatedList {
     mediaQueryLarge.removeEventListener('change', this.#handleMediaQueryChange);
     this.#gridObserver.disconnect();
     this.#defaultImageSizes = new WeakMap();
-    this.#stopObservingToolbar();
-  }
-
-  #observeToolbar() {
-    const toolbar = this.querySelector(TOOLBAR_SELECTOR);
-    if (!toolbar || window.Shopify?.designMode) {
-      this.#stopObservingToolbar();
-      return;
-    }
-    this.setAttribute('data-lv-toolbar-scroll', '');
-    this.toggleAttribute('data-lv-toolbar-hidden', this.#toolbarHidden);
-    if (this.#toolbarScrollTarget) return;
-    this.#bindToolbarScroll();
-    scrollContainerMediaQuery.addEventListener('change', this.#bindToolbarScroll);
-  }
-
-  #stopObservingToolbar() {
-    scrollContainerMediaQuery.removeEventListener('change', this.#bindToolbarScroll);
-    this.#toolbarScrollTarget?.removeEventListener('scroll', this.#onToolbarScroll);
-    this.#toolbarScrollTarget = undefined;
-    cancelAnimationFrame(this.#toolbarScrollFrame);
-    this.#toolbarScrollFrame = 0;
-    this.#toolbarHidden = false;
-    this.removeAttribute('data-lv-toolbar-scroll');
-    this.removeAttribute('data-lv-toolbar-hidden');
-  }
-
-  #bindToolbarScroll = () => {
-    this.#toolbarScrollTarget?.removeEventListener('scroll', this.#onToolbarScroll);
-    this.#toolbarScrollTarget = getScrollEventTarget();
-    this.#toolbarScrollTarget.addEventListener('scroll', this.#onToolbarScroll, { passive: true });
-    this.#toolbarScrollAnchor = Math.max(0, getScrollTop());
-    this.#toolbarHidden = false;
-    this.removeAttribute('data-lv-toolbar-hidden');
-  };
-
-  #onToolbarScroll = () => {
-    if (this.#toolbarScrollFrame) return;
-    this.#toolbarScrollFrame = requestAnimationFrame(() => {
-      this.#toolbarScrollFrame = 0;
-      this.#syncToolbarVisibility();
-    });
-  };
-
-  #syncToolbarVisibility() {
-    const scrollTop = Math.max(0, getScrollTop());
-    const delta = scrollTop - this.#toolbarScrollAnchor;
-    if (document.documentElement.hasAttribute('scroll-lock')) {
-      this.#toolbarScrollAnchor = scrollTop;
-      return;
-    }
-    if (this.#toolbarHidden) {
-      this.#toolbarScrollAnchor = Math.max(scrollTop, this.#toolbarScrollAnchor);
-      if (scrollTop > 0 && delta > -TOOLBAR_SCROLL_THRESHOLD) return;
-    } else {
-      this.#toolbarScrollAnchor = Math.min(scrollTop, this.#toolbarScrollAnchor);
-      if (delta < TOOLBAR_SCROLL_THRESHOLD) return;
-      // Let the toolbar scroll normally until it reaches its sticky edge.
-      const toolbar = this.querySelector(TOOLBAR_SELECTOR);
-      if (!toolbar) return;
-      const scrollRoot = this.#toolbarScrollTarget;
-      const viewportTop = scrollRoot instanceof Element ? scrollRoot.getBoundingClientRect().top + scrollRoot.clientTop : 0;
-      const stickyTop = viewportTop + parseFloat(getComputedStyle(toolbar).insetBlockStart);
-      if (toolbar.getBoundingClientRect().top > stickyTop + 1) return;
-    }
-    this.#toolbarScrollAnchor = scrollTop;
-    this.#toolbarHidden = !this.#toolbarHidden;
-    this.toggleAttribute('data-lv-toolbar-hidden', this.#toolbarHidden);
   }
 
   /**

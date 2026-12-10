@@ -653,61 +653,60 @@ try{
   assert.ok(await page.locator('.lv-page-contact-fields input[type=email]').isVisible());
   assert.equal(await page.locator('.lv-page-contact-fields textarea').getAttribute('name'),'contact[body]');
  });
- await interaction('Catalog header and toolbar fold and return together',async()=>{
+ await interaction('Catalog keeps filters and the menu available as the navigation row folds',async()=>{
   for(const name of ['collection-facets','search-facets']) {
    for(const width of [390,1440]) {
+    await page.emulateMedia({reducedMotion:width === 390 ? 'no-preference' : 'reduce'});
     await open(name,width);
-    if (width === 1440) await page.emulateMedia({reducedMotion:'no-preference'});
-    const results = page.locator('results-list');
-    const toolbar = results.locator('.lv-facet-toolbar');
-    await results.waitFor();
-    const getScroll = () => page.evaluate(() => (innerWidth >= 990 ? document.querySelector('.page-wrapper') : document.scrollingElement).scrollTop);
-    const scroll = y => page.evaluate(top => (innerWidth >= 990 ? document.querySelector('.page-wrapper') : document.scrollingElement).scrollTo({top,behavior:'instant'}),y);
+    const toolbar = page.locator('results-list .lv-facet-toolbar');
+    const menuTrigger = page.locator('#header-component .lv-mobile-menu-trigger button');
+    await toolbar.waitFor();
+    await page.locator('#ResultsList').evaluate(e => { e.style.minBlockSize = '300vh'; });
+    const scroll = top => page.evaluate(top => (innerWidth >= 990 ? document.querySelector('.page-wrapper') : document.scrollingElement).scrollTo({top,behavior:'instant'}),top);
     const snapshot = () => toolbar.evaluate(e => {
-     const g=e.getBoundingClientRect(), s=getComputedStyle(e), header=document.querySelector('#header-component');
-     const h=getComputedStyle(header.closest('.header-section'));
-     return {y:g.top, offset:parseFloat(s.insetBlockStart)+(innerWidth>=990 ? document.querySelector('.page-wrapper').getBoundingClientRect().top : 0), hidden:e.closest('results-list').hasAttribute('data-lv-toolbar-hidden'), opacity:s.opacity, pointer:s.pointerEvents, duration:s.transitionDuration, header:header.getBoundingClientRect().bottom, headerOpacity:h.opacity, headerDuration:h.transitionDuration, toolbarTranslate:s.translate, headerTranslate:h.translate};
+     const header=document.querySelector('#header-component');
+     const nav=header.querySelector('.lv-desktop-navigation');
+     const scroller=innerWidth >= 990 ? document.querySelector('.page-wrapper') : document.scrollingElement;
+     return {y:e.getBoundingClientRect().top, visible:getComputedStyle(e).opacity==='1', scroll:scroller.scrollTop, bottom:header.getBoundingClientRect().bottom, height:header.offsetHeight, folded:nav.inert, direction:header.dataset.scrollDirection};
     });
-    assert.ok(await results.getAttribute('data-lv-toolbar-scroll') !== null);
-    await results.locator('#ResultsList').evaluate(e => { e.style.minBlockSize = '300vh'; });
     const initial = await snapshot();
-    await scroll(Math.ceil(initial.y)+280);
-    await page.waitForFunction(() => document.querySelector('results-list').hasAttribute('data-lv-toolbar-hidden'));
-    const down = await getScroll();
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('.lv-facet-toolbar')).opacity==='0');
-    const hidden = await snapshot();
-    assert.equal(hidden.pointer,'none');
-    assert.equal(hidden.headerOpacity,'0');
-    assert.equal(hidden.toolbarTranslate,hidden.headerTranslate);
-    assert.equal(hidden.duration,hidden.headerDuration);
-    assert.ok(width===1440 ? hidden.duration==='0.18s, 0.18s' : parseFloat(hidden.duration)<.001, JSON.stringify(hidden));
-    await scroll(down-5);
+    assert.ok(initial.y > initial.bottom);
+    await scroll(Math.ceil(initial.y)+340);
+    await page.waitForFunction(() => Number(document.querySelector('#header-component').style.getPropertyValue('--lv-nav-reveal')) < .01);
+    const down = await snapshot();
+    assert.ok(down.folded && down.visible && down.height < initial.height - 20,JSON.stringify(down));
+    assert.ok(Math.abs(down.y-down.bottom)<3,JSON.stringify(down));
+    await scroll(down.scroll-5);
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    assert.equal((await snapshot()).hidden,true);
-    await toolbar.locator('.lv-facet-trigger').focus();
-    await page.keyboard.press('Shift');
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('.lv-facet-toolbar')).opacity==='1');
-    assert.equal((await snapshot()).headerOpacity,'1');
-    await toolbar.locator('.lv-facet-trigger').blur();
-    await scroll(down-50);
-    await page.waitForFunction(() => {
-     const toolbar=document.querySelector('.lv-facet-toolbar');
-     return !toolbar.closest('results-list').hasAttribute('data-lv-toolbar-hidden') &&
-      getComputedStyle(toolbar).opacity==='1' && ['none','0px'].includes(getComputedStyle(toolbar).translate);
-    });
-    const shown = await snapshot();
-    assert.equal(shown.headerOpacity,'1');
-    assert.ok(Math.abs(shown.y-shown.offset)<2,JSON.stringify({name,width,shown}));
-    assert.ok(shown.y >= shown.header-2,JSON.stringify({name,width,shown}));
-    await toolbar.locator('.lv-facet-trigger').click();
-    await page.waitForFunction(() => document.querySelector('#filters-drawer-panel').open);
+    assert.equal((await snapshot()).direction,'down');
+    await scroll(down.scroll-110);
+    await page.waitForFunction(() => !document.querySelector('#header-component .lv-desktop-navigation').inert);
+    const up = await snapshot();
+    assert.ok(up.visible && up.height > down.height+25,JSON.stringify(up));
+    assert.ok(Math.abs(up.y-up.bottom)<3,JSON.stringify(up));
+    await scroll(down.scroll+60);
+    await page.waitForFunction(() => Number(document.querySelector('#header-component').style.getPropertyValue('--lv-nav-reveal')) < .01);
+    await menuTrigger.click();
+    await page.locator('#lv-menu-dialog[open]').waitFor();
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => !document.querySelector('#filters-drawer-panel').open);
-    await scroll(0);
-    await page.waitForFunction(() => !document.querySelector('results-list').hasAttribute('data-lv-toolbar-hidden'));
-    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.locator('#lv-menu-dialog[open]').waitFor({state:'hidden'});
+    assert.equal(await menuTrigger.evaluate(e=>e===document.activeElement),true);
+    await toolbar.locator('.lv-facet-trigger').click();
+    const filterDrawer = page.locator('#filters-drawer-panel[open]');
+    await filterDrawer.waitFor();
+    if (width === 390) {
+     await page.waitForFunction(() => Math.abs(document.querySelector('#filters-drawer-panel').getBoundingClientRect().right - innerWidth) < 1);
+     const panel = await filterDrawer.boundingBox();
+     assert.ok(panel.x >= 23);
+     await page.mouse.click(12,panel.y+panel.height/2);
+    } else {
+     await page.keyboard.press('Escape');
+    }
+    await filterDrawer.waitFor({state:'hidden'});
+    assert.ok((await snapshot()).visible);
    }
   }
+  await page.emulateMedia({reducedMotion:'reduce'});
  });
  await interaction('Collection and search drawers apply filters on submit',async()=>{
   async function choose(scope, value) {
@@ -729,6 +728,7 @@ try{
   await panel.getByRole('button',{name:'Show results'}).click();
   await page.waitForURL(url => url.searchParams.get('filter.p.product_type') === 'Cleansers');
   assert.equal(await cards.count(),3);
+  assert.equal(await results.locator('.lv-facet-toolbar').evaluate(toolbar => getComputedStyle(toolbar).position),'sticky');
   assert.ok(await page.evaluate(() => window.lvFacetSameDocument));
   await page.goBack();
   await page.waitForFunction(() => document.querySelector('.product-grid:not([product-grid-view="zoom-out"])')?.children.length === 8);
