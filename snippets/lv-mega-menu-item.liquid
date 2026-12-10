@@ -1,6 +1,7 @@
 {% doc %}
   A merchant navigation link and optional disclosure for its Shopify submenu.
   @param {object} link - Shopify link including child links
+  @param {boolean} [category_preview] - Include an inert contextual collection feature
 {% enddoc %}
 {%- assign has_destination = true -%}
 {%- if link.url == blank or link.url == '#' -%}
@@ -35,5 +36,11 @@
         {% endfor %}
       </ul>
     </details>
+  {% endif %}
+  {% if category_preview and link.type == 'collection_link' and link.url != blank and link.url != '#' %}
+    {%- capture category_card -%}{%- render 'lv-collection-menu-tile', link: link, prefer_navigation_art: true -%}{%- endcapture -%}
+    {% if category_card != blank %}
+      <template data-lv-category-preview>{{ category_card }}</template>
+    {% endif %}
   {% endif %}
 </li>
