@@ -843,6 +843,16 @@ try{
    await page.unroute('**/search?*');
   }
  });
+ await interaction('Long search queries keep the results heading compact',async()=>{
+  const query = 'Niacinamide 10 TXA 4 Serum for Brightening and Dark Spots';
+  for (const width of [320, 1440]) {
+   await open('search-long-query', width);
+   const header = page.locator('.lv-page-search-head--results');
+   assert.equal(await header.getByRole('heading', { name: 'Search results', exact: true }).count(), 1);
+   assert.equal(await header.getByRole('searchbox').inputValue(), query);
+   assert.ok((await header.boundingBox()).height < 170);
+  }
+ });
  await interaction('Search results recover from empty queries and active filters',async()=>{
   await open('search-no-matches',390);
   const recovery=page.locator('.lv-page-search-empty');

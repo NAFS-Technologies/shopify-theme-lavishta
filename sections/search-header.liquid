@@ -24,7 +24,7 @@
   >
     {% capture heading_text %}
       <h1>
-        {%- if search_summary != blank -%}
+        {%- if search_summary != blank and search.terms.size <= 28 -%}
           <span class="visually-hidden">{{ heading_key | t }} </span>
           <span class="lv-page-search-query">{{ search.terms | escape }}</span>
         {%- else -%}

@@ -627,6 +627,12 @@ const searchCtx={...base,template:{name:'search'},request:{...base.request,page_
 const searchTemplate=await json('templates/search.json');
 const searchHeading=await renderSection('qa-search-heading', searchTemplate.sections.search, searchCtx);
 await savePage('search.html',searchHeading+catalogGrid,searchCtx,'Search visual fixture');
+const longSearchCtx = {
+  ...searchCtx,
+  search: { ...searchCtx.search, terms: 'Niacinamide 10 TXA 4 Serum for Brightening and Dark Spots' },
+};
+const longSearchHeading = await renderSection('qa-search-heading', searchTemplate.sections.search, longSearchCtx);
+await savePage('search-long-query.html', longSearchHeading + catalogGrid, longSearchCtx, 'Long search query fixture');
 
 const facetParam = 'filter.p.product_type';
 const facetValues = ['Cleansers', 'Serums', 'Moisturisers'];
