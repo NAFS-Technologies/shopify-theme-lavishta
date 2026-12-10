@@ -5,6 +5,7 @@
   @param {product} product_resource - The product to render
   @param {boolean} [show_unit_price] - Whether to show the unit price
   @param {boolean} [show_sale_price_first] - Whether to show the sale price first
+  @param {boolean} [show_card_saving] - Show a savings label for a card price.
   @param {boolean} [show_selected_variant_price] - Use the variant price in card selection responses.
 {%- enddoc -%}
 
@@ -130,6 +131,11 @@
       <span class="price"
         ><bdi>{{ price | default: '&nbsp;' }}</bdi></span
       >
+    {% endif %}
+  {% endif %}
+  {% if show_card_saving and show_compare_price and has_volume_pricing != true %}
+    {% if is_product_card or show_selected_variant_price %}
+      {% render 'lv-card-badge', product: product_resource, kind: 'sale', class_name: 'lv-card__saving' %}
     {% endif %}
   {% endif %}
   {%- if selected_variant.unit_price and show_unit_price and show_from_price == false %}

@@ -4,6 +4,7 @@
 {% enddoc %}
 {%- liquid
   assign escaped_comma = '%5C%2C' | url_decode
+  assign product_type = product.type | downcase
   for option in product.options_with_values
     assign option_name = option.name | strip | downcase
     if option_name == 'shade' or option_name == 'color' or option_name == 'colour'
@@ -15,7 +16,11 @@
       break
     elsif option_name == 'size'
       if option.values.size > 1
-        assign size_detail = 'lavishta.shopping.size_count' | t: count: option.values.size
+        if product_type contains 'lipstick'
+          assign size_detail = 'lavishta.shopping.option_count' | t: count: option.values.size
+        else
+          assign size_detail = 'lavishta.shopping.size_count' | t: count: option.values.size
+        endif
       else
         assign size_detail = option.values.first.name
       endif

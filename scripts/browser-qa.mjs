@@ -381,13 +381,16 @@ try{
    const photo = await card.locator('.lv-card-gallery-frame').boundingBox();
    const details = await card.locator('.lv-card__details').boundingBox();
    const price = await card.locator('.lv-card__price').boundingBox();
-   const currentPrice = await card.locator('.lv-card__price > span').boundingBox();
+   const currentPrice = await card.locator('.lv-card__price > span').first().boundingBox();
+   const saving = await card.locator('.lv-card__price > .lv-card__saving').boundingBox();
+   assert.equal(await card.locator('.lv-card__media .lv-card__badge').count(), 0);
    const regularPrice = await card.locator('.lv-card__price > s').boundingBox();
    const action = card.getByRole('button', { name: /Add to bag/i });
    const button = await action.boundingBox();
    assert.ok(photo && details && price && currentPrice && regularPrice && button);
    assert.ok(photo.y + photo.height <= details.y, `${width}px: photo above details`);
-   assert.ok(currentPrice.x < regularPrice.x, `${width}px: sale price first`);
+   assert.ok(currentPrice.y < regularPrice.y || currentPrice.x < regularPrice.x, `${width}px: sale price first`);
+   assert.ok(saving && Math.abs(saving.x + saving.width - price.x - price.width) <= 1, `${width}px: saving at the right edge of the price row`);
    assert.ok(price.y + price.height <= button.y, `${width}px: action below price`);
    assert.equal(await action.evaluate(el => getComputedStyle(el.closest('.lv-retail-card-action')).opacity), '1');
   }

@@ -44,3 +44,19 @@ test('card sale ribbon renders only approved, active labels on available product
     assert.equal((await renderRibbon(blocked)).trim(), '');
   }
 });
+
+test('product cards show an exact saving or a sold-out badge in their respective slots', async () => {
+  const badge = (await readFile(new URL('../snippets/lv-card-badge.liquid', import.meta.url), 'utf8'))
+    .replace(/{%-?\s*doc\s*-?%}[\s\S]*?{%-?\s*enddoc\s*-?%}/, '');
+  liquid.registerFilter('t', key => key);
+  const product = { available: true, price: 215000, compare_at_price: 242000, price_varies: false, compare_at_price_varies: false };
+  const render = (kind, changes = {}) => liquid.parseAndRender(badge, {
+    kind, product: { ...product, ...changes }, settings: { lv_card_sale_percent: true },
+  });
+  assert.match(await render('sale'), /−11%/);
+  assert.equal((await render('sold_out')).trim(), '');
+  for (const state of [{ available: false }, { price_varies: true }, { compare_at_price_varies: true }, { price: 242000 }]) {
+    assert.equal((await render('sale', state)).trim(), '');
+  }
+  assert.match(await render('sold_out', { available: false }), /lavishta\.shopping\.sold_out/);
+});

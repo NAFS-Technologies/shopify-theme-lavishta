@@ -133,7 +133,7 @@ test('V6 retail components use live Shopify media and preserve native navigation
  const card=await read('snippets/lv-product-card.liquid');
  assert.match(card,/lv-v6-price-row/);
  assert.match(card,/icon-add-to-cart\.svg/);
- assert.match(card,/name: 'search'/);
+ assert.match(card,/name: 'eye'/);
  assert.match(card,/aria-label=/);
  const native=await read('snippets/product-card.liquid');
  assert.match(native,/render 'quick-add'/);

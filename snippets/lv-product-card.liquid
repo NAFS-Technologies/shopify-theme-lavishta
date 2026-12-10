@@ -45,10 +45,10 @@
           {%- endif -%}
         </a>
         {% if product.featured_image %}{% render 'lv-card-sale-ribbon', product: product %}{% endif %}
-        {% render 'lv-card-badge', product: product, class_name: 'lv-card__badge', sold_class: 'lv-card__badge--unavailable' %}
+        {% render 'lv-card-badge', product: product, kind: 'sold_out', class_name: 'lv-card__badge', sold_class: 'lv-card__badge--unavailable' %}
         {% if settings.lv_quick_view and product.available %}
           <a class="lv-pv-card-preview" data-lv-quick-view="{{ product.handle | escape }}" href="{{ product.url }}" aria-haspopup="dialog" aria-label="{{ 'lavishta.shopping.quick_view_product' | t: title: product.title | escape_once }}">
-            {% render 'lv-icon', name: 'search' %}
+            {% render 'lv-icon', name: 'eye' %}
           </a>
         {% endif %}
       </div>
@@ -71,6 +71,7 @@
       <div class="lv-card__price">
         <span>{% if product.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}{% render 'lv-money', amount: product.price %}</span>
         {%- if discounted -%}<s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: product.compare_at_price %}</s>{%- endif -%}
+        {% if discounted %}{% render 'lv-card-badge', product: product, kind: 'sale', class_name: 'lv-card__saving' %}{% endif %}
       </div>
       {% render 'lv-product-promo-label', product: product %}
       {% if product.available %}
