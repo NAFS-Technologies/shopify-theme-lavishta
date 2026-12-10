@@ -100,7 +100,7 @@
       {% if template.suffix == 'brand' %}
         {{ cover | image_url: width: 112 | image_tag: widths: '48, 96, 112', sizes: '48px', alt: '', class: 'lv-collection-overview__brand' }}
       {% else %}
-        {{ cover | image_url: width: 240 | image_tag: widths: '64, 88, 128, 176, 240', sizes: '(max-width: 749px) 60px, 80px', alt: '', class: 'lv-collection-overview__cover' }}
+        {{ cover | image_url: width: 192 | image_tag: widths: '48, 64, 96, 128, 192', sizes: '(max-width: 749px) 48px, 64px', alt: '', class: 'lv-collection-overview__cover' }}
       {% endif %}
     {% endif %}
     <h1 class="lv-collection-overview__title">{{ heading | escape }}</h1>
@@ -118,7 +118,7 @@
       <div class="lv-collection-overview__about rte">{{ collection.description }}</div>
     {% else %}
       <details class="lv-collection-overview__about">
-        <summary>{{ about_label }}</summary>
+        <summary>{{ about_label }}{% render 'lv-icon', name: 'chevron' %}</summary>
         <div class="rte">{{ collection.description }}</div>
       </details>
     {% endif %}
@@ -132,14 +132,17 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
   --lv-collection-gutter: clamp(16px, 3.48vw, 50px);
   width: min(1340px, calc(100% - 2 * var(--lv-collection-gutter)));
   margin: 0 auto;
-  padding-block-start: 24px;
+  padding-block-start: 20px;
 }
 
 .lv-collection-overview__title {
+  flex: 1 1 min-content;
+  min-inline-size: 0;
   margin: 0;
   color: var(--lv-store-ink, #27202a);
-  font: 650 2rem / 1.15 var(--lv-store-display, system-ui);
+  font: 650 1.875rem / 1.15 var(--lv-store-display, system-ui);
   letter-spacing: -.03em;
+  overflow-wrap: anywhere;
 }
 
 .lv-collection-overview__heading {
@@ -147,14 +150,14 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
-  margin-block-end: 17px;
+  margin-block-end: 12px;
 }
 
 .lv-collection-overview__brand { width: 44px; height: 44px; object-fit: contain; }
 .lv-collection-overview__cover {
   display: block;
-  width: 80px;
-  height: 80px;
+  width: 64px;
+  height: 64px;
   flex: none;
   border-radius: 10px;
   object-fit: contain;
@@ -218,7 +221,8 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
   text-underline-offset: 3px;
 }
 
-.lv-collection-overview a:focus-visible { outline: 2px solid #653056; outline-offset: 3px; }
+.lv-collection-overview a:focus-visible,
+.lv-collection-overview summary:focus-visible { outline: 2px solid #653056; outline-offset: 3px; }
 
 .lv-skincare-shot {
   position: relative;
@@ -245,9 +249,26 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
 .lv-collection-overview__art .lv-skincare-shot--sunscreen { --lv-skin-shot-size: 25px; }
 .lv-collection-overview__art .lv-skincare-shot--eyes { --lv-skin-shot-size: 19px; }
 
-.lv-collection-overview__about { margin-block: 0 12px; color: #493b46; }
-.lv-collection-overview__about summary { min-height: 44px; align-content: center; cursor: pointer; }
-.lv-collection-overview__about .rte { max-width: 70ch; }
+.lv-collection-overview__about {
+  max-inline-size: 70ch;
+  margin-block: 0 8px;
+  color: #493b46;
+  font-size: .875rem;
+  line-height: 1.55;
+}
+.lv-collection-overview__about summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  inline-size: fit-content;
+  min-block-size: 44px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.lv-collection-overview__about summary::-webkit-details-marker { display: none; }
+.lv-collection-overview__about summary .lv-icon { width: 18px; height: 18px; flex: none; }
+.lv-collection-overview__about[open] summary .lv-icon { transform: rotate(180deg); }
 
 body.lv-purevea .lv-page-catalog-results--collection .lv-facet-toolbar {
   border-block: 1px solid #eee7ed;
@@ -272,9 +293,9 @@ body.lv-purevea .lv-page-catalog-results--collection #ResultsList .product-grid-
 
 @media (max-width: 749px) {
   .lv-collection-overview { padding-block-start: 15px; }
-  .lv-collection-overview__heading { margin-block-end: 12px; }
-  .lv-collection-overview__title { font-size: 1.625rem; }
-  .lv-collection-overview__cover { width: 60px; height: 60px; }
+  .lv-collection-overview__heading { margin-block-end: 8px; }
+  .lv-collection-overview__title { font-size: 1.5rem; }
+  .lv-collection-overview__cover { width: 48px; height: 48px; }
   .lv-collection-overview__categories { padding-block-end: 12px; }
   .lv-collection-overview__categories ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; }
   .lv-collection-overview__category { gap: 5px; }
