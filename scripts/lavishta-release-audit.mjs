@@ -27,8 +27,17 @@ try{
      }
    }
  }
- await page.locator('.lv-v6-brand-grid').scrollIntoViewIfNeeded();
- await page.locator('.lv-v6-brand-grid img').evaluateAll(imgs=>Promise.allSettled(imgs.map(i=>i.decode())));
+ if (await page.locator('.lv-v6-brand-grid').count()) {
+  await page.locator('.lv-v6-brand-grid').scrollIntoViewIfNeeded();
+  await page.locator('.lv-v6-brand-grid img').evaluateAll(imgs=>Promise.allSettled(imgs.map(i=>i.decode())));
+ }
+ if (url.includes('/products/')) {
+  await page.getByRole('heading',{name:'Similar products',exact:true}).waitFor({state:'visible',timeout:30000});
+  await page.getByRole('heading',{name:'Similar products',exact:true}).scrollIntoViewIfNeeded();
+  await page.locator('.lv-pdp-pilot__summary summary').click();
+  findings.disclosureOpen=await page.locator('.lv-pdp-pilot__summary details').evaluate(e=>e.open);
+  await page.locator('.lv-pdp-pilot__summary summary').click();
+ }
  findings.geometry=await page.evaluate(()=>{
   const track=document.querySelector('.rt-watch-buy .rt-track');
   const tiles=[...document.querySelectorAll('.rt-watch-buy .rt-buy-tile')];
@@ -38,6 +47,7 @@ try{
  });
  await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
  const axe=await page.evaluate(()=>window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
+ findings.rails=await page.evaluate(()=>{const h=[...document.querySelectorAll('h2')].find(e=>e.textContent.trim()==='Similar products');const t=h?.closest('product-recommendations')?.querySelector('slideshow-slides');const rails=[...document.querySelectorAll('main .lv-product-rail, main .rt-watch-buy .rt-track'),...(t?[t]:[])];return rails.filter(e=>e.clientWidth&&e.children.length).map(e=>{let r=e.getBoundingClientRect(),c=getComputedStyle(e),f=e.firstElementChild.getBoundingClientRect();return {class:e.className,w:r.width,x:r.x,card:f.width,gap:c.columnGap}})});
  findings.axe=axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));
  if(target==='preview'){
    if(!mobile){
@@ -70,5 +80,6 @@ try{
  const lhr=result.lhr;
  const summary={target,device,finalUrl:lhr.finalDisplayedUrl,performance:Math.round(lhr.categories.performance.score*100),accessibility:Math.round(lhr.categories.accessibility.score*100),lcp:lhr.audits['largest-contentful-paint'].displayValue,cls:lhr.audits['cumulative-layout-shift'].displayValue,tbt:lhr.audits['total-blocking-time'].displayValue,issues:Object.values(lhr.audits).filter(a=>a.score!==null&&a.score<.9&&a.scoreDisplayMode!=='informative').map(a=>({id:a.id,score:a.score,displayValue:a.displayValue})),runtimeError:lhr.runtimeError};
  await writeFile('qa-reports/lighthouse.json',JSON.stringify(lhr,null,2));console.log('RELEASE_LIGHTHOUSE '+JSON.stringify(summary));
+ console.log('RELEASE_DIAGNOSTICS '+JSON.stringify({url,device,thirdParty:lhr.audits['third-party-summary']?.details?.items,shifts:lhr.audits['layout-shifts']?.details?.items,lcp:lhr.audits['largest-contentful-paint-element']?.details?.items,renderBlocking:lhr.audits['render-blocking-resources']?.details?.items,bootup:lhr.audits['bootup-time']?.details?.items?.slice(0,12)}));
 }catch(e){console.error('RELEASE_LIGHTHOUSE_ERROR '+String(e));process.exitCode=1}
 finally{chrome.kill('SIGTERM')}
