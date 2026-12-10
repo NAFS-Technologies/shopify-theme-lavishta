@@ -77,6 +77,8 @@ test('discount failure keeps the action and entered state available for a retry'
     response = () => ({ ok: true, json: async () => ({ discount_codes: [{ code: 'NEW', applicable: false }] }) });
     await submit();
     assert.equal(alert(), 'Invalid discount');
+    assert.equal(input.value, 'NEW');
+    assert.equal(document.activeElement, input);
 
     response = () => ({ ok: false, status: 503 });
     removeButton.focus();

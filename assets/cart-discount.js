@@ -189,7 +189,6 @@ class CartDiscount extends Component {
           return discount.code === discountCodeValue && discount.applicable === false;
         })
       ) {
-        discountCode.value = '';
         this.#handleDiscountError('discount_code');
         deferredPromise.resolve({
           cart: CartDiscountUpdateEvent.createCartFromAjaxResponse(data),
@@ -238,7 +237,6 @@ class CartDiscount extends Component {
       }
 
       if (!shouldRender(newHtml)) {
-        discountCode.value = '';
         deferredPromise.resolve({
           cart: CartDiscountUpdateEvent.createCartFromAjaxResponse(data),
         });
