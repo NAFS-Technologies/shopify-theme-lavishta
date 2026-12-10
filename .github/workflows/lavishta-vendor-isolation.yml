@@ -1,0 +1,27 @@
+name: Diagnostic mobile audit without vendor scripts (not a live score)
+on:
+  push:
+    branches: [qa/lavishta-vendor-isolation-2026-12-10]
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [home, pdp]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund lighthouse@12.8.2 playwright@1.58.2 axe-core@4.10.3
+      - name: Diagnostic only — block vendor scripts in this lab run
+        env:
+          TARGET: live
+          DEVICE: mobile
+          LIVE_URL: ${{ matrix.route == 'home' && 'https://shop.lavishta.com/' || 'https://shop.lavishta.com/products/simple-booster-serum-3-hyaluronic-acid-b5-30ml' }}
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable)"
+          mkdir -p qa-reports
+          node scripts/lavishta-vendor-isolation.mjs
