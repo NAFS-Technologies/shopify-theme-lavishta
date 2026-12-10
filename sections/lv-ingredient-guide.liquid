@@ -32,10 +32,7 @@
           endif
           assign ingredient_artwork = block.settings.collection.metafields.custom.lavishta_collection_artwork.value.image.value
           assign ingredient_image = ingredient_artwork | default: block.settings.image | default: block.settings.collection.image
-          assign ingredient_sizes = '(min-width: 1440px) 430px, (min-width: 990px) 30vw, (min-width: 750px) 45vw, calc(100vw - 52px)'
-          if ingredient_artwork != blank
-            assign ingredient_sizes = 'auto, (max-width: 300px) calc(100vw - 52px), 240px'
-          endif
+          assign ingredient_sizes = 'auto, (min-width: 1440px) 440px, (min-width: 990px) 32vw, (min-width: 750px) 48vw, calc(100vw - 32px)'
         %}
         <article class="lv-ingredient lv-retail-ingredient" id="Ingredient-{{ section.id }}-{{ block.id }}" tabindex="-1" {{ block.shopify_attributes }}>
           {% if ingredient_image != blank %}
@@ -105,17 +102,17 @@ body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-retai
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: 8px;
-  border: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--lv-store-line);
   border-radius: var(--lv-purevea-radius);
-  background: #f7f7f7;
+  background: var(--lv-store-white, #fff);
 }
 
 body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingredient__image {
   position: relative;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  border-radius: 8px;
   background: var(--lv-store-paper);
 }
 
@@ -132,13 +129,7 @@ body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingre
 }
 
 body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingredient__image--artwork {
-  inline-size: min(100%, 240px);
-  align-self: center;
-  aspect-ratio: 1;
-}
-
-body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingredient__image--artwork img {
-  object-fit: contain;
+  aspect-ratio: 4 / 3;
 }
 
 body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-retail-ingredient .lv-ingredient__content {
