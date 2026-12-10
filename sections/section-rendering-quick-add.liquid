@@ -11,7 +11,7 @@
   assign quick_variant = product_resource.selected_or_first_available_variant
   assign quick_image = quick_variant.featured_media.preview_image | default: product_resource.featured_image
   assign quick_image_alt = quick_image.alt | default: product_resource.title
-  assign quick_image_sizes = '(min-width: 950px) 400px, (min-width: 750px) 43vw, calc(100vw - 56px)'
+  assign quick_image_sizes = '(min-width: 950px) 360px, (min-width: 750px) 42vw, 110px'
 %}
 
 <product-component
@@ -23,7 +23,7 @@
 >
   <div class="product-information__media lv-quick-shop__media" data-lv-quick-shop-media{% unless quick_image %} hidden{% endunless %}>
     {% if quick_image %}
-      {{ quick_image | image_url: width: 900 | image_tag: widths: '240, 400, 600, 800, 900', sizes: quick_image_sizes, alt: quick_image_alt, loading: 'eager', decoding: 'async' }}
+      {{ quick_image | image_url: width: 900 | image_tag: widths: '112, 224, 360, 540, 720, 900', sizes: quick_image_sizes, alt: quick_image_alt, loading: 'eager', decoding: 'async' }}
     {% endif %}
   </div>
 
@@ -36,17 +36,19 @@
         class="group-block-content layout-panel-flex layout-panel-flex--column"
         style="--flex-direction: column; --flex-wrap: nowrap; {% render 'gap-style', value: 12 %}"
       >
-        <div class="view-product-title">
-          {% render 'lv-card-badge', product: product_resource, class_name: 'lv-quick-shop__badge', sold_class: 'lv-quick-shop__badge--unavailable' %}
-          {% if product_resource.vendor != blank %}
-            <p class="lv-quick-shop__vendor">{{ product_resource.vendor | escape }}</p>
-          {% endif %}
-          <a href="{{ quick_variant.url | default: product_resource.url }}">
-            {% render 'lv-display-title', product: product_resource %}
-          </a>
+        <div class="lv-quick-shop__summary">
+          <div class="view-product-title">
+            {% render 'lv-card-badge', product: product_resource, class_name: 'lv-quick-shop__badge', sold_class: 'lv-quick-shop__badge--unavailable' %}
+            {% if product_resource.vendor != blank %}
+              <p class="lv-quick-shop__vendor">{{ product_resource.vendor | escape }}</p>
+            {% endif %}
+            <a href="{{ quick_variant.url | default: product_resource.url }}">
+              {% render 'lv-display-title', product: product_resource %}
+            </a>
+          </div>
+          {% content_for 'block', type: 'price', id: 'price', lv_quick_shop: true, closest.product: product_resource %}
+          {% content_for 'block', type: 'product-inventory', id: 'inventory', closest.product: product_resource %}
         </div>
-        {% content_for 'block', type: 'price', id: 'price', lv_quick_shop: true, closest.product: product_resource %}
-        {% content_for 'block', type: 'product-inventory', id: 'inventory', closest.product: product_resource %}
         {% content_for 'block', type: 'variant-picker', id: 'variant-picker', lv_quick_shop: true, closest.product: product_resource %}
         {% content_for 'block', type: 'buy-buttons', id: 'buy-buttons', lv_quick_shop: true, closest.product: product_resource %}
       </div>

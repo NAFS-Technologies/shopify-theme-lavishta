@@ -1136,6 +1136,13 @@ try{
    const {left, right} = el.getBoundingClientRect();
    return left >= 10 && Math.abs(left - (innerWidth - right)) < 2;
   }), 'Quick View is centered with space on both sides');
+  const layout = await dialog.evaluate(el=>{
+   const image = el.querySelector('.lv-quick-image').getBoundingClientRect();
+   const title = el.querySelector('.lv-quick-view-details h3').getBoundingClientRect();
+   const buy = el.querySelector('.lv-quick-form [type="submit"]').getBoundingClientRect();
+   return {imageWidth:image.width, sideBySide:title.left > image.right && title.top < image.bottom, buyBottom:buy.bottom};
+  });
+  assert.ok(layout.sideBySide && layout.imageWidth <= 110 && layout.buyBottom <= 844, 'Product summary and Add to bag fit in mobile Quick View');
   await dialog.locator('[data-lv-close]').click();
   await page.waitForFunction(()=>!document.querySelector('#lv-quick-view-dialog')?.open);
  });

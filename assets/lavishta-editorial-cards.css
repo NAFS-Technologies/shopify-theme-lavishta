@@ -913,6 +913,12 @@ body.lv-purevea .quick-add-modal__content .product-details > .group-block { padd
 body.lv-purevea .quick-add-modal__content .product-details .group-block-content { gap: 12px; }
 body.lv-purevea .quick-add-modal__content .product-details .group-block-content > * { padding-inline: 0; }
 
+body.lv-purevea .quick-add-modal__content .lv-quick-shop__summary {
+  display: grid;
+  min-inline-size: 0;
+  gap: 10px;
+}
+
 body.lv-purevea .quick-add-modal__content .view-product-title,
 body.lv-purevea .lv-quick-view-content .lv-quick-view-details > header {
   display: grid;
@@ -1047,8 +1053,33 @@ body.lv-purevea .quick-add-modal__content :is(shopify-accelerated-checkout, shop
 
 body.lv-purevea .lv-quick-view-dialog .lv-quick-view-details { min-inline-size: 0; gap: 16px; padding: 0; }
 body.lv-purevea .lv-quick-view-dialog [data-lv-quick-body] > .lv-text-link { justify-self: center; margin: 16px; }
-body.lv-purevea .lv-quick-view-dialog .lv-quick-shades { padding: 3px; }
-body.lv-purevea .lv-quick-view-dialog .lv-quick-shades button { border-radius: 999px; }
+body.lv-purevea .lv-quick-view-dialog .lv-quick-shades {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(116px, 100%), 1fr));
+  max-block-size: none;
+  overflow: visible;
+  padding: 3px;
+}
+
+body.lv-purevea .lv-quick-view-dialog .lv-quick-shades button {
+  display: inline-flex;
+  text-align: start;
+  justify-content: flex-start;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+body.lv-purevea .lv-quick-view-dialog .lv-quick-shades img {
+  flex: none;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+}
 
 body.lv-purevea .lv-quick-view-dialog .lv-quick-form :is(select, input) {
   min-block-size: 48px;
@@ -1156,7 +1187,39 @@ body.lv-purevea .lv-quick-view-dialog .lv-quick-form__quantity { display: grid; 
   body.lv-purevea .quick-add-modal__content .slideshow-controls__dots button::after { background: var(--color); }
   body.lv-purevea .quick-add-modal__content .slideshow-controls__dots button:is([aria-selected='true'], [aria-current='true'])::after { background: var(--color-active); }
 
-  body.lv-purevea :is(.quick-add-modal__content .product-information__media .product-media-container, .quick-add-modal__content .product-media__image, .lv-quick-shop__media img, .lv-quick-view-dialog .lv-quick-image) {
+  body.lv-purevea :is(
+    .quick-add-modal__content:has(> .lv-quick-shop__media:not([hidden])),
+    .lv-quick-view-content:has(> .lv-quick-view-media)
+  ) {
+    grid-template-columns: clamp(80px, 27vw, 110px) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px 16px;
+  }
+
+  body.lv-purevea .quick-add-modal__content:has(> .lv-quick-shop__media:not([hidden]))
+    :is(.product-details, .product-details > .group-block, .product-details > .group-block > .group-block-content),
+  body.lv-purevea .lv-quick-view-content:has(> .lv-quick-view-media) > .lv-quick-view-details {
+    display: contents;
+  }
+
+  body.lv-purevea .quick-add-modal__content:has(> .lv-quick-shop__media:not([hidden]))
+    .product-details > .group-block > .group-block-content > :where(:not(.lv-quick-shop__summary)),
+  body.lv-purevea .lv-quick-view-content:has(> .lv-quick-view-media) > .lv-quick-view-details > :where(:not(header)) {
+    grid-column: 1 / -1;
+  }
+
+  body.lv-purevea .quick-add-modal__content:has(> .lv-quick-shop__media:not([hidden])) .product-details .lv-quick-shop__summary,
+  body.lv-purevea .lv-quick-view-content:has(> .lv-quick-view-media) > .lv-quick-view-details > header {
+    grid-area: 1 / 2;
+    align-self: center;
+  }
+
+  body.lv-purevea :is(.lv-quick-shop__media img, .lv-quick-view-dialog .lv-quick-image) {
+    block-size: auto;
+    aspect-ratio: 1;
+  }
+
+  body.lv-purevea :is(.quick-add-modal__content .product-information__media .product-media-container, .quick-add-modal__content .product-media__image) {
     block-size: clamp(132px, 24dvh, 200px);
     aspect-ratio: auto;
   }
