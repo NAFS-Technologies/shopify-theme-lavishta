@@ -68,6 +68,7 @@
           assign lv_visual_shade = false
           assign lv_editorial_shade = false
           assign lv_shade_count = product_option.values.size
+          assign lv_quick_picker = false
           assign lv_searchable_option = false
           assign lv_is_shade = false
           if lv_option_name == 'shade' or lv_option_name == 'color' or lv_option_name == 'colour'
@@ -91,9 +92,14 @@
             endif
           endif
 
-          if lv_quick_shop and lv_shade_count > 12
-            assign variant_style = 'dropdowns'
-            assign lv_searchable_option = true
+          if lv_quick_shop and lv_shade_count > 1
+            if lv_is_shade or lv_shade_count > 12
+              assign variant_style = 'dropdowns'
+              assign lv_quick_picker = true
+              if lv_shade_count > 8
+                assign lv_searchable_option = true
+              endif
+            endif
           endif
 
           assign lv_named_shades = false
@@ -280,10 +286,10 @@
                     data-option-value-id="{{ product_option_value.id }}"
                     data-variant-id="{{ product_option_value.variant.id }}"
                     data-connected-product-url="{{ product_option_value.product_url }}"
-                    {% if lv_searchable_option %}
+                    {% if lv_quick_picker %}
                       data-option-available="{{ product_option_value.available }}"
                       {% assign shade_photo = product_option_value.variant.featured_media.preview_image %}
-                      {% if shade_photo != blank %}
+                      {% if settings.lv_shade_images and shade_photo %}
                         data-lv-picker-image="{{ shade_photo | image_url: width: 64 }}"
                       {% endif %}
                     {% endif %}
@@ -301,14 +307,15 @@
               </select>
           {% endcapture %}
 
-          {% if lv_searchable_option %}
+          {% if lv_quick_picker %}
             <div class="variant-option variant-option--dropdowns">
               {% render 'lv-quick-option-picker',
                 select_id: select_id,
                 option_label: option_name_label,
                 selected_label: selected_option_label,
                 options_markup: options_markup,
-                shades: lv_is_shade
+                shades: lv_is_shade,
+                searchable: lv_searchable_option
               %}
             </div>
           {% else %}

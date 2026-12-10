@@ -48,7 +48,7 @@ function defineQuickOptions() {
           return;
         }
         const search = panel.querySelector('[data-lv-picker-search]');
-        search.value = '';
+        if (search) search.value = '';
         const rows = [...select.options].map(option => {
           const button = document.createElement('button');
           button.type = 'button';
@@ -73,7 +73,7 @@ function defineQuickOptions() {
         panel.hidden = false;
         toggle.setAttribute('aria-expanded', 'true');
         this.#filter(panel, '');
-        if (event.detail === 0 || window.matchMedia?.('(pointer: fine)').matches) search.focus();
+        if (search && (event.detail === 0 || window.matchMedia?.('(pointer: fine)').matches)) search.focus();
         return;
       }
 
@@ -127,9 +127,10 @@ function defineQuickOptions() {
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
       const rows = [...panel.querySelectorAll('[data-lv-picker-choice]:enabled:not([hidden])')];
       const index = rows.indexOf(event.target);
-      if (event.target !== search && index < 0) return;
+      const toggle = this.querySelector('[data-lv-picker-toggle]');
+      if (event.target !== search && event.target !== toggle && index < 0) return;
       event.preventDefault();
-      const next = event.key === 'ArrowDown' ? rows[index + 1] : rows[index - 1] || search;
+      const next = event.key === 'ArrowDown' ? rows[index + 1] : rows[index - 1] || search || toggle;
       next?.focus();
     };
 

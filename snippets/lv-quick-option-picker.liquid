@@ -1,10 +1,11 @@
 {%- doc -%}
-  Searchable disclosure for a large Quick View option set. The rendered select is the form control and fallback.
+  Disclosure for a Quick View option set. The rendered select is the form control and fallback.
   @param {string} select_id - ID of the rendered select.
   @param {string} option_label - Option name.
   @param {string} selected_label - Currently selected option label.
   @param {string} options_markup - Rendered select element.
   @param {boolean} [shades] - Whether options are shades or colors.
+  @param {boolean} [searchable] - Show search for longer option lists.
 {%- enddoc -%}
 
 {%- liquid
@@ -32,14 +33,16 @@
       {{- 'icon-caret.svg' | inline_asset_content -}}
     </button>
     <div id="{{ select_id }}-choices" class="lv-quick-picker__panel" data-lv-picker-panel hidden>
-      <input
-        type="search"
-        data-lv-picker-search
-        aria-label="{{ search_label | escape }}"
-        placeholder="{{ search_label | escape }}"
-        autocomplete="off"
-        spellcheck="false"
-      >
+      {% if searchable %}
+        <input
+          type="search"
+          data-lv-picker-search
+          aria-label="{{ search_label | escape }}"
+          placeholder="{{ search_label | escape }}"
+          autocomplete="off"
+          spellcheck="false"
+        >
+      {% endif %}
       <div class="lv-quick-picker__results" data-lv-picker-results role="group" aria-labelledby="{{ select_id }}-caption"></div>
       <p class="lv-quick-picker__empty" role="status" hidden>{{ 'content.no_results_found' | t }}</p>
     </div>

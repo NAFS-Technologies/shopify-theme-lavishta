@@ -411,7 +411,7 @@ test('quick view preserves valid quantities and locks the chosen variant while a
   } finally { await page.dispose(); }
 });
 
-test('large Quick View picker filters labels and codes, skips sold-out options and closes independently', async () => {
+test('Quick View picker handles search, sold-out options and keyboard navigation without search', async () => {
   const fragment = quickFragment.replace('<select id="variant"', '<lv-quick-options class="lv-quick-picker"><select id="variant"')
     .replace('>Small</option>', '>GC42 Fair</option>')
     .replace('>Large</option>', '>GC43 Tawny</option>')
@@ -458,6 +458,14 @@ test('large Quick View picker filters labels and codes, skips sold-out options a
     assert.equal(toggle.textContent.trim(), 'GC43 Tawny');
     assert.equal(dialog.querySelector('[data-lv-quick-price]').textContent, '250');
     assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+
+    search.remove();
+    toggle.click();
+    assert.equal(page.document.activeElement, toggle);
+    toggle.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    assert.equal(page.document.activeElement.textContent, 'GC42 Fair');
+    page.document.activeElement.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+    assert.equal(page.document.activeElement, toggle);
   } finally { await page.dispose(); }
 });
 

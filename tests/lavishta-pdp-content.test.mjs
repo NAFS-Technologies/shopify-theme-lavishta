@@ -200,7 +200,7 @@ test('purchase-panel countdown renders an active sale before scripts run', async
   ])) assert.equal(html.trim(), '');
 });
 
-test('shade pickers use names for the entire group when one shade has no visual', async () => {
+test('Quick View uses a consistent shade list with optional photos, and PDP falls back to names', async () => {
   const image = { src: '/products/nude.jpg' };
   for (const complete of [false, true]) {
     const variants = [
@@ -239,28 +239,40 @@ test('shade pickers use names for the entire group when one shade has no visual'
       block: block('variants', { variant_style: 'buttons' }),
     };
 
-    for (const quick of [false, true]) {
-      const native = await render('snippets/variant-main-picker.liquid', {
-        ...context,
-        request: { page_type: quick ? 'collection' : 'product', locale: { iso_code: 'en' } },
-        section: section({ enable_sticky_add_to_cart: true }),
-        lv_quick_shop: quick,
-      });
-      const { document } = new JSDOM(native).window;
-      const group = document.querySelector('fieldset');
-      assert.equal(group.classList.contains('lv-named-shades'), !complete);
-      assert.deepEqual([...group.querySelectorAll('.variant-option__button-label__text')].map((label) => label.textContent.trim()), ['Black', 'Nude']);
-      assert.equal(group.querySelectorAll('img').length, complete ? 2 : 0);
-      assert.equal(group.querySelector('[aria-disabled="true"]').getAttribute('aria-label'), 'Black - sold_out');
-      assert.equal(group.querySelector(':checked').getAttribute('data-variant-id'), '12');
-    }
-
-    const quick = await render('snippets/lv-quick-view.liquid', context);
-    const { document } = new JSDOM(quick).window;
-    const group = document.querySelector('.lv-quick-shades');
-    assert.deepEqual([...group.querySelectorAll('button')].map((button) => button.textContent.trim()), ['Black', 'Nude']);
+    const native = await render('snippets/variant-main-picker.liquid', {
+      ...context,
+      request: { page_type: 'product', locale: { iso_code: 'en' } },
+      section: section({ enable_sticky_add_to_cart: true }),
+    });
+    const { document } = new JSDOM(native).window;
+    const group = document.querySelector('fieldset');
+    assert.equal(group.classList.contains('lv-named-shades'), !complete);
+    assert.deepEqual([...group.querySelectorAll('.variant-option__button-label__text')].map((label) => label.textContent.trim()), ['Black', 'Nude']);
     assert.equal(group.querySelectorAll('img').length, complete ? 2 : 0);
-    assert.equal(group.querySelector('button:disabled').dataset.lvQuickChoice, '11');
-    assert.equal(group.querySelector('[aria-pressed="true"]').dataset.lvQuickChoice, '12');
+    assert.equal(group.querySelector('[aria-disabled="true"]').getAttribute('aria-label'), 'Black - sold_out');
+    assert.equal(group.querySelector(':checked').getAttribute('data-variant-id'), '12');
+
+    const quickOptions = [
+      {
+        html: await render('snippets/variant-main-picker.liquid', { ...context, lv_quick_shop: true }),
+        unavailable: '[data-option-available="false"]',
+        selectedValue: 'data-variant-id',
+      },
+      {
+        html: await render('snippets/lv-quick-view.liquid', context),
+        unavailable: ':disabled',
+        selectedValue: 'value',
+      },
+    ];
+    for (const { html, unavailable, selectedValue } of quickOptions) {
+      const { document } = new JSDOM(html).window;
+      const picker = document.querySelector('lv-quick-options');
+      assert.equal(picker.querySelector('label').textContent.trim(), 'Color');
+      assert.equal(picker.querySelector('[data-lv-picker-value]').textContent.trim(), 'Nude');
+      assert.equal(picker.querySelector('[data-lv-picker-search]'), null);
+      assert.equal(picker.querySelectorAll('option[data-lv-picker-image]').length, complete ? 2 : 1);
+      assert.match(picker.querySelector(`option${unavailable}`).textContent.trim(), /^Black/);
+      assert.equal(picker.querySelector('option:checked').getAttribute(selectedValue), '12');
+    }
   }
 });
