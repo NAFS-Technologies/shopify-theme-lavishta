@@ -1509,6 +1509,11 @@ try{
   assert.equal(await ingredients.getByRole('link',{name:'Ingredient guide'}).getAttribute('href'),'/preview/ingredients.html');
   assert.equal(await concerns.locator('img.lv-home-skin__art').count(),8);
   assert.equal(await ingredients.locator('img.lv-home-skin__art').count(),6);
+  await page.setViewportSize({width:1440,height:900});
+  const concernRow=await concerns.boundingBox();
+  const ingredientRow=await ingredients.boundingBox();
+  assert.ok(ingredientRow.y>=concernRow.y+concernRow.height);
+  assert.equal(ingredientRow.width,concernRow.width);
   await open('ingredients',390,844);
   assert.deepEqual(await page.locator('.lv-ingredient__actions .lv-merch-pill').evaluateAll(links=>links.map(link=>link.pathname)),ingredientPaths);
   assert.equal(await page.locator('.lv-ingredient__image--artwork').count(),6);
