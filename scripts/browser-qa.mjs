@@ -198,7 +198,7 @@ try{
    if(sample.domNodes>8000)report.failures.push(name+' '+width+': fixture DOM budget exceeded');
   }
  }
- async function interaction(name,fn){if(!['Inactive homepage tabs materialize their real cards on activation','Lookbook split cover, product mosaic and featured quick view','Short mobile hero and back-to-top clear the Shopify preview bar','dedicated collection navigation and native product detail layout','side menu navigation, brand filter, keyboard and focus restoration','Back restores scroll before the cross-page transition and respects reduced motion'].includes(name))return;try{await fn();report.interactions.push({name,passed:true})}catch(error){report.interactions.push({name,passed:false,message:error.message});report.failures.push(name+': '+error.message+(error.stack?.split('\n').find(line=>line.includes('browser-qa.mjs'))?.trim()||''))}}
+ async function interaction(name,fn){if(!['Content rails keep exact fractional previews across viewport sizes','Inactive homepage tabs materialize their real cards on activation','Lookbook split cover, product mosaic and featured quick view','Short mobile hero and back-to-top clear the Shopify preview bar','dedicated collection navigation and native product detail layout','side menu navigation, brand filter, keyboard and focus restoration','Back restores scroll before the cross-page transition and respects reduced motion'].includes(name))return;try{await fn();report.interactions.push({name,passed:true})}catch(error){report.interactions.push({name,passed:false,message:error.message});report.failures.push(name+': '+error.message+(error.stack?.split('\n').find(line=>line.includes('browser-qa.mjs'))?.trim()||''))}}
  await interaction('Reduced-motion mobile announcements keep the full message readable',async()=>{
   await open('contact',320,720);
   const announcement = page.getByRole('region',{name:'Store announcements'});
@@ -402,6 +402,19 @@ try{
    assert.equal(await card.locator('.lv-card__badge, form, [data-lv-quick-view]').count(), 0);
   }
  });
+ await interaction('Content rails keep exact fractional previews across viewport sizes', async()=>{
+  for(const width of [320,390,768,1440,1920]){
+   await open('index',width);
+   const expected=width>=990?4.25:width>=750?2.25:1.25;
+   const rails=await page.locator('main .lv-product-rail:visible').evaluateAll((items,count)=>items.filter(e=>e.children.length>=Math.ceil(count)).map(e=>{
+    const style=getComputedStyle(e),gap=parseFloat(style.columnGap),first=e.firstElementChild.getBoundingClientRect();
+    return {size:(e.clientWidth-parseFloat(style.paddingInlineStart)-parseFloat(style.paddingInlineEnd)-(Math.ceil(count)-1)*gap)/first.width,card:first.width};
+   }),expected);
+   assert.ok(rails.length>0,'Published fixture contains a populated content rail');
+   for(const rail of rails) assert.ok(Math.abs(rail.size-expected)<=.025, JSON.stringify({width,rail,expected}));
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  }
+ });
  await interaction('Inactive homepage tabs materialize their real cards on activation',async()=>{
   await open('tabs-regression',390);
   const pending=page.locator('[data-lv-tab-panel][hidden]').filter({has:page.locator('template[data-lv-tab-template]')}).first();
@@ -457,7 +470,11 @@ try{
   await open('lookbook',1440,960);
   const desktopCover=await page.locator('.lv-lookbook__cover').boundingBox();
   const desktopPanel=await page.locator('.lv-lookbook__intro-panel').boundingBox();
-  assert.ok(Math.abs(desktopCover.width-665)<=2&&Math.abs(desktopCover.height-568)<=2, 'Lookbook cover: '+JSON.stringify({desktopCover,desktopPanel}));
+  const desktopIntro=await page.locator('.lv-lookbook__intro').boundingBox();
+  assert.ok(desktopCover && desktopPanel && desktopIntro);
+  assert.ok(Math.abs(desktopCover.width-(desktopIntro.width-10)/2)<=1, 'Cover occupies half of the available container after its 10px gap');
+  assert.ok(Math.abs(desktopCover.height-desktopCover.width*568/665)<=2, 'Cover preserves specified aspect ratio');
+  assert.ok(Math.abs(desktopCover.x-desktopIntro.x)<=1 && Math.abs(desktopPanel.x+desktopPanel.width-desktopIntro.x-desktopIntro.width)<=1);
   assert.ok(Math.abs(desktopPanel.width-desktopCover.width)<=1&&Math.abs(desktopPanel.y-desktopCover.y)<=1);
   assert.ok(Math.abs(desktopPanel.x-desktopCover.x-desktopCover.width-10)<=1);
   assert.equal(await page.locator('.lv-lookbook__scene').count(),3);
@@ -1165,9 +1182,9 @@ try{
   const brandScroll=await brandSearch.evaluate(input=>{
    const scroller=input.closest('[data-lv-sm-scroll]');
    const controls=input.closest('.lv-sm-brand-controls');
-   return {top:scroller.scrollTop,delta:controls.getBoundingClientRect().top-scroller.getBoundingClientRect().top,scrollHeight:scroller.scrollHeight,clientHeight:scroller.clientHeight,position:getComputedStyle(controls).position};
+   return {top:scroller.scrollTop,delta:controls.getBoundingClientRect().top-scroller.getBoundingClientRect().top,scrollHeight:scroller.scrollHeight,clientHeight:scroller.clientHeight,position:getComputedStyle(controls).position,padding:parseFloat(getComputedStyle(scroller).paddingBlockStart)};
   });
-  assert.ok(brandScroll.top>500 && Math.abs(brandScroll.delta)<=1, 'Sticky brand search: '+JSON.stringify(brandScroll));
+  assert.ok(brandScroll.top>500 && brandScroll.position==='sticky' && Math.abs(brandScroll.delta-brandScroll.padding)<=1, 'Sticky brand search remains at scrollport padding: '+JSON.stringify(brandScroll));
   await brandSearch.fill('QA Atelier');
   assert.equal(await brandSearch.evaluate(input=>input.closest('[data-lv-sm-scroll]').scrollTop),0);
   assert.equal(await menu.locator('[data-lv-sm-brand]:visible').count(),1);
@@ -1433,6 +1450,19 @@ try{
   await page.locator('[data-lv-brand-reset]').click();
   assert.ok(await page.locator('[data-lv-brand-name]:visible').count()>1);
  });
+ await interaction('Homepage concern cards and the ingredient guide link to dedicated collections',async()=>{
+  await open('index',390,844);
+  const concerns=page.getByRole('region',{name:'Shop by skin concern'});
+  assert.deepEqual(await concerns.locator('a').evaluateAll(links=>links.map(link=>link.pathname)),[
+   '/collections/acne-prone-skincare','/collections/dark-spot-skincare','/collections/dry-skin-skincare','/collections/sensitive-skin-skincare',
+  ]);
+  await open('ingredients',390,844);
+  assert.deepEqual(await page.locator('.lv-ingredient__actions .lv-merch-pill').evaluateAll(links=>links.map(link=>link.pathname)),[
+   '/collections/niacinamide-skincare','/collections/centella-skincare','/collections/ceramide-skincare',
+   '/collections/hyaluronic-acid-skincare','/collections/vitamin-c-skincare','/collections/retinol-skincare',
+  ]);
+  assert.equal(await page.locator('.lv-ingredient__image').count(),0);
+ });
  await interaction('Brand and ingredient directories provide direct keyboard navigation',async()=>{
   await open('brands',390,844);
   await page.getByRole('link',{name:'Browse all brands'}).press('Enter');
@@ -1505,7 +1535,8 @@ try{
     await followLink();
     await navigationPage.setViewportSize({width:390,height:720});
     for (let visit = 0; visit < 2; visit++) {
-     await navigationPage.goBack();
+     await navigationPage.goBack({waitUntil:'domcontentloaded'});
+     await navigationPage.waitForURL(source,{waitUntil:'domcontentloaded'});
      assert.equal((await snapshot()).scrollTop, expectedTop);
      if (visit === 0) await followLink();
     }
