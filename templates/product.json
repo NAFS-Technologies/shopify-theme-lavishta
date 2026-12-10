@@ -312,19 +312,22 @@
     "lv_product_reels": {
       "type": "lv-vizup-reels",
       "blocks": {
-        "vizup_product_videos": {
-          "type": "shopify://apps/vizup-videos/blocks/videos-block/eaecaa7b-ab6b-40ae-8ddf-50daa867f3eb",
+        "reeltap_watch_shop": {
+          "type": "shopify://apps/reeltap-for-lavishta/blocks/watch-shop/01a25dd5-19aa-7306-98de-f5f0091ca107",
           "settings": {
-            "videoc_widget_id": "",
-            "custom_css": ""
+            "heading": "See it in action",
+            "watch_buy": true,
+            "layout": "carousel",
+            "in_stock_only": true,
+            "current_product_only": true
           }
         }
       },
       "block_order": [
-        "vizup_product_videos"
+        "reeltap_watch_shop"
       ],
       "settings": {
-        "heading": "See it in action",
+        "heading": "",
         "show_lookbook": false
       }
     },
@@ -941,10 +944,10 @@
   "order": [
     "main",
     "beauty_details",
+    "lv_product_reels",
     "lv_product_apps",
     "lv_complementary",
     "product_recommendations_qggXJq",
-    "lv_product_reels",
     "lv_product_information_tabs",
     "lv_product_highlights",
     "lv_compare_explore",

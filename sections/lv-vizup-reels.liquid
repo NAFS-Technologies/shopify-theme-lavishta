@@ -22,16 +22,16 @@
     margin-block-end: 20px;
   }
 
-  /* Leave the app block available to lazy-load even before it has a matching video. */
-  .lv-vizup-reels--product:not(:has(.viz-video-thumbnail)) {
+  /* Keep the app mounted while removing spacing for an empty product feed. */
+  .lv-vizup-reels--product:not(:has(.viz-video-thumbnail, .rt-card)) {
     padding-block: 0;
   }
 
-  .lv-vizup-reels--product:not(:has(.viz-video-thumbnail)) .lv-section-heading {
+  .lv-vizup-reels--product:not(:has(.viz-video-thumbnail, .rt-card)) .lv-section-heading {
     display: none;
   }
 
-  .lv-vizup-reels--product:not(:has(.viz-video-thumbnail)) .vizup-app {
+  .lv-vizup-reels--product:not(:has(.viz-video-thumbnail, .rt-card)) .vizup-app {
     min-height: 0 !important;
   }
 {% endstylesheet %}

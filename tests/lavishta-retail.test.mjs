@@ -23,12 +23,13 @@ test('retail homepage places campaigns and catalog discovery ahead of optional s
  const firstTab=t.sections.discover.blocks[t.sections.discover.block_order[0]];
  assert.equal(firstTab.settings.collection,'lavishta-new-arrivals');
  assert.ok(t.order.length < 25, 'Shopify editor must have room to add a homepage section');
- for(const [id,heading] of [['lv_video_edit','Watch & shop'],['lv_brand_reels','From Lavishta']]){
-  const reels=t.sections[id];
-  assert.equal(reels.type,'lv-vizup-reels');
-  assert.equal(reels.settings.heading,heading);
-  if(!reels.disabled)assert.ok(reels.block_order?.length);
- }
+ const reels=t.sections.lv_video_edit;
+ const reelBlock=reels.blocks[reels.block_order[0]];
+ assert.equal(reels.type,'lv-vizup-reels');
+ assert.equal(reelBlock.settings.heading,'Watch & Buy');
+ assert.equal(reelBlock.settings.playlist_handle,'lavishta-watch-buy');
+ assert.equal(reelBlock.settings.watch_buy,true);
+ assert.equal(t.sections.lv_brand_reels.settings.heading,'From Lavishta');
  const edit=t.sections.lv_shoppable_edit;
  assert.equal(edit.type,'lv-shoppable-image');
  assert.ok(edit.settings.image);

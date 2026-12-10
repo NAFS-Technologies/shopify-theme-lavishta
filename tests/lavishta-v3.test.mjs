@@ -24,8 +24,10 @@ test('PDP prioritizes purchase and retains merchant metadata, reviews and native
  assert.ok(t.sections.lv_product_apps);assert.notEqual(t.sections.lv_complementary.disabled,true);
  const reels=t.sections.lv_product_reels;
  assert.ok(t.order.indexOf('beauty_details') < t.order.indexOf('lv_product_reels'));
- assert.match(reels.blocks[reels.block_order[0]].type,/^shopify:\/\/apps\/vizup-videos\/blocks\/videos-block\//);
- assert.equal(reels.blocks[reels.block_order[0]].settings.videoc_widget_id,'');
+ const reelBlock=reels.blocks[reels.block_order[0]];
+ assert.match(reelBlock.type,/^shopify:\/\/apps\/reeltap-for-lavishta\/blocks\/watch-shop\//);
+ assert.equal(reelBlock.settings.watch_buy,true);
+ assert.equal(reelBlock.settings.current_product_only,true);
  const [details, facts, categoryDetails]=await Promise.all(['sections/lv-beauty-details.liquid','snippets/lv-pdp-decision-specs.liquid','snippets/lv-pdp-category-details.liquid'].map(read));
  assert.match(details,/render 'lv-pdp-category-details'/);
  assert.match(facts,/assign fact = beauty\[key\]/);
