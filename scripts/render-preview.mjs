@@ -748,7 +748,7 @@ const navigationMenu = {
     title, type: 'collection_link', url: '/preview/collection.html?department=' + handle,
     object: {
       handle,
-      products: handle === 'lavishta-new-arrivals' ? [{ ...products[0], title: 'Gift card', 'gift_card?': true }, products[index], products[5]] : [products[index]],
+      products: handle === 'lavishta-new-arrivals' ? [{ ...products[0], title: 'Gift card', 'gift_card?': true }, products[index], products[5]] : [products[index], products[5]],
       all_products_count: products.length,
     },
     links: children.map((child) => ({ title: child, type: 'http_link', url: '/preview/collection.html?category=' + encodeURIComponent(child), links: [] })),

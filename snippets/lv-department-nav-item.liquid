@@ -1,37 +1,32 @@
 {% doc %}
   Renders one department with a desktop disclosure and a compact collection link.
   @param {object} department - The merchant's Shopify menu link
+  @param {string} category_label - Localized heading for the child links
 {% enddoc %}
 <li>
   <a href="{{ department.url | escape }}"{% if department.links.size > 0 %} class="lv-department-link--compact"{% endif %}{% if department.current %} aria-current="page"{% endif %}>{{ department.title | escape }}</a>
   {% if department.links.size > 0 %}
     {% liquid
-      assign art = department.object.image
-      if art == blank
-        if department.object.handle == 'hair-and-body'
-          assign packshot_product = all_products['aromatica-rosemary-pdrn-scalp-serum-100ml']
-          if packshot_product.available and packshot_product.featured_image != blank
-            assign feature = packshot_product
-          endif
-        endif
-        if feature == blank
-          assign feature = department.object.products | find: 'available', true
-        endif
-        assign art = feature.featured_image
-        assign product_image = true
-      endif
+      assign explore_title = 'lavishta.navigation.explore' | t | append: ' ' | append: department.title
       assign seen_urls = department.url | url_encode | prepend: '|' | append: '|'
     %}
+    {%- capture feature_card -%}
+      {%- render 'lv-collection-menu-tile', link: department, title: explore_title, prefer_products: true -%}
+    {%- endcapture -%}
     <details class="lv-nav-disclosure">
       <summary{% if department.active %} class="lv-department-active"{% endif %}{% if department.current %} aria-current="page"{% endif %}>
         {{ department.title | escape }} {% render 'lv-icon', name: 'chevron' %}
       </summary>
       <div class="lv-mega-panel">
-        <div class="lv-mega-shell lv-mega-department{% if art != blank %} lv-mega-department--featured{% endif %}">
+        <div class="lv-mega-shell lv-mega-department{% if feature_card != blank %} lv-mega-department--featured{% endif %}">
           <div class="lv-mega-department__links">
-            <a class="lv-mega-department__all" href="{{ department.url | escape }}"{% if department.current %} aria-current="page"{% endif %}>
-              {{ 'lavishta.navigation.explore' | t }} {{ department.title | escape }} {% render 'lv-icon', name: 'arrow' %}
-            </a>
+            {% if feature_card != blank %}
+              <p class="lv-mega-title">{{ category_label | escape }}</p>
+            {% else %}
+              <a class="lv-mega-department__all" href="{{ department.url | escape }}"{% if department.current %} aria-current="page"{% endif %}>
+                {{ explore_title | escape }} {% render 'lv-icon', name: 'arrow' %}
+              </a>
+            {% endif %}
             <ul class="lv-mega-department__categories" role="list">
               {% for link in department.links %}
                 {% assign url_key = link.url | url_encode | prepend: '|' | append: '|' %}
@@ -46,14 +41,8 @@
               {% endfor %}
             </ul>
           </div>
-          {% if art != blank %}
-            {% if product_image %}
-              {% render 'lv-mega-menu-tile', image: art, product_image: true, url: feature.url, title: feature.title %}
-            {% else %}
-              <div class="lv-mega-tile__media">
-                {{ art | image_url: width: 720 | image_tag: widths: '240, 360, 540, 720', sizes: '29vw', loading: 'lazy', alt: '' }}
-              </div>
-            {% endif %}
+          {% if feature_card != blank %}
+            <div class="lv-mega-features">{{ feature_card }}</div>
           {% endif %}
         </div>
       </div>

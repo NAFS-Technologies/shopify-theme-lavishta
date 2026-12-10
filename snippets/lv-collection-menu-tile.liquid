@@ -1,0 +1,29 @@
+{% doc %}
+  Renders a shared collection feature from available products or the merchant collection image.
+  @param {object} link - Collection navigation link
+  @param {string} [title] - Override the visible destination label
+  @param {boolean} [prefer_products] - Prefer packshots over the collection image
+{% enddoc %}
+{%- liquid
+  unless prefer_products
+    assign art = link.object.image
+  endunless
+  if art == blank
+    for product in link.object.products limit: 12
+      if product.available and product.gift_card? == false and product.featured_image != blank
+        if art == blank
+          assign art = product.featured_image
+          assign product_image = true
+        else
+          assign companion_image = product.featured_image
+          break
+        endif
+      endif
+    endfor
+    assign art = art | default: link.object.image
+  endif
+  if art != blank
+    assign tile_title = title | default: link.title
+    render 'lv-mega-menu-tile', image: art, companion_image: companion_image, product_image: product_image, url: link.url, title: tile_title, collection_handle: link.object.handle, current: link.current
+  endif
+-%}

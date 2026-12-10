@@ -986,7 +986,9 @@ try{
   await skincare.press('ArrowDown');
   const mega=page.locator('.lv-department-nav details[open] .lv-mega-department');
   await mega.waitFor();
-  assert.equal(await mega.locator('.lv-mega-department__all').evaluate(el=>el===document.activeElement),true);
+  assert.equal(await mega.getByRole('link',{name:'Cleansers'}).evaluate(el=>el===document.activeElement),true);
+  assert.equal(await mega.getByRole('link',{name:'Explore Skincare'}).locator('img').count(),2);
+  assert.equal(await mega.getByRole('link',{name:'Explore Skincare'}).getAttribute('data-menu-collection'),'skincare');
   await page.keyboard.press('Escape');
   assert.equal(await skincare.evaluate(el=>el===document.activeElement),true);
   await makeup.hover();
@@ -1003,6 +1005,11 @@ try{
   assert.equal(await moreMobile.getByText('New Arrivals',{exact:true}).count(),1);
   assert.match(await moreMobile.locator('.lv-mega-tile img').first().getAttribute('src'),/product-4\.svg/);
   assert.equal(await moreMobile.locator('.lv-mega-tile__media--pair img').count(),2);
+  await mobileMenu.locator('[data-lv-sm-back]').click();
+  await mobileMenu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-cat-1"]').click();
+  const mobileDepartment=mobileMenu.locator('#lv-sm-cat-1');
+  assert.equal(await mobileDepartment.getByRole('link',{name:'Explore Skincare'}).locator('img').count(),2);
+  assert.equal(await mobileDepartment.getByRole('link',{name:'Cleansers'}).count(),1);
   await mobileMenu.locator('[data-lv-sm-back]').click();
   await mobileMenu.locator('[data-lv-sm-search]').click();
   await mobileMenu.waitFor({state:'hidden'});

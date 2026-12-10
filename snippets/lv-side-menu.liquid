@@ -88,7 +88,7 @@
         {%- capture new_arrivals_tile -%}
           {%- for link in menu.links -%}
             {%- if link.object.handle == 'lavishta-new-arrivals' -%}
-              {%- render 'lv-new-arrivals-menu-tile', link: link -%}
+              {%- render 'lv-collection-menu-tile', link: link -%}
               {%- assign featured_url = link.url -%}
               {%- break -%}
             {%- endif -%}
@@ -203,7 +203,7 @@
       {% if settings.lv_drawer_routine_link != blank %}<a class="lv-sm-routine" href="{{ settings.lv_drawer_routine_link | escape }}">{% render 'lv-icon', name: 'sparkle' %}<span>{{ routine_label }}</span><span aria-hidden="true">→</span></a>{% endif %}
     </section>
     {% if menu.links.size > 0 %}
-      {% render 'lv-side-menu-links', menu: menu, prefix: 'lv-sm-cat', mode: 'panels', promoted_url: promoted_fragrance %}
+      {% render 'lv-side-menu-links', menu: menu, prefix: 'lv-sm-cat', mode: 'panels', with_features: true, promoted_url: promoted_fragrance %}
     {% else %}
       {% for category in categories %}
         {% assign parts = category | split: '|' %}
