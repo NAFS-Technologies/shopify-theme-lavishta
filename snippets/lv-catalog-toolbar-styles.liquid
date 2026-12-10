@@ -46,21 +46,28 @@ body.lv-purevea :is(.lv-page-catalog-results--collection, .lv-page-search-result
   }
 }
 
-@media (min-width: 750px) {
-  body.lv-purevea results-list:defined .lv-facet-toolbar {
-    position: sticky;
-    inset-block-start: var(--lv-toolbar-sticky-offset, 0px);
-    align-self: start;
-    z-index: var(--layer-sticky, 8);
-  }
+body.lv-purevea results-list:defined .lv-facet-toolbar {
+  position: sticky;
+  inset-block-start: var(--lv-toolbar-sticky-offset, 0px);
+  z-index: var(--layer-sticky, 8);
+}
 
-  body.lv-purevea:has(#header-component:is([sticky='always'], [sticky='scroll-up'][data-sticky-state='active']))
-    results-list:defined {
-    --lv-toolbar-sticky-offset: var(--header-height, 0px);
-  }
+/* The measured header follows the visible navigation as it folds. */
+body.lv-purevea:has(#header-component:is([sticky='always'], [sticky='scroll-up'][data-sticky-state='active']))
+  results-list:defined {
+  --lv-toolbar-sticky-offset: var(--header-height, 0px);
+}
+
+@media (min-width: 750px) {
+  body.lv-purevea results-list:defined .lv-facet-toolbar { align-self: start; }
 }
 
 @media (max-width: 749px) {
+  body.lv-purevea results-list:defined .lv-page-catalog-results .lv-facet-toolbar {
+    /* The sticky header starts 1px above the viewport. */
+    inset-block-start: max(0px, calc(var(--lv-toolbar-sticky-offset, 0px) - 1px));
+  }
+
   body.lv-purevea .lv-page-catalog-results .lv-facet-toolbar {
     align-self: stretch;
 
