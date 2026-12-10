@@ -7,21 +7,7 @@
     {%- liquid
       assign lv_selected_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media
       assign lv_image = lv_selected_media.preview_image
-      assign lv_variant_images = product.images | where: 'attached_to_variant?', true | map: 'src'
-      assign lv_media_count = 0
-      for lv_media in product.media
-        if lv_media.id == lv_selected_media.id
-          assign lv_media_count = lv_media_count | plus: 1
-        elsif lv_variant_images contains lv_media.src
-          continue
-        else
-          assign lv_media_count = lv_media_count | plus: 1
-        endif
-      endfor
-      assign lv_mobile_sizes = 'calc(84vw - 26.88px)'
-      if lv_media_count == 1
-        assign lv_mobile_sizes = 'calc(100vw - 32px)'
-      endif
+      assign lv_mobile_sizes = 'calc(100vw - 32px)'
       assign lv_widths = '240,320,352,480,640,832,960,1080,1200,1600,1920,2560,3840' | split: ','
     -%}
     {%- if lv_image != blank -%}

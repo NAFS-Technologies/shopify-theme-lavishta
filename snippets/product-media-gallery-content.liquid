@@ -233,10 +233,7 @@
     if gallery_widths == blank
       assign gallery_widths = '240, 320, 352, 480, 640, 832, 960, 1080, 1200, 1600, 1920, 2560, 3840'
     endif
-    assign mobile_gallery_fallback = ', calc(84vw - 26.88px)'
-    if sorted_media.size == 1
-      assign mobile_gallery_fallback = ', calc(100vw - 32px)'
-    endif
+    assign mobile_gallery_fallback = ', calc(100vw - 32px)'
     assign sizes = sizes | replace: ', 100vw', mobile_gallery_fallback
     assign sizes_single = sizes_single | replace: ', 100vw', mobile_gallery_fallback
     assign lv_lead_sizes = lv_lead_sizes | replace: ', 100vw', mobile_gallery_fallback

@@ -182,37 +182,38 @@ body.lv-purevea media-gallery[data-lv-product-gallery] .slideshow-controls__thum
 @media (max-width: 749px) {
   body.lv-purevea .lv-page-pdp-gallery media-gallery[data-lv-product-gallery] slideshow-slides {
     --lv-product-gallery-gutter: var(--lv-purevea-gutter, 16px);
-    --lv-product-slide-width: calc((100vw - 2 * var(--lv-product-gallery-gutter)) * .84);
-    --slideshow-gap: 10px;
+    --slideshow-gap: 12px;
+    inline-size: calc(100% - 2 * var(--lv-product-gallery-gutter));
     min-block-size: 0;
-    padding-inline: var(--lv-product-gallery-gutter) calc(100vw - var(--lv-product-slide-width) - var(--lv-product-gallery-gutter));
-    scroll-padding-inline-start: var(--lv-product-gallery-gutter);
+    margin-inline: var(--lv-product-gallery-gutter);
+    padding-inline: 0;
+    scroll-padding-inline: 0;
   }
 
-  body.lv-purevea .lv-page-pdp-gallery media-gallery[data-lv-product-gallery] slideshow-slide {
-    inline-size: var(--lv-product-slide-width);
+  body.lv-purevea .lv-page-pdp-gallery media-gallery[data-lv-product-gallery] slideshow-slides > slideshow-slide {
+    inline-size: 100%;
     scroll-snap-align: start;
   }
 
-  body.lv-purevea .lv-page-pdp-gallery media-gallery[data-lv-product-gallery][data-lv-media-count='1'] slideshow-slides {
-    --lv-product-slide-width: calc(100vw - 2 * var(--lv-product-gallery-gutter));
-    padding-inline-end: var(--lv-product-gallery-gutter);
+  body.lv-purevea .lv-page-pdp-gallery media-gallery[data-lv-product-gallery] slideshow-slides > .product-media-container--image {
+    --lv-gallery-tile: var(--lv-store-white);
+    border: 1px solid var(--lv-gallery-line);
   }
 
-  body.lv-purevea .lv-page-pdp-gallery media-gallery[data-lv-product-gallery] slideshow-slides:not(:has(> slideshow-slide:not(.product-media-container--image))) > slideshow-slide {
-    block-size: min(var(--lv-product-slide-width), clamp(176px, 55vw, 275px));
-    aspect-ratio: auto;
+  body.lv-purevea .lv-page-pdp-gallery media-gallery[data-lv-product-gallery] slideshow-slides:not(:has(> slideshow-slide:not(.product-media-container--image))) {
+    > slideshow-slide {
+      block-size: min(calc((100vw - 2 * var(--lv-product-gallery-gutter)) * .93), 400px);
+      aspect-ratio: auto;
+    }
+
+    :is(.product-media, .product-media__image) {
+      block-size: 100%;
+      aspect-ratio: auto;
+    }
   }
 
-  body.lv-purevea .lv-page-pdp-gallery media-gallery[data-lv-product-gallery] slideshow-slides:not(:has(> slideshow-slide:not(.product-media-container--image))) .product-media {
-    block-size: 100%;
-    aspect-ratio: auto;
-  }
-
-  body.lv-purevea .lv-page-pdp-gallery media-gallery[data-lv-product-gallery] slideshow-slides:not(:has(> slideshow-slide:not(.product-media-container--image))) .product-media__image {
-    inline-size: 100%;
-    block-size: 100%;
-    aspect-ratio: auto;
+  body.lv-purevea .lv-page-pdp-gallery media-gallery[data-lv-product-gallery] .lv-gallery-zoom-button {
+    opacity: 1;
   }
 
   body.lv-purevea media-gallery[data-lv-product-gallery] slideshow-controls:has(.slideshow-controls__dots, .slideshow-controls__counter) {
