@@ -9,27 +9,43 @@
  */
 {
   "sections": {
-    "intro": {
-      "type": "lv-discovery-intro",
+    "main": {
+      "type": "lv-ingredient-guide",
       "settings": {
-        "heading": "Find your shade"
-      }
-    },
-    "finder": {
-      "type": "lv-finder",
-      "settings": {
-        "mode": "shade",
-        "heading": "Choose your preferences",
-        "require_collection": true,
-        "show_unconfigured": true,
-        "collection": "lavishta-shade-edit",
-        "show_brand": false,
-        "show_budget": false
-      }
+        "heading": "Find Your Shade",
+        "intro": "Browse complexion products and check the available shades on each product page."
+      },
+      "blocks": {
+        "foundation": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Foundation",
+            "collection": "foundation"
+          }
+        },
+        "concealer": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Concealer",
+            "collection": "concealer"
+          }
+        },
+        "bb_cc_creams": {
+          "type": "ingredient",
+          "settings": {
+            "name": "BB & CC Creams",
+            "collection": "bb-cc-creams"
+          }
+        }
+      },
+      "block_order": [
+        "foundation",
+        "concealer",
+        "bb_cc_creams"
+      ]
     }
   },
   "order": [
-    "intro",
-    "finder"
+    "main"
   ]
 }

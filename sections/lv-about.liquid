@@ -59,11 +59,16 @@
 /* Brand story */
 body.lv-purevea .lv-page-about .lv-page-about-hero {
   display: grid;
-  gap: clamp(20px, 4vw, 52px);
-  align-items: center;
-  background: var(--lv-store-tint);
+  gap: 0;
+  align-items: stretch;
+  overflow: hidden;
+  background: var(--lv-purevea-wash);
   border-radius: var(--lv-purevea-radius);
-  padding: clamp(20px, 4vw, 52px);
+}
+
+body.lv-purevea .lv-page-about .lv-page-about-hero .lv-support-masthead {
+  align-content: center;
+  padding: clamp(24px, 4.2vw, 60px);
 }
 
 body.lv-purevea .lv-page-about .lv-about__story p + p {
@@ -71,16 +76,18 @@ body.lv-purevea .lv-page-about .lv-about__story p + p {
 }
 
 body.lv-purevea .lv-page-about .lv-page-about-image {
-  border-radius: var(--lv-purevea-radius);
+  position: relative;
+  min-block-size: clamp(220px, 27vw, 390px);
   overflow: hidden;
 }
 
 body.lv-purevea .lv-page-about .lv-page-about-image img {
+  position: absolute;
+  inset: 0;
   display: block;
   inline-size: 100%;
-  block-size: auto;
+  block-size: 100%;
   max-block-size: none;
-  aspect-ratio: 3 / 2;
   object-fit: cover;
 }
 
@@ -106,9 +113,9 @@ body.lv-purevea .lv-page-about .lv-about__extra {
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 750px) {
   body.lv-purevea .lv-page-about .lv-page-about-hero--image {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
@@ -119,9 +126,9 @@ body.lv-purevea .lv-page-about .lv-about__path {
   gap: 12px;
   margin: 0;
   padding: clamp(20px, 3.4vw, 44px);
-  border: 0;
+  border: 1px solid var(--lv-store-line);
   border-radius: var(--lv-purevea-radius);
-  background: var(--lv-store-paper);
+  background: var(--lv-store-white, #fff);
 }
 
 body.lv-purevea .lv-page-about :is(.lv-about__path, .lv-page-about-visit, .lv-page-about-commitment) h2 {

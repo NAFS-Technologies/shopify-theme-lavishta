@@ -72,8 +72,10 @@ body.lv-purevea :is(.lv-page-about, .lv-page-help, .lv-page-contact, .lv-page-st
   color: var(--lv-store-ink);
 }
 
-body.lv-purevea :is(.lv-page-contact, .lv-page-help, .lv-page-store) .lv-support-masthead h1 {
-  font-size: var(--lv-type-h1);
+body.lv-purevea :is(.lv-page-contact-head, .lv-page-help-head, .lv-store__hero).lv-support-masthead {
+  padding: clamp(24px, 4.2vw, 60px);
+  border-radius: var(--lv-purevea-radius);
+  background: var(--lv-purevea-wash);
 }
 
 /* Frequently asked questions */
@@ -299,6 +301,7 @@ body.lv-purevea .lv-page-contact .lv-page-contact-help {
   display: grid;
   gap: 0;
   padding: clamp(16px, 2.8vw, 32px);
+  border: 1px solid var(--lv-store-line);
   border-radius: var(--lv-purevea-radius);
   background: var(--lv-store-paper);
 }
@@ -338,7 +341,11 @@ body.lv-purevea .lv-page-contact .lv-page-contact-phone bdi {
 }
 
 body.lv-purevea .lv-page-contact .lv-page-contact-form {
+  box-sizing: border-box;
   inline-size: min(100%, 720px);
+  padding: clamp(16px, 3vw, 36px);
+  border: 1px solid var(--lv-store-line);
+  border-radius: var(--lv-purevea-radius);
 }
 
 body.lv-purevea .lv-page-contact :is(.lv-page-contact-help, .lv-page-contact-form) h2 {
@@ -436,7 +443,7 @@ body.lv-purevea .lv-page-store-locations .lv-store-location {
   padding: 0;
   border: 1px solid var(--lv-store-line);
   border-radius: var(--lv-purevea-radius);
-  background: var(--lv-store-paper);
+  background: var(--lv-store-white, #fff);
   overflow: clip;
 }
 

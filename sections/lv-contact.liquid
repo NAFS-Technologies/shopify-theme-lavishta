@@ -32,6 +32,7 @@
     {%- liquid
       assign faq_page = pages.faq | default: pages.faqs
       assign store_page = settings.lv_store_page | default: pages.store | default: pages['find-a-store']
+      assign delivery_url = pages.delivery.url | default: shop.shipping_policy.url
       assign support_phone = section.settings.support_phone | strip
       assign support_phone_href = support_phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-'
     -%}
@@ -45,7 +46,7 @@
       {% endif %}
       {% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">{% render 'lv-icon', name: 'account' %}<span>{% if request.locale.iso_code == 'bn' %}অর্ডার ও অ্যাকাউন্ট{% else %}Orders and account{% endif %}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
       {% if faq_page.url != blank %}<a href="{{ faq_page.url }}">{% render 'lv-icon', name: 'search' %}<span>{% if request.locale.iso_code == 'bn' %}সাধারণ প্রশ্ন{% else %}FAQs{% endif %}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
-      {% if shop.shipping_policy.url != blank %}<a href="{{ shop.shipping_policy.url }}">{% render 'lv-icon', name: 'truck' %}<span>{{ 'lavishta.footer.delivery' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
+      {% if delivery_url != blank %}<a href="{{ delivery_url | escape }}">{% render 'lv-icon', name: 'truck' %}<span>{{ 'lavishta.footer.delivery' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
       {% if shop.refund_policy.url != blank %}<a href="{{ shop.refund_policy.url }}">{% render 'lv-icon', name: 'check' %}<span>{{ 'lavishta.footer.returns' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
       {% if store_page.url != blank %}<a href="{{ store_page.url }}">{% render 'lv-icon', name: 'pin' %}<span>{{ 'lavishta.navigation.visit' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
     {% endcapture %}

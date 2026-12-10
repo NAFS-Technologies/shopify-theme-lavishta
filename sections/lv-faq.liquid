@@ -1,6 +1,7 @@
 <section class="lv-section lv-help lv-page-help" aria-labelledby="HelpTitle-{{ section.id }}">
   <div class="lv-container">
     {% assign contact_url = section.settings.contact_url | default: pages.contact.url | default: pages['contact-us'].url %}
+    {% assign delivery_url = pages.delivery.url | default: shop.shipping_policy.url %}
     <header class="lv-help__intro lv-page-help-head lv-support-masthead">
       <h1 class="lv-heading" id="HelpTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
       {% if section.settings.intro != blank %}<p>{{ section.settings.intro | escape }}</p>{% endif %}
@@ -62,9 +63,9 @@
           {% if contact_url != blank %}<a class="lv-text-link" href="{{ contact_url }}">{% if request.locale.iso_code == 'bn' %}Lavishta-র সাথে যোগাযোগ করুন{% else %}Contact Lavishta{% endif %}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
         </div>
         {% if page.content != blank %}<div class="lv-help__extra rte">{{ page.content }}</div>{% endif %}
-        {% if shop.shipping_policy.url != blank or shop.refund_policy.url != blank or shop.privacy_policy.url != blank %}
+        {% if delivery_url != blank or shop.refund_policy.url != blank or shop.privacy_policy.url != blank %}
           <nav class="lv-help__policies" aria-label="{% if request.locale.iso_code == 'bn' %}স্টোরের নীতিমালা{% else %}Store policies{% endif %}">
-            {% if shop.shipping_policy.url != blank %}<a href="{{ shop.shipping_policy.url }}">{% if request.locale.iso_code == 'bn' %}ডেলিভারির তথ্য{% else %}Delivery information{% endif %}</a>{% endif %}
+            {% if delivery_url != blank %}<a href="{{ delivery_url | escape }}">{% if request.locale.iso_code == 'bn' %}ডেলিভারির তথ্য{% else %}Delivery information{% endif %}</a>{% endif %}
             {% if shop.refund_policy.url != blank %}<a href="{{ shop.refund_policy.url }}">{% if request.locale.iso_code == 'bn' %}রিটার্ন ও রিফান্ড{% else %}Returns and refunds{% endif %}</a>{% endif %}
             {% if shop.privacy_policy.url != blank %}<a href="{{ shop.privacy_policy.url }}">{% if request.locale.iso_code == 'bn' %}গোপনীয়তা নীতি{% else %}Privacy policy{% endif %}</a>{% endif %}
           </nav>

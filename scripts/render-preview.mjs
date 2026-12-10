@@ -218,7 +218,7 @@ for (const handle of [
   'acne-prone-skincare', 'dark-spot-skincare', 'dry-skin-skincare', 'sensitive-skin-skincare',
   'oil-control-skincare', 'skin-barrier-skincare', 'dull-skin-skincare', 'pigmentation-skincare',
   'niacinamide-skincare', 'centella-skincare', 'ceramide-skincare', 'hyaluronic-acid-skincare',
-  'vitamin-c-skincare', 'retinol-skincare',
+  'vitamin-c-skincare', 'retinol-skincare', 'foundation', 'concealer', 'bb-cc-creams',
 ]) {
   collections[handle] = {
     handle,

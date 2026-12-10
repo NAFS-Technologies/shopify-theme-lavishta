@@ -10,6 +10,13 @@
       assign catalog_title = 'ত্বকের সমস্যা অনুযায়ী কেনাকাটা'
       assign jump_label = 'ত্বকের সমস্যা বেছে নিন'
     endif
+  elsif template.suffix == 'shade-finder'
+    assign catalog_title = 'Browse by product type'
+    assign jump_label = 'Jump to a product type'
+    if request.locale.iso_code == 'bn'
+      assign catalog_title = 'পণ্যের ধরন অনুযায়ী দেখুন'
+      assign jump_label = 'পণ্যের ধরন বেছে নিন'
+    endif
   elsif request.locale.iso_code == 'bn'
     assign catalog_title = 'উপাদান অনুযায়ী কেনাকাটা'
     assign jump_label = 'উপাদানে যান'
