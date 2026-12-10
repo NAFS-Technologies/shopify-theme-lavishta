@@ -655,8 +655,8 @@ try{
   await link.click();
   assert.equal(await page.locator('details[id^="LvUse-"]').evaluate(el=>el.open),true);
   await open('search',390);
-  assert.equal(await page.locator('.lv-page-search-heading h1 .lv-page-search-query').innerText(),'lip colour');
-  assert.equal(await page.locator('.lv-breadcrumbs [aria-current="page"]').innerText(),'Search');
+  assert.equal(await page.locator('.lv-page-search-heading h1').textContent(),'Search results');
+  assert.equal(await page.locator('.lv-search-head-background + .lv-breadcrumbs').isVisible(),false);
   assert.match(await page.locator('.lv-page-search-heading [data-lv-search-summary-text]').textContent(), /"lip colour"/i);
   assert.equal(await page.locator('.lv-page-search-field input[name=q]').inputValue(),'lip colour');
  });
@@ -709,6 +709,38 @@ try{
   await panel.waitFor({state:'hidden'});
   assert.equal(await cards.count(),3);
   assert.equal(new URL(page.url()).searchParams.get('q'),'lip colour');
+ });
+ await interaction('Search refinements follow filters and link to real Shopify suggestions',async()=>{
+  const endpoint = '**/preview/related-searches.json?*';
+  await page.route(endpoint, route => route.fulfill({
+   json: { resources: { results: { queries: [
+    { text: 'lip colour', url: '/preview/search-facets.html?q=lip+colour' },
+    { text: 'Lip colour tint', url: '/preview/search-facets.html?q=lip+colour+tint&_psq=lip+colour' },
+    { text: 'Lip colour balm', url: '/preview/search-facets.html?q=lip+colour+balm' },
+    { text: 'LIP COLOUR TINT', url: '/preview/search-facets.html?q=lip+colour+tint' },
+    { text: 'Off-site link', url: 'https://example.com/search?q=lip+colour' },
+   ] } } },
+  }));
+  try {
+   for (const width of [390,1440]) {
+    await open('search-facets',width);
+    const refinements = page.locator('lv-search-refinements');
+    await refinements.waitFor();
+    assert.deepEqual(await refinements.getByRole('link').allTextContents(),['Lip colour tint','Lip colour balm']);
+    const destination = new URL(await refinements.getByRole('link').first().getAttribute('href'));
+    assert.equal(destination.searchParams.get('type'),'product');
+    assert.equal(destination.searchParams.get('sort_by'),'best-selling');
+    assert.equal(destination.searchParams.get('_psq'),'lip colour');
+    const [filters, row, count] = await Promise.all([
+     page.locator('.lv-facet-tools--search .lv-facet-tools__filters').boundingBox(),
+     refinements.boundingBox(),
+     page.getByTestId('products-count').boundingBox(),
+    ]);
+    assert.ok(filters.y < row.y && row.y < count.y);
+   }
+  } finally {
+   await page.unroute(endpoint);
+  }
  });
  await interaction('Predictive search loading, keyboard, empty and fallback states',async()=>{
   let serveSlow;

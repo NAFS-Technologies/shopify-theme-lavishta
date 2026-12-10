@@ -11,6 +11,7 @@
 %}
 
 {% render 'collection-wrapper-styles' %}
+<script src="{{ 'lv-search-refinements.js' | asset_url }}" type="module" fetchpriority="low"></script>
 
 {% liquid
   assign search_collection = settings.empty_state_collection

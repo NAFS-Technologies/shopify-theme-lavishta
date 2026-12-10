@@ -361,6 +361,9 @@ async function savePage(filename, body, context, label) {
     for (const name of ['theme-drawer', 'accordion-custom', 'results-list', 'facets']) {
       shell += `<script type="module" src="/assets/${name}.js"></script>`;
     }
+    if (context.request.page_type === 'search') {
+      shell += '<script type="module" src="/assets/lv-search-refinements.js"></script>';
+    }
   }
   const pageType = context.request.page_type || context.template.name;
   const manifest = JSON.parse(await fs.readFile(path.join(root,'scripts/style-manifest.json'),'utf8'));
@@ -620,7 +623,7 @@ for(const name of ['collection','collection-brand','collection-ingredient','coll
     : { type: 'lv-catalog-heading', settings: suffix ? {} : { browse_collections: categoryTiles } };
   await savePage(name+'.html',await renderSection('qa-catalog-heading',heading,ctx)+(suffix ? shortcuts : '')+catalogGrid,ctx,'Collection visual fixture');
 }
-const searchCtx={...base,template:{name:'search'},request:{...base.request,page_type:'search'},search:{performed:true,terms:'lip colour',results:products,results_count:products.length}};
+const searchCtx={...base,template:{name:'search'},request:{...base.request,page_type:'search'},search:{performed:true,terms:'lip colour',types:['product'],results:products,results_count:products.length}};
 const searchTemplate=await json('templates/search.json');
 const searchHeading=await renderSection('qa-search-heading', searchTemplate.sections.search, searchCtx);
 await savePage('search.html',searchHeading+catalogGrid,searchCtx,'Search visual fixture');
@@ -666,7 +669,7 @@ for (const [index, pathname] of facetPaths.entries()) {
       sort_by: 'best-selling', default_sort_by: 'best-selling', sort_options: [{ name: 'Best selling', value: 'best-selling' }],
     };
     const context = {
-      ...fixture, nativeFacets: true, routes: { ...fixture.routes, search_url: pathname },
+      ...fixture, nativeFacets: true, routes: { ...fixture.routes, search_url: pathname, predictive_search_url: '/preview/related-searches' },
       request: { ...fixture.request, path: pathname }, [isSearch ? 'search' : 'collection']: results,
       section, block, results, results_size: shown.length,
     };

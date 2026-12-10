@@ -160,7 +160,7 @@
       <form action="{{ form_action | escape }}" id="{{ desktop_form_id }}" class="facets__form" ref="facetsForm" on:submit="/submitFilters">
         {{ query_fields }}
         {% if block_settings.enable_sorting == false and sort_by != blank %}<input type="hidden" name="sort_by" value="{{ sort_by | escape }}">{% endif %}
-        <div class="lv-facet-tools" role="group" aria-label="{{ 'accessibility.filters' | t }}">
+        <div class="lv-facet-tools{% if page_type == 'search' %} lv-facet-tools--search{% endif %}" role="group" aria-label="{{ 'accessibility.filters' | t }}">
           <div class="lv-facet-tools__filters">
             {% if enable_filtering %}
               <button
@@ -202,11 +202,30 @@
             {% endif %}
           </div>
 
+          {% if page_type == 'search' and total_active_values == 0 and products_count > 0 and results.terms != blank %}
+            <lv-search-refinements
+              id="SearchRefinements-{{ section.id }}-{{ sort_by | handleize }}"
+              class="lv-search-refinements"
+              data-query="{{ results.terms | escape }}"
+              data-suggestions-url="{{ routes.predictive_search_url | append: '.json' }}"
+              data-search-url="{{ routes.search_url }}"
+              data-search-types="{{ search_types | escape }}"
+              data-sort-by="{{ sort_by | escape }}"
+              data-skip-node-update
+              data-skip-subtree-update
+              hidden
+            >
+              <ul role="list" aria-label="{{ 'content.search_results_resource_queries' | t }}"></ul>
+            </lv-search-refinements>
+          {% endif %}
+
           <div class="lv-facet-tools__views">
-            <p class="lv-facet-count" data-testid="products-count" role="status" aria-atomic="true">
+            <p class="lv-facet-count" data-testid="products-count"{% unless page_type == 'search' %} role="status" aria-atomic="true"{% endunless %}>
               <span class="lv-facet-count__value">
                 {%- if products_count > 25000 -%}
                   {{- 'content.item_count_cutoff' | t: count: 25000 -}}
+                {%- elsif page_type == 'search' and results.terms != blank -%}
+                  {{- 'accessibility.search_results_count' | t: count: products_count, query: results.terms | escape_once -}}
                 {%- else -%}
                   {{- 'content.search_results_resource_products_count' | t: count: products_count -}}
                 {%- endif -%}
