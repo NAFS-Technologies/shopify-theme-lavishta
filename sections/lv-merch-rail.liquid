@@ -1,5 +1,8 @@
 {% liquid
   assign selected_collection = section.settings.collection
+  if selected_collection == blank and request.page_type == 'page' and template.suffix == 'ingredient-detail'
+    assign selected_collection = page.metafields.lavishta.ingredient_collection.value
+  endif
   if section.settings.use_sale and selected_collection == blank
     assign selected_collection = settings.lv_sale_collection
   endif
