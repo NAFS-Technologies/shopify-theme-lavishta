@@ -9,84 +9,35 @@
   </header>
 
   <lv-beauty-bundle class="lv-page-bundle-layout" data-currency="{{ cart.currency.iso_code | escape }}">
-    {% assign selectable_count = 0 %}
     <ol class="lv-routine-essentials__list" role="list">
       {% for block in section.blocks %}
-        {%- liquid
-          assign product = block.settings.product
-          assign variant = product.selected_or_first_available_variant
-          assign can_select = false
-          if product.available and product.has_only_default_variant and variant.available
-            unless product.gift_card? or product.requires_selling_plan or product.selling_plan_groups.size > 0 or variant.quantity_rule.min > 1 or variant.quantity_rule.increment > 1
-              assign can_select = true
-              assign selectable_count = selectable_count | plus: 1
-            endunless
-          endif
-        -%}
-        <li class="lv-routine-essentials__step" data-lv-bundle-row data-product-title="{{ product.title | escape }}" {{ block.shopify_attributes }}>
-          {% if product.featured_image != blank %}
-            <div class="lv-routine-essentials__image">
-              {{ product.featured_image | image_url: width: 224 | image_tag: widths: '72, 112, 144, 224', sizes: '(min-width: 750px) 112px, 72px', alt: '' }}
-            </div>
+        {%- assign product = block.settings.product -%}
+        <li class="lv-routine-essentials__step" {{ block.shopify_attributes }}>
+          {% if product != blank %}
+            {% capture item_id %}lv-routine-{{ section.id }}-{{ block.id }}{% endcapture %}
+            {% render 'lv-bundle-item', product: product, item_id: item_id, routine_step: block %}
           {% endif %}
-          <div class="lv-routine-essentials__details">
-            <h3>{{ forloop.index }}. {{ block.settings.heading | escape }}</h3>
-            {% if block.settings.timing != blank %}
-              <p class="lv-routine-essentials__timing">{{ block.settings.timing | escape }}</p>
+          {% if block.settings.collection != blank %}
+            {% if product == blank or product.available == false %}
+              <a class="lv-text-link" href="{{ block.settings.collection.url }}">
+                {{ block.settings.collection.title | escape }} {% render 'lv-icon', name: 'arrow' %}
+              </a>
             {% endif %}
-            {% if product != blank %}
-              <a class="lv-routine-essentials__product" href="{{ product.url }}">{{ product.title | escape }}</a>
-              <p class="lv-routine-essentials__price">
-                {% if product.price_varies %}
-                  {% assign minimum_price = product.price_min | money %}
-                  {{ 'content.price_from' | t: price: minimum_price }}
-                {% else %}
-                  {{ product.price | money }}
-                {% endif %}
-                {% unless product.available %}
-                  <span> · {{ 'lavishta.shopping.sold_out' | t }}</span>
-                {% endunless %}
-              </p>
-            {% endif %}
-            {% if block.settings.collection != blank %}
-              {% if product == blank or product.available == false %}
-                <a class="lv-routine-essentials__product" href="{{ block.settings.collection.url }}">
-                  {{ block.settings.collection.title | escape }}
-                </a>
-              {% endif %}
-            {% endif %}
-          </div>
-          {% if can_select %}
-            <label class="lv-routine-essentials__pick">
-              <input type="checkbox" data-lv-include>
-              {% if request.locale.iso_code == 'bn' %}বেছে নিন{% else %}Select{% endif %}
-              <span class="visually-hidden">{{ product.title | escape }}</span>
-            </label>
-            <select data-lv-variant hidden>
-              <option value="{{ variant.id }}" data-price="{{ variant.price }}" data-min="1" data-increment="1" data-max="{{ variant.quantity_rule.max }}">
-                {{ product.title | escape }}
-              </option>
-            </select>
-            <input type="number" data-lv-quantity value="1" min="1" step="1" hidden>
-          {% elsif product.available %}
-            <a class="lv-button lv-button--secondary lv-routine-essentials__option" href="{{ product.url }}">{{ 'lavishta.shopping.choose_options' | t }}</a>
           {% endif %}
         </li>
       {% endfor %}
     </ol>
-    {% if selectable_count > 0 %}
-      <div class="lv-bundle-footer lv-routine-essentials__checkout">
-        <h3>{% if request.locale.iso_code == 'bn' %}আপনার পছন্দ{% else %}Your selection{% endif %}</h3>
-        <div class="lv-routine-essentials__subtotal" aria-live="polite">
-          <p data-lv-bundle-subtotal hidden>
-            <span>{% if request.locale.iso_code == 'bn' %}সাবটোটাল{% else %}Subtotal{% endif %}</span>
-            <strong></strong>
-          </p>
-        </div>
-        <button type="button" class="lv-button" data-lv-bundle-add disabled hidden>{{ 'actions.add_to_cart' | t }}</button>
-        <p class="lv-commerce-error" data-lv-bundle-error role="alert" tabindex="-1" hidden></p>
+    <div class="lv-bundle-footer lv-routine-essentials__checkout">
+      <h3>{% if request.locale.iso_code == 'bn' %}আপনার পছন্দ{% else %}Your selection{% endif %}</h3>
+      <div class="lv-routine-essentials__subtotal" aria-live="polite">
+        <p data-lv-bundle-subtotal hidden>
+          <span>{% if request.locale.iso_code == 'bn' %}সাবটোটাল{% else %}Subtotal{% endif %}</span>
+          <strong></strong>
+        </p>
       </div>
-    {% endif %}
+      <button type="button" class="lv-button" data-lv-bundle-add disabled hidden>{{ 'actions.add_to_cart' | t }}</button>
+      <p class="lv-commerce-error" data-lv-bundle-error role="alert" tabindex="-1" hidden></p>
+    </div>
   </lv-beauty-bundle>
 </div>
 
@@ -98,78 +49,39 @@
   .lv-routine-essentials .lv-section-heading { flex-wrap: wrap; }
   body.lv-purevea .lv-routine-essentials .lv-routine-essentials__browse { color: var(--lv-store-ink); }
 
-  .lv-routine-essentials .lv-page-bundle-layout:not(:has(.lv-bundle-footer)) { grid-template-columns: minmax(0, 1fr); }
-  .lv-routine-essentials__list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-
-  .lv-routine-essentials__step {
+  .lv-routine-essentials__list {
     display: grid;
-    grid-template-columns: clamp(60px, 12vw, 112px) minmax(0, 1fr) auto;
-    align-items: center;
-    gap: clamp(8px, 2vw, 20px);
-    padding: clamp(8px, 1vw, 12px);
-    border: 1px solid var(--lv-store-line);
-    border-radius: var(--lv-purevea-radius);
-  }
-
-  .lv-routine-essentials__step.is-selected {
-    border-color: var(--lv-store-ink);
-    box-shadow: inset 0 0 0 1px var(--lv-store-ink);
-  }
-
-  .lv-routine-essentials__image {
-    grid-column: 1;
-    grid-row: 1;
-    aspect-ratio: 1;
-    background: var(--lv-store-paper);
-    border-radius: 8px;
-    overflow: hidden;
-  }
-  .lv-routine-essentials__image img { display: block; width: 100%; height: 100%; object-fit: contain; }
-  .lv-routine-essentials__details { grid-column: 2; grid-row: 1; }
-  .lv-routine-essentials__details h3,
-  .lv-routine-essentials__checkout h3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
     margin: 0;
-    color: var(--lv-store-ink);
-    font: 600 var(--lv-type-h4) / 1.25 var(--lv-store-display);
-    letter-spacing: -0.025em;
+    padding: 0;
+    list-style: none;
   }
-  .lv-routine-essentials__timing { margin: 3px 0 5px; color: var(--lv-store-muted); font-size: 0.875rem; }
-  .lv-routine-essentials__product { color: var(--lv-store-ink); font-size: 0.875rem; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
-  .lv-routine-essentials__price { margin: 4px 0 0; font-size: 0.875rem; font-weight: 650; }
-  .lv-routine-essentials__price span { color: var(--lv-store-muted); font-weight: 400; }
+  .lv-routine-essentials__step { display: grid; min-inline-size: 0; }
+  .lv-routine-essentials .lv-bundle-item { min-inline-size: 0; overflow-wrap: anywhere; }
+  .lv-routine-essentials .lv-bundle-item__quantity[hidden] { display: none; }
 
-  .lv-routine-essentials__pick,
-  .lv-routine-essentials__option {
-    grid-column: 3;
-    grid-row: 1;
+  .lv-routine-essentials__timing {
+    display: grid;
+    gap: 2px;
+    margin: 0 0 8px;
+    color: var(--lv-store-muted);
+    font: 500 0.8125rem / 1.35 var(--lv-store-font);
   }
-  .lv-routine-essentials__pick {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    padding-inline: clamp(7px, 1.2vw, 14px);
-    border: 1px solid var(--lv-store-control-line);
-    border-radius: var(--lv-purevea-pill);
-    color: var(--lv-store-ink);
-    font: 600 0.875rem / 1.3 var(--lv-store-font);
-    cursor: pointer;
+  .lv-routine-essentials__timing strong { color: var(--lv-store-ink); }
+
+  body.lv-purevea .lv-routine-essentials lv-beauty-bundle:is(:not(:defined), :not(:has([data-lv-include]:enabled))) {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .lv-routine-essentials lv-beauty-bundle:not(:defined) .lv-routine-essentials__pick { display: none; }
-  .lv-routine-essentials__pick:is(:hover, :has(:checked)) {
-    border-color: var(--lv-store-ink);
-    background: var(--lv-store-paper);
+  .lv-routine-essentials lv-beauty-bundle:not(:defined) :is(.lv-bundle-item__select, .lv-bundle-item__label, [data-lv-variant], .lv-bundle-item__quantity) {
+    display: none;
   }
-  .lv-routine-essentials__pick:has(:focus-visible) { outline: 2px solid var(--lv-store-ink); outline-offset: 3px; }
-  .lv-routine-essentials__pick input {
-    --checkbox-size: 17px;
-    --checkbox-border: 1px solid var(--lv-store-control-line);
-    --checkbox-border-radius: 4px;
-    width: 17px;
-    height: 17px;
-    margin: 0;
-    accent-color: var(--lv-store-ink);
-    cursor: pointer;
+  body.lv-purevea .lv-routine-essentials lv-beauty-bundle:is(:not(:defined), :not(:has([data-lv-include]:enabled))) .lv-routine-essentials__checkout {
+    display: none;
+  }
+
+  @media (min-width: 390px) and (max-width: 749px), (min-width: 990px) {
+    .lv-routine-essentials__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 
   body.lv-purevea .lv-routine-essentials .lv-routine-essentials__checkout {
@@ -180,14 +92,27 @@
     border: 1px solid var(--lv-store-line);
     background: var(--lv-purevea-wash);
   }
-  body.lv-purevea .lv-routine-essentials lv-beauty-bundle:not(:defined) .lv-routine-essentials__checkout { display: none; }
+  .lv-routine-essentials__checkout h3 {
+    margin: 0;
+    color: var(--lv-store-ink);
+    font: 600 var(--lv-type-h4) / 1.25 var(--lv-store-display);
+    letter-spacing: -0.025em;
+  }
   .lv-routine-essentials__subtotal:has([hidden]) { display: none; }
   .lv-routine-essentials__subtotal p:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin: 0; }
   .lv-routine-essentials__checkout .lv-commerce-error { margin: 0; }
 
   @media (max-width: 749px) {
     .lv-routine-essentials .lv-section-heading { gap: 0 12px; }
-    .lv-routine-essentials__option { grid-column: 2 / -1; grid-row: 2; justify-self: start; }
+    body.lv-purevea .lv-routine-essentials .lv-bundle-item { padding: 8px; }
+    body.lv-purevea .lv-routine-essentials .lv-bundle-item h3 { font-size: 0.875rem; }
+    body.lv-purevea .lv-routine-essentials .lv-bundle-item__select {
+      position: absolute;
+      inset: auto;
+      inset-block-start: 4px;
+      inset-inline-end: 4px;
+      margin: 0;
+    }
   }
 {% endstylesheet %}
 
