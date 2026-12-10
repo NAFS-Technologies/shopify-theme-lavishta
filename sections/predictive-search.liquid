@@ -1,10 +1,11 @@
 {%- if predictive_search.performed or search.performed -%}
   {% liquid
     assign displayed_products = predictive_search.resources.products | slice: 0, 4
+    assign displayed_queries = predictive_search.resources.queries | slice: 0, 4
     assign text_result_count = predictive_search.resources.pages.size | plus: predictive_search.resources.articles.size | plus: predictive_search.resources.collections.size
     assign search_results_count = text_result_count | plus: displayed_products.size
-    assign text_option_count = text_result_count | plus: predictive_search.resources.queries.size
-    assign search_option_count = search_results_count | plus: predictive_search.resources.queries.size
+    assign text_option_count = text_result_count | plus: displayed_queries.size
+    assign search_option_count = search_results_count | plus: displayed_queries.size
     assign terms = predictive_search.terms | escape
     assign suggestion_title = 'Suggestions'
     if request.locale.iso_code != 'en'
@@ -17,7 +18,7 @@
         <span hidden data-search-result-status>
           {%- if search_results_count > 0 -%}
             {{ 'accessibility.search_results_count' | t: count: search_results_count, query: terms }}
-          {%- elsif predictive_search.resources.queries.size > 0 -%}
+          {%- elsif displayed_queries.size > 0 -%}
             {{ 'accessibility.search_suggestions_available' | t: query: terms }}
           {%- else -%}
             {{ 'accessibility.search_results_no_results' | t: query: terms }}
@@ -31,13 +32,13 @@
             role="listbox"
             aria-label="{{ 'content.search_results_label' | t }}"
           >
-            {% if predictive_search.resources.queries.size > 0 %}
+            {% if displayed_queries.size > 0 %}
               <div class="lv-search-suggestions" role="group" aria-labelledby="lv-search-suggestions-heading">
                 <h3 class="predictive-search-results__title" id="lv-search-suggestions-heading" aria-hidden="true">
                   {{ suggestion_title }}
                 </h3>
                 <ul class="predictive-search-results__list predictive-search-results__wrapper-queries list-unstyled" role="presentation">
-                  {% for resource in predictive_search.resources.queries %}
+                  {% for resource in displayed_queries %}
                     <li ref="resultsItems[]">
                       <a class="predictive-search-results__pill" href="{{ resource.url }}" aria-label="{{ resource.text | escape }}">
                         <span>{{ resource.styled_text }}</span>
@@ -78,7 +79,7 @@
           {% render 'predictive-search-products-list', title: title, products: displayed_products, is_suggestion: true %}
         {% endif %}
 
-        {% if search_results_count == 0 and predictive_search.resources.queries.size == 0 %}
+        {% if search_results_count == 0 and displayed_queries.size == 0 %}
           <div class="predictive-search-results__no-results">
             <h3>{{ 'accessibility.search_results_no_results' | t: query: terms }}</h3>
             {% render 'lv-search-recovery' %}

@@ -114,13 +114,20 @@
             {% render 'lv-search-shortcuts', search_panel: true %}
             {% if settings.lv_recent_search %}{% render 'lv-search-history' %}{% endif %}
           </nav>
+          {%- assign search_feature = collections['lavishta-new-arrivals'] -%}
+          {%- if search_feature.url != blank -%}
+            {%- capture search_feature_card -%}
+              {%- render 'lv-collection-menu-tile', menu_collection: search_feature, title: search_feature.title -%}
+            {%- endcapture -%}
+            {% if search_feature_card != blank %}<div class="lv-search-panel__feature">{{ search_feature_card }}</div>{% endif %}
+          {%- endif -%}
           {% unless inline %}<div class="lv-search-panel__recent" ref="searchRecent"></div>{% endunless %}
         </div>
       </div>
       <div class="lv-search-panel__footer">
         <div class="lv-search-panel__footer-inner">
           <button type="submit" class="button-unstyled lv-search-panel__submit">
-            {{ submit_label }}
+            {{ submit_label }} {% render 'lv-icon', name: 'arrow' %}
           </button>
         </div>
       </div>
