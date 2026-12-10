@@ -64,6 +64,30 @@ export function mountCatalogReturn(doc = document, win = window) {
   win.addEventListener('pagehide',()=>{active=false;});
   if (doc.readyState==='complete') restore();
 }
+function revealCatalogFocus({ target }) {
+  const grid = target.closest?.('results-list .product-grid');
+  if (!grid || !target.matches(':focus-visible')) return;
+
+  const toolbar = grid.closest('results-list')?.querySelector('.lv-facet-toolbar');
+  // Native focus scrolling does not account for controls covered by sticky content.
+  const reposition = (attempts) => requestAnimationFrame(() => {
+    if (document.activeElement !== target) return;
+
+    const headerBottom = document.getElementById('header-component')?.getBoundingClientRect().bottom ?? 0;
+    const focusRect = target.getBoundingClientRect();
+    const toolbarRect = toolbar?.getBoundingClientRect();
+    const overlapsToolbar = toolbarRect && toolbarRect.top < focusRect.bottom && toolbarRect.bottom > focusRect.top;
+    const clearance = Math.max(0, headerBottom, overlapsToolbar ? toolbarRect.bottom : 0);
+    const offset = focusRect.top - clearance - 6;
+    const scrollTop = getScrollTop();
+    if (offset < 0 && scrollTop > 0) {
+      scrollTo({ top: Math.max(0, scrollTop + offset), behavior: 'instant' });
+    }
+    if (attempts > 1) reposition(attempts - 1);
+  });
+  reposition(3);
+}
+
 function mountCompareMode() {
   const comparing = () => document.body.hasAttribute('data-lv-comparing');
   const setCompareMode = (enabled) => {
@@ -98,4 +122,5 @@ function mountCompareMode() {
 if (typeof document !== 'undefined') {
   mountCatalogReturn();
   mountCompareMode();
+  document.addEventListener('focusin', revealCatalogFocus);
 }

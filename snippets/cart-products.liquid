@@ -101,20 +101,15 @@
         class="cart-items spacing-style{% if block_settings.dividers %} cart-items--dividers{% endif %}"
         style="{% render 'spacing-style', settings: block_settings %} --cart-items-gap:{{ block_settings.gap | append: "px" }};"
       >
+        {%- assign cart_table_label_id = 'CartTableTotal-' | append: context | append: '-' | append: section.id -%}
+        <span id="{{ cart_table_label_id }}" class="visually-hidden">
+          {{ 'content.cart_total' | t }} <bdi>{{ cart.total_price | money_with_currency }}</bdi>
+        </span>
         <table
           class="cart-items__table"
           role="table"
+          aria-labelledby="{{ cart_table_label_id }}"
         >
-          <caption
-            class="visually-hidden"
-            role="caption"
-          >
-            {{ 'content.cart_total' | t }}
-            <span
-              ><bdi>{{ cart.total_price | money_with_currency }}</bdi></span
-            >
-          </caption>
-
           <thead
             class="visually-hidden"
             role="rowgroup"
