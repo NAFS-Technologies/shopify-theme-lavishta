@@ -6,15 +6,19 @@ body.lv-purevea :is(
   padding-inline: 0;
 }
 
-body.lv-purevea .lv-discovery-masthead {
-  background: var(--lv-purevea-wash);
-}
-
 body.lv-purevea .lv-discovery-masthead__inner {
   display: grid;
   align-items: center;
   min-height: clamp(164px, 19vw, 272px);
   padding-block: clamp(40px, 5vw, 72px);
+}
+
+body.lv-purevea .lv-discovery-masthead:not(.lv-discovery-masthead--image) .lv-discovery-masthead__inner {
+  margin-block-start: clamp(16px, 2.5vw, 34px);
+  padding-inline: clamp(18px, 3vw, 36px);
+  border: 1px solid var(--lv-store-line);
+  border-radius: var(--lv-purevea-radius);
+  background: var(--lv-purevea-wash);
 }
 
 body.lv-purevea .lv-discovery-intro__content {
@@ -27,7 +31,7 @@ body.lv-purevea .lv-discovery-intro__content {
 body.lv-purevea .lv-discovery-masthead .lv-heading {
   margin: 0;
   color: var(--lv-store-ink);
-  font: 600 clamp(28px, 3vw, 40px) / 1.15 var(--lv-store-display);
+  font: 600 var(--lv-type-h1) / 1.2 var(--lv-store-display);
   letter-spacing: -.045em;
   overflow-wrap: anywhere;
   text-wrap: balance;
@@ -38,10 +42,6 @@ body.lv-purevea .lv-discovery-intro__content :is(.lv-section-description, .rte) 
   margin: 12px auto 0;
   color: var(--lv-store-muted);
   font: 500 16px / 1.55 var(--lv-store-font);
-}
-
-body.lv-purevea .lv-discovery-masthead--image {
-  background: transparent;
 }
 
 body.lv-purevea .lv-discovery-masthead--image .lv-discovery-masthead__inner {
@@ -55,6 +55,7 @@ body.lv-purevea .lv-discovery-masthead--image .lv-discovery-intro__content {
   align-content: center;
   height: 100%;
   padding: clamp(24px, 5vw, 72px);
+  border: 1px solid var(--lv-store-line);
   background: var(--lv-purevea-wash);
   border-radius: var(--lv-purevea-radius);
 }
@@ -155,7 +156,7 @@ body.lv-purevea :is(.lv-page-finder, .lv-page-routine) .lv-text-button {
 }
 
 body.lv-purevea .lv-page-finder {
-  background: white;
+  background: var(--lv-store-white);
   border: 0;
   padding-inline: 0;
 }
@@ -175,8 +176,9 @@ body.lv-purevea .lv-page-finder-main {
   justify-items: start;
   gap: 16px;
   padding: clamp(20px, 3.4vw, 48px);
-  background: #f6f6f6;
+  border: 1px solid var(--lv-store-line);
   border-radius: var(--lv-purevea-radius);
+  background: var(--lv-store-paper);
 }
 
 /* Keep the collection context and following sections in place while filters load. */
@@ -377,8 +379,9 @@ body.lv-purevea .lv-page-routine-layout:has(.lv-page-routine-overview) {
 
 body.lv-purevea .lv-page-routine-overview {
   padding: 8px;
-  background: #f6f6f6;
+  border: 1px solid var(--lv-store-line);
   border-radius: var(--lv-purevea-radius);
+  background: var(--lv-store-paper);
 }
 
 body.lv-purevea .lv-page-routine-overview ol {
@@ -402,12 +405,13 @@ body.lv-purevea .lv-page-routine-overview li a {
 }
 
 body.lv-purevea .lv-page-routine-overview [aria-current='step'] {
-  color: white;
-  background: var(--lv-store-ink);
+  color: var(--lv-store-ink);
+  background: var(--lv-store-white);
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 
 body.lv-purevea .lv-page-routine-overview a:not([aria-current]):hover {
-  background: white;
+  background: var(--lv-store-tint);
 }
 
 body.lv-purevea .lv-page-routine-overview li span {
@@ -424,6 +428,7 @@ body.lv-purevea .lv-page-routine .lv-routine__step {
   padding: clamp(18px, 3vw, 36px);
   border: 1px solid var(--lv-store-line);
   border-radius: var(--lv-purevea-radius);
+  background: var(--lv-store-white);
   scroll-margin-top: calc(var(--header-height, 88px) + 12px);
 }
 
@@ -517,8 +522,9 @@ body.lv-purevea :is(.lv-page-bundle-layout, .lv-page-routine-main) .lv-bundle-it
 
 body.lv-purevea :is(.lv-page-bundle-layout, .lv-page-routine-main) .lv-bundle-footer {
   padding: clamp(16px, 2.5vw, 32px);
-  background: #f6f6f6;
+  border: 1px solid var(--lv-store-line);
   border-radius: var(--lv-purevea-radius);
+  background: var(--lv-purevea-wash);
 }
 
 body.lv-purevea .lv-rankings :is(.lv-rank, .lv-rankings__nav a) {

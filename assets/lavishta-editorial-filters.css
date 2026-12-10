@@ -70,8 +70,8 @@ body.lv-purevea .lv-facet-toolbar .lv-facet-sort__trigger {
   block-size: 40px;
   min-block-size: 40px;
   padding: 0 14px;
-  border: 1px solid transparent;
-  border-radius: 56px;
+  border: 1px solid var(--lv-filter-line);
+  border-radius: var(--lv-purevea-pill);
   color: inherit;
   background: var(--lv-filter-pill);
   font: 500 1rem/1.5 var(--lv-store-font, sans-serif);
@@ -92,7 +92,7 @@ body.lv-purevea .lv-facet-toolbar .lv-facet-sort__disclosure[open] > .lv-facet-s
 body.lv-purevea .lv-facet-toolbar .facets--horizontal .lv-facet-inline .facets__summary:hover,
 body.lv-purevea .lv-facet-toolbar .facets--horizontal .lv-facet-inline details[open] > .facets__summary {
   border-color: currentColor;
-  background: var(--lv-store-white);
+  background: var(--lv-store-tint);
 }
 
 body.lv-purevea .lv-facet-toolbar .lv-facet-tools .lv-facet-inline.facets__filters-wrapper {
@@ -145,7 +145,7 @@ body.lv-purevea .lv-facet-toolbar .lv-facet-sort__panel {
   background: var(--lv-store-white);
   color: var(--lv-filter-ink);
   border: 1px solid var(--lv-filter-line);
-  border-radius: 10px;
+  border-radius: var(--lv-purevea-radius);
   box-shadow: 0 8px 26px #00000014;
 }
 
@@ -498,7 +498,7 @@ body.lv-purevea #filters-drawer .theme-drawer__header {
   padding-block: 7px 8px;
   padding-inline: var(--theme-drawer-padding);
   border-block-end: 1px solid var(--lv-filter-line);
-  background: var(--lv-store-white);
+  background: var(--lv-purevea-wash);
 }
 
 body.lv-purevea #filters-drawer .theme-drawer__title {
@@ -616,8 +616,8 @@ body.lv-purevea #filters-drawer .lv-filter-drawer__actions {
   flex-wrap: wrap;
   gap: 8px;
   padding: 20px var(--theme-drawer-padding) max(24px, env(safe-area-inset-bottom));
-  border: 0;
-  background: var(--lv-store-white);
+  border-block-start: 1px solid var(--lv-filter-line);
+  background: var(--lv-store-paper);
 }
 
 body.lv-purevea #filters-drawer .lv-filter-drawer__clear,

@@ -385,7 +385,9 @@ body.lv-purevea .lv-page-catalog-results .lv-page-catalog-shortcuts {
   padding-inline: 0;
 }
 
-body.lv-purevea .lv-page-catalog-results .lv-page-catalog-shortcuts a { border-radius: 999px; }
+body.lv-purevea .lv-page-catalog-results .lv-page-catalog-shortcuts a {
+  border-radius: var(--lv-purevea-pill);
+}
 
 body.lv-purevea .lv-page-catalog-results #ResultsList {
   min-inline-size: 0;
@@ -415,7 +417,8 @@ body.lv-purevea .lv-page-catalog-results #ResultsList .main-collection-grid__emp
   justify-content: center;
   min-block-size: min(38vh, 360px);
   padding: clamp(26px, 6vw, 72px);
-  border-radius: 14px;
+  border: 1px solid var(--lv-store-line);
+  border-radius: var(--lv-purevea-radius);
   background: var(--lv-store-paper);
 }
 
@@ -435,8 +438,8 @@ body.lv-purevea main[data-template^='collection'] .lv-page-catalog-results #Resu
   min-block-size: 50px;
   padding: 12px 16px;
   border: 1px solid var(--lv-store-line);
-  border-radius: 6px;
-  background: var(--lv-store-tint);
+  border-radius: var(--lv-purevea-radius);
+  background: var(--lv-purevea-wash);
   color: var(--lv-store-ink);
   font-size: 16px;
   line-height: 24px;
