@@ -30,7 +30,7 @@
         <li {{ block.shopify_attributes }}>
           {% if target != blank %}<a class="lv-discovery-link" href="{{ target }}">{% else %}<div class="lv-discovery-link">{% endif %}
           {% if guide_photo != blank %}
-            <img class="lv-discovery-link__image" src="{{ guide_photo | asset_url }}" width="720" height="480" loading="lazy" decoding="async" alt="">
+            <img class="lv-discovery-link__image" src="{{ guide_photo | asset_url }}" srcset="{{ guide_photo | replace: '.webp', '-w320.webp' | asset_url }} 320w, {{ guide_photo | asset_url }} 720w" sizes="auto, (min-width: 1440px) 440px, (min-width: 750px) 32vw, 110px" width="720" height="480" loading="lazy" decoding="async" alt="">
           {% elsif art != blank %}
             {% if beauty_guides %}{% assign photo_size = '(min-width: 750px) 33vw, 110px' %}{% else %}{% assign photo_size = '(min-width: 990px) 160px, 35vw' %}{% endif %}
             {{ art | image_url: width: 720 | image_tag: loading: 'lazy', widths: '160, 240, 360, 480, 720', sizes: photo_size, class: 'lv-discovery-link__image', alt: '' }}

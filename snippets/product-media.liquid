@@ -36,6 +36,7 @@
       assign high_res_url = media.preview_image | image_url: width: 3840
     endif
     assign fetch_priority = 'auto'
+    assign preload_main = false
     if loading == blank
       if is_main_product_media
         assign loading = 'eager'
@@ -45,6 +46,9 @@
     endif
     if is_main_product_media and loading != 'lazy'
       assign fetch_priority = 'high'
+      if request.page_type == 'product' and preview_image_only != true
+        assign preload_main = true
+      endif
     endif
     assign focal_point_style = '--focal-point: ' | append: media.presentation.focal_point | append: ';'
   %}
@@ -59,6 +63,7 @@
       class: 'product-media__image',
       data_max_resolution: high_res_url,
       fetchpriority: fetch_priority,
+      preload: preload_main,
       decoding: 'async',
       style: focal_point_style,
       ref: image_ref
