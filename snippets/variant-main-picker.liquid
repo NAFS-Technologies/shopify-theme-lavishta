@@ -76,7 +76,7 @@
             if request.locale.iso_code == 'en' and option_name_label == lv_option_name
               assign option_name_label = lv_option_name | capitalize
             endif
-            if request.page_type == 'product' and product_resource.id == product.id and section.settings.enable_sticky_add_to_cart != nil
+            if lv_quick_shop != true and request.page_type == 'product' and product_resource.id == product.id and section.settings.enable_sticky_add_to_cart != nil
               assign lv_editorial_shade = true
             endif
             if settings.lv_shade_images and swatch_count == 0 and block_settings.variant_style == 'buttons'
@@ -102,8 +102,8 @@
             endif
           endif
 
-          assign lv_named_shades = false
-          if lv_is_shade and variant_style == 'swatch'
+          assign lv_named_shades = lv_editorial_shade
+          if lv_is_shade and lv_editorial_shade == false and variant_style == 'swatch'
             for shade in product_option.values
               assign shade_media = shade.variant.featured_media
               if shade_media == blank and shade.product_url
@@ -117,7 +117,7 @@
                 endunless
               endif
             endfor
-          elsif lv_visual_shade and variant_style == 'buttons'
+          elsif lv_visual_shade and lv_editorial_shade == false and variant_style == 'buttons'
             for shade in product_option.values
               if shade.variant.featured_media.preview_image == blank
                 assign lv_named_shades = true
@@ -174,7 +174,7 @@
               {% assign lv_shade_image = nil %}
               {% if lv_visual_shade %}{% assign lv_shade_image = product_option_value.variant.featured_media.preview_image %}{% endif %}
               <label
-                class="variant-option__button-label{% if variant_style == 'swatch' %} variant-option__button-label--has-swatch{% endif %}{% if lv_shade_image %} lv-shade-choice{% endif %}"
+                class="variant-option__button-label{% unless lv_editorial_shade %}{% if variant_style == 'swatch' %} variant-option__button-label--has-swatch{% endif %}{% if lv_shade_image %} lv-shade-choice{% endif %}{% endunless %}"
                 {% if lv_editorial_shade %}title="{{ option_value_label | escape }}"{% endif %}
               >
                 <input
@@ -228,11 +228,13 @@
                   {% endif %}
                   {%- if lv_shade_image -%}
                     {%- if lv_editorial_shade -%}
-                      {{ lv_shade_image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '64, 96, 160', sizes: '(min-width: 750px) 80px, 54px', alt: '', class: 'lv-shade-image' }}
+                      {{ lv_shade_image | image_url: width: 72 | image_tag: loading: 'lazy', widths: '24, 48, 72', sizes: '24px', alt: '', class: 'lv-shade-image' }}
                     {%- else -%}
                       {{ lv_shade_image | image_url: width: 96 | image_tag: loading: 'lazy', widths: '48, 96', sizes: '48px', alt: '', class: 'lv-shade-image' }}
                     {%- endif -%}
                   {%- endif -%}
+                {% endif %}
+                {% if variant_style != 'swatch' or lv_editorial_shade %}
                   <span
                     class="variant-option__button-label__text"
                     data-key="variant-option-text"

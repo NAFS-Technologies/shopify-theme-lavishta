@@ -200,7 +200,7 @@ test('purchase-panel countdown renders an active sale before scripts run', async
   ])) assert.equal(html.trim(), '');
 });
 
-test('Quick View uses a consistent shade list with optional photos, and PDP falls back to names', async () => {
+test('Quick View uses a consistent shade list with optional photos, and PDP always shows shade names', async () => {
   const image = { src: '/products/nude.jpg' };
   for (const complete of [false, true]) {
     const variants = [
@@ -246,9 +246,10 @@ test('Quick View uses a consistent shade list with optional photos, and PDP fall
     });
     const { document } = new JSDOM(native).window;
     const group = document.querySelector('fieldset');
-    assert.equal(group.classList.contains('lv-named-shades'), !complete);
+    assert.ok(group.classList.contains('lv-named-shades'));
     assert.deepEqual([...group.querySelectorAll('.variant-option__button-label__text')].map((label) => label.textContent.trim()), ['Black', 'Nude']);
-    assert.equal(group.querySelectorAll('img').length, complete ? 2 : 0);
+    assert.equal(group.querySelectorAll('img').length, complete ? 2 : 1);
+    assert.equal(group.querySelectorAll('.lv-shade-choice').length, 0);
     assert.equal(group.querySelector('[aria-disabled="true"]').getAttribute('aria-label'), 'Black - sold_out');
     assert.equal(group.querySelector(':checked').getAttribute('data-variant-id'), '12');
 

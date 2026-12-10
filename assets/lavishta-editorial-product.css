@@ -280,33 +280,24 @@ body.lv-purevea .lv-editorial-product .product-details .lv-editorial-shades--man
 }
 
 body.lv-purevea .lv-editorial-product .lv-editorial-shades .variant-option__button-label {
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
+  gap: 8px;
   min-inline-size: 44px;
-  max-inline-size: 15rem;
+  max-inline-size: min(15rem, 100%);
   min-block-size: 44px;
-  padding: 6px 10px;
+  padding: 6px 12px;
   border: 1px solid var(--lv-pdp-line);
   border-radius: 999px;
   color: var(--lv-pdp-ink);
   background: var(--lv-store-white);
   font: 500 13px/1.3 var(--lv-pdp-font);
-  text-align: center;
+  text-align: start;
+  white-space: normal;
   box-shadow: none;
   scroll-snap-align: start;
-}
-
-body.lv-purevea .lv-editorial-product .lv-editorial-shades .variant-option__button-label:has(.lv-shade-image, .swatch) {
-  inline-size: var(--lv-pdp-shade-size, 80px);
-  block-size: var(--lv-pdp-shade-size, 80px);
-  padding: 2px;
-  border: 1px solid transparent;
-  isolation: isolate;
-}
-
-body.lv-purevea .lv-editorial-product .lv-editorial-shades .variant-option__button-label:has(.lv-shade-image) {
-  background: var(--lv-store-paper);
 }
 
 body.lv-purevea .lv-editorial-product .lv-editorial-shades .variant-option__button-label::before,
@@ -316,29 +307,31 @@ body.lv-purevea .lv-editorial-product .lv-editorial-shades .variant-option__butt
 }
 
 body.lv-purevea .lv-editorial-product .lv-editorial-shades .variant-option__button-label :is(.lv-shade-image, .swatch) {
-  inline-size: 100%;
-  block-size: 100%;
+  flex: 0 0 24px;
+  inline-size: 24px;
+  block-size: 24px;
   border-radius: 50%;
+  background-size: cover;
   object-fit: contain;
-  outline: none;
 }
 
-body.lv-purevea .lv-editorial-product .lv-editorial-shades .variant-option__button-label .lv-shade-image {
-  background: transparent;
-  mix-blend-mode: multiply;
+body.lv-purevea .lv-editorial-product .lv-editorial-shades .variant-option__button-label .swatch--unavailable {
+  display: none;
 }
 
-body.lv-purevea .lv-editorial-product .lv-editorial-shades .variant-option__button-label:has(.lv-shade-image, .swatch) .variant-option__button-label__text {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+body.lv-purevea .lv-editorial-product .lv-editorial-shades .variant-option__button-label__text {
+  min-inline-size: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+body.lv-purevea .lv-editorial-product .lv-editorial-shades .variant-option__button-label:has(input[aria-disabled='true']) {
+  color: var(--lv-pdp-muted);
 }
 
 body.lv-purevea .lv-editorial-product .lv-editorial-shades .variant-option__button-label:has(input:checked) {
   border-color: var(--lv-store-ink);
+  box-shadow: inset 0 0 0 1px var(--lv-store-ink);
 }
 
 body.lv-purevea .lv-editorial-product .lv-editorial-shades .variant-option__button-label:has(input:focus-visible) {
@@ -1178,10 +1171,6 @@ body.lv-purevea main[data-template^='product'] .lv-page-product-story .lv-detail
 @media (max-width: 749px) {
   body.lv-purevea .lv-editorial-product.section {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  body.lv-purevea .lv-editorial-product .lv-editorial-shades {
-    --lv-pdp-shade-size: 54px;
   }
 
   body.lv-purevea .lv-editorial-product .lv-page-pdp-grid:is(
