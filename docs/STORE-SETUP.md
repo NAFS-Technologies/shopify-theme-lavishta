@@ -81,7 +81,7 @@ Automated checks verify code/schema and component behavior. This initial reposit
 
 ## Homepage rankings
 
-The homepage displays separate compact shelves from three manual Online Store collections. Keep their products in ranked order. Each shelf previews up to four products. New arrivals uses its existing collection in a separate section below Brands. Home previews use alternate packshots when configured in the theme and fall back to the product’s featured image.
+The homepage displays separate compact shelves from three Online Store collections. The Codex refresh runs automatically at 6:15 a.m. Dhaka time and writes the membership and ranked order into the collections. Shopify labels this sort order Manual because an external process supplies it. Each shelf previews up to four products. New arrivals uses its existing collection in a separate section below Brands. Home previews use alternate packshots when configured in the theme and fall back to the product’s featured image.
 
 - **Best sellers** (`lavishta-best-sellers`) uses the top 20 eligible products by net units sold in the last 30 completed store days.
 - **Trending now** (`lavishta-trending-now`) compares the last seven completed days with the preceding 28 days. The starting rule is at least seven units across four orders, with smoothed lift of at least 1.5. Divide recent units plus four by the prior weekly average plus four. Rank by the natural log of that lift multiplied by the square root of recent units.

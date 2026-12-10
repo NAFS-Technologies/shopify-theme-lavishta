@@ -116,7 +116,9 @@ body.lv-purevea:has(#header-component:is([sticky='always'], [sticky='scroll-up']
       text-align: start;
     }
 
-    .lv-facet-trigger,
+    .lv-facet-tools__filters { flex: none; }
+
+    .lv-facet-trigger > .svg-wrapper,
     .lv-compare-toolbar--compact .lv-compare-mode::before {
       flex-basis: 14px;
       inline-size: 14px;
@@ -128,6 +130,14 @@ body.lv-purevea:has(#header-component:is([sticky='always'], [sticky='scroll-up']
       margin-inline-start: 6px;
       box-shadow: none;
     }
+  }
+}
+
+@media (max-width: 359px) {
+  body.lv-purevea .lv-page-catalog-results--collection .lv-facet-toolbar .lv-facet-count {
+    order: -1;
+    flex-basis: 100%;
+    text-align: start;
   }
 }
 
