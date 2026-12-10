@@ -42,6 +42,8 @@ class StickyAddToCartComponent extends Component {
   /** @type {IntersectionObserver | null} */
   #mainBottomObserver = null;
 
+  #barResizeObserver = null;
+
   #purchaseButtonOutsideViewport = false;
   #scrollFrame = 0;
   #mobile = window.matchMedia('(max-width: 749px)');
@@ -58,6 +60,8 @@ class StickyAddToCartComponent extends Component {
   /** @type {number} */
   #currentQuantity = 1;
 
+  #footer = null;
+  #footerInViewport = false;
   #footerVisible = false;
 
   connectedCallback() {
@@ -65,6 +69,11 @@ class StickyAddToCartComponent extends Component {
 
     this.#abortController = new AbortController();
     this.#setupIntersectionObserver();
+    this.#barResizeObserver = new ResizeObserver(([entry]) => {
+      const height = entry?.borderBoxSize?.[0]?.blockSize ?? entry?.target.getBoundingClientRect().height;
+      if (height) document.documentElement.style.setProperty('--lv-sticky-purchase-height', `${height}px`);
+    });
+    this.#barResizeObserver.observe(this.refs.stickyBar);
 
     const { signal } = this.#abortController;
     const target = this.closest('.shopify-section');
@@ -91,6 +100,8 @@ class StickyAddToCartComponent extends Component {
     super.disconnectedCallback();
     this.#buyButtonsIntersectionObserver?.disconnect();
     this.#mainBottomObserver?.disconnect();
+    this.#barResizeObserver?.disconnect();
+    document.documentElement.style.removeProperty('--lv-sticky-purchase-height');
     this.#abortController.abort();
     this.#variantRevision++;
     this.#variantPending = false;
@@ -107,18 +118,18 @@ class StickyAddToCartComponent extends Component {
     this.#buyButtonsIntersectionObserver = new IntersectionObserver(this.#checkPurchasePosition);
     this.#observePurchaseButton();
 
-    const footer = document.querySelector('footer') ?? document.querySelector('[class*="footer-group"]');
-    if (!footer) return;
+    this.#footer = document.querySelector('footer') ?? document.querySelector('[class*="footer-group"]');
+    if (!this.#footer) return;
     this.#mainBottomObserver = new IntersectionObserver(
       (entries) => {
         const [entry] = entries;
         if (!entry) return;
-        this.#footerVisible = entry.isIntersecting || entry.boundingClientRect.bottom <= 0;
-        this.#updateBarVisibility();
+        this.#footerInViewport = entry.isIntersecting || entry.boundingClientRect.bottom <= 0;
+        this.#schedulePurchasePosition();
       },
       { rootMargin: '0px 0px 32px 0px' }
     );
-    this.#mainBottomObserver.observe(footer);
+    this.#mainBottomObserver.observe(this.#footer);
   }
 
   #observePurchaseButton() {
@@ -153,12 +164,18 @@ class StickyAddToCartComponent extends Component {
     const bottom = top + (visualViewport?.height ?? window.innerHeight);
     const header = document.querySelector('#header-component[data-sticky-state="active"]');
     const headerBottom = Math.max(top, header?.getBoundingClientRect().bottom ?? top);
-    const showBeforePurchase = !this.#mobile.matches && !this.hasAttribute('data-after-primary-button');
+    const mobile = this.#mobile.matches;
+    const showBeforePurchase = !mobile && !this.hasAttribute('data-after-primary-button');
     const outside = Boolean(rect && rect.height > 0 && (
       rect.bottom <= headerBottom || (showBeforePurchase && rect.top >= bottom)
     ));
-    if (this.#purchaseButtonOutsideViewport === outside) return;
+    // On short mobile pages the footer can enter below the product controls while they are still visible.
+    const footerVisible = mobile && this.#footer
+      ? this.#footer.getBoundingClientRect().top <= Math.max(headerBottom, top + (bottom - top) / 3)
+      : this.#footerInViewport;
+    if (this.#purchaseButtonOutsideViewport === outside && this.#footerVisible === footerVisible) return;
     this.#purchaseButtonOutsideViewport = outside;
+    this.#footerVisible = footerVisible;
     this.#updateBarVisibility();
   };
 

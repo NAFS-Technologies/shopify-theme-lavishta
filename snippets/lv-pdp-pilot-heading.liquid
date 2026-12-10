@@ -19,6 +19,6 @@
     {% assign short_summary = product.description | split: '<h3>' | first | split: '</p>' | first | strip_html | strip %}
   {% endif %}
   {% if short_summary != blank %}
-    {% render 'lv-more-less', text: short_summary, limit: 22, class: 'lv-pdp-pilot__summary' %}
+    {% render 'lv-more-less', text: short_summary, limit: 22, mobile_limit: 15, class: 'lv-pdp-pilot__summary' %}
   {% endif %}
 </div>
