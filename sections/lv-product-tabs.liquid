@@ -1,4 +1,3 @@
-<script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>
 {% liquid
   assign collection_tabs = section.blocks | where: 'type', 'collection'
   assign promo_blocks = section.blocks | where: 'type', 'promotion'
@@ -31,6 +30,10 @@
     endif
   endfor
 %}
+{% if section.settings.stacked_shelves %}
+  {% render 'lv-home-collection-shelves', collection_blocks: display_tabs, shelf_settings: section.settings, section_id: section.id %}
+{% else %}
+  <script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>
 <lv-product-tabs class="lv-container lv-section lv-product-tabs lv-home-shelf" style="--lv-tab-desktop:{{ section.settings.desktop_cards | default: 5 }};--lv-tab-mobile:{{ section.settings.mobile_cards | default: '2.25' }};">
   <div class="lv-home-shelf__heading">
     <div class="lv-section-heading">
@@ -125,9 +128,45 @@
       </div>
   {% endfor %}
 </lv-product-tabs>
+{% endif %}
 
 {% stylesheet %}
   .lv-home-shelf a.lv-tab { text-decoration: none; }
+
+  .lv-home-collection-shelves {
+    display: grid;
+    gap: clamp(32px, 4vw, 56px);
+  }
+
+  .lv-home-collection-shelves > section { min-inline-size: 0; }
+
+  body.lv-purevea main[data-template='index'] .lv-home-collection-shelves .lv-section-heading {
+    margin-block-end: 14px;
+  }
+
+  .lv-home-collection-shelves .lv-product-rail {
+    --lv-carousel-gap: 10px;
+    --lv-carousel-size: calc((100% - 2 * var(--lv-carousel-gap)) / var(--lv-tab-mobile));
+  }
+
+  @media (min-width: 750px) {
+    .lv-home-collection-shelves .lv-product-rail {
+      --lv-carousel-gap: 14px;
+      --lv-carousel-size: calc((100% - 3 * var(--lv-carousel-gap)) / 3.4);
+    }
+  }
+
+  @media (min-width: 990px) {
+    .lv-home-collection-shelves .lv-product-rail {
+      --lv-carousel-size: calc((100% - 4 * var(--lv-carousel-gap)) / 4.35);
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .lv-home-collection-shelves .lv-product-rail {
+      --lv-carousel-size: calc((100% - (var(--lv-tab-desktop) - 1) * var(--lv-carousel-gap)) / var(--lv-tab-desktop));
+    }
+  }
 
   .lv-home-shelf [data-lv-tab-placeholder][hidden] { display: none; }
 
@@ -309,6 +348,7 @@
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "FIND YOUR NEXT FAVORITE" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Beauty worth a closer look" },
     { "type": "textarea", "id": "body", "label": "Description" },
+    { "type": "checkbox", "id": "stacked_shelves", "label": "Show collections as separate shelves", "default": false },
     { "type": "checkbox", "id": "hide_empty_tabs", "label": "Hide tabs with empty collections", "default": false },
     { "type": "range", "id": "visible_tabs", "label": "Published collection tabs", "min": 1, "max": 6, "step": 1, "default": 6 },
     { "type": "checkbox", "id": "hide_gift_cards", "label": "Exclude gift cards from the first collection shelf", "default": false },

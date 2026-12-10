@@ -1,0 +1,41 @@
+{% doc %}
+  Compact collection shelves using the same eligibility rules as the tabbed layout.
+  @param collection_blocks - Collection blocks that passed display checks.
+  @param {object} shelf_settings - The parent section settings.
+  @param {string} section_id - The parent section ID.
+{% enddoc %}
+<div
+  class="lv-container lv-section lv-home-shelf lv-home-collection-shelves"
+  style="--lv-tab-desktop: {{ shelf_settings.desktop_cards }}; --lv-tab-mobile: {{ shelf_settings.mobile_cards }};"
+>
+  {% for block in collection_blocks %}
+    {% liquid
+      assign collection = block.settings.collection
+      assign products = collection.products
+      if shelf_settings.hide_gift_cards
+        assign products = products | reject: 'gift_card?', true
+      endif
+      if products == blank
+        continue
+      endif
+      if shelf_settings.available_first
+        assign available_products = products | where: 'available', true
+        assign unavailable_products = products | where: 'available', false
+        assign products = available_products | concat: unavailable_products
+      endif
+      assign heading_id = 'lv-home-shelf-' | append: section_id | append: '-' | append: block.id
+    %}
+    <section aria-labelledby="{{ heading_id }}" {{ block.shopify_attributes }}>
+      <div class="lv-section-heading">
+        <h2 class="lv-heading" id="{{ heading_id }}">{{ block.settings.label | default: collection.title | escape }}</h2>
+        <a class="lv-text-link" href="{{ collection.url }}">{{ block.settings.link_label | default: 'Explore the collection' | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
+      </div>
+      <div class="lv-product-rail" data-lv-home-rail role="group" aria-labelledby="{{ heading_id }}">
+        {% for product in products limit: shelf_settings.product_limit %}
+          {% assign card_index = block.id | append: '-' | append: forloop.index %}
+          {% render 'lv-product-card', product: product, index: card_index %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+</div>

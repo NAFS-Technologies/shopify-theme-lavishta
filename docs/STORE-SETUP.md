@@ -81,10 +81,10 @@ Automated checks verify code/schema and component behavior. This initial reposit
 
 ## Homepage rankings
 
-The existing product shelf reads three manual Online Store collections. Keep their products in ranked order. New arrivals continues to read its existing collection.
+The homepage displays separate compact shelves from three manual Online Store collections. Keep their products in ranked order. New arrivals continues to read its existing collection.
 
 - **Best sellers** (`lavishta-best-sellers`) uses the top 20 eligible products by net units sold in the last 30 completed store days.
 - **Trending now** (`lavishta-trending-now`) compares the last seven completed days with the preceding 28 days. The starting rule is at least seven units across four orders, with smoothed lift of at least 1.5. Divide recent units plus four by the prior weekly average plus four. Rank by the natural log of that lift multiplied by the square root of recent units.
-- **Selling fast** (`lavishta-selling-fast`) uses at least three units across three recent orders, one to five tracked sellable units across the product, and no more than five estimated days of stock at the recent pace. The homepage hides the tab if fewer than three products qualify or if any saved pick fails the storefront stock check.
+- **Selling fast** (`lavishta-selling-fast`) uses at least three units across three recent orders, one to five tracked sellable units across the product, and no more than five estimated days of stock at the recent pace. The homepage hides the shelf if fewer than three products qualify or if any saved pick fails the storefront stock check.
 
 Use Shopify Analytics net units, exclude canceled orders, and verify that ranked products are active, published, purchasable online, and excluded from gift card merchandising. Refresh the collection memberships and order together. Check the Shopify reports for imports or adjustments that can distort comparisons.

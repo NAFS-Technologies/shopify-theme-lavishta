@@ -21,6 +21,7 @@ test('retail homepage places campaigns and catalog discovery ahead of optional s
  assert.deepEqual(stories.block_order.map(id=>stories.blocks[id].settings.story_key),['experience_zone','beauty_finds']);
  assert.ok(press.block_order.every(id=>press.blocks[id].settings.source && press.blocks[id].settings.product));
  const shelf=t.sections.discover;
+ assert.equal(shelf.settings.stacked_shelves,true);
  assert.deepEqual(shelf.block_order.slice(0,4),['best_sellers','trending_now','selling_fast','new_arrivals']);
  assert.equal(shelf.blocks.best_sellers.settings.collection,'lavishta-best-sellers');
  assert.equal(shelf.blocks.selling_fast.settings.low_stock_only,true);
