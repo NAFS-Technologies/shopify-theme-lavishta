@@ -155,7 +155,7 @@
   assign overview_text = overview | strip_html | strip
   assign top_summary = beauty.pdp_summary.value | default: beauty.benefits.value.first
   if top_summary == blank
-    assign top_summary = product.description | split: '<h3>' | first | split: '</p>' | first | strip_html | strip | truncatewords: 22
+    assign top_summary = product.description | split: '<h3>' | first | split: '</p>' | first | strip_html | strip
   endif
   assign language = 0
   if request.locale.iso_code == 'bn'

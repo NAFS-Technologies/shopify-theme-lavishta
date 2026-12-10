@@ -1,0 +1,23 @@
+{% doc %}
+  Accessible native disclosure for plain descriptive text. No JavaScript required.
+  @param {string} text - Full plain description
+  @param {number} [limit] - Number of words initially visible
+  @param {string} [class] - Optional styling class
+{% enddoc %}
+{%- liquid
+  assign full_text = text | strip
+  assign word_limit = limit | default: 22
+  assign words = full_text | split: ' '
+  assign excerpt = words | slice: 0, word_limit | join: ' '
+  assign remainder = words | slice: word_limit, words.size | join: ' ' | strip
+-%}
+{%- if full_text != blank -%}
+  <div class="lv-more-less {{ class }}">
+    <span>{{ excerpt | escape_once }}</span>{% if remainder != blank %}
+      <details class="lv-more-less__disclosure">
+        <summary class="lv-more-less__button"><span class="lv-more-less__more">{{ 'actions.show_more' | t }}</span><span class="lv-more-less__less">{{ 'actions.show_less' | t }}</span></summary>
+        <span class="lv-more-less__remainder">{{ remainder | escape_once }}</span>
+      </details>
+    {% endif %}
+  </div>
+{%- endif -%}

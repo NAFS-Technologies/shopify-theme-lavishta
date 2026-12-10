@@ -31,6 +31,7 @@ test('drawer uses collection thumbnails and brand gallery retains accessible fal
   assert.match(brands, /alt: block.settings.label/);
   assert.match(brands, /repeat\(3, minmax\(0, 1fr\)\)/);
   assert.match(brands, /background: transparent/);
-  assert.match(reels, /justify-content: safe center/);
+  assert.match(reels, /justify-content: flex-start/);
+  assert.match(reels, /flex: 0 0 var\(--lv-carousel-size/);
   assert.match(reels, /min-height: 44px/);
 });

@@ -14,13 +14,9 @@
 {% liquid
   assign slideshow_ref = ref | default: 'resourceListCarousel'
 
-  if settings.section_width == 'page-width'
-    assign slideshow_gutters = 'start end'
-    assign gutter_style = '--gutter-slide-width: var(--util-page-margin-offset);'
-  else
-    assign slideshow_gutters = null
-    assign gutter_style = '--gutter-slide-width: 0px;'
-  endif
+  # Resource carousels sit inside the section's content column.
+  assign slideshow_gutters = null
+  assign gutter_style = '--gutter-slide-width: 0px;'
 
   assign show_arrows = false
   if settings.icons_style != 'none'

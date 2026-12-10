@@ -132,9 +132,9 @@
       {% unless children contains 'lv-card__rating' or children contains 'rating-count' or children contains 'rating-wrapper' %}{% render 'lv-card-rating', product: product %}{% endunless %}
       {% render 'lv-product-promo-label', product: product %}
       {% if catalog_list_card and product.description != blank %}
-        {% assign description_excerpt = product.description | replace: '</p>', '</p> ' | replace: '</li>', '</li> ' | strip_html | strip | truncatewords: 32 %}
+        {% assign description_excerpt = product.description | replace: '</p>', '</p> ' | replace: '</li>', '</li> ' | strip_html | strip %}
         {% if description_excerpt != blank %}
-          <p class="lv-native-list-description">{{ description_excerpt | escape_once }}</p>
+          {% render 'lv-more-less', text: description_excerpt, limit: 32, class: 'lv-native-list-description' %}
         {% endif %}
       {% endif %}
       {% if product.available == false %}

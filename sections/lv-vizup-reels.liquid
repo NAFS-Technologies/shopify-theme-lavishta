@@ -72,14 +72,14 @@
     font-size: .875rem;
   }
   #shopify-section-{{ section.id }} .lv-vizup-reels .rt-widget.rt-watch-buy .rt-track {
-    --lv-reel-gap: 16px;
+    --lv-reel-gap: var(--lv-carousel-gap, 20px);
     gap: var(--lv-reel-gap);
-    justify-content: safe center;
-    padding: 4px;
-    scroll-padding-inline: 4px;
+    justify-content: flex-start;
+    padding: 4px 0;
+    scroll-padding-inline: 0;
   }
   #shopify-section-{{ section.id }} .lv-vizup-reels .rt-widget.rt-watch-buy .rt-buy-tile {
-    flex: 0 0 min(250px, calc((100% - 4 * var(--lv-reel-gap)) / 5));
+    flex: 0 0 var(--lv-carousel-size, calc((100% - 80px) / 4.25));
     aspect-ratio: 9 / 16;
     block-size: auto;
     min-block-size: 0;
@@ -96,20 +96,20 @@
   }
   @media (max-width: 989px) {
     #shopify-section-{{ section.id }} .lv-vizup-reels .rt-widget.rt-watch-buy .rt-track {
-      --lv-reel-gap: 12px;
+      --lv-reel-gap: var(--lv-carousel-gap, 12px);
       justify-content: flex-start;
     }
     #shopify-section-{{ section.id }} .lv-vizup-reels .rt-widget.rt-watch-buy .rt-buy-tile {
-      flex-basis: clamp(170px, 30%, 230px);
+      flex-basis: var(--lv-carousel-size);
     }
   }
   @media (max-width: 749px) {
     #shopify-section-{{ section.id }} .lv-vizup-reels .rt-widget.rt-watch-buy .rt-track {
-      --lv-reel-gap: 10px;
-      padding-inline: 4px;
+      --lv-reel-gap: var(--lv-carousel-gap, 12px);
+      padding-inline: 0;
     }
     #shopify-section-{{ section.id }} .lv-vizup-reels .rt-widget.rt-watch-buy .rt-buy-tile {
-      flex-basis: min(64%, 240px);
+      flex-basis: var(--lv-carousel-size);
     }
     #shopify-section-{{ section.id }} .lv-vizup-reels .rt-widget.rt-watch-buy .rt-heading-row h2 {
       font-size: 1.375rem;

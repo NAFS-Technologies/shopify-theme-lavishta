@@ -31,7 +31,7 @@
       </div></header>
     {% endif %}
     <div{% if is_page %} class="lv-page-saved-status"{% endif %}><p data-lv-list-status role="status"></p></div>
-    <div data-lv-list-content class="{% if section.settings.mode == 'compare' %}lv-comparison-scroll{% else %}lv-saved-grid{% endif %}"{% if section.settings.mode == 'compare' %} tabindex="0" role="region" aria-label="{{ 'lavishta.shopping.comparison' | t | escape }}"{% endif %}></div>
+    <div data-lv-list-content class="{% if section.settings.mode == 'compare' %}lv-comparison-scroll{% else %}lv-saved-grid{% if section.settings.mode == 'recent' and is_page == false %} lv-recent-rail lv-product-rail{% endif %}{% endif %}"{% if section.settings.mode == 'recent' and is_page == false %} tabindex="0" role="region" aria-label="{{ section.settings.heading | escape }}"{% elsif section.settings.mode == 'compare' %} tabindex="0" role="region" aria-label="{{ 'lavishta.shopping.comparison' | t | escape }}"{% endif %}></div>
     <div data-lv-list-empty class="lv-saved-empty"{% if feature_available %} hidden{% endif %}>
       {% if is_page %}<span class="lv-page-empty-icon" aria-hidden="true">{% if section.settings.mode == 'compare' %}{% render 'lv-icon', name: 'compare' %}{% else %}{% render 'lv-icon', name: 'heart' %}{% endif %}</span>{% endif %}
       <{{ empty_heading_tag }}>{% if feature_available %}{{ section.settings.empty_heading | escape }}{% else %}{{ 'content.unavailable' | t }}{% endif %}</{{ empty_heading_tag }}>
