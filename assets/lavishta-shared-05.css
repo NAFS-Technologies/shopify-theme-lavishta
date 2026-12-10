@@ -90,8 +90,6 @@ body.lv-purevea #cart-drawer .cart-items__empty-button{margin-block-start:0;}
 body.lv-purevea #cart-drawer .cart-drawer__summary{gap:12px;padding:16px var(--theme-drawer-padding) 24px;border-top:1px solid color-mix(in srgb, var(--color-foreground) 14%, var(--color-background));background:var(--color-background);}
 body.lv-purevea #cart-drawer :is(.cart-totals__total-label, .cart-totals__total-value){font:600 var(--lv-type-h4, 20px) / 1.2 var(--lv-store-display);letter-spacing:-.04em;}
 body.lv-purevea #cart-drawer .cart__checkout-button{font-size:18px;}
-body.lv-purevea #cart-drawer .lv-page-drawer-summary-heading{align-self:flex-end;}
-body.lv-purevea #cart-drawer .lv-page-drawer-summary-heading a{color:var(--color-foreground);font-size:14px;}
 @media (max-width: 749px){
 body.lv-purevea #cart-drawer .lv-page-bag-drawer{--theme-drawer-width: min(375px, 100%);--theme-drawer-padding: 16px;--lv-cart-drawer-inset: 0px;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);border-radius:0;}
 body.lv-purevea #cart-drawer .theme-drawer__header{min-height:68px;padding-block:calc(12px + env(safe-area-inset-top)) 12px;}

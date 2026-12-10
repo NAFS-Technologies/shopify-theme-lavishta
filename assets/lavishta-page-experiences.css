@@ -501,7 +501,6 @@ body.lv-v6 .lv-page-bag-summary .cart-summary,body.lv-v6 .lv-page-bag-summary .c
 body.lv-v6 .lv-page-bag-summary .cart-totals{padding:0;border:0;background:none;width:100%}
 body.lv-v6 .lv-page-bag .cart__checkout-button,body.lv-v6 .lv-page-bag-drawer .cart__checkout-button{display:flex;justify-content:center;gap:12px;min-height:52px}
 body.lv-v6 .lv-page-bag .cart-page__more-blocks{grid-column:1}
-body.lv-v6 .lv-page-bag-drawer .lv-page-drawer-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:650}
 body.lv-v6 .lv-page-bag-drawer .cart-drawer__summary{padding-block:10px 16px;gap:8px}
 body.lv-v6 .lv-page-bag-drawer .lv-page-drawer-lines{padding:0 2px}
 /* Brand index: distinct masthead, filters, featured stores and directory. */

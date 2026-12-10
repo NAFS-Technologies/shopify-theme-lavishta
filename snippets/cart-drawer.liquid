@@ -75,18 +75,13 @@
                 aria-label="{{ 'accessibility.cart' | t }}"
               >
                 <div class="cart-drawer__items">
-                  {% render 'lv-shipping-goal' %}
+                  {% render 'lv-shipping-goal', compact: true %}
                   <div class="lv-page-drawer-lines">{% render 'cart-products', context: 'drawer' %}</div>
                   {% render 'lv-cart-drawer-picks' %}
                 </div>
 
                 <div class="cart-drawer__summary">
                   {% render 'cart-summary', section_id: 'cart-drawer-section', is_drawer: true %}
-                  <div class="lv-page-drawer-summary-heading">
-                    <a class="lv-text-link" href="{{ routes.cart_url }}">
-                      {{ 'content.view_cart' | t }}{% render 'lv-icon', name: 'arrow' %}
-                    </a>
-                  </div>
                 </div>
               </div>
             {%- endif -%}
@@ -167,6 +162,12 @@
     margin-bottom: 14px;
   }
 
+  body.lv-purevea #cart-drawer .cart-items__title {
+    font-size: 15px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
   .cart-drawer__items .cart-items__media-container {
     aspect-ratio: 3 / 4;
     border-radius: 6px;
@@ -224,17 +225,53 @@
 
   #cart-drawer .cart-actions {
     display: grid;
-    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
     margin: 0;
     border: 0;
+  }
+
+  #cart-drawer .cart-actions > :is(cart-note, accordion-custom) {
+    min-width: 0;
+    margin: 0;
+  }
+
+  #cart-drawer .cart-actions:has(details[open]),
+  #cart-drawer .cart-actions:not(:has(.cart-actions__divider)) {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   #cart-drawer .cart-actions__divider {
     display: none;
   }
 
-  #cart-drawer .cart-note__summary {
+  #cart-drawer .cart-actions summary {
+    gap: 6px;
+    padding-block: 4px;
+    border: 0;
+  }
+
+  body.lv-purevea #cart-drawer .lv-shipping-goal--compact {
+    margin: 0 0 14px;
+    padding: 0 0 10px;
     border-block-end: 1px solid rgb(var(--color-foreground-rgb) / 0.12);
+    text-align: start;
+  }
+
+  body.lv-purevea #cart-drawer .lv-shipping-goal--compact p {
+    margin-block-end: 0;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  #cart-drawer .lv-shipping-goal--compact .lv-shipping-goal__track {
+    margin-block: 6px 4px;
+    height: 3px;
+  }
+
+  #cart-drawer .lv-shipping-goal--compact small {
+    font-size: 12px;
+    line-height: 1.35;
   }
 
   #cart-drawer .cart-discount__content {
@@ -287,17 +324,26 @@
     margin-block-start: 8px;
   }
 
-  #cart-drawer .lv-page-drawer-summary-heading {
-    align-self: stretch;
-    text-align: center;
+  #cart-drawer .cart__ctas {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 8px;
+    align-items: center;
   }
 
-  #cart-drawer .lv-page-drawer-summary-heading .lv-text-link {
-    display: inline-flex;
-    min-height: 40px;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+  #cart-drawer .cart__ctas .cart__checkout-button {
+    padding-inline: 12px;
+  }
+
+  #cart-drawer .cart__ctas .additional-checkout-buttons {
+    grid-column: 1 / -1;
+  }
+
+  #cart-drawer .lv-cart-drawer__view-cart {
+    display: grid;
+    min-height: 44px;
+    place-items: center;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
 
   #cart-drawer .cart__checkout-button .lv-icon {

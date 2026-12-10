@@ -971,15 +971,6 @@ body.lv-purevea #cart-drawer .cart__checkout-button {
   font-size: 18px;
 }
 
-body.lv-purevea #cart-drawer .lv-page-drawer-summary-heading {
-  align-self: flex-end;
-}
-
-body.lv-purevea #cart-drawer .lv-page-drawer-summary-heading a {
-  color: var(--color-foreground);
-  font-size: 14px;
-}
-
 @media (max-width: 749px) {
   body.lv-purevea #cart-drawer .lv-page-bag-drawer {
     --theme-drawer-width: min(375px, 100%);
