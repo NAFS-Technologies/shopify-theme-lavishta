@@ -113,6 +113,15 @@
     "categories": {
       "type": "lv-categories",
       "blocks": {
+        "k_beauty": {
+          "type": "category",
+          "settings": {
+            "label": "K-Beauty",
+            "link": "#shop-k-beauty",
+            "icon": "k-beauty",
+            "tone": "lilac"
+          }
+        },
         "category_1": {
           "type": "category",
           "settings": {
@@ -122,17 +131,6 @@
             "search_term": "",
             "icon": "skincare",
             "tone": "rose"
-          }
-        },
-        "category_2": {
-          "type": "category",
-          "settings": {
-            "label": "Sunscreen",
-            "collection": "legacy-sunscreen",
-            "link": "",
-            "search_term": "sunscreen",
-            "icon": "sun",
-            "tone": "peach"
           }
         },
         "category_3": {
@@ -157,39 +155,6 @@
             "tone": "mint"
           }
         },
-        "category_5": {
-          "type": "category",
-          "settings": {
-            "label": "Body care",
-            "collection": "lavishta-bath-body",
-            "link": "",
-            "search_term": "body lotion",
-            "icon": "body",
-            "tone": "peach"
-          }
-        },
-        "category_6": {
-          "type": "category",
-          "settings": {
-            "label": "Eye care",
-            "collection": "lavishta-eye-care",
-            "link": "",
-            "search_term": "eye serum",
-            "icon": "eyes",
-            "tone": "rose"
-          }
-        },
-        "category_7": {
-          "type": "category",
-          "settings": {
-            "label": "Beauty tools",
-            "collection": "lavishta-beauty-tools",
-            "link": "",
-            "search_term": "makeup brush",
-            "icon": "tools",
-            "tone": "mint"
-          }
-        },
         "category_8": {
           "type": "category",
           "settings": {
@@ -200,16 +165,25 @@
             "icon": "fragrance",
             "tone": "lilac"
           }
+        },
+        "category_7": {
+          "type": "category",
+          "settings": {
+            "label": "Tools",
+            "collection": "lavishta-beauty-tools",
+            "link": "",
+            "search_term": "makeup brush",
+            "icon": "tools",
+            "tone": "mint"
+          }
         }
       },
       "block_order": [
+        "k_beauty",
         "category_1",
         "category_3",
         "category_4",
-        "category_5",
         "category_8",
-        "category_2",
-        "category_6",
         "category_7"
       ],
       "settings": {
