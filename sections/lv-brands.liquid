@@ -45,13 +45,13 @@
     {% endfor %}
   </ul>
 </div>
-{% stylesheet %}
-  body.lv-purevea main[data-template='index'] .lv-brands .lv-v6-brand-grid .lv-brand {
+{% style %}
+  body.lv-purevea main[data-template='index'] #shopify-section-{{ section.id }} .lv-brands .lv-v6-brand-grid .lv-brand {
     background: #fff;
     min-block-size: clamp(76px, 8vw, 120px);
     overflow: hidden;
   }
-  body.lv-purevea main[data-template='index'] .lv-brands .lv-v6-brand-grid .lv-v6-brand-mark {
+  body.lv-purevea main[data-template='index'] #shopify-section-{{ section.id }} .lv-brands .lv-v6-brand-grid .lv-v6-brand-mark {
     display: grid;
     place-items: center;
     inline-size: 100%;
@@ -64,7 +64,7 @@
     box-shadow: none;
     background: transparent;
   }
-  body.lv-purevea main[data-template='index'] .lv-brands .lv-v6-brand-grid .lv-v6-brand-mark img {
+  body.lv-purevea main[data-template='index'] #shopify-section-{{ section.id }} .lv-brands .lv-v6-brand-grid .lv-v6-brand-mark img {
     display: block;
     inline-size: min(100%, 136px);
     block-size: 38px;
@@ -73,28 +73,28 @@
     border-radius: 0;
     background: transparent;
   }
-  body.lv-purevea main[data-template='index'] .lv-brands .lv-v6-brand-grid .lv-brand.lv-brand--dark-logo {
-    background: #191919;
+  body.lv-purevea main[data-template='index'] #shopify-section-{{ section.id }} .lv-brands .lv-v6-brand-grid .lv-brand.lv-brand--dark-logo {
+    background: #191919 !important;
     color: #fff;
   }
-  body.lv-purevea main[data-template='index'] .lv-brands .lv-v6-brand-grid .lv-brand:focus-visible {
+  body.lv-purevea main[data-template='index'] #shopify-section-{{ section.id }} .lv-brands .lv-v6-brand-grid .lv-brand:focus-visible {
     outline: 2px solid #a50047;
     outline-offset: 2px;
   }
   @media (max-width: 749px) {
-    body.lv-purevea main[data-template='index'] .lv-brands .lv-v6-brand-grid {
+    body.lv-purevea main[data-template='index'] #shopify-section-{{ section.id }} .lv-brands .lv-v6-brand-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    body.lv-purevea main[data-template='index'] .lv-brands .lv-v6-brand-grid .lv-brand {
+    body.lv-purevea main[data-template='index'] #shopify-section-{{ section.id }} .lv-brands .lv-v6-brand-grid .lv-brand {
       min-block-size: 76px;
       padding: 8px;
     }
-    body.lv-purevea main[data-template='index'] .lv-brands .lv-v6-brand-grid .lv-v6-brand-mark img {
+    body.lv-purevea main[data-template='index'] #shopify-section-{{ section.id }} .lv-brands .lv-v6-brand-grid .lv-v6-brand-mark img {
       block-size: 32px;
       max-inline-size: 100%;
     }
   }
-{% endstylesheet %}
+{% endstyle %}
 {% schema %}
 {
   "name":"Lavishta brand rail","tag":"section","max_blocks":24,
