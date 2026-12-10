@@ -69,10 +69,6 @@
         {% if sale_url != blank %}{% render 'lv-side-menu-row', title: offers_label, url: sale_url %}{% endif %}
         {% render 'lv-side-menu-row', title: more_label, panel: 'lv-sm-shop' %}
       </ul>
-      {% if settings.lv_drawer_images != false %}
-        {% capture spotlight %}{% render 'lv-mega-menu-features', menu: menu, limit: 1, with_campaign: true %}{% endcapture %}
-        {% if spotlight != blank %}<div class="lv-sm-spotlight">{{ spotlight }}</div>{% endif %}
-      {% endif %}
     </section>
     <section id="lv-sm-shop" class="lv-sm-panel" data-lv-sm-panel aria-labelledby="lv-sm-shop-title" hidden>
       <h2 id="lv-sm-shop-title" class="visually-hidden" tabindex="-1">{{ 'lavishta.navigation.shop' | t }}</h2>
@@ -95,7 +91,7 @@
         {% render 'lv-side-menu-row', title: concerns_label, panel: 'lv-sm-concerns' %}
       </ul>
       {% if settings.lv_drawer_images != false %}
-        {% capture shop_tiles %}{% render 'lv-mega-menu-features', menu: menu, limit: 2 %}{% endcapture %}
+        {% capture shop_tiles %}{% render 'lv-mega-menu-features', menu: menu, limit: 2, with_campaign: true %}{% endcapture %}
         {% if shop_tiles != blank %}<div class="lv-sm-features">{{ shop_tiles }}</div>{% endif %}
       {% endif %}
       {% if settings.lv_recently_viewed and settings.lv_drawer_recent != false %}
