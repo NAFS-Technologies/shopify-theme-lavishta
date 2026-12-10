@@ -26,7 +26,11 @@ test('PDP prioritizes purchase and retains merchant metadata, reviews and native
  assert.ok(t.order.indexOf('beauty_details') < t.order.indexOf('lv_product_reels'));
  assert.match(reels.blocks[reels.block_order[0]].type,/^shopify:\/\/apps\/vizup-videos\/blocks\/videos-block\//);
  assert.equal(reels.blocks[reels.block_order[0]].settings.videoc_widget_id,'');
- const details=await read('sections/lv-beauty-details.liquid');for(const key of ['skin_types','concerns','key_ingredients','ingredients','how_to_use'])assert.ok(details.includes('beauty.'+key+'.value'));
+ const [details, facts, categoryDetails]=await Promise.all(['sections/lv-beauty-details.liquid','snippets/lv-pdp-decision-specs.liquid','snippets/lv-pdp-category-details.liquid'].map(read));
+ assert.match(details,/render 'lv-pdp-category-details'/);
+ assert.match(facts,/assign fact = beauty\[key\]/);
+ for(const key of ['skin_types','concerns'])assert.ok(facts.includes(key+'|'));
+ for(const key of ['key_ingredients','ingredients','how_to_use'])assert.ok(categoryDetails.includes('beauty.'+key+'.value'));
 });
 test('native catalog remains authoritative and compact BDT formatting is currency-scoped',async()=>{
  const [card,price,money,listing,search]=await Promise.all(['snippets/lv-product-card.liquid','snippets/price.liquid','snippets/lv-money.liquid','templates/collection.json','templates/search.json'].map(read));

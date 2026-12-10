@@ -1,0 +1,47 @@
+{% doc %}
+  Removes repeated brand and product-type labels from a simple imported specification list.
+  @param {product} product - Product with the authoritative brand and type.
+  @param {string} content - Published specification HTML.
+{% enddoc %}
+{% liquid
+  assign start = content | slice: 0, 4
+  assign end = content | slice: -5, 5
+  assign children = content | remove_first: '<ul>' | split: '</ul>' | first | strip
+  assign child_start = children | slice: 0, 4
+  assign simple_list = false
+  if start == '<ul>' and end == '</ul>' and child_start == '<li>'
+    unless children contains '<ul' or children contains '<ol'
+      assign simple_list = true
+    endunless
+  endif
+  assign items = children | prepend: ' ' | split: '<li>'
+  if simple_list
+    for item in items offset: 1
+      assign end = item | strip | slice: -5, 5
+      unless end == '</li>'
+        assign simple_list = false
+        break
+      endunless
+    endfor
+  endif
+%}
+{%- if simple_list -%}
+  {%- assign vendor = product.vendor | downcase | strip -%}
+  {%- assign type = product.type | downcase | strip -%}
+  {%- assign title = product.title | downcase -%}
+  {%- capture items_markup -%}
+    {%- for item in items offset: 1 -%}
+      {%- assign item_text = item | strip_html | downcase | strip -%}
+      {%- assign name = item_text | split: ':' | first | strip -%}
+      {%- assign value = item_text | remove_first: name | remove_first: ':' | strip -%}
+      {%- if name == 'brand' and value != blank and value == vendor -%}{% continue %}{%- endif -%}
+      {%- if name == 'product type' and value != blank -%}
+        {%- if value == type or title contains value -%}{% continue %}{%- endif -%}
+      {%- endif -%}
+      <li>{{ item | strip }}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if items_markup != blank -%}<ul>{{ items_markup }}</ul>{%- endif -%}
+{%- else -%}
+  {{- content -}}
+{%- endif -%}

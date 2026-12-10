@@ -1,0 +1,189 @@
+{% doc %}
+  Groups flat catalog descriptions and structured facts into category-specific product details.
+  @param {product} product - Product to describe.
+  @param {string} category - Product detail category.
+  @param {boolean} show_description - Include published description content.
+  @param {string} [ingredient_note] - Optional note about checking the ingredient label.
+{% enddoc %}
+{% liquid
+  assign beauty = product.metafields.lavishta
+  assign overview = blank
+  assign split_rows = false
+  if show_description
+    assign overview = product.description
+    assign parts = overview | prepend: ' ' | split: '<h3>'
+    if parts.size > 1
+      unless overview contains '<div' or overview contains '<section' or overview contains '<table' or overview contains '<blockquote' or overview contains '<h3 ' or overview contains '<pre'
+        assign split_rows = true
+        for part in parts offset: 1
+          assign heading = part | split: '</h3>' | first
+          assign heading_text = heading | strip_html | strip
+          unless part contains '</h3>' and heading == heading_text and heading_text != blank
+            assign split_rows = false
+            break
+          endunless
+        endfor
+      endunless
+    endif
+  endif
+  assign benefits = ''
+  assign suitability = ''
+  assign shade = ''
+  assign scent = ''
+  assign specs = ''
+  assign use = ''
+  assign ingredients = ''
+  assign care = ''
+  assign extra = ''
+%}
+{% if split_rows %}
+  {% assign overview = parts.first | strip %}
+  {% for part in parts offset: 1 %}
+    {% liquid
+      assign heading = part | split: '</h3>' | first
+      assign opening = heading | append: '</h3>'
+      assign body = part | remove_first: opening | strip
+      assign key = heading | downcase
+      if body == blank
+        continue
+      endif
+      case key
+        when 'benefits', 'key benefits', 'why it stands out'
+          assign benefits = benefits | append: body
+        when 'best for', 'suitable for', 'skin suitability', 'skin type'
+          assign suitability = suitability | append: body
+        when 'shade & finish', 'shade and finish', 'shade options', 'finish', 'finish & coverage'
+          assign shade = shade | append: body
+        when 'scent notes', 'fragrance notes', 'scent family'
+          assign scent = scent | append: body
+        when 'key specs', 'key specifications', 'technical specifications', 'specifications', 'the finer details', 'key details', 'compatibility', 'what’s in the box'
+          capture imported_specs
+            render 'lv-pdp-imported-specs', product: product, content: body
+          endcapture
+          assign specs = specs | append: imported_specs
+        when 'how to use', 'how to apply', 'directions', 'usage'
+          assign use = use | append: body
+        when 'ingredients', 'ingredient list', 'full ingredients'
+          assign ingredients = ingredients | append: body
+        when 'good to know', 'care and safety', 'care & safety', 'precautions', 'care instructions'
+          assign care = care | append: body
+        else
+          capture other
+            echo '<h3>'
+            echo heading | escape_once
+            echo '</h3>'
+            echo body
+          endcapture
+          assign extra = extra | append: other
+      endcase
+    %}
+  {% endfor %}
+{% endif %}
+{% liquid
+  if beauty.scent_notes.value != blank and category == 'fragrance'
+    assign scent = ''
+  endif
+  if beauty.how_to_use.value != blank
+    assign use = beauty.how_to_use | metafield_tag
+  endif
+  if beauty.ingredients.value != blank
+    capture ingredients
+      echo '<p>'
+      echo beauty.ingredients.value | escape | newline_to_br
+      echo '</p>'
+    endcapture
+  elsif ingredients == blank and beauty.key_ingredients.value != blank
+    capture ingredients
+      echo '<p>'
+      echo beauty.key_ingredients.value | join: ', ' | escape
+      echo '</p>'
+    endcapture
+  endif
+  if beauty.benefits.value != blank
+    capture benefits
+      echo '<ul>'
+      for benefit in beauty.benefits.value
+        echo '<li>'
+        echo benefit | escape
+        echo '</li>'
+      endfor
+      echo '</ul>'
+    endcapture
+  endif
+  assign benefits = benefits | append: suitability
+  capture spec_fields
+    render 'lv-pdp-decision-specs', product: product, category: category
+  endcapture
+  if spec_fields != blank
+    assign table = '<dl class="lv-beauty-specs">' | append: spec_fields | append: '</dl>'
+    assign specs = specs | append: table
+  endif
+  assign overview_text = overview | strip_html | strip
+  assign top_summary = beauty.pdp_summary.value | default: beauty.benefits.value.first
+  if top_summary == blank
+    assign top_summary = product.description | split: '<h3>' | first | split: '</p>' | first | strip_html | strip | truncatewords: 22
+  endif
+  assign language = 0
+  if request.locale.iso_code == 'bn'
+    assign language = 1
+  endif
+  assign usage_label = 'How to use|কীভাবে ব্যবহার করবেন'
+  assign care_label = 'Good to know|জেনে রাখুন'
+  assign benefits_label = 'Benefits & suitability|উপকারিতা ও উপযোগিতা'
+  case category
+    when 'makeup'
+      assign order = 'shade,benefits,use,ingredients,specs,care,scent,extra'
+      assign usage_label = 'How to apply|কীভাবে লাগাবেন'
+    when 'fragrance'
+      assign order = 'scent,benefits,use,ingredients,specs,care,shade,extra'
+    when 'tools'
+      assign order = 'specs,use,care,benefits,ingredients,shade,scent,extra'
+      assign care_label = 'Care and safety|যত্ন ও নিরাপত্তা'
+    else
+      assign order = 'benefits,use,ingredients,specs,care,shade,scent,extra'
+  endcase
+  assign order = order | split: ','
+%}
+{% if overview != blank and overview_text != top_summary %}
+  <div class="lv-pdp-detail-overview rte">{{ overview }}</div>
+{% endif %}
+{% for key in order %}
+  {% liquid
+    case key
+      when 'shade'
+        assign content = shade
+        assign names = 'Shade & finish|শেড ও ফিনিশ'
+      when 'benefits'
+        assign content = benefits
+        assign names = benefits_label
+      when 'scent'
+        assign content = scent
+        assign names = 'Scent notes|সুগন্ধের নোট'
+      when 'specs'
+        assign content = specs
+        assign names = 'Specifications|স্পেসিফিকেশন'
+      when 'use'
+        assign content = use
+        assign names = usage_label
+      when 'ingredients'
+        assign content = ingredients
+        assign names = 'Ingredients|উপাদান'
+      when 'care'
+        assign content = care
+        assign names = care_label
+      else
+        assign content = extra
+        assign names = 'More information|আরও তথ্য'
+    endcase
+    assign labels = names | split: '|'
+  %}
+  {% if content != blank %}
+    <details class="lv-detail" data-lv-detail="{{ key }}"{% if category == 'tools' and key == 'specs' %} open{% endif %}>
+      <summary>{{ labels[language] | escape }}<span aria-hidden="true"></span></summary>
+      <div class="lv-detail__content rte">
+        {{ content }}
+        {% if key == 'ingredients' and ingredient_note != blank %}<p class="lv-beauty-details__note">{{ ingredient_note | escape }}</p>{% endif %}
+      </div>
+    </details>
+  {% endif %}
+{% endfor %}

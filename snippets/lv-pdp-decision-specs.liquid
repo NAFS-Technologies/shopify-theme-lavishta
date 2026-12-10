@@ -1,0 +1,75 @@
+{% doc %}
+  Outputs verified facts for the purchase area or complementary specification rows.
+  @param {product} product - The source of the fact values.
+  @param {string} category - The product detail category.
+  @param {boolean} [purchase] - Select facts for comparing products before purchase.
+{% enddoc %}
+{% liquid
+  assign beauty = product.metafields.lavishta
+  assign taxonomy = product.metafields.shopify
+  case category
+    when 'makeup'
+      assign priority = 'finish,coverage,undertone'
+    when 'skincare'
+      assign priority = 'skin_types,concerns,texture,spf,volume'
+    when 'fragrance'
+      assign priority = 'scent_family,scent_notes,concentration'
+    when 'tools'
+      assign priority = 'compatibility,included_parts'
+    when 'hair_body'
+      assign priority = 'hair_types,texture,volume'
+    else
+      assign priority = ''
+  endcase
+  assign priority = priority | split: ','
+  assign fields = 'finish|Finish|ফিনিশ,coverage|Coverage|কভারেজ,undertone|Undertone|আন্ডারটোন,skin_types|Skin type|ত্বকের ধরন,concerns|Skin concerns|ত্বকের সমস্যা,texture|Texture|টেক্সচার,spf|SPF|এসপিএফ,volume|Size|আকার,scent_family|Scent family|সুগন্ধের ধরন,scent_notes|Scent notes|সুগন্ধের নোট,concentration|Concentration|ঘনত্ব,hair_types|Hair type|চুলের ধরন,compatibility|Compatibility|সামঞ্জস্য,included_parts|In the box|বক্সে যা আছে,wattage|Wattage|ওয়াটেজ,voltage|Voltage|ভোল্টেজ,plug_type|Plug type|প্লাগের ধরন,material|Material|উপাদান,routine_step|Routine step|রুটিনের ধাপ,origin|Origin|উৎপত্তি,product-form|Format|ধরন' | split: ','
+  assign option_names = product.options | join: '|' | downcase | prepend: '|' | append: '|'
+  assign title = product.title | downcase | remove: ' '
+  assign volume = beauty.volume.value | downcase | remove: ' '
+  assign volume_in_title = false
+  if volume != blank and title contains volume
+    assign volume_in_title = true
+  endif
+%}
+{%- for field in fields -%}
+  {%- assign spec = field | split: '|' -%}
+  {%- assign key = spec[0] -%}
+  {%- if category == 'gift' -%}{% break %}{%- endif -%}
+  {%- if purchase -%}
+    {%- unless priority contains key -%}{% continue %}{%- endunless -%}
+  {%- elsif priority contains key -%}
+    {%- continue -%}
+  {%- endif -%}
+  {%- if key == 'volume' -%}
+    {%- if option_names contains '|size|' or volume_in_title -%}{% continue %}{%- endif -%}
+  {%- endif -%}
+  {%- assign fact = beauty[key] -%}
+  {%- capture value -%}
+    {%- if fact.value != blank -%}
+      {%- if fact.type == 'list.single_line_text_field' -%}
+        {{- fact.value | join: ', ' | escape -}}
+      {%- else -%}
+        {{- fact.value | escape -}}
+      {%- endif -%}
+    {%- else -%}
+      {%- assign standard_field = blank -%}
+      {%- case key -%}
+        {%- when 'skin_types' -%}{%- assign standard_field = taxonomy['suitable-for-skin-type'] -%}
+        {%- when 'material' -%}{%- assign standard_field = taxonomy.material -%}
+        {%- when 'product-form' -%}{%- assign standard_field = taxonomy['product-form'] -%}
+      {%- endcase -%}
+      {%- assign separated = false -%}
+      {%- for entry in standard_field.value -%}
+        {%- assign label = entry.label.value -%}
+        {%- if label != blank -%}
+          {%- if separated -%}{{ ', ' }}{%- endif -%}
+          {{- label | escape -}}
+          {%- assign separated = true -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- if value != blank -%}
+    <div><dt>{% if request.locale.iso_code == 'bn' %}{{ spec[2] }}{% else %}{{ spec[1] }}{% endif %}</dt><dd>{{ value }}</dd></div>
+  {%- endif -%}
+{%- endfor -%}

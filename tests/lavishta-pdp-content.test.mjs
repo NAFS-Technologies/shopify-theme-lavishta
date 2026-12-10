@@ -45,8 +45,8 @@ const render = async (path, context) => liquid.parseAndRender(clean(await readFi
 test('the catalog default uses the pilot purchase order and a single native product form', async () => {
   const { sections, order } = parse(await readFile(new URL('templates/product.json', root), 'utf8'));
   const purchase = sections.main.blocks['product-details'];
-  assert.deepEqual(purchase.block_order.slice(0, 5), [
-    'price_tVjtKg', 'variant_picker_R3rGDr', 'lv_product_inventory', 'lv_pdp_policies', 'buy_buttons_eYQEYi',
+  assert.deepEqual(purchase.block_order.slice(0, 6), [
+    'price_tVjtKg', 'variant_picker_R3rGDr', 'lv_category_facts', 'lv_product_inventory', 'lv_pdp_policies', 'buy_buttons_eYQEYi',
   ]);
   assert.equal(Object.values(purchase.blocks).filter((item) => item.type === 'buy-buttons').length, 1);
   assert.equal(sections.beauty_details.settings.show_product_information, true);
@@ -60,26 +60,41 @@ test('the catalog default uses the pilot purchase order and a single native prod
   assert.equal(giftPurchase.value.type, 'variant-picker');
 });
 
-test('catalog disclosures preserve product content and use populated category facts', async () => {
+test('category details merge tool specifications and preserve published guidance', async () => {
   const item = {
-    ...product({ scent_family: field('Gourmand') }),
-    type: 'Perfume',
-    description: '<p>Travel spray.</p><h3>Scent notes</h3><p>Vanilla &amp; amber.</p><h3>How to Use</h3><p>See the <a href="/pages/directions">directions</a>.</p>',
+    ...product(),
+    title: 'Remington On The Go Travel Hair Dryer D1500',
+    vendor: 'Remington',
+    type: 'Hair Dryer',
+    category: { id: 'hb-3-10-12-6', ancestors: [{ id: 'hb-3-10' }, { id: 'hb-3-10-12' }] },
+    description: '<p>Travel dryer.</p><h3>How to Use</h3><p>Use the <a href="/pages/directions">directions</a>.</p><h3>Key Specs</h3><ul><li>Brand: Remington</li><li>Product type: Travel hair dryer</li><li>Model: D1500</li></ul><h3>The finer details</h3><ul><li>SKU: L04038</li></ul><h3>Good to Know</h3><p>Let it cool before packing.</p>',
   };
-  const path = 'snippets/lv-product-detail-rows.liquid';
-  const options = { detail_id: 'catalog', show_description: true, split_description: true };
-  const html = await render(path, { ...options, product: item });
-  assert.match(html, /<summary>Scent notes</);
-  assert.match(html, /<summary>How to Use</);
-  assert.match(html, /Vanilla &amp; amber/);
+  const html = await render('sections/lv-beauty-details.liquid', {
+    product: item,
+    section: section({ heading: 'Product details', show_product_information: true, show_description: true, split_description: true }),
+  });
+  assert.match(html, /data-lv-detail-category="tools"/);
+  assert.deepEqual([...html.matchAll(/data-lv-detail="([^"]+)"/g)].map(m => m[1]), ['specs', 'use', 'care']);
+  assert.match(html, /data-lv-detail="specs" open/);
+  assert.match(html, /Model: D1500/);
+  assert.match(html, /SKU: L04038/);
   assert.match(html, /href="\/pages\/directions"/);
-  assert.match(html, /<dt>Scent family<\/dt>[\s\S]*Gourmand/);
-  assert.doesNotMatch(html, /Coverage|Skin type|<dt>Material<\/dt>/);
+  assert.doesNotMatch(html, /Brand: Remington|Product type: Travel hair dryer|The finer details/);
+});
 
-  const wrapped = '<div><h3>Directions</h3><p>Rinse thoroughly.</p></div>';
-  const preserved = await render(path, { ...options, product: { ...item, description: wrapped } });
-  assert.ok(preserved.includes(wrapped));
-  assert.doesNotMatch(preserved, /<summary>Directions</);
+test('category buying facts use structured values and keep extra details on the page', async () => {
+  const item = {
+    ...product({ scent_family: field('Gourmand'), scent_notes: { value: ['Vanilla', 'Amber'], type: 'list.single_line_text_field' } }),
+    type: 'Body Mist',
+    description: '<div><h3>Directions</h3><p>Follow the label.</p></div>',
+  };
+  const buying = await render('snippets/lv-pdp-decision-specs.liquid', { product: item, category: 'fragrance', purchase: true });
+  assert.match(buying, /Gourmand/);
+  assert.match(buying, /Vanilla, Amber/);
+  assert.doesNotMatch(buying, /Coverage|Skin type|Material/);
+  const details = await render('snippets/lv-pdp-category-details.liquid', { product: item, category: 'fragrance', show_description: true });
+  assert.ok(details.includes(item.description));
+  assert.doesNotMatch(details, /Gourmand|Vanilla|<summary>Directions</);
 });
 
 test('product information tabs link to exactly the populated, product-scoped panels', async () => {

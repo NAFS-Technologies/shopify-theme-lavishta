@@ -1,0 +1,34 @@
+{%- doc -%}
+  Resolves a product's display category from Shopify taxonomy and known product types.
+  @param {product} product - Product used by the PDP.
+{%- enddoc -%}
+{%- liquid
+  assign category_path = product.category.ancestors | map: 'id' | join: '|'
+  assign category_path = category_path | append: '|' | append: product.category.id | prepend: '|' | append: '|' | remove: 'gid://shopify/TaxonomyCategory/'
+  assign product_type = product.type | downcase | strip
+  assign fallback = 'other'
+  if product.gift_card?
+    assign fallback = 'gift'
+  elsif category_path contains '|hb-3-10-12|'
+    assign fallback = 'tools'
+  elsif category_path contains '|hb-3-2-8|'
+    assign fallback = 'fragrance'
+  elsif category_path contains '|hb-3-2-6|'
+    assign fallback = 'makeup'
+  elsif category_path contains '|hb-3-2-9|'
+    assign fallback = 'skincare'
+  elsif category_path contains '|hb-3-10|'
+    assign fallback = 'hair_body'
+  elsif product_type contains 'hair dryer' or product_type contains 'straightener' or product_type contains 'curling' or product_type contains 'makeup brush' or product_type contains 'beauty tool' or product_type contains 'makeup sponge'
+    assign fallback = 'tools'
+  elsif product_type contains 'perfume' or product_type contains 'fragrance' or product_type contains 'body mist' or product_type contains 'cologne'
+    assign fallback = 'fragrance'
+  elsif product_type contains 'lipstick' or product_type contains 'lip gloss' or product_type contains 'foundation' or product_type contains 'concealer' or product_type contains 'mascara' or product_type contains 'blush'
+    assign fallback = 'makeup'
+  elsif product_type contains 'shampoo' or product_type contains 'conditioner' or product_type contains 'body wash' or product_type contains 'body lotion'
+    assign fallback = 'hair_body'
+  elsif product_type contains 'face serum' or product_type contains 'sunscreen' or product_type contains 'cleanser' or product_type contains 'moisturizer' or product_type contains 'toner'
+    assign fallback = 'skincare'
+  endif
+  echo fallback
+-%}

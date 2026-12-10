@@ -1,0 +1,16 @@
+{% liquid
+  assign product_resource = closest.product
+  capture category
+    render 'lv-pdp-category', product: product_resource
+  endcapture
+  capture facts
+    render 'lv-pdp-decision-specs', product: product_resource, category: category, purchase: true
+  endcapture
+  assign facts = facts | strip
+%}
+{% if facts != blank %}
+  <dl class="lv-pdp-decision-facts" {{ block.shopify_attributes }}>{{ facts }}</dl>
+{% endif %}
+{% schema %}
+{"name":"Product buying facts","tag":null,"settings":[],"presets":[{"name":"Product buying facts"}]}
+{% endschema %}

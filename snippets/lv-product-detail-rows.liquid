@@ -7,7 +7,6 @@
   @param {string} [ingredient_note] - Optional ingredient list note.
   @param {boolean} [purchase_rail] - Start with the overview closed and label it for the product rail.
   @param {boolean} [hide_benefits] - Omit the benefits disclosure when displayed separately.
-  @param {boolean} [split_description] - Show imported description headings and category specifications.
 {% enddoc %}
 {% liquid
   assign beauty = product.metafields.lavishta
@@ -24,13 +23,10 @@
   endif
 %}
 {% if show_description and product.description != blank %}
-  {% render 'lv-pdp-description-rows',
-    description: product.description,
-    detail_id: detail_id,
-    overview_label: overview_label,
-    purchase_rail: purchase_rail,
-    split_description: split_description
-  %}
+  <details class="lv-detail lv-editorial-product-story__lead" id="LvAbout-{{ detail_id }}"{% unless purchase_rail %} open{% endunless %}>
+    <summary>{{ overview_label }}<span aria-hidden="true">+</span></summary>
+    <div class="lv-detail__content rte">{{ product.description }}</div>
+  </details>
 {% endif %}
 {% if beauty.how_to_use.value != blank %}
   <details class="lv-detail" id="LvUse-{{ detail_id }}">
@@ -54,14 +50,11 @@
     <div class="lv-detail__content"><ul>{% for benefit in beauty.benefits.value %}<li>{{ benefit | escape }}</li>{% endfor %}</ul></div>
   </details>
 {% endif %}
-{% capture catalog_specs %}{% if split_description %}{% render 'lv-pdp-catalog-specs', product: product %}{% endif %}{% endcapture %}
-{% assign catalog_specs = catalog_specs | strip %}
-{% if catalog_specs != blank or beauty.skin_types.value != blank or beauty.concerns.value != blank or beauty.routine_step.value != blank or beauty.texture.value != blank or beauty.origin.value != blank or beauty.volume.value != blank %}
+{% if beauty.skin_types.value != blank or beauty.concerns.value != blank or beauty.routine_step.value != blank or beauty.texture.value != blank or beauty.origin.value != blank or beauty.volume.value != blank %}
   <details class="lv-detail" id="LvSpecs-{{ detail_id }}">
     <summary>{{ 'lavishta.shopping.details' | t }}<span aria-hidden="true">+</span></summary>
     <div class="lv-detail__content">
       <dl class="lv-beauty-specs">
-        {{ catalog_specs }}
         {% if beauty.skin_types.value != blank %}<div><dt>{{ 'lavishta.shopping.skin_type' | t }}</dt><dd>{{ beauty.skin_types.value | join: ', ' | escape }}</dd></div>{% endif %}
         {% if beauty.concerns.value != blank %}<div><dt>{{ 'lavishta.shopping.concern' | t }}</dt><dd>{{ beauty.concerns.value | join: ', ' | escape }}</dd></div>{% endif %}
         {% if beauty.routine_step.value != blank %}<div><dt>{{ 'lavishta.shopping.routine_step' | t }}</dt><dd>{{ beauty.routine_step.value | escape }}</dd></div>{% endif %}

@@ -16,29 +16,30 @@
     endif
   endfor
   if section.settings.show_product_information
-    if section.settings.show_description and product.description != blank
-      assign has_details = true
-    elsif split_description
-      capture catalog_specs
-        render 'lv-pdp-catalog-specs', product: product
-      endcapture
-      assign catalog_specs = catalog_specs | strip
-      if catalog_specs != blank
-        assign has_details = true
+    capture detail_content
+      if split_description
+        capture category
+          render 'lv-pdp-category', product: product
+        endcapture
+        render 'lv-pdp-category-details', product: product, category: category, show_description: section.settings.show_description, ingredient_note: section.settings.ingredient_note
+      else
+        render 'lv-product-detail-rows', product: product, detail_id: section.id, show_description: section.settings.show_description, ingredient_note: section.settings.ingredient_note
       endif
-    endif
-    if beauty.skin_types.value != blank or beauty.concerns.value != blank or beauty.key_ingredients.value != blank or beauty.benefits.value != blank or beauty.how_to_use.value != blank or beauty.ingredients.value != blank or beauty.routine_step.value != blank or beauty.origin.value != blank or beauty.texture.value != blank or beauty.volume.value != blank
+    endcapture
+    assign detail_content = detail_content | strip
+    if detail_content != blank
       assign has_details = true
     endif
   endif
   assign related_products = beauty.related_products.value | reject: 'id', product.id
 %}
 {% if has_details %}
-  <section class="lv-section lv-beauty-details lv-page-product-story" aria-labelledby="BeautyDetails-{{ section.id }}">
+  <section class="lv-section lv-beauty-details lv-page-product-story{% if split_description %} lv-pdp-compact-details{% endif %}"{% if split_description %} data-lv-detail-category="{{ category }}"{% endif %} aria-labelledby="BeautyDetails-{{ section.id }}">
     <div class="lv-container lv-beauty-details__layout">
       <div class="lv-beauty-details__intro lv-page-product-story-nav">
         <h2 class="lv-heading" id="BeautyDetails-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
-        {% if product.vendor != blank %}<a href="{{ product.vendor | url_for_vendor | escape }}" class="lv-page-brand-link">{{ product.vendor | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
+        {% if product.vendor != blank %}<a href="{{ product.vendor | url_for_vendor | escape }}" class="lv-page-brand-link">{% if split_description and request.locale.iso_code != 'bn' %}Shop {% endif %}{{ product.vendor | escape }}{% if split_description and request.locale.iso_code == 'bn' %} দেখুন{% endif %}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
+        {% unless split_description %}
         {% capture story_links %}
           {% if beauty.how_to_use.value != blank %}<a href="#LvUse-{{ section.id }}" data-lv-disclosure-jump>{{ 'lavishta.shopping.how_to_use' | t }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
           {% if beauty.ingredients.value != blank or beauty.key_ingredients.value != blank %}<a href="#LvIngredients-{{ section.id }}" data-lv-disclosure-jump>{{ 'lavishta.shopping.ingredients' | t }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
@@ -48,20 +49,15 @@
         {% if section.settings.show_product_information and story_links != blank %}
           <nav aria-label="{{ section.settings.heading | escape }}" class="lv-editorial-product-story__links">{{ story_links }}</nav>
         {% endif %}
+        {% endunless %}
       </div>
       <div class="lv-beauty-details__accordions">
-        {% if section.settings.show_product_information %}
-          {% render 'lv-product-detail-rows',
-            product: product,
-            detail_id: section.id,
-            show_description: section.settings.show_description,
-            ingredient_note: section.settings.ingredient_note,
-            split_description: split_description
-          %}
-        {% endif %}
+        {{ detail_content }}
         {% for block in section.blocks %}
           {% assign detail_product = block.settings.pilot_product %}
           {% if detail_product != blank and detail_product.id != product.id %}{% continue %}{% endif %}
+          {% assign heading = block.settings.heading | downcase | strip %}
+          {% if split_description and category == 'fragrance' and heading == 'scent notes' and beauty.scent_notes.value != blank %}{% continue %}{% endif %}
           {% case block.type %}
             {% when 'detail' %}
               {% if block.settings.content != blank %}
