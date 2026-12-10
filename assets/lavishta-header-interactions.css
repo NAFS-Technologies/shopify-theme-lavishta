@@ -1131,7 +1131,7 @@ html:not(.lv-js) .lv-theme header-actions .lv-header-cart-drawer-trigger {
 }
 
 /* Mobile editorial header: a shared center line and full touch targets. */
-@media (max-width: 991px), (hover: none) {
+@media (max-width: 991px), (hover: none), (pointer: coarse) {
   body.lv-purevea #header-component[data-lv-navigation] .header__row--top > .header__columns {
     grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
     min-height: 64px;
@@ -1255,4 +1255,25 @@ body.lv-purevea #header-component[data-lv-navigation] .menu-list--mobile [data-l
 @media (forced-colors: active) {
   body.lv-purevea #header-component[data-lv-navigation] .menu-list--mobile [data-lv-cloud] { mask-image: none; scrollbar-width: auto; }
   body.lv-purevea #header-component[data-lv-navigation] .menu-list--mobile .menu-list__item[aria-current='page'] { text-decoration: underline; }
+}
+
+@media (max-width: 991px), (hover: none), (pointer: coarse) {
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav {
+    --lv-cloud-width: 26px;
+  }
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav[data-lv-cloud='start'] {
+    mask-image: linear-gradient(var(--lv-cloud-direction, to right), transparent, #000 var(--lv-cloud-width));
+  }
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav[data-lv-cloud='end'] {
+    mask-image: linear-gradient(var(--lv-cloud-direction, to right), #000 calc(100% - var(--lv-cloud-width)), transparent);
+  }
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav[data-lv-cloud='both'] {
+    mask-image: linear-gradient(var(--lv-cloud-direction, to right), transparent, #000 var(--lv-cloud-width), #000 calc(100% - var(--lv-cloud-width)), transparent);
+  }
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav:focus-within {
+    mask-image: none;
+  }
+}
+@media (min-width: 992px) and (hover: hover) and (pointer: fine), (forced-colors: active) {
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav { mask-image: none; }
 }

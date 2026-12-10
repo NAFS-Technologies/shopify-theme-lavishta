@@ -5,13 +5,14 @@ export function cloudEdges({max,scrollLeft,clientWidth}) {
   const pos=Math.min(max,Math.abs(scrollLeft));
   return pos<2?'end':max-pos<2?'start':'both';
 }
-const headerSelector='#header-component[data-lv-navigation] .menu-list--mobile .menu-list__scroll-container';
+const headerSelector='#header-component[data-lv-navigation] :is(.menu-list--mobile .menu-list__scroll-container,.lv-department-nav)';
 const roots=typeof document!=='undefined'?[document.querySelector('main'),document.querySelector('#header-group')].filter(Boolean):[];
 if(roots.length){
   const railSelector=selector+','+headerSelector;
+  const compactHeader=matchMedia('(max-width: 991px), (hover: none), (pointer: coarse)');
   const rails=new Map();
   const update=(rail,geometry={clientWidth:rail.clientWidth,max:rail.scrollWidth-rail.clientWidth,scrollLeft:rail.scrollLeft})=>{
-    const next=cloudEdges(geometry);
+    const next=rail.matches('.lv-department-nav')&&!compactHeader.matches?'':cloudEdges(geometry);
     if(next){if(rail.dataset.lvCloud!==next)rail.dataset.lvCloud=next}
     else delete rail.dataset.lvCloud;
   };
@@ -24,6 +25,7 @@ if(roots.length){
     }
   });
   refresh();
+  compactHeader.addEventListener('change',refresh);
   const observer=new MutationObserver(records=>{
     if(records.some(r=>r.target.closest?.(railSelector)||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches(railSelector)||n.querySelector(railSelector)))))refresh();
   });

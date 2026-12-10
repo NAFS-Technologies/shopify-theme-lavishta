@@ -63,6 +63,7 @@ class HeaderComponent extends Component {
   #lvReveal = 1;
   #lvMotionTime = 0;
   #lvReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  #lvCompactMenu = window.matchMedia('(max-width: 991px), (hover: none), (pointer: coarse)');
 
   /**
    * A timeout to allow for hiding animation, when sticky behavior is 'scroll-up'
@@ -273,7 +274,7 @@ class HeaderComponent extends Component {
     }
     this.style.setProperty('--lv-nav-expanded-height', `${this.#lvNav.offsetHeight}px`);
     if (!this.hasAttribute('transparent')) {
-      const expandedHeight = this.offsetHeight + 12 * this.#lvDensity +
+      const expandedHeight = this.offsetHeight + (this.#lvCompactMenu.matches ? 0 : 12) * this.#lvDensity +
         this.#lvNav.offsetHeight * (1 - this.#lvReveal);
       section.style.setProperty('--lv-expanded-header-height', `${Math.ceil(expandedHeight)}px`);
     }
@@ -398,7 +399,7 @@ onDocumentLoaded(() => {
   const headerGroup = document.querySelector('#header-group');
 
   // Restore only a fresh back/forward document; native bfcache preserves the rail.
-  const mobileRail = () => headerGroup?.querySelector('[data-lv-navigation] .menu-list--mobile .menu-list__scroll-container');
+  const mobileRail = () => [...(headerGroup?.querySelectorAll('[data-lv-navigation] :is(.lv-department-nav, .menu-list--mobile .menu-list__scroll-container)') || [])].find(rail => rail.clientWidth && rail.scrollWidth > rail.clientWidth);
   const historyKey = 'lv-header-scroll:' + location.pathname + location.search;
   if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
     const rail = mobileRail();
