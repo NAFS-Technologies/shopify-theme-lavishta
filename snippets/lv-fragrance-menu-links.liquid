@@ -1,0 +1,27 @@
+{% doc %}
+  Renders Fragrance shopping shortcuts for the mega menu and side drawer.
+  @param {collection} fragrance_collection - Fragrance collection
+  @param {boolean} [drawer] - Render drawer navigation rows
+{% enddoc %}
+{% liquid
+  assign body_mists = collections['body-mist-accessories']
+  assign mists_current = false
+  if collection.handle == body_mists.handle
+    assign mists_current = true
+  endif
+  assign new_label = 'lavishta.navigation.new' | t
+  assign bestsellers_label = 'lavishta.navigation.bestsellers' | t
+  assign new_url = fragrance_collection.url | append: '?sort_by=created-descending'
+  assign bestsellers_url = fragrance_collection.url | append: '?sort_by=best-selling'
+%}
+{% if drawer %}
+  {% if body_mists.url != blank %}{% render 'lv-side-menu-row', title: body_mists.title, url: body_mists.url, current: mists_current %}{% endif %}
+  {% render 'lv-side-menu-row', title: new_label, url: new_url %}
+  {% render 'lv-side-menu-row', title: bestsellers_label, url: bestsellers_url %}
+{% else %}
+  {% if body_mists.url != blank %}
+    <li><a href="{{ body_mists.url | escape }}"{% if mists_current %} aria-current="page"{% endif %}>{{ body_mists.title | escape }}</a></li>
+  {% endif %}
+  <li><a href="{{ new_url | escape }}">{{ new_label | escape }}</a></li>
+  <li><a href="{{ bestsellers_url | escape }}">{{ bestsellers_label | escape }}</a></li>
+{% endif %}

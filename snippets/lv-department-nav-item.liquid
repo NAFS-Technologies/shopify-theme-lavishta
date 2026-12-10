@@ -12,7 +12,6 @@
     assign has_submenu = true
     assign fragrance_shortcuts = true
     assign category_label = 'lavishta.navigation.discover' | t
-    assign body_mists = collections['body-mist-accessories']
   endif
 %}
 <li>
@@ -64,11 +63,7 @@
                 {% render 'lv-mega-menu-item', link: link, category_preview: true %}
               {% endfor %}
               {% if fragrance_shortcuts %}
-                {% if body_mists.url != blank %}
-                  <li><a href="{{ body_mists.url | escape }}"{% if collection.handle == body_mists.handle %} aria-current="page"{% endif %}>{{ body_mists.title | escape }}</a></li>
-                {% endif %}
-                <li><a href="{{ department.object.url | escape }}?sort_by=created-descending">{{ 'lavishta.navigation.new' | t }}</a></li>
-                <li><a href="{{ department.object.url | escape }}?sort_by=best-selling">{{ 'lavishta.navigation.bestsellers' | t }}</a></li>
+                {% render 'lv-fragrance-menu-links', fragrance_collection: department.object %}
               {% endif %}
             </ul>
             {% if skincare and ingredient_url != blank or skincare and routine_url != blank %}
