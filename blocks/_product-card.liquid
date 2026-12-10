@@ -12,10 +12,10 @@
 {% endcapture %}
 
 {% if lv_card_index != blank and lv_card_index <= 4 %}
-  {% assign children = children | replace_first: 'data-lv-result-primary loading="lazy"', 'data-lv-result-primary loading="eager"' %}
+  {% assign children = children | replace_first: 'data-lv-result-primary loading="lazy"', 'data-lv-result-primary loading="eager"' | replace_first: 'sizes="auto, ', 'sizes="' %}
 {% endif %}
 {% if lv_card_index == 1 %}
-  {% assign children = children | replace_first: 'data-lv-result-priority fetchpriority="auto"', 'fetchpriority="high"' %}
+  {% assign children = children | replace_first: 'data-lv-result-priority fetchpriority="auto"', 'fetchpriority="high"' | replace_first: 'decoding="async"', 'decoding="auto"' %}
 {% endif %}
 
 {% render 'product-card',

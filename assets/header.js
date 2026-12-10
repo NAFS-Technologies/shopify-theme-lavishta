@@ -86,7 +86,8 @@ class HeaderComponent extends Component {
     // The initial height is calculated using the .offsetHeight property, which returns an integer.
     // We round to the nearest integer to avoid unnecessaary reflows.
     const roundedHeaderHeight = Math.round(entry.borderBoxSize[0].blockSize);
-    document.body.style.setProperty('--header-height', `${roundedHeaderHeight}px`);
+    const height = `${roundedHeaderHeight}px`;
+    if (document.body.style.getPropertyValue('--header-height') !== height) document.body.style.setProperty('--header-height', height);
 
     // Check if the menu drawer should be hidden in favor of the header menu
     if (this.#menuDrawerHiddenWidth && window.innerWidth > this.#menuDrawerHiddenWidth) {
@@ -271,11 +272,17 @@ class HeaderComponent extends Component {
     for (let preceding = section.previousElementSibling; preceding; preceding = preceding.previousElementSibling) {
       this.#lvHeaderLead += preceding.offsetHeight;
     }
-    this.style.setProperty('--lv-nav-expanded-height', `${this.#lvNav.offsetHeight}px`);
-    if (!this.hasAttribute('transparent')) {
-      const expandedHeight = this.offsetHeight + 12 * this.#lvDensity +
-        this.#lvNav.offsetHeight * (1 - this.#lvReveal);
-      section.style.setProperty('--lv-expanded-header-height', `${Math.ceil(expandedHeight)}px`);
+    // Read measurements together, before updating either custom property.
+    const navHeight = this.#lvNav.offsetHeight;
+    const expandedHeight = this.hasAttribute('transparent') ? null :
+      this.offsetHeight + 12 * this.#lvDensity + navHeight * (1 - this.#lvReveal);
+    const navSize = `${navHeight}px`;
+    if (this.style.getPropertyValue('--lv-nav-expanded-height') !== navSize)
+      this.style.setProperty('--lv-nav-expanded-height', navSize);
+    if (expandedHeight !== null) {
+      const expandedSize = `${Math.ceil(expandedHeight)}px`;
+      if (section.style.getPropertyValue('--lv-expanded-header-height') !== expandedSize)
+        section.style.setProperty('--lv-expanded-header-height', expandedSize);
     }
     this.#handleWindowScroll();
   }
@@ -302,8 +309,9 @@ class HeaderComponent extends Component {
       : current + (target - current) * blend;
     this.#lvDensity = approach(this.#lvDensity, next.density);
     this.#lvReveal = approach(this.#lvReveal, next.reveal);
-    this.style.setProperty('--lv-header-density', this.#lvDensity.toFixed(4));
-    this.style.setProperty('--lv-nav-reveal', this.#lvReveal.toFixed(4));
+    const density = this.#lvDensity.toFixed(4), reveal = this.#lvReveal.toFixed(4);
+    if (this.style.getPropertyValue('--lv-header-density') !== density) this.style.setProperty('--lv-header-density', density);
+    if (this.style.getPropertyValue('--lv-nav-reveal') !== reveal) this.style.setProperty('--lv-nav-reveal', reveal);
     this.#lvNav.inert = this.#lvReveal < 1;
     this.#lvNav.toggleAttribute('data-lv-nav-folding', this.#lvNav.inert);
 
