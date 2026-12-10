@@ -45,7 +45,6 @@
           {%- endif -%}
         </a>
         {% if product.featured_image %}{% render 'lv-card-sale-ribbon', product: product %}{% endif %}
-        {% render 'lv-card-badge', product: product, kind: 'sold_out', class_name: 'lv-card__badge', sold_class: 'lv-card__badge--unavailable' %}
         {% if settings.lv_quick_view and product.available %}
           <a class="lv-pv-card-preview" data-lv-quick-view="{{ product.handle | escape }}" href="{{ product.url }}" aria-haspopup="dialog" aria-label="{{ 'lavishta.shopping.quick_view_product' | t: title: product.title | escape_once }}">
             {% render 'lv-icon', name: 'eye' %}
@@ -78,27 +77,27 @@
         <small class="lv-card__unit-price">{% render 'lv-money', amount: chosen_variant.unit_price %} / {% if chosen_variant.unit_price_measurement.reference_value != 1 %}{{ chosen_variant.unit_price_measurement.reference_value }}{% endif %}{{ chosen_variant.unit_price_measurement.reference_unit }}</small>
       {%- endif -%}
       {% render 'lv-product-promo-label', product: product %}
-      {% if product.available %}
-        <div class="lv-retail-card-action">
-          {%- if direct_add -%}
-            {% form 'product', product, id: card_form_id, data-lv-product-form: '', class: 'lv-card__form' %}
-              <input type="hidden" name="id" value="{{ chosen_variant.id }}">
-              <input type="hidden" name="quantity" value="{{ chosen_variant.quantity_rule.min | default: 1 }}">
-              <button type="submit" name="add" class="lv-card__add" aria-label="{{ 'lavishta.shopping.add_to_bag' | t | escape }}: {{ product.title | escape }}">
-                <span class="svg-wrapper" aria-hidden="true">{{ 'icon-add-to-cart.svg' | inline_asset_content }}</span>
-                <span class="lv-card-action-label" aria-hidden="true">{{ 'lavishta.shopping.add_to_bag' | t }}</span>
-              </button>
-              <p data-lv-form-error class="lv-card__error" role="alert" hidden></p>
-            {% endform %}
-          {%- else -%}
-            {% assign action_label = 'lavishta.shopping.choose_options' | t %}
-            <a class="lv-card__add" href="{{ product.url }}" {% if settings.lv_quick_view %}data-lv-quick-view="{{ product.handle | escape }}" aria-haspopup="dialog"{% endif %} aria-label="{{ action_label | escape }}: {{ product.title | escape }}">
+      <div class="lv-retail-card-action">
+        {%- if product.available == false -%}
+          <button type="button" class="lv-card__add" disabled>{{ 'lavishta.shopping.sold_out' | t }}</button>
+        {%- elsif direct_add -%}
+          {% form 'product', product, id: card_form_id, data-lv-product-form: '', class: 'lv-card__form' %}
+            <input type="hidden" name="id" value="{{ chosen_variant.id }}">
+            <input type="hidden" name="quantity" value="{{ chosen_variant.quantity_rule.min | default: 1 }}">
+            <button type="submit" name="add" class="lv-card__add" aria-label="{{ 'lavishta.shopping.add_to_bag' | t | escape }}: {{ product.title | escape }}">
               <span class="svg-wrapper" aria-hidden="true">{{ 'icon-add-to-cart.svg' | inline_asset_content }}</span>
-              <span class="lv-card-action-label" aria-hidden="true">{{ action_label | escape }}</span>
-            </a>
-          {%- endif -%}
-        </div>
-      {% endif %}
+              <span class="lv-card-action-label" aria-hidden="true">{{ 'lavishta.shopping.add_to_bag' | t }}</span>
+            </button>
+            <p data-lv-form-error class="lv-card__error" role="alert" hidden></p>
+          {% endform %}
+        {%- else -%}
+          {% assign action_label = 'lavishta.shopping.choose_options' | t %}
+          <a class="lv-card__add" href="{{ product.url }}" {% if settings.lv_quick_view %}data-lv-quick-view="{{ product.handle | escape }}" aria-haspopup="dialog"{% endif %} aria-label="{{ action_label | escape }}: {{ product.title | escape }}">
+            <span class="svg-wrapper" aria-hidden="true">{{ 'icon-add-to-cart.svg' | inline_asset_content }}</span>
+            <span class="lv-card-action-label" aria-hidden="true">{{ action_label | escape }}</span>
+          </a>
+        {%- endif -%}
+      </div>
     </div>
   </article>
 {%- endif -%}

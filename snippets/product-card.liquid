@@ -137,9 +137,11 @@
           <p class="lv-native-list-description">{{ description_excerpt | escape_once }}</p>
         {% endif %}
       {% endif %}
-      {% if product.available and settings.quick_add %}
+      {% if product.available == false %}
+        <button type="button" class="lv-card__add lv-v6-native-action" disabled>{{ 'lavishta.shopping.sold_out' | t }}</button>
+      {% elsif settings.quick_add %}
         <div class="lv-card-native-cta lv-v6-native-action" data-mobile-enabled="{{ settings.mobile_quick_add }}">{% render 'quick-add', product: product, section_id: section.id, block: block, lv_card: true %}</div>
-      {% elsif product.available and settings.lv_quick_view %}
+      {% elsif settings.lv_quick_view %}
         <a class="lv-card__add lv-native-preview lv-v6-native-action" data-lv-quick-view="{{ product.handle | escape }}" href="{{ product.url }}" aria-haspopup="dialog" aria-label="{{ 'lavishta.shopping.choose_options' | t }}: {{ product.title | escape }}">
           <span class="svg-wrapper" aria-hidden="true">{{ 'icon-add-to-cart.svg' | inline_asset_content }}</span>
           <span class="lv-card-action-label" aria-hidden="true">{{ 'lavishta.shopping.choose_options' | t }}</span>

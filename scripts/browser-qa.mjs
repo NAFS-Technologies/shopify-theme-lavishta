@@ -399,6 +399,19 @@ try{
    assert.match(await action.evaluate(el => getComputedStyle(el).fontFamily), /^"?Instrument Sans/);
   }
  });
+ await interaction('Sold-out cards retain the purchase button slot', async () => {
+  for (const width of [320, 390, 1440]) {
+   await open('collection', width);
+   const card = page.locator('.lv-retail-card.lv-card--sold-out').first();
+   const action = card.getByRole('button', { name: /^Sold out$/i });
+   const button = await action.boundingBox();
+   const price = await card.locator('.lv-card__price').boundingBox();
+   assert.ok(await action.isDisabled());
+   assert.ok(button && price && button.height >= 44);
+   assert.ok(Math.abs(button.width - price.width) <= 1 && button.y >= price.y + price.height);
+   assert.equal(await card.locator('.lv-card__badge, form, [data-lv-quick-view]').count(), 0);
+  }
+ });
  await interaction('Inactive homepage tabs materialize their real cards on activation',async()=>{
   await open('index',390);
   const pending=page.locator('[data-lv-tab-panel][hidden]').filter({has:page.locator('template[data-lv-tab-template]')}).first();
