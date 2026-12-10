@@ -10,6 +10,11 @@
   assign words = full_text | split: ' '
   assign excerpt = words | slice: 0, word_limit | join: ' '
   assign remainder = words | slice: word_limit, words.size | join: ' ' | strip
+  assign comfortable_limit = word_limit | plus: 5
+  if words.size <= comfortable_limit
+    assign excerpt = full_text
+    assign remainder = blank
+  endif
 -%}
 {%- if full_text != blank -%}
   <div class="lv-more-less {{ class }}">

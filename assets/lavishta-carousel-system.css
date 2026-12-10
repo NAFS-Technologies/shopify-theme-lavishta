@@ -128,8 +128,10 @@ body.lv-purevea main[data-template^='product'] .shopify-section > :is(
 }
 body.lv-purevea main[data-template^='product'] .lv-app-integrations :is(.jdgm-review-widget, .jdgm-rev-widg) {
   inline-size: 100%;
-  max-inline-size: none;
-  margin-inline: 0;
+  /* Judge.me inserts max-width and auto margins inline. */
+  max-width: none !important;
+  max-inline-size: none !important;
+  margin-inline: 0 !important;
   padding-inline: 0;
 }
 body.lv-purevea main[data-template^='product'] .lv-pdp-compact-details .lv-beauty-details__layout {
