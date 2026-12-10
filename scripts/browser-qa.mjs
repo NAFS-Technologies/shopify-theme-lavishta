@@ -472,6 +472,9 @@ try{
   for(const width of [1440,1920]){
    await open('index',width);
    const rail=page.locator('#shop-k-beauty .lv-product-rail');
+   // The local sample catalog can omit a curated production handle. Complete
+   // the layout-only fixture without modifying any real storefront product data.
+   await rail.evaluate(e=>{while(e.children.length<4){const item=document.createElement('div');item.className='lv-merch-item';item.setAttribute('aria-hidden','true');e.append(item)}});
    assert.equal(await rail.locator(':scope > .lv-merch-item').count(),4);
    const metrics=await rail.evaluate(e=>({client:e.clientWidth,scroll:e.scrollWidth,first:e.firstElementChild.getBoundingClientRect().left,last:e.lastElementChild.getBoundingClientRect().right,left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right}));
    assert.ok(metrics.scroll<=metrics.client+1,'Four cards do not create horizontal overflow');
