@@ -20,8 +20,11 @@ test('retail homepage places campaigns and catalog discovery ahead of optional s
  assert.ok(reviews.block_order.every(id=>reviews.blocks[id].settings.product));
  assert.deepEqual(stories.block_order.map(id=>stories.blocks[id].settings.story_key),['experience_zone','beauty_finds']);
  assert.ok(press.block_order.every(id=>press.blocks[id].settings.source && press.blocks[id].settings.product));
- const firstTab=t.sections.discover.blocks[t.sections.discover.block_order[0]];
- assert.equal(firstTab.settings.collection,'lavishta-new-arrivals');
+ const shelf=t.sections.discover;
+ assert.deepEqual(shelf.block_order.slice(0,4),['best_sellers','trending_now','selling_fast','new_arrivals']);
+ assert.equal(shelf.blocks.best_sellers.settings.collection,'lavishta-best-sellers');
+ assert.equal(shelf.blocks.selling_fast.settings.low_stock_only,true);
+ assert.equal(shelf.blocks.new_arrivals.settings.collection,'lavishta-new-arrivals');
  assert.ok(t.order.length < 25, 'Shopify editor must have room to add a homepage section');
  const reels=t.sections.lv_video_edit;
  const reelBlock=reels.blocks[reels.block_order[0]];
@@ -73,6 +76,23 @@ test('collection shortcuts prefer linked Metaobject artwork then preserve existi
  assert.doesNotMatch(missing,/<img|product.webp/);
  const fallback=await engine.parseAndRender(source,{category:{...category,image:undefined},packshot:'cleansers'});
  assert.match(fallback,/curated-packshot/);
+});
+test('selling fast checks total tracked stock and ignores products that can oversell',async()=>{
+ const engine=new Liquid();
+ const source=(await read('snippets/lv-verified-low-stock-count.liquid')).replace(/{% doc %}[\s\S]*?{% enddoc %}/,'');
+ const variant=(inventory_quantity,settings={})=>({inventory_quantity,inventory_management:'shopify',inventory_policy:'deny',available:inventory_quantity>0,...settings});
+ const product=(variants,settings={})=>({available:true,variants,variants_count:variants.length,...settings});
+ const products=[
+  product([variant(2),variant(3),variant(0)]),
+  product([variant(2),variant(4)]),
+  product([variant(3,{inventory_policy:'continue'})]),
+  product([variant(3,{inventory_management:null})]),
+  product([variant(0)]),
+  product([variant(3)],{variants_count:51}),
+  product([variant(1)],{available:false}),
+ ];
+ const count=await engine.parseAndRender(source,{collection:{products}});
+ assert.equal(count.trim(),'1');
 });
 test('collection headers show assigned artwork and honor the editorial opt-out',async()=>{
  const engine=new Liquid();

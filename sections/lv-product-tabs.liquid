@@ -9,7 +9,23 @@
   endif
   assign display_tabs = '' | split: ','
   for block in collection_tabs limit: visible_tabs
-    if block.settings.collection != blank or forloop.first or request.design_mode
+    assign tab_collection = block.settings.collection
+    assign tab_product_count = tab_collection.products_count | default: 0
+    unless request.design_mode
+      if section.settings.hide_empty_tabs and tab_product_count == 0
+        continue
+      endif
+      if block.settings.low_stock_only
+        capture stocked_count
+          render 'lv-verified-low-stock-count', collection: tab_collection
+        endcapture
+        assign stocked_count = stocked_count | plus: 0
+        if stocked_count < 3 or stocked_count != tab_product_count
+          continue
+        endif
+      endif
+    endunless
+    if tab_collection != blank or forloop.first or request.design_mode
       assign displayed_tab = collection_tabs | slice: forloop.index0, 1
       assign display_tabs = display_tabs | concat: displayed_tab
     endif
@@ -275,6 +291,7 @@
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "FIND YOUR NEXT FAVORITE" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Beauty worth a closer look" },
     { "type": "textarea", "id": "body", "label": "Description" },
+    { "type": "checkbox", "id": "hide_empty_tabs", "label": "Hide tabs with empty collections", "default": false },
     { "type": "range", "id": "visible_tabs", "label": "Published collection tabs", "min": 1, "max": 6, "step": 1, "default": 6 },
     { "type": "checkbox", "id": "hide_gift_cards", "label": "Exclude gift cards from the first collection shelf", "default": false },
     { "type": "range", "id": "desktop_cards", "label": "Desktop visible cards", "min": 3, "max": 6, "step": 1, "default": 5 },
@@ -313,6 +330,7 @@
       "settings": [
         { "type": "text", "id": "label", "label": "Tab label", "default": "Discover beauty" },
         { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "checkbox", "id": "low_stock_only", "label": "Require verified low stock", "info": "Hide this tab unless the entire collection has verified low stock and at least three products qualify.", "default": false },
         { "type": "text", "id": "link_label", "label": "Collection link label", "default": "Explore the collection" }
       ]
     },

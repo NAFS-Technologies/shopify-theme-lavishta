@@ -1,0 +1,36 @@
+{% doc %}
+  Count products with a verified shortage across the entire product. Untracked
+  stock, overselling, and incomplete variant lists cannot establish scarcity.
+  @param {collection} collection - The curated low-stock collection.
+{% enddoc %}
+{%- liquid
+  assign qualifying = 0
+  for product in collection.products
+    if product.available == false or product.variants_count > 50
+      continue
+    endif
+
+    assign available_units = 0
+    assign verified = true
+    for variant in product.variants
+      if variant.inventory_management == blank or variant.inventory_policy != 'deny'
+        assign verified = false
+        break
+      endif
+
+      if variant.available
+        assign units = variant.inventory_quantity | at_least: 0
+        assign available_units = available_units | plus: units
+      endif
+      if available_units > 5
+        assign verified = false
+        break
+      endif
+    endfor
+
+    if verified and available_units > 0
+      assign qualifying = qualifying | plus: 1
+    endif
+  endfor
+  echo qualifying
+-%}
