@@ -748,11 +748,14 @@ const navigationMenu = {
     title, type: 'collection_link', url: '/preview/collection.html?department=' + handle,
     object: {
       handle,
-      products: handle === 'lavishta-new-arrivals' ? [{ ...products[0], title: 'Gift card', 'gift_card?': true }, products[index]] : [products[index]],
+      products: handle === 'lavishta-new-arrivals' ? [{ ...products[0], title: 'Gift card', 'gift_card?': true }, products[index], products[5]] : [products[index]],
       all_products_count: products.length,
     },
     links: children.map((child) => ({ title: child, type: 'http_link', url: '/preview/collection.html?category=' + encodeURIComponent(child), links: [] })),
-  })),
+  })).concat([
+    {title:'Build Your Routine',type:'page_link',url:'/pages/routine',links:[]},
+    {title:'Build Your Beauty Set',type:'page_link',url:'/pages/beauty-sets',links:[]},
+  ]),
 };
 const navigationContext = {
   ...searchOverlayContext,

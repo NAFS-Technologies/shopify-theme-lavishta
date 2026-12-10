@@ -1,0 +1,18 @@
+{% doc %}
+  Renders a shortcut in More using the merchant's label and destination.
+  @param {object} link - Shopify menu link
+{% enddoc %}
+{%- liquid
+  assign handle = link.object.handle | default: link.url | split: '?' | first | split: '/' | last
+  assign icon = ''
+  case handle
+    when 'routine'
+      assign icon = 'sparkle'
+    when 'beauty-sets'
+      assign icon = 'bag'
+  endcase
+-%}
+<a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}{% if icon != blank %} class="lv-more-service"{% endif %}>
+  {% if icon != blank %}<span class="lv-more-service__icon" aria-hidden="true">{% render 'lv-icon', name: icon %}</span>{% endif %}
+  <span>{{ link.title | escape }}</span>
+</a>

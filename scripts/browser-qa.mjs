@@ -936,7 +936,7 @@ try{
    await scrollTo(320);
    await header.and(page.locator('[data-scroll-direction="down"]')).waitFor();
    await navigation.waitFor({state:'hidden'});
-   assert.ok((await header.boundingBox()).height < expanded);
+   await page.waitForFunction(()=>document.querySelector('#header-component').getBoundingClientRect().height <= 57);
    await scrollTo(250);
    await header.and(page.locator('[data-scroll-direction="up"]')).waitFor();
    await navigation.waitFor();
@@ -952,7 +952,8 @@ try{
    assert.equal(await morePanel.getByText('Skincare',{exact:true}).count(),0);
    assert.equal(await morePanel.getByText('Beauty Tools',{exact:true}).count(),1);
    assert.equal(await morePanel.getByText('New Arrivals',{exact:true}).count(),1);
-   assert.match(await morePanel.locator('.lv-mega-tile img').getAttribute('src'),/product-4\.svg/);
+   assert.match(await morePanel.locator('.lv-mega-tile img').first().getAttribute('src'),/product-4\.svg/);
+   assert.equal(await morePanel.locator('.lv-mega-tile__media--pair img').count(),2);
    await page.keyboard.press('Escape');
    const skincare=navigation.locator('summary').filter({hasText:'Skincare'});
    await skincare.press('ArrowDown');
@@ -985,7 +986,8 @@ try{
   const moreMobile=mobileMenu.locator('#lv-sm-shop');
   assert.equal(await moreMobile.locator('[data-lv-sm-push="lv-sm-collections"]').count(),0);
   assert.equal(await moreMobile.getByText('New Arrivals',{exact:true}).count(),1);
-  assert.match(await moreMobile.locator('.lv-mega-tile img').getAttribute('src'),/product-4\.svg/);
+  assert.match(await moreMobile.locator('.lv-mega-tile img').first().getAttribute('src'),/product-4\.svg/);
+  assert.equal(await moreMobile.locator('.lv-mega-tile__media--pair img').count(),2);
   await mobileMenu.locator('[data-lv-sm-back]').click();
   await mobileMenu.locator('[data-lv-sm-search]').click();
   await mobileMenu.waitFor({state:'hidden'});

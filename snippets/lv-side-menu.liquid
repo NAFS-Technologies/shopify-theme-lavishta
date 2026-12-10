@@ -106,6 +106,7 @@
           {%- endunless -%}
         {%- endif -%}
       {%- endif -%}
+      {% if new_arrivals_tile != blank %}<div class="lv-sm-features">{{ new_arrivals_tile }}</div>{% endif %}
       <div class="lv-sm-shortcuts lv-page-nav-shortcuts">
         <a class="lv-sm-primary" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a>
         {% assign seen_urls = routes.all_products_collection_url | url_encode | prepend: '|' | append: '|' %}
@@ -114,7 +115,7 @@
           {% if link.url == blank or link.url == '#' or link.url == featured_url or link.url == promoted_fragrance or link.url == sale_url or link.url == brands_url or seen_urls contains url_key %}
             {% continue %}
           {% endif %}
-          <a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+          {% render 'lv-more-menu-link', link: link %}
           {% assign seen_urls = seen_urls | append: url_key %}
         {% endfor %}
         {% for link in menu.links %}
@@ -122,7 +123,7 @@
           {% if link.links.size > 0 or link.url == blank or link.url == '#' or link.url == featured_url or link.url == promoted_fragrance or link.url == sale_url or link.url == brands_url or seen_urls contains url_key %}
             {% continue %}
           {% endif %}
-          <a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+          {% render 'lv-more-menu-link', link: link %}
           {% assign seen_urls = seen_urls | append: url_key %}
         {% endfor %}
         {% assign collections_key = routes.collections_url | url_encode | prepend: '|' | append: '|' %}
@@ -133,7 +134,6 @@
       <ul class="lv-sm-list lv-sm-shop-links" role="list">
         {% render 'lv-side-menu-row', title: concerns_label, panel: 'lv-sm-concerns' %}
       </ul>
-      {% if new_arrivals_tile != blank %}<div class="lv-sm-features">{{ new_arrivals_tile }}</div>{% endif %}
       {% if settings.lv_recently_viewed and settings.lv_drawer_recent != false %}
         <section class="lv-sm-recent" data-lv-saved-section hidden aria-labelledby="lv-sm-recent-title">
           <h3 id="lv-sm-recent-title">{{ recent_label }}</h3>
