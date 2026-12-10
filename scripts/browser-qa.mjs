@@ -425,6 +425,28 @@ try{
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
  });
+ await interaction('Cloud cue follows only available rail edges and releases on keyboard focus',async()=>{
+  for(const width of [390,1440]){
+   await open('index',width);
+   const rail=page.locator('main .lv-product-rail:visible').filter({has:page.locator(':scope > :nth-child(6)')}).first();
+   await rail.waitFor();
+   await rail.and(page.locator('[data-lv-cloud="end"]')).waitFor();
+   await rail.evaluate(e=>e.scrollTo({left:(e.scrollWidth-e.clientWidth)/2,behavior:'instant'}));
+   await rail.and(page.locator('[data-lv-cloud="both"]')).waitFor();
+   await rail.evaluate(e=>e.scrollTo({left:e.scrollWidth,behavior:'instant'}));
+   await rail.and(page.locator('[data-lv-cloud="start"]')).waitFor();
+   await rail.focus();
+   assert.equal(await rail.evaluate(e=>getComputedStyle(e).maskImage),'none');
+  }
+  for(const width of [390,1440]){
+   await open('product-fixture',width);
+   const intro=page.locator('.lv-pdp-compact-details .lv-beauty-details__intro');
+   const accordion=page.locator('.lv-pdp-compact-details .lv-beauty-details__accordions');
+   assert.equal(await intro.evaluate(e=>getComputedStyle(e).position),'static');
+   const h=await intro.boundingBox(),a=await accordion.boundingBox();
+   assert.ok(h && a && h.y+h.height<=a.y,'Compact PDP heading does not cover details');
+  }
+ });
  await interaction('Inactive homepage tabs materialize their real cards on activation',async()=>{
   await open('tabs-regression',390);
   const pending=page.locator('[data-lv-tab-panel][hidden]').filter({has:page.locator('template[data-lv-tab-template]')}).first();

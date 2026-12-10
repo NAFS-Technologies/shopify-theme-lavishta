@@ -22,11 +22,12 @@ const full=total([...manifest.map(c=>c.asset),motion]);
 const jsNames=['lavishta.js','lavishta-commerce.js','lavishta-mobile.js','lavishta-refinement.js','lavishta-experience.js','lavishta-premium.js','lavishta-retail.js','lavishta-pages.js','lavishta-side-menu.js','lavishta-component-loader.js','lavishta-fragment-cache.js','lavishta-frame.js'];
 const customJS=total(jsNames);
 // These files were previously included in Shopify’s compiled stylesheet, outside the authored route CSS caps.
-const relocatedSectionCss={earlyHeader:measure('lavishta-header-interactions.css'),carouselSystem:measure('lavishta-carousel-system.css'),nativeMenu:measure('lavishta-native-menu.css'),optionalSections:total(['quick-order-list.css','product-hotspots.css','layered-slideshow.css'])};
+const relocatedSectionCss={earlyHeader:measure('lavishta-header-interactions.css'),carouselSystem:measure('lavishta-carousel-system.css'),cloudJS:measure('lavishta-rail-cloud.js'),nativeMenu:measure('lavishta-native-menu.css'),optionalSections:total(['quick-order-list.css','product-hotspots.css','layered-slideshow.css'])};
 const report={relocatedSectionCss,scope:'Offline source and codec estimates, not live transfer',roundTwo:{homeProductBytes:826112,homeBytes:394499,productBytes:438324},roundOne:{homeProductBytes:487942},source:total([...commonStyles,motion]),full,routes,cumulative,customJS:{...customJS,cap:116000}};
 console.log(JSON.stringify(report,null,2));
 if(full.bytes>380000)throw Error('Shared CSS absolute budget exceeded');
 for(const [route,budget] of Object.entries(routes))if(budget.bytes>budget.cap)throw Error(route+' CSS budget exceeded');
 if(cumulative.homeProduct.bytes>=487942)throw Error('Cross-page cache regression relative to Round 1');
 if(relocatedSectionCss.carouselSystem.gzip>2500)throw Error('Carousel system compressed CSS budget exceeded');
+if(relocatedSectionCss.cloudJS.gzip>1200)throw Error('Cloud edge compressed JS budget exceeded');
 if(customJS.bytes>116000)throw Error('Global custom JS budget exceeded');
