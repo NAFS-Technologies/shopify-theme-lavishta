@@ -3,6 +3,11 @@
   {% for group in groups %}
     {% assign blocks = section.blocks | where: 'type', group %}
     {% assign heading_key = group | append: '_heading' %}
+    {% assign desktop_art_width = 'min(12.5vw, 174px)' %}
+    {% if group == 'ingredient' %}
+      {% assign desktop_art_width = 'min(16.67vw, 234px)' %}
+    {% endif %}
+    {% assign art_sizes = '(min-width: 1200px) ' | append: desktop_art_width | append: ', (max-width: 749px) 56px, 72px' %}
     {% capture tiles %}
       {% for block in blocks %}
         {% liquid
@@ -14,7 +19,7 @@
           <li {{ block.shopify_attributes }}>
             <a class="lv-home-skin__link" href="{{ collection.url | escape }}">
               {% if artwork != blank %}
-                {{ artwork | image_url: width: 336 | image_tag: widths: '56, 72, 112, 144, 168, 224, 336', sizes: '(min-width: 1200px) 112px, (max-width: 749px) 56px, 72px', loading: 'lazy', alt: '', class: 'lv-home-skin__art' }}
+                {{ artwork | image_url: width: 704 | image_tag: widths: '56, 72, 112, 144, 176, 224, 288, 352, 464, 704', sizes: art_sizes, loading: 'lazy', alt: '', class: 'lv-home-skin__art' }}
               {% endif %}
               <span>{{ title | escape }}</span>
               {% render 'lv-icon', name: 'arrow' %}
@@ -104,12 +109,19 @@
     .lv-home-skin__group--ingredient { --lv-skin-columns: 6; }
     .lv-home-skin__link {
       flex-direction: column;
-      justify-content: center;
-      padding: 12px 6px;
+      gap: 0;
+      padding: 0;
       font-size: 1rem;
       text-align: center;
     }
-    .lv-home-skin__art { inline-size: 112px; block-size: 112px; }
+    .lv-home-skin__link > span { margin-block: auto; padding: 10px 6px; }
+    .lv-home-skin__art {
+      inline-size: 100%;
+      block-size: auto;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 9px 9px 0 0;
+    }
     .lv-home-skin__link > .lv-icon { display: none; }
   }
 
