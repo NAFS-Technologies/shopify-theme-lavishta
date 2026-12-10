@@ -1,34 +1,25 @@
 {% doc %}
-  Renders the existing concern destinations or a short list of ingredient searches.
+  Renders published skincare collections as desktop or drawer menu links.
   @param {string} group - Concerns or ingredients
-  @param {boolean} [drawer] - Uses the side menu row for fallback concerns
+  @param {boolean} [drawer] - Uses the side menu row for each collection
 {% enddoc %}
-{%- if group == 'concerns' and drawer != true and settings.lv_drawer_concerns.links.size > 0 -%}
-  {%- for link in settings.lv_drawer_concerns.links limit: 4 -%}
-    {%- unless link.url == blank or link.url == '#' -%}
-      <li><a href="{{ link.url | escape }}">{{ link.title | escape }}</a></li>
-    {%- endunless -%}
-  {%- endfor -%}
-{%- else -%}
-  {%- liquid
-    if group == 'ingredients'
-      assign terms = 'Niacinamide,Centella,Ceramides,Vitamin C' | split: ','
-    else
-      assign terms = 'Acne,Dark spots,Dryness,Sensitivity,Pigmentation,Oil control,Skin barrier,Dullness' | split: ','
-      unless drawer
-        assign terms = terms | slice: 0, 4
-      endunless
-    endif
-  -%}
-  {%- for term in terms -%}
-    {%- liquid
-      assign query = term | url_encode
-      assign url = routes.search_url | append: '?type=product&q=' | append: query
-    -%}
+{%- liquid
+  if group == 'ingredients'
+    assign entries = 'Niacinamide|niacinamide-skincare,Centella|centella-skincare,Ceramides|ceramide-skincare,Vitamin C|vitamin-c-skincare' | split: ','
+  else
+    assign entries = 'Acne|acne-prone-skincare,Dark Spots|dark-spot-skincare,Dryness|dry-skin-skincare,Sensitivity|sensitive-skin-skincare,Pigmentation|pigmentation-skincare,Oil Control|oil-control-skincare,Skin Barrier|skin-barrier-skincare,Dullness|dull-skin-skincare' | split: ','
+  endif
+-%}
+{%- for entry in entries -%}
+  {%- assign parts = entry | split: '|' -%}
+  {%- assign destination = collections[parts.last] -%}
+  {%- if destination.url != blank -%}
     {%- if drawer -%}
-      {% render 'lv-side-menu-row', title: term, url: url %}
+      {%- assign current = false -%}
+      {%- if collection.handle == destination.handle -%}{%- assign current = true -%}{%- endif -%}
+      {% render 'lv-side-menu-row', title: parts.first, url: destination.url, current: current %}
     {%- else -%}
-      <li><a href="{{ url | escape }}">{{ term | escape }}</a></li>
+      <li><a href="{{ destination.url | escape }}"{% if collection.handle == destination.handle %} aria-current="page"{% endif %}>{{ parts.first | escape }}</a></li>
     {%- endif -%}
-  {%- endfor -%}
-{%- endif -%}
+  {%- endif -%}
+{%- endfor -%}

@@ -763,6 +763,12 @@ const navigationMenu = {
 const navigationContext = {
   ...searchOverlayContext,
   nativeHeader: true,
+  collections: {
+    ...searchOverlayContext.collections,
+    'acne-prone-skincare': { handle: 'acne-prone-skincare', url: '/collections/acne-prone-skincare' },
+    'dark-spot-skincare': { handle: 'dark-spot-skincare', url: '/collections/dark-spot-skincare' },
+    'niacinamide-skincare': { handle: 'niacinamide-skincare', url: '/collections/niacinamide-skincare' },
+  },
   pages: { ...searchOverlayContext.pages, ingredients: { url: '/pages/ingredients' } },
   shop: { ...searchOverlayContext.shop, vendors: [...searchOverlayContext.shop.vendors, 'Purito', 'Numbuzin', 'Round Lab'] },
   template: { name: 'index' },

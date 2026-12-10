@@ -1062,8 +1062,8 @@ try{
   const mega=page.locator('.lv-department-nav details[open] .lv-mega-department');
   await mega.waitFor();
   assert.equal(await mega.getByRole('link',{name:'Cleansers'}).evaluate(el=>el===document.activeElement),true);
-  assert.equal(new URL(await mega.getByRole('link',{name:'Dark spots',exact:true}).getAttribute('href'),origin).searchParams.get('q'),'Dark spots');
-  assert.equal(new URL(await mega.getByRole('link',{name:'Niacinamide',exact:true}).getAttribute('href'),origin).searchParams.get('q'),'Niacinamide');
+  assert.equal(await mega.getByRole('link',{name:'Dark Spots',exact:true}).count(),0);
+  assert.equal(await mega.getByRole('link',{name:'Niacinamide',exact:true}).count(),0);
   assert.equal(await mega.getByRole('link',{name:'Ingredient Guide'}).getAttribute('href'),'/pages/ingredients');
   assert.equal(await mega.getByRole('link',{name:'Build Your Routine'}).getAttribute('href'),'/pages/routine');
   const megaArtwork=mega.getByRole('link',{name:'Explore Skincare'}).locator('img');
@@ -1077,6 +1077,16 @@ try{
   assert.equal((await header.boundingBox()).height,headerHeight);
   await page.locator('#lv-header-search').focus();
   await mega.waitFor({state:'hidden'});
+  for(const [label,child,path] of [
+   ['Shop by Concern','Dark Spots','/collections/dark-spot-skincare'],
+   ['Ingredients','Niacinamide','/collections/niacinamide-skincare'],
+  ]){
+   const summary=page.locator('.lv-department-nav > li > details > summary').and(page.getByText(label,{exact:true}));
+   await summary.press('ArrowDown');
+   const popup=summary.locator('..').locator('.lv-mega-panel');
+   assert.equal(await popup.getByRole('link',{name:child,exact:true}).getAttribute('href'),path);
+   await page.keyboard.press('Escape');
+  }
   await page.locator('.lv-department-nav summary').and(page.getByText('Brands',{exact:true})).press('ArrowDown');
   const brands=page.locator('.lv-department-nav details[open] .lv-mega-panel');
   assert.equal(new URL(await brands.getByRole('link',{name:'Purito',exact:true}).getAttribute('href'),origin).searchParams.get('q'),'Purito');
@@ -1088,9 +1098,12 @@ try{
   const concernTrigger=mobileMenu.locator('#lv-sm-home').getByRole('button',{name:'Shop by Concern'});
   await concernTrigger.click();
   const concerns=mobileMenu.locator('#lv-sm-concerns');
-  assert.equal(new URL(await concerns.getByRole('link',{name:'Acne',exact:true}).getAttribute('href'),origin).searchParams.get('q'),'Acne');
+  assert.equal(await concerns.getByRole('link',{name:'Acne',exact:true}).getAttribute('href'),'/collections/acne-prone-skincare');
   await mobileMenu.locator('[data-lv-sm-back]').click();
   assert.equal(await concernTrigger.evaluate(e=>e===document.activeElement),true);
+  await mobileMenu.locator('#lv-sm-home').getByRole('button',{name:'Ingredients',exact:true}).click();
+  assert.equal(await mobileMenu.locator('#lv-sm-ingredients').getByRole('link',{name:'Niacinamide',exact:true}).getAttribute('href'),'/collections/niacinamide-skincare');
+  await mobileMenu.locator('[data-lv-sm-back]').click();
   await mobileMenu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-shop"]').click();
   const moreMobile=mobileMenu.locator('#lv-sm-shop');
   assert.equal(await moreMobile.locator('[data-lv-sm-push="lv-sm-collections"]').count(),0);

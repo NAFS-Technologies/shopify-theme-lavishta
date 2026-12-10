@@ -14,6 +14,7 @@
   assign departments = merchant_menu.links | where: 'type', 'collection_link'
   assign brands_url = settings.lv_brands_page.url
   assign offers_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url
+  assign discovery_groups = 'concerns,ingredients' | split: ','
 %}
 {%- capture more_feature -%}
   {%- for link in departments -%}
@@ -41,6 +42,28 @@
         {% endfor %}
       {% endif %}
     {% endfor %}
+  {% endfor %}
+  {% for group in discovery_groups %}
+    {%- capture collection_links -%}{%- render 'lv-skincare-menu-links', group: group -%}{%- endcapture -%}
+    {% if collection_links != blank %}
+      {% if group == 'concerns' %}
+        {% assign discovery_label = 'Shop by Concern' %}
+        {% if request.locale.iso_code == 'bn' %}{% assign discovery_label = 'ত্বকের সমস্যা অনুযায়ী' %}{% endif %}
+      {% else %}
+        {% assign discovery_label = 'Ingredients' %}
+        {% if request.locale.iso_code == 'bn' %}{% assign discovery_label = 'উপাদান' %}{% endif %}
+      {% endif %}
+      <li>
+        <details class="lv-nav-disclosure">
+          <summary>{{ discovery_label | escape }} {% render 'lv-icon', name: 'chevron' %}</summary>
+          <div class="lv-mega-panel">
+            <div class="lv-mega-shell">
+              <ul class="lv-mega-department__categories" role="list">{{ collection_links }}</ul>
+            </div>
+          </div>
+        </details>
+      </li>
+    {% endif %}
   {% endfor %}
   {% if brands_url != blank %}
     {%- capture brand_links -%}
