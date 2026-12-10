@@ -1,0 +1,18 @@
+name: Regression diagnostic (temporary)
+on:
+  push:
+    branches: [qa/lavishta-regression-diagnostic-2026-12-10]
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.58.2 axe-core@4.10.3
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check:browser

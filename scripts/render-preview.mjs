@@ -394,6 +394,9 @@ await savePage('index-motion.html', await renderTemplate('templates/index.json',
 const barContext={...base,settings:{...settings,lv_mobile_navigation:true}};
 await savePage('mobile-bar.html',await renderTemplate('templates/index.json',barContext),barContext,'Optional bottom navigation');
 const homeTemplate=await json('templates/index.json');
+const tabsData=structuredClone(homeTemplate.sections.discover);
+tabsData.settings.visible_tabs=3;
+await savePage('tabs-regression.html',await renderSection('qa-tabs',tabsData,base),base,'Optional multi-tab regression fixture');
 const carouselData=structuredClone(homeTemplate.sections.hero);
 carouselData.settings.visible_slides=carouselData.block_order.length;
 await savePage('carousel.html', await renderSection('qa-carousel',carouselData,base),base,'Optional multi-slide campaign fixture');
@@ -447,6 +450,8 @@ for (const id of ['lv_product_information_tabs', 'lv_product_highlights', 'lv_pr
   pdpEditorial += await renderSection(id, { ...section, settings: { ...section.settings, product: null } }, productContext);
 }
 await savePage('product-fixture.html', productBody + pdpEditorial, productContext, 'Product details and curated set');
+const legacyProductBody=productShell + await renderSection('beauty-details-legacy', { type: 'lv-beauty-details', settings: { split_description: false, show_product_information: true } }, productContext);
+await savePage('product-details-legacy.html', legacyProductBody, productContext, 'Optional original detail jump links');
 const compareImagesData = {
   type: 'lv-compare-explore',
   settings: { heading: 'Compare two photographs', description: '<p>Drag the control to compare the sample images.</p>' },

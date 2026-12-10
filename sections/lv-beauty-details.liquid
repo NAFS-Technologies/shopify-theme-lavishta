@@ -1,5 +1,6 @@
 {% liquid
   assign has_details = false
+  assign beauty = product.metafields.lavishta
   assign split_description = section.settings.split_description
   if template.suffix == 'pdp-pilot'
     assign split_description = true
