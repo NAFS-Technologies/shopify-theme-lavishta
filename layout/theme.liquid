@@ -55,6 +55,7 @@
     {% if request.page_type == 'product' or request.design_mode %}
       {{ 'lavishta-editorial-product.css' | asset_url | stylesheet_tag }}
       {{ 'lavishta-editorial-gallery.css' | asset_url | stylesheet_tag }}
+      {{ 'lavishta-pdp-community.css' | asset_url | stylesheet_tag }}
     {% endif %}
     {% if request.page_type == 'search' or request.design_mode %}
       {{ 'lavishta-editorial-search.css' | asset_url | stylesheet_tag }}

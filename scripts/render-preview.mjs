@@ -390,7 +390,7 @@ async function savePage(filename, body, context, label) {
   if (['page', 'policy', 'blog', 'article', 'list-collections', '404'].includes(pageType)) sheetNames.push('lavishta-purevea-native.css');
   if (context.template.name === 'index') sheetNames.push('lavishta-editorial-home.css');
   if (['collection', 'search'].includes(context.template.name)) sheetNames.push('lavishta-editorial-catalog.css', 'lavishta-editorial-filters.css');
-  if (context.template.name === 'product') sheetNames.push('lavishta-editorial-product.css', 'lavishta-editorial-gallery.css');
+  if (context.template.name === 'product') sheetNames.push('lavishta-editorial-product.css', 'lavishta-editorial-gallery.css', 'lavishta-pdp-community.css');
   if (context.template.name === 'search') sheetNames.push('lavishta-editorial-search.css');
   if (pageType === 'cart') sheetNames.push('lavishta-cart-page.css');
   if (context.template.suffix === 'lookbook') sheetNames.push('lavishta-editorial-lookbook.css');
