@@ -175,11 +175,11 @@ body.lv-v6.lv-purevea [product-grid-view='list'] .lv-retail-native-card .product
 /* The cloud is a visual edge cue only: no layout or touch interception.
    Suppress it while controls have focus and in high-contrast modes. */
 body.lv-purevea [data-lv-cloud] {
-  --lv-cloud-width: clamp(26px, 3.4vw, 48px);
+  --lv-cloud-width: clamp(20px, 2.8vw, 38px);
   --lv-cloud-start: 0px;
   --lv-cloud-end: 0px;
   --lv-cloud-direction: to right;
-  mask-image: linear-gradient(var(--lv-cloud-direction), transparent, #000 var(--lv-cloud-start), #000 calc(100% - var(--lv-cloud-end)), transparent);
+  mask-image: linear-gradient(var(--lv-cloud-direction), rgb(0 0 0 / 38%), #000 var(--lv-cloud-start), #000 calc(100% - var(--lv-cloud-end)), rgb(0 0 0 / 38%));
 }
 body.lv-purevea [data-lv-cloud]:dir(rtl) { --lv-cloud-direction: to left; }
 body.lv-purevea [data-lv-cloud='start'],
