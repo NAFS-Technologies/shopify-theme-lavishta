@@ -62,7 +62,8 @@
 
         assign reset_query = search.terms | url_encode
         assign escaped_query = search.terms | escape
-        assign reset_url = routes.search_url | append: '?type=product&q=' | append: reset_query | append: '&options%5Bprefix%5D=last'
+        assign reset_types = search.types | join: ',' | url_encode
+        assign reset_url = routes.search_url | append: '?type=' | append: reset_types | append: '&q=' | append: reset_query | append: '&options%5Bprefix%5D=last'
         if search.sort_by != blank
           assign reset_sort = search.sort_by | url_encode
           assign reset_url = reset_url | append: '&sort_by=' | append: reset_sort

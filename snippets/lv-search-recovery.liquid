@@ -15,8 +15,16 @@
       {% for link in settings.lv_search_shortcuts.links limit: 3 %}
         <li><a class="lv-text-link" href="{{ link.url | escape }}">{{ link.title | escape }}</a></li>
       {% endfor %}
-    {% elsif settings.lv_brands_page != blank %}
-      <li><a class="lv-text-link" href="{{ settings.lv_brands_page.url }}">{{ 'lavishta.navigation.brands' | t }}</a></li>
+    {% else %}
+      {% if settings.lv_brands_page != blank %}
+        <li><a class="lv-text-link" href="{{ settings.lv_brands_page.url }}">{{ 'lavishta.navigation.brands' | t }}</a></li>
+      {% endif %}
+      {% if pages['ingredients'].url != blank %}
+        <li><a class="lv-text-link" href="{{ pages['ingredients'].url | escape }}">{% if request.locale.iso_code == 'bn' %}উপাদান{% else %}Ingredients{% endif %}</a></li>
+      {% endif %}
+      {% if pages['skin-concerns'].url != blank %}
+        <li><a class="lv-text-link" href="{{ pages['skin-concerns'].url | escape }}">{% if request.locale.iso_code == 'bn' %}ত্বকের সমস্যা{% else %}Skin concerns{% endif %}</a></li>
+      {% endif %}
     {% endif %}
     <li><a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a></li>
   </ul>

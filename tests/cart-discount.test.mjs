@@ -7,7 +7,7 @@ test('discount failure keeps the action and entered state available for a retry'
   const dom = new JSDOM(`
     <cart-discount-component data-section-id="cart">
       <form><input name="discount" required><button>Apply</button></form>
-      <div role="alert" class="hidden" ref="cartDiscountError">
+      <div id="discount-error" role="alert" class="hidden" ref="cartDiscountError">
         <small class="hidden" ref="cartDiscountErrorDiscountCode">Invalid discount</small>
         <small class="hidden" ref="cartDiscountErrorShipping">Shipping discount</small>
         <small class="hidden" ref="cartDiscountErrorService">Try again</small>
@@ -69,6 +69,8 @@ test('discount failure keeps the action and entered state available for a retry'
     input.focus();
     await submit();
     assert.equal(alert(), 'Try again');
+    assert.equal(input.hasAttribute('aria-invalid'), false);
+    assert.equal(input.getAttribute('aria-describedby'), 'discount-error');
     assert.equal(input.value, 'NEW');
     assert.equal(document.activeElement, input);
     assert.equal(input.readOnly, false);
@@ -77,6 +79,12 @@ test('discount failure keeps the action and entered state available for a retry'
     response = () => ({ ok: true, json: async () => ({ discount_codes: [{ code: 'NEW', applicable: false }] }) });
     await submit();
     assert.equal(alert(), 'Invalid discount');
+    assert.equal(input.getAttribute('aria-invalid'), 'true');
+    assert.equal(input.getAttribute('aria-describedby'), 'discount-error');
+    control.clearDiscountError();
+    assert.equal(input.hasAttribute('aria-invalid'), false);
+    assert.equal(input.hasAttribute('aria-describedby'), false);
+    assert.equal(alert(), undefined);
     assert.equal(input.value, 'NEW');
     assert.equal(document.activeElement, input);
 

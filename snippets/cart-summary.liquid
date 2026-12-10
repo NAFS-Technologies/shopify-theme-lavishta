@@ -149,6 +149,7 @@
                   </label>
                   <input
                     id="cart-discount"
+                    on:input="/clearDiscountError"
                     class="cart-discount__input"
                     type="text"
                     name="discount"
@@ -168,6 +169,7 @@
                 </form>
               </div>
               <div
+                id="CartDiscountError-{{ section_id | default: 'cart' }}"
                 class="cart-discount__error hidden"
                 role="alert"
                 ref="cartDiscountError"

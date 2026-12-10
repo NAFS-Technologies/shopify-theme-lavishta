@@ -22,7 +22,7 @@ const full=total([...manifest.map(c=>c.asset),motion]);
 const jsNames=['lavishta.js','lavishta-commerce.js','lavishta-mobile.js','lavishta-refinement.js','lavishta-experience.js','lavishta-premium.js','lavishta-retail.js','lavishta-pages.js','lavishta-side-menu.js','lavishta-component-loader.js','lavishta-fragment-cache.js','lavishta-frame.js'];
 const customJS=total(jsNames);
 // These files were previously included in Shopify’s compiled stylesheet, outside the authored route CSS caps.
-const relocatedSectionCss={earlyHeader:measure('lavishta-header-interactions.css'),carouselSystem:measure('lavishta-carousel-system.css'),cloudJS:measure('lavishta-rail-cloud.js'),desktopMotionJS:measure('lavishta-desktop-scroll.js'),nativeMenu:measure('lavishta-native-menu.css'),optionalSections:total(['quick-order-list.css','product-hotspots.css','layered-slideshow.css'])};
+const relocatedSectionCss={earlyHeader:measure('lavishta-header-interactions.css'),carouselSystem:measure('lavishta-carousel-system.css'),cloudJS:measure('lavishta-rail-cloud.js'),desktopMotionJS:measure('lavishta-desktop-scroll.js'),nativeMenu:measure('lavishta-native-menu.css'),campaignPromotions:measure('lavishta-campaign-promotions.js'),optionalSections:total(['quick-order-list.css','product-hotspots.css','layered-slideshow.css'])};
 const compiledParts=['sections','snippets','blocks'].flatMap(dir=>fs.readdirSync(path.join(root,'..',dir)).filter(name=>name.endsWith('.liquid')).flatMap(name=>[...fs.readFileSync(path.join(root,'..',dir,name),'utf8').matchAll(/{%-?\s*stylesheet\s*-?%}([\s\S]*?){%-?\s*endstylesheet\s*-?%}/g)].map(match=>match[1])));
 const compiledSource=Buffer.from(compiledParts.join('\n'));
 const nativeStyles={bytes:compiledSource.length,gzip:gzipSync(compiledSource).length,cap:435000,facets:measure('lavishta-native-facets.css')};
@@ -35,4 +35,5 @@ if(cumulative.homeProduct.bytes>=487942)throw Error('Cross-page cache regression
 if(relocatedSectionCss.carouselSystem.gzip>2500)throw Error('Carousel system compressed CSS budget exceeded');
 if(relocatedSectionCss.cloudJS.gzip>1200)throw Error('Cloud edge compressed JS budget exceeded');
 if(relocatedSectionCss.desktopMotionJS.gzip>2000)throw Error('Desktop-only motion compressed JS budget exceeded');
+if(relocatedSectionCss.campaignPromotions.bytes>2400)throw Error('Optional campaign script budget exceeded');
 if(customJS.bytes>116000)throw Error('Global custom JS budget exceeded');

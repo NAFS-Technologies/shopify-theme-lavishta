@@ -9,7 +9,7 @@ class LavishtaSearchRefinements extends HTMLElement {
   async connectedCallback() {
     const list = this.querySelector('ul');
     const { query, suggestionsUrl, searchUrl, searchTypes } = this.dataset;
-    if (!list || !query || !suggestionsUrl || !searchUrl || !this.closest('main')?.querySelector('.lv-facet-tools--search')) return;
+    if (!list || !query || !suggestionsUrl || !searchUrl) return;
 
     this.#request = new AbortController();
     const { signal } = this.#request;

@@ -14,7 +14,7 @@ async function mount(markup, reduced = false, language = 'en') {
   }
   dom.window.Shopify = {designMode:false};
   dom.window.matchMedia = () => ({matches:reduced,addEventListener(){}});
-  for(const asset of ['lavishta-experience.js','lavishta-discovery.js']){
+  for(const asset of ['lavishta-experience.js','lavishta-campaign-promotions.js','lavishta-discovery.js']){
     let source=await readFile(new URL('../assets/'+asset,import.meta.url),'utf8');
     for (const name of ['lavishta-experience-model.js','lavishta-refinement-model.js']) source=source.replace("'./"+name+"'",JSON.stringify(new URL('../assets/'+name,import.meta.url).href));
     await import('data:text/javascript;base64,'+Buffer.from(source+'\n// runtime case '+(++serial)).toString('base64'));
@@ -105,4 +105,48 @@ test('single announcement mode shows one eligible message and no navigation cont
 test('single announcement mode switches to the earliest newly eligible campaign',async()=>{
  const p=await mount('<lv-campaign-bar data-single-message="true"><div data-lv-bar-message data-start="2999-01-01T00:00:00Z">Scheduled</div><div data-lv-bar-message>Evergreen</div></lv-campaign-bar>');
  try{const bar=p.document.querySelector('lv-campaign-bar'), messages=bar.querySelectorAll('[data-lv-bar-message]');assert.equal(messages[0].hidden,true);assert.equal(messages[1].hidden,false);messages[0].dataset.start='2000-01-01T00:00:00Z';bar.refresh(false);assert.equal(messages[0].hidden,false);assert.equal(messages[1].hidden,true);}finally{await p.dispose()}
+});
+
+test('search refinements recover a submitted search with no facet toolbar', async () => {
+  const page = await mount(`
+    <main><lv-search-refinements hidden data-query="serm"
+      data-suggestions-url="/search/suggest.json" data-search-url="/search"
+      data-search-types="product,page"><ul></ul></lv-search-refinements></main>
+  `);
+  const originalFetch = globalThis.fetch;
+  try {
+    page.window.history.replaceState(null, '', '/search?q=serm&sort_by=price-ascending');
+    globalThis.fetch = async (url) => {
+      assert.equal(url.searchParams.get('q'), 'serm');
+      return {
+        ok: true,
+        json: async () => ({ resources: { results: { queries: [
+          { text: 'serum', url: '/search?q=serum' },
+          { text: 'face serum', url: 'https://example.com/search?q=face+serum' },
+        ] } } }),
+      };
+    };
+    let source = await readFile(new URL('../assets/lv-search-refinements.js', import.meta.url), 'utf8');
+    source = source
+      .replace("import { StandardEvents } from '@shopify/events';", "const StandardEvents = { searchUpdate: 'shopify:search:update' };")
+      .replace("'./lavishta-fragment-cache.js'", JSON.stringify(new URL('../assets/lavishta-fragment-cache.js', import.meta.url).href));
+    await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+    await tick();
+
+    const refinements = page.document.querySelector('lv-search-refinements');
+    assert.equal(refinements.hidden, false);
+    const links = refinements.querySelectorAll('a');
+    assert.equal(links.length, 1);
+    const destination = new URL(links[0].href);
+    assert.equal(destination.searchParams.get('q'), 'serum');
+    assert.equal(destination.searchParams.get('type'), 'product,page');
+    assert.equal(destination.searchParams.get('sort_by'), 'price-ascending');
+
+    page.window.history.pushState(null, '', '/search?q=serm&filter.v.availability=1');
+    page.window.dispatchEvent(new page.window.PopStateEvent('popstate'));
+    assert.equal(refinements.hidden, true);
+  } finally {
+    globalThis.fetch = originalFetch;
+    await page.dispose();
+  }
 });

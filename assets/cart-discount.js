@@ -354,6 +354,10 @@ class CartDiscount extends Component {
     }
   };
 
+  clearDiscountError() {
+    if (!this.#pending) this.#showDiscountError(null);
+  }
+
   /** @param {HTMLElement | null} target - The message to show, or null to clear the alert. */
   #showDiscountError(target) {
     const { cartDiscountError, cartDiscountErrorDiscountCode, cartDiscountErrorShipping, cartDiscountErrorService } =
@@ -363,6 +367,19 @@ class CartDiscount extends Component {
       message.classList.toggle('hidden', message !== target);
     }
     cartDiscountError.classList.toggle('hidden', target === null);
+
+    const input = this.querySelector('input[name="discount"]');
+    if (target && cartDiscountError.id) {
+      input?.setAttribute('aria-describedby', cartDiscountError.id);
+    } else {
+      input?.removeAttribute('aria-describedby');
+    }
+
+    if (target && target !== cartDiscountErrorService) {
+      input?.setAttribute('aria-invalid', 'true');
+    } else {
+      input?.removeAttribute('aria-invalid');
+    }
   }
 
   /**
