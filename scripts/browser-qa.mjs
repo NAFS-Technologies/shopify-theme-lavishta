@@ -612,11 +612,13 @@ try{
  });
  await interaction('dedicated collection navigation and native product detail layout',async()=>{
   await open('collection',390);
-  assert.ok(await page.locator('.lv-page-catalog-head').isVisible());
-  const categories = page.locator('.lv-catalog-categories');
+  assert.ok(await page.locator('.lv-collection-overview h1').isVisible());
+  const categories = page.locator('.lv-collection-overview__categories');
   assert.equal(await categories.locator('a').count(), 6);
   assert.equal(await categories.locator('img').count(), 6);
-  assert.ok(await categories.locator('ul').evaluate(el => el.scrollWidth > el.clientWidth));
+  assert.ok(await categories.locator('ul').evaluate(el => el.scrollWidth <= el.clientWidth));
+  const tiles = await categories.locator('li').evaluateAll(items => items.map(item => item.offsetTop));
+  assert.deepEqual(tiles.map(top => top === tiles[0]), [true, true, true, false, false, false]);
   assert.equal(await page.locator('.lv-page-catalog-shortcuts').count(), 0);
   await open('collection-brand',390);
   assert.equal((await page.locator('.lv-page-catalog-shortcuts a[aria-current="true"]').textContent()).trim(),'Cleansers');
@@ -1287,16 +1289,14 @@ try{
   await page.locator('.lv-finder__fields select').first().waitFor();
   assert.equal((await collection.boundingBox()).y,before);
  });
- await interaction('Category carousel controls keep their reserved space',async()=>{
-  for(const name of ['collection','list-collections']){
-   await open(name,390,844);
-   const position=page.locator('lv-catalog-carousel [data-lv-catalog-position]');
-   await position.waitFor();
-   const railHeight=()=>position.evaluate(el=>el.closest('lv-catalog-carousel').getBoundingClientRect().height);
-   const before=await railHeight();
-   await position.evaluate(el=>{el.hidden=true});
-   assert.equal(await railHeight(),before,name);
-  }
+ await interaction('Collection directory carousel controls keep their reserved space',async()=>{
+  await open('list-collections',390,844);
+  const position=page.locator('lv-catalog-carousel [data-lv-catalog-position]');
+  await position.waitFor();
+  const railHeight=()=>position.evaluate(el=>el.closest('lv-catalog-carousel').getBoundingClientRect().height);
+  const before=await railHeight();
+  await position.evaluate(el=>{el.hidden=true});
+  assert.equal(await railHeight(),before);
  });
  await interaction('comparison mode discloses card actions without losing wishlist',async()=>{
   await open('index',1440); const card = page.locator('.lv-card:visible').first();

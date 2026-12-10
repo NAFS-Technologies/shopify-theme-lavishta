@@ -612,7 +612,7 @@ await savePage('catalog-return.html','<section class="lv-container lv-section"><
 /* Visual fixtures for native routes: real Liquid collection heading and product
    card snippets, but no simulated Shopify filter service, forms, or checkout. */
 const filters=[{type:'list',param_name:'filter.p.product_type',label:'Product type',values:[{label:'Cleansers',count:3,active:true,url_to_remove:'/preview/collection.html'},{label:'Serums',count:2,active:false,url_to_add:'/preview/collection.html?filter.p.product_type=Serums'},{label:'Moisturisers',count:1,active:false,url_to_add:'/preview/collection.html?filter.p.product_type=Moisturisers'}]}];
-const collectionFixture={...base,collection:{...collections.all,image:products[0].featured_image,description:'<p>QA collection details.</p>',filters},template:{name:'collection'},request:{...base.request,page_type:'collection'}};
+const collectionFixture={...base,collection:{...collections.all,handle:'all',image:products[0].featured_image,description:'<p>QA collection details.</p>',filters},template:{name:'collection'},request:{...base.request,page_type:'collection'}};
 const catalogCards=await Promise.all(products.map((product,index)=>renderFixture('lv-product-card',{...collectionFixture,product,index,section:{id:'qa-catalog'}})));
 const shortcuts=await renderFixture('lv-catalog-shortcuts',{...collectionFixture,results:collectionFixture.collection});
 const catalogGrid='<div class="lv-container lv-section"><div class="lv-v6-catalog-tools"><span>QA Filter / Sort</span><span>'+products.length+' sample products</span></div><div class="lv-v6-catalog-preview-grid">'+catalogCards.join('')+'</div></div>';
