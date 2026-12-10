@@ -138,7 +138,7 @@
   }
 
   #header-component[data-lv-navigation] .lv-mega-panel :is(li > a, .lv-mega-start, .lv-mega-branch summary):is(:hover, :focus-visible, [aria-current='page']) {
-    color: var(--lv-accent-deep, var(--lv-accent));
+    color: var(--lv-ink);
     text-decoration: underline;
     text-underline-offset: 0.24em;
   }
@@ -681,8 +681,8 @@ body.lv-theme .lv-search-panel .lv-search-panel__discovery :is(.lv-search-shortc
   overflow-wrap: anywhere;
 }
 
-body.lv-theme .lv-search-panel .lv-search-panel__discovery :is(.lv-search-shortcuts, .lv-search-history) li a:hover,
-.lv-search-panel :is(.lv-search-resource-link, .predictive-search-results__pill):hover { text-decoration: underline; text-underline-offset: 4px; }
+body.lv-theme .lv-search-panel .lv-search-panel__discovery :is(.lv-search-shortcuts, .lv-search-history) li a:is(:hover, :focus-visible),
+.lv-search-panel :is(.lv-search-resource-link, .predictive-search-results__pill):is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
 
 .lv-search-panel .lv-search-suggestions-column,
 .lv-search-panel .predictive-search-results__inner {

@@ -32,10 +32,13 @@ body.lv-retail .lv-section-heading>div{min-width:0}
 body.lv-retail .lv-heading,body.lv-retail .lv-section-heading .lv-heading{font-family:var(--font-heading--family,sans-serif);font-size:clamp(20px,1.9vw,27px);font-weight:650;line-height:1.22;letter-spacing:-.035em;color:var(--lv-ink);margin:0}
 body.lv-retail .lv-section-description{color:var(--lv-muted);font-size:.92rem;line-height:1.6;max-width:68ch;margin:6px 0 0}
 body.lv-retail .lv-section-description:empty,body.lv-retail .lv-eyebrow:empty,body.lv-retail .lv-newsletter-inner p:empty{display:none}
-body.lv-retail .lv-text-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;white-space:normal;color:var(--lv-accent-deep);text-decoration:none;font-weight:600;font-size:.82rem;line-height:1.35}
-body.lv-retail .lv-text-link .lv-icon{width:15px;height:15px;transition:transform .2s var(--lv-ease)}
-body.lv-retail .lv-text-link:hover .lv-icon{transform:translateX(3px)}
-body.lv-retail .lv-text-link:hover{text-decoration:underline;text-underline-offset:3px}
+body.lv-retail .lv-text-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;white-space:normal;color:var(--lv-ink);text-decoration:none;font-weight:600;font-size:.82rem;line-height:1.35}
+body.lv-retail .lv-text-link .lv-icon{width:15px;height:15px;transition:translate .2s var(--lv-ease)}
+body.lv-retail .lv-text-link:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:no-preference){
+  body.lv-retail .lv-text-link:hover .lv-icon{translate:3px}
+  body.lv-retail .lv-text-link:dir(rtl):hover .lv-icon{translate:-3px}
+}
 body.lv-retail .lv-button{min-height:46px;border-radius:5px;font-weight:600;box-shadow:none;gap:9px}
 body.lv-retail .lv-button .lv-icon{width:17px;height:17px}
 body.lv-retail .lv-button:active{transform:scale(.985)}
@@ -259,7 +262,7 @@ body.lv-v6 #lv-menu-dialog .lv-sm-tabs{gap:0;border-bottom:1px solid var(--lv-li
 body.lv-v6 #lv-menu-dialog .lv-sm-tabs button{min-height:48px;font-size:.89rem;font-weight:550;border-radius:0;background:none;box-shadow:none}
 body.lv-v6 #lv-menu-dialog .lv-sm-scroll{padding-inline:16px}
 body.lv-v6 #lv-menu-dialog .lv-sm-shortcuts{display:flex;gap:6px 16px;flex-wrap:wrap;padding:8px 0;margin:0;border-bottom:1px solid var(--lv-line)}
-body.lv-v6 #lv-menu-dialog .lv-sm-shortcuts a{background:none;border:0;border-radius:0;font-size:.84rem;min-height:44px;padding:8px 0;text-decoration:none;color:var(--lv-accent-deep)}
+body.lv-v6 #lv-menu-dialog .lv-sm-shortcuts a{background:none;border:0;border-radius:0;font-size:.84rem;min-height:44px;padding:8px 0;text-decoration:none;color:var(--lv-ink)}
 body.lv-v6 #lv-menu-dialog .lv-sm-row{border-bottom:1px solid var(--lv-line)}
 body.lv-v6 #lv-menu-dialog .lv-sm-row__control{min-height:54px;padding:8px 0;background:white;border:0;border-radius:0;font-size:.95rem;font-weight:500;box-shadow:none}
 body.lv-v6 #lv-menu-dialog .lv-sm-thumb{width:38px;height:38px;object-fit:contain;background:var(--lv-product-surface);border-radius:4px}
@@ -267,7 +270,7 @@ body.lv-v6 #lv-menu-dialog .lv-sm-campaign,body.lv-v6 #lv-menu-dialog .lv-sm-rou
 body.lv-v6 #lv-menu-dialog .lv-sm-footer{border-top:1px solid var(--lv-line);box-shadow:none;background:white}
 body.lv-v6 #lv-menu-dialog .lv-sm-featured-brands a{background:var(--lv-soft);border:0;border-radius:5px}
 body.lv-v6 #lv-menu-dialog .lv-sm-brand-input,body.lv-v6 #lv-menu-dialog .lv-sm-alphabet button{border-radius:4px}
-body.lv-v6 #lv-menu-dialog .lv-sm-view-all{background:none;color:var(--lv-accent-deep);border:0;text-decoration:none}
+body.lv-v6 #lv-menu-dialog .lv-sm-view-all{background:none;color:var(--lv-ink);border:0;text-decoration:none}
 body.lv-v6 .lv-saved-grid{gap:24px 14px}
 body.lv-v6 .lv-saved-empty{border:0;border-block:1px solid var(--lv-line);background:white;border-radius:0;padding:40px 16px;text-align:center}
 body.lv-v6 .lv-comparison-table{font-size:.9rem}

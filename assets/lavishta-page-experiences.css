@@ -237,7 +237,7 @@ body.lv-v6 .lv-page-search-head{max-width:var(--lv-content);width:100%;margin-in
 body.lv-v6 .lv-page-search-heading h1{font-size:clamp(28px,3.3vw,44px);font-weight:700;letter-spacing:-.045em;line-height:1.12;margin:0}
 body.lv-v6 .lv-page-search-field{min-width:0;width:100%}
 body.lv-v6 .lv-page-search-discover{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:16px}
-body.lv-v6 .lv-page-search-discover a{min-height:44px;display:flex;align-items:center;font-weight:550;font-size:.86rem;color:var(--lv-accent-deep)}
+body.lv-v6 .lv-page-search-discover a{min-height:44px;display:flex;align-items:center;font-weight:550;font-size:.86rem;color:var(--lv-ink)}
 body.lv-v6 .lv-page-search-empty{grid-column:1/-1;text-align:center;padding:30px var(--lv-gutter);border-block:1px solid var(--lv-line);margin-bottom:16px}
 body.lv-v6 .lv-page-search-empty h2{font-size:1.45rem;overflow-wrap:anywhere}
 body.lv-v6 .lv-page-search-empty p{color:var(--lv-muted);font-size:.9rem}
@@ -370,7 +370,7 @@ body.lv-v6 .lv-page-pdp .lv-product-brand {
   text-transform: uppercase;
   text-decoration: none;
 }
-body.lv-v6 .lv-page-pdp .lv-product-brand:hover { color: var(--lv-accent-deep); text-decoration: underline; }
+body.lv-v6 .lv-page-pdp .lv-product-brand:hover { color: var(--lv-ink); text-decoration: underline; }
 body.lv-v6 .lv-page-pdp product-price .price { font-size: clamp(1.15rem, 1.55vw, 1.4rem); font-weight: 650; }
 body.lv-v6 .lv-page-pdp product-price .compare-at-price { font-size: .88rem; color: var(--lv-muted); }
 body.lv-v6 .lv-page-pdp variant-picker {
@@ -466,7 +466,7 @@ body.lv-v6 .lv-page-pdp .accelerated-checkout-block shopify-accelerated-checkout
 
 body.lv-v6 .lv-page-product-story .lv-beauty-details__layout{grid-template-columns:minmax(0,.9fr) minmax(0,2fr);gap:42px}
 body.lv-v6 .lv-page-product-story-nav{min-width:0}
-body.lv-v6 .lv-page-brand-link{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--lv-accent-deep);text-decoration:none;font-size:.85rem;font-weight:600}
+body.lv-v6 .lv-page-brand-link{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--lv-ink);text-decoration:none;font-size:.85rem;font-weight:600}
 body.lv-v6 .lv-page-product-story-nav nav{display:grid;margin-top:20px}
 body.lv-v6 .lv-page-product-story-nav nav a{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--lv-line);min-height:44px;text-decoration:none;color:var(--lv-ink);font-size:.88rem}
 body.lv-v6 .lv-page-product-story-nav nav .lv-icon{width:15px;height:15px}
