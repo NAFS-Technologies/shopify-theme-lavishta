@@ -21,6 +21,7 @@
             "heading": "Cleanser",
             "timing": "Morning and evening",
             "product": "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml",
+            "display_name": "No. 2 Deep Clean",
             "collection": "lavishta-cleansers"
           }
         },
@@ -30,6 +31,7 @@
             "heading": "Moisturiser",
             "timing": "Morning and evening",
             "product": "cosrx-oil-free-ultra-moisturizing-lotion-with-birch-sap-100ml",
+            "display_name": "Oil-Free Lotion",
             "collection": "moisturizer"
           }
         },
@@ -39,6 +41,7 @@
             "heading": "Sunscreen",
             "timing": "Morning",
             "product": "round-lab-birch-juice-mild-up-sunscreen-50ml",
+            "display_name": "Birch Mild-Up",
             "collection": "sunscreen"
           }
         }

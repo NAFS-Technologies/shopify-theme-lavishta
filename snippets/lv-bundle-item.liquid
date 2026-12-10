@@ -4,7 +4,7 @@
   @param {string} item_id - Unique prefix for control IDs.
   @param {string} [group_name] - Radio group name for a routine step.
   @param {boolean} [sample] - Restrict to one sample unit.
-  @param {block} [routine_step] - Display the routine step and simplify default-variant controls.
+  @param {block} [routine_step] - Display routine details and simplify default-variant controls.
 {% enddoc %}
 {%- liquid
   assign chosen_variant = product.selected_or_first_available_variant
@@ -42,7 +42,7 @@
     </p>
   {% endif %}
   <p class="lv-bundle-item__vendor">{{ product.vendor | escape }}</p>
-  <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+  <h3><a href="{{ product.url }}">{{ routine_step.settings.display_name | default: product.title | escape }}</a></h3>
   {% if template.name == 'page' and chosen_variant != blank %}
     <p class="lv-bundle-item__price" data-lv-bundle-price>{{ chosen_variant.price | money | strip_html | escape }}</p>
   {% endif %}
