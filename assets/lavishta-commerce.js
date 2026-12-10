@@ -644,7 +644,11 @@ function syncQuickVariant(scope, initial = false) {
   quantity.step = option.dataset.step || '1';
   if (option.dataset.max) quantity.max = option.dataset.max;
   else quantity.removeAttribute('max');
-  quantity.value = quantity.min;
+  if (initial || !quantity.value || !quantity.validity.valid) quantity.value = quantity.min;
+  if (!initial) {
+    const error = scope.querySelector('[data-lv-form-error]');
+    if (error) error.hidden = true;
+  }
   const price = scope.querySelector('[data-lv-quick-price]');
   if (price) price.textContent = option.dataset.price;
   const original = scope.querySelector('[data-lv-quick-original]');
@@ -757,11 +761,15 @@ document.addEventListener('submit', async (event) => {
   const button = form.querySelector('[type="submit"]');
   const error = form.querySelector('[data-lv-form-error]');
   const originalText = button?.textContent;
+  const data = new FormData(form);
+  const quickControls = form.closest('#lv-quick-view-dialog')
+    ? form.querySelectorAll(':is([data-lv-quick-variant], [data-lv-quick-choice], input[name="quantity"]):enabled')
+    : [];
   form.setAttribute('aria-busy', 'true');
+  quickControls.forEach(control => { control.disabled = true; });
   if (button) { button.disabled = true; button.textContent = (config.copyAdding || 'Adding…'); }
   if (error) error.hidden = true;
   try {
-    const data = new FormData(form);
     const id = String(data.get('id') || '');
     const quantity = Number(data.get('quantity') || 1);
     if (!/^\d+$/.test(id) || !Number.isSafeInteger(quantity) || quantity < 1) throw new Error(copy("Choose a product option before adding to bag.","ব্যাগে যোগ করার আগে পণ্যের অপশন বেছে নিন।"));
@@ -778,6 +786,7 @@ document.addEventListener('submit', async (event) => {
     announce(message);
   } finally {
     form.removeAttribute('aria-busy');
+    quickControls.forEach(control => { control.disabled = false; });
     if (button) { button.disabled = false; button.textContent = originalText; }
   }
 });

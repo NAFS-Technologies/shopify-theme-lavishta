@@ -403,6 +403,7 @@ class QuickAddDialog extends DialogComponent {
     const content = this.querySelector('#quick-add-modal-content');
     const status = this.querySelector('[ref="status"]');
     content?.removeAttribute('aria-busy');
+    if (ready) this.#syncProductLink();
     if (status instanceof HTMLElement) status.textContent = ready ? '' : status.dataset.error || '';
   }
 
@@ -430,9 +431,10 @@ class QuickAddDialog extends DialogComponent {
    * @param {CartLinesUpdateEvent} event - The cart lines update event
    */
   handleCartUpdate = (event) => {
+    const request = this.#productRequest;
     event.promise
       ?.then(({ detail }) => {
-        if (detail?.didError) return;
+        if (!request || !this.isCurrent(request) || detail?.didError) return;
         this.closeDialog();
       })
       .catch((error) => {
@@ -455,19 +457,21 @@ class QuickAddDialog extends DialogComponent {
           morph(currentMedia, nextMedia);
         }
 
-        const anchorElement = /** @type {HTMLAnchorElement} */ (html.querySelector('.view-product-title a'));
-        const viewMoreDetailsLink = /** @type {HTMLAnchorElement} */ (this.querySelector('.view-product-title a'));
-        const fullProductLink = /** @type {HTMLAnchorElement} */ (this.querySelector('.lv-quick-shop__product-link'));
-
-        if (!anchorElement) return;
-
-        if (viewMoreDetailsLink) viewMoreDetailsLink.href = anchorElement.href;
-        if (fullProductLink) fullProductLink.href = anchorElement.href;
+        const currentTitle = this.querySelector('.view-product-title');
+        const nextTitle = html.querySelector('.view-product-title');
+        if (currentTitle && nextTitle) morph(currentTitle, nextTitle);
+        this.#syncProductLink();
       })
       .catch((error) => {
         if (error?.name !== 'AbortError') console.warn('[quick-add] Event promise rejected:', error);
       });
   };
+
+  #syncProductLink() {
+    const selectedProductUrl = this.querySelector('.view-product-title a')?.getAttribute('href');
+    const link = this.querySelector('.lv-quick-shop__product-link');
+    if (selectedProductUrl && link instanceof HTMLAnchorElement) link.href = selectedProductUrl;
+  }
 
   #handleDialogClose = () => {
     this.#productRequest = null;

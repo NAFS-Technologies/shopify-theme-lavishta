@@ -62,11 +62,12 @@
         {% if show_quick_shades %}
           <div class="lv-quick-shades" role="group" aria-label="{{ product.options.first | escape }}">
             {% for item in product.variants %}
-              <button type="button" data-lv-quick-choice="{{ item.id }}" aria-pressed="{% if item.id == variant.id %}true{% else %}false{% endif %}"{% unless item.available %} disabled{% endunless %}>
+              {% assign shade_name = item.title | replace: escaped_comma, ', ' | escape %}
+              <button type="button" data-lv-quick-choice="{{ item.id }}" aria-pressed="{% if item.id == variant.id %}true{% else %}false{% endif %}"{% unless item.available %} disabled aria-label="{{ shade_name }} — {{ 'lavishta.shopping.sold_out' | t | escape }}"{% endunless %}>
                 {% if item.featured_image != blank %}
                   {{ item.featured_image | image_url: width: 64 | image_tag: loading: 'lazy', widths: '32, 64', sizes: '24px', alt: '' }}
                 {% endif %}
-                <span>{{ item.title | replace: escaped_comma, ', ' | escape }}</span>
+                <span>{{ shade_name }}</span>
               </button>
             {% endfor %}
           </div>

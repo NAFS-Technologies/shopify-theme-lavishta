@@ -365,6 +365,49 @@ test('quick view fetches fresh localized product data, updates variant quantity 
     assert.equal(page.document.activeElement, opener);
   } finally { await page.dispose(); }
 });
+test('quick view preserves valid quantities and locks the chosen variant while adding', async () => {
+  const fragment = quickFragment.replace('<select id="variant"', '<button type="button" data-lv-quick-choice="42">Small</button><select id="variant"');
+  const adds = [];
+  let finishAdd;
+  const page = await mount(quickMarkup, {
+    fetch: async () => ({ ok: true, text: async () => fragment }),
+    actions: {
+      updateCart: payload => {
+        adds.push(payload);
+        return new Promise(resolve => { finishAdd = resolve; });
+      },
+      openCart: async () => {},
+    },
+  });
+  try {
+    page.document.querySelector('[data-lv-quick-view]').click();
+    await tick();
+    const form = page.document.querySelector('[data-lv-product-form]');
+    const quantity = form.querySelector('[name="quantity"]');
+    const select = form.querySelector('[data-lv-quick-variant]');
+    const shade = form.querySelector('[data-lv-quick-choice]');
+    const add = form.querySelector('[type="submit"]');
+    const error = form.querySelector('[data-lv-form-error]');
+    quantity.value = '4';
+    select.value = '43';
+    select.dispatchEvent(new page.window.Event('change', { bubbles: true }));
+    assert.equal(quantity.value, '4');
+    form.dispatchEvent(new page.window.Event('submit', { bubbles: true, cancelable: true }));
+    assert.ok(add.disabled && shade.disabled && select.disabled && quantity.disabled);
+    shade.click();
+    form.dispatchEvent(new page.window.Event('submit', { bubbles: true, cancelable: true }));
+    assert.equal(adds.length, 1);
+    assert.deepEqual(adds[0].lines, [{ merchandiseId: '43', quantity: 4 }]);
+    finishAdd({ userErrors: [{ message: 'Only one left' }] });
+    await tick();
+    assert.ok(!add.disabled && !shade.disabled && !select.disabled && !quantity.disabled);
+    assert.equal(error.hidden, false);
+    shade.click();
+    assert.equal(error.hidden, true);
+    assert.equal(quantity.value, '4');
+  } finally { await page.dispose(); }
+});
+
 test('quick view failure leaves a real product link and restores focus', async () => {
   const page = await mount(quickMarkup, { fetch: async () => ({ ok: false, status: 404 }) });
   try {
