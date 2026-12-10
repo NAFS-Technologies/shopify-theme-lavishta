@@ -22,7 +22,7 @@ body.lv-purevea .lv-support-masthead {
 body.lv-purevea .lv-support-masthead h1 {
   max-inline-size: min(27ch, 890px);
   margin: 0;
-  font: 600 var(--lv-type-h2)/1.2 var(--lv-store-display);
+  font: 600 var(--lv-type-h1)/1.2 var(--lv-store-display);
   letter-spacing: -.04em;
   text-wrap: balance;
   color: var(--lv-store-ink);
@@ -351,7 +351,7 @@ body.lv-purevea .lv-page-contact .lv-page-contact-form {
 body.lv-purevea .lv-page-contact :is(.lv-page-contact-help, .lv-page-contact-form) h2 {
   margin: 0 0 8px;
   color: var(--lv-store-ink);
-  font: 600 var(--lv-type-h3)/1.2 var(--lv-store-display);
+  font: 600 var(--lv-type-h2)/1.2 var(--lv-store-display);
   letter-spacing: -.03em;
 }
 

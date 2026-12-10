@@ -78,6 +78,7 @@ body.lv-purevea :is(.lv-page-document .rte, .lv-page-article .rte, .shopify-poli
   font: 500 var(--lv-type-body)/1.65 var(--lv-store-font);
   letter-spacing: normal;
   overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 body.lv-purevea :is(.lv-page-document .rte, .lv-page-article .rte, .shopify-policy__body) :is(img, video, iframe) {
@@ -215,10 +216,6 @@ body.lv-purevea .lv-native-error__status {
   color: var(--lv-store-muted);
   font: 600 clamp(26px, 4vw, 48px)/1.1 var(--lv-store-display);
   letter-spacing: -.04em;
-}
-
-body.lv-purevea .lv-native-error h1 {
-  font-size: var(--lv-type-h2);
 }
 
 body.lv-purevea .lv-native-error .section-content-wrapper > .rte p {

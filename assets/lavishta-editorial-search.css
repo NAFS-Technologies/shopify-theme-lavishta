@@ -196,7 +196,7 @@ body.lv-purevea .lv-search-section-results .lv-page-search-empty {
 body.lv-purevea .lv-search-section-results .lv-page-search-empty h2,
 body.lv-purevea .lv-search-section-results .lv-search-page-resources h2 {
   margin: 0;
-  font: 650 clamp(20px, 2.2vw, 26px)/1.15 var(--lv-store-display);
+  font: 600 var(--lv-type-h2)/1.2 var(--lv-store-display);
   letter-spacing: -.035em;
 }
 
@@ -322,14 +322,6 @@ body.lv-purevea .lv-facet-tools--search .lv-facet-count__value {
 
   body.lv-purevea .lv-search-head-background + .lv-breadcrumbs:has(+ .lv-search-section-head .lv-page-search-head--results) {
     display: none;
-  }
-
-  body.lv-purevea .lv-page-search-head--results .lv-page-search-heading {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 
   .lv-search-refinements ul {

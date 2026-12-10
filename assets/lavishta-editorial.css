@@ -30,6 +30,9 @@ body.lv-purevea {
   --lv-type-h4-scale: .8;
   --lv-type-h5-scale: .8888889;
   --lv-type-body: var(--font-size--paragraph, 1rem);
+  --lv-type-label: .8125rem;
+  --button-font-family-primary: var(--lv-store-font);
+  --button-font-family-secondary: var(--lv-store-font);
   --lv-type-display: calc(3rem * var(--lv-type-heading-scale));
   --lv-type-h1: calc(var(--font-size--h1, 2.5rem) * var(--lv-type-heading-scale));
   --lv-type-h2: calc(var(--font-size--h2, 2rem) * var(--lv-type-heading-scale));
@@ -102,6 +105,10 @@ body.lv-purevea {
   body.lv-purevea:has(#PBarNextFrameWrapper) {
     --lv-preview-bar-height: 68px;
   }
+}
+
+body.lv-purevea :where(button, input, select, textarea) {
+  font-family: var(--lv-store-font);
 }
 
 body.lv-purevea .page-wrapper {

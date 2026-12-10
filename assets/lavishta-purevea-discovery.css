@@ -27,7 +27,7 @@ body.lv-purevea .lv-discovery-intro__content {
 body.lv-purevea .lv-discovery-masthead .lv-heading {
   margin: 0;
   color: var(--lv-store-ink);
-  font: 600 clamp(28px, 3vw, 40px) / 1.15 var(--lv-store-display);
+  font: 600 var(--lv-type-h1) / 1.2 var(--lv-store-display);
   letter-spacing: -.045em;
   overflow-wrap: anywhere;
   text-wrap: balance;
@@ -117,7 +117,7 @@ body.lv-purevea :is(
 ) .lv-heading {
   margin: 0;
   color: var(--lv-store-ink);
-  font: 600 clamp(24px, 2.25vw, 36px) / 1.22 var(--lv-store-display);
+  font: 600 var(--lv-type-h2) / 1.2 var(--lv-store-display);
   letter-spacing: -.04em;
 }
 

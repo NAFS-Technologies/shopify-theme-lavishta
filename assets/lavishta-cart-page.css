@@ -1,5 +1,5 @@
 body.lv-purevea .lv-page-bag .cart-page__title .cart-title h1 {
-  font: 600 var(--lv-type-h2) / 1.2 var(--lv-store-display);
+  font: 600 var(--lv-type-h1) / 1.2 var(--lv-store-display);
   letter-spacing: -.04em;
 }
 

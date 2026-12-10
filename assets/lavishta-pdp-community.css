@@ -49,12 +49,13 @@ body.lv-purevea main[data-template^='product'] .lv-pdp-brand-only {
   border-radius: 8px;
   color: var(--lv-store-ink);
   background: var(--lv-store-white);
+  font: 500 var(--lv-type-body)/1.5 var(--lv-store-font);
 }
 
 #lv-pdp-pilot-reviews .jdgm-rev-widg__title,
 body.lv-purevea main[data-template^='product'] product-recommendations[data-intent='related'] .section-resource-list__content h2 {
   margin-block: 0;
-  font: 600 clamp(1.375rem, 2.2vw, 1.875rem)/1.2 var(--lv-store-display);
+  font: 600 min(var(--lv-type-h2), 1.875rem)/1.2 var(--lv-store-display);
   letter-spacing: -.04em;
 }
 
