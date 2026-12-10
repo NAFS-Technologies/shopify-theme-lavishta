@@ -374,6 +374,24 @@ try{
    }
   }
  });
+ await interaction('Current offers keeps photos, prices and actions in order', async () => {
+  for (const width of [390, 1440]) {
+   await open('index', width);
+   const card = page.locator('#shopify-section-lv_offers_rail .lv-retail-card').first();
+   const photo = await card.locator('.lv-card-gallery-frame').boundingBox();
+   const details = await card.locator('.lv-card__details').boundingBox();
+   const price = await card.locator('.lv-card__price').boundingBox();
+   const currentPrice = await card.locator('.lv-card__price > span').boundingBox();
+   const regularPrice = await card.locator('.lv-card__price > s').boundingBox();
+   const action = card.getByRole('button', { name: /Add to bag/i });
+   const button = await action.boundingBox();
+   assert.ok(photo && details && price && currentPrice && regularPrice && button);
+   assert.ok(photo.y + photo.height <= details.y, `${width}px: photo above details`);
+   assert.ok(currentPrice.x < regularPrice.x, `${width}px: sale price first`);
+   assert.ok(price.y + price.height <= button.y, `${width}px: action below price`);
+   assert.equal(await action.evaluate(el => getComputedStyle(el.closest('.lv-retail-card-action')).opacity), '1');
+  }
+ });
  await interaction('Inactive homepage tabs materialize their real cards on activation',async()=>{
   await open('index',390);
   const pending=page.locator('[data-lv-tab-panel][hidden]').filter({has:page.locator('template[data-lv-tab-template]')}).first();

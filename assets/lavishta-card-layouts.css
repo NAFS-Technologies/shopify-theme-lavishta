@@ -343,7 +343,7 @@ body.lv-v6 .lv-retail-card[data-lv-card-layout='compact'] {
 }
 
 @container lv-compact-card (min-width: 238px) {
-  .lv-retail-card[data-lv-card-layout='compact'] > .lv-card__media {
+  .lv-retail-card[data-lv-card-layout='compact'] > .lv-card-gallery-frame {
     grid-area: 1 / 1 / 4 / 2;
     align-self: start;
     --lv-card-media-ratio: 1;
