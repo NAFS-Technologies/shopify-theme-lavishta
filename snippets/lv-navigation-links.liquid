@@ -243,6 +243,12 @@
   }
 
   @media (min-width: 992px) and (hover: hover) and (pointer: fine) {
+    body.lv-purevea #header-component[data-lv-navigation]:not([data-menu-style='drawer']) .header__column--left > .lv-mobile-menu-trigger {
+      display: flex;
+      grid-area: left;
+      justify-self: start;
+    }
+
     body.lv-purevea #header-component[data-lv-navigation]:not([data-menu-style='drawer']) .lv-department-link--compact {
       display: none;
     }

@@ -1007,6 +1007,8 @@ try{
    await open('navigation',width,850);
    const header=page.locator('#header-component');
    const navigation=header.locator('.lv-desktop-navigation');
+   const menuTrigger=header.locator('.lv-mobile-menu-trigger button');
+   const menu=page.locator('#lv-menu-dialog[open]');
    const scrollTo=top=>page.evaluate(top=>{
     const target=innerWidth>=990?document.querySelector('.page-wrapper'):document.scrollingElement;
     target.scrollTop=top;
@@ -1015,12 +1017,20 @@ try{
    const expanded=(await header.boundingBox()).height;
    await scrollTo(320);
    await header.and(page.locator('[data-scroll-direction="down"]')).waitFor();
-   await navigation.waitFor({state:'hidden'});
-   await page.waitForFunction(()=>document.querySelector('#header-component').getBoundingClientRect().height <= 57);
-   await scrollTo(250);
+   await page.waitForFunction(()=>Number(document.querySelector('#header-component').style.getPropertyValue('--lv-nav-reveal')) < .01);
+   assert.equal(await navigation.evaluate(e=>e.inert),true);
+   const compactHeight=(await header.boundingBox()).height;
+   assert.ok(compactHeight < expanded - 25);
+   await menuTrigger.click();
+   await menu.waitFor();
+   await page.keyboard.press('Escape');
+   await menu.waitFor({state:'hidden'});
+   assert.equal(await menuTrigger.evaluate(e=>e===document.activeElement),true);
+   await menuTrigger.blur();
+   await scrollTo(210);
    await header.and(page.locator('[data-scroll-direction="up"]')).waitFor();
-   await navigation.waitFor();
-   assert.equal((await header.boundingBox()).height,expanded);
+   await page.waitForFunction(()=>!document.querySelector('#header-component .lv-desktop-navigation').inert);
+   assert.ok((await header.boundingBox()).height > compactHeight + 25);
    await scrollTo(0);
    if(width<992)continue;
    const more=navigation.getByText('More',{exact:true});
