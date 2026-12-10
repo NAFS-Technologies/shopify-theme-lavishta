@@ -1,3 +1,74 @@
+{% style %}
+  .lv-product-info-tabs {
+    inline-size: var(--lv-pdp-stage-width, calc(100% - 32px));
+    max-inline-size: 1340px;
+    margin-inline: auto;
+    padding-block: clamp(36px, 5vw, 76px);
+    color: var(--lv-pdp-ink, currentColor);
+  }
+
+  .lv-product-info-tabs > lv-product-tabs { display: block; }
+
+  .lv-product-info-tabs h2 {
+    margin: 0 0 22px;
+    font-size: clamp(26px, 3vw, 40px);
+    line-height: 1.12;
+    letter-spacing: -.035em;
+  }
+
+  .lv-product-info-tabs__rail {
+    display: flex;
+    gap: 6px clamp(12px, 3vw, 34px);
+    overflow-x: auto;
+    border-block-end: 1px solid var(--lv-pdp-line, #e7e0e3);
+  }
+
+  .lv-product-info-tabs__rail button {
+    padding: 11px 2px 12px;
+    flex: 0 0 auto;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    background: transparent;
+    color: var(--lv-pdp-muted, #544e51);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .lv-product-info-tabs__rail button[aria-selected='true'] {
+    border-block-end-color: currentColor;
+    color: var(--lv-pdp-ink, #201c1e);
+  }
+
+  .lv-product-info-tabs__rail button:focus-visible,
+  .lv-product-info-tabs__panel:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+
+  .lv-product-info-tabs__panel {
+    max-inline-size: 75ch;
+    min-block-size: 64px;
+    margin-block-start: 22px;
+    overflow-wrap: anywhere;
+  }
+
+  .lv-product-info-tabs [hidden],
+  .lv-product-info-tabs lv-product-tabs:has([data-lv-tabs]:not([hidden])) .lv-product-info-tabs__panel > h3:first-child {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.shopify-design-mode) body[data-lv-motion='true'] .lv-product-info-tabs lv-product-tabs[data-lv-tab-changed] .lv-product-info-tabs__panel:not([hidden]) {
+      animation: lv-product-tab-reveal 220ms ease-out;
+    }
+
+    @keyframes lv-product-tab-reveal {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: none; }
+    }
+  }
+{% endstyle %}
 {% liquid
   assign beauty = product.metafields.lavishta
   assign heading = section.settings.heading | default: 'lavishta.shopping.details'
@@ -92,77 +163,7 @@
   </section>
 {% endif %}
 
-{% stylesheet %}
-  .lv-product-info-tabs {
-    inline-size: var(--lv-pdp-stage-width, calc(100% - 32px));
-    max-inline-size: 1340px;
-    margin-inline: auto;
-    padding-block: clamp(36px, 5vw, 76px);
-    color: var(--lv-pdp-ink, currentColor);
-  }
 
-  .lv-product-info-tabs > lv-product-tabs { display: block; }
-
-  .lv-product-info-tabs h2 {
-    margin: 0 0 22px;
-    font-size: clamp(26px, 3vw, 40px);
-    line-height: 1.12;
-    letter-spacing: -.035em;
-  }
-
-  .lv-product-info-tabs__rail {
-    display: flex;
-    gap: 6px clamp(12px, 3vw, 34px);
-    overflow-x: auto;
-    border-block-end: 1px solid var(--lv-pdp-line, #e7e0e3);
-  }
-
-  .lv-product-info-tabs__rail button {
-    padding: 11px 2px 12px;
-    flex: 0 0 auto;
-    border: 0;
-    border-block-end: 2px solid transparent;
-    background: transparent;
-    color: var(--lv-pdp-muted, #544e51);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .lv-product-info-tabs__rail button[aria-selected='true'] {
-    border-block-end-color: currentColor;
-    color: var(--lv-pdp-ink, #201c1e);
-  }
-
-  .lv-product-info-tabs__rail button:focus-visible,
-  .lv-product-info-tabs__panel:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: -3px;
-  }
-
-  .lv-product-info-tabs__panel {
-    max-inline-size: 75ch;
-    min-block-size: 64px;
-    margin-block-start: 22px;
-    overflow-wrap: anywhere;
-  }
-
-  .lv-product-info-tabs [hidden],
-  .lv-product-info-tabs lv-product-tabs:has([data-lv-tabs]:not([hidden])) .lv-product-info-tabs__panel > h3:first-child {
-    display: none;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html:not(.shopify-design-mode) body[data-lv-motion='true'] .lv-product-info-tabs lv-product-tabs[data-lv-tab-changed] .lv-product-info-tabs__panel:not([hidden]) {
-      animation: lv-product-tab-reveal 220ms ease-out;
-    }
-
-    @keyframes lv-product-tab-reveal {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: none; }
-    }
-  }
-{% endstylesheet %}
 
 {% schema %}
 {

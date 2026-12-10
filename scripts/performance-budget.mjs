@@ -23,8 +23,12 @@ const jsNames=['lavishta.js','lavishta-commerce.js','lavishta-mobile.js','lavish
 const customJS=total(jsNames);
 // These files were previously included in Shopify’s compiled stylesheet, outside the authored route CSS caps.
 const relocatedSectionCss={earlyHeader:measure('lavishta-header-interactions.css'),carouselSystem:measure('lavishta-carousel-system.css'),cloudJS:measure('lavishta-rail-cloud.js'),desktopMotionJS:measure('lavishta-desktop-scroll.js'),nativeMenu:measure('lavishta-native-menu.css'),optionalSections:total(['quick-order-list.css','product-hotspots.css','layered-slideshow.css'])};
-const report={relocatedSectionCss,scope:'Offline source and codec estimates, not live transfer',roundTwo:{homeProductBytes:826112,homeBytes:394499,productBytes:438324},roundOne:{homeProductBytes:487942},source:total([...commonStyles,motion]),full,routes,cumulative,customJS:{...customJS,cap:116000}};
+const compiledParts=['sections','snippets','blocks'].flatMap(dir=>fs.readdirSync(path.join(root,'..',dir)).filter(name=>name.endsWith('.liquid')).flatMap(name=>[...fs.readFileSync(path.join(root,'..',dir,name),'utf8').matchAll(/{%-?\s*stylesheet\s*-?%}([\s\S]*?){%-?\s*endstylesheet\s*-?%}/g)].map(match=>match[1])));
+const compiledSource=Buffer.from(compiledParts.join('\n'));
+const nativeStyles={bytes:compiledSource.length,gzip:gzipSync(compiledSource).length,cap:435000,facets:measure('lavishta-native-facets.css')};
+const report={nativeStyles,relocatedSectionCss,scope:'Offline source and codec estimates, not live transfer',roundTwo:{homeProductBytes:826112,homeBytes:394499,productBytes:438324},roundOne:{homeProductBytes:487942},source:total([...commonStyles,motion]),full,routes,cumulative,customJS:{...customJS,cap:116000}};
 console.log(JSON.stringify(report,null,2));
+if(nativeStyles.bytes>nativeStyles.cap)throw Error('Global native compiled CSS budget exceeded');
 if(full.bytes>380000)throw Error('Shared CSS absolute budget exceeded');
 for(const [route,budget] of Object.entries(routes))if(budget.bytes>budget.cap)throw Error(route+' CSS budget exceeded');
 if(cumulative.homeProduct.bytes>=487942)throw Error('Cross-page cache regression relative to Round 1');

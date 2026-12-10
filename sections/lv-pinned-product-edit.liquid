@@ -1,55 +1,4 @@
-{%- liquid
-  assign featured_collection = section.settings.collection
-  assign products = section.settings.products
-  if products == blank
-    assign products = featured_collection.products
-  endif
-  assign artwork = section.settings.image | default: featured_collection.image
-  assign artwork_link = section.settings.image_link | default: featured_collection.url
-  assign heading = section.settings.heading | default: featured_collection.title
-  assign button_label = section.settings.link_label | default: featured_collection.title
--%}
-{%- if products != blank or request.design_mode -%}
-  <div class="lv-container lv-pinned-edit{% if artwork != blank or request.design_mode %} lv-pinned-edit--artwork{% endif %}">
-    {% if heading != blank or section.settings.description != blank %}
-      <header class="lv-pinned-edit__heading">
-        {% if heading != blank %}<h2>{{ heading | escape }}</h2>{% endif %}
-        {% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}
-      </header>
-    {% endif %}
-    {% if artwork != blank %}
-      <div class="lv-pinned-edit__stage">
-        {{ artwork | image_url: width: 1400 | image_tag: class: 'lv-pinned-edit__artwork', loading: 'lazy', widths: '360, 540, 720, 960, 1200, 1400', sizes: '(min-width: 1440px) 650px, (min-width: 850px) 48vw, 100vw' }}
-        {% if section.settings.image_heading != blank or artwork_link != blank and button_label != blank %}
-          <div class="lv-pinned-edit__caption">
-            {% if section.settings.image_heading != blank %}<p>{{ section.settings.image_heading | escape }}</p>{% endif %}
-            {% if artwork_link != blank and button_label != blank %}
-              <a href="{{ artwork_link }}" class="lv-pinned-edit__link">
-                {{ button_label | escape }}{% render 'lv-icon', name: 'arrow' %}
-              </a>
-            {% endif %}
-          </div>
-        {% endif %}
-      </div>
-    {% elsif request.design_mode %}
-      <div class="lv-pinned-edit__stage lv-pinned-edit__stage--placeholder">
-        {{ 'collection-1' | placeholder_svg_tag }}
-      </div>
-    {% endif %}
-
-    {% if products != blank %}
-      <ul class="lv-pinned-edit__grid" role="list">
-        {% for product in products limit: section.settings.product_limit %}
-          <li>{% render 'lv-product-card', product: product, index: forloop.index %}</li>
-        {% endfor %}
-      </ul>
-    {% elsif request.design_mode %}
-      <p class="lv-pinned-edit__empty">Select products or a collection to display this section.</p>
-    {% endif %}
-  </div>
-{%- endif -%}
-
-{% stylesheet %}
+{% style %}
   .lv-pinned-edit {
     display: grid;
     padding-block: var(--lv-store-section-space, clamp(44px, 6vw, 84px));
@@ -181,7 +130,59 @@
       grid-row: 1 / -1;
     }
   }
-{% endstylesheet %}
+{% endstyle %}
+{%- liquid
+  assign featured_collection = section.settings.collection
+  assign products = section.settings.products
+  if products == blank
+    assign products = featured_collection.products
+  endif
+  assign artwork = section.settings.image | default: featured_collection.image
+  assign artwork_link = section.settings.image_link | default: featured_collection.url
+  assign heading = section.settings.heading | default: featured_collection.title
+  assign button_label = section.settings.link_label | default: featured_collection.title
+-%}
+{%- if products != blank or request.design_mode -%}
+  <div class="lv-container lv-pinned-edit{% if artwork != blank or request.design_mode %} lv-pinned-edit--artwork{% endif %}">
+    {% if heading != blank or section.settings.description != blank %}
+      <header class="lv-pinned-edit__heading">
+        {% if heading != blank %}<h2>{{ heading | escape }}</h2>{% endif %}
+        {% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}
+      </header>
+    {% endif %}
+    {% if artwork != blank %}
+      <div class="lv-pinned-edit__stage">
+        {{ artwork | image_url: width: 1400 | image_tag: class: 'lv-pinned-edit__artwork', loading: 'lazy', widths: '360, 540, 720, 960, 1200, 1400', sizes: '(min-width: 1440px) 650px, (min-width: 850px) 48vw, 100vw' }}
+        {% if section.settings.image_heading != blank or artwork_link != blank and button_label != blank %}
+          <div class="lv-pinned-edit__caption">
+            {% if section.settings.image_heading != blank %}<p>{{ section.settings.image_heading | escape }}</p>{% endif %}
+            {% if artwork_link != blank and button_label != blank %}
+              <a href="{{ artwork_link }}" class="lv-pinned-edit__link">
+                {{ button_label | escape }}{% render 'lv-icon', name: 'arrow' %}
+              </a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    {% elsif request.design_mode %}
+      <div class="lv-pinned-edit__stage lv-pinned-edit__stage--placeholder">
+        {{ 'collection-1' | placeholder_svg_tag }}
+      </div>
+    {% endif %}
+
+    {% if products != blank %}
+      <ul class="lv-pinned-edit__grid" role="list">
+        {% for product in products limit: section.settings.product_limit %}
+          <li>{% render 'lv-product-card', product: product, index: forloop.index %}</li>
+        {% endfor %}
+      </ul>
+    {% elsif request.design_mode %}
+      <p class="lv-pinned-edit__empty">Select products or a collection to display this section.</p>
+    {% endif %}
+  </div>
+{%- endif -%}
+
+
 
 {% schema %}
 {

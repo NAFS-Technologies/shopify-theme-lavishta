@@ -1,58 +1,4 @@
-{% liquid
-  assign entries = product.metafields.lavishta.ingredient_profiles.value
-  assign heading = section.settings.heading
-  if heading == blank
-    assign heading = 'lavishta.shopping.key_ingredients' | t
-  endif
-  assign slide_count = 0
-%}
-{% capture slides %}
-  {% if section.settings.product.id == product.id %}
-    {% for block in section.blocks %}
-      {% if block.settings.heading != blank and block.settings.image != blank %}
-        {% render 'lv-ingredient-feature-slide', heading: block.settings.heading, image: block.settings.image, description: block.settings.description, preserve_artwork: block.settings.preserve_artwork, editor_attributes: block.shopify_attributes %}
-        {% assign slide_count = slide_count | plus: 1 %}
-      {% endif %}
-    {% endfor %}
-  {% endif %}
-  {% if slide_count == 0 %}
-    {% for entry in entries limit: 12 %}
-      {% if entry.title.value != blank and entry.image.value != blank %}
-        {% render 'lv-ingredient-feature-slide', heading: entry.title.value, image: entry.image.value, description: entry.description.value %}
-        {% assign slide_count = slide_count | plus: 1 %}
-      {% endif %}
-    {% endfor %}
-  {% endif %}
-{% endcapture %}
-{% if slide_count > 0 or request.design_mode %}
-  {% if slide_count > 1 %}<script src="{{ 'lavishta-ingredient-carousel.js' | asset_url }}" type="module"></script>{% endif %}
-  <section class="lv-product-ingredients" aria-labelledby="ProductIngredients-{{ section.id }}">
-    <lv-ingredient-carousel>
-      <header class="lv-product-ingredients__header">
-        <div>
-          <h2 id="ProductIngredients-{{ section.id }}">{{ heading | escape }}</h2>
-          {% if section.settings.intro != blank %}
-            <div class="rte">{{ section.settings.intro }}</div>
-          {% endif %}
-        </div>
-        {% if slide_count > 1 %}
-          <div class="lv-product-ingredients__controls" data-ingredient-controls hidden>
-            <button type="button" data-ingredient-previous aria-controls="ProductIngredientTrack-{{ section.id }}" aria-label="{{ 'accessibility.slideshow_previous' | t | escape }}">{% render 'lv-icon', name: 'left' %}</button>
-            <button type="button" data-ingredient-next aria-controls="ProductIngredientTrack-{{ section.id }}" aria-label="{{ 'accessibility.slideshow_next' | t | escape }}">{% render 'lv-icon', name: 'arrow' %}</button>
-          </div>
-        {% endif %}
-      </header>
-      {% if slide_count > 0 %}
-        <ul class="lv-product-ingredients__rail list-unstyled" id="ProductIngredientTrack-{{ section.id }}" data-ingredient-track role="list" tabindex="0" aria-labelledby="ProductIngredients-{{ section.id }}">{{ slides }}</ul>
-      {% elsif request.design_mode %}
-        <p class="lv-editor-note">Connect ingredient profiles to the previewed product, or select it here and add a photo and name to each card.</p>
-        {% for block in section.blocks %}<div class="lv-editor-note" {{ block.shopify_attributes }}>{{ block.settings.heading | default: 'Ingredient card' | escape }}</div>{% endfor %}
-      {% endif %}
-    </lv-ingredient-carousel>
-  </section>
-{% endif %}
-
-{% stylesheet %}
+{% style %}
   .lv-product-ingredients {
     inline-size: var(--lv-pdp-stage-width, calc(100% - 32px));
     max-inline-size: 1340px;
@@ -159,7 +105,62 @@
   @media (min-width: 1000px) {
     .lv-product-ingredients__rail { --ingredient-rail-width: calc((100% - 36px) / 3.4); }
   }
-{% endstylesheet %}
+{% endstyle %}
+{% liquid
+  assign entries = product.metafields.lavishta.ingredient_profiles.value
+  assign heading = section.settings.heading
+  if heading == blank
+    assign heading = 'lavishta.shopping.key_ingredients' | t
+  endif
+  assign slide_count = 0
+%}
+{% capture slides %}
+  {% if section.settings.product.id == product.id %}
+    {% for block in section.blocks %}
+      {% if block.settings.heading != blank and block.settings.image != blank %}
+        {% render 'lv-ingredient-feature-slide', heading: block.settings.heading, image: block.settings.image, description: block.settings.description, preserve_artwork: block.settings.preserve_artwork, editor_attributes: block.shopify_attributes %}
+        {% assign slide_count = slide_count | plus: 1 %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  {% if slide_count == 0 %}
+    {% for entry in entries limit: 12 %}
+      {% if entry.title.value != blank and entry.image.value != blank %}
+        {% render 'lv-ingredient-feature-slide', heading: entry.title.value, image: entry.image.value, description: entry.description.value %}
+        {% assign slide_count = slide_count | plus: 1 %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+{% endcapture %}
+{% if slide_count > 0 or request.design_mode %}
+  {% if slide_count > 1 %}<script src="{{ 'lavishta-ingredient-carousel.js' | asset_url }}" type="module"></script>{% endif %}
+  <section class="lv-product-ingredients" aria-labelledby="ProductIngredients-{{ section.id }}">
+    <lv-ingredient-carousel>
+      <header class="lv-product-ingredients__header">
+        <div>
+          <h2 id="ProductIngredients-{{ section.id }}">{{ heading | escape }}</h2>
+          {% if section.settings.intro != blank %}
+            <div class="rte">{{ section.settings.intro }}</div>
+          {% endif %}
+        </div>
+        {% if slide_count > 1 %}
+          <div class="lv-product-ingredients__controls" data-ingredient-controls hidden>
+            <button type="button" data-ingredient-previous aria-controls="ProductIngredientTrack-{{ section.id }}" aria-label="{{ 'accessibility.slideshow_previous' | t | escape }}">{% render 'lv-icon', name: 'left' %}</button>
+            <button type="button" data-ingredient-next aria-controls="ProductIngredientTrack-{{ section.id }}" aria-label="{{ 'accessibility.slideshow_next' | t | escape }}">{% render 'lv-icon', name: 'arrow' %}</button>
+          </div>
+        {% endif %}
+      </header>
+      {% if slide_count > 0 %}
+        <ul class="lv-product-ingredients__rail list-unstyled" id="ProductIngredientTrack-{{ section.id }}" data-ingredient-track role="list" tabindex="0" aria-labelledby="ProductIngredients-{{ section.id }}">{{ slides }}</ul>
+      {% elsif request.design_mode %}
+        <p class="lv-editor-note">Connect ingredient profiles to the previewed product, or select it here and add a photo and name to each card.</p>
+        {% for block in section.blocks %}<div class="lv-editor-note" {{ block.shopify_attributes }}>{{ block.settings.heading | default: 'Ingredient card' | escape }}</div>{% endfor %}
+      {% endif %}
+    </lv-ingredient-carousel>
+  </section>
+{% endif %}
+
+
 
 {% schema %}
 {

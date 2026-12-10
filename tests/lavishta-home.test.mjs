@@ -371,7 +371,7 @@ test('deferred collection markup requests only the activated tab and keeps disti
 });
 
 test('deferred shelves use collection counts without reading unrendered products', async () => {
-  const editorialLiquid = (await readFile(new URL('../sections/lv-home-collection-tabs.liquid', import.meta.url), 'utf8')).split('{% stylesheet %}')[0];
+  const editorialLiquid = (await readFile(new URL('../sections/lv-home-collection-tabs.liquid', import.meta.url), 'utf8')).replace(/{% style %}[\s\S]*?{% endstyle %}/g, '').split('{% schema %}')[0];
   const liquid = new Liquid();
   const deferredCollection = {
     url: '/collections/deferred',

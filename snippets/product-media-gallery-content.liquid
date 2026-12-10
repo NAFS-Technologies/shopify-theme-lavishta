@@ -229,6 +229,10 @@
     assign gallery_max_width = 1600
   endif
   if full_product_page
+    # Match the mobile head preload candidates, while retaining high-resolution desktop/zoom images.
+    if gallery_widths == blank
+      assign gallery_widths = '240, 320, 352, 480, 640, 832, 960, 1080, 1200, 1600, 1920, 2560, 3840'
+    endif
     assign mobile_gallery_fallback = ', calc(84vw - 26.88px)'
     if sorted_media.size == 1
       assign mobile_gallery_fallback = ', calc(100vw - 32px)'

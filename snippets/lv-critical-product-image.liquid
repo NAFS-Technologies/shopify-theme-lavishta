@@ -1,0 +1,31 @@
+{%- comment -%}Discover the primary mobile PDP image before the body is parsed.
+  Match the active product gallery's responsive candidates and selected variant.
+  Keep desktop and gift-card templates on the existing gallery preload.
+{%- endcomment -%}
+{%- if request.page_type == 'product' and request.design_mode == false -%}
+  {%- if template.suffix == blank or template.suffix == 'pdp-pilot' -%}
+    {%- liquid
+      assign lv_selected_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media
+      assign lv_image = lv_selected_media.preview_image
+      assign lv_variant_images = product.images | where: 'attached_to_variant?', true | map: 'src'
+      assign lv_media_count = 0
+      for lv_media in product.media
+        if lv_media.id == lv_selected_media.id
+          assign lv_media_count = lv_media_count | plus: 1
+        elsif lv_variant_images contains lv_media.src
+          continue
+        else
+          assign lv_media_count = lv_media_count | plus: 1
+        endif
+      endfor
+      assign lv_mobile_sizes = 'calc(84vw - 26.88px)'
+      if lv_media_count == 1
+        assign lv_mobile_sizes = 'calc(100vw - 32px)'
+      endif
+      assign lv_widths = '240,320,352,480,640,832,960,1080,1200,1600,1920,2560,3840' | split: ','
+    -%}
+    {%- if lv_image != blank -%}
+      <link rel="preload" as="image" media="(max-width: 749px)" fetchpriority="high" imagesizes="{{ lv_mobile_sizes }}" imagesrcset="{%- for lv_width in lv_widths -%}{%- assign lv_numeric_width = lv_width | plus: 0 -%}{{ lv_image | image_url: width: lv_numeric_width | escape }} {{ lv_width }}w{% unless forloop.last %}, {% endunless %}{%- endfor -%}">
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}

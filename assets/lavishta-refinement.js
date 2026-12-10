@@ -1,6 +1,6 @@
 import { getIntersectionRoot, scrollContainerMediaQuery } from '@theme/scroll-container';
 
-// Pause other videos when a shopper starts playing one. Never autoplay.
+// Only one user-started video plays.
 document.addEventListener('play', (event) => {
   if (!(event.target instanceof HTMLVideoElement) || !event.target.matches('.lv-video-tile__video')) return;
   document.querySelectorAll('.lv-video-tile__video').forEach((video) => { if (video !== event.target && !video.paused) video.pause(); });
@@ -44,6 +44,7 @@ function observeStorefrontReveals() {
   const revealed = new WeakSet();
   const pending = new Set();
   const observed = new Set();
+  let initialEntries = new WeakSet();
   const active = new Map();
   let intersections;
   let frame;
@@ -57,13 +58,16 @@ function observeStorefrontReveals() {
 
   function reveal(entries, observer) {
     const groups = new Map();
-    for (const { target, isIntersecting } of entries) {
+    for (const { target, isIntersecting, boundingClientRect: rect } of entries) {
+      const firstEntry = initialEntries.delete(target);
       if (!isIntersecting) continue;
+      const initiallyVisible = firstEntry && rect.width && rect.height &&
+        rect.top < window.innerHeight && rect.bottom > 0 && rect.left < window.innerWidth && rect.right > 0;
       observer.unobserve(target);
       observed.delete(target);
       if (!target.isConnected || !motionEnabled() || target.closest('[hidden], [inert], [aria-hidden="true"]')) continue;
       revealed.add(target);
-      if (target.matches(':focus-within') || target.hasAttribute('data-lv-entering')) continue;
+      if (initiallyVisible || target.matches(':focus-within') || target.hasAttribute('data-lv-entering')) continue;
 
       const group = target.closest('.product-grid, .lv-product-rail, .resource-list, .lv-beauty-pairings__grid, .lv-purevea-footer__photos') || target.parentElement;
       const order = groups.get(group) ?? 0;
@@ -85,14 +89,8 @@ function observeStorefrontReveals() {
     if (revealed.has(element) || observed.has(element) ||
         element.closest('[hidden], [inert], [aria-hidden="true"], .lv-home-hero--immersive') ||
         element.parentElement?.closest('[data-lv-reveal]')) return;
-    const rect = element.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    // Content already painted at the top of the viewport must not dim when scripts arrive.
-    if (rect.top < window.innerHeight && rect.bottom > 0 && rect.left < window.innerWidth && rect.right > 0) {
-      revealed.add(element);
-      return;
-    }
     observed.add(element);
+    initialEntries.add(element);
     intersections.observe(element);
   }
 
@@ -128,6 +126,7 @@ function observeStorefrontReveals() {
   function sync() {
     intersections?.disconnect();
     observed.clear();
+    initialEntries = new WeakSet();
     changes.disconnect();
     active.forEach((_, element) => clear(element));
     if (!motionEnabled()) return;

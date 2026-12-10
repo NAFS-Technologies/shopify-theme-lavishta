@@ -1,83 +1,4 @@
-{%- capture stories -%}
-  {%- for block in section.blocks -%}
-    {%- liquid
-      assign heading = block.settings.heading | default: block.settings.collection.title
-      assign target = block.settings.link | default: block.settings.collection.url
-      assign link_label = block.settings.link_label | default: heading
-      assign image = block.settings.image | default: block.settings.collection.image | default: block.settings.collection.products.first.featured_image
-    -%}
-    {%- if heading != blank or image != blank or request.design_mode -%}
-      <article class="lv-story-stack__card" data-lv-story-card {{ block.shopify_attributes }}>
-        <div class="lv-story-stack__frame">
-          <div class="lv-story-stack__panel{% if image == blank and request.design_mode == false %} lv-story-stack__panel--text{% endif %}">
-            {%- if image != blank -%}
-              {%- if target != blank and link_label != blank -%}
-                <a class="lv-story-stack__photo" href="{{ target }}" tabindex="-1" aria-hidden="true">
-              {%- else -%}
-                <div class="lv-story-stack__photo">
-              {%- endif -%}
-              {{ image | image_url: width: 1100 | image_tag: widths: '250, 325, 360, 480, 650, 825, 1100', sizes: '(min-width: 768px) 325px, min(90vw, 424px)', loading: 'lazy', alt: image.alt }}
-              {%- if target != blank and link_label != blank -%}
-                </a>
-              {%- else -%}
-                </div>
-              {%- endif -%}
-            {%- elsif request.design_mode -%}
-              <div class="lv-story-stack__photo">{{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}</div>
-            {%- endif -%}
-            <div class="lv-story-stack__copy">
-              <div>
-                {%- if block.settings.label != blank -%}
-                  <p class="lv-story-stack__label">{{ block.settings.label | escape }}</p>
-                {%- endif -%}
-                {%- if heading != blank -%}
-                  {%- if section.settings.heading != blank -%}
-                    <h3>{{ heading | escape }}</h3>
-                  {%- else -%}
-                    <h2>{{ heading | escape }}</h2>
-                  {%- endif -%}
-                {%- endif -%}
-                {%- if block.settings.body != blank -%}
-                  <p class="lv-story-stack__description">{{ block.settings.body | escape | newline_to_br }}</p>
-                {%- endif -%}
-              </div>
-              {%- if target != blank and link_label != blank -%}
-                <a class="lv-story-stack__link" href="{{ target }}">
-                  {{ link_label | escape }}
-                  {%- render 'lv-icon', name: 'arrow' -%}
-                </a>
-              {%- endif -%}
-            </div>
-          </div>
-        </div>
-      </article>
-    {%- endif -%}
-  {%- endfor -%}
-{%- endcapture -%}
-
-{%- if stories != blank -%}
-  <script src="{{ 'lavishta-home-editorial-stack.js' | asset_url }}" type="module"></script>
-  <lv-editorial-stack class="lv-story-stack">
-    {%- if section.settings.heading != blank or section.settings.intro != blank -%}
-      <header class="lv-story-stack__intro">
-        {%- if section.settings.heading != blank -%}
-          <h2 class="lv-story-stack__heading">
-            {{ section.settings.heading | escape }}
-            {%- if section.settings.inline_image != blank -%}
-              {{ section.settings.inline_image | image_url: width: 200 | image_tag: widths: '80, 120, 160, 200', sizes: '88px', loading: 'lazy', alt: '', class: 'lv-story-stack__chip' }}
-            {%- endif -%}
-          </h2>
-        {%- endif -%}
-        {%- if section.settings.intro != blank -%}
-          <p>{{ section.settings.intro | escape | newline_to_br }}</p>
-        {%- endif -%}
-      </header>
-    {%- endif -%}
-    <div class="lv-story-stack__cards">{{ stories }}</div>
-  </lv-editorial-stack>
-{%- endif -%}
-
-{% stylesheet %}
+{% style %}
   .lv-story-stack {
     --lv-story-top: calc(var(--lv-editorial-sticky-header, 88px) + 30px);
     display: block;
@@ -305,7 +226,87 @@
       margin-block-end: 12px;
     }
   }
-{% endstylesheet %}
+{% endstyle %}
+{%- capture stories -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign heading = block.settings.heading | default: block.settings.collection.title
+      assign target = block.settings.link | default: block.settings.collection.url
+      assign link_label = block.settings.link_label | default: heading
+      assign image = block.settings.image | default: block.settings.collection.image | default: block.settings.collection.products.first.featured_image
+    -%}
+    {%- if heading != blank or image != blank or request.design_mode -%}
+      <article class="lv-story-stack__card" data-lv-story-card {{ block.shopify_attributes }}>
+        <div class="lv-story-stack__frame">
+          <div class="lv-story-stack__panel{% if image == blank and request.design_mode == false %} lv-story-stack__panel--text{% endif %}">
+            {%- if image != blank -%}
+              {%- if target != blank and link_label != blank -%}
+                <a class="lv-story-stack__photo" href="{{ target }}" tabindex="-1" aria-hidden="true">
+              {%- else -%}
+                <div class="lv-story-stack__photo">
+              {%- endif -%}
+              {{ image | image_url: width: 1100 | image_tag: widths: '250, 325, 360, 480, 650, 825, 1100', sizes: '(min-width: 768px) 325px, min(90vw, 424px)', loading: 'lazy', alt: image.alt }}
+              {%- if target != blank and link_label != blank -%}
+                </a>
+              {%- else -%}
+                </div>
+              {%- endif -%}
+            {%- elsif request.design_mode -%}
+              <div class="lv-story-stack__photo">{{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}</div>
+            {%- endif -%}
+            <div class="lv-story-stack__copy">
+              <div>
+                {%- if block.settings.label != blank -%}
+                  <p class="lv-story-stack__label">{{ block.settings.label | escape }}</p>
+                {%- endif -%}
+                {%- if heading != blank -%}
+                  {%- if section.settings.heading != blank -%}
+                    <h3>{{ heading | escape }}</h3>
+                  {%- else -%}
+                    <h2>{{ heading | escape }}</h2>
+                  {%- endif -%}
+                {%- endif -%}
+                {%- if block.settings.body != blank -%}
+                  <p class="lv-story-stack__description">{{ block.settings.body | escape | newline_to_br }}</p>
+                {%- endif -%}
+              </div>
+              {%- if target != blank and link_label != blank -%}
+                <a class="lv-story-stack__link" href="{{ target }}">
+                  {{ link_label | escape }}
+                  {%- render 'lv-icon', name: 'arrow' -%}
+                </a>
+              {%- endif -%}
+            </div>
+          </div>
+        </div>
+      </article>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if stories != blank -%}
+  <script src="{{ 'lavishta-home-editorial-stack.js' | asset_url }}" type="module"></script>
+  <lv-editorial-stack class="lv-story-stack">
+    {%- if section.settings.heading != blank or section.settings.intro != blank -%}
+      <header class="lv-story-stack__intro">
+        {%- if section.settings.heading != blank -%}
+          <h2 class="lv-story-stack__heading">
+            {{ section.settings.heading | escape }}
+            {%- if section.settings.inline_image != blank -%}
+              {{ section.settings.inline_image | image_url: width: 200 | image_tag: widths: '80, 120, 160, 200', sizes: '88px', loading: 'lazy', alt: '', class: 'lv-story-stack__chip' }}
+            {%- endif -%}
+          </h2>
+        {%- endif -%}
+        {%- if section.settings.intro != blank -%}
+          <p>{{ section.settings.intro | escape | newline_to_br }}</p>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+    <div class="lv-story-stack__cards">{{ stories }}</div>
+  </lv-editorial-stack>
+{%- endif -%}
+
+
 
 {% schema %}
 {

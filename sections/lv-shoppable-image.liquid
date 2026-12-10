@@ -1,61 +1,4 @@
-{%- capture products -%}
-  {%- for block in section.blocks -%}
-    {%- assign item = block.settings.product -%}
-    {%- if item != blank -%}
-      <li class="lv-shoppable-edit__product" {{ block.shopify_attributes }}>
-        {% if item.featured_image != blank %}
-          {{ item.featured_image | image_url: width: 180 | image_tag: loading: 'lazy', widths: '72, 144, 180', sizes: '72px', alt: '' }}
-        {% endif %}
-        <div class="lv-shoppable-edit__product-copy">
-          {% if item.vendor != blank %}<p class="lv-shoppable-edit__vendor">{{ item.vendor | escape }}</p>{% endif %}
-          <a class="lv-lookbook__spotlight-title" href="{{ item.url }}">{% render 'lv-display-title', product: item %}</a>
-          <p class="lv-lookbook__price">
-            {% if item.price_varies %}{{ 'lavishta.shopping.from' | t }}{% endif %}
-            {% if item.price_varies == false and item.compare_at_price_varies == false and item.compare_at_price > item.price %}
-              <s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: item.compare_at_price %}</s>
-            {% endif %}
-            <strong>{% render 'lv-money', amount: item.price %}</strong>
-          </p>
-        </div>
-        {% render 'lv-lookbook-product-action', product: item, appearance: 'bag' %}
-      </li>
-    {%- elsif request.design_mode -%}
-      <li class="lv-editor-note" {{ block.shopify_attributes }}>Select a product for this edit.</li>
-    {%- endif -%}
-  {%- endfor -%}
-{%- endcapture -%}
-{%- assign products = products | strip -%}
-{% if section.settings.image != blank and products != blank or request.design_mode %}
-  {% unless template.suffix == 'lookbook' or request.design_mode %}
-    {{ 'lavishta-editorial-lookbook.css' | asset_url | stylesheet_tag }}
-  {% endunless %}
-  <section class="lv-lookbook lv-shoppable-edit" aria-labelledby="lv-hotspots-{{ section.id }}">
-    <div class="lv-lookbook__width lv-shoppable-edit__layout">
-      <div class="lv-shoppable-edit__art">
-        {% if section.settings.image != blank %}
-          {{ section.settings.image | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '360, 540, 720, 1000, 1400', sizes: '(min-width: 750px) 52vw, 100vw' }}
-          {% for block in section.blocks %}
-            {% if block.settings.product != blank and block.settings.show_marker != false %}
-              {% assign tile_id = 'LvEdit-' | append: section.id | append: '-' | append: block.id %}
-              <div class="lv-shoppable-edit__marker" style="anchor-name: --{{ tile_id }}">
-                {% render 'lv-lookbook-hotspot', product: block.settings.product, tile_id: tile_id, position_x: block.settings.x, position_y: block.settings.y %}
-              </div>
-            {% endif %}
-          {% endfor %}
-        {% else %}
-          <p class="lv-editor-note">Choose a campaign image and position product markers.</p>
-        {% endif %}
-      </div>
-      <div class="lv-shoppable-edit__details">
-        <h2 id="lv-hotspots-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
-        {% if products != blank %}<ul class="lv-shoppable-edit__products" role="list">{{ products }}</ul>{% endif %}
-        {% if section.settings.show_lookbook %}{% render 'lv-lookbook-link', class: 'lv-text-link' %}{% endif %}
-      </div>
-    </div>
-  </section>
-{% endif %}
-
-{% stylesheet %}
+{% style %}
   body.lv-purevea .lv-lookbook.lv-shoppable-edit {
     padding-block: clamp(48px, 6vw, 86px);
   }
@@ -156,7 +99,65 @@
       }
     }
   }
-{% endstylesheet %}
+{% endstyle %}
+{%- capture products -%}
+  {%- for block in section.blocks -%}
+    {%- assign item = block.settings.product -%}
+    {%- if item != blank -%}
+      <li class="lv-shoppable-edit__product" {{ block.shopify_attributes }}>
+        {% if item.featured_image != blank %}
+          {{ item.featured_image | image_url: width: 180 | image_tag: loading: 'lazy', widths: '72, 144, 180', sizes: '72px', alt: '' }}
+        {% endif %}
+        <div class="lv-shoppable-edit__product-copy">
+          {% if item.vendor != blank %}<p class="lv-shoppable-edit__vendor">{{ item.vendor | escape }}</p>{% endif %}
+          <a class="lv-lookbook__spotlight-title" href="{{ item.url }}">{% render 'lv-display-title', product: item %}</a>
+          <p class="lv-lookbook__price">
+            {% if item.price_varies %}{{ 'lavishta.shopping.from' | t }}{% endif %}
+            {% if item.price_varies == false and item.compare_at_price_varies == false and item.compare_at_price > item.price %}
+              <s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: item.compare_at_price %}</s>
+            {% endif %}
+            <strong>{% render 'lv-money', amount: item.price %}</strong>
+          </p>
+        </div>
+        {% render 'lv-lookbook-product-action', product: item, appearance: 'bag' %}
+      </li>
+    {%- elsif request.design_mode -%}
+      <li class="lv-editor-note" {{ block.shopify_attributes }}>Select a product for this edit.</li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign products = products | strip -%}
+{% if section.settings.image != blank and products != blank or request.design_mode %}
+  {% unless template.suffix == 'lookbook' or request.design_mode %}
+    {{ 'lavishta-editorial-lookbook.css' | asset_url | stylesheet_tag }}
+  {% endunless %}
+  <section class="lv-lookbook lv-shoppable-edit" aria-labelledby="lv-hotspots-{{ section.id }}">
+    <div class="lv-lookbook__width lv-shoppable-edit__layout">
+      <div class="lv-shoppable-edit__art">
+        {% if section.settings.image != blank %}
+          {{ section.settings.image | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '360, 540, 720, 1000, 1400', sizes: '(min-width: 750px) 52vw, 100vw' }}
+          {% for block in section.blocks %}
+            {% if block.settings.product != blank and block.settings.show_marker != false %}
+              {% assign tile_id = 'LvEdit-' | append: section.id | append: '-' | append: block.id %}
+              <div class="lv-shoppable-edit__marker" style="anchor-name: --{{ tile_id }}">
+                {% render 'lv-lookbook-hotspot', product: block.settings.product, tile_id: tile_id, position_x: block.settings.x, position_y: block.settings.y %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <p class="lv-editor-note">Choose a campaign image and position product markers.</p>
+        {% endif %}
+      </div>
+      <div class="lv-shoppable-edit__details">
+        <h2 id="lv-hotspots-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+        {% if products != blank %}<ul class="lv-shoppable-edit__products" role="list">{{ products }}</ul>{% endif %}
+        {% if section.settings.show_lookbook %}{% render 'lv-lookbook-link', class: 'lv-text-link' %}{% endif %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+
 {% schema %}
 {
   "name": "Lavishta shoppable image",

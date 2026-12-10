@@ -14,10 +14,27 @@
         assign third_index = block.settings.third_image | minus: 1
         assign third_image = third.images[third_index] | default: third.featured_image
         assign loading = 'lazy'
-        assign priority = 'auto'
+        assign partner_priority = 'low'
+        assign third_priority = 'low'
+        assign lead_priority = 'low'
+        assign preload_partner = false
+        assign preload_third = false
+        assign preload_lead = false
         if forloop.first
           assign loading = 'eager'
-          assign priority = 'high'
+          assign partner_priority = 'auto'
+          assign third_priority = 'auto'
+          assign lead_priority = 'auto'
+          if partner_image != blank
+            assign partner_priority = 'high'
+            assign preload_partner = true
+          elsif lead_image != blank
+            assign lead_priority = 'high'
+            assign preload_lead = true
+          elsif third_image != blank
+            assign third_priority = 'high'
+            assign preload_third = true
+          endif
         endif
       %}
       <li class="lv-campaign-tile lv-campaign-tile--{{ block.settings.palette }}{% if third_image != blank %} lv-campaign-tile--three{% endif %}" {{ block.shopify_attributes }}>
@@ -36,17 +53,17 @@
           <span class="lv-campaign-tile__plinth"></span>
           {% if partner_image != blank %}
             <span class="lv-campaign-tile__photo lv-campaign-tile__photo--partner" data-art="{{ partner.handle | escape }}" data-art-shot="{{ block.settings.partner_image }}">
-              {{ partner_image | image_url: width: 560 | image_tag: widths: '180, 260, 360, 480, 560', sizes: photo_sizes, alt: '', loading: loading, fetchpriority: priority }}
+              {{ partner_image | image_url: width: 560 | image_tag: widths: '180, 260, 360, 480, 560', sizes: photo_sizes, alt: '', loading: loading, fetchpriority: partner_priority, preload: preload_partner }}
             </span>
           {% endif %}
           {% if third_image != blank %}
             <span class="lv-campaign-tile__photo lv-campaign-tile__photo--third" data-art="{{ third.handle | escape }}" data-art-shot="{{ block.settings.third_image }}">
-              {{ third_image | image_url: width: 560 | image_tag: widths: '180, 260, 360, 480, 560', sizes: photo_sizes, alt: '', loading: loading, fetchpriority: priority, preload: forloop.first }}
+              {{ third_image | image_url: width: 560 | image_tag: widths: '180, 260, 360, 480, 560', sizes: photo_sizes, alt: '', loading: loading, fetchpriority: third_priority, preload: preload_third }}
             </span>
           {% endif %}
           {% if lead_image != blank %}
             <span class="lv-campaign-tile__photo lv-campaign-tile__photo--lead" data-art="{{ lead.handle | escape }}" data-art-shot="{{ block.settings.lead_image }}">
-              {{ lead_image | image_url: width: 640 | image_tag: widths: '180, 260, 360, 480, 560, 640', sizes: photo_sizes, alt: '', loading: loading, fetchpriority: priority }}
+              {{ lead_image | image_url: width: 640 | image_tag: widths: '180, 260, 360, 480, 560, 640', sizes: photo_sizes, alt: '', loading: loading, fetchpriority: lead_priority, preload: preload_lead }}
             </span>
           {% endif %}
         </div>

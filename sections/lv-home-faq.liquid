@@ -1,64 +1,4 @@
-{%- liquid
-  assign heading_id = 'LvHomeFaqTitle-' | append: section.id
-  assign disclosure_group = 'LvHomeFaqAnswers-' | append: section.id
-  assign open_next = section.settings.open_first
-  assign show_link = false
-  if section.settings.button_label != blank and section.settings.button_link != blank
-    assign show_link = true
-  endif
--%}
-
-{%- capture questions -%}
-  {%- for block in section.blocks -%}
-    {%- assign question = block.settings.question | strip -%}
-    {%- assign answer_text = block.settings.answer | strip_html | strip -%}
-    {%- if question != blank and answer_text != blank -%}
-      <details class="lv-home-faq__item" name="{{ disclosure_group }}"{% if open_next %} open{% endif %} {{ block.shopify_attributes }}>
-        <summary>
-          <span>{{ question | escape }}</span>
-          <span class="lv-home-faq__icon" aria-hidden="true"></span>
-        </summary>
-        <div class="lv-home-faq__answer rte">{{ block.settings.answer }}</div>
-      </details>
-      {%- assign open_next = false -%}
-    {%- elsif request.design_mode -%}
-      <p class="lv-home-faq__editor-note" {{ block.shopify_attributes }}>Add a question and answer.</p>
-    {%- endif -%}
-  {%- endfor -%}
-{%- endcapture -%}
-{%- assign questions = questions | strip -%}
-{%- assign intro_text = section.settings.intro | strip_html | strip -%}
-
-{%- if questions != blank or show_link -%}
-  <section class="lv-home-faq"{% if section.settings.heading != blank %} aria-labelledby="{{ heading_id }}"{% endif %}>
-    <div class="lv-home-faq__layout">
-      {%- if section.settings.heading != blank or intro_text != blank or show_link -%}
-        <div class="lv-home-faq__intro">
-          <div class="lv-home-faq__copy">
-            {%- if section.settings.heading != blank -%}<h2 id="{{ heading_id }}">{{ section.settings.heading | escape }}</h2>{%- endif -%}
-            {%- if intro_text != blank -%}<div class="lv-home-faq__intro-text rte">{{ section.settings.intro }}</div>{%- endif -%}
-          </div>
-          {%- if show_link -%}
-            <div class="lv-home-faq__actions">
-              {%- if section.settings.eyebrow != blank -%}<p class="lv-home-faq__eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
-              <a class="lv-home-faq__link" href="{{ section.settings.button_link | escape }}">
-                {{ section.settings.button_label | escape }}
-                {% render 'lv-icon', name: 'arrow' %}
-              </a>
-            </div>
-          {%- endif -%}
-        </div>
-      {%- endif -%}
-      {%- if questions != blank -%}
-        <div class="lv-home-faq__questions">{{ questions }}</div>
-      {%- endif -%}
-    </div>
-  </section>
-{%- elsif request.design_mode -%}
-  <p class="lv-container lv-home-faq__editor-note">Add a question block to display the Home FAQ.</p>
-{%- endif -%}
-
-{% stylesheet %}
+{% style %}
   .lv-home-faq {
     --lv-home-faq-inset: 16px;
     padding-block: clamp(48px, 5.55vw, 80px);
@@ -294,7 +234,68 @@
     from { opacity: 0; transform: translateY(-4px); }
     to { opacity: 1; transform: none; }
   }
-{% endstylesheet %}
+{% endstyle %}
+{%- liquid
+  assign heading_id = 'LvHomeFaqTitle-' | append: section.id
+  assign disclosure_group = 'LvHomeFaqAnswers-' | append: section.id
+  assign open_next = section.settings.open_first
+  assign show_link = false
+  if section.settings.button_label != blank and section.settings.button_link != blank
+    assign show_link = true
+  endif
+-%}
+
+{%- capture questions -%}
+  {%- for block in section.blocks -%}
+    {%- assign question = block.settings.question | strip -%}
+    {%- assign answer_text = block.settings.answer | strip_html | strip -%}
+    {%- if question != blank and answer_text != blank -%}
+      <details class="lv-home-faq__item" name="{{ disclosure_group }}"{% if open_next %} open{% endif %} {{ block.shopify_attributes }}>
+        <summary>
+          <span>{{ question | escape }}</span>
+          <span class="lv-home-faq__icon" aria-hidden="true"></span>
+        </summary>
+        <div class="lv-home-faq__answer rte">{{ block.settings.answer }}</div>
+      </details>
+      {%- assign open_next = false -%}
+    {%- elsif request.design_mode -%}
+      <p class="lv-home-faq__editor-note" {{ block.shopify_attributes }}>Add a question and answer.</p>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign questions = questions | strip -%}
+{%- assign intro_text = section.settings.intro | strip_html | strip -%}
+
+{%- if questions != blank or show_link -%}
+  <section class="lv-home-faq"{% if section.settings.heading != blank %} aria-labelledby="{{ heading_id }}"{% endif %}>
+    <div class="lv-home-faq__layout">
+      {%- if section.settings.heading != blank or intro_text != blank or show_link -%}
+        <div class="lv-home-faq__intro">
+          <div class="lv-home-faq__copy">
+            {%- if section.settings.heading != blank -%}<h2 id="{{ heading_id }}">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+            {%- if intro_text != blank -%}<div class="lv-home-faq__intro-text rte">{{ section.settings.intro }}</div>{%- endif -%}
+          </div>
+          {%- if show_link -%}
+            <div class="lv-home-faq__actions">
+              {%- if section.settings.eyebrow != blank -%}<p class="lv-home-faq__eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+              <a class="lv-home-faq__link" href="{{ section.settings.button_link | escape }}">
+                {{ section.settings.button_label | escape }}
+                {% render 'lv-icon', name: 'arrow' %}
+              </a>
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      {%- if questions != blank -%}
+        <div class="lv-home-faq__questions">{{ questions }}</div>
+      {%- endif -%}
+    </div>
+  </section>
+{%- elsif request.design_mode -%}
+  <p class="lv-container lv-home-faq__editor-note">Add a question block to display the Home FAQ.</p>
+{%- endif -%}
+
+
 
 {% javascript %}
   document.addEventListener('shopify:block:select', (event) => {

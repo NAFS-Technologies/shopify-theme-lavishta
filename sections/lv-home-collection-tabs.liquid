@@ -1,123 +1,4 @@
-{%- liquid
-  assign tabs = section.blocks
-  unless request.design_mode
-    assign tabs = '' | split: ','
-    for block in section.blocks
-      if block.settings.collection != blank
-        assign configured_tab = section.blocks | slice: forloop.index0, 1
-        assign tabs = tabs | concat: configured_tab
-      endif
-    endfor
-  endunless
--%}
-
-{%- if tabs.size > 0 -%}
-  <script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>
-  <lv-product-tabs class="lv-home-collection-tabs">
-    <div class="lv-home-collection-tabs__controls">
-      {%- if section.settings.heading != blank -%}
-        <h2 class="lv-home-collection-tabs__heading" id="HomeCollections-{{ section.id }}">
-          {{ section.settings.heading | escape }}
-        </h2>
-      {%- endif -%}
-      <div
-        class="lv-home-collection-tabs__tabs"
-        data-lv-tabs
-        role="group"
-        {% if section.settings.heading != blank %}
-          aria-labelledby="HomeCollections-{{ section.id }}"
-        {% else %}
-          aria-label="{{ 'lavishta.navigation.category' | t | escape }}"
-        {% endif %}
-        {% if tabs.size < 2 %}hidden{% endif %}
-      >
-        {%- for block in tabs -%}
-          <a
-            class="lv-home-collection-tabs__tab"
-            href="{{ block.settings.collection.url | default: routes.all_products_collection_url }}"
-            id="HomeCollectionTab-{{ section.id }}-{{ block.id }}"
-            {% if forloop.first %}aria-current="true"{% endif %}
-            data-lv-tab="{{ block.id }}"
-          >
-            {{ block.settings.heading | default: block.settings.collection.title | default: 'Collection' | escape }}
-          </a>
-        {%- endfor -%}
-      </div>
-    </div>
-
-    {%- for block in tabs -%}
-      {%- liquid
-        assign tab_collection = block.settings.collection
-        assign tab_image = block.settings.image | default: tab_collection.image | default: tab_collection.featured_image
-        if forloop.first or request.design_mode
-          assign tab_products = tab_collection.products
-          assign product_count = tab_products.size
-        else
-          assign product_count = tab_collection.products_count
-        endif
-      -%}
-      <div
-        class="lv-home-collection-tabs__panel"
-        id="HomeCollectionPanel-{{ section.id }}-{{ block.id }}"
-        data-lv-tab-panel="{{ block.id }}"
-        {% unless forloop.first %}hidden{% endunless %}
-        {{ block.shopify_attributes }}
-      >
-        {% unless forloop.first or request.design_mode %}<template data-lv-tab-template>{% endunless %}
-        <div class="lv-home-collection-tabs__photo">
-          {%- if tab_image != blank -%}
-            {{
-              tab_image
-              | image_url: width: 1500
-              | image_tag:
-                widths: '390, 540, 720, 900, 1120, 1500',
-                sizes: '(min-width: 750px) 51vw, 100vw',
-                loading: 'lazy',
-                alt: ''
-            }}
-          {%- elsif request.design_mode -%}
-            {{ 'collection-1' | placeholder_svg_tag }}
-          {%- endif -%}
-        </div>
-        <div class="lv-home-collection-tabs__inventory">
-          {%- if product_count > 0 -%}
-            <ul class="lv-home-collection-tabs__products" role="list"{% unless forloop.first or request.design_mode %} data-lv-tab-url="{{ tab_collection.url | escape }}" data-lv-tab-section="lv-tab-editorial-fragment" data-lv-tab-limit="{{ section.settings.product_limit }}"{% endunless %}>
-              {% if forloop.first or request.design_mode %}
-                {%- for product in tab_products limit: section.settings.product_limit -%}
-                  {% render 'lv-home-collection-product', product: product %}
-                {%- endfor -%}
-              {% else %}
-                {% assign placeholder_count = product_count | at_most: section.settings.product_limit %}
-                {% for placeholder in (1..placeholder_count) %}
-                  <li class="lv-home-collection-tabs__product" data-lv-tab-placeholder aria-hidden="true">
-                    <span class="lv-home-collection-tabs__media"></span>
-                    <span class="lv-home-collection-tabs__details lv-tab-skeleton"></span>
-                  </li>
-                {% endfor %}
-              {% endif %}
-            </ul>
-          {%- elsif tab_collection != blank -%}
-            <p>{{ 'content.no_products_found' | t }}</p>
-          {%- elsif request.design_mode -%}
-            <p>Select a collection for this tab.</p>
-          {%- endif -%}
-          {%- if tab_collection != blank -%}
-            <a class="lv-home-collection-tabs__all" href="{{ tab_collection.url }}">
-              {{ 'actions.view_all' | t }}
-              <span class="visually-hidden">{{ tab_collection.title | escape }}</span>
-              {% render 'lv-icon', name: 'arrow' %}
-            </a>
-          {%- endif -%}
-        </div>
-        {% unless forloop.first or request.design_mode %}
-          </template>
-        {% endunless %}
-      </div>
-    {%- endfor -%}
-  </lv-product-tabs>
-{%- endif -%}
-
-{% stylesheet %}
+{% style %}
   .lv-home-collection-tabs {
     --lv-collection-tabs-split: minmax(0, 50.833%) minmax(0, 1fr);
     --lv-collection-tabs-inset: var(--lv-purevea-gutter, 16px);
@@ -376,7 +257,127 @@
     from { opacity: 0; translate: 0 9px; }
     to { opacity: 1; translate: 0; }
   }
-{% endstylesheet %}
+{% endstyle %}
+{%- liquid
+  assign tabs = section.blocks
+  unless request.design_mode
+    assign tabs = '' | split: ','
+    for block in section.blocks
+      if block.settings.collection != blank
+        assign configured_tab = section.blocks | slice: forloop.index0, 1
+        assign tabs = tabs | concat: configured_tab
+      endif
+    endfor
+  endunless
+-%}
+
+{%- if tabs.size > 0 -%}
+  <script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>
+  <lv-product-tabs class="lv-home-collection-tabs">
+    <div class="lv-home-collection-tabs__controls">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="lv-home-collection-tabs__heading" id="HomeCollections-{{ section.id }}">
+          {{ section.settings.heading | escape }}
+        </h2>
+      {%- endif -%}
+      <div
+        class="lv-home-collection-tabs__tabs"
+        data-lv-tabs
+        role="group"
+        {% if section.settings.heading != blank %}
+          aria-labelledby="HomeCollections-{{ section.id }}"
+        {% else %}
+          aria-label="{{ 'lavishta.navigation.category' | t | escape }}"
+        {% endif %}
+        {% if tabs.size < 2 %}hidden{% endif %}
+      >
+        {%- for block in tabs -%}
+          <a
+            class="lv-home-collection-tabs__tab"
+            href="{{ block.settings.collection.url | default: routes.all_products_collection_url }}"
+            id="HomeCollectionTab-{{ section.id }}-{{ block.id }}"
+            {% if forloop.first %}aria-current="true"{% endif %}
+            data-lv-tab="{{ block.id }}"
+          >
+            {{ block.settings.heading | default: block.settings.collection.title | default: 'Collection' | escape }}
+          </a>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    {%- for block in tabs -%}
+      {%- liquid
+        assign tab_collection = block.settings.collection
+        assign tab_image = block.settings.image | default: tab_collection.image | default: tab_collection.featured_image
+        if forloop.first or request.design_mode
+          assign tab_products = tab_collection.products
+          assign product_count = tab_products.size
+        else
+          assign product_count = tab_collection.products_count
+        endif
+      -%}
+      <div
+        class="lv-home-collection-tabs__panel"
+        id="HomeCollectionPanel-{{ section.id }}-{{ block.id }}"
+        data-lv-tab-panel="{{ block.id }}"
+        {% unless forloop.first %}hidden{% endunless %}
+        {{ block.shopify_attributes }}
+      >
+        {% unless forloop.first or request.design_mode %}<template data-lv-tab-template>{% endunless %}
+        <div class="lv-home-collection-tabs__photo">
+          {%- if tab_image != blank -%}
+            {{
+              tab_image
+              | image_url: width: 1500
+              | image_tag:
+                widths: '390, 540, 720, 900, 1120, 1500',
+                sizes: '(min-width: 750px) 51vw, 100vw',
+                loading: 'lazy',
+                alt: ''
+            }}
+          {%- elsif request.design_mode -%}
+            {{ 'collection-1' | placeholder_svg_tag }}
+          {%- endif -%}
+        </div>
+        <div class="lv-home-collection-tabs__inventory">
+          {%- if product_count > 0 -%}
+            <ul class="lv-home-collection-tabs__products" role="list"{% unless forloop.first or request.design_mode %} data-lv-tab-url="{{ tab_collection.url | escape }}" data-lv-tab-section="lv-tab-editorial-fragment" data-lv-tab-limit="{{ section.settings.product_limit }}"{% endunless %}>
+              {% if forloop.first or request.design_mode %}
+                {%- for product in tab_products limit: section.settings.product_limit -%}
+                  {% render 'lv-home-collection-product', product: product %}
+                {%- endfor -%}
+              {% else %}
+                {% assign placeholder_count = product_count | at_most: section.settings.product_limit %}
+                {% for placeholder in (1..placeholder_count) %}
+                  <li class="lv-home-collection-tabs__product" data-lv-tab-placeholder aria-hidden="true">
+                    <span class="lv-home-collection-tabs__media"></span>
+                    <span class="lv-home-collection-tabs__details lv-tab-skeleton"></span>
+                  </li>
+                {% endfor %}
+              {% endif %}
+            </ul>
+          {%- elsif tab_collection != blank -%}
+            <p>{{ 'content.no_products_found' | t }}</p>
+          {%- elsif request.design_mode -%}
+            <p>Select a collection for this tab.</p>
+          {%- endif -%}
+          {%- if tab_collection != blank -%}
+            <a class="lv-home-collection-tabs__all" href="{{ tab_collection.url }}">
+              {{ 'actions.view_all' | t }}
+              <span class="visually-hidden">{{ tab_collection.title | escape }}</span>
+              {% render 'lv-icon', name: 'arrow' %}
+            </a>
+          {%- endif -%}
+        </div>
+        {% unless forloop.first or request.design_mode %}
+          </template>
+        {% endunless %}
+      </div>
+    {%- endfor -%}
+  </lv-product-tabs>
+{%- endif -%}
+
+
 
 {% schema %}
 {

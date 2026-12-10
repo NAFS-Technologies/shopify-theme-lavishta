@@ -1,154 +1,4 @@
-{%- liquid
-  assign routine_id = 'ProductRoutine-' | append: section.id
-  assign title = section.settings.heading
-  assign accessible_title = title | default: 'Image gallery'
-  assign pause_title = 'Pause image gallery'
-  assign play_title = 'Play image gallery'
-  if request.locale.iso_code == 'bn'
-    assign accessible_title = title | default: 'ছবির গ্যালারি'
-    assign pause_title = 'গ্যালারি থামান'
-    assign play_title = 'গ্যালারি চালু করুন'
-  endif
-  assign panel_count = 0
-  assign minimum_panels = 1
-  assign applies_to_product = true
-  assign product_ids = section.settings.only_products | map: 'id'
-  if product_ids != blank
-    unless product_ids contains product.id
-      assign applies_to_product = false
-    endunless
-  endif
-  assign from_shades = false
-  if section.settings.panel_source == 'shades'
-    assign from_shades = true
-    assign minimum_panels = 2
-    assign accessible_title = title | default: product.title
-  endif
-  assign hover_to_expand = false
-  if section.settings.panel_trigger == 'hover'
-    assign hover_to_expand = true
-  endif
-  assign load_script = false
-  if section.settings.auto_advance or hover_to_expand
-    assign load_script = true
-  endif
--%}
-
-{%- capture panels -%}
-  {%- if applies_to_product and from_shades -%}
-    {%- liquid
-      assign shade_index = nil
-      for option in product.options_with_values
-        assign option_name = option.name | strip | downcase
-        if option_name == 'color' or option_name == 'colour' or option_name == 'shade'
-          assign shade_index = option.position | minus: 1
-          break
-        endif
-      endfor
-    -%}
-    {%- if shade_index != nil -%}
-      {%- liquid
-        assign used_media = ''
-        assign used_shades = ''
-        assign available_variants = product.variants | where: 'available', true | where: 'featured_media'
-        assign choose_label = 'actions.choose' | t
-      -%}
-      {%- for variant in available_variants -%}
-        {%- liquid
-          if variant.inventory_management != blank and variant.inventory_quantity < 1
-            continue
-          endif
-          assign media = variant.featured_media
-          assign shade = variant.options[shade_index] | strip
-          if shade == blank or media.media_type != 'image' or media.preview_image == blank or variant.url == blank
-            continue
-          endif
-          assign media_key = media.id | prepend: '|' | append: '|'
-          assign shade_key = shade | downcase | url_encode | prepend: '|' | append: '|'
-          if used_media contains media_key or used_shades contains shade_key
-            continue
-          endif
-          assign used_media = used_media | append: media_key
-          assign used_shades = used_shades | append: shade_key
-          assign panel_count = panel_count | plus: 1
-          assign panel_id = routine_id | append: '-variant-' | append: variant.id
-          assign link_label = choose_label | append: ' ' | append: shade
-          render 'lv-routine-gallery-panel', routine_id: routine_id, panel_id: panel_id, index: panel_count, image: media.preview_image, title: shade, link: variant.url, link_label: link_label
-          if panel_count == 4
-            break
-          endif
-        -%}
-      {%- endfor -%}
-    {%- endif -%}
-  {%- elsif applies_to_product -%}
-    {%- for block in section.blocks -%}
-      {%- if block.settings.image != blank and block.settings.title != blank -%}
-        {%- liquid
-          assign panel_count = panel_count | plus: 1
-          assign panel_id = routine_id | append: '-' | append: block.id
-          render 'lv-routine-gallery-panel', routine_id: routine_id, panel_id: panel_id, index: panel_count, image: block.settings.image, title: block.settings.title, text: block.settings.text, link: block.settings.link, link_label: block.settings.link_label, shopify_attributes: block.shopify_attributes
-        -%}
-      {%- endif -%}
-    {%- endfor -%}
-  {%- endif -%}
-{%- endcapture -%}
-
-{%- if applies_to_product == false -%}
-  {%- if request.design_mode -%}
-    <p class="lv-container lv-routine-gallery__editor-note">Preview a product selected under Only show for these products.</p>
-  {%- endif -%}
-{%- elsif panel_count >= minimum_panels or request.design_mode -%}
-  {%- if request.design_mode or panel_count > 1 and load_script -%}
-    <script src="{{ 'lv-routine-gallery.js' | asset_url }}" type="module" fetchpriority="low"></script>
-  {%- endif -%}
-  <lv-routine-gallery class="lv-routine-gallery"{% if panel_count > 1 and section.settings.auto_advance %} data-auto-advance{% endif %}{% if hover_to_expand %} data-expand-on-hover{% endif %}{% if request.design_mode %} data-shopify-editor{% endif %}>
-    <section class="lv-container lv-routine-gallery__inner"{% if title != blank %} aria-labelledby="{{ routine_id }}-title"{% endif %}>
-      {%- if section.settings.eyebrow != blank or title != blank -%}
-        <header class="lv-routine-gallery__heading">
-          {%- if section.settings.eyebrow != blank -%}
-            <p>{{ section.settings.eyebrow | escape }}</p>
-          {%- endif -%}
-          {%- if title != blank -%}
-            <h2 id="{{ routine_id }}-title">{{ title | escape }}</h2>
-          {%- endif -%}
-        </header>
-      {%- endif -%}
-      {%- if panel_count >= minimum_panels -%}
-        <div class="lv-routine-gallery__body">
-          <div class="lv-routine-gallery__track" role="group" aria-label="{{ accessible_title | escape }}" tabindex="0">
-            {{ panels }}
-          </div>
-          {%- if panel_count > 1 and section.settings.auto_advance -%}
-            <button type="button" class="lv-routine-gallery__autoplay button-unstyled" hidden
-              aria-label="{{ pause_title | escape }}" data-pause-label="{{ pause_title | escape }}" data-play-label="{{ play_title | escape }}">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path class="lv-routine-gallery__pause-icon" d="M8 5h3v14H8zm5 0h3v14h-3z"/>
-                <path class="lv-routine-gallery__play-icon" d="M9 5v14l11-7z"/>
-              </svg>
-            </button>
-          {%- endif -%}
-        </div>
-      {%- endif -%}
-      {%- if request.design_mode -%}
-        {%- if from_shades -%}
-          {%- if panel_count < minimum_panels -%}
-            <p class="lv-routine-gallery__editor-note">Add at least two available Color, Colour, or Shade variants with distinct variant photos.</p>
-          {%- endif -%}
-        {%- else -%}
-          {%- for block in section.blocks -%}
-            {%- if block.settings.image == blank or block.settings.title == blank -%}
-              <p class="lv-routine-gallery__editor-note" {{ block.shopify_attributes }}>Add a photo and title to display this step.</p>
-            {%- endif -%}
-          {%- else -%}
-            <p class="lv-routine-gallery__editor-note">Add an image panel to display the gallery.</p>
-          {%- endfor -%}
-        {%- endif -%}
-      {%- endif -%}
-    </section>
-  </lv-routine-gallery>
-{%- endif -%}
-
-{% stylesheet %}
+{% style %}
   .lv-routine-gallery {
     display: block;
     color: var(--lv-store-ink, #121212);
@@ -531,7 +381,158 @@
       scale: 1.05;
     }
   }
-{% endstylesheet %}
+{% endstyle %}
+{%- liquid
+  assign routine_id = 'ProductRoutine-' | append: section.id
+  assign title = section.settings.heading
+  assign accessible_title = title | default: 'Image gallery'
+  assign pause_title = 'Pause image gallery'
+  assign play_title = 'Play image gallery'
+  if request.locale.iso_code == 'bn'
+    assign accessible_title = title | default: 'ছবির গ্যালারি'
+    assign pause_title = 'গ্যালারি থামান'
+    assign play_title = 'গ্যালারি চালু করুন'
+  endif
+  assign panel_count = 0
+  assign minimum_panels = 1
+  assign applies_to_product = true
+  assign product_ids = section.settings.only_products | map: 'id'
+  if product_ids != blank
+    unless product_ids contains product.id
+      assign applies_to_product = false
+    endunless
+  endif
+  assign from_shades = false
+  if section.settings.panel_source == 'shades'
+    assign from_shades = true
+    assign minimum_panels = 2
+    assign accessible_title = title | default: product.title
+  endif
+  assign hover_to_expand = false
+  if section.settings.panel_trigger == 'hover'
+    assign hover_to_expand = true
+  endif
+  assign load_script = false
+  if section.settings.auto_advance or hover_to_expand
+    assign load_script = true
+  endif
+-%}
+
+{%- capture panels -%}
+  {%- if applies_to_product and from_shades -%}
+    {%- liquid
+      assign shade_index = nil
+      for option in product.options_with_values
+        assign option_name = option.name | strip | downcase
+        if option_name == 'color' or option_name == 'colour' or option_name == 'shade'
+          assign shade_index = option.position | minus: 1
+          break
+        endif
+      endfor
+    -%}
+    {%- if shade_index != nil -%}
+      {%- liquid
+        assign used_media = ''
+        assign used_shades = ''
+        assign available_variants = product.variants | where: 'available', true | where: 'featured_media'
+        assign choose_label = 'actions.choose' | t
+      -%}
+      {%- for variant in available_variants -%}
+        {%- liquid
+          if variant.inventory_management != blank and variant.inventory_quantity < 1
+            continue
+          endif
+          assign media = variant.featured_media
+          assign shade = variant.options[shade_index] | strip
+          if shade == blank or media.media_type != 'image' or media.preview_image == blank or variant.url == blank
+            continue
+          endif
+          assign media_key = media.id | prepend: '|' | append: '|'
+          assign shade_key = shade | downcase | url_encode | prepend: '|' | append: '|'
+          if used_media contains media_key or used_shades contains shade_key
+            continue
+          endif
+          assign used_media = used_media | append: media_key
+          assign used_shades = used_shades | append: shade_key
+          assign panel_count = panel_count | plus: 1
+          assign panel_id = routine_id | append: '-variant-' | append: variant.id
+          assign link_label = choose_label | append: ' ' | append: shade
+          render 'lv-routine-gallery-panel', routine_id: routine_id, panel_id: panel_id, index: panel_count, image: media.preview_image, title: shade, link: variant.url, link_label: link_label
+          if panel_count == 4
+            break
+          endif
+        -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- elsif applies_to_product -%}
+    {%- for block in section.blocks -%}
+      {%- if block.settings.image != blank and block.settings.title != blank -%}
+        {%- liquid
+          assign panel_count = panel_count | plus: 1
+          assign panel_id = routine_id | append: '-' | append: block.id
+          render 'lv-routine-gallery-panel', routine_id: routine_id, panel_id: panel_id, index: panel_count, image: block.settings.image, title: block.settings.title, text: block.settings.text, link: block.settings.link, link_label: block.settings.link_label, shopify_attributes: block.shopify_attributes
+        -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if applies_to_product == false -%}
+  {%- if request.design_mode -%}
+    <p class="lv-container lv-routine-gallery__editor-note">Preview a product selected under Only show for these products.</p>
+  {%- endif -%}
+{%- elsif panel_count >= minimum_panels or request.design_mode -%}
+  {%- if request.design_mode or panel_count > 1 and load_script -%}
+    <script src="{{ 'lv-routine-gallery.js' | asset_url }}" type="module" fetchpriority="low"></script>
+  {%- endif -%}
+  <lv-routine-gallery class="lv-routine-gallery"{% if panel_count > 1 and section.settings.auto_advance %} data-auto-advance{% endif %}{% if hover_to_expand %} data-expand-on-hover{% endif %}{% if request.design_mode %} data-shopify-editor{% endif %}>
+    <section class="lv-container lv-routine-gallery__inner"{% if title != blank %} aria-labelledby="{{ routine_id }}-title"{% endif %}>
+      {%- if section.settings.eyebrow != blank or title != blank -%}
+        <header class="lv-routine-gallery__heading">
+          {%- if section.settings.eyebrow != blank -%}
+            <p>{{ section.settings.eyebrow | escape }}</p>
+          {%- endif -%}
+          {%- if title != blank -%}
+            <h2 id="{{ routine_id }}-title">{{ title | escape }}</h2>
+          {%- endif -%}
+        </header>
+      {%- endif -%}
+      {%- if panel_count >= minimum_panels -%}
+        <div class="lv-routine-gallery__body">
+          <div class="lv-routine-gallery__track" role="group" aria-label="{{ accessible_title | escape }}" tabindex="0">
+            {{ panels }}
+          </div>
+          {%- if panel_count > 1 and section.settings.auto_advance -%}
+            <button type="button" class="lv-routine-gallery__autoplay button-unstyled" hidden
+              aria-label="{{ pause_title | escape }}" data-pause-label="{{ pause_title | escape }}" data-play-label="{{ play_title | escape }}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path class="lv-routine-gallery__pause-icon" d="M8 5h3v14H8zm5 0h3v14h-3z"/>
+                <path class="lv-routine-gallery__play-icon" d="M9 5v14l11-7z"/>
+              </svg>
+            </button>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      {%- if request.design_mode -%}
+        {%- if from_shades -%}
+          {%- if panel_count < minimum_panels -%}
+            <p class="lv-routine-gallery__editor-note">Add at least two available Color, Colour, or Shade variants with distinct variant photos.</p>
+          {%- endif -%}
+        {%- else -%}
+          {%- for block in section.blocks -%}
+            {%- if block.settings.image == blank or block.settings.title == blank -%}
+              <p class="lv-routine-gallery__editor-note" {{ block.shopify_attributes }}>Add a photo and title to display this step.</p>
+            {%- endif -%}
+          {%- else -%}
+            <p class="lv-routine-gallery__editor-note">Add an image panel to display the gallery.</p>
+          {%- endfor -%}
+        {%- endif -%}
+      {%- endif -%}
+    </section>
+  </lv-routine-gallery>
+{%- endif -%}
+
+
 
 {% schema %}
 {
