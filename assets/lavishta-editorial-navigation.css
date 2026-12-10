@@ -272,13 +272,22 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
 
   body.lv-purevea #header-component[data-lv-navigation] :is(.lv-nav-list--desktop > li > a, .lv-nav-list--desktop > li > details > summary) {
     min-height: 44px;
-    padding-inline: clamp(6px, .75vw, 11px);
+    padding: 0 clamp(5px, 1.25vw - 7.5px, 11px);
+    border-block: 4px solid transparent;
     border-radius: var(--lv-purevea-pill);
+    background-clip: padding-box;
     color: var(--lv-nav-ink);
-    font: 600 16px / 1.5 var(--lv-store-display, sans-serif);
+    font: 600 clamp(14px, 1vw + 4px, 16px) / 1.5 var(--lv-store-display, sans-serif);
     letter-spacing: -.02em;
     white-space: nowrap;
     text-decoration: none;
+
+    &:is(:hover, :focus-visible) { background-color: var(--lv-nav-pill); }
+
+    &:is([aria-current='page'], .lv-department-active) {
+      text-decoration: underline var(--lv-store-accent) 2px;
+      text-underline-offset: .28em;
+    }
   }
 
   body.lv-purevea #header-component[data-lv-navigation] .lv-nav-list--desktop > li > details > summary > .lv-icon {
@@ -286,10 +295,8 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
     height: 14px;
   }
 
-  body.lv-purevea #header-component[data-lv-navigation] :is(.lv-nav-list--desktop > li > a, .lv-nav-list--desktop > li > details > summary):is(:hover, :focus-visible, [aria-current='page'], .lv-department-active),
   body.lv-purevea #header-component[data-lv-navigation] .lv-nav-list--desktop > li > details[open] > summary {
-    background: var(--lv-nav-pill);
-    text-decoration: none;
+    background-color: var(--lv-nav-pill);
   }
 
   body.lv-purevea #header-component[data-lv-navigation]:not([data-menu-style='drawer']) .header__row .header__column--right {
