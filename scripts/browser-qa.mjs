@@ -412,8 +412,21 @@ try{
    assert.equal(await card.locator('.lv-card__badge, form, [data-lv-quick-view]').count(), 0);
   }
  });
+ await interaction('Content rails keep exact fractional previews across viewport sizes', async()=>{
+  for(const width of [320,390,768,1440,1920]){
+   await open('index',width);
+   const expected=width>=990?4.25:width>=750?2.25:1.25;
+   const rails=await page.locator('main .lv-product-rail:visible').evaluateAll((items,count)=>items.filter(e=>e.children.length>=Math.ceil(count)).map(e=>{
+    const style=getComputedStyle(e),gap=parseFloat(style.columnGap),first=e.firstElementChild.getBoundingClientRect();
+    return {size:(e.clientWidth-parseFloat(style.paddingInlineStart)-parseFloat(style.paddingInlineEnd)-(Math.ceil(count)-1)*gap)/first.width,card:first.width};
+   }),expected);
+   assert.ok(rails.length>0,'Published fixture contains a populated content rail');
+   for(const rail of rails) assert.ok(Math.abs(rail.size-expected)<=.025, JSON.stringify({width,rail,expected}));
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  }
+ });
  await interaction('Inactive homepage tabs materialize their real cards on activation',async()=>{
-  await open('index',390);
+  await open('tabs-regression',390);
   const pending=page.locator('[data-lv-tab-panel][hidden]').filter({has:page.locator('template[data-lv-tab-template]')}).first();
   // Locators re-resolve on each action. Keep the panel's stable ID rather
   // than querying the first hidden panel again after activating it.
@@ -467,7 +480,11 @@ try{
   await open('lookbook',1440,960);
   const desktopCover=await page.locator('.lv-lookbook__cover').boundingBox();
   const desktopPanel=await page.locator('.lv-lookbook__intro-panel').boundingBox();
-  assert.ok(Math.abs(desktopCover.width-665)<=2&&Math.abs(desktopCover.height-568)<=2);
+  const desktopIntro=await page.locator('.lv-lookbook__intro').boundingBox();
+  assert.ok(desktopCover && desktopPanel && desktopIntro);
+  assert.ok(Math.abs(desktopCover.width-(desktopIntro.width-10)/2)<=1, 'Cover occupies half of the available container after its 10px gap');
+  assert.ok(Math.abs(desktopCover.height-desktopCover.width*568/665)<=2, 'Cover preserves specified aspect ratio');
+  assert.ok(Math.abs(desktopCover.x-desktopIntro.x)<=1 && Math.abs(desktopPanel.x+desktopPanel.width-desktopIntro.x-desktopIntro.width)<=1);
   assert.ok(Math.abs(desktopPanel.width-desktopCover.width)<=1&&Math.abs(desktopPanel.y-desktopCover.y)<=1);
   assert.ok(Math.abs(desktopPanel.x-desktopCover.x-desktopCover.width-10)<=1);
   assert.equal(await page.locator('.lv-lookbook__scene').count(),3);
@@ -546,7 +563,7 @@ try{
   }
  });
  await interaction('Short mobile hero and back-to-top clear the Shopify preview bar',async()=>{
-  await open('index',320,568);
+  await open('carousel',320,568);
   await page.locator('.qa-banner').evaluate(el=>el.remove());
   const heroLink=page.locator('lv-hero .is-active .lv-v6-hero-actions a').first();
   const initialLink=await heroLink.boundingBox();
@@ -629,6 +646,10 @@ try{
   const details=await page.locator('.lv-page-pdp-grid .product-details').boundingBox();
   assert.ok(gallery&&details&&gallery.x<details.x);
   assert.ok(gallery.width>details.width);
+  const compactUse=page.locator('details[data-lv-detail="use"]');
+  await compactUse.locator('summary').click();
+  assert.equal(await compactUse.evaluate(el=>el.open),true);
+  await open('product-details-legacy',1440);
   const link=page.locator('[data-lv-disclosure-jump][href^="#LvUse-"]');
   await link.click();
   assert.equal(await page.locator('details[id^="LvUse-"]').evaluate(el=>el.open),true);
@@ -1168,11 +1189,12 @@ try{
    list.closest('[data-lv-sm-scroll]').scrollTop=700;
   });
   const brandSearch=menu.locator('[data-lv-sm-brand-search]');
-  assert.ok(await brandSearch.evaluate(input=>{
+  const brandScroll=await brandSearch.evaluate(input=>{
    const scroller=input.closest('[data-lv-sm-scroll]');
    const controls=input.closest('.lv-sm-brand-controls');
-   return scroller.scrollTop>500 && Math.abs(controls.getBoundingClientRect().top-scroller.getBoundingClientRect().top)<=1;
-  }));
+   return {top:scroller.scrollTop,delta:controls.getBoundingClientRect().top-scroller.getBoundingClientRect().top,scrollHeight:scroller.scrollHeight,clientHeight:scroller.clientHeight,position:getComputedStyle(controls).position,padding:parseFloat(getComputedStyle(scroller).paddingBlockStart)};
+  });
+  assert.ok(brandScroll.top>500 && brandScroll.position==='sticky' && Math.abs(brandScroll.delta-brandScroll.padding)<=1, 'Sticky brand search remains at scrollport padding: '+JSON.stringify(brandScroll));
   await brandSearch.fill('QA Atelier');
   assert.equal(await brandSearch.evaluate(input=>input.closest('[data-lv-sm-scroll]').scrollTop),0);
   assert.equal(await menu.locator('[data-lv-sm-brand]:visible').count(),1);
@@ -1512,7 +1534,8 @@ try{
     await followLink();
     const types = reducedMotion === 'reduce' ? [] : ['page-navigation'];
     assert.deepEqual(await snapshot(), {types, scrollTop:0});
-    await navigationPage.goBack();
+    await navigationPage.goBack({waitUntil:'domcontentloaded'});
+    await navigationPage.waitForURL(source,{waitUntil:'domcontentloaded'});
     assert.equal(navigationPage.url(), source);
     if (reducedMotion === 'no-preference') assert.deepEqual(await snapshot(), {types, scrollTop:expectedTop});
     else assert.deepEqual((await snapshot()).types, types);
@@ -1522,7 +1545,8 @@ try{
     await followLink();
     await navigationPage.setViewportSize({width:390,height:720});
     for (let visit = 0; visit < 2; visit++) {
-     await navigationPage.goBack();
+     await navigationPage.goBack({waitUntil:'domcontentloaded'});
+     await navigationPage.waitForURL(source,{waitUntil:'domcontentloaded'});
      assert.equal((await snapshot()).scrollTop, expectedTop);
      if (visit === 0) await followLink();
     }

@@ -38,6 +38,15 @@
 {% endstylesheet %}
 
 {% style %}
+  {% if request.page_type == 'index' %}
+    #shopify-section-{{ section.id }} .lv-vizup-reels {
+      container-type: inline-size;
+    }
+    #shopify-section-{{ section.id }} .lv-vizup-reels .rt-widget.rt-watch-buy .rt-track {
+      min-block-size: calc((100cqi - var(--lv-carousel-gap-count, 4) * var(--lv-carousel-gap, 20px)) / var(--lv-carousel-count, 4.25) * 16 / 9 + 8px);
+    }
+    #shopify-section-{{ section.id }} .lv-vizup-reels .rt-widget.rt-watch-buy .rt-heading-row { min-block-size: 44px; }
+  {% endif %}
   #shopify-section-{{ section.id }} .lv-vizup-reels > .shopify-app-block {
     display: block;
     width: 100%;

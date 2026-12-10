@@ -27,6 +27,8 @@
     {%- render 'view-transition-opt-in' -%}
 
     {%- render 'meta-tags' -%}
+    {{ 'lv-instrument-sans.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+    {{ 'lv-epilogue.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
     {%- render 'stylesheets' -%}
     {%- render 'card-hover-effect-styles' -%}
     {%- render 'theme-styles-variables' -%}
@@ -64,7 +66,6 @@
     {% if request.design_mode or settings.lv_custom_navigation == false %}
       {{ 'lavishta-native-menu.css' | asset_url | stylesheet_tag }}
     {% endif %}
-    {{ 'lv-instrument-sans.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
     {%- render 'scripts' -%}
     {% style %}:root { --lv-accent: {{ settings.lv_accent | default: '#D90063' }}; }{% endstyle %}
     <script src="{{ 'lavishta.js' | asset_url }}" type="module"></script>
