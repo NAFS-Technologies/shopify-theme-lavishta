@@ -44,6 +44,9 @@
   </header>
   <nav class="lv-sm-scroll" data-lv-sm-scroll aria-label="{{ 'lavishta.navigation.main' | t }}">
     <section id="lv-sm-home" class="lv-sm-panel" data-lv-sm-panel data-lv-sm-root>
+      <a class="lv-sm-search" href="{{ routes.search_url }}" data-lv-sm-search>
+        {% render 'lv-icon', name: 'search' %} {{ 'lavishta.navigation.search' | t }}
+      </a>
       <ul class="lv-sm-list lv-sm-root-links" role="list">
         {% assign more_label = 'More ways to shop' %}
         {% if bn %}{% assign more_label = 'কেনাকাটার আরও উপায়' %}{% endif %}
@@ -52,11 +55,11 @@
         {% for link in menu.links %}
           {% if link.links.size > 0 %}
             {% assign panel_id = 'lv-sm-cat-' | append: forloop.index %}
-            {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, panel: panel_id %}
+            {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, panel: panel_id, with_art: true %}
             {% if link.object.handle == 'hair-and-body' %}
               {% for child in link.links %}
                 {% if child.object.handle == 'lavishta-fragrance' %}
-                  {% render 'lv-side-menu-row', link: child, title: child.title, url: child.url, current: child.current %}
+                  {% render 'lv-side-menu-row', link: child, title: child.title, url: child.url, current: child.current, with_art: true %}
                   {% break %}
                 {% endif %}
               {% endfor %}

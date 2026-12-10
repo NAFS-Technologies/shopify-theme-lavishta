@@ -1,0 +1,39 @@
+{% doc %}
+  Renders one department with a desktop disclosure and a compact collection link.
+  @param {object} department - The merchant's Shopify menu link
+{% enddoc %}
+<li>
+  <a href="{{ department.url | escape }}"{% if department.links.size > 0 %} class="lv-department-link--compact"{% endif %}{% if department.current %} aria-current="page"{% endif %}>{{ department.title | escape }}</a>
+  {% if department.links.size > 0 %}
+    {% liquid
+      assign art = department.object.image
+      assign product_image = false
+      if art == blank
+        assign art = department.object.products.first.featured_image
+        assign product_image = true
+      endif
+    %}
+    <details class="lv-nav-disclosure">
+      <summary{% if department.active %} class="lv-department-active"{% endif %}{% if department.current %} aria-current="page"{% endif %}>
+        {{ department.title | escape }} {% render 'lv-icon', name: 'chevron' %}
+      </summary>
+      <div class="lv-mega-panel">
+        <div class="lv-mega-shell lv-mega-department{% if art != blank %} lv-mega-department--featured{% endif %}">
+          <div class="lv-mega-department__links">
+            <a class="lv-mega-department__all" href="{{ department.url | escape }}"{% if department.current %} aria-current="page"{% endif %}>
+              {{ 'lavishta.navigation.explore' | t }} {{ department.title | escape }} {% render 'lv-icon', name: 'arrow' %}
+            </a>
+            <ul class="lv-mega-department__categories" role="list">
+              {% for link in department.links %}
+                {% render 'lv-mega-menu-item', link: link %}
+              {% endfor %}
+            </ul>
+          </div>
+          {% if art != blank %}
+            {% render 'lv-mega-menu-tile', image: art, product_image: product_image, url: department.url, title: department.title %}
+          {% endif %}
+        </div>
+      </div>
+    </details>
+  {% endif %}
+</li>

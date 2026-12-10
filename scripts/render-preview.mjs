@@ -730,6 +730,25 @@ await fs.writeFile(path.join(output, 'fixtures', 'search-recent.html'), await re
   search: { performed: true, terms: 'id:9001', results: [products[1]] },
 }));
 await savePage('search-overlay.html', '<section class="lv-container lv-section"><h1>Search preview</h1><button type="button" class="lv-button" data-lv-search>Open fixture search</button></section>', searchOverlayContext, 'Predictive search fixture');
+const navigationMenu = {
+  links: [
+    ['skincare', 'Skincare', ['Cleansers', 'Toners', 'Serums', 'Moisturisers', 'Sun care', 'Eye care']],
+    ['makeup', 'Makeup', ['Lips', 'Face', 'Eyes', 'Makeup sets']],
+    ['hair-and-body', 'Hair & Body', ['Haircare', 'Body care']],
+    ['lavishta-fragrance', 'Fragrance', []],
+  ].map(([handle, title, children], index) => ({
+    title, type: 'collection_link', url: '/preview/collection.html?department=' + handle,
+    object: { handle, products: [products[index]], all_products_count: products.length },
+    links: children.map((child) => ({ title: child, type: 'http_link', url: '/preview/collection.html?category=' + encodeURIComponent(child), links: [] })),
+  })),
+};
+const navigationContext = {
+  ...searchOverlayContext,
+  template: { name: 'index' },
+  request: { ...searchOverlayContext.request, page_type: 'index' },
+  settings: { ...searchOverlayContext.settings, lv_department_menu: navigationMenu, lv_drawer_menu: navigationMenu },
+};
+await savePage('navigation.html', await renderTemplate('templates/index.json', navigationContext), navigationContext, 'Navigation preview');
 for (const filtered of [false, true]) {
   const context = {
     ...searchOverlayContext, qaNativeBlocks: true,

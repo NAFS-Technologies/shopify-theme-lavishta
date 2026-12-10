@@ -18,7 +18,7 @@
   {% for handle in primary_handles %}
     {% for department in departments %}
       {% if department.object.handle == handle %}
-        <li><a href="{{ department.url | escape }}"{% if department.current %} aria-current="page"{% endif %}>{{ department.title | escape }}</a></li>
+        {% render 'lv-department-nav-item', department: department %}
         {% break %}
       {% endif %}
       {% if handle == 'lavishta-fragrance' and department.object.handle == 'hair-and-body' %}
@@ -99,17 +99,26 @@
     align-content: center;
   }
 
-  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav .lv-mega-index {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav .lv-mega-panel {
+    white-space: normal;
   }
 
-  @media (min-width: 992px) and (hover: hover) {
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav .lv-mega-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 3vw, 42px);
+  }
+
+  @media (min-width: 992px) and (hover: hover) and (pointer: fine) {
+    body.lv-purevea #header-component[data-lv-navigation]:not([data-menu-style='drawer']) .lv-department-link--compact {
+      display: none;
+    }
+
     body.lv-purevea #header-component[data-lv-navigation]:not([data-menu-style='drawer']) .header__row--top > .header__columns:has(.lv-department-nav) {
       grid-template-areas: 'left center right' 'departments departments departments';
     }
   }
 
-  @media (max-width: 991px), (hover: none) {
+  @media (max-width: 991px), (hover: none), (pointer: coarse) {
     body.lv-purevea #header-component[data-lv-navigation] .header__row--top > .header__columns:has(.lv-department-nav) {
       grid-template-areas: 'menu logo search actions' 'departments departments departments departments';
     }
@@ -120,7 +129,8 @@
       scrollbar-width: none;
     }
 
-    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li:has(> details) {
+    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li > details,
+    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li:has(> details):not(:has(> .lv-department-link--compact)) {
       display: none;
     }
   }

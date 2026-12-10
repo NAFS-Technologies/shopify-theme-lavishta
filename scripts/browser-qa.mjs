@@ -942,6 +942,33 @@ try{
   await hero.locator('[data-lv-hero-go="0"]').click();
   await page.waitForFunction(()=>document.querySelector('[data-lv-hero-go="0"]')?.getAttribute('aria-pressed')==='true');
  });
+ await interaction('department panels and drawer-to-search handoff',async()=>{
+  await open('navigation',1440,900);
+  const skincare=page.locator('.lv-department-nav details > summary').filter({hasText:'Skincare'});
+  const makeup=page.locator('.lv-department-nav details > summary').filter({hasText:'Makeup'});
+  const header=page.locator('#header-component');
+  const headerHeight=(await header.boundingBox()).height;
+  await skincare.press('ArrowDown');
+  const mega=page.locator('.lv-department-nav details[open] .lv-mega-department');
+  await mega.waitFor();
+  assert.equal(await mega.locator('.lv-mega-department__all').evaluate(el=>el===document.activeElement),true);
+  await page.keyboard.press('Escape');
+  assert.equal(await skincare.evaluate(el=>el===document.activeElement),true);
+  await makeup.hover();
+  await mega.getByRole('link',{name:'Explore Makeup'}).first().waitFor();
+  assert.equal((await header.boundingBox()).height,headerHeight);
+  await page.locator('#lv-header-search').focus();
+  await mega.waitFor({state:'hidden'});
+  await open('navigation',390,844);
+  await page.locator('#header-component .lv-mobile-menu-trigger [data-lv-dialog="lv-menu-dialog"]').click();
+  const mobileMenu=page.locator('#lv-menu-dialog');
+  await mobileMenu.locator('[data-lv-sm-search]').click();
+  await mobileMenu.waitFor({state:'hidden'});
+  await page.locator('#search-modal-dialog[open]').waitFor();
+  assert.equal(await page.locator('#cmdk-input').evaluate(el=>el===document.activeElement),true);
+  await page.keyboard.press('Escape');
+  await page.locator('#search-modal-dialog').waitFor({state:'hidden'});
+ });
  await interaction('side menu navigation, brand filter, keyboard and focus restoration',async()=>{
   await open('index',390,844);
   const trigger=page.locator('#header-component .lv-mobile-menu-trigger [data-lv-dialog="lv-menu-dialog"]');
