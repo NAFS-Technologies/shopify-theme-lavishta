@@ -4,10 +4,8 @@
   @param {object} shelf_settings - The parent section settings.
   @param {string} section_id - The parent section ID.
 {% enddoc %}
-<div
-  class="lv-container lv-section lv-home-shelf lv-home-collection-shelves"
-  style="--lv-tab-desktop: {{ shelf_settings.desktop_cards }}; --lv-tab-mobile: {{ shelf_settings.mobile_cards }};"
->
+<div class="lv-container lv-section lv-home-shelf lv-home-collection-shelves">
+  {% assign view_all = 'actions.view_all' | t %}
   {% for block in collection_blocks %}
     {% liquid
       assign collection = block.settings.collection
@@ -23,17 +21,44 @@
         assign unavailable_products = products | where: 'available', false
         assign products = available_products | concat: unavailable_products
       endif
+      assign heading = block.settings.label | default: collection.title
       assign heading_id = 'lv-home-shelf-' | append: section_id | append: '-' | append: block.id
+      assign rail_id = heading_id | append: '-products'
     %}
-    <section aria-labelledby="{{ heading_id }}" {{ block.shopify_attributes }}>
+    <section class="lv-home-collection-shelf{% if collection.handle == 'lavishta-best-sellers' %} lv-home-collection-shelf--lead{% endif %}" aria-labelledby="{{ heading_id }}" {{ block.shopify_attributes }}>
       <div class="lv-section-heading">
-        <h2 class="lv-heading" id="{{ heading_id }}">{{ block.settings.label | default: collection.title | escape }}</h2>
-        <a class="lv-text-link" href="{{ collection.url }}">{{ block.settings.link_label | default: 'Explore the collection' | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
+        <h2 class="lv-heading" id="{{ heading_id }}">{{ heading | escape }}</h2>
+        <div class="lv-home-collection-shelf__actions">
+          <a class="lv-text-link" href="{{ collection.url }}" aria-labelledby="{{ heading_id }}-link {{ heading_id }}">
+            <span id="{{ heading_id }}-link">{{ view_all | escape }}</span>
+          </a>
+          <div data-lv-rail-controls></div>
+        </div>
       </div>
-      <div class="lv-product-rail" data-lv-home-rail role="group" aria-labelledby="{{ heading_id }}">
+      <div id="{{ rail_id }}" class="lv-product-rail" data-lv-home-rail data-lv-compact-rail role="group" aria-labelledby="{{ heading_id }}">
         {% for product in products limit: shelf_settings.product_limit %}
-          {% assign card_index = block.id | append: '-' | append: forloop.index %}
-          {% render 'lv-product-card', product: product, index: card_index %}
+          {% liquid
+            assign card_index = block.id | append: '-' | append: forloop.index
+            assign card_image = nil
+            assign filename = nil
+            case product.handle
+              when 'dr-althea-345-relief-cream'
+                assign filename = '345-Relief-Cream-50ml-50ml.jpg'
+              when 'cosrx-acne-pimple-master-patch'
+                assign filename = 'CosrxAcnePimpleMasterPatch.jpg'
+              when 'beauty-of-joseon-relief-sun-rice-probiotics-spf50pa'
+                assign filename = 'BOJ-probiotic-spf-mini-front.webp'
+            endcase
+            if filename
+              for image in product.images
+                if image.src contains filename
+                  assign card_image = image
+                  break
+                endif
+              endfor
+            endif
+            render 'lv-product-card', product: product, index: card_index, compact: true, card_image: card_image
+          %}
         {% endfor %}
       </div>
     </section>

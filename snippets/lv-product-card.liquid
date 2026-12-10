@@ -2,6 +2,8 @@
   A Lavishta merchandising card used in shelves and shoppable edits.
   @param {product} product - Product to display.
   @param {string} [card_asset] - Filename of a curated shelf photo.
+  @param {boolean} [compact] - Simplified homepage presentation.
+  @param {image} [card_image] - Optional alternate image for this placement.
   @param {number} [index] - Position in the parent list.
   @param {string} [card_layout] - Overrides the theme's Lavishta card layout.
 {%- enddoc -%}
@@ -18,25 +20,28 @@
       assign direct_add = true
     endif
     assign card_form_id = 'lv-card-' | append: section.id | append: '-' | append: product.id | append: '-' | append: index
-    assign card_image_alt = product.featured_image.alt | default: product.title
+    assign card_image = card_image | default: product.featured_image
+    assign card_image_alt = card_image.alt | default: product.title
     assign card_image_sizes = 'auto, (min-width: 1440px) 328px, (min-width: 750px) 23vw, 46vw'
     assign discounted = false
     if product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price
       assign discounted = true
     endif
     assign hover_image = nil
-    if settings.show_second_image_on_hover and card_asset == blank
+    if compact
+      assign card_image_sizes = 'auto, (min-width: 990px) 24vw, (min-width: 750px) 29vw, 48vw'
+    elsif settings.show_second_image_on_hover and card_asset == blank
       assign hover_image = product.images | reject: 'id', product.featured_image.id | first
     endif
   -%}
-  <article class="lv-card lv-retail-card{% unless product.available %} lv-card--sold-out{% endunless %}" data-lv-card-layout="{{ card_layout | escape }}" data-product-handle="{{ product.handle | escape }}">
+  <article class="lv-card lv-retail-card{% if compact %} lv-home-preview-card{% endif %}{% unless product.available %} lv-card--sold-out{% endunless %}" data-lv-card-layout="{{ card_layout | escape }}" data-product-handle="{{ product.handle | escape }}">
     <div class="lv-card-gallery-frame">
       <div class="lv-card__media" data-lv-card-motion="{{ settings.lv_card_rollover_motion | default: 'fade' | escape }}">
         <a href="{{ product.url }}" class="lv-card__image-link" tabindex="-1" aria-hidden="true">
           {%- if card_asset != blank -%}
             <img class="lv-card__image" src="{{ card_asset | asset_url }}" srcset="{{ card_asset | replace: '.webp', '-w500.webp' | asset_url }} 500w, {{ card_asset | asset_url }} 720w" sizes="{{ card_image_sizes }}" width="720" height="640" loading="lazy" decoding="async" alt="">
-          {%- elsif product.featured_image -%}
-            {{ product.featured_image | image_url: width: 720 | image_tag: class: 'lv-card__image', widths: '180, 280, 360, 480, 560, 720', sizes: card_image_sizes, loading: 'lazy', decoding: 'async', alt: card_image_alt }}
+          {%- elsif card_image -%}
+            {{ card_image | image_url: width: 720 | image_tag: class: 'lv-card__image', widths: '180, 280, 360, 480, 560, 720', sizes: card_image_sizes, loading: 'lazy', decoding: 'async', alt: card_image_alt }}
             {%- if hover_image != blank -%}
               <picture class="lv-retail-card__rollover" aria-hidden="true">
                 <source media="(hover: hover) and (pointer: fine)" data-srcset="{{ hover_image | image_url: width: 180 }} 180w, {{ hover_image | image_url: width: 280 }} 280w, {{ hover_image | image_url: width: 360 }} 360w, {{ hover_image | image_url: width: 480 }} 480w" sizes="{{ card_image_sizes }}">
@@ -47,42 +52,50 @@
             {{ 'product-1' | placeholder_svg_tag: 'lv-card__placeholder' }}
           {%- endif -%}
         </a>
+        {% unless compact %}
         {% if card_asset != blank or product.featured_image %}{% render 'lv-card-sale-ribbon', product: product %}{% endif %}
         {% if settings.lv_quick_view and product.available %}
           <a class="lv-pv-card-preview" data-lv-quick-view="{{ product.handle | escape }}" href="{{ product.url }}" aria-haspopup="dialog" aria-label="{{ 'lavishta.shopping.quick_view_product' | t: title: product.title | escape_once }}">
             {% render 'lv-icon', name: 'eye' %}
           </a>
         {% endif %}
+        {% endunless %}
       </div>
-      {% if settings.lv_wishlist or settings.lv_compare %}{% render 'lv-product-actions', product: product, mode: 'card' %}{% endif %}
+      {% unless compact %}{% if settings.lv_wishlist or settings.lv_compare %}{% render 'lv-product-actions', product: product, mode: 'card' %}{% endif %}{% endunless %}
     </div>
     <div class="lv-card__details">
-      {%- capture variant_detail -%}{% render 'lv-card-shade', product: product %}{%- endcapture -%}
+      {%- unless compact -%}{%- capture variant_detail -%}{% render 'lv-card-shade', product: product %}{%- endcapture -%}{%- endunless -%}
       <div class="lv-card__name">
         {% render 'lv-card-vendor', product: product %}
         <h3 class="lv-card__title"><a href="{{ product.url }}">{% render 'lv-display-title', product: product %}</a></h3>
-        {% if variant_detail != blank %}<span class="lv-card__shade">{{ variant_detail }}</span>{% endif %}
+        {% unless compact %}{% if variant_detail != blank %}<span class="lv-card__shade">{{ variant_detail }}</span>{% endif %}{% endunless %}
       </div>
+      {% unless compact %}
       {% if variant_detail == blank and direct_add and product.has_only_default_variant == false %}{% assign escaped_comma = '%5C%2C' | url_decode %}{% assign variant_title = chosen_variant.title | replace: escaped_comma, ', ' | escape %}{% unless product.title contains chosen_variant.title %}<p class="lv-card__volume">{{ variant_title }}</p>{% endunless %}{% endif %}
       {% render 'lv-card-rating', product: product %}
+      {% endunless %}
     </div>
     {%- capture card_saving -%}
-      {%- if discounted -%}{%- render 'lv-card-badge', product: product, kind: 'sale', class_name: 'lv-card__saving' -%}{%- endif -%}
+      {%- if discounted and compact != true -%}{%- render 'lv-card-badge', product: product, kind: 'sale', class_name: 'lv-card__saving' -%}{%- endif -%}
     {%- endcapture -%}
     <div class="lv-v6-price-row">
       <div class="lv-card__price">
         {%- if card_saving != blank -%}<div class="lv-card__amounts">{%- endif -%}
         <span>{% if product.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}{% render 'lv-money', amount: product.price %}</span>
-        {%- if discounted -%}<s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: product.compare_at_price %}</s>{%- endif -%}
+        {%- if discounted and compact != true -%}<s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: product.compare_at_price %}</s>{%- endif -%}
         {%- if card_saving != blank -%}</div>{{ card_saving }}{%- endif -%}
       </div>
-      {%- if chosen_variant.unit_price_measurement and product.price_varies == false -%}
+      {%- if compact != true and chosen_variant.unit_price_measurement and product.price_varies == false -%}
         <small class="lv-card__unit-price">{% render 'lv-money', amount: chosen_variant.unit_price %} / {% if chosen_variant.unit_price_measurement.reference_value != 1 %}{{ chosen_variant.unit_price_measurement.reference_value }}{% endif %}{{ chosen_variant.unit_price_measurement.reference_unit }}</small>
       {%- endif -%}
-      {% render 'lv-product-promo-label', product: product %}
+      {% unless compact %}{% render 'lv-product-promo-label', product: product %}{% endunless %}
       <div class="lv-retail-card-action">
         {%- if product.available == false -%}
-          <button type="button" class="lv-card__add" disabled>{{ 'lavishta.shopping.sold_out' | t }}</button>
+          {% if compact %}
+            <span class="lv-home-preview-card__stock">{{ 'lavishta.shopping.sold_out' | t }}</span>
+          {% else %}
+            <button type="button" class="lv-card__add" disabled>{{ 'lavishta.shopping.sold_out' | t }}</button>
+          {% endif %}
         {%- elsif direct_add -%}
           {% form 'product', product, id: card_form_id, data-lv-product-form: '', class: 'lv-card__form' %}
             <input type="hidden" name="id" value="{{ chosen_variant.id }}">

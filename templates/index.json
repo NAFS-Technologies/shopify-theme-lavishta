@@ -464,14 +464,6 @@
             "low_stock_only": true
           }
         },
-        "new_arrivals": {
-          "type": "collection",
-          "settings": {
-            "label": "New arrivals",
-            "collection": "lavishta-new-arrivals",
-            "link_label": "View all new arrivals"
-          }
-        },
         "new_skin": {
           "type": "promotion",
           "disabled": true,
@@ -499,7 +491,6 @@
         "best_sellers",
         "trending_now",
         "selling_fast",
-        "new_arrivals",
         "new_skin",
         "new_makeup"
       ],
@@ -507,14 +498,14 @@
         "eyebrow": "",
         "heading": "What’s popular",
         "body": "",
-        "visible_tabs": 4,
+        "visible_tabs": 3,
         "stacked_shelves": true,
         "hide_gift_cards": true,
-        "desktop_cards": 6,
+        "desktop_cards": 4,
         "mobile_cards": "2.25",
         "promo_position": "end",
         "available_first": true,
-        "product_limit": 6,
+        "product_limit": 4,
         "empty_heading": "Your next beauty favorite is on the way.",
         "empty_text": "Check back as we add more beauty discoveries.",
         "hide_empty_tabs": true
@@ -1223,6 +1214,38 @@
         "description": "Build a considered routine around the products that work for you.",
         "routine_label": "Everyday essentials"
       }
+    },
+    "lv_new_arrivals": {
+      "type": "lv-product-tabs",
+      "blocks": {
+        "new_arrivals": {
+          "type": "collection",
+          "settings": {
+            "label": "New arrivals",
+            "collection": "lavishta-new-arrivals",
+            "link_label": "View all new arrivals"
+          }
+        }
+      },
+      "block_order": [
+        "new_arrivals"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "New arrivals",
+        "body": "",
+        "visible_tabs": 1,
+        "stacked_shelves": true,
+        "hide_gift_cards": true,
+        "desktop_cards": 4,
+        "mobile_cards": "2.25",
+        "promo_position": "end",
+        "available_first": true,
+        "product_limit": 4,
+        "empty_heading": "Your next beauty favorite is on the way.",
+        "empty_text": "Check back as we add more beauty discoveries.",
+        "hide_empty_tabs": true
+      }
     }
   },
   "order": [
@@ -1236,6 +1259,7 @@
     "lv_video_edit",
     "lv_offers_rail",
     "brands",
+    "lv_new_arrivals",
     "lv_ingredient_links",
     "lv_home_shopping_help",
     "hero",

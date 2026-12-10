@@ -77,7 +77,8 @@ if (document.querySelector('lv-search-history')) {
 // Native swipe rails remain scrollable; controls are optional enhancements for mouse/keyboard users.
 const enhancedRails = new Map();
 const railViewport = window.matchMedia('(min-width: 750px)');
-const railSelector = '.lv-product-rail:not([data-lv-home-rail]),.lv-brands__rail:not(.lv-v6-brand-grid),.lv-categories__rail,.lv-video-rail';
+const compactRailSelector = '[data-lv-compact-rail]';
+const railSelector = compactRailSelector + ',.lv-product-rail:not([data-lv-home-rail]),.lv-brands__rail:not(.lv-v6-brand-grid),.lv-categories__rail,.lv-video-rail';
 function releaseRail(rail) {
   const entry=enhancedRails.get(rail);
   if (!entry) return;
@@ -89,9 +90,9 @@ function releaseRail(rail) {
   enhancedRails.delete(rail);
 }
 function enhanceRails(root = document) {
-  if (!railViewport.matches || document.body.dataset.lvRailNavigation !== 'true') return;
   for (const rail of enhancedRails.keys()) if (!rail.isConnected || rail.closest('[data-lv-tab-panel][hidden]')) releaseRail(rail);
   root.querySelectorAll(railSelector).forEach(rail => {
+    if (!rail.matches(compactRailSelector) && (!railViewport.matches || document.body.dataset.lvRailNavigation !== 'true')) return;
     if(enhancedRails.has(rail) || rail.closest('[data-lv-tab-panel][hidden]'))return;
     const controller = new AbortController();
     const {signal} = controller;
@@ -107,6 +108,7 @@ function enhanceRails(root = document) {
     const prev=document.createElement('button'), next=document.createElement('button');
     for(const [button,label,mark,delta] of [[prev,bn?'আগের পণ্য':'Previous items','‹',-1],[next,bn?'পরের পণ্য':'Next items','›',1]]) {
       button.type='button';button.setAttribute('aria-label',label);button.textContent=mark;
+      if (rail.id) button.setAttribute('aria-controls', rail.id);
       button.addEventListener('click',()=>rail.scrollBy({left:delta*rail.clientWidth*.8*(getComputedStyle(rail).direction==='rtl'?-1:1),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),{signal});
     }
     controls.append(prev,next);
@@ -127,7 +129,7 @@ function enhanceRails(root = document) {
 enhanceRails();
 railViewport.addEventListener('change', () => {
   if (railViewport.matches) enhanceRails();
-  else for (const rail of enhancedRails.keys()) releaseRail(rail);
+  else for (const rail of enhancedRails.keys()) if (!rail.matches(compactRailSelector)) releaseRail(rail);
 });
 document.addEventListener('shopify:section:load',e=>enhanceRails(e.target));
 document.addEventListener('lv:tab-change',e=>enhanceRails(e.target));
