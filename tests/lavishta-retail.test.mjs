@@ -43,6 +43,39 @@ test('each catalog template uses an authoritative collection heading before nati
    assert.ok(t.sections.main.blocks.filters);
  }
 });
+test('collection shortcuts prefer assigned artwork and preserve editor overrides',async()=>{
+ const engine=new Liquid();
+ engine.registerFilter('image_url',image=>image);
+ engine.registerFilter('image_tag',src=>'<img src="'+src+'" alt="">');
+ engine.registerTag('render',{render:()=>'<span class="curated-packshot"></span>'});
+ const source=(await read('snippets/lv-collection-shortcut.liquid')).replace(/{% doc %}[\s\S]*?{% enddoc %}/,'');
+ const category={title:'Cleansers',url:'/collections/cleansers',image:'/assigned.webp',products:[{featured_image:'/product.webp'}]};
+ const assigned=await engine.parseAndRender(source,{category,packshot:'cleansers'});
+ assert.match(assigned,/src="\/assigned.webp"/);
+ assert.match(assigned,/lv-collection-overview__art--assigned/);
+ assert.doesNotMatch(assigned,/curated-packshot|product.webp/);
+ const override=await engine.parseAndRender(source,{category,image:'/override.webp',packshot:'cleansers'});
+ assert.match(override,/src="\/override.webp"/);
+ assert.doesNotMatch(override,/assigned.webp|curated-packshot/);
+ const missing=await engine.parseAndRender(source,{category:{...category,image:undefined}});
+ assert.doesNotMatch(missing,/<img|product.webp/);
+ const fallback=await engine.parseAndRender(source,{category:{...category,image:undefined},packshot:'cleansers'});
+ assert.match(fallback,/curated-packshot/);
+});
+test('collection headers show assigned artwork and honor the editorial opt-out',async()=>{
+ const engine=new Liquid();
+ engine.registerFilter('image_url',image=>image);
+ engine.registerFilter('image_tag',(src,...options)=>'<img src="'+src+'" '+JSON.stringify(options)+'>');
+ engine.registerTag('render',{render:()=>''});
+ const source=(await read('snippets/lv-collection-overview.liquid'))
+  .replace(/{% doc %}[\s\S]*?{% enddoc %}/,'').split('{% style %}')[0];
+ const context={collection:{title:'Makeup',handle:'makeup',image:'/collection-cover.webp'},section:{settings:{}},template:{suffix:''}};
+ const standard=await engine.parseAndRender(source,context);
+ assert.match(standard,/src="\/collection-cover.webp"/);
+ assert.match(standard,/lv-collection-overview__cover/);
+ const editorial=await engine.parseAndRender(source,{...context,section:{settings:{layout:'image_cards',show_collection_image:false}}});
+ assert.doesNotMatch(editorial,/<img/);
+});
 test('search breadcrumbs escape the translated summary once',async()=>{
  const engine=new Liquid();
  engine.registerFilter('t',key=>key);

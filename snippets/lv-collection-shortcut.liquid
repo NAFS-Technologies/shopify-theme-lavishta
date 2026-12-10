@@ -1,20 +1,28 @@
 {% doc %}
-  Shows a collection shortcut using an assigned Shopify image or real catalog media.
+  Shows a collection shortcut using a theme override or assigned collection artwork.
   @param {object} category - Linked collection
   @param {string} [label] - Navigation title
   @param {object} [image] - Theme editor image override
   @param {object} [block] - Theme editor block
-  @param {string} [packshot] - Selected Skincare packshot
+  @param {string} [packshot] - Curated Skincare fallback when the collection has no image
 {% enddoc %}
-{% assign image = image | default: category.products.first.featured_image | default: category.image %}
+{% liquid
+  assign shortcut_image = image | default: category.image
+  assign photo_class = 'lv-collection-overview__photo'
+  assign art_class = 'lv-collection-overview__art'
+  if image == blank and category.image != blank
+    assign photo_class = photo_class | append: ' lv-collection-overview__photo--assigned'
+    assign art_class = art_class | append: ' lv-collection-overview__art--assigned'
+  endif
+%}
 <li {{ block.shopify_attributes }}>
   <a class="lv-collection-overview__category" href="{{ category.url | escape }}">
-    {% if packshot != blank or image != blank %}
-      <span class="lv-collection-overview__art">
-        {% if packshot != blank %}
-          {% render 'lv-skincare-packshot', slot: packshot %}
+    {% if shortcut_image != blank or packshot != blank %}
+      <span class="{{ art_class }}">
+        {% if shortcut_image != blank %}
+          {{ shortcut_image | image_url: width: 240 | image_tag: widths: '80, 120, 160, 240', sizes: '(max-width: 749px) 55px, 90px', class: photo_class, alt: '' }}
         {% else %}
-          {{ image | image_url: width: 240 | image_tag: widths: '80, 120, 160, 240', sizes: '(max-width: 749px) 55px, 90px', class: 'lv-collection-overview__photo', alt: '' }}
+          {% render 'lv-skincare-packshot', slot: packshot %}
         {% endif %}
       </span>
     {% endif %}

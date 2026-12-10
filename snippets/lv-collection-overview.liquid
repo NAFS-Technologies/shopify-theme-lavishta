@@ -67,7 +67,7 @@
       {% if collection.handle == 'makeup' %}
         {% unless makeup_categories contains category.handle %}{% continue %}{% endunless %}
       {% endif %}
-      {% render 'lv-collection-shortcut', category: category, label: link.title, image: category.products.first.featured_image %}
+      {% render 'lv-collection-shortcut', category: category, label: link.title %}
       {% assign shown = shown | plus: 1 %}
       {% if shown == 6 %}{% break %}{% endif %}
     {% endfor %}
@@ -95,8 +95,12 @@
 {% endif %}
 <header class="lv-collection-overview">
   <div class="lv-collection-overview__heading">
-    {% if template.suffix == 'brand' and section.settings.show_collection_image and collection.image != blank %}
-      {{ collection.image | image_url: width: 112 | image_tag: widths: '48, 96, 112', sizes: '48px', alt: '', class: 'lv-collection-overview__brand' }}
+    {% if section.settings.show_collection_image != false and collection.image != blank %}
+      {% if template.suffix == 'brand' %}
+        {{ collection.image | image_url: width: 112 | image_tag: widths: '48, 96, 112', sizes: '48px', alt: '', class: 'lv-collection-overview__brand' }}
+      {% else %}
+        {{ collection.image | image_url: width: 240 | image_tag: widths: '64, 88, 128, 176, 240', sizes: '(max-width: 749px) 60px, 80px', alt: '', class: 'lv-collection-overview__cover' }}
+      {% endif %}
     {% endif %}
     <h1 class="lv-collection-overview__title">{{ heading | escape }}</h1>
     {% if template.suffix == 'brand' and brands_page != blank %}
@@ -146,9 +150,23 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
 }
 
 .lv-collection-overview__brand { width: 44px; height: 44px; object-fit: contain; }
+.lv-collection-overview__cover {
+  display: block;
+  width: 80px;
+  height: 80px;
+  flex: none;
+  border-radius: 10px;
+  object-fit: contain;
+  background: var(--lv-store-paper, #f5f3f1);
+}
 .lv-collection-overview__brands { margin-inline-start: auto; }
 .lv-collection-overview__categories { padding-block-end: 18px; }
 .lv-collection-overview__photo { width: var(--lv-collection-tile-height); max-width: 100%; height: var(--lv-collection-tile-height); object-fit: contain; mix-blend-mode: multiply; }
+.lv-collection-overview__photo--assigned {
+  border-radius: 8px;
+  mix-blend-mode: normal;
+}
+.lv-collection-overview__art--assigned { background: transparent; }
 .lv-collection-overview__category:not(:has(.lv-collection-overview__art)) {
   min-height: 44px;
   align-content: center;
@@ -255,6 +273,7 @@ body.lv-purevea .lv-page-catalog-results--collection #ResultsList .product-grid-
   .lv-collection-overview { padding-block-start: 15px; }
   .lv-collection-overview__heading { margin-block-end: 12px; }
   .lv-collection-overview__title { font-size: 1.625rem; }
+  .lv-collection-overview__cover { width: 60px; height: 60px; }
   .lv-collection-overview__categories { padding-block-end: 12px; }
   .lv-collection-overview__categories ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; }
   .lv-collection-overview__category { gap: 5px; }
