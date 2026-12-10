@@ -58,6 +58,10 @@
     assign show_compare_price = false
   endif
 
+  if is_product_card and show_selected_variant_price != true and product_resource.selected_variant == blank and product_resource.compare_at_price_varies
+    assign show_compare_price = false
+  endif
+
   # Determine if currency code should be shown
   assign use_currency = false
   if product.handle == product_resource.handle
