@@ -104,8 +104,15 @@
 
   @media (max-width: 749px) {
     .lv-routine-essentials .lv-section-heading { gap: 0 12px; }
-    body.lv-purevea .lv-routine-essentials .lv-bundle-item { padding: 8px; }
-    body.lv-purevea .lv-routine-essentials .lv-bundle-item h3 { font-size: 0.875rem; }
+    body.lv-purevea .lv-routine-essentials .lv-bundle-item {
+      display: flex;
+      flex-direction: column;
+      padding: 8px;
+    }
+    body.lv-purevea .lv-routine-essentials .lv-bundle-item h3 {
+      flex-grow: 1;
+      font-size: 0.875rem;
+    }
     body.lv-purevea .lv-routine-essentials .lv-bundle-item__select {
       position: absolute;
       inset: auto;
