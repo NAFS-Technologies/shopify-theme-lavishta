@@ -958,10 +958,10 @@
         "kbeauty": {
           "type": "campaign",
           "settings": {
-            "label": "Skincare in focus",
-            "heading": "The K-beauty edit",
-            "description": "Cleanse, hydrate and protect with Anua, I’m From and Beauty of Joseon.",
-            "cta": "Shop the edit",
+            "label": "Skincare",
+            "heading": "K-beauty edit",
+            "description": "Cleansers, toners and SPF.",
+            "cta": "Shop K-beauty",
             "link": "#shop-k-beauty",
             "palette": "lilac",
             "lead": "anua-heartleaf-pore-control-cleansing-oil",
@@ -977,7 +977,7 @@
           "settings": {
             "label": "Makeup",
             "heading": "Makeup edit",
-            "description": "Color for lips, cheeks and eyes.",
+            "description": "Lip color, blush and palettes.",
             "cta": "Shop makeup",
             "link": "#makeup-picks",
             "palette": "rose",
@@ -990,9 +990,9 @@
         "offers": {
           "type": "campaign",
           "settings": {
-            "label": "Current offers",
+            "label": "Offers",
             "heading": "Beauty for less",
-            "description": "Shop current savings on makeup, skincare and tools.",
+            "description": "Save on makeup, skincare and tools.",
             "cta": "Shop offers",
             "link": "shopify://collections/lavishta-current-offers",
             "palette": "peach",
@@ -1006,7 +1006,7 @@
           "settings": {
             "label": "Gift sets",
             "heading": "Beauty, boxed",
-            "description": "Makeup and fragrance sets, ready to give.",
+            "description": "Makeup and fragrance gift sets.",
             "cta": "Shop gift sets",
             "link": "shopify://collections/lavishta-gift-picks",
             "palette": "rose",

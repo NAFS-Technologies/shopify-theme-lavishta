@@ -4,6 +4,11 @@
   <ul id="lv-campaigns-{{ section.id }}" class="lv-home-campaigns__track" role="list">
     {% for block in section.blocks %}
       {% liquid
+        assign card_tag = 'div'
+        if block.settings.link != blank
+          assign card_tag = 'a'
+        endif
+        assign action_id = 'lv-campaign-action-' | append: section.id | append: '-' | append: block.id
         assign lead = block.settings.lead
         assign partner = block.settings.partner
         assign third = block.settings.third
@@ -38,35 +43,41 @@
         endif
       %}
       <li class="lv-campaign-tile lv-campaign-tile--{{ block.settings.palette }}{% if third_image != blank %} lv-campaign-tile--three{% endif %}" {{ block.shopify_attributes }}>
-        <div class="lv-campaign-tile__copy">
-          <p class="lv-campaign-tile__label">{{ block.settings.label | escape }}</p>
-          <h2>{{ block.settings.heading | escape }}</h2>
-          <p class="lv-campaign-tile__description">{{ block.settings.description | escape }}</p>
-          {% if block.settings.link != blank %}
-            <a class="lv-campaign-tile__action" href="{{ block.settings.link | escape }}">
-              {{ block.settings.cta | escape }}
-              {% render 'lv-icon', name: 'arrow' %}
-            </a>
+        <{{ card_tag }} class="lv-campaign-tile__surface"{% if card_tag == 'a' %} href="{{ block.settings.link | escape }}" aria-labelledby="{{ action_id }}"{% endif %}>
+          <div class="lv-campaign-tile__copy">
+            {% if block.settings.label != blank %}<p class="lv-campaign-tile__label">{{ block.settings.label | escape }}</p>{% endif %}
+            <h2>{{ block.settings.heading | escape }}</h2>
+            {% if block.settings.description != blank %}<p class="lv-campaign-tile__description">{{ block.settings.description | escape }}</p>{% endif %}
+          </div>
+          <div class="lv-campaign-tile__art" aria-hidden="true">
+            <span class="lv-campaign-tile__plinth"></span>
+            <div class="lv-campaign-tile__products">
+              {% if partner_image != blank %}
+                <span class="lv-campaign-tile__photo lv-campaign-tile__photo--partner" data-art="{{ partner.handle | escape }}" data-art-shot="{{ block.settings.partner_image }}">
+                  {{ partner_image | image_url: width: 560 | image_tag: widths: '180, 260, 360, 480, 560', sizes: photo_sizes, alt: '', loading: loading, fetchpriority: partner_priority, preload: preload_partner }}
+                </span>
+              {% endif %}
+              {% if third_image != blank %}
+                <span class="lv-campaign-tile__photo lv-campaign-tile__photo--third" data-art="{{ third.handle | escape }}" data-art-shot="{{ block.settings.third_image }}">
+                  {{ third_image | image_url: width: 560 | image_tag: widths: '180, 260, 360, 480, 560', sizes: photo_sizes, alt: '', loading: loading, fetchpriority: third_priority, preload: preload_third }}
+                </span>
+              {% endif %}
+              {% if lead_image != blank %}
+                <span class="lv-campaign-tile__photo lv-campaign-tile__photo--lead" data-art="{{ lead.handle | escape }}" data-art-shot="{{ block.settings.lead_image }}">
+                  {{ lead_image | image_url: width: 640 | image_tag: widths: '180, 260, 360, 480, 560, 640', sizes: photo_sizes, alt: '', loading: loading, fetchpriority: lead_priority, preload: preload_lead }}
+                </span>
+              {% endif %}
+            </div>
+          </div>
+          {% if card_tag == 'a' %}
+            <div class="lv-campaign-tile__footer">
+              <span class="lv-campaign-tile__action" id="{{ action_id }}">
+                {{ block.settings.cta | default: block.settings.heading | escape }}
+                {% render 'lv-icon', name: 'arrow' %}
+              </span>
+            </div>
           {% endif %}
-        </div>
-        <div class="lv-campaign-tile__art" aria-hidden="true">
-          <span class="lv-campaign-tile__plinth"></span>
-          {% if partner_image != blank %}
-            <span class="lv-campaign-tile__photo lv-campaign-tile__photo--partner" data-art="{{ partner.handle | escape }}" data-art-shot="{{ block.settings.partner_image }}">
-              {{ partner_image | image_url: width: 560 | image_tag: widths: '180, 260, 360, 480, 560', sizes: photo_sizes, alt: '', loading: loading, fetchpriority: partner_priority, preload: preload_partner }}
-            </span>
-          {% endif %}
-          {% if third_image != blank %}
-            <span class="lv-campaign-tile__photo lv-campaign-tile__photo--third" data-art="{{ third.handle | escape }}" data-art-shot="{{ block.settings.third_image }}">
-              {{ third_image | image_url: width: 560 | image_tag: widths: '180, 260, 360, 480, 560', sizes: photo_sizes, alt: '', loading: loading, fetchpriority: third_priority, preload: preload_third }}
-            </span>
-          {% endif %}
-          {% if lead_image != blank %}
-            <span class="lv-campaign-tile__photo lv-campaign-tile__photo--lead" data-art="{{ lead.handle | escape }}" data-art-shot="{{ block.settings.lead_image }}">
-              {{ lead_image | image_url: width: 640 | image_tag: widths: '180, 260, 360, 480, 560, 640', sizes: photo_sizes, alt: '', loading: loading, fetchpriority: lead_priority, preload: preload_lead }}
-            </span>
-          {% endif %}
-        </div>
+        </{{ card_tag }}>
       </li>
     {% endfor %}
   </ul>
@@ -149,7 +160,7 @@
 }
 
 .lv-campaign-tile {
-  position: relative;
+  display: grid;
   min-width: 0;
   flex: 0 0 clamp(290px, 31%, 424px);
   min-height: 350px;
@@ -183,10 +194,29 @@
   --lv-campaign-shadow: #d1a2af;
 }
 
+.lv-campaign-tile__surface {
+  --lv-campaign-inset: clamp(20px, 2vw, 28px);
+  display: grid;
+  grid-template: auto minmax(145px, 1fr) auto / minmax(0, 1fr);
+  color: var(--lv-campaign-ink);
+  text-decoration: none;
+  border-radius: inherit;
+}
+
+.lv-campaign-tile__surface[href]:is(:focus-visible, :hover) {
+  color: var(--lv-campaign-ink);
+  text-decoration: none;
+}
+
+.lv-campaign-tile__surface:focus-visible {
+  outline: 2px solid #2a1925;
+  outline-offset: -4px;
+  z-index: 3;
+}
+
 .lv-campaign-tile__copy {
-  position: relative;
-  z-index: 2;
-  padding: clamp(20px, 2vw, 28px);
+  grid-area: 1 / 1;
+  padding: var(--lv-campaign-inset) var(--lv-campaign-inset) 4px;
 }
 
 .lv-campaign-tile__label {
@@ -209,16 +239,22 @@
 
 .lv-campaign-tile__description {
   max-width: 26ch;
-  margin: 12px 0 15px;
+  margin: 9px 0 0;
   color: #3e2835;
   font-size: .9375rem;
   line-height: 1.38;
   text-wrap: pretty;
 }
 
+.lv-campaign-tile__footer {
+  grid-area: 3 / 1;
+  z-index: 2;
+  padding: 4px var(--lv-campaign-inset) 16px;
+}
+
 .lv-campaign-tile__action {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 40px;
   max-width: 100%;
   align-items: center;
   gap: 10px;
@@ -237,22 +273,24 @@
   height: 14px;
 }
 
-.lv-campaign-tile__action:hover {
+.lv-campaign-tile__surface:is(:hover, :focus-visible) .lv-campaign-tile__action {
   background: #6e2046;
 }
 
-.lv-campaign-tile__action:focus-visible {
-  outline: 2px solid #2a1925;
-  outline-offset: 3px;
-}
-
 .lv-campaign-tile__art {
-  position: absolute;
-  z-index: 1;
-  inset: auto 0 0;
-  height: 50%;
+  grid-area: 2 / 1 / 4 / 2;
+  position: relative;
   overflow: hidden;
   pointer-events: none;
+}
+
+.lv-campaign-tile__products {
+  position: absolute;
+  inset: 0;
+}
+
+.lv-campaign-tile__surface[href] .lv-campaign-tile__products {
+  inset-block-end: 52px;
 }
 
 .lv-campaign-tile__art::before {
@@ -442,14 +480,6 @@ body[data-lv-page='index'] main .lv-brands {
 }
 
 @media (max-width: 399px) {
-  .lv-campaign-tile__copy {
-    padding: 20px;
-  }
-
-  .lv-campaign-tile__description {
-    margin-block: 9px 12px;
-  }
-
   .lv-campaign-tile--lilac .lv-campaign-tile__photo--partner {
     bottom: 8%;
   }
