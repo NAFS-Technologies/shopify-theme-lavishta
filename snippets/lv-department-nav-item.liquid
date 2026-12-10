@@ -3,9 +3,21 @@
   @param {object} department - The merchant's Shopify menu link
   @param {string} category_label - Localized heading for the child links
 {% enddoc %}
+{% liquid
+  assign has_submenu = false
+  assign fragrance_shortcuts = false
+  if department.links.size > 0
+    assign has_submenu = true
+  elsif department.object.handle == 'lavishta-fragrance'
+    assign has_submenu = true
+    assign fragrance_shortcuts = true
+    assign category_label = 'lavishta.navigation.discover' | t
+    assign body_mists = collections['body-mist-accessories']
+  endif
+%}
 <li>
-  <a href="{{ department.url | escape }}"{% if department.links.size > 0 %} class="lv-department-link--compact"{% endif %}{% if department.current %} aria-current="page"{% endif %}>{{ department.title | escape }}</a>
-  {% if department.links.size > 0 %}
+  <a href="{{ department.url | escape }}"{% if has_submenu %} class="lv-department-link--compact"{% endif %}{% if department.current %} aria-current="page"{% endif %}>{{ department.title | escape }}</a>
+  {% if has_submenu %}
     {% liquid
       assign explore_title = 'lavishta.navigation.explore' | t | append: ' ' | append: department.title
       assign seen_urls = department.url | url_encode | prepend: '|' | append: '|'
@@ -51,6 +63,13 @@
                 {% endif %}
                 {% render 'lv-mega-menu-item', link: link, category_preview: true %}
               {% endfor %}
+              {% if fragrance_shortcuts %}
+                {% if body_mists.url != blank %}
+                  <li><a href="{{ body_mists.url | escape }}"{% if collection.handle == body_mists.handle %} aria-current="page"{% endif %}>{{ body_mists.title | escape }}</a></li>
+                {% endif %}
+                <li><a href="{{ department.object.url | escape }}?sort_by=created-descending">{{ 'lavishta.navigation.new' | t }}</a></li>
+                <li><a href="{{ department.object.url | escape }}?sort_by=best-selling">{{ 'lavishta.navigation.bestsellers' | t }}</a></li>
+              {% endif %}
             </ul>
             {% if skincare and ingredient_url != blank or skincare and routine_url != blank %}
               <ul class="lv-mega-skincare__guides" role="list">

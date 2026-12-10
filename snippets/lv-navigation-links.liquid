@@ -36,7 +36,7 @@
       {% if handle == 'lavishta-fragrance' and department.object.handle == 'hair-and-body' %}
         {% for child in department.links %}
           {% if child.object.handle == handle %}
-            <li><a href="{{ child.url | escape }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a></li>
+            {% render 'lv-department-nav-item', department: child, category_label: category_label %}
             {% break %}
           {% endif %}
         {% endfor %}
