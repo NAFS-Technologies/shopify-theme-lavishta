@@ -26,18 +26,22 @@
         endif
       %}
       {% capture card %}
-        <a class="lv-purevea-collection-card" href="{{ card_collection.url }}">
-          <div class="lv-purevea-collection-card__media">
-            {{ card_image | image_url: width: 800 | image_tag: widths: '320, 480, 640, 800', sizes: card_sizes, loading: card_loading, fetchpriority: card_priority, alt: '' }}
-          </div>
-          <div class="lv-purevea-collection-card__text">
-            <span>
-              <strong>{{ card_collection.title | escape }}</strong>
-              <small>{{ 'content.item_count' | t: count: card_collection.products_count }}</small>
-            </span>
-            <span class="lv-purevea-collection-card__arrow">{% render 'lv-icon', name: 'arrow' %}</span>
-          </div>
-        </a>
+        {% if context == 'drawer' %}
+          {% render 'lv-mega-menu-tile', image: card_image, url: card_collection.url, title: card_collection.title, collection_handle: collection_handle, count: card_collection.products_count %}
+        {% else %}
+          <a class="lv-purevea-collection-card" href="{{ card_collection.url }}">
+            <div class="lv-purevea-collection-card__media">
+              {{ card_image | image_url: width: 800 | image_tag: widths: '320, 480, 640, 800', sizes: card_sizes, loading: card_loading, fetchpriority: card_priority, alt: '' }}
+            </div>
+            <div class="lv-purevea-collection-card__text">
+              <span>
+                <strong>{{ card_collection.title | escape }}</strong>
+                <small>{{ 'content.item_count' | t: count: card_collection.products_count }}</small>
+              </span>
+              <span class="lv-purevea-collection-card__arrow">{% render 'lv-icon', name: 'arrow' %}</span>
+            </div>
+          </a>
+        {% endif %}
       {% endcapture %}
       {% render 'slideshow-slide', index: card_count, children: card, slide_id: collection_handle %}
       {% assign card_count = card_count | plus: 1 %}
