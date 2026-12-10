@@ -414,7 +414,7 @@
                   role="cell"
                   headers="productTotal"
                 >
-                  {% if context != 'drawer' %}
+                  {% if context != 'drawer' and item.quantity > 1 %}
                     <span class="lv-cart-line-total-label" aria-hidden="true">{{ 'content.product_total' | t }}</span>
                   {% endif %}
                   <span class="cart-items__line-prices">
@@ -813,7 +813,45 @@
     display: none;
   }
 
-  @container cart-items (max-width: 500px) {
+  @container cart-items (width < 720px) {
+    .lv-page-bag .cart-items__table-row {
+      grid-template-columns: clamp(2.5rem, 15cqi, 4.5rem) minmax(0, 1fr) fit-content(33%);
+      grid-template-areas:
+        'media details details'
+        'media quantity price'
+        'media error error';
+    }
+
+    .lv-page-bag .cart-items__details {
+      overflow-wrap: anywhere;
+    }
+
+    .lv-page-bag .cart-items__price {
+      min-width: 0;
+      align-self: center;
+      padding-block-start: var(--padding-2xs);
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+
+    .lv-cart-line-total-label {
+      display: block;
+      margin-block-end: var(--margin-3xs);
+      font-size: var(--font-size--xs);
+      font-weight: 400;
+    }
+
+    .lv-page-bag :is(.cart-items__quantity, .cart-items__quantity-controls) {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .lv-page-bag .cart-items__quantity-controls {
+      flex-wrap: wrap;
+    }
+  }
+
+  @container cart-items (max-width: 320px) {
     .lv-page-bag .cart-items__table-row {
       grid-template-columns: clamp(2.5rem, 15cqi, 4.5rem) minmax(0, 1fr);
       grid-template-areas:
@@ -823,25 +861,8 @@
         'media price';
     }
 
-    .lv-page-bag .cart-items__details {
-      overflow-wrap: anywhere;
-    }
-
     .lv-page-bag .cart-items__price {
-      min-width: 0;
-      padding-block-start: var(--padding-2xs);
       text-align: start;
-      font-weight: 650;
-    }
-
-    .lv-cart-line-total-label {
-      display: inline;
-      margin-inline-end: var(--gap-2xs);
-      font-weight: 400;
-    }
-
-    .lv-page-bag .cart-items__quantity-controls {
-      flex-wrap: wrap;
     }
   }
 
@@ -871,6 +892,10 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
+    }
+
+    .lv-page-bag .cart-items__table-row {
+      grid-template-columns: 6rem minmax(0, 1fr) minmax(max-content, .72fr) minmax(var(--cart-item-price-width), auto);
     }
 
     /* Cart drawer: separate areas for variants and unit price */
