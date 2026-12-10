@@ -4,11 +4,11 @@
 {%- enddoc -%}
 
 {% liquid
-  assign product = closest.product
+  assign card_product = closest.product
 -%}
 
 {% capture children %}
-  {% content_for 'blocks', closest.product: product %}
+  {% content_for 'blocks', closest.product: card_product %}
 {% endcapture %}
 
 {% if lv_card_index != blank and lv_card_index <= 4 %}
@@ -20,7 +20,7 @@
 
 {% render 'product-card',
   children: children,
-  product: product,
+  product: card_product,
   product_view_context: product_view_context,
   card_layout: block.settings.lv_product_card_layout
 %}

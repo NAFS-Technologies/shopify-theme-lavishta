@@ -385,6 +385,8 @@
       "discount_update_failed": "ছাড়ের তথ্য আপডেট করা যায়নি। আবার চেষ্টা করুন।",
       "quick_view": "দ্রুত দেখুন",
       "quick_view_product": "{{ title }} দ্রুত দেখুন",
+      "shade_count": "{{ count }}টি শেড",
+      "size_count": "{{ count }}টি সাইজ",
       "choose_options": "অপশন বেছে নিন",
       "refreshing_results": "ফলাফল আপডেট হচ্ছে",
       "results_update_failed": "ফলাফল আপডেট করা যায়নি।",

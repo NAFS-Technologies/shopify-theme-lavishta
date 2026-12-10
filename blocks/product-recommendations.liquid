@@ -95,12 +95,12 @@
         endif
       %}
       {% capture list_items %}
-        {% for product in products limit: block_settings.max_products %}
+        {% for recommended_product in products limit: block_settings.max_products %}
           <div class="resource-list__item">
             {% content_for 'block',
               type: '_product-card',
               id: 'static-product-card',
-              closest.product: product
+              closest.product: recommended_product
             %}
           </div>
           {% if block_settings.layout_type == 'carousel' or block_settings.carousel_on_mobile %}

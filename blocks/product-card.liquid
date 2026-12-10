@@ -1,14 +1,14 @@
 {% liquid
-  assign product = block.settings.product
+  assign card_product = block.settings.product
 -%}
 
 {% capture children %}
-  {% content_for 'blocks', closest.product: product %}
+  {% content_for 'blocks', closest.product: card_product %}
 {% endcapture %}
 
 {% render 'swatch-styles' %}
 {% render 'quantity-selector-styles' %}
-{% render 'product-card', children: children, product: product, block: block %}
+{% render 'product-card', children: children, product: card_product, block: block %}
 {% render 'buy-buttons-styles' %}
 
 {% schema %}

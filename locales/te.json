@@ -385,6 +385,8 @@
       "discount_update_failed": "మీ తగ్గింపులను నవీకరించలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.",
       "quick_view": "Quick view",
       "quick_view_product": "Quick view {{ title }}",
+      "shade_count": "{{ count }} shades",
+      "size_count": "{{ count }} sizes",
       "choose_options": "Choose options",
       "refreshing_results": "Updating results",
       "results_update_failed": "Results couldn’t be updated.",

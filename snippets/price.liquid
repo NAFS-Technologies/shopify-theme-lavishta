@@ -5,6 +5,7 @@
   @param {product} product_resource - The product to render
   @param {boolean} [show_unit_price] - Whether to show the unit price
   @param {boolean} [show_sale_price_first] - Whether to show the sale price first
+  @param {boolean} [show_selected_variant_price] - Use the variant price in card selection responses.
 {%- enddoc -%}
 
 {% render 'price-styles' %}
@@ -48,6 +49,12 @@
       assign price_min = selected_variant.quantity_price_breaks.last.price
       assign price_max = selected_variant.price
     endif
+  endif
+
+  assign show_from_price = false
+  if is_product_card and product_resource.price_varies and product_resource.selected_variant == blank and has_volume_pricing == false and show_selected_variant_price != true
+    assign show_from_price = true
+    assign show_compare_price = false
   endif
 
   # Determine if currency code should be shown
@@ -95,10 +102,12 @@
       <span class="visually-hidden">{{ 'content.price_range' | t }}&nbsp;</span>
       <bdi>{{ price_min }} - {{ price_max }}</bdi>
     </span>
+  {% elsif show_from_price %}
+    <span class="price">{{ 'lavishta.shopping.from' | t }} <bdi>{{ price_min }}</bdi></span>
   {% else %}
     {% comment %} Standard pricing display: render only the active branch (regular or sale) {% endcomment %}
     {% if show_compare_price %}
-      {% if show_sale_price_first %}
+      {% if show_sale_price_first or is_product_card %}
         <span class="price-item__group price">
           <span class="visually-hidden">{{ 'content.price_sale' | t }}&nbsp;</span>
           <bdi>{{ price | default: '&nbsp;' }}</bdi>
@@ -123,7 +132,7 @@
       >
     {% endif %}
   {% endif %}
-  {%- if selected_variant.unit_price and show_unit_price %}
+  {%- if selected_variant.unit_price and show_unit_price and show_from_price == false %}
     {%- liquid
       if use_currency
         assign unit_price = selected_variant.unit_price | money_with_currency

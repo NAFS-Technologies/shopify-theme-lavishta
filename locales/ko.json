@@ -385,6 +385,8 @@
       "discount_update_failed": "할인을 업데이트하지 못했습니다. 다시 시도해 주세요.",
       "quick_view": "Quick view",
       "quick_view_product": "Quick view {{ title }}",
+      "shade_count": "{{ count }} shades",
+      "size_count": "{{ count }} sizes",
       "choose_options": "Choose options",
       "refreshing_results": "Updating results",
       "results_update_failed": "Results couldn’t be updated.",

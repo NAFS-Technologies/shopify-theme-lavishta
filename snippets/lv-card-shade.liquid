@@ -1,5 +1,5 @@
 {% doc %}
-  Returns the escaped Shopify option value when the product is offered in one shade.
+  Returns the most relevant shade or size detail for a product card.
   @param {product} product - Product to present.
 {% enddoc %}
 {%- liquid
@@ -7,11 +7,25 @@
   for option in product.options_with_values
     assign option_name = option.name | strip | downcase
     if option_name == 'shade' or option_name == 'color' or option_name == 'colour'
-      if option.values.size == 1
-        assign shade = option.values.first.name
-        break
+      if option.values.size > 1
+        assign detail = 'lavishta.shopping.shade_count' | t: count: option.values.size
+      else
+        assign detail = option.values.first.name
+      endif
+      break
+    elsif option_name == 'size'
+      if option.values.size > 1
+        assign size_detail = 'lavishta.shopping.size_count' | t: count: option.values.size
+      else
+        assign size_detail = option.values.first.name
       endif
     endif
   endfor
+  if detail == blank
+    assign detail = size_detail
+  endif
+  if detail == blank and product.metafields.lavishta.display_title.value != blank
+    assign detail = product.metafields.lavishta.volume.value
+  endif
 -%}
-{{- shade | replace: escaped_comma, ', ' | escape -}}
+{{- detail | replace: escaped_comma, ', ' | escape -}}
