@@ -353,6 +353,10 @@ async function savePage(filename, body, context, label) {
     shell += '<script>window.Theme={routes:{search_url:"/search",predictive_search_url:"/search/suggest"}}</script>';
     shell += await renderFixture('search-modal', context);
   }
+  if (context.nativeHeader) {
+    shell += '<script type="module" src="/assets/header.js"></script>';
+    shell += '<style>@media (min-width: 990px) { .qa-banner + .page-wrapper { height: calc(100dvh - 36px); } }</style>';
+  }
   if (context.nativeFacets) {
     for (const name of ['component', 'focus', 'morph', 'section-renderer', 'utilities', 'money-formatting', 'paginated-list', 'paginated-list-aspect-ratio']) {
       imports['@theme/' + name] = '/assets/' + name + '.js';
@@ -736,6 +740,8 @@ const navigationMenu = {
     ['makeup', 'Makeup', ['Lips', 'Face', 'Eyes', 'Makeup sets']],
     ['hair-and-body', 'Hair & Body', ['Haircare', 'Body care']],
     ['lavishta-fragrance', 'Fragrance', []],
+    ['lavishta-new-arrivals', 'New Arrivals', []],
+    ['lavishta-beauty-tools', 'Beauty Tools', ['Makeup Brushes', 'Sponges']],
   ].map(([handle, title, children], index) => ({
     title, type: 'collection_link', url: '/preview/collection.html?department=' + handle,
     object: { handle, products: [products[index]], all_products_count: products.length },
@@ -744,6 +750,7 @@ const navigationMenu = {
 };
 const navigationContext = {
   ...searchOverlayContext,
+  nativeHeader: true,
   template: { name: 'index' },
   request: { ...searchOverlayContext.request, page_type: 'index' },
   settings: { ...searchOverlayContext.settings, lv_department_menu: navigationMenu, lv_drawer_menu: navigationMenu },

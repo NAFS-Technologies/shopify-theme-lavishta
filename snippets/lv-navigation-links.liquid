@@ -5,6 +5,7 @@
   assign merchant_menu = settings.lv_department_menu | default: settings.lv_drawer_menu | default: settings.lv_menu
   assign more_label = 'More'
   assign category_label = 'Categories'
+  assign lookbook_url = pages['lookbook'].url
   if request.locale.iso_code == 'bn'
     assign more_label = 'আরও'
     assign category_label = 'বিভাগসমূহ'
@@ -14,6 +15,23 @@
   assign brands_url = settings.lv_brands_page.url
   assign offers_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url
 %}
+{%- capture more_feature -%}
+  {% for link in departments %}
+    {% if link.object.handle == 'lavishta-new-arrivals' %}
+      {% assign art = link.object.image %}
+      {% assign product_image = false %}
+      {% if art == blank %}
+        {% assign art = link.object.products.first.featured_image %}
+        {% assign product_image = true %}
+      {% endif %}
+      {% if art != blank %}
+        {% render 'lv-mega-menu-tile', image: art, product_image: product_image, url: link.url, title: link.title %}
+        {% assign featured_url = link.url %}
+      {% endif %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+{%- endcapture -%}
 <ul class="lv-nav-list lv-nav-list--desktop lv-department-nav" role="list">
   {% for handle in primary_handles %}
     {% for department in departments %}
@@ -41,28 +59,49 @@
     <details class="lv-nav-disclosure">
       <summary>{{ more_label }} {% render 'lv-icon', name: 'chevron' %}</summary>
       <div class="lv-mega-panel">
-        <div class="lv-mega-shell lv-mega-shop">
+        <div class="lv-mega-shell lv-mega-shop{% if more_feature != blank %} lv-mega-shop--featured{% endif %}">
           <div class="lv-mega-index">
             <ul class="lv-mega-entry lv-mega-quick" role="list">
               <li><a class="lv-mega-start" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a></li>
+              {% assign seen_urls = routes.all_products_collection_url | url_encode | prepend: '|' | append: '|' %}
               {% for link in merchant_menu.links %}
-                {% unless link.links.size > 0 or link.url == brands_url or link.url == offers_url or link.url == routes.all_products_collection_url %}
-                  {% render 'lv-mega-menu-item', link: link %}
-                {% endunless %}
+                {% assign url_key = link.url | url_encode | prepend: '|' | append: '|' %}
+                {% if link.links.size > 0 or primary_handles contains link.object.handle or seen_urls contains url_key or link.url == brands_url or link.url == offers_url or link.url == featured_url %}
+                  {% continue %}
+                {% endif %}
+                {% render 'lv-mega-menu-item', link: link %}
+                {% assign seen_urls = seen_urls | append: url_key %}
               {% endfor %}
-              <li><a href="{{ routes.collections_url }}">{{ 'accessibility.link_to_collections' | t }}</a></li>
-              {% capture lookbook %}{% render 'lv-lookbook-link' %}{% endcapture %}
-              {% if lookbook != blank %}<li>{{ lookbook }}</li>{% endif %}
+              {% assign collections_key = routes.collections_url | url_encode | prepend: '|' | append: '|' %}
+              {% unless seen_urls contains collections_key %}
+                <li><a href="{{ routes.collections_url }}">{{ 'accessibility.link_to_collections' | t }}</a></li>
+              {% endunless %}
+              {% assign lookbook_key = lookbook_url | url_encode | prepend: '|' | append: '|' %}
+              {% if lookbook_url != blank and lookbook_url != pages['campaigns'].url %}
+                {% unless seen_urls contains lookbook_key %}
+                  <li>{% render 'lv-lookbook-link' %}</li>
+                {% endunless %}
+              {% endif %}
             </ul>
-            <div class="lv-mega-column">
-              <p class="lv-mega-title">{{ category_label }}</p>
-              <ul role="list">
-                {% for link in merchant_menu.links %}
-                  {% if link.links.size > 0 %}{% render 'lv-mega-menu-item', link: link %}{% endif %}
-                {% endfor %}
-              </ul>
-            </div>
+            {% capture other_departments %}
+              {% for link in merchant_menu.links %}
+                {% if link.links.size > 0 %}
+                  {% unless primary_handles contains link.object.handle %}
+                    {% render 'lv-mega-menu-item', link: link %}
+                  {% endunless %}
+                {% endif %}
+              {% endfor %}
+            {% endcapture %}
+            {% if other_departments != blank %}
+              <div class="lv-mega-column">
+                <p class="lv-mega-title">{{ category_label | escape }}</p>
+                <ul role="list">{{ other_departments }}</ul>
+              </div>
+            {% endif %}
           </div>
+          {% if more_feature != blank %}
+            <div class="lv-mega-features">{{ more_feature }}</div>
+          {% endif %}
         </div>
       </div>
     </details>
@@ -71,7 +110,8 @@
 
 {% style %}
   body.lv-purevea #header-component[data-lv-navigation] .header__row--top > .header__columns:has(.lv-department-nav) {
-    grid-template-rows: minmax(64px, auto) auto;
+    grid-template-rows: minmax(64px, auto) minmax(0, 44px);
+    transition: grid-template-rows 220ms cubic-bezier(.22,.68,.3,1), min-height 220ms cubic-bezier(.22,.68,.3,1);
   }
 
   body.lv-purevea #header-component[data-lv-navigation] .header__columns:has(.lv-department-nav) .header__column--left {
@@ -85,6 +125,7 @@
     min-width: 0;
     width: 100%;
     box-shadow: inset 0 1px var(--lv-store-line, #e8e4e6);
+    transition: opacity 160ms ease, visibility 160ms allow-discrete;
   }
 
   body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav {
@@ -106,6 +147,25 @@
   body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav .lv-mega-index {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(16px, 3vw, 42px);
+  }
+
+  body.lv-purevea #header-component[data-lv-compact-enabled='true'][sticky='always'][data-scroll-direction='down']:not(:focus-within, :has(.lv-nav-disclosure[open], [data-search-open])) {
+    .header__row--top > .header__columns:has(.lv-department-nav) {
+      grid-template-rows: minmax(56px, auto) minmax(0, 0px);
+      min-height: 56px;
+    }
+
+    .lv-desktop-navigation:has(.lv-department-nav) {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body.lv-purevea #header-component[data-lv-navigation] :is(.header__row--top > .header__columns, .lv-desktop-navigation):has(.lv-department-nav) {
+      transition: none;
+    }
   }
 
   @media (min-width: 992px) and (hover: hover) and (pointer: fine) {

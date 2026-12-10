@@ -7,11 +7,12 @@
   {% if department.links.size > 0 %}
     {% liquid
       assign art = department.object.image
-      assign product_image = false
+      assign feature = department.object.products | find: 'available', true
       if art == blank
-        assign art = department.object.products.first.featured_image
+        assign art = feature.featured_image
         assign product_image = true
       endif
+      assign seen_urls = department.url | url_encode | prepend: '|' | append: '|'
     %}
     <details class="lv-nav-disclosure">
       <summary{% if department.active %} class="lv-department-active"{% endif %}{% if department.current %} aria-current="page"{% endif %}>
@@ -25,12 +26,26 @@
             </a>
             <ul class="lv-mega-department__categories" role="list">
               {% for link in department.links %}
+                {% assign url_key = link.url | url_encode | prepend: '|' | append: '|' %}
+                {% if link.object.handle == 'lavishta-fragrance' and department.object.handle == 'hair-and-body' %}
+                  {%- continue -%}
+                {% endif %}
+                {% if link.url != blank and link.url != '#' %}
+                  {% if seen_urls contains url_key %}{% continue %}{% endif %}
+                  {% assign seen_urls = seen_urls | append: url_key %}
+                {% endif %}
                 {% render 'lv-mega-menu-item', link: link %}
               {% endfor %}
             </ul>
           </div>
           {% if art != blank %}
-            {% render 'lv-mega-menu-tile', image: art, product_image: product_image, url: department.url, title: department.title %}
+            {% if product_image %}
+              {% render 'lv-mega-menu-tile', image: art, product_image: true, url: feature.url, title: feature.title %}
+            {% else %}
+              <div class="lv-mega-tile__media">
+                {{ art | image_url: width: 720 | image_tag: widths: '240, 360, 540, 720', sizes: '29vw', loading: 'lazy', alt: '' }}
+              </div>
+            {% endif %}
           {% endif %}
         </div>
       </div>

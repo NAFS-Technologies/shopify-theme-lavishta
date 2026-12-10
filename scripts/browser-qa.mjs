@@ -904,6 +904,44 @@ try{
   await hero.locator('[data-lv-hero-go="0"]').click();
   await page.waitForFunction(()=>document.querySelector('[data-lv-hero-go="0"]')?.getAttribute('aria-pressed')==='true');
  });
+ await interaction('mega menu destinations are distinct and the department rail compacts on scroll',async()=>{
+  for(const width of [390,1440]){
+   await open('navigation',width,850);
+   const header=page.locator('#header-component');
+   const navigation=header.locator('.lv-desktop-navigation');
+   const scrollTo=top=>page.evaluate(top=>{
+    const target=innerWidth>=990?document.querySelector('.page-wrapper'):document.scrollingElement;
+    target.scrollTop=top;
+   },top);
+   await navigation.waitFor();
+   const expanded=(await header.boundingBox()).height;
+   await scrollTo(320);
+   await header.and(page.locator('[data-scroll-direction="down"]')).waitFor();
+   await navigation.waitFor({state:'hidden'});
+   assert.ok((await header.boundingBox()).height < expanded);
+   await scrollTo(250);
+   await header.and(page.locator('[data-scroll-direction="up"]')).waitFor();
+   await navigation.waitFor();
+   assert.equal((await header.boundingBox()).height,expanded);
+   await scrollTo(0);
+   if(width<992)continue;
+   const more=navigation.getByText('More',{exact:true});
+   await more.press('ArrowDown');
+   const morePanel=navigation.locator('details[open] .lv-mega-shop');
+   await morePanel.waitFor();
+   const urls=await morePanel.locator('a[href]').evaluateAll(links=>links.map(link=>link.href));
+   assert.equal(new Set(urls).size,urls.length);
+   assert.equal(await morePanel.getByText('Skincare',{exact:true}).count(),0);
+   assert.equal(await morePanel.getByText('Beauty Tools',{exact:true}).count(),1);
+   assert.equal(await morePanel.getByText('New Arrivals',{exact:true}).count(),1);
+   await page.keyboard.press('Escape');
+   const skincare=navigation.locator('summary').filter({hasText:'Skincare'});
+   await skincare.press('ArrowDown');
+   const panel=navigation.locator('details[open] .lv-mega-department');
+   const hrefs=await panel.locator('a[href]').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+   assert.equal(new Set(hrefs).size,hrefs.length);
+  }
+ });
  await interaction('department panels and drawer-to-search handoff',async()=>{
   await open('navigation',1440,900);
   const skincare=page.locator('.lv-department-nav details > summary').filter({hasText:'Skincare'});
