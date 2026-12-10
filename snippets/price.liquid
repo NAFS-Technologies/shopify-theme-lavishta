@@ -94,7 +94,16 @@
   endif
 -%}
 
+{%- capture card_saving -%}
+  {%- if show_card_saving and show_compare_price and has_volume_pricing != true -%}
+    {%- if is_product_card or show_selected_variant_price -%}
+      {%- render 'lv-card-badge', product: product_resource, kind: 'sale', class_name: 'lv-card__saving' -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endcapture -%}
+
 <div ref="priceContainer">
+  {%- if card_saving != blank -%}<div class="lv-card__amounts">{%- endif -%}
   {% if has_volume_pricing %}
     {% comment %} Volume pricing display {% endcomment %}
     {% if show_compare_price %}
@@ -137,11 +146,7 @@
       >
     {% endif %}
   {% endif %}
-  {% if show_card_saving and show_compare_price and has_volume_pricing != true %}
-    {% if is_product_card or show_selected_variant_price %}
-      {% render 'lv-card-badge', product: product_resource, kind: 'sale', class_name: 'lv-card__saving' %}
-    {% endif %}
-  {% endif %}
+  {%- if card_saving != blank -%}</div>{{ card_saving }}{%- endif -%}
   {%- if selected_variant.unit_price and show_unit_price and show_from_price == false %}
     {%- liquid
       if use_currency
