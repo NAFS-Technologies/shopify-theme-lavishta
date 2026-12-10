@@ -636,8 +636,9 @@ try{
   await link.click();
   assert.equal(await page.locator('details[id^="LvUse-"]').evaluate(el=>el.open),true);
   await open('search',390);
-  assert.equal(await page.locator('.lv-page-search-heading h1').innerText(),'Search results');
-  assert.match(await page.locator('.lv-breadcrumbs [data-lv-search-summary-text]').innerText(), /"lip colour"/i);
+  assert.equal(await page.locator('.lv-page-search-heading h1 .lv-page-search-query').innerText(),'lip colour');
+  assert.equal(await page.locator('.lv-breadcrumbs [aria-current="page"]').innerText(),'Search');
+  assert.match(await page.locator('.lv-page-search-heading [data-lv-search-summary-text]').textContent(), /"lip colour"/i);
   assert.equal(await page.locator('.lv-page-search-field input[name=q]').inputValue(),'lip colour');
  });
  await interaction('populated bag, empty bag and support contact layouts',async()=>{

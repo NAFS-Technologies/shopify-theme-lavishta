@@ -12,10 +12,10 @@
 <div
   class="section-background lv-search-head-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
 ></div>
-{% if settings.lv_breadcrumbs %}{% render 'lv-breadcrumbs', search_summary: search_summary %}{% endif %}
+{% if settings.lv_breadcrumbs %}{% render 'lv-breadcrumbs' %}{% endif %}
 <div class="section section--full-width lv-search-section-head{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}">
   <div
-    class="spacing-style search-page__header lv-retail-search lv-page-search-head"
+    class="spacing-style search-page__header lv-retail-search lv-page-search-head{% if search_summary != blank %} lv-page-search-head--results{% endif %}"
     data-lv-search-alignment="{{ section.settings.alignment }}"
     style="
       --horizontal-alignment: {{ section.settings.alignment }};
@@ -23,13 +23,20 @@
     "
   >
     {% capture heading_text %}
-      <h1>{{ heading_key | t }}</h1>
+      <h1>
+        {%- if search_summary != blank -%}
+          <span class="visually-hidden">{{ heading_key | t }} </span>
+          <span class="lv-page-search-query">{{ search.terms | escape }}</span>
+        {%- else -%}
+          {{ heading_key | t }}
+        {%- endif -%}
+      </h1>
     {% endcapture %}
 
     <lv-search-heading class="lv-page-search-heading">
       {% content_for 'block', id: 'heading', type: '_heading', text: heading_text %}
-      {% if settings.lv_breadcrumbs == false and search_summary != blank %}
-        <p class="lv-page-search-summary" data-lv-search-summary-text role="status">{{ search_summary | escape_once }}</p>
+      {% if search_summary != blank %}
+        <p class="visually-hidden" data-lv-search-summary-text role="status">{{ search_summary | escape_once }}</p>
       {% endif %}
     </lv-search-heading>
     <div class="lv-page-search-field">
