@@ -46,16 +46,80 @@ body.lv-purevea :is(.lv-page-catalog-results--collection, .lv-page-search-result
   }
 }
 
-body.lv-purevea results-list:defined .lv-facet-toolbar {
-  position: sticky;
-  inset-block-start: var(--lv-toolbar-sticky-offset, 0px);
-  align-self: start;
-  z-index: var(--layer-sticky, 8);
+@media (min-width: 750px) {
+  body.lv-purevea results-list:defined .lv-facet-toolbar {
+    position: sticky;
+    inset-block-start: var(--lv-toolbar-sticky-offset, 0px);
+    align-self: start;
+    z-index: var(--layer-sticky, 8);
+  }
+
+  body.lv-purevea:has(#header-component:is([sticky='always'], [sticky='scroll-up'][data-sticky-state='active']))
+    results-list:defined {
+    --lv-toolbar-sticky-offset: var(--header-height, 0px);
+  }
 }
 
-body.lv-purevea:has(#header-component:is([sticky='always'], [sticky='scroll-up'][data-sticky-state='active']))
-  results-list:defined {
-  --lv-toolbar-sticky-offset: var(--header-height, 0px);
+@media (max-width: 749px) {
+  body.lv-purevea .lv-page-catalog-results .lv-facet-toolbar {
+    align-self: stretch;
+
+    .lv-facet-tools {
+      gap: 6px;
+      padding-block: 6px;
+    }
+
+    .lv-facet-count {
+      order: 0;
+      flex: 1 1 0;
+      grid-template-columns: minmax(0, 1fr);
+      min-inline-size: 64px;
+      font-size: .75rem;
+      text-align: center;
+
+      > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    .lv-facet-tools--search .lv-facet-count {
+      flex: 1 1 120px;
+      text-align: start;
+    }
+
+    .lv-facet-trigger,
+    .lv-compare-toolbar--compact .lv-compare-mode {
+      min-block-size: 44px;
+      gap: 5px;
+      padding-inline: 6px;
+      font-size: .8125rem;
+    }
+
+    .lv-facet-trigger .svg-wrapper {
+      inline-size: 16px;
+      block-size: 16px;
+    }
+
+    .lv-compare-toolbar--compact .lv-compare-mode {
+      &::before { flex-basis: 14px; inline-size: 14px; block-size: 14px; }
+
+      border: 1px solid var(--lv-store-line);
+      border-radius: 8px;
+      background: var(--lv-store-white);
+    }
+
+    .lv-compare-toolbar--compact .lv-compare-mode[aria-pressed='true'] {
+      border-color: var(--lv-store-control-line);
+      background: var(--lv-store-tint);
+    }
+
+    .lv-compare-toolbar--compact .lv-compare-open {
+      position: static;
+      margin-inline-start: 6px;
+      box-shadow: none;
+    }
+  }
 }
 
 {% endstyle %}
