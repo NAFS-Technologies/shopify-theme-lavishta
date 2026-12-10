@@ -10,7 +10,7 @@
   assign child_start = children | slice: 0, 4
   assign simple_list = false
   if start == '<ul>' and end == '</ul>' and child_start == '<li>'
-    unless children contains '<ul' or children contains '<ol'
+    unless children contains '<ul' or children contains '<ol' or children contains '<li '
       assign simple_list = true
     endunless
   endif
@@ -38,7 +38,7 @@
       {%- if name == 'product type' and value != blank -%}
         {%- if value == type or title contains value -%}{% continue %}{%- endif -%}
       {%- endif -%}
-      <li>{{ item | strip }}
+      <li>{{ item | split: '</li>' | first }}</li>
     {%- endfor -%}
   {%- endcapture -%}
   {%- if items_markup != blank -%}<ul>{{ items_markup }}</ul>{%- endif -%}
