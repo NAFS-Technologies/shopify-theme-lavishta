@@ -4,7 +4,7 @@
  * resulting accidental click. No interception of form buttons or touch scroll.
  */
 import { subscribeRail } from './lavishta-frame.js';
-const selector = '.lv-product-rail,.lv-categories__rail,.lv-v6-edits,.lv-discovery-links__rail,.lv-beauty-pairings__grid';
+const selector = '.lv-product-rail,.lv-categories__rail,.lv-v6-edits,.lv-discovery-links__rail,.lv-beauty-pairings__grid,.lv-home-campaigns__track';
 const rails = new Map();
 const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : {matches:true};
 export function railProgress(scrollLeft, scrollWidth, clientWidth) {
@@ -48,7 +48,7 @@ function mount(rail) {
   if (rails.has(rail) || rail.closest('[data-lv-tab-panel][hidden]')) return;
   const controller = new AbortController();
   const {signal} = controller;
-  const state = rail.hasAttribute('data-lv-home-rail') ? {release: null} : mountMeter(rail);
+  const state = rail.matches('[data-lv-home-rail],.lv-home-campaigns__track') ? {release: null} : mountMeter(rail);
   rails.set(rail, {controller, ...state});
   if (!rail.hasAttribute('tabindex')) rail.tabIndex=0;
   let pointer=null, suppress=false;

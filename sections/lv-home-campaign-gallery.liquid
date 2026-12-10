@@ -71,9 +71,11 @@
     {% endfor %}
   </ul>
   {% if section.blocks.size > 1 %}
-    <div class="lv-home-campaigns__controls" data-lv-rail-controls>
-      {% render 'lv-rail-chrome', part: 'arrows' %}
-    </div>
+    <lv-campaign-pagination class="lv-home-campaigns__dots" role="group" aria-label="Campaign slides" hidden>
+      {% for block in section.blocks %}
+        <button type="button" aria-label="Show campaign page {{ forloop.index }}" aria-controls="lv-campaigns-{{ section.id }}"></button>
+      {% endfor %}
+    </lv-campaign-pagination>
   {% endif %}
 </section>
 {% style %}
@@ -99,14 +101,51 @@
   scrollbar-color: #baa0ab transparent;
 }
 
-.lv-home-campaigns__controls {
-  padding-inline: var(--lv-campaign-gutter);
+.lv-home-campaigns__track:has(+ lv-campaign-pagination:not([hidden])) {
+  scrollbar-width: none;
 }
 
-.lv-home-campaigns .lv-rail-controls:not([hidden]) {
+.lv-home-campaigns__dots:not([hidden]) {
   display: flex;
-  gap: 8px;
-  margin: 8px 0 0;
+  justify-content: center;
+  margin-block-start: 4px;
+}
+
+.lv-home-campaigns__dots button {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.lv-home-campaigns__dots button[hidden] { display: none; }
+
+.lv-home-campaigns__dots button::before {
+  content: '';
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 99px;
+  background: #8d627a;
+}
+
+.lv-home-campaigns__dots button[aria-current='true']::before {
+  inline-size: 18px;
+  background: currentColor;
+}
+
+.lv-home-campaigns__dots button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+@media (pointer: fine) {
+  .lv-home-campaigns__track { cursor: grab; }
 }
 
 .lv-campaign-tile {

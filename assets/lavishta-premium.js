@@ -77,8 +77,7 @@ if (document.querySelector('lv-search-history')) {
 // Native swipe rails remain scrollable; controls are optional enhancements for mouse/keyboard users.
 const enhancedRails = new Map();
 const railViewport = window.matchMedia('(min-width: 750px)');
-const campaignRail = '.lv-home-campaigns__track';
-const railSelector = campaignRail + ',.lv-product-rail:not([data-lv-home-rail]),.lv-brands__rail:not(.lv-v6-brand-grid),.lv-categories__rail,.lv-video-rail';
+const railSelector = '.lv-product-rail:not([data-lv-home-rail]),.lv-brands__rail:not(.lv-v6-brand-grid),.lv-categories__rail,.lv-video-rail';
 function releaseRail(rail) {
   const entry=enhancedRails.get(rail);
   if (!entry) return;
@@ -90,11 +89,10 @@ function releaseRail(rail) {
   enhancedRails.delete(rail);
 }
 function enhanceRails(root = document) {
-  if (document.body.dataset.lvRailNavigation !== 'true') return;
+  if (!railViewport.matches || document.body.dataset.lvRailNavigation !== 'true') return;
   for (const rail of enhancedRails.keys()) if (!rail.isConnected || rail.closest('[data-lv-tab-panel][hidden]')) releaseRail(rail);
   root.querySelectorAll(railSelector).forEach(rail => {
-    const campaign = rail.matches(campaignRail);
-    if ((!railViewport.matches && !campaign) || (campaign && rail.children.length < 2) || enhancedRails.has(rail) || rail.closest('[data-lv-tab-panel][hidden]'))return;
+    if(enhancedRails.has(rail) || rail.closest('[data-lv-tab-panel][hidden]'))return;
     const controller = new AbortController();
     const {signal} = controller;
     const controlsTarget=rail.parentElement?.querySelector('[data-lv-rail-controls]');
@@ -107,13 +105,9 @@ function enhanceRails(root = document) {
     controls.className='lv-rail-controls';
     const bn=document.documentElement.lang==='bn';
     const prev=document.createElement('button'), next=document.createElement('button');
-    for(const [button,label,mark,delta] of [[prev,bn?'আগের পণ্য':campaign?'Previous campaign':'Previous items','‹',-1],[next,bn?'পরের পণ্য':campaign?'Next campaign':'Next items','›',1]]) {
+    for(const [button,label,mark,delta] of [[prev,bn?'আগের পণ্য':'Previous items','‹',-1],[next,bn?'পরের পণ্য':'Next items','›',1]]) {
       button.type='button';button.setAttribute('aria-label',label);button.textContent=mark;
-      if (rail.id) button.setAttribute('aria-controls', rail.id);
-      button.addEventListener('click', () => {
-        const stride = campaign ? Math.abs(rail.children[1].offsetLeft - rail.children[0].offsetLeft) : rail.clientWidth * .8;
-        rail.scrollBy({left:delta*stride*(getComputedStyle(rail).direction==='rtl'?-1:1),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-      }, {signal});
+      button.addEventListener('click',()=>rail.scrollBy({left:delta*rail.clientWidth*.8*(getComputedStyle(rail).direction==='rtl'?-1:1),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),{signal});
     }
     controls.append(prev,next);
     if (!reserved) {
@@ -133,7 +127,7 @@ function enhanceRails(root = document) {
 enhanceRails();
 railViewport.addEventListener('change', () => {
   if (railViewport.matches) enhanceRails();
-  else for (const rail of enhancedRails.keys()) if (!rail.matches(campaignRail)) releaseRail(rail);
+  else for (const rail of enhancedRails.keys()) releaseRail(rail);
 });
 document.addEventListener('shopify:section:load',e=>enhanceRails(e.target));
 document.addEventListener('lv:tab-change',e=>enhanceRails(e.target));
