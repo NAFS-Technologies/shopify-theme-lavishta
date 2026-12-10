@@ -170,6 +170,7 @@ export class CartItemsComponent extends createViewEventElement(Component) {
     super.connectedCallback();
 
     document.addEventListener(StandardEvents.cartLinesUpdate, this.#handleCartUpdate);
+    document.addEventListener('reeltap:cart-updated', this.#handleReelTapCartUpdate);
     document.addEventListener(ThemeEvents.quantitySelectorUpdate, this.#queueQuantityChange);
     document.addEventListener(StandardEvents.cartDiscountUpdate, this.#handleDiscountUpdate);
     document.addEventListener(StandardEvents.cartNoteUpdate, this.#handleNoteUpdate);
@@ -180,6 +181,7 @@ export class CartItemsComponent extends createViewEventElement(Component) {
     super.disconnectedCallback();
 
     document.removeEventListener(StandardEvents.cartLinesUpdate, this.#handleCartUpdate);
+    document.removeEventListener('reeltap:cart-updated', this.#handleReelTapCartUpdate);
     document.removeEventListener(ThemeEvents.quantitySelectorUpdate, this.#queueQuantityChange);
     document.removeEventListener(StandardEvents.cartDiscountUpdate, this.#handleDiscountUpdate);
     document.removeEventListener(StandardEvents.cartNoteUpdate, this.#handleNoteUpdate);
@@ -559,6 +561,15 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         code,
       })
     );
+  };
+
+  #handleReelTapCartUpdate = () => {
+    if (!this.dataset.sectionId) return;
+
+    // ReelTap sends Dawn section handles; fetch the actual Lavishta section.
+    this.#refreshCartSection({
+      injectStylesheet: this.isDrawer && this.querySelector('[data-cart-drawer-empty]') !== null,
+    });
   };
 
   /**
