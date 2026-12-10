@@ -36,8 +36,8 @@
   {% unless cart_is_empty %}
     <aside class="cart-page__summary lv-page-bag-summary" aria-labelledby="lv-cart-summary-heading">
       <h2 id="lv-cart-summary-heading" tabindex="-1">{{ summary_heading }}</h2>
-      {{ summary }}
       {% render 'lv-shipping-goal', compact: true %}
+      {{ summary }}
     </aside>
   {% endunless %}
   {{ extra }}

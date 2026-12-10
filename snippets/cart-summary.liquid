@@ -3,13 +3,17 @@
 
   @param {string} [accelerated_checkout_buttons_layout] - { 'vertical' } Forced layout of the additional checkout buttons, instead of relying on platform's layout.
   @param {string} [section_id] - The section ID for cart discount component.
-  @param {boolean} [is_drawer] - Use the drawer's promotion field, subtotal, and cart link.
+  @param {boolean} [is_drawer] - Use the drawer's disclosure group and cart link.
 {%- enddoc -%}
 
 {% render 'text-component-shimmer-styles' %}
 {% render 'cart-typography-styles' %}
 
 {%- liquid
+  assign options_group = 'lv-page-cart-options'
+  if is_drawer
+    assign options_group = 'lv-drawer-cart-options'
+  endif
   assign merchandise_count = cart.item_count
   for item in cart.items
     if item.properties._lv_gift_wrap == '1'
@@ -61,7 +65,7 @@
         <cart-note style="display: flex;">
           {% capture cart_note_accordion_children %}
             <details
-              {% if is_drawer %}name="lv-drawer-cart-options"{% endif %}
+              name="{{ options_group }}"
               {% if settings.cart_note_open_by_default %}
                 open
               {% endif %}
@@ -72,7 +76,7 @@
                 </span>
 
                 <span class="cart-totals__icon">
-                  {%- if is_drawer -%}{% render 'lv-icon', name: 'chevron' %}{%- else -%}{{- 'icon-plus.svg' | inline_asset_content -}}{%- endif -%}
+                  {% render 'lv-icon', name: 'chevron' %}
                 </span>
               </summary>
 
@@ -90,7 +94,7 @@
                   class="cart-note__instructions"
                   name="note"
                   data-skip-node-update
-                >{{ cart.note }}</textarea>
+                >{{ cart.note | escape }}</textarea>
               </div>
             </details>
           {% endcapture %}
@@ -101,9 +105,6 @@
             open_by_default_on_mobile: settings.cart_note_open_by_default
           %}
         </cart-note>
-      {% endif %}
-      {% if settings.show_cart_note and settings.show_add_discount_code %}
-        <div class="cart-actions__divider"></div>
       {% endif %}
       {% if settings.show_add_discount_code %}
         {% liquid
@@ -139,11 +140,9 @@
                   onsubmit="return false;"
                   class="cart-discount__form"
                 >
-                  {% if is_drawer %}
-                    <span class="lv-drawer-promo-icon svg-wrapper" aria-hidden="true">
-                      {{- 'icon-discount.svg' | inline_asset_content -}}
-                    </span>
-                  {% endif %}
+                  <span class="lv-cart-promo-icon svg-wrapper" aria-hidden="true">
+                    {{- 'icon-discount.svg' | inline_asset_content -}}
+                  </span>
                   <label
                     for="cart-discount"
                     class="visually-hidden"
@@ -222,18 +221,18 @@
 
         {% capture cart_discount_accordion_children %}
           <details
-            {% if is_drawer %}name="lv-drawer-cart-options"{% endif %}
+            name="{{ options_group }}"
             {% if disclosure_expanded %}
               open
             {% endif %}
           >
             <summary class="cart-discount__summary">
               <span class="cart-discount__label cart-primary-typography">
-                {% if is_drawer %}{{ 'content.discount_code' | t }}{% else %}{{ 'content.discount' | t }}{% endif %}
+                {{ 'content.discount_code' | t }}
               </span>
 
               <span class="cart-totals__icon">
-                {%- if is_drawer -%}{% render 'lv-icon', name: 'chevron' %}{%- else -%}{{- 'icon-plus.svg' | inline_asset_content -}}{%- endif -%}
+                {% render 'lv-icon', name: 'chevron' %}
               </span>
             </summary>
 
@@ -269,7 +268,7 @@
       role="status"
     >
       <span class="cart-totals__total-label cart-primary-typography">
-        {%- if is_drawer and cart.cart_level_discount_applications.size == 0 -%}
+        {%- if cart.cart_level_discount_applications.size == 0 -%}
           {{ 'content.cart_subtotal' | t }}
         {%- else -%}
           {{ 'content.cart_estimated_total' | t }}
@@ -336,16 +335,42 @@
   }
 
   .cart-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    border-block: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-10-25));
-    padding-block: 0;
-    margin-block-start: var(--margin-3xs);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-xs);
+    margin: 0;
+    padding-block-end: var(--padding-sm);
+    border-block-end: 1px solid var(--lv-store-line);
   }
 
-  .cart-actions__divider {
-    border-block-start: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-10-25));
+  .cart-actions > :is(cart-note, accordion-custom) {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .cart-actions:has(details[open]),
+  .cart-actions:not(:has(> cart-note + accordion-custom)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cart-actions summary {
+    gap: var(--gap-2xs);
+    min-height: var(--minimum-touch-target);
+    line-height: 1.2;
+    padding: var(--padding-2xs) var(--padding-sm);
+    border: 1px solid var(--lv-store-line);
+    border-radius: 6px;
+    background: var(--lv-store-paper);
+  }
+
+  .cart-actions summary .lv-icon {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .cart-actions details[open] summary .lv-icon {
+    rotate: 180deg;
   }
 
   .cart-totals:not(:has(.cart-actions)) {
@@ -505,11 +530,13 @@
     border-color: var(--color-input-border);
     transition: box-shadow var(--animation-speed) ease;
     box-shadow: var(--input-box-shadow);
-    min-height: 5.5rem;
+    display: block;
+    min-height: 4rem;
+    resize: vertical;
     min-width: 100%;
     max-width: 100%;
     font-size: var(--font-size--sm);
-    padding: max(4px, calc(var(--style-border-radius-inputs) * (1 - cos(45deg))));
+    padding: var(--padding-sm);
   }
 
   .cart-totals__icon {
@@ -543,18 +570,56 @@
     }
   }
 
-  .cart-discount__input {
-    background-color: var(--color-input-background);
+  .cart-discount__content {
+    height: auto;
+  }
+
+  .cart-discount__form {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding-block: 0;
+    padding-inline: 12px 4px;
+    border-radius: 100vmax;
+    background: var(--color-input-background);
+  }
+
+  .lv-cart-promo-icon,
+  .lv-cart-promo-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .cart-discount__input,
+  .cart-discount__button {
+    min-height: var(--minimum-touch-target);
+    height: auto;
+    margin: 0;
+    border: 0;
     color: var(--color-input-text);
-    border-width: var(--style-border-width-inputs);
-    border-color: var(--color-input-border);
-    border-style: solid;
-    border-radius: var(--style-border-radius-inputs);
-    padding: var(--padding-sm) var(--padding-md);
-    height: 100%;
-    flex-grow: 1;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .cart-discount__input {
     min-width: 0;
     font-size: var(--font-size--sm);
+    padding: 8px 4px;
+    border-radius: 4px;
+  }
+
+  .cart-discount__button {
+    padding: 8px 12px;
+    font-weight: 650;
+  }
+
+  .cart-discount__button:hover {
+    text-decoration: underline;
+  }
+
+  .cart-discount__codes:has(.cart-discount__pill) {
+    margin-block-start: 8px;
   }
 
   .cart-discount__input::placeholder {
@@ -586,14 +651,6 @@
     display: flex;
   }
 
-  .cart-discount__button {
-    height: 100%;
-  }
-
-  .cart-discount__content {
-    height: calc(var(--button-size) + var(--padding-2xs) + var(--padding-sm));
-  }
-
   .cart-discount__pill {
     display: flex;
     color: var(--color-foreground);
@@ -603,14 +660,6 @@
     border-radius: var(--style-border-radius-pills);
     background-color: var(--color-input-background);
     text-transform: uppercase;
-  }
-
-  .cart-discount__form {
-    display: flex;
-    gap: var(--padding-md);
-    align-items: center;
-    height: 100%;
-    padding-block: var(--padding-2xs) var(--padding-sm);
   }
 
   :is(.cart-discount__pill-remove, .cart-discount__pill-remove:hover) {

@@ -288,55 +288,6 @@
     border: 0;
   }
 
-  #cart-drawer .cart-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--gap-xs);
-    margin: 0;
-    padding-block-end: var(--padding-sm);
-    border: 0;
-    border-block-end: 1px solid var(--lv-store-line);
-  }
-
-  #cart-drawer .cart-actions > :is(cart-note, accordion-custom) {
-    min-width: 0;
-    margin: 0;
-  }
-
-  #cart-drawer .cart-actions:has(details[open]),
-  #cart-drawer .cart-actions:not(:has(.cart-actions__divider)) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  #cart-drawer .cart-actions__divider {
-    display: none;
-  }
-
-  #cart-drawer .cart-actions summary {
-    gap: var(--gap-2xs);
-    padding: var(--padding-2xs) var(--padding-sm);
-    border: 1px solid var(--lv-store-line);
-    border-radius: 6px;
-    background: var(--lv-store-paper);
-  }
-
-  #cart-drawer .cart-actions summary .lv-icon {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  #cart-drawer .cart-actions details[open] summary .lv-icon {
-    rotate: 180deg;
-  }
-
-  #cart-drawer .cart-note__instructions {
-    display: block;
-    min-block-size: 4rem;
-    padding: var(--padding-sm);
-    resize: vertical;
-  }
-
   body.lv-purevea #cart-drawer .lv-shipping-goal--compact {
     margin: 0 0 14px;
     padding: 0 0 10px;
@@ -358,56 +309,6 @@
   #cart-drawer .lv-shipping-goal--compact small {
     font-size: 12px;
     line-height: 1.35;
-  }
-
-  #cart-drawer .cart-discount__content {
-    height: auto;
-  }
-
-  #cart-drawer .cart-discount__form {
-    display: grid;
-    grid-template-columns: 20px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 8px;
-    padding-block: 0;
-    padding-inline: 16px 8px;
-    border-radius: 100vmax;
-    background: var(--color-input-background);
-  }
-
-  #cart-drawer .lv-drawer-promo-icon,
-  #cart-drawer .lv-drawer-promo-icon svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  #cart-drawer .cart-discount__input,
-  #cart-drawer .cart-discount__button {
-    min-height: 44px;
-    height: auto;
-    margin: 0;
-    border: 0;
-    color: var(--color-input-text);
-    background: transparent;
-    box-shadow: none;
-  }
-
-  #cart-drawer .cart-discount__input {
-    padding: 8px 4px;
-    border-radius: 4px;
-  }
-
-  #cart-drawer .cart-discount__button {
-    padding: 8px 12px;
-    font-weight: 650;
-  }
-
-  #cart-drawer .cart-discount__button:hover {
-    text-decoration: underline;
-  }
-
-  #cart-drawer .cart-discount__codes:has(.cart-discount__pill) {
-    margin-block-start: 8px;
   }
 
   #cart-drawer .cart__ctas {
@@ -441,13 +342,6 @@
       gap: 8px;
       padding-block: 12px calc(10px + env(safe-area-inset-bottom));
     }
-  }
-
-  .cart-actions summary {
-    padding-inline: 0;
-    padding-block: var(--padding-sm);
-    line-height: 1.2;
-    min-height: var(--minimum-touch-target);
   }
 
   .cart-drawer__summary .cart__summary-totals:not(:has(.cart__subtotal-container:empty)) {
