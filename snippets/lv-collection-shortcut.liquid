@@ -1,16 +1,17 @@
 {% doc %}
-  Shows a collection shortcut using a theme override or assigned collection artwork.
+  Shows a collection shortcut using linked artwork or the existing collection image.
   @param {object} category - Linked collection
   @param {string} [label] - Navigation title
-  @param {object} [image] - Theme editor image override
+  @param {object} [image] - Theme editor image fallback for collections without linked artwork
   @param {object} [block] - Theme editor block
   @param {string} [packshot] - Curated Skincare fallback when the collection has no image
 {% enddoc %}
 {% liquid
-  assign shortcut_image = image | default: category.image
+  assign artwork = category.metafields.custom.lavishta_collection_artwork.value.image.value
+  assign shortcut_image = artwork | default: image | default: category.image
   assign photo_class = 'lv-collection-overview__photo'
   assign art_class = 'lv-collection-overview__art'
-  if image == blank and category.image != blank
+  if artwork != blank or image == blank and category.image != blank
     assign photo_class = photo_class | append: ' lv-collection-overview__photo--assigned'
     assign art_class = art_class | append: ' lv-collection-overview__art--assigned'
   endif

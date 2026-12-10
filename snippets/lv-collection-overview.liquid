@@ -5,6 +5,7 @@
 {% enddoc %}
 {% liquid
   assign heading = collection.title
+  assign cover = collection.metafields.custom.lavishta_collection_artwork.value.image.value | default: collection.image
   assign about_label = 'About this collection'
   assign brands_label = 'All brands'
   assign menu = settings.lv_department_menu | default: settings.lv_drawer_menu | default: settings.lv_menu
@@ -95,11 +96,11 @@
 {% endif %}
 <header class="lv-collection-overview">
   <div class="lv-collection-overview__heading">
-    {% if section.settings.show_collection_image != false and collection.image != blank %}
+    {% if section.settings.show_collection_image != false and cover != blank %}
       {% if template.suffix == 'brand' %}
-        {{ collection.image | image_url: width: 112 | image_tag: widths: '48, 96, 112', sizes: '48px', alt: '', class: 'lv-collection-overview__brand' }}
+        {{ cover | image_url: width: 112 | image_tag: widths: '48, 96, 112', sizes: '48px', alt: '', class: 'lv-collection-overview__brand' }}
       {% else %}
-        {{ collection.image | image_url: width: 240 | image_tag: widths: '64, 88, 128, 176, 240', sizes: '(max-width: 749px) 60px, 80px', alt: '', class: 'lv-collection-overview__cover' }}
+        {{ cover | image_url: width: 240 | image_tag: widths: '64, 88, 128, 176, 240', sizes: '(max-width: 749px) 60px, 80px', alt: '', class: 'lv-collection-overview__cover' }}
       {% endif %}
     {% endif %}
     <h1 class="lv-collection-overview__title">{{ heading | escape }}</h1>
