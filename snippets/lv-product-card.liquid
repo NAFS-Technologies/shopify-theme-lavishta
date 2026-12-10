@@ -1,6 +1,7 @@
 {%- doc -%}
   A Lavishta merchandising card used in shelves and shoppable edits.
   @param {product} product - Product to display.
+  @param {string} [card_asset] - Filename of a curated shelf photo.
   @param {number} [index] - Position in the parent list.
   @param {string} [card_layout] - Overrides the theme's Lavishta card layout.
 {%- enddoc -%}
@@ -24,7 +25,7 @@
       assign discounted = true
     endif
     assign hover_image = nil
-    if settings.show_second_image_on_hover
+    if settings.show_second_image_on_hover and card_asset == blank
       assign hover_image = product.images | reject: 'id', product.featured_image.id | first
     endif
   -%}
@@ -32,7 +33,9 @@
     <div class="lv-card-gallery-frame">
       <div class="lv-card__media" data-lv-card-motion="{{ settings.lv_card_rollover_motion | default: 'fade' | escape }}">
         <a href="{{ product.url }}" class="lv-card__image-link" tabindex="-1" aria-hidden="true">
-          {%- if product.featured_image -%}
+          {%- if card_asset != blank -%}
+            <img class="lv-card__image" src="{{ card_asset | asset_url }}" width="720" height="640" loading="lazy" decoding="async" alt="">
+          {%- elsif product.featured_image -%}
             {{ product.featured_image | image_url: width: 720 | image_tag: class: 'lv-card__image', widths: '180, 280, 360, 480, 560, 720', sizes: card_image_sizes, loading: 'lazy', decoding: 'async', alt: card_image_alt }}
             {%- if hover_image != blank -%}
               <picture class="lv-retail-card__rollover" aria-hidden="true">
@@ -44,7 +47,7 @@
             {{ 'product-1' | placeholder_svg_tag: 'lv-card__placeholder' }}
           {%- endif -%}
         </a>
-        {% if product.featured_image %}{% render 'lv-card-sale-ribbon', product: product %}{% endif %}
+        {% if card_asset != blank or product.featured_image %}{% render 'lv-card-sale-ribbon', product: product %}{% endif %}
         {% if settings.lv_quick_view and product.available %}
           <a class="lv-pv-card-preview" data-lv-quick-view="{{ product.handle | escape }}" href="{{ product.url }}" aria-haspopup="dialog" aria-label="{{ 'lavishta.shopping.quick_view_product' | t: title: product.title | escape_once }}">
             {% render 'lv-icon', name: 'eye' %}

@@ -24,8 +24,12 @@ function mount(rail) {
   if (rails.has(rail) || rail.closest('[data-lv-tab-panel][hidden]')) return;
   const controller = new AbortController();
   const {signal} = controller;
-  const reserved = rail.nextElementSibling?.matches('.lv-v6-rail-meter[data-lv-rail-idle]');
-  const meter = reserved ? rail.nextElementSibling : document.createElement('div');
+  const next = rail.nextElementSibling;
+  const placeholder = next?.matches('.lv-home-shelf__footer')
+    ? next.querySelector('.lv-v6-rail-meter')
+    : next;
+  const reserved = placeholder?.matches('.lv-v6-rail-meter[data-lv-rail-idle]');
+  const meter = reserved ? placeholder : document.createElement('div');
   if (!reserved) {
     meter.className = 'lv-v6-rail-meter';
     meter.setAttribute('aria-hidden','true');

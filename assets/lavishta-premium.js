@@ -89,9 +89,10 @@ function releaseRail(rail) {
   enhancedRails.delete(rail);
 }
 function enhanceRails(root = document) {
-  if (!railViewport.matches || document.body.dataset.lvRailNavigation !== 'true') return;
+  if (document.body.dataset.lvRailNavigation !== 'true') return;
   for (const rail of enhancedRails.keys()) if (!rail.isConnected || rail.closest('[data-lv-tab-panel][hidden]')) releaseRail(rail);
   root.querySelectorAll(railSelector).forEach(rail => {
+    if (!railViewport.matches && !rail.hasAttribute('data-lv-home-rail')) return;
     if(enhancedRails.has(rail) || rail.closest('[data-lv-tab-panel][hidden]'))return;
     const controller = new AbortController();
     const {signal} = controller;
@@ -125,7 +126,12 @@ function enhanceRails(root = document) {
   });
 }
 enhanceRails();
-railViewport.addEventListener('change',()=>{if(railViewport.matches)enhanceRails();else for(const rail of enhancedRails.keys())releaseRail(rail);});
+railViewport.addEventListener('change', () => {
+  if (railViewport.matches) enhanceRails();
+  else for (const rail of enhancedRails.keys()) {
+    if (!rail.hasAttribute('data-lv-home-rail')) releaseRail(rail);
+  }
+});
 document.addEventListener('shopify:section:load',e=>enhanceRails(e.target));
 document.addEventListener('lv:tab-change',e=>enhanceRails(e.target));
 

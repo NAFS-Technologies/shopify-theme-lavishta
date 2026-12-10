@@ -542,9 +542,38 @@ body.lv-purevea main[data-template='index'] .lv-home-shelf .lv-tab:is([aria-curr
 }
 
 body.lv-purevea main[data-template='index'] :is(.lv-home-shelf, .lv-retail-merch) .lv-product-rail {
-  --lv-home-cards: 4;
-  grid-auto-columns: calc((100% + var(--lv-home-rail-gap)) / var(--lv-home-cards) - var(--lv-home-rail-gap));
-  gap: var(--lv-home-rail-gap);
+  --lv-home-cards: var(--lv-tab-desktop, var(--lv-rail-desktop, 4));
+  --lv-shelf-card-gap: clamp(12px, 1.4vw, 22px);
+  grid-auto-columns: calc((100% + var(--lv-shelf-card-gap)) / var(--lv-home-cards) - var(--lv-shelf-card-gap));
+  gap: var(--lv-shelf-card-gap);
+}
+
+body.lv-purevea [data-lv-home-rail] .lv-retail-card {
+  --lv-card-surface: #f8f5f5;
+  --lv-card-photo-inset: 0px;
+  --lv-card-media-ratio: 9 / 8;
+}
+
+body.lv-purevea [data-lv-home-rail] .lv-card__media {
+  --product-corner-radius: 16px;
+}
+
+body.lv-purevea [data-lv-home-rail] .lv-card__details {
+  padding-inline: 0;
+}
+
+body.lv-purevea [data-lv-home-rail] .lv-v6-price-row .lv-card__add:not(:disabled) {
+  border-color: transparent;
+  border-radius: 10px;
+  background: var(--lv-store-tint, #fff3f7);
+}
+
+body.lv-purevea [data-lv-home-rail] .lv-v6-price-row .lv-card__add:not(:disabled):is(:hover, :focus-visible) {
+  background: var(--lv-store-primary);
+}
+
+body.lv-purevea [data-lv-home-rail] .lv-v6-price-row .lv-card__add:disabled {
+  border-radius: 10px;
 }
 
 @media (min-width: 990px) {
@@ -566,11 +595,7 @@ body.lv-purevea main[data-template='index'] .lv-rail-controls button:is(:hover, 
   border-color: var(--lv-store-primary, var(--lv-store-ink));
 }
 
-body.lv-purevea main[data-template='index'] .lv-product-tabs__footer {
-  margin-block-start: 12px;
-}
-
-body.lv-purevea main[data-template='index'] :is(.lv-retail-categories, .lv-retail-brands, .lv-home-shelf, .lv-retail-merch) :is(.lv-section-heading, .lv-product-tabs__footer) .lv-text-link {
+body.lv-purevea main[data-template='index'] :is(.lv-retail-categories, .lv-retail-brands) .lv-section-heading .lv-text-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -578,9 +603,75 @@ body.lv-purevea main[data-template='index'] :is(.lv-retail-categories, .lv-retai
   color: var(--lv-store-ink);
 }
 
-body.lv-purevea main[data-template='index'] .lv-product-tabs__footer .lv-rail-controls {
+body.lv-purevea .lv-home-shelf__footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-block-start: 16px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--lv-store-line);
+}
+
+body.lv-purevea .lv-home-shelf__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  padding-inline: 14px;
+  border-radius: 10px;
+  background: var(--lv-store-ink);
+  color: var(--lv-store-white);
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+body.lv-purevea .lv-home-shelf__link:is(:hover, :focus-visible) {
+  background: var(--lv-store-primary);
+  color: var(--lv-store-primary-text);
+}
+
+.lv-home-shelf__link svg {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+body.lv-v6 .lv-home-shelf__footer .lv-v6-rail-meter {
+  flex: 1 1 22px;
+  max-inline-size: 84px;
+  block-size: 3px;
   margin: 0;
   margin-inline-start: auto;
+  background: var(--lv-store-line);
+}
+
+.lv-home-shelf__footer .lv-v6-rail-meter i {
+  background: var(--lv-store-muted);
+}
+
+body.lv-v6 .lv-home-shelf__footer .lv-rail-controls:not([data-lv-rail-idle]) {
+  display: inline-flex;
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--lv-store-line);
+  border-radius: 999px;
+}
+
+body.lv-purevea main[data-template='index'] .lv-home-shelf__footer .lv-rail-controls button {
+  border-color: transparent;
+  line-height: 1;
+}
+
+body.lv-v6 .lv-home-shelf__footer :is(.lv-v6-rail-meter, .lv-rail-controls)[data-lv-rail-idle] {
+  position: absolute;
+}
+
+@media (max-width: 359px) {
+  body.lv-purevea .lv-home-shelf__footer { column-gap: 10px; }
+  .lv-home-shelf__footer:has(.lv-rail-controls:not([data-lv-rail-idle])) .lv-v6-rail-meter { display: none; }
+  body.lv-v6 .lv-home-shelf__footer .lv-rail-controls:not([data-lv-rail-idle]) { margin-inline-start: auto; }
 }
 
 body.lv-purevea main[data-template='index'] .lv-retail-categories .lv-categories__grid {

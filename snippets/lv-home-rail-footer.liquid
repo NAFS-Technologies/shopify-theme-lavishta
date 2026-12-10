@@ -1,0 +1,12 @@
+{%- doc -%}
+  Groups a homepage shelf's collection link and scroll controls.
+  @param {string} [url] - Collection destination.
+  @param {string} [label] - Collection link label.
+{%- enddoc -%}
+<div class="lv-home-shelf__footer" data-lv-rail-controls>
+  {%- if url != blank and label != blank -%}
+    <a class="lv-home-shelf__link" href="{{ url }}">{{ label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>
+  {%- endif -%}
+  {% render 'lv-rail-chrome', part: 'meter' %}
+  {% render 'lv-rail-chrome', part: 'arrows' %}
+</div>
