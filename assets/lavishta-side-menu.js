@@ -51,6 +51,7 @@ export class SideMenu {
   open(trigger) {
     if (this.dialog.open || this.closing) return;
     this.trigger = trigger;
+    delete this.dialog.dataset.searchHandoff;
     this.reset();
     try {
       this.dialog.showModal();
@@ -158,6 +159,7 @@ export class SideMenu {
     this.animation?.cancel();
     this.closing = false;
     delete this.dialog.dataset.state;
+    if (this.dialog.dataset.searchHandoff === 'modal') delete this.dialog.dataset.searchHandoff;
     unlockScroll(this.dialog);
     this.syncTriggers(false);
     if (this.trigger?.isConnected) focus(this.trigger);
@@ -181,6 +183,7 @@ export class SideMenu {
       if (typeof inline?.focusSearch === 'function' && field?.width > 0 && field.top >= 0 && field.bottom <= window.innerHeight) {
         event.preventDefault();
         const returnFocus = this.trigger;
+        if (this.motion) this.dialog.dataset.searchHandoff = 'inline';
         this.close(true);
         inline.focusSearch({ returnFocus });
         return;
@@ -190,10 +193,27 @@ export class SideMenu {
       const searchPanel = search?.querySelector('#search-modal-dialog');
       if (typeof search?.showDialog === 'function' && searchPanel && !searchPanel.open) {
         event.preventDefault();
-        this.close(true);
-        searchPanel.setAttribute('data-search-from-side-menu', '');
-        search.addEventListener('dialog:close', () => searchPanel.removeAttribute('data-search-from-side-menu'), { once: true });
-        search.showDialog({ immediate: true });
+        const returnFocus = this.trigger;
+        const animate = this.motion;
+        searchPanel.dataset.searchFromSideMenu = animate ? 'animated' : 'instant';
+        search.addEventListener('dialog:close', () => {
+          if (this.dialog.open && this.closing) {
+            this.dialog.close();
+            this.finish();
+          }
+          delete searchPanel.dataset.searchFromSideMenu;
+          if (returnFocus?.getClientRects().length) focus(returnFocus);
+        }, { once: true });
+
+        if (animate) {
+          this.trigger = null;
+          this.dialog.dataset.searchHandoff = 'modal';
+          search.showDialog({ immediate: true });
+          this.close();
+        } else {
+          this.close(true);
+          search.showDialog({ immediate: true });
+        }
         return;
       }
     }
