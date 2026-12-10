@@ -21,8 +21,13 @@
       {% assign art = link.object.image %}
       {% assign product_image = false %}
       {% if art == blank %}
-        {% assign art = link.object.products.first.featured_image %}
-        {% assign product_image = true %}
+        {% for product in link.object.products limit: 12 %}
+          {% if product.available and product.gift_card? == false and product.featured_image != blank %}
+            {% assign art = product.featured_image %}
+            {% assign product_image = true %}
+            {% break %}
+          {% endif %}
+        {% endfor %}
       {% endif %}
       {% if art != blank %}
         {% render 'lv-mega-menu-tile', image: art, product_image: product_image, url: link.url, title: link.title %}

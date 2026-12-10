@@ -937,6 +937,7 @@ try{
    assert.equal(await morePanel.getByText('Skincare',{exact:true}).count(),0);
    assert.equal(await morePanel.getByText('Beauty Tools',{exact:true}).count(),1);
    assert.equal(await morePanel.getByText('New Arrivals',{exact:true}).count(),1);
+   assert.match(await morePanel.locator('.lv-mega-tile img').getAttribute('src'),/product-4\.svg/);
    await page.keyboard.press('Escape');
    const skincare=navigation.locator('summary').filter({hasText:'Skincare'});
    await skincare.press('ArrowDown');

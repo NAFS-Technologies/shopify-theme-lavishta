@@ -7,8 +7,16 @@
   {% if department.links.size > 0 %}
     {% liquid
       assign art = department.object.image
-      assign feature = department.object.products | find: 'available', true
       if art == blank
+        if department.object.handle == 'hair-and-body'
+          assign packshot_product = all_products['aromatica-rosemary-pdrn-scalp-serum-100ml']
+          if packshot_product.available and packshot_product.featured_image != blank
+            assign feature = packshot_product
+          endif
+        endif
+        if feature == blank
+          assign feature = department.object.products | find: 'available', true
+        endif
         assign art = feature.featured_image
         assign product_image = true
       endif
