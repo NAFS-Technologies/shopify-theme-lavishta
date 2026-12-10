@@ -11,6 +11,7 @@
   @param {string} product_details - Captured HTML for the product details block
   @param {string} additional_blocks - Captured HTML for additional section blocks
   @param {boolean} [full_product_page] - Dedicated product purchase page
+  @param {boolean} [pdp_pilot] - Show the pilot product heading before media
 
   @example
   {% capture media_gallery %}
@@ -100,13 +101,16 @@
     {% render 'skip-to-content-link', href: product_href, text: 'accessibility.skip_to_product_info' %}
   {% endif %}
   <product-component
-    class="{{ product_grid_class }}{% if full_product_page %} lv-page-pdp-grid{% endif %}"
+    class="{{ product_grid_class }}{% if full_product_page %} lv-page-pdp-grid{% endif %}{% if pdp_pilot %} lv-pdp-pilot{% endif %}"
     data-product-grid-content
     {% if full_product_page %}data-lv-editorial-product-grid{% endif %}
     {% unless product.id == blank %}
       view-event-payload="{{ product | standard_event_data: 'view' | escape }}"
     {% endunless %}
   >
+    {% if pdp_pilot %}
+      {% render 'lv-pdp-pilot-heading', product: product %}
+    {% endif %}
     {% assign render_order_array = render_order | split: ',' %}
     {% capture media %}
       <div

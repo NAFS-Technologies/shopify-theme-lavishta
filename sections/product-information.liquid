@@ -1,3 +1,10 @@
+{% liquid
+  assign pdp_pilot = false
+  if template.suffix == 'pdp-pilot'
+    assign pdp_pilot = true
+  endif
+%}
+
 <script type="application/ld+json">
   {{ closest.product | structured_data }}
 </script>
@@ -37,6 +44,7 @@
 
   <sticky-add-to-cart
     class="sticky-add-to-cart"
+    {% if pdp_pilot %}data-after-primary-button{% endif %}
     data-add-to-cart-animation="{{ settings.add_to_cart_animation }}"
     data-variant-available="{{ current_variant.available }}"
     data-product-id="{{ product.id }}"
@@ -187,7 +195,8 @@
   media_gallery: media_gallery,
   product_details: product_details,
   additional_blocks: additional_blocks,
-  full_product_page: true
+  full_product_page: true,
+  pdp_pilot: pdp_pilot
 %}
 
 {% stylesheet %}

@@ -1,13 +1,22 @@
-{% assign show_section = false %}
+{% liquid
+  assign show_section = false
+  assign pilot_reviews = false
+  if template.suffix == 'pdp-pilot' and section.settings.pilot_reviews
+    assign pilot_reviews = true
+  endif
+%}
 {% if section.settings.scope == 'always' %}{% assign show_section = true %}
 {% elsif section.settings.scope == 'sold_out' and product != blank and product.available == false %}{% assign show_section = true %}
 {% endif %}
 {% if request.design_mode or show_section and section.blocks.size > 0 %}
-  <section class="lv-container lv-section lv-app-integrations" {% if section.settings.heading != blank %}aria-labelledby="lv-app-{{ section.id }}"{% endif %}>
+  <section class="lv-container lv-section lv-app-integrations"{% if pilot_reviews %} id="lv-pdp-pilot-reviews"{% endif %} {% if section.settings.heading != blank %}aria-labelledby="lv-app-{{ section.id }}"{% endif %}>
     {% if section.settings.heading != blank %}<h2 class="lv-heading" id="lv-app-{{ section.id }}">{{ section.settings.heading | escape }}</h2>{% endif %}
     {% for block in section.blocks %}{% render block %}{% else %}{% if request.design_mode %}<p class="lv-editor-note">Add an approved installed Shopify app block for reviews, back-in-stock, loyalty or recommendations. No placeholder customer form is shown on the storefront.</p>{% endif %}{% endfor %}
+    {% if pilot_reviews and product != blank %}
+      {% render 'lv-pdp-question', product: product, dialog_id: section.id %}
+    {% endif %}
   </section>
 {% endif %}
 {% schema %}
-{"name":"Lavishta app integration","tag":"section","disabled_on":{"groups":["header","footer"]},"settings":[{"type":"text","id":"heading","label":"Optional heading"},{"type":"select","id":"scope","label":"Visibility","default":"always","options":[{"value":"always","label":"Show configured app blocks"},{"value":"sold_out","label":"Entire product sold out only"}]}],"blocks":[{"type":"@app"}],"presets":[{"name":"Lavishta app integration"},{"name":"Lavishta restock app"},{"name":"Lavishta reviews app","settings":{"heading":"Customer reviews"}},{"name":"Lavishta rewards app","settings":{"heading":"Rewards"}}]}
+{"name":"Lavishta app integration","tag":"section","disabled_on":{"groups":["header","footer"]},"settings":[{"type":"checkbox","id":"pilot_reviews","label":"Pilot reviews and questions","default":false},{"type":"text","id":"heading","label":"Optional heading"},{"type":"select","id":"scope","label":"Visibility","default":"always","options":[{"value":"always","label":"Show configured app blocks"},{"value":"sold_out","label":"Entire product sold out only"}]}],"blocks":[{"type":"@app"}],"presets":[{"name":"Lavishta app integration"},{"name":"Lavishta restock app"},{"name":"Lavishta reviews app","settings":{"heading":"Customer reviews"}},{"name":"Lavishta rewards app","settings":{"heading":"Rewards"}}]}
 {% endschema %}

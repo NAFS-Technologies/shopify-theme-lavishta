@@ -2,6 +2,15 @@
   assign shipping_label = 'Shipping policy'
   assign returns_label = 'Returns policy'
   assign cards_label = 'Shipping and returns'
+  assign show_shipping_threshold = false
+  if template.suffix == 'pdp-pilot' and settings.lv_free_shipping_enabled
+    assign goal_currency = settings.lv_free_shipping_currency | upcase | strip
+    assign active_currency = cart.currency.iso_code | default: localization.country.currency.iso_code
+    assign threshold = settings.lv_free_shipping_threshold | times: 100 | round
+    if threshold > 0 and active_currency == goal_currency
+      assign show_shipping_threshold = true
+    endif
+  endif
   if request.locale.iso_code == 'bn'
     assign shipping_label = 'ডেলিভারি নীতি'
     assign returns_label = 'রিটার্ন নীতি'
@@ -9,7 +18,22 @@
   endif
 %}
 
-{% if shop.shipping_policy.url != blank or shop.refund_policy.url != blank %}
+{% if show_shipping_threshold or shop.shipping_policy.url != blank or shop.refund_policy.url != blank %}
+  {% if template.suffix == 'pdp-pilot' %}
+    <div class="lv-pdp-pilot__delivery" {{ block.shopify_attributes }}>
+      {% if show_shipping_threshold %}
+        <p>
+          {% if request.locale.iso_code == 'bn' %}যোগ্য অর্ডারে {{ threshold | money_without_trailing_zeros }} থেকে ফ্রি ডেলিভারি।{% else %}Free standard shipping on eligible orders of {{ threshold | money_without_trailing_zeros }} or more.{% endif %}
+        </p>
+      {% endif %}
+      {% if shop.shipping_policy.url != blank or shop.refund_policy.url != blank %}
+        <nav aria-label="{{ cards_label | escape }}">
+          {% if shop.shipping_policy.url != blank %}<a href="{{ shop.shipping_policy.url }}">{{ shipping_label | escape }}</a>{% endif %}
+          {% if shop.refund_policy.url != blank %}<a href="{{ shop.refund_policy.url }}">{{ returns_label | escape }}</a>{% endif %}
+        </nav>
+      {% endif %}
+    </div>
+  {% else %}
   <nav class="lv-pdp-policy-cards" aria-label="{{ cards_label | escape }}" {{ block.shopify_attributes }}>
     {% if shop.shipping_policy.url != blank %}
       <a href="{{ shop.shipping_policy.url }}">{% render 'lv-icon', name: 'truck' %}{{ shipping_label | escape }}</a>
@@ -18,6 +42,7 @@
       <a href="{{ shop.refund_policy.url }}">{% render 'lv-icon', name: 'left' %}{{ returns_label | escape }}</a>
     {% endif %}
   </nav>
+  {% endif %}
 {% elsif request.design_mode %}
   <p class="lv-editor-note" {{ block.shopify_attributes }}>Publish a shipping or returns policy in Shopify to show these links.</p>
 {% endif %}

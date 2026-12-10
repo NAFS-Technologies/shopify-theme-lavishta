@@ -1,0 +1,24 @@
+{% doc %}
+  Shows the product identity above the mobile gallery.
+  @param {product} product - Product displayed in the pilot template.
+{% enddoc %}
+<div class="lv-pdp-pilot__heading">
+  {% if product.vendor != blank %}
+    <a class="lv-pdp-pilot__vendor" href="{{ product.vendor | url_for_vendor | escape }}">{{ product.vendor | escape }}</a>
+  {% endif %}
+  <h1 class="lv-pdp-title">{% render 'lv-display-title', product: product %}</h1>
+  {% assign rating = product.metafields.reviews.rating.value %}
+  {% assign rating_count = product.metafields.reviews.rating_count.value | default: 0 | plus: 0 %}
+  {% if rating.rating != blank and rating.scale_max != blank and rating_count > 0 %}
+    <a class="lv-pdp-pilot__review-link" href="#lv-pdp-pilot-reviews">
+      <span aria-hidden="true">★</span> {{ rating.rating | round: 1 }}/{{ rating.scale_max }} · {{ rating_count }} {{ 'content.reviews' | t }}
+    </a>
+  {% endif %}
+  {% assign short_summary = product.metafields.lavishta.pdp_summary.value | default: product.metafields.lavishta.benefits.value.first %}
+  {% if short_summary == blank %}
+    {% assign short_summary = product.description | split: '</p>' | first | strip_html | strip | truncatewords: 22 %}
+  {% endif %}
+  {% if short_summary != blank %}
+    <p class="lv-pdp-pilot__summary">{{ short_summary | escape_once }}</p>
+  {% endif %}
+</div>

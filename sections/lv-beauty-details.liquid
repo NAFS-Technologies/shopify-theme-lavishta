@@ -1,9 +1,17 @@
 {% liquid
   assign beauty = product.metafields.lavishta
   assign has_details = false
-  if section.blocks.size > 0
-    assign has_details = true
-  elsif section.settings.show_product_information
+  for detail_block in section.blocks
+    assign detail_product = detail_block.settings.pilot_product
+    if detail_product != blank and detail_product.id != product.id
+      continue
+    endif
+    if detail_block.type == '@app' or detail_block.settings.content != blank
+      assign has_details = true
+      break
+    endif
+  endfor
+  if section.settings.show_product_information
     if section.settings.show_description and product.description != blank
       assign has_details = true
     elsif beauty.skin_types.value != blank or beauty.concerns.value != blank or beauty.key_ingredients.value != blank or beauty.benefits.value != blank or beauty.how_to_use.value != blank or beauty.ingredients.value != blank or beauty.routine_step.value != blank or beauty.origin.value != blank or beauty.texture.value != blank or beauty.volume.value != blank
@@ -38,6 +46,8 @@
           %}
         {% endif %}
         {% for block in section.blocks %}
+          {% assign detail_product = block.settings.pilot_product %}
+          {% if detail_product != blank and detail_product.id != product.id %}{% continue %}{% endif %}
           {% case block.type %}
             {% when 'detail' %}
               {% if block.settings.content != blank %}
@@ -82,7 +92,8 @@
     { "type": "@app" },
     { "type": "detail", "name": "Additional detail", "settings": [
       { "type": "text", "id": "heading", "label": "Heading", "default": "Good to know" },
-      { "type": "richtext", "id": "content", "label": "Content" }
+      { "type": "richtext", "id": "content", "label": "Content" },
+      { "type": "product", "id": "pilot_product", "label": "Limit to a product" }
     ] }
   ],
   "presets": [{ "name": "Lavishta beauty details" }]

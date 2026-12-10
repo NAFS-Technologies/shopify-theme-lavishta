@@ -153,8 +153,9 @@ class StickyAddToCartComponent extends Component {
     const bottom = top + (visualViewport?.height ?? window.innerHeight);
     const header = document.querySelector('#header-component[data-sticky-state="active"]');
     const headerBottom = Math.max(top, header?.getBoundingClientRect().bottom ?? top);
+    const showBeforePurchase = !this.#mobile.matches && !this.hasAttribute('data-after-primary-button');
     const outside = Boolean(rect && rect.height > 0 && (
-      rect.bottom <= headerBottom || (!this.#mobile.matches && rect.top >= bottom)
+      rect.bottom <= headerBottom || (showBeforePurchase && rect.top >= bottom)
     ));
     if (this.#purchaseButtonOutsideViewport === outside) return;
     this.#purchaseButtonOutsideViewport = outside;

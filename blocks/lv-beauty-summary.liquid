@@ -1,8 +1,14 @@
 {% liquid
   assign beauty_product = closest.product
   assign beauty = beauty_product.metafields.lavishta
+  assign category_facts = blank
+  if template.suffix == 'pdp-pilot'
+    assign category_facts = beauty.pdp_facts.value
+  endif
   assign has_facts = false
-  if block.settings.show_skin_types and beauty.skin_types.value != blank
+  if category_facts != blank
+    assign has_facts = true
+  elsif block.settings.show_skin_types and beauty.skin_types.value != blank
     assign has_facts = true
   elsif block.settings.show_concerns and beauty.concerns.value != blank
     assign has_facts = true
@@ -24,6 +30,11 @@
         {% if beauty.texture.value != blank %}<span>{{ beauty.texture.value | escape }}</span>{% endif %}
       </p>
     {% endif %}{% endif %}
+    {% if category_facts != blank %}
+      <ul class="lv-pdp-pilot__facts" role="list">
+        {% for fact in category_facts limit: 3 %}<li>{{ fact | escape }}</li>{% endfor %}
+      </ul>
+    {% endif %}
     <dl class="lv-beauty-summary__facts">
       {% if block.settings.show_skin_types and beauty.skin_types.value != blank %}
         <div><dt>{{ 'lavishta.shopping.skin_type' | t }}</dt><dd>{{ beauty.skin_types.value | join: ', ' | escape }}</dd></div>
