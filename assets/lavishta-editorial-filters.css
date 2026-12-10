@@ -418,8 +418,19 @@ body.lv-purevea #filters-drawer .theme-drawer__dialog[open] {
   inset-inline: 0 auto;
 }
 
+body.lv-purevea #filters-drawer.lv-filter-drawer--search .theme-drawer__dialog {
+  --animation-speed: 220ms;
+  --lv-filter-entry: 100%;
+  --lv-filter-ease: cubic-bezier(.22, 1, .36, 1);
+  --lv-filter-backdrop-transition: opacity var(--animation-speed) var(--lv-filter-ease);
+}
+
+body.lv-purevea #filters-drawer.lv-filter-drawer--search .theme-drawer__dialog:dir(rtl) { --lv-filter-entry: -100%; }
+body.lv-purevea #filters-drawer.lv-filter-drawer--search .theme-drawer__dialog[open] { inset-inline: auto 0; }
+body.lv-purevea #filters-drawer.lv-filter-drawer--search .theme-drawer__dialog--closing { --animation-speed: 180ms; }
+
 body.lv-purevea #filters-drawer .theme-drawer__dialog--opening {
-  animation: lv-filter-slide-in var(--animation-speed) ease-out both;
+  animation: lv-filter-slide-in var(--animation-speed) var(--lv-filter-ease, ease-out) both;
 }
 
 body.lv-purevea #filters-drawer .theme-drawer__dialog--closing {
@@ -436,12 +447,12 @@ body.lv-purevea #filters-drawer .theme-drawer__dialog::backdrop { background: rg
   @supports (overlay: auto) and (transition-behavior: allow-discrete) {
     body.lv-purevea #filters-drawer .theme-drawer__dialog[open] {
       animation: none;
-      transition: translate var(--animation-speed) ease-out;
+      transition: translate var(--animation-speed) var(--lv-filter-ease, ease-out);
     }
 
     body.lv-purevea #filters-drawer .theme-drawer__dialog--closing { translate: var(--lv-filter-entry) 0; }
 
-    body.lv-purevea #filters-drawer .theme-drawer__dialog::backdrop { transition: opacity 150ms linear; }
+    body.lv-purevea #filters-drawer .theme-drawer__dialog::backdrop { transition: var(--lv-filter-backdrop-transition, opacity 150ms linear); }
     body.lv-purevea #filters-drawer .theme-drawer__dialog--closing::backdrop { opacity: 0; }
 
     @starting-style {

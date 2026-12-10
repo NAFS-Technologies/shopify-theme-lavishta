@@ -725,18 +725,19 @@ try{
      assert.ok(Math.abs(filters.y + filters.height / 2 - count.y - count.height / 2) <= 2);
     }
 
-    if (width === 390) {
-     const results = page.locator('results-list');
-     await results.locator('.lv-facet-trigger').click();
-     const panel = results.locator('#filters-drawer-panel');
-     const id = await panel.locator('input[type=checkbox][value="Serums"]').getAttribute('id');
-     await panel.locator(`label[for="${id}"]`).click();
-     await panel.getByRole('button',{name:'Apply Now'}).click();
-     await page.waitForURL(url => url.searchParams.get('filter.p.product_type') === 'Serums');
-     await refinements.waitFor({state:'hidden'});
-     await page.goBack();
-     await refinements.waitFor({state:'visible'});
-    }
+    const results = page.locator('results-list');
+    const trigger = results.locator('.lv-facet-trigger');
+    const panel = results.locator('#filters-drawer-panel');
+    await trigger.click();
+    const drawer = await panel.boundingBox();
+    assert.ok(Math.abs(drawer.x + drawer.width - width) < 2);
+    const id = await panel.locator('input[type=checkbox][value="Serums"]').getAttribute('id');
+    await panel.locator(`label[for="${id}"]`).click();
+    await panel.getByRole('button',{name:'Apply Now'}).click();
+    await page.waitForURL(url => url.searchParams.get('filter.p.product_type') === 'Serums');
+    await refinements.waitFor({state:'hidden'});
+    await page.goBack();
+    await refinements.waitFor({state:'visible'});
    }
   } finally {
    await page.unroute(endpoint);
