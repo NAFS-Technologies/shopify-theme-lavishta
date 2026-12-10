@@ -972,6 +972,21 @@
             "third_image": 2
           }
         },
+        "makeup": {
+          "type": "campaign",
+          "settings": {
+            "label": "Makeup",
+            "heading": "Makeup edit",
+            "description": "Color for lips, cheeks and eyes.",
+            "cta": "Shop makeup",
+            "link": "#makeup-picks",
+            "palette": "rose",
+            "lead": "mac-matte-lipstick",
+            "lead_image": 1,
+            "partner": "sheglam-mauve-mood-palette",
+            "partner_image": 1
+          }
+        },
         "offers": {
           "type": "campaign",
           "settings": {
@@ -1002,6 +1017,7 @@
       },
       "block_order": [
         "kbeauty",
+        "makeup",
         "offers",
         "sets"
       ],
@@ -1073,7 +1089,6 @@
       "type": "lv-merch-rail",
       "settings": {
         "heading": "Makeup picks",
-        "show_makeup_hero": true,
         "products": [
           "mac-matte-lipstick",
           "essence-i-love-extreme-crazy-volume-mascara",

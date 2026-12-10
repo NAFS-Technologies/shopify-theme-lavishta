@@ -1,7 +1,7 @@
 {% assign photo_sizes = '(min-width: 1100px) 265px, (min-width: 750px) 28vw, 46vw' %}
 <section class="lv-home-campaigns" aria-label="Featured campaigns">
   <h1 class="visually-hidden">Shop beauty at {{ settings.lv_wordmark | default: shop.name | escape }}</h1>
-  <ul class="lv-home-campaigns__track" role="list">
+  <ul class="lv-home-campaigns__track{% if section.blocks.size == 4 %} lv-home-campaigns__track--four{% endif %}" role="list">
     {% for block in section.blocks %}
       {% liquid
         assign lead = block.settings.lead
@@ -87,6 +87,10 @@
   list-style: none;
   margin: 0;
   padding: 0 var(--lv-campaign-gutter);
+}
+
+.lv-home-campaigns__track--four {
+  grid-template-columns: minmax(0, 1.25fr) repeat(3, minmax(0, 1fr));
 }
 
 .lv-campaign-tile {
@@ -336,6 +340,26 @@
   --lv-shot-mask: polygon(1.7% 8.5%, 64.2% 8.2%, 64.5% 89.7%, 1.6% 90.1%, 1.7% 8.5%, 66.5% 60%, 67.2% 67.7%, 70.2% 62.7%, 70.6% 54%, 76.7% 54%, 77% 63.3%, 81% 68%, 81% 89.2%, 67.2% 89.3%, 67.2% 67.7%, 84% 69%, 84.5% 67.5%, 88.3% 63.3%, 88.7% 54.6%, 93.5% 54.5%, 93.9% 63.7%, 98.2% 68.3%, 98.3% 89.6%, 84% 89.6%, 84% 69%);
 }
 
+.lv-campaign-tile__photo[data-art="mac-matte-lipstick"][data-art-shot="1"] {
+  --lv-shot-ratio: .237;
+  --lv-shot-width: 509%;
+  --lv-shot-x: -205%;
+  --lv-shot-y: -12.6%;
+  --lv-shot-mask: polygon(44.4% 17%, 46.1% 12.9%, 48% 10.6%, 50.1% 10.5%, 52.4% 12.4%, 54.8% 16.4%, 55.5% 20%, 55.5% 33%, 57.7% 33%, 57.9% 52%, 58.8% 53%, 58.8% 58%, 59.5% 58%, 59% 91%, 57.7% 92.5%, 53.9% 93%, 47.4% 93%, 43% 92.4%, 41.2% 91%, 40.3% 58%, 41.3% 58%, 41.4% 53%, 42.2% 52%, 42% 33.2%, 44.3% 33%);
+  width: clamp(30px, 3vw, 37px);
+  right: 20%;
+}
+
+.lv-campaign-tile__photo[data-art="sheglam-mauve-mood-palette"][data-art-shot="1"] {
+  --lv-shot-ratio: 2.28;
+  --lv-shot-width: 118%;
+  --lv-shot-x: -9.3%;
+  --lv-shot-y: -128%;
+  --lv-shot-mask: polygon(8% 41%, 9% 39%, 11.4% 37.4%, 15.5% 36.6%, 85% 36.6%, 89% 37.5%, 91.7% 39.4%, 93% 42%, 93% 59%, 91.8% 61.8%, 89% 63.6%, 84.8% 64.4%, 16% 64.4%, 12% 63.4%, 9.1% 61.4%, 8% 59%);
+  width: clamp(122px, 12vw, 151px);
+  bottom: 15%;
+}
+
 body[data-lv-page='index'] .lv-spotlight__trigger {
   display: none !important;
 }
@@ -348,7 +372,7 @@ body[data-lv-page='index'] main .lv-brands {
   margin-block-end: clamp(40px, 4vw, 66px);
 }
 
-#shop-k-beauty { scroll-margin-top: 145px; }
+#shop-k-beauty, #makeup-picks { scroll-margin-top: 145px; }
 
 @media (min-width: 1100px) {
   .lv-campaign-tile:first-child .lv-campaign-tile__art {
@@ -356,7 +380,14 @@ body[data-lv-page='index'] main .lv-brands {
   }
 }
 
-@media (max-width: 989px) {
+@media (min-width: 1200px) {
+  .lv-home-campaigns__track--four .lv-campaign-tile { min-height: 410px; }
+  .lv-home-campaigns__track--four .lv-campaign-tile__copy { padding: clamp(21px, 1.95vw, 32px); }
+  .lv-home-campaigns__track--four .lv-campaign-tile h2 { font-size: clamp(1.9rem, 2.5vw, 2.875rem); }
+  .lv-home-campaigns__track--four .lv-campaign-tile:first-child h2 { font-size: clamp(2.1rem, 2.85vw, 3.55rem); }
+}
+
+@media (max-width: 1199px) {
   .lv-home-campaigns__track {
     display: flex;
     gap: 12px;
@@ -398,7 +429,7 @@ body[data-lv-page='index'] main .lv-brands {
 {
   "name": "Lavishta campaign gallery",
   "enabled_on": { "templates": ["index"] },
-  "max_blocks": 3,
+  "max_blocks": 4,
   "blocks": [{
     "type": "campaign",
     "name": "Campaign",

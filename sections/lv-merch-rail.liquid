@@ -45,16 +45,7 @@
   {% endfor %}
 {% endcapture %}
 {% if shown > 0 or request.design_mode %}
-  {% if section.settings.show_makeup_hero and rail_anchor != blank and request.page_type == 'index' %}
-    {% render 'lv-makeup-hero', shelf_anchor: rail_anchor %}
-  {% endif %}
-  <section
-    {% if rail_anchor != blank %}id="{{ rail_anchor }}"{% endif %}
-    {% if section.settings.show_makeup_hero %}tabindex="-1"{% endif %}
-    class="lv-container lv-section lv-merch lv-retail-merch"
-    style="--lv-rail-desktop: {{ section.settings.desktop_cards }}; --lv-rail-mobile: {{ section.settings.mobile_cards }};{% if section.settings.show_makeup_hero %} scroll-margin-block-start: calc(var(--header-group-height, 90px) + 16px);{% endif %}"
-    aria-labelledby="lv-merch-{{ section.id }}"
-  >
+  <section {% if rail_anchor != blank %}id="{{ rail_anchor }}" tabindex="-1"{% endif %} class="lv-container lv-section lv-merch lv-retail-merch" style="--lv-rail-desktop: {{ section.settings.desktop_cards }}; --lv-rail-mobile: {{ section.settings.mobile_cards }};" aria-labelledby="lv-merch-{{ section.id }}">
     <div class="lv-section-heading">
       <div><h2 id="lv-merch-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div>
       {% if selected_url != blank and section.settings.link_label != blank %}<a class="lv-text-link" href="{{ selected_url }}">{{ section.settings.link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
@@ -73,7 +64,6 @@
   "name": "Lavishta product rail",
   "tag": "section",
   "settings": [
-    { "type": "checkbox", "id": "show_makeup_hero", "label": "Show makeup hero above this shelf", "default": false },
     {
       "type": "text",
       "id": "heading",
