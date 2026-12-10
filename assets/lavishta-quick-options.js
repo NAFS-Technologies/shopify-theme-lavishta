@@ -47,7 +47,7 @@ function defineQuickOptions() {
           this.#close(toggle, panel);
           return;
         }
-        const search = panel.querySelector('[data-lv-picker-search]');
+        const search = panel.querySelector('[data-lv-picker-search]:not([hidden])');
         if (search) search.value = '';
         const rows = [...select.options].map(option => {
           const button = document.createElement('button');
@@ -119,7 +119,7 @@ function defineQuickOptions() {
         this.#close(this.querySelector('[data-lv-picker-toggle]'), panel);
         return;
       }
-      const search = panel.querySelector('[data-lv-picker-search]');
+      const search = panel.querySelector('[data-lv-picker-search]:not([hidden])');
       if (event.target === search && event.key === 'Enter') {
         event.preventDefault();
         panel.querySelector('[data-lv-picker-choice]:enabled:not([hidden])')?.click();

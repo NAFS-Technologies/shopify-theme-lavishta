@@ -185,7 +185,7 @@ export class QuickAddComponent extends Component {
       await prepareOptionalComponents(productGrid);
       const quickOptions = productGrid.querySelector('lv-quick-options');
       if (quickOptions instanceof HTMLElement) {
-        await import('./lavishta-quick-options.js').then(module => module.prepareQuickOptions(quickOptions.dataset.stylesheet)).catch(() => {});
+        await import(quickOptions.dataset.module || './lavishta-quick-options.js').then(module => module.prepareQuickOptions(quickOptions.dataset.stylesheet)).catch(() => {});
       }
       if (!dialogComponent.isCurrent(request)) return;
       const freshContent = /** @type {Element} */ (productGrid.cloneNode(true));

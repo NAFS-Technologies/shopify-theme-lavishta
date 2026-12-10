@@ -638,7 +638,7 @@ async function openQuickView(trigger, dialog) {
     if (!content) throw new Error(copy("Preview unavailable.","প্রিভিউ পাওয়া যাচ্ছে না।"));
     const quickOptions = content.content.querySelector('lv-quick-options');
     if (quickOptions instanceof HTMLElement) {
-      await import('./lavishta-quick-options.js').then(module => module.prepareQuickOptions(quickOptions.dataset.stylesheet)).catch(() => {});
+      await import(quickOptions.dataset.module || './lavishta-quick-options.js').then(module => module.prepareQuickOptions(quickOptions.dataset.stylesheet)).catch(() => {});
       if (revision !== quickRevision || !dialog.open) return;
     }
     body.replaceChildren(uniqueClone(content.content));

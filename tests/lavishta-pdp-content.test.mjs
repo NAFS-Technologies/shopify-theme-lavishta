@@ -269,7 +269,7 @@ test('Quick View uses a consistent shade list with optional photos, and PDP fall
       const picker = document.querySelector('lv-quick-options');
       assert.equal(picker.querySelector('label').textContent.trim(), 'Color');
       assert.equal(picker.querySelector('[data-lv-picker-value]').textContent.trim(), 'Nude');
-      assert.equal(picker.querySelector('[data-lv-picker-search]'), null);
+      assert.ok(picker.querySelector('[data-lv-picker-search]').hidden);
       assert.equal(picker.querySelectorAll('option[data-lv-picker-image]').length, complete ? 2 : 1);
       assert.match(picker.querySelector(`option${unavailable}`).textContent.trim(), /^Black/);
       assert.equal(picker.querySelector('option:checked').getAttribute(selectedValue), '12');

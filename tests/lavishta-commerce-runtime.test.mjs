@@ -459,7 +459,7 @@ test('Quick View picker handles search, sold-out options and keyboard navigation
     assert.equal(dialog.querySelector('[data-lv-quick-price]').textContent, '250');
     assert.equal(toggle.getAttribute('aria-expanded'), 'false');
 
-    search.remove();
+    search.hidden = true;
     toggle.click();
     assert.equal(page.document.activeElement, toggle);
     toggle.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
