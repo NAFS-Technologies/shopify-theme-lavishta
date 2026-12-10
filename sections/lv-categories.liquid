@@ -8,7 +8,7 @@
       {% liquid
         assign category_image = block.settings.image
         assign category_subject = block.settings.icon | default: 'skincare'
-        assign category_art = 'lv-category-' | append: category_subject | append: '.webp'
+        assign category_art = 'lv-category-' | append: category_subject | append: '-editorial.webp'
         assign query = block.settings.search_term | default: block.settings.label | url_encode
         assign fallback_url = routes.search_url | append: '?type=product&q=' | append: query
         assign category_url = block.settings.link | default: block.settings.collection.url | default: fallback_url
