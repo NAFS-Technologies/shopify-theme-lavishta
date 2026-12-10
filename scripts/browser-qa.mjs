@@ -718,7 +718,12 @@ try{
      refinements.boundingBox(),
      page.getByTestId('products-count').boundingBox(),
     ]);
-    assert.ok(field.y + field.height <= row.y && row.y < filters.y && filters.y < count.y);
+    assert.ok(field.y + field.height <= row.y && row.y < Math.min(filters.y, count.y));
+    if (width < 750) {
+     assert.ok(count.y + count.height <= filters.y);
+    } else {
+     assert.ok(Math.abs(filters.y + filters.height / 2 - count.y - count.height / 2) <= 2);
+    }
 
     if (width === 390) {
      const results = page.locator('results-list');

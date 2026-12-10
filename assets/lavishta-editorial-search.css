@@ -244,44 +244,13 @@ body.lv-purevea .lv-search-section-results .lv-search-page-resources li > a {
 
 body.lv-purevea .lv-search-section-results .lv-search-page-resources li > a:hover { text-decoration: underline; }
 
-body.lv-purevea .lv-facet-toolbar .lv-facet-tools.lv-facet-tools--search {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  padding-block: 8px 2px;
-}
-
-body.lv-purevea .lv-facet-toolbar .lv-facet-tools--search :is(.lv-facet-trigger, .lv-facet-inline .facets__summary, .lv-facet-sort__trigger) {
-  min-block-size: 44px;
-  gap: 10px;
-  padding-inline: 14px;
-  font-size: .875rem;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
 body.lv-purevea .lv-facet-toolbar .lv-facet-tools--search .lv-facet-tools__filters:not(:has(.lv-facet-trigger)) {
   display: none;
 }
 
-body.lv-purevea .lv-facet-toolbar .lv-facet-tools--search .lv-facet-tools__views {
-  display: flex;
-  justify-content: space-between;
-  margin-inline-start: 0;
-  padding-block-start: 8px;
-  border-block-start: 1px solid var(--lv-store-line);
-  min-block-size: 36px;
-}
-
-body.lv-purevea .lv-facet-toolbar .lv-facet-tools--search .lv-facet-count {
-  min-inline-size: 0;
-  flex: 1 1 auto;
-  grid-template-columns: minmax(0, 1fr);
-}
-
 body.lv-purevea .lv-facet-tools--search .lv-facet-count__value {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   min-inline-size: 0;
   text-transform: none;
@@ -289,18 +258,22 @@ body.lv-purevea .lv-facet-tools--search .lv-facet-count__value {
 
 .lv-search-results-query {
   min-inline-size: 0;
+  max-inline-size: 22ch;
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--lv-store-ink);
-  font: 650 clamp(20px, 2vw, 28px)/1.25 var(--lv-store-display);
-  letter-spacing: -.035em;
+  font-weight: 600;
 }
 
 .lv-search-results-total {
   flex: none;
-  color: var(--lv-store-muted);
-  font: 500 .875rem/1.35 var(--lv-store-font);
-  letter-spacing: 0;
+}
+
+@media (max-width: 749px) {
+  body.lv-purevea .lv-facet-tools--search .lv-facet-count {
+    min-inline-size: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .lv-page-search-field .lv-search-refinements:not([hidden]) {

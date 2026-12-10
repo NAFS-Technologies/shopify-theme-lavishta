@@ -652,6 +652,8 @@ for (const [index, pathname] of facetPaths.entries()) {
   const sectionId = 'qa-facet-results';
   const section = await normalizeSection(sectionId, data, fixture);
   const block = section.blocks.find((item) => item.type === 'filters');
+  const toolbarStyles = await renderFixture('lv-catalog-toolbar-styles', fixture);
+  const resultClass = isSearch ? 'lv-page-search-results' : 'lv-page-catalog-results--collection';
   function hrefFor(selected) {
     const url = new URL(baseURL);
     for (const value of selected) url.searchParams.append(facetParam, value);
@@ -682,7 +684,7 @@ for (const [index, pathname] of facetPaths.entries()) {
     const grid = await renderFixture('product-grid', {
       ...context, children, products: shown, paginate: { current_page: 1, pages: 1 }, enable_infinite_scroll: false,
     });
-    const markup = `<section id="shopify-section-${sectionId}" class="shopify-section"><results-list class="section product-grid-container" section-id="${sectionId}" infinite-scroll="false"><div class="collection-wrapper lv-page-catalog-results grid gap-style">${tools}${grid}</div></results-list></section>`;
+    const markup = `<section id="shopify-section-${sectionId}" class="shopify-section">${toolbarStyles}<results-list class="section product-grid-container" section-id="${sectionId}" infinite-scroll="false"><div class="collection-wrapper lv-page-catalog-results ${resultClass} grid gap-style">${tools}${grid}</div></results-list></section>`;
     await fs.writeFile(path.join(output, 'fixtures', path.basename(pathname, '.html') + '-' + mask + '.html'), markup);
     if (!mask) {
       const heading = isSearch
