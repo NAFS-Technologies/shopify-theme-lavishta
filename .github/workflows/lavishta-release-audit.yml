@@ -25,7 +25,7 @@ jobs:
           TARGET: ${{ matrix.target }}
           DEVICE: ${{ matrix.device }}
           LIVE_URL: https://shop.lavishta.com/
-          PREVIEW_URL: https://3gu0ew-f9.myshopify.com/?preview_theme_id=191563563181
+          PREVIEW_URL: https://shop.lavishta.com/?preview_theme_id=191563563181
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable)"
           mkdir -p qa-reports

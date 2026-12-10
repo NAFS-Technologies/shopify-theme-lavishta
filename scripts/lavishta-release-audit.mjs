@@ -16,6 +16,17 @@ try{
  const res=await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
  if(!res?.ok()) throw new Error('Storefront HTTP '+res?.status());
  await page.locator('main').waitFor({state:'visible',timeout:15000});
+ findings.accountComponents=await page.locator('shopify-account').count();
+ if(target==='preview'){
+   for (const sel of ['.lv-categories__grid img','.lv-home-guides img','.lv-card__image[src*="lv-shelf-"]']) {
+     const nodes=page.locator(sel);
+     if(await nodes.count()) {
+       await nodes.first().scrollIntoViewIfNeeded();
+       await nodes.evaluateAll(imgs=>Promise.allSettled(imgs.map(i=>i.decode())));
+       findings[sel]=await nodes.evaluateAll(imgs=>imgs.map(i=>({loaded:Boolean(i.naturalWidth),src:i.currentSrc})));
+     }
+   }
+ }
  await page.locator('.lv-v6-brand-grid').scrollIntoViewIfNeeded();
  await page.locator('.lv-v6-brand-grid img').evaluateAll(imgs=>Promise.allSettled(imgs.map(i=>i.decode())));
  findings.geometry=await page.evaluate(()=>{
@@ -30,14 +41,16 @@ try{
  findings.axe=axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));
  if(target==='preview'){
    if(!mobile){
-     const summary=page.locator('.lv-nav-disclosure > summary').first();
-     await summary.scrollIntoViewIfNeeded();
+     await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector('.page-wrapper')?.scrollTo(0,0)});
+     await page.waitForTimeout(500);
+     const summary=page.locator('.lv-desktop-navigation .lv-nav-disclosure > summary:visible').first();
+     await summary.waitFor({state:'visible',timeout:10000});
      await summary.hover();
-     const category=page.locator('.lv-mega-department__categories > li > a').first();
+     const category=page.locator('.lv-nav-disclosure[open] .lv-mega-department__categories > li > a:visible').first();
      await category.waitFor({state:'visible',timeout:10000});
      const expected=await category.getAttribute('href');
      await category.focus();
-     findings.previewHref=await page.locator('[data-lv-category-feature] > a').first().getAttribute('href').catch(()=>null);
+     findings.previewHref=await page.locator('.lv-nav-disclosure[open] [data-lv-category-feature] > a').first().getAttribute('href').catch(()=>null);
      findings.previewMatches=expected===findings.previewHref;
    }else{
      await page.getByRole('button',{name:'Open menu',exact:true}).filter({visible:true}).click();
