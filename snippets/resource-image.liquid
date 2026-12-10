@@ -53,9 +53,6 @@
   elsif content_type == 'collections'
     assign collection = closest.collection
     assign image_resource = collection.image
-    if request.page_type == 'list-collections' or request.page_type == 'collection'
-      assign image_resource = collection.metafields.custom.lavishta_collection_artwork.value.image.value | default: image_resource
-    endif
     if image_resource == blank
       assign image_resource = collection.products.first.featured_image
     endif

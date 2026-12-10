@@ -3,7 +3,7 @@
 
   @param {string} [accelerated_checkout_buttons_layout] - { 'vertical' } Forced layout of the additional checkout buttons, instead of relying on platform's layout.
   @param {string} [section_id] - The section ID for cart discount component.
-  @param {boolean} [is_drawer] - Use the drawer's promotion field, subtotal, and cart link.
+  @param {boolean} [is_drawer] - Use the drawer's inline promotion field and subtotal.
 {%- enddoc -%}
 
 {% render 'text-component-shimmer-styles' %}
@@ -219,46 +219,42 @@
           </div>
         {% endcapture %}
 
-        {% capture cart_discount_accordion_children %}
-          <details
-            {% if disclosure_expanded %}
-              open
-            {% endif %}
-          >
-            <summary class="cart-discount__summary">
-              <span class="cart-discount__label cart-primary-typography">
-                {% if is_drawer %}{{ 'content.discount_code' | t }}{% else %}{{ 'content.discount' | t }}{% endif %}
-              </span>
+        {% if is_drawer %}
+          {{ cart_discount_control }}
+        {% else %}
+          {% capture cart_discount_accordion_children %}
+            <details
+              {% if disclosure_expanded %}
+                open
+              {% endif %}
+            >
+              <summary class="cart-discount__summary">
+                <span class="cart-discount__label cart-primary-typography">{{ 'content.discount' | t }}</span>
 
-              <span class="cart-totals__icon">
-                {{- 'icon-plus.svg' | inline_asset_content -}}
-              </span>
-            </summary>
+                <span class="cart-totals__icon">
+                  {{- 'icon-plus.svg' | inline_asset_content -}}
+                </span>
+              </summary>
 
-            <div class="details-content">
-              {{ cart_discount_control }}
-            </div>
-          </details>
-        {% endcapture %}
-        {% render 'accordion-custom-component', children: cart_discount_accordion_children, class: 'cart-discount' %}
+              <div class="details-content">
+                {{ cart_discount_control }}
+              </div>
+            </details>
+          {% endcapture %}
+          {% render 'accordion-custom-component', children: cart_discount_accordion_children, class: 'cart-discount' %}
+        {% endif %}
       {% endif %}
     </div>
   {% endif %}
 
   {%- liquid
-    assign cart_currency = cart.currency.iso_code | default: localization.country.currency.iso_code
-    assign show_currency = settings.currency_code_enabled_cart_total
-    if cart_currency == 'BDT'
-      assign show_currency = settings.currency_code_enabled_cart_items
-    endif
-
-    capture total_price
-      if show_currency
-        echo cart.total_price | money_with_currency
-      else
+    if settings.currency_code_enabled_cart_total
+      assign total_price = cart.total_price | money_with_currency
+    else
+      capture total_price
         render 'lv-money', amount: cart.total_price
-      endif
-    endcapture
+      endcapture
+    endif
   -%}
 
   <div class="cart-totals__container{% if settings.show_installments %} cart-totals__container--has-installments{% endif %}">
@@ -298,9 +294,6 @@
 </div>
 
 <div class="cart__ctas">
-  {% if is_drawer %}
-    <a class="lv-text-link lv-cart-drawer__view-cart" href="{{ routes.cart_url }}">{{ 'content.view_cart' | t }}</a>
-  {% endif %}
   <button
     type="submit"
     id="checkout"

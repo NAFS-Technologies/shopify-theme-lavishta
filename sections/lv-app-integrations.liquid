@@ -1,7 +1,7 @@
 {% liquid
   assign show_section = false
   assign pilot_reviews = false
-  if request.page_type == 'product' and section.settings.pilot_reviews
+  if template.suffix == 'pdp-pilot' and section.settings.pilot_reviews
     assign pilot_reviews = true
   endif
 %}
@@ -18,5 +18,5 @@
   </section>
 {% endif %}
 {% schema %}
-{"name":"Lavishta app integration","tag":"section","disabled_on":{"groups":["header","footer"]},"settings":[{"type":"checkbox","id":"pilot_reviews","label":"Product reviews and questions","default":false},{"type":"text","id":"heading","label":"Optional heading"},{"type":"select","id":"scope","label":"Visibility","default":"always","options":[{"value":"always","label":"Show configured app blocks"},{"value":"sold_out","label":"Entire product sold out only"}]}],"blocks":[{"type":"@app"}],"presets":[{"name":"Lavishta app integration"},{"name":"Lavishta restock app"},{"name":"Lavishta reviews app","settings":{"heading":"Customer reviews"}},{"name":"Lavishta rewards app","settings":{"heading":"Rewards"}}]}
+{"name":"Lavishta app integration","tag":"section","disabled_on":{"groups":["header","footer"]},"settings":[{"type":"checkbox","id":"pilot_reviews","label":"Pilot reviews and questions","default":false},{"type":"text","id":"heading","label":"Optional heading"},{"type":"select","id":"scope","label":"Visibility","default":"always","options":[{"value":"always","label":"Show configured app blocks"},{"value":"sold_out","label":"Entire product sold out only"}]}],"blocks":[{"type":"@app"}],"presets":[{"name":"Lavishta app integration"},{"name":"Lavishta restock app"},{"name":"Lavishta reviews app","settings":{"heading":"Customer reviews"}},{"name":"Lavishta rewards app","settings":{"heading":"Rewards"}}]}
 {% endschema %}

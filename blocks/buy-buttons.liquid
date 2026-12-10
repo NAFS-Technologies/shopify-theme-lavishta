@@ -1,7 +1,3 @@
-{%- doc -%}
-  Renders the native product purchase form.
-  @param {boolean} [lv_quick_shop] - Whether the block is rendered in Quick View.
-{%- enddoc -%}
 {% render 'theme-drawer-styles' %}
 {% liquid
   assign block_settings = block.settings
@@ -36,10 +32,6 @@
       assign can_add_to_cart = false
       assign add_to_cart_text = 'products.product.unavailable' | t
     endif
-  endif
-
-  if lv_quick_shop and can_add_to_cart
-    assign add_to_cart_text = 'lavishta.shopping.add_to_bag' | t
   endif
 %}
 
@@ -238,14 +230,12 @@
             add_to_cart_text: add_to_cart_text
           %}
 
-          {% unless lv_quick_shop %}
-            {% content_for 'block',
-              type: 'accelerated-checkout',
-              id: 'accelerated-checkout',
-              can_add_to_cart: can_add_to_cart,
-              form_obj: form
-            %}
-          {% endunless %}
+          {% content_for 'block',
+            type: 'accelerated-checkout',
+            id: 'accelerated-checkout',
+            can_add_to_cart: can_add_to_cart,
+            form_obj: form
+          %}
         </div>
         {%- if block_settings.gift_card_form and product.gift_card? -%}
           </span>

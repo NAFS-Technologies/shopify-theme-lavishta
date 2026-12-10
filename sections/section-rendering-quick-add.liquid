@@ -1,5 +1,5 @@
 {% comment %}
-  The Quick Shop product section keeps the selected product image and purchase controls together.
+  The Quick Shop product section provides a consistent gallery and details across product templates.
   Its product grid supports initial renders and subsequent variant updates through the Section Rendering API.
 {% endcomment %}
 
@@ -8,10 +8,6 @@
   if product_resource == blank
     assign product_resource = closest.product
   endif
-  assign quick_variant = product_resource.selected_or_first_available_variant
-  assign quick_image = quick_variant.featured_media.preview_image | default: product_resource.featured_image
-  assign quick_image_alt = quick_image.alt | default: product_resource.title
-  assign quick_image_sizes = '(min-width: 950px) 360px, (min-width: 750px) 42vw, 110px'
 %}
 
 <product-component
@@ -21,11 +17,14 @@
     view-event-payload="{{ product_resource | standard_event_data: 'view' | escape }}"
   {% endunless %}
 >
-  <div class="product-information__media lv-quick-shop__media" data-lv-quick-shop-media{% unless quick_image %} hidden{% endunless %}>
-    {% if quick_image %}
-      {{ quick_image | image_url: width: 900 | image_tag: widths: '112, 224, 360, 540, 720, 900', sizes: quick_image_sizes, alt: quick_image_alt, loading: 'eager', decoding: 'async' }}
-    {% endif %}
-  </div>
+  {% if product_resource.media.size > 0 %}
+    <div
+      class="product-information__media"
+      data-testid="product-information-media"
+    >
+      {% content_for 'block', type: '_product-media-gallery', id: 'media-gallery', closest.product: product_resource, lv_quick_shop: true %}
+    </div>
+  {% endif %}
 
   <div
     class="product-details"
@@ -36,21 +35,19 @@
         class="group-block-content layout-panel-flex layout-panel-flex--column"
         style="--flex-direction: column; --flex-wrap: nowrap; {% render 'gap-style', value: 12 %}"
       >
-        <div class="lv-quick-shop__summary">
-          <div class="view-product-title">
-            {% render 'lv-card-badge', product: product_resource, class_name: 'lv-quick-shop__badge', sold_class: 'lv-quick-shop__badge--unavailable' %}
-            {% if product_resource.vendor != blank %}
-              <p class="lv-quick-shop__vendor">{{ product_resource.vendor | escape }}</p>
-            {% endif %}
-            <a href="{{ quick_variant.url | default: product_resource.url }}">
-              {% render 'lv-display-title', product: product_resource %}
-            </a>
-          </div>
-          {% content_for 'block', type: 'price', id: 'price', lv_quick_shop: true, closest.product: product_resource %}
-          {% content_for 'block', type: 'product-inventory', id: 'inventory', closest.product: product_resource %}
+        <div class="view-product-title">
+          {% render 'lv-card-badge', product: product_resource, class_name: 'lv-quick-shop__badge', sold_class: 'lv-quick-shop__badge--unavailable' %}
+          <a href="{{ product_resource.selected_or_first_available_variant.url }}">
+            {{- product_resource.title -}}
+          </a>
         </div>
-        {% content_for 'block', type: 'variant-picker', id: 'variant-picker', lv_quick_shop: true, closest.product: product_resource %}
-        {% content_for 'block', type: 'buy-buttons', id: 'buy-buttons', lv_quick_shop: true, closest.product: product_resource %}
+        {% content_for 'block', type: 'price', id: 'price', closest.product: product_resource, lv_quick_shop: true %}
+        {% if product_resource.description != blank %}
+          <p class="lv-quick-shop__description">{{ product_resource.description | strip_html | strip_newlines | truncate: 240 | escape }}</p>
+        {% endif %}
+        {% content_for 'block', type: 'product-inventory', id: 'inventory', closest.product: product_resource %}
+        {% content_for 'block', type: 'variant-picker', id: 'variant-picker', closest.product: product_resource %}
+        {% content_for 'block', type: 'buy-buttons', id: 'buy-buttons', closest.product: product_resource %}
       </div>
     </div>
   </div>

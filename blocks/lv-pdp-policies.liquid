@@ -3,13 +3,7 @@
   assign returns_label = 'Returns policy'
   assign cards_label = 'Shipping and returns'
   assign show_shipping_threshold = false
-  assign compact_delivery = false
-  if request.page_type == 'product'
-    if template.suffix == blank or template.suffix == 'pdp-pilot'
-      assign compact_delivery = true
-    endif
-  endif
-  if compact_delivery and settings.lv_free_shipping_enabled
+  if template.suffix == 'pdp-pilot' and settings.lv_free_shipping_enabled
     assign goal_currency = settings.lv_free_shipping_currency | upcase | strip
     assign active_currency = cart.currency.iso_code | default: localization.country.currency.iso_code
     assign threshold = settings.lv_free_shipping_threshold | times: 100 | round
@@ -25,7 +19,7 @@
 %}
 
 {% if show_shipping_threshold or shop.shipping_policy.url != blank or shop.refund_policy.url != blank %}
-  {% if compact_delivery %}
+  {% if template.suffix == 'pdp-pilot' %}
     <div class="lv-pdp-pilot__delivery" {{ block.shopify_attributes }}>
       {% if show_shipping_threshold %}
         <p>

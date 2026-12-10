@@ -1,9 +1,9 @@
 {% doc %}
-  Renders a stock or exact sale badge from Shopify product data.
+  One accurate sale badge contract for native and custom product cards.
   @param {product} product - Product.
   @param {string} class_name - Badge class.
-  @param {string} kind - Use sold_out on images or sale beside prices.
-  @param {string} [sold_class] - Sold-out appearance class.
+  @param {string} sold_class - Sold-out appearance class.
+  @param {string} [sale_class] - Sale appearance class.
 {% enddoc %}
 {% liquid
   assign exact_sale = false
@@ -11,9 +11,9 @@
     assign exact_sale = true
   endif
 %}
-{% if kind == 'sold_out' and product.available == false %}
+{% if product.available == false %}
   <span class="{{ class_name }} {{ sold_class }}">{{ 'lavishta.shopping.sold_out' | t }}</span>
-{% elsif kind == 'sale' and product.available and exact_sale %}
+{% elsif exact_sale %}
   {% assign saving = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | floor %}
-  <span class="{{ class_name }}">{% if settings.lv_card_sale_percent and saving > 0 %}−{{ saving }}%{% else %}{{ 'lavishta.shopping.sale' | t }}{% endif %}</span>
+  <span class="{{ class_name }} {{ sale_class }}">{% if settings.lv_card_sale_percent and saving > 0 %}−{{ saving }}%{% else %}{{ 'lavishta.shopping.sale' | t }}{% endif %}</span>
 {% endif %}

@@ -28,7 +28,7 @@
   if product != blank
     if product.available == false
       assign has_badges = true
-    elsif decorative_link != true and product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price
+    elsif product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price
       assign has_badges = true
     endif
     if has_badges
