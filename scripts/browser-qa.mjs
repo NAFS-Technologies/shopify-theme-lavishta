@@ -393,6 +393,9 @@ try{
    assert.ok(saving && Math.abs(saving.x + saving.width - price.x - price.width) <= 1, `${width}px: saving at the right edge of the price row`);
    assert.ok(price.y + price.height <= button.y, `${width}px: action below price`);
    assert.equal(await action.evaluate(el => getComputedStyle(el.closest('.lv-retail-card-action')).opacity), '1');
+   assert.match(await card.locator('.lv-card__title').evaluate(el => getComputedStyle(el).fontFamily), /^Epilogue/);
+   assert.match(await card.locator('.lv-card__price > span').first().evaluate(el => getComputedStyle(el).fontFamily), /^Epilogue/);
+   assert.match(await action.evaluate(el => getComputedStyle(el).fontFamily), /^"?Instrument Sans/);
   }
  });
  await interaction('Inactive homepage tabs materialize their real cards on activation',async()=>{
