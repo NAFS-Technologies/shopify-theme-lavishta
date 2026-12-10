@@ -1,0 +1,23 @@
+{% doc %}
+  Shows a collection shortcut using an assigned Shopify image or real catalog media.
+  @param {object} category - Linked collection
+  @param {string} [label] - Navigation title
+  @param {object} [image] - Theme editor image override
+  @param {object} [block] - Theme editor block
+  @param {string} [packshot] - Selected Skincare packshot
+{% enddoc %}
+{% assign image = image | default: category.products.first.featured_image | default: category.image %}
+<li {{ block.shopify_attributes }}>
+  <a class="lv-collection-overview__category" href="{{ category.url | escape }}">
+    {% if packshot != blank or image != blank %}
+      <span class="lv-collection-overview__art">
+        {% if packshot != blank %}
+          {% render 'lv-skincare-packshot', slot: packshot %}
+        {% else %}
+          {{ image | image_url: width: 240 | image_tag: widths: '80, 120, 160, 240', sizes: '(max-width: 749px) 55px, 90px', class: 'lv-collection-overview__photo', alt: '' }}
+        {% endif %}
+      </span>
+    {% endif %}
+    <span class="lv-collection-overview__label">{{ label | default: category.title | escape }}</span>
+  </a>
+</li>

@@ -1,0 +1,311 @@
+{% doc %}
+  Shared storefront collection title and category navigation.
+  @param {object} collection - Current Shopify collection
+  @param {object} section - Collection heading settings and image blocks
+{% enddoc %}
+{% liquid
+  assign heading = collection.title
+  assign about_label = 'About this collection'
+  assign brands_label = 'All brands'
+  assign menu = settings.lv_department_menu | default: settings.lv_drawer_menu | default: settings.lv_menu
+  assign brands_page = settings.lv_brands_page
+
+  for department in menu.links
+    if department.object.id == collection.id
+      assign department_links = department.links
+      break
+    endif
+  endfor
+
+  if request.locale.iso_code == 'bn'
+    assign about_label = 'এই কালেকশন সম্পর্কে'
+    assign brands_label = 'সব ব্র্যান্ড'
+  endif
+
+  if section.settings.layout == 'image_cards'
+    assign heading = section.settings.editorial_heading | default: heading
+  endif
+
+  assign curated_skincare = false
+  if collection.handle == 'skincare' and template.suffix == blank
+    assign curated_skincare = true
+    assign heading = 'Skincare'
+    if request.locale.iso_code == 'bn'
+      assign heading = 'স্কিনকেয়ার'
+    endif
+  endif
+%}
+{% capture shortcuts %}
+  {% if curated_skincare %}
+    {% assign categories = 'lavishta-cleansers:cleansers,lavishta-face-serums:serums,moisturizer:moisturizers,face-toner:toners,sunscreen:sunscreen,lavishta-eye-care:eyes' | split: ',' %}
+    {% for entry in categories %}
+      {% assign parts = entry | split: ':' %}
+      {% assign category = collections[parts.first] %}
+      {% if category == blank or category.all_products_count == 0 %}{% continue %}{% endif %}
+      {% assign label = category.title %}
+      {% for link in department_links %}
+        {% if link.object.id == category.id %}
+          {% assign label = link.title %}
+          {% break %}
+        {% endif %}
+      {% endfor %}
+      {% render 'lv-collection-shortcut', category: category, label: label, packshot: parts.last %}
+    {% endfor %}
+  {% elsif section.settings.layout == 'image_cards' %}
+    {% assign editorial_blocks = section.blocks | where: 'type', 'editorial_card' %}
+    {% for block in editorial_blocks limit: 6 %}
+      {% assign category = block.settings.collection %}
+      {% if category == blank or category.id == collection.id or category.all_products_count == 0 %}{% continue %}{% endif %}
+      {% render 'lv-collection-shortcut', category: category, image: block.settings.image, block: block %}
+    {% endfor %}
+  {% elsif department_links != blank %}
+    {% assign shown = 0 %}
+    {% assign makeup_categories = 'foundation,concealer,blush,eyeshadow,eyeliner,lipstick' | split: ',' %}
+    {% for link in department_links %}
+      {% assign category = link.object %}
+      {% if link.type != 'collection_link' or category.id == collection.id or category.all_products_count == 0 %}{% continue %}{% endif %}
+      {% if collection.handle == 'makeup' %}
+        {% unless makeup_categories contains category.handle %}{% continue %}{% endunless %}
+      {% endif %}
+      {% render 'lv-collection-shortcut', category: category, label: link.title, image: category.products.first.featured_image %}
+      {% assign shown = shown | plus: 1 %}
+      {% if shown == 6 %}{% break %}{% endif %}
+    {% endfor %}
+  {% endif %}
+{% endcapture %}
+{% assign shortcuts = shortcuts | strip %}
+{% if shortcuts == blank %}
+  {% if collection.handle == 'all' or section.settings.layout == 'image_cards' %}
+    {% capture shortcuts %}
+    {% assign photos = section.blocks | where: 'type', 'category_photo' %}
+    {% for category in section.settings.browse_collections limit: 6 %}
+      {% if category.id == collection.id or category.all_products_count == 0 %}{% continue %}{% endif %}
+      {% assign photo = nil %}
+      {% for block in photos %}
+        {% if block.settings.collection.id == category.id %}
+          {% assign photo = block %}
+          {% break %}
+        {% endif %}
+      {% endfor %}
+      {% render 'lv-collection-shortcut', category: category, image: photo.settings.image, block: photo %}
+    {% endfor %}
+    {% endcapture %}
+    {% assign shortcuts = shortcuts | strip %}
+  {% endif %}
+{% endif %}
+<header class="lv-collection-overview">
+  <div class="lv-collection-overview__heading">
+    {% if template.suffix == 'brand' and section.settings.show_collection_image and collection.image != blank %}
+      {{ collection.image | image_url: width: 112 | image_tag: widths: '48, 96, 112', sizes: '48px', alt: '', class: 'lv-collection-overview__brand' }}
+    {% endif %}
+    <h1 class="lv-collection-overview__title">{{ heading | escape }}</h1>
+    {% if template.suffix == 'brand' and brands_page != blank %}
+      <a class="lv-text-link lv-collection-overview__brands" href="{{ brands_page.url | escape }}">{{ brands_label }}</a>
+    {% endif %}
+  </div>
+  {% if shortcuts != blank %}
+    <nav class="lv-collection-overview__categories" aria-label="{{ 'lavishta.navigation.category' | t | escape }}">
+      <ul role="list">{{ shortcuts }}</ul>
+    </nav>
+  {% endif %}
+  {% if collection.description != blank %}
+    {% if section.settings.open_description %}
+      <div class="lv-collection-overview__about rte">{{ collection.description }}</div>
+    {% else %}
+      <details class="lv-collection-overview__about">
+        <summary>{{ about_label }}</summary>
+        <div class="rte">{{ collection.description }}</div>
+      </details>
+    {% endif %}
+  {% endif %}
+</header>
+{% style %}
+body:has(.lv-collection-overview) .lv-breadcrumbs,
+body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: none; }
+
+.lv-collection-overview {
+  --lv-collection-gutter: clamp(16px, 3.48vw, 50px);
+  width: min(1340px, calc(100% - 2 * var(--lv-collection-gutter)));
+  margin: 0 auto;
+  padding-block-start: 24px;
+}
+
+.lv-collection-overview__title {
+  margin: 0;
+  color: var(--lv-store-ink, #27202a);
+  font: 650 2rem / 1.15 var(--lv-store-display, system-ui);
+  letter-spacing: -.03em;
+}
+
+.lv-collection-overview__heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-block-end: 17px;
+}
+
+.lv-collection-overview__brand { width: 44px; height: 44px; object-fit: contain; }
+.lv-collection-overview__brands { margin-inline-start: auto; }
+.lv-collection-overview__categories { padding-block-end: 18px; }
+.lv-collection-overview__photo { width: var(--lv-collection-tile-height); max-width: 100%; height: var(--lv-collection-tile-height); object-fit: contain; mix-blend-mode: multiply; }
+.lv-collection-overview__category:not(:has(.lv-collection-overview__art)) {
+  min-height: 44px;
+  align-content: center;
+  padding: 6px;
+  border-radius: 8px;
+  background: #f5f3f1;
+}
+
+.lv-collection-overview__categories ul {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lv-collection-overview__category {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  color: var(--lv-store-ink, #27202a);
+  text-decoration: none;
+}
+
+.lv-collection-overview__art {
+  display: grid;
+  width: 100%;
+  --lv-collection-tile-height: 90px;
+  height: var(--lv-collection-tile-height);
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f5f3f1;
+}
+
+.lv-collection-overview__label {
+  min-height: 25px;
+  padding-inline: 3px;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.lv-collection-overview__category:hover .lv-collection-overview__label {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lv-collection-overview a:focus-visible { outline: 2px solid #653056; outline-offset: 3px; }
+
+.lv-skincare-shot {
+  position: relative;
+  display: block;
+  width: calc(var(--lv-skin-shot-size) * var(--lv-skin-shot-scale, 1));
+  aspect-ratio: var(--lv-skin-shot-ratio, 1);
+  filter: drop-shadow(2px 4px 4px rgb(43 29 46 / .16));
+}
+
+.lv-skincare-shot img {
+  position: absolute;
+  inset: var(--lv-skin-shot-y, 0) auto auto var(--lv-skin-shot-x, 0);
+  display: block;
+  width: var(--lv-skin-shot-width, 100%);
+  height: auto;
+  max-width: none;
+  clip-path: var(--lv-skin-shot-mask, inset(0 round 6px));
+}
+
+.lv-collection-overview__art .lv-skincare-shot--cleansers { --lv-skin-shot-size: 21px; }
+.lv-collection-overview__art .lv-skincare-shot--serums { --lv-skin-shot-size: 27px; }
+.lv-collection-overview__art .lv-skincare-shot--moisturizers { --lv-skin-shot-size: 69px; }
+.lv-collection-overview__art .lv-skincare-shot--toners { --lv-skin-shot-size: 22px; }
+.lv-collection-overview__art .lv-skincare-shot--sunscreen { --lv-skin-shot-size: 25px; }
+.lv-collection-overview__art .lv-skincare-shot--eyes { --lv-skin-shot-size: 19px; }
+
+.lv-collection-overview__about { margin-block: 0 12px; color: #493b46; }
+.lv-collection-overview__about summary { min-height: 44px; align-content: center; cursor: pointer; }
+.lv-collection-overview__about .rte { max-width: 70ch; }
+
+body.lv-purevea .lv-page-catalog-results--collection .lv-facet-toolbar {
+  border-block: 1px solid #eee7ed;
+  background: #fff;
+}
+
+@media (scripting: enabled) {
+  body.lv-purevea .lv-page-catalog-results--collection .lv-facet-tools__filters > .lv-facet-trigger {
+  display: inline-flex;
+  background: #f2e7ef;
+  border: 1px solid #e3d1df;
+  color: #34212e;
+  }
+}
+
+body.lv-purevea .lv-page-catalog-results--collection .lv-facet-count { color: #3e2b39; font-weight: 650; }
+
+body.lv-purevea .lv-page-catalog-results--collection #ResultsList .product-grid--grid[product-grid-view='default'] {
+  --lv-catalog-card-column-gap: 18px;
+  --lv-catalog-card-row-gap-mobile: 26px;
+}
+
+@media (max-width: 749px) {
+  .lv-collection-overview { padding-block-start: 15px; }
+  .lv-collection-overview__heading { margin-block-end: 12px; }
+  .lv-collection-overview__title { font-size: 1.625rem; }
+  .lv-collection-overview__categories { padding-block-end: 12px; }
+  .lv-collection-overview__categories ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; }
+  .lv-collection-overview__category { gap: 5px; }
+  .lv-collection-overview__art { --lv-skin-shot-scale: .67; --lv-collection-tile-height: 55px; }
+  .lv-collection-overview__label { font-size: .75rem; }
+  html.lv-js body.lv-purevea .lv-page-catalog-results--collection .lv-facet-toolbar .lv-facet-density { display: none; }
+  body.lv-purevea .lv-page-catalog-results--collection .lv-facet-toolbar .lv-facet-tools { gap: 6px 10px; }
+  body.lv-purevea .lv-page-catalog-results--collection .lv-facet-toolbar .lv-facet-tools__filters { margin-inline-end: auto; }
+  body.lv-purevea .lv-page-catalog-results--collection #ResultsList .product-grid--grid[product-grid-view='default'] { --lv-catalog-card-column-gap: 12px; }
+}
+
+.lv-skincare-shot--cleansers {
+  --lv-skin-shot-ratio: 0.2859;
+  --lv-skin-shot-width: 380.23%;
+  --lv-skin-shot-x: -246.01%;
+  --lv-skin-shot-y: -4.89%;
+  --lv-skin-shot-mask: polygon(65.3% 7.8%, 69% 6.4%, 76.1% 4.6%, 81.1% 4.7%, 82.3% 6.2%, 82.3% 19.7%, 84.5% 21%, 84.6% 27.2%, 88.4% 28.6%, 90.5% 31%, 90.6% 86.3%, 89.2% 90.6%, 85.5% 94.1%, 81.6% 96%, 76.5% 95.7%, 72.5% 93.5%, 69.2% 90.4%, 67.6% 86.7%, 66.7% 32.3%, 67.7% 29.3%, 72.4% 27.1%, 72.5% 22.2%, 74.9% 19.4%, 74.8% 8.9%, 68.6% 8.9%, 66% 9.8%);
+}
+.lv-skincare-shot--serums {
+  --lv-skin-shot-ratio: 0.4135;
+  --lv-skin-shot-width: 363.64%;
+  --lv-skin-shot-x: -37.45%;
+  --lv-skin-shot-y: -35.34%;
+  --lv-skin-shot-mask: polygon(18.1% 41.2%, 20% 38.7%, 20.5% 32%, 20.5% 27.7%, 21.6% 25.4%, 23.5% 24.5%, 26.2% 24.7%, 28.5% 26%, 29.3% 28.9%, 29.3% 39.8%, 32% 41.6%, 33.9% 42.5%, 34% 54.5%, 36.7% 56.9%, 36.8% 87.5%, 34.6% 89.1%, 12.5% 89.1%, 10.7% 87.4%, 11% 58.5%, 13.7% 55.2%, 14.3% 42.2%);
+}
+.lv-skincare-shot--moisturizers {
+  --lv-skin-shot-ratio: 1.5373;
+  --lv-skin-shot-width: 156.74%;
+  --lv-skin-shot-x: -28.84%;
+  --lv-skin-shot-y: -77.83%;
+  --lv-skin-shot-mask: polygon(20.5% 35%, 24.5% 33.1%, 73% 32.7%, 80.2% 33.6%, 81.1% 35.5%, 80% 38.5%, 79.6% 42.4%, 81.8% 44.4%, 81.7% 68.1%, 79.7% 71.3%, 75.4% 73%, 25% 72.8%, 20.4% 70.1%, 18.9% 67.4%, 18.9% 46.1%, 20.2% 42.8%, 20.1% 36.7%);
+}
+.lv-skincare-shot--toners {
+  --lv-skin-shot-ratio: 0.2893;
+  --lv-skin-shot-width: 460.83%;
+  --lv-skin-shot-x: -180.65%;
+  --lv-skin-shot-y: -16.53%;
+  --lv-skin-shot-mask: polygon(40% 13.7%, 57.8% 12.8%, 59.4% 13.6%, 59.4% 26.7%, 60.3% 28.1%, 60.5% 85.7%, 58.8% 87.1%, 40.8% 86.5%, 39.7% 84.6%, 39.5% 29%, 40.3% 27.1%);
+}
+.lv-skincare-shot--sunscreen {
+  --lv-skin-shot-ratio: 0.3537;
+  --lv-skin-shot-width: 384.62%;
+  --lv-skin-shot-x: -144.23%;
+  --lv-skin-shot-y: -19.18%;
+  --lv-skin-shot-mask: polygon(38.2% 15%, 63% 15%, 62.8% 23.3%, 58.8% 72.9%, 58.6% 85.6%, 56.4% 86.8%, 43.1% 86.8%, 41.8% 85.5%, 41.8% 74.4%, 40.6% 71.4%, 38.1% 23.1%);
+}
+.lv-skincare-shot--eyes {
+  --lv-skin-shot-ratio: 0.2702;
+  --lv-skin-shot-width: 440.53%;
+  --lv-skin-shot-x: -288.99%;
+  --lv-skin-shot-y: -12.98%;
+  --lv-skin-shot-mask: polygon(67% 12.3%, 69% 11.1%, 85.9% 11.1%, 87.3% 12.2%, 87.1% 16.1%, 84.4% 31.2%, 82.5% 54.3%, 81.2% 69.6%, 80.5% 73.6%, 80.6% 91.1%, 78.6% 93%, 71.9% 93.4%, 70.4% 91.3%, 70.1% 74.7%, 69% 71.6%, 68.9% 52.3%, 68.5% 34.8%, 66.6% 15.6%);
+}
+{% endstyle %}

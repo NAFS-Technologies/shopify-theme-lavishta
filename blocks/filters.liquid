@@ -106,9 +106,9 @@
     assign drawer_label = 'Filter'
     assign apply_label = 'Apply Now'
   endif
-  assign skincare_facets = false
-  if request.page_type == 'collection' and collection.handle == 'skincare' and template.suffix == blank
-    assign skincare_facets = true
+  assign collection_facets = false
+  if request.page_type == 'collection'
+    assign collection_facets = true
     if request.locale.iso_code == 'en'
       assign drawer_label = 'Filter & sort'
       assign apply_label = 'Show results'
@@ -172,7 +172,7 @@
                 aria-haspopup="dialog"
               >
                 <span class="svg-wrapper" aria-hidden="true">{{ 'icon-filter.svg' | inline_asset_content }}</span>
-                <span>{% if skincare_facets %}{{ drawer_label | escape }}{% else %}{{ 'content.filters' | t }}{% endif %}</span>
+                <span>{% if collection_facets %}{{ drawer_label | escape }}{% else %}{{ 'content.filters' | t }}{% endif %}</span>
                 {% if total_active_values > 0 %}
                   <span class="lv-facet-badge" aria-hidden="true">{{ total_active_values }}</span>
                   <span class="visually-hidden">{{ 'accessibility.filter_count' | t: count: total_active_values }}</span>
@@ -302,7 +302,7 @@
           <div class="facets-drawer__filters">
             {% if block_settings.enable_sorting %}
               <div class="lv-filter-drawer__sort">
-                {% render 'sorting', results: results, sort_by: sort_by, suffix: 'overflow', section_id: section.id, collapse_drawer: skincare_facets %}
+                {% render 'sorting', results: results, sort_by: sort_by, suffix: 'overflow', section_id: section.id, collapse_drawer: collection_facets %}
               </div>
             {% endif %}
 
