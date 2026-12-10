@@ -246,8 +246,18 @@
   {% endif %}
 
   {%- liquid
+    assign cart_currency = cart.currency.iso_code | default: localization.country.currency.iso_code
+    assign show_currency = settings.currency_code_enabled_cart_total
+    if cart_currency == 'BDT'
+      assign show_currency = settings.currency_code_enabled_cart_items
+    endif
+
     capture total_price
-      render 'lv-money', amount: cart.total_price, show_currency: settings.currency_code_enabled_cart_total
+      if show_currency
+        echo cart.total_price | money_with_currency
+      else
+        render 'lv-money', amount: cart.total_price
+      endif
     endcapture
   -%}
 
