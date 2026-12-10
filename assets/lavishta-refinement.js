@@ -76,7 +76,7 @@ function observeStorefrontReveals() {
       target.addEventListener('animationcancel', complete, { signal: controller.signal });
       target.addEventListener('focusin', () => clear(target), { signal: controller.signal, once: true });
       active.set(target, controller);
-      target.style.setProperty('--lv-store-reveal-delay', `${Math.min(order, 2) * 24}ms`);
+      target.style.setProperty('--lv-store-reveal-delay', String(Math.min(order,2)));
       target.setAttribute('data-lv-entering', '');
     }
   }

@@ -646,7 +646,7 @@ body.lv-purevea .lv-pdp-share__link svg {
       interpolate-size: allow-keywords;
       block-size: 0;
       overflow: clip;
-      transition: block-size 220ms var(--lv-store-ease, ease), content-visibility 220ms allow-discrete;
+      transition: block-size var(--lv-store-detail-duration, 220ms) var(--lv-store-ease, ease), content-visibility var(--lv-store-detail-duration, 220ms) allow-discrete;
     }
 
     body.lv-purevea :is(.lv-pdp-details__rows, .lv-pdp-compact-details .lv-beauty-details__accordions) > .lv-detail[open]::details-content {

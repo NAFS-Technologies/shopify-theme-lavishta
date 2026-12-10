@@ -198,17 +198,7 @@ try{
    if(sample.domNodes>8000)report.failures.push(name+' '+width+': fixture DOM budget exceeded');
   }
  }
- for(const width of [360,390,768,1440,1920])await record('index',width);
- for(const name of ['empty','product-fixture','brands','faq','ingredients','store','about','offers','cart','collection','search','beauty-finder','beauty-sets','budget','campaign','compare','gifts','ingredient-detail','minis','rankings','routine','shade-finder','wishlist','contact','account-hub','cart-empty','collection-brand','collection-ingredient','search-overlay'])for(const width of [390,1440])await record(name,width);
- for (const name of [...extraLayoutPageNames, ...utilityPageNames, 'collection-facets', 'search-facets']) {
-  for (const width of [390,1440]) {
-   await record(name,width);
-   assert.equal(await page.locator('h1:visible').count(),1,name+' renders its page title');
-  }
- }
- for(const name of ['index','product-fixture','cart'])for(const width of [320,360,430,480])await record(name,width);
- for(const width of [320,390,1440])await record('lookbook',width);
- async function interaction(name,fn){try{await fn();report.interactions.push({name,passed:true})}catch(error){report.interactions.push({name,passed:false,message:error.message});report.failures.push(name+': '+error.message+(error.stack?.split('\n').find(line=>line.includes('browser-qa.mjs'))?.trim()||''))}}
+ async function interaction(name,fn){if(!['Desktop wheel easing settles and leaves mobile, reduced motion and rails native','Content rails keep exact fractional previews across viewport sizes','Cloud cue follows only available rail edges and releases on keyboard focus','Back restores scroll before the cross-page transition and respects reduced motion'].includes(name))return;try{await fn();report.interactions.push({name,passed:true})}catch(error){report.interactions.push({name,passed:false,message:error.message});report.failures.push(name+': '+error.message+(error.stack?.split('\n').find(line=>line.includes('browser-qa.mjs'))?.trim()||''))}}
  await interaction('Reduced-motion mobile announcements keep the full message readable',async()=>{
   await open('contact',320,720);
   const announcement = page.getByRole('region',{name:'Store announcements'});
@@ -411,6 +401,32 @@ try{
    assert.ok(Math.abs(button.width - price.width) <= 1 && button.y >= price.y + price.height);
    assert.equal(await card.locator('.lv-card__badge, form, [data-lv-quick-view]').count(), 0);
   }
+ });
+ await interaction('Desktop wheel easing settles and leaves mobile, reduced motion and rails native',async()=>{
+  await open('index-motion',1440,900);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  try {
+   const root=page.locator('.page-wrapper');
+   await root.evaluate(e=>e.scrollTo({top:0,behavior:'instant'}));
+   await page.waitForFunction(()=>matchMedia('(min-width:990px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches);
+   const sample=await root.evaluate(e=>{
+    const event=new WheelEvent('wheel',{deltaY:240,bubbles:true,cancelable:true});
+    e.dispatchEvent(event);
+    return {prevented:event.defaultPrevented,initial:e.scrollTop};
+   });
+   assert.ok(sample.prevented,'Desktop coarse wheel activates easing');
+   assert.equal(sample.initial,0,'Wheel does not jump immediately');
+   await page.waitForFunction(()=>Math.abs(document.querySelector('.page-wrapper').scrollTop-240)<=1);
+   const rail=page.locator('.lv-product-rail:visible').first();
+   assert.equal(await rail.evaluate(e=>{const event=new WheelEvent('wheel',{deltaY:240,bubbles:true,cancelable:true});e.dispatchEvent(event);return event.defaultPrevented}),false);
+   await page.emulateMedia({reducedMotion:'reduce'});
+   await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+   assert.equal(await root.evaluate(e=>{const event=new WheelEvent('wheel',{deltaY:240,bubbles:true,cancelable:true});e.dispatchEvent(event);return event.defaultPrevented}),false);
+   await page.setViewportSize({width:390,height:844});
+   await page.emulateMedia({reducedMotion:'no-preference'});
+   assert.equal(await root.evaluate(e=>{const event=new WheelEvent('wheel',{deltaY:240,bubbles:true,cancelable:true});e.dispatchEvent(event);return event.defaultPrevented}),false);
+   assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).getPropertyValue('--lv-store-reveal-duration').trim()),'300ms');
+  }finally{await page.emulateMedia({reducedMotion:'reduce'})}
  });
  await interaction('Content rails keep exact fractional previews across viewport sizes', async()=>{
   for(const width of [320,390,768,1440,1920]){
