@@ -61,6 +61,7 @@
         <cart-note style="display: flex;">
           {% capture cart_note_accordion_children %}
             <details
+              {% if is_drawer %}name="lv-drawer-cart-options"{% endif %}
               {% if settings.cart_note_open_by_default %}
                 open
               {% endif %}
@@ -71,7 +72,7 @@
                 </span>
 
                 <span class="cart-totals__icon">
-                  {{- 'icon-plus.svg' | inline_asset_content -}}
+                  {%- if is_drawer -%}{% render 'lv-icon', name: 'chevron' %}{%- else -%}{{- 'icon-plus.svg' | inline_asset_content -}}{%- endif -%}
                 </span>
               </summary>
 
@@ -221,6 +222,7 @@
 
         {% capture cart_discount_accordion_children %}
           <details
+            {% if is_drawer %}name="lv-drawer-cart-options"{% endif %}
             {% if disclosure_expanded %}
               open
             {% endif %}
@@ -231,7 +233,7 @@
               </span>
 
               <span class="cart-totals__icon">
-                {{- 'icon-plus.svg' | inline_asset_content -}}
+                {%- if is_drawer -%}{% render 'lv-icon', name: 'chevron' %}{%- else -%}{{- 'icon-plus.svg' | inline_asset_content -}}{%- endif -%}
               </span>
             </summary>
 
