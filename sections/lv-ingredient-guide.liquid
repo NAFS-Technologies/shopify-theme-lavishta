@@ -30,11 +30,11 @@
           if ingredient_url == blank
             assign ingredient_url = routes.search_url | append: '?type=product&q=' | append: ingredient_query
           endif
-          assign ingredient_image = block.settings.image | default: block.settings.collection.featured_image
+          assign ingredient_image = block.settings.image | default: block.settings.collection.image
         %}
         <article class="lv-ingredient lv-retail-ingredient" id="Ingredient-{{ section.id }}-{{ block.id }}" tabindex="-1" {{ block.shopify_attributes }}>
           {% if ingredient_image != blank %}
-            <div class="lv-ingredient__image{% if block.settings.image == blank and block.settings.collection.image == blank %} lv-ingredient__image--product{% endif %}">
+            <div class="lv-ingredient__image">
               {{ ingredient_image | image_url: width: 900 | image_tag: widths: '360, 540, 720, 900', sizes: '(min-width: 1440px) 430px, (min-width: 990px) 30vw, (min-width: 750px) 45vw, calc(100vw - 52px)', loading: 'lazy', alt: '' }}
             </div>
           {% endif %}
@@ -125,8 +125,6 @@ body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingre
   border-radius: 0;
   background: transparent;
 }
-
-body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-ingredient__image--product img { object-fit: contain; mix-blend-mode: multiply; }
 
 body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-retail-ingredient .lv-ingredient__content {
   display: flex;

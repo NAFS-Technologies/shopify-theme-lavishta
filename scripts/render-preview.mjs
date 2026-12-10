@@ -214,6 +214,13 @@ products[1].price_varies=true;
 products[1].compare_at_price_varies=true;
 products[0].metafields.lavishta.related_products = { value: products.slice(1, 4) };
 const collections = { all: { id: 1, title: 'QA beauty collection', url: '/preview/index.html', products, products_count: products.length } };
+for (const handle of [
+  'acne-prone-skincare', 'dark-spot-skincare', 'dry-skin-skincare', 'sensitive-skin-skincare',
+  'niacinamide-skincare', 'centella-skincare', 'ceramide-skincare', 'hyaluronic-acid-skincare',
+  'vitamin-c-skincare', 'retinol-skincare',
+]) {
+  collections[handle] = { handle, url: '/collections/' + handle };
+}
 settings.lv_sale_collection = collections.all;
 settings.lv_cart_upsell_collection = collections.all;
 settings.lv_offers_page = {url:'/preview/offers.html'};
@@ -236,7 +243,7 @@ function normalizeResources(definitions, input, context) {
     if (!def.id || !values[def.id]) continue;
     const value = values[def.id];
     switch (def.type) {
-      case 'collection': values[def.id]=context.collections.all; break;
+      case 'collection': values[def.id]=context.collections[value] ?? context.collections.all; break;
       case 'collection_list': if (context.qaNativeBlocks) values[def.id]=catalogCollections; break;
       case 'product': values[def.id]=catalog[0] || null; break;
       case 'product_list': values[def.id]=catalog.slice(0,Math.min(Array.isArray(value)?value.length:1,3)); break;
@@ -763,12 +770,6 @@ const navigationMenu = {
 const navigationContext = {
   ...searchOverlayContext,
   nativeHeader: true,
-  collections: {
-    ...searchOverlayContext.collections,
-    'acne-prone-skincare': { handle: 'acne-prone-skincare', url: '/collections/acne-prone-skincare' },
-    'dark-spot-skincare': { handle: 'dark-spot-skincare', url: '/collections/dark-spot-skincare' },
-    'niacinamide-skincare': { handle: 'niacinamide-skincare', url: '/collections/niacinamide-skincare' },
-  },
   pages: { ...searchOverlayContext.pages, ingredients: { url: '/pages/ingredients' } },
   shop: { ...searchOverlayContext.shop, vendors: [...searchOverlayContext.shop.vendors, 'Purito', 'Numbuzin', 'Round Lab'] },
   template: { name: 'index' },

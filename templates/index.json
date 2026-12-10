@@ -715,28 +715,28 @@
           "type": "link",
           "settings": {
             "title": "Acne",
-            "link": "/search?type=product&q=acne"
+            "collection": "acne-prone-skincare"
           }
         },
         "dark_spots": {
           "type": "link",
           "settings": {
             "title": "Dark spots",
-            "link": "/search?type=product&q=dark+spot"
+            "collection": "dark-spot-skincare"
           }
         },
         "dry_skin": {
           "type": "link",
           "settings": {
             "title": "Dry skin",
-            "link": "/search?type=product&q=dry+skin"
+            "collection": "dry-skin-skincare"
           }
         },
         "sensitive_skin": {
           "type": "link",
           "settings": {
             "title": "Sensitive skin",
-            "link": "/search?type=product&q=sensitive+skin"
+            "collection": "sensitive-skin-skincare"
           }
         }
       },

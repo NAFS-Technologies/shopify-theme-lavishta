@@ -20,7 +20,7 @@
           "type": "ingredient",
           "settings": {
             "name": "Niacinamide",
-            "collection": "niacinamide",
+            "collection": "niacinamide-skincare",
             "detail_page": "ingredient-niacinamide"
           }
         },
@@ -28,7 +28,7 @@
           "type": "ingredient",
           "settings": {
             "name": "Centella",
-            "collection": "centella",
+            "collection": "centella-skincare",
             "detail_page": "ingredient-centella"
           }
         },
@@ -36,7 +36,7 @@
           "type": "ingredient",
           "settings": {
             "name": "Ceramides",
-            "collection": "ceramides",
+            "collection": "ceramide-skincare",
             "detail_page": "ingredient-ceramides"
           }
         },
@@ -44,7 +44,7 @@
           "type": "ingredient",
           "settings": {
             "name": "Hyaluronic acid",
-            "collection": "hyaluronic-acid",
+            "collection": "hyaluronic-acid-skincare",
             "detail_page": "ingredient-hyaluronic-acid"
           }
         },
@@ -52,7 +52,7 @@
           "type": "ingredient",
           "settings": {
             "name": "Vitamin C",
-            "collection": "vitamin-c",
+            "collection": "vitamin-c-skincare",
             "detail_page": "ingredient-vitamin-c"
           }
         },
@@ -60,7 +60,7 @@
           "type": "ingredient",
           "settings": {
             "name": "Retinol",
-            "collection": "retinol",
+            "collection": "retinol-skincare",
             "detail_page": "ingredient-retinol"
           }
         }

@@ -1438,6 +1438,19 @@ try{
   await page.locator('[data-lv-brand-reset]').click();
   assert.ok(await page.locator('[data-lv-brand-name]:visible').count()>1);
  });
+ await interaction('Homepage concern cards and the ingredient guide link to dedicated collections',async()=>{
+  await open('index',390,844);
+  const concerns=page.getByRole('region',{name:'Shop by skin concern'});
+  assert.deepEqual(await concerns.locator('a').evaluateAll(links=>links.map(link=>link.pathname)),[
+   '/collections/acne-prone-skincare','/collections/dark-spot-skincare','/collections/dry-skin-skincare','/collections/sensitive-skin-skincare',
+  ]);
+  await open('ingredients',390,844);
+  assert.deepEqual(await page.locator('.lv-ingredient__actions .lv-merch-pill').evaluateAll(links=>links.map(link=>link.pathname)),[
+   '/collections/niacinamide-skincare','/collections/centella-skincare','/collections/ceramide-skincare',
+   '/collections/hyaluronic-acid-skincare','/collections/vitamin-c-skincare','/collections/retinol-skincare',
+  ]);
+  assert.equal(await page.locator('.lv-ingredient__image').count(),0);
+ });
  await interaction('Brand and ingredient directories provide direct keyboard navigation',async()=>{
   await open('brands',390,844);
   await page.getByRole('link',{name:'Browse all brands'}).press('Enter');
