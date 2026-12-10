@@ -1,12 +1,14 @@
-<div class="lv-routine-essentials">
-  <header class="lv-routine-essentials__intro">
-    <h1 class="lv-routine-essentials__title">{{ section.settings.heading | escape }}</h1>
-    {% if section.settings.description != blank %}
-      <p>{{ section.settings.description | escape }}</p>
+<div class="lv-container lv-section lv-page-bundle lv-routine-essentials">
+  <header class="lv-section-heading">
+    <h2 class="lv-heading">{{ section.settings.heading | escape }}</h2>
+    {% if section.settings.skincare != blank and section.settings.browse_label != blank %}
+      <a class="lv-text-link lv-routine-essentials__browse" href="{{ section.settings.skincare.url }}">
+        {{ section.settings.browse_label | escape }} {% render 'lv-icon', name: 'arrow' %}
+      </a>
     {% endif %}
   </header>
 
-  <lv-beauty-bundle data-currency="{{ cart.currency.iso_code | escape }}">
+  <lv-beauty-bundle class="lv-page-bundle-layout" data-currency="{{ cart.currency.iso_code | escape }}">
     {% assign selectable_count = 0 %}
     <ol class="lv-routine-essentials__list" role="list">
       {% for block in section.blocks %}
@@ -28,7 +30,7 @@
             </div>
           {% endif %}
           <div class="lv-routine-essentials__details">
-            <h2>{{ forloop.index }}. {{ block.settings.heading | escape }}</h2>
+            <h3>{{ forloop.index }}. {{ block.settings.heading | escape }}</h3>
             {% if block.settings.timing != blank %}
               <p class="lv-routine-essentials__timing">{{ block.settings.timing | escape }}</p>
             {% endif %}
@@ -67,13 +69,14 @@
             </select>
             <input type="number" data-lv-quantity value="1" min="1" step="1" hidden>
           {% elsif product.available %}
-            <a class="lv-routine-essentials__option" href="{{ product.url }}">{{ 'lavishta.shopping.choose_options' | t }}</a>
+            <a class="lv-button lv-button--secondary lv-routine-essentials__option" href="{{ product.url }}">{{ 'lavishta.shopping.choose_options' | t }}</a>
           {% endif %}
         </li>
       {% endfor %}
     </ol>
     {% if selectable_count > 0 %}
-      <div class="lv-routine-essentials__checkout">
+      <div class="lv-bundle-footer lv-routine-essentials__checkout">
+        <h3>{% if request.locale.iso_code == 'bn' %}আপনার পছন্দ{% else %}Your selection{% endif %}</h3>
         <div class="lv-routine-essentials__subtotal" aria-live="polite">
           <p data-lv-bundle-subtotal hidden>
             <span>{% if request.locale.iso_code == 'bn' %}সাবটোটাল{% else %}Subtotal{% endif %}</span>
@@ -85,122 +88,106 @@
       </div>
     {% endif %}
   </lv-beauty-bundle>
-
-  {% if section.settings.skincare != blank and section.settings.browse_label != blank %}
-    <a class="lv-routine-essentials__browse" href="{{ section.settings.skincare.url }}">
-      {{ section.settings.browse_label | escape }} <span aria-hidden="true">→</span>
-    </a>
-  {% endif %}
 </div>
 
 {% stylesheet %}
-  .lv-routine-essentials {
-    --routine-line: rgb(var(--color-foreground-rgb) / 0.16);
-    --routine-muted: rgb(var(--color-foreground-rgb) / 0.75);
-    width: min(850px, calc(100% - 32px));
-    margin-inline: auto;
-    padding-block: clamp(28px, 5vw, 64px);
+  body.lv-purevea .lv-routine-essentials {
+    padding-block-start: clamp(24px, 4vw, 56px);
   }
 
-  .lv-routine-essentials__intro { margin-block-end: clamp(20px, 3vw, 32px); }
-  .lv-routine-essentials .lv-routine-essentials__title {
-    margin: 0;
-    font-size: clamp(30px, 4vw, 46px);
-    line-height: 1.1;
-    letter-spacing: -0.035em;
-  }
-  .lv-routine-essentials__intro p {
-    margin: 8px 0 0;
-    color: var(--routine-muted);
-    font-size: 1rem;
-  }
+  .lv-routine-essentials .lv-section-heading { flex-wrap: wrap; }
+  body.lv-purevea .lv-routine-essentials .lv-routine-essentials__browse { color: var(--lv-store-ink); }
 
-  .lv-routine-essentials__list { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--routine-line); }
+  .lv-routine-essentials .lv-page-bundle-layout:not(:has(.lv-bundle-footer)) { grid-template-columns: minmax(0, 1fr); }
+  .lv-routine-essentials__list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 
   .lv-routine-essentials__step {
     display: grid;
-    grid-template-columns: 72px minmax(0, 1fr) auto;
+    grid-template-columns: clamp(60px, 12vw, 112px) minmax(0, 1fr) auto;
     align-items: center;
-    gap: clamp(12px, 3vw, 24px);
-    padding-block: 16px;
-    border-block-end: 1px solid var(--routine-line);
+    gap: clamp(8px, 2vw, 20px);
+    padding: clamp(8px, 1vw, 12px);
+    border: 1px solid var(--lv-store-line);
+    border-radius: var(--lv-purevea-radius);
+  }
+
+  .lv-routine-essentials__step.is-selected {
+    border-color: var(--lv-store-ink);
+    box-shadow: inset 0 0 0 1px var(--lv-store-ink);
   }
 
   .lv-routine-essentials__image {
     grid-column: 1;
     grid-row: 1;
     aspect-ratio: 1;
-    padding: 5px;
-    background: #faf7f8;
+    background: var(--lv-store-paper);
     border-radius: 8px;
+    overflow: hidden;
   }
-  .lv-routine-essentials__image img { width: 100%; height: 100%; object-fit: contain; }
+  .lv-routine-essentials__image img { display: block; width: 100%; height: 100%; object-fit: contain; }
   .lv-routine-essentials__details { grid-column: 2; grid-row: 1; }
-  .lv-routine-essentials__details h2 {
+  .lv-routine-essentials__details h3,
+  .lv-routine-essentials__checkout h3 {
     margin: 0;
-    font-size: clamp(17px, 2.2vw, 22px);
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    color: var(--lv-store-ink);
+    font: 600 var(--lv-type-h4) / 1.25 var(--lv-store-display);
+    letter-spacing: -0.025em;
   }
-  .lv-routine-essentials__timing { margin: 3px 0 8px; color: var(--routine-muted); font-size: 0.875rem; }
-  .lv-routine-essentials__product { color: inherit; font-size: 0.875rem; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
-  .lv-routine-essentials__price { margin: 3px 0 0; font-size: 0.875rem; font-weight: 650; }
-  .lv-routine-essentials__price span { color: var(--routine-muted); font-weight: 400; }
+  .lv-routine-essentials__timing { margin: 3px 0 5px; color: var(--lv-store-muted); font-size: 0.875rem; }
+  .lv-routine-essentials__product { color: var(--lv-store-ink); font-size: 0.875rem; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
+  .lv-routine-essentials__price { margin: 4px 0 0; font-size: 0.875rem; font-weight: 650; }
+  .lv-routine-essentials__price span { color: var(--lv-store-muted); font-weight: 400; }
 
   .lv-routine-essentials__pick,
   .lv-routine-essentials__option {
-    display: inline-flex;
     grid-column: 3;
     grid-row: 1;
-    align-items: center;
-    gap: 7px;
-    min-height: 44px;
-    padding-inline: 12px;
-    border: 1px solid var(--routine-line);
-    border-radius: 8px;
-    color: inherit;
-    font-size: 0.875rem;
-    cursor: pointer;
   }
-  .lv-routine-essentials lv-beauty-bundle:not(:defined) .lv-routine-essentials__pick,
-  .lv-routine-essentials lv-beauty-bundle:not(:defined) .lv-routine-essentials__checkout { display: none; }
-  .lv-routine-essentials__pick:hover,
-  .lv-routine-essentials__option:hover { border-color: currentColor; }
-  .lv-routine-essentials__pick:has(:checked) {
-    border-color: var(--lv-accent, #d90063);
-    background: #fff3f7;
-  }
-  .lv-routine-essentials__pick:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
-  .lv-routine-essentials__pick input { width: 16px; height: 16px; margin: 0; accent-color: var(--lv-accent, #d90063); cursor: pointer; }
-  .lv-routine-essentials__checkout {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 8px 20px;
-    padding-block: 18px 4px;
-  }
-  .lv-routine-essentials__checkout button { min-block-size: 44px; }
-  .lv-routine-essentials__checkout .lv-commerce-error { grid-column: 1 / -1; }
-  .lv-routine-essentials__subtotal p { margin: 0; }
-  .lv-routine-essentials__subtotal strong { display: block; }
-  .lv-routine-essentials__browse {
+  .lv-routine-essentials__pick {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     min-height: 44px;
-    margin-block-start: 10px;
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    padding-inline: clamp(7px, 1.2vw, 14px);
+    border: 1px solid var(--lv-store-control-line);
+    border-radius: var(--lv-purevea-pill);
+    color: var(--lv-store-ink);
+    font: 600 0.875rem / 1.3 var(--lv-store-font);
+    cursor: pointer;
+  }
+  .lv-routine-essentials lv-beauty-bundle:not(:defined) .lv-routine-essentials__pick { display: none; }
+  .lv-routine-essentials__pick:is(:hover, :has(:checked)) {
+    border-color: var(--lv-store-ink);
+    background: var(--lv-store-paper);
+  }
+  .lv-routine-essentials__pick:has(:focus-visible) { outline: 2px solid var(--lv-store-ink); outline-offset: 3px; }
+  .lv-routine-essentials__pick input {
+    --checkbox-size: 17px;
+    --checkbox-border: 1px solid var(--lv-store-control-line);
+    --checkbox-border-radius: 4px;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--lv-store-ink);
+    cursor: pointer;
   }
 
-  @media (min-width: 750px) {
-    .lv-routine-essentials__step { grid-template-columns: 112px minmax(0, 1fr) auto; }
+  body.lv-purevea .lv-routine-essentials .lv-routine-essentials__checkout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin: 0;
+    border: 1px solid var(--lv-store-line);
+    background: var(--lv-purevea-wash);
   }
+  body.lv-purevea .lv-routine-essentials lv-beauty-bundle:not(:defined) .lv-routine-essentials__checkout { display: none; }
+  .lv-routine-essentials__subtotal:has([hidden]) { display: none; }
+  .lv-routine-essentials__subtotal p:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin: 0; }
+  .lv-routine-essentials__checkout .lv-commerce-error { margin: 0; }
 
-  @media (max-width: 409px) {
-    .lv-routine-essentials__step { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; }
-    .lv-routine-essentials__pick, .lv-routine-essentials__option { padding-inline: 7px; }
+  @media (max-width: 749px) {
+    .lv-routine-essentials .lv-section-heading { gap: 0 12px; }
+    .lv-routine-essentials__option { grid-column: 2 / -1; grid-row: 2; justify-self: start; }
   }
 {% endstylesheet %}
 
@@ -210,8 +197,7 @@
   "tag": "section",
   "max_blocks": 3,
   "settings": [
-    { "type": "text", "id": "heading", "label": "Heading", "default": "Build your routine" },
-    { "type": "text", "id": "description", "label": "Introduction", "default": "Select the skincare essentials you need and add them to your bag together." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Skincare essentials" },
     { "type": "collection", "id": "skincare", "label": "Skincare collection" },
     { "type": "text", "id": "browse_label", "label": "Collection link text", "default": "Shop all skincare" }
   ],
