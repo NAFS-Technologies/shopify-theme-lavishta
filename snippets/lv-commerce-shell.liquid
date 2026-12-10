@@ -9,7 +9,7 @@
   data-copy-load-preview="{{ 'lavishta.shopping.load_preview' | t | escape }}"
   data-copy-failed-preview="{{ 'lavishta.shopping.failed_preview' | t | escape }}"
   data-copy-open-product="{{ 'lavishta.shopping.open_product' | t | escape }}"
-  data-copy-added="{{ 'lavishta.shopping.added' | t | escape }}"
+  data-copy-added="{{ 'products.product.added_to_cart' | t | escape }}"
   data-copy-adding="{{ 'lavishta.shopping.adding' | t | escape }}"
   data-copy-loading-products="{{ 'lavishta.shopping.loading_products' | t | escape }}"
   data-copy-adding-picks="{{ 'lavishta.shopping.adding_picks' | t | escape }}"
@@ -78,4 +78,25 @@
     <div data-lv-quick-body></div>
   </dialog>
 {% endif %}
-<div class="lv-commerce-notice" data-lv-notice role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="lv-commerce-notice" data-lv-notice>
+  <span role="status" aria-live="polite" aria-atomic="true"></span>
+  <a href="{{ routes.cart_url }}" data-lv-notice-cart hidden>{{ 'content.view_cart' | t }}</a>
+</div>
+
+{% stylesheet %}
+  .lv-commerce-notice[data-visible="true"] [data-lv-notice-cart]:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-inline-start: 0.75rem;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    pointer-events: auto;
+    white-space: nowrap;
+  }
+
+  .lv-commerce-notice:has([data-lv-notice-cart]:not([hidden])) {
+    padding-block: 0.125rem;
+  }
+{% endstylesheet %}

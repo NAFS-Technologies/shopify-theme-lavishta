@@ -24,14 +24,31 @@ let quickController;
 let quickRevision = 0;
 const enabled = (kind) => config[kind] !== 'false';
 
-function announce(message) {
+function announce(message, { cart = false } = {}) {
   const notice = document.querySelector('[data-lv-notice]');
   if (!notice) return;
+  const status = notice.querySelector('[role="status"]') || notice;
+  const viewCart = notice.querySelector('[data-lv-notice-cart]');
   clearTimeout(noticeTimer);
-  notice.textContent = message;
+  status.textContent = message;
+  if (viewCart) viewCart.hidden = !cart;
   notice.dataset.visible = 'true';
-  noticeTimer = setTimeout(() => { delete notice.dataset.visible; }, 6000);
+
+  const hideAfterDelay = () => {
+    noticeTimer = setTimeout(() => {
+      if (!notice.matches(':hover, :focus-within')) delete notice.dataset.visible;
+      else hideAfterDelay();
+    }, 6000);
+  };
+  hideAfterDelay();
 }
+
+document.addEventListener('lv:cart-notice', ({ detail }) => {
+  const message = detail.unconfirmed
+    ? copy('Check your cart before trying again.', 'আবার চেষ্টা করার আগে কার্ট দেখুন।')
+    : detail.message || config.copyAdded || 'Added to cart.';
+  announce(message, { cart: detail.cart });
+});
 
 function refreshControls(scope = document) {
   for (const [kind, attribute] of [['wishlist', 'data-lv-save'], ['compare', 'data-lv-compare']]) {
@@ -506,6 +523,11 @@ function closeCommerceDialogs() {
 
 /** One mutation only. A failed response is never retried automatically. */
 async function addItems(items, source) {
+  const confirm = () => {
+    closeCommerceDialogs();
+    announce(config.copyAdded || 'Added to cart.', { cart: true });
+  };
+
   if (window.Shopify?.actions?.updateCart) {
     const result = await window.Shopify.actions.updateCart({
       lines: items.map((item) => ({
@@ -515,6 +537,7 @@ async function addItems(items, source) {
       })),
     }, { event: { context: 'product', detail: { source: 'lavishta-commerce' } } });
     if (result.userErrors?.length) throw new Error(result.userErrors.map((error) => error.message).join(' '));
+    confirm();
   } else {
     // Use the same standard events and section response contract as Horizon's product form.
     const { CartLinesUpdateEvent, CartErrorEvent } = await import('@shopify/events');
@@ -524,39 +547,30 @@ async function addItems(items, source) {
     source.dispatchEvent(new CartLinesUpdateEvent({
       action: 'add', context: 'product', lines: items.map((item) => ({ merchandiseId: String(item.id), quantity: item.quantity })), promise: deferred.promise,
     }));
-    let mutationSucceeded = false;
+    let result;
     try {
       const response = await fetch(config.add || `${root}cart/add.js`, {
         method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ items, sections: sectionIds, sections_url: location.pathname }),
       });
-      const result = await response.json();
+      result = await response.json();
       if (!response.ok || result.status) throw new Error(result.description || result.message || copy("This item could not be added to your bag.","পণ্যটি ব্যাগে যোগ করা যায়নি।"));
-      mutationSucceeded = true;
-      const cartResponse = await fetch(`${root}cart.js`, { credentials: 'same-origin', cache: 'no-store' });
-      if (!cartResponse.ok) throw new Error(copy("Your bag needs to refresh.","ব্যাগটি রিফ্রেশ করতে হবে।"));
-      const cart = await cartResponse.json();
-      deferred.resolve({ cart: CartLinesUpdateEvent.createCartFromAjaxResponse(cart), detail: { items: cart.items, sections: result.sections, source: 'lavishta-commerce', didError: false } });
     } catch (error) {
       deferred.reject(error);
-      if (mutationSucceeded) {
-        // An add succeeded but the subsequent refresh failed. Navigate; never offer a duplicate retry.
-        location.assign(config.cart || `${root}cart`);
-        return;
-      }
       source.dispatchEvent(new CartErrorEvent({ error: error.message || copy("Could not update your bag.","ব্যাগ আপডেট করা যায়নি।"), code: 'INVALID' }));
       throw error;
     }
+
+    confirm();
+    const cart = await fetch(`${root}cart.js`, { credentials: 'same-origin', cache: 'no-store' })
+      .then((response) => response.ok ? response.json() : null)
+      .catch(() => null);
+
+    deferred.resolve({
+      cart: cart ? CartLinesUpdateEvent.createCartFromAjaxResponse(cart) : null,
+      detail: { items: cart?.items, sections: result.sections, source: 'lavishta-commerce', didError: false, cartFeedbackShown: true },
+    });
   }
-  closeCommerceDialogs();
-  announce((config.copyAdded || 'Added to your bag.'));
-  // Cart presentation errors do not turn a successful add into a failed add.
-  try {
-    if (location.pathname === new URL(config.cart || `${root}cart`,location.origin).pathname) return;
-    if (window.Shopify?.actions?.openCart) await window.Shopify.actions.openCart();
-    else if (document.querySelector('theme-drawer#cart-drawer')?.open) document.querySelector('theme-drawer#cart-drawer').open();
-    else location.assign(config.cart || `${root}cart`);
-  } catch { location.assign(config.cart || `${root}cart`); }
 }
 
 // Restore only eligible, server-confirmed removals. No timer or automatic

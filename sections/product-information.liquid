@@ -135,6 +135,7 @@
         type="button"
         class="sticky-add-to-cart__button add-to-cart-button button"
         ref="addToCartButton"
+        data-lv-cart-adding="{{ 'products.product.adding_to_cart' | t | escape }}"
         on:click="/handleAddToCartClick"
         {% if current_variant.available %}
           aria-label="{{ 'products.product.add_to_cart' | t | escape }}"

@@ -9,7 +9,7 @@ let caseNumber = 0;
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
 async function mount(markup = '', options = {}) {
-  const dom = new JSDOM(`<!doctype html><html><body><div data-lv-commerce-config data-root="/bn/" data-cart="/bn/cart" data-add="/bn/cart/add.js" data-wishlist="true" data-compare="true" data-recent="true"></div><main id="MainContent">${markup}</main><div data-lv-notice></div></body></html>`, { url: 'https://lavishta.test/bn/' });
+  const dom = new JSDOM(`<!doctype html><html><body><div data-lv-commerce-config data-root="/bn/" data-cart="/bn/cart" data-add="/bn/cart/add.js" data-wishlist="true" data-compare="true" data-recent="true"></div><main id="MainContent">${markup}</main><div data-lv-notice><span role="status"></span><a data-lv-notice-cart href="/bn/cart" hidden>View cart</a></div></body></html>`, { url: 'https://lavishta.test/bn/' });
   const originals = new Map();
   const install = (key, value) => {
     originals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
@@ -59,7 +59,7 @@ async function mount(markup = '', options = {}) {
 
 const productForm = '<form data-lv-product-form><input name="id" value="42"><input name="quantity" value="2"><button type="submit">Add to bag</button><p data-lv-form-error hidden></p></form>';
 
-test('a double submit produces exactly one native cart addition and one drawer open', async () => {
+test('a double submit produces exactly one native cart addition and offers the cart without forcing it open', async () => {
   const calls = [];
   let resolveAdd;
   let opens = 0;
@@ -77,7 +77,8 @@ test('a double submit produces exactly one native cart addition and one drawer o
     assert.equal(form.querySelector('button').disabled, true);
     resolveAdd({ cart: {} });
     await tick();
-    assert.equal(opens, 1);
+    assert.equal(opens, 0);
+    assert.equal(page.document.querySelector('[data-lv-notice-cart]').hidden, false);
     assert.equal(form.hasAttribute('aria-busy'), false);
     assert.equal(form.querySelector('button').disabled, false);
   } finally { await page.dispose(); }
@@ -355,7 +356,8 @@ test('quick view fetches fresh localized product data, updates variant quantity 
     await tick();
     assert.deepEqual(adds[0].lines, [{ merchandiseId: '43', quantity: 2 }]);
     assert.equal(adds.length, 1);
-    assert.equal(opens, 1);
+    assert.equal(opens, 0);
+    assert.equal(page.document.querySelector('[data-lv-notice-cart]').hidden, false);
     assert.equal(dialog.open, false);
     assert.equal(globalThis.__lvLocks.has(dialog), false);
     opener.click();
