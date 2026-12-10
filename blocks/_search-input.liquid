@@ -55,6 +55,7 @@
       href="{{ routes.search_url }}?type=product&q="
       class="search__reset-button"
       aria-label="{{ 'accessibility.reset_search' | t }}"
+      on:click="/clearSearch"
     >
       <span class="svg-wrapper search__reset-button-icon">
         {{ 'icon-close.svg' | inline_asset_content }}

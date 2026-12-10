@@ -23,6 +23,9 @@
           <span class="lv-facet-toggle-icon" aria-hidden="true"></span>
         {%- else -%}
           <span class="visually-hidden">{{ sort_label | escape }}</span>
+          {%- if request.page_type == 'search' -%}
+            <span class="lv-facet-sort__compact" aria-hidden="true">{{ 'actions.sort' | t }}</span>
+          {%- endif -%}
           <span class="lv-facet-sort__value">{{ selected_sort.name | escape }}</span>
           <span class="svg-wrapper icon-caret" aria-hidden="true">{{ 'icon-caret.svg' | inline_asset_content }}</span>
         {%- endif -%}
