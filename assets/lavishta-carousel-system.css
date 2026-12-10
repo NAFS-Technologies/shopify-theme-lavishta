@@ -190,3 +190,11 @@ body.lv-purevea [data-lv-cloud]:focus-within { mask-image: none; }
 @media (forced-colors: active) {
   body.lv-purevea [data-lv-cloud] { mask-image: none; }
 }
+
+/* Four curated products fill the K-beauty shelf on desktop. A fractional
+   preview is useful only when a fifth product actually exists. */
+@media (min-width: 990px) {
+  body.lv-purevea main[data-template='index'] #shop-k-beauty .lv-product-rail:has(> .lv-merch-item:nth-child(4):last-child) {
+    grid-auto-columns: calc((100% - 3 * var(--lv-carousel-gap)) / 4) !important;
+  }
+}

@@ -451,6 +451,16 @@ try{
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
  });
+ await interaction('Four curated K-beauty products align to both desktop gutters without an empty peek',async()=>{
+  for(const width of [1440,1920]){
+   await open('index',width);
+   const rail=page.locator('#shop-k-beauty .lv-product-rail');
+   assert.equal(await rail.locator(':scope > .lv-merch-item').count(),4);
+   const metrics=await rail.evaluate(e=>({client:e.clientWidth,scroll:e.scrollWidth,first:e.firstElementChild.getBoundingClientRect().left,last:e.lastElementChild.getBoundingClientRect().right,rail:e.getBoundingClientRect()}));
+   assert.ok(metrics.scroll<=metrics.client+1,'Four cards do not create horizontal overflow');
+   assert.ok(Math.abs(metrics.first-metrics.rail.left)<=1.5 && Math.abs(metrics.last-metrics.rail.right)<=1.5,'Four cards fill the shelf');
+  }
+ });
  await interaction('Cloud cue follows only available rail edges and releases on keyboard focus',async()=>{
   for(const width of [390,1440]){
    await open('index',width);
