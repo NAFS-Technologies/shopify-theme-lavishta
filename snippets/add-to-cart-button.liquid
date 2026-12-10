@@ -12,6 +12,8 @@
 
 {%- liquid
   assign default_add_to_cart_text = 'actions.add_to_cart' | t
+  assign product_add_to_cart_text = 'products.product.add_to_cart' | t
+  assign button_text = add_to_cart_text | default: default_add_to_cart_text
   assign product_variant_media = product.selected_or_first_available_variant.featured_media.preview_image | image_url: width: 100
   if product.selected_or_first_available_variant.featured_media.preview_image == blank
     assign product_variant_media = product.featured_media.preview_image | image_url: width: 100
@@ -47,7 +49,14 @@
         {{- 'icon-add-to-cart.svg' | inline_asset_content -}}
       </span>
     {% endif %}
-    <span class="lv-cart-button-copy">{{- add_to_cart_text | default: default_add_to_cart_text -}}</span>
+    <span class="lv-cart-button-copy">
+      {%- if request.page_type == 'product' and can_add_to_cart and button_text == product_add_to_cart_text -%}
+        <span class="lv-cart-label--desktop">{{- button_text -}}</span>
+        <span class="lv-cart-label--mobile">{{- 'lavishta.shopping.add_to_bag' | t -}}</span>
+      {%- else -%}
+        {{- button_text -}}
+      {%- endif -%}
+    </span>
     {% comment %} checkmark burst markup {% endcomment %}
     <span class="add-to-cart__added">
       <span class="svg-wrapper add-to-cart__added-icon">

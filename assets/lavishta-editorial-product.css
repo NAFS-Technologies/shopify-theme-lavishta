@@ -31,20 +31,17 @@ body.lv-purevea main[data-template^='product'] .lv-breadcrumbs li + li::before {
 }
 
 @media (max-width: 749px) {
+  body.lv-purevea main[data-template^='product'] .lv-breadcrumbs {
+    min-block-size: 44px;
+    padding-block: 0;
+  }
+
   body.lv-purevea main[data-template^='product'] .lv-breadcrumbs ol {
+    min-block-size: inherit;
     flex-wrap: wrap;
-    row-gap: 4px;
   }
 
-  body.lv-purevea main[data-template^='product'] .lv-breadcrumbs li:last-child {
-    overflow: visible;
-    white-space: normal;
-  }
-
-  body.lv-purevea main[data-template^='product'] .lv-breadcrumbs li :is(a, span) {
-    overflow: visible;
-    overflow-wrap: anywhere;
-  }
+  body.lv-purevea main[data-template^='product'] .lv-breadcrumbs li[aria-current='page'] { display: none; }
 }
 
 body.lv-purevea .lv-editorial-product {
@@ -1261,11 +1258,19 @@ body.lv-purevea .lv-editorial-product .lv-pdp-pilot .product-form-buttons .add-t
 @media (max-width: 749px) {
   body.lv-purevea .lv-editorial-product .lv-page-pdp-grid.lv-pdp-pilot {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 12px;
+    row-gap: 8px;
   }
 
   .lv-pdp-pilot__heading {
+    gap: 4px;
     padding-inline: var(--lv-purevea-gutter, 16px);
+  }
+
+  .lv-pdp-pilot__summary { line-height: 1.4; }
+  .lv-pdp-pilot__delivery { padding: 8px 10px; line-height: 1.35; }
+
+  body.lv-purevea .lv-editorial-product .lv-pdp-pilot .product-details > .group-block > .group-block-content {
+    gap: 10px;
   }
 
   body.lv-purevea .lv-editorial-product .lv-pdp-pilot > .product-details {
@@ -1276,12 +1281,16 @@ body.lv-purevea .lv-editorial-product .lv-pdp-pilot .product-form-buttons .add-t
     margin-block-start: 0;
   }
 
-  body.lv-purevea .lv-editorial-product .lv-pdp-pilot .product-details .product-form-buttons:has(> .quantity-selector-wrapper) {
-    grid-template-columns: minmax(0, 1fr);
+  body.lv-purevea .lv-editorial-product .lv-pdp-pilot .product-details .product-form-buttons {
+    gap: 10px 8px;
   }
 
-  body.lv-purevea .lv-editorial-product .lv-pdp-pilot .quantity-selector-wrapper {
-    inline-size: min(100%, 125px);
+  body.lv-purevea .lv-editorial-product .lv-pdp-pilot .product-details .product-form-buttons:has(> .quantity-selector-wrapper):not(:has(> :is(.quantity-rules, .volume-pricing), .add-to-cart-button:disabled)) {
+    grid-template-columns: minmax(88px, 28%) minmax(0, 1fr);
+  }
+
+  body.lv-purevea .lv-editorial-product .lv-pdp-pilot .product-details .product-form-buttons:has(> .quantity-selector-wrapper):has(.add-to-cart-button:disabled) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

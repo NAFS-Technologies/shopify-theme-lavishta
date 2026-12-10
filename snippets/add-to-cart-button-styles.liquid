@@ -11,6 +11,13 @@
     display: contents;
   }
 
+  .lv-cart-label--mobile { display: none; }
+
+  @media (max-width: 749px) {
+    .lv-cart-label--desktop { display: none; }
+    .lv-cart-label--mobile { display: inline; }
+  }
+
   button[data-lv-cart-pending] {
     position: relative;
     cursor: progress;

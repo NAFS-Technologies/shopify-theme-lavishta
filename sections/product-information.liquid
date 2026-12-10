@@ -137,9 +137,6 @@
         ref="addToCartButton"
         data-lv-cart-adding="{{ 'products.product.adding_to_cart' | t | escape }}"
         on:click="/handleAddToCartClick"
-        {% if current_variant.available %}
-          aria-label="{{ 'products.product.add_to_cart' | t | escape }}"
-        {% endif %}
         {% unless current_variant.available %}
           disabled
         {% endunless %}
@@ -153,17 +150,18 @@
             </span>
           {% endif %}
           <span class="add-to-cart-text__content">
-            <span>
-              {%- if current_variant.available -%}
-                {{- 'actions.add' | t -}}
-              {%- elsif current_variant == blank -%}
-                {{- 'products.product.unavailable' | t -}}
-              {%- else -%}
-                {{- 'products.product.sold_out' | t -}}
-              {%- endif -%}
-            </span>
+            {%- if current_variant.available -%}
+              <span class="lv-cart-label--desktop" aria-hidden="true">{{- 'actions.add' | t -}}</span>
+              <span class="visually-hidden lv-cart-label--desktop">{{- 'products.product.add_to_cart' | t -}}</span>
+              <span class="lv-cart-label--mobile">{{- 'lavishta.shopping.add_to_bag' | t -}}</span>
+            {%- elsif current_variant == blank -%}
+              <span>{{- 'products.product.unavailable' | t -}}</span>
+            {%- else -%}
+              <span>{{- 'products.product.sold_out' | t -}}</span>
+            {%- endif -%}
             <span
               ref="quantityDisplay"
+              aria-hidden="true"
               {% if current_variant.available and initial_quantity > 1 %}
                 style="display: inline;"
               {% else %}

@@ -130,6 +130,9 @@
     cursor: pointer;
   }
   body:has(dialog[open], .sticky-add-to-cart__bar[data-stuck='true']) .lv-spotlight__trigger { visibility: hidden; }
+  @media (max-width: 749px) {
+    body[data-lv-page='product'] .lv-spotlight__trigger { display: none; }
+  }
   .lv-spotlight__dialog {
     position: fixed;
     inset: 0;

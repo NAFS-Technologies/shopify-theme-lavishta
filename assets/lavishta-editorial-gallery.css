@@ -199,6 +199,22 @@ body.lv-purevea media-gallery[data-lv-product-gallery] .slideshow-controls__thum
     padding-inline-end: var(--lv-product-gallery-gutter);
   }
 
+  body.lv-purevea .lv-page-pdp-gallery media-gallery[data-lv-product-gallery] slideshow-slides:not(:has(> slideshow-slide:not(.product-media-container--image))) > slideshow-slide {
+    block-size: min(var(--lv-product-slide-width), clamp(176px, 55vw, 275px));
+    aspect-ratio: auto;
+  }
+
+  body.lv-purevea .lv-page-pdp-gallery media-gallery[data-lv-product-gallery] slideshow-slides:not(:has(> slideshow-slide:not(.product-media-container--image))) .product-media {
+    block-size: 100%;
+    aspect-ratio: auto;
+  }
+
+  body.lv-purevea .lv-page-pdp-gallery media-gallery[data-lv-product-gallery] slideshow-slides:not(:has(> slideshow-slide:not(.product-media-container--image))) .product-media__image {
+    inline-size: 100%;
+    block-size: 100%;
+    aspect-ratio: auto;
+  }
+
   body.lv-purevea media-gallery[data-lv-product-gallery] slideshow-controls:has(.slideshow-controls__dots, .slideshow-controls__counter) {
     position: static;
     inset: auto;
