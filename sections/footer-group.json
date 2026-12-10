@@ -25,22 +25,19 @@
         "footer_skincare": {
           "type": "gallery_image",
           "settings": {
-            "collection": "skincare",
-            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg"
+            "collection": "skincare"
           }
         },
         "footer_makeup": {
           "type": "gallery_image",
           "settings": {
-            "collection": "makeup",
-            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg"
+            "collection": "makeup"
           }
         },
         "footer_hair_body": {
           "type": "gallery_image",
           "settings": {
-            "collection": "hair-and-body",
-            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg"
+            "collection": "hair-and-body"
           }
         }
       },

@@ -17,15 +17,21 @@
   {%- for block in section.blocks -%}
     {%- liquid
       assign linked_collection = block.settings.collection
-      assign tile_image = block.settings.image | default: linked_collection.featured_image | default: linked_collection.products.first.featured_image
+      assign collection_artwork = linked_collection.metafields.custom.lavishta_collection_artwork.value.image.value
+      assign tile_image = block.settings.image | default: collection_artwork | default: linked_collection.image
     -%}
     {%- if tile_image != blank -%}
       <div {{ block.shopify_attributes }}>
         {%- if linked_collection.url != blank and linked_collection.title != blank -%}
-          <a href="{{ linked_collection.url | escape }}" aria-label="{{ linked_collection.title | escape }}">
+          <a href="{{ linked_collection.url | escape }}">
         {%- endif -%}
-        {{ tile_image | image_url: width: 640 | image_tag: widths: '160, 320, 480, 640', sizes: '(min-width: 750px) 14vw, 30vw', loading: 'lazy', alt: '' }}
-        {%- if linked_collection.url != blank and linked_collection.title != blank -%}</a>{%- endif -%}
+        <span class="lv-purevea-footer__photo">
+          {{ tile_image | image_url: width: 480 | image_tag: widths: '120, 160, 240, 320, 480', sizes: '(min-width: 990px) 11vw, (min-width: 750px) 20vw, 28vw', loading: 'lazy', alt: '' }}
+        </span>
+        {%- if linked_collection.url != blank and linked_collection.title != blank -%}
+          <span class="lv-purevea-footer__photo-label">{{ linked_collection.title | escape }}</span>
+          </a>
+        {%- endif -%}
       </div>
     {%- endif -%}
   {%- endfor -%}
@@ -229,7 +235,7 @@
       "name": "Collection image",
       "settings": [
         {"type":"collection","id":"collection","label":"Collection"},
-        {"type":"image_picker","id":"image","label":"Image","info":"Uses the collection image when blank."}
+        {"type":"image_picker","id":"image","label":"Image","info":"Uses the collection artwork or collection image when blank."}
       ]
     }
   ],

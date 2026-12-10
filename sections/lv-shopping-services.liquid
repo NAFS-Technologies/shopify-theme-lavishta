@@ -4,7 +4,12 @@
     {% assign url = block.settings.page.url | default: block.settings.collection.url | default: block.settings.link %}
     {% if url != blank and block.settings.label != blank %}
       {% assign link_count = link_count | plus: 1 %}
-      <li {{ block.shopify_attributes }}><a href="{{ url }}"><span>{{ block.settings.label | escape }}</span><span aria-hidden="true">↗</span></a></li>
+      <li {{ block.shopify_attributes }}>
+        <a href="{{ url | escape }}">
+          <span>{{ block.settings.label | escape }}</span>
+          <span class="lv-shopping-services__arrow" aria-hidden="true">{% render 'lv-icon', name: 'arrow' %}</span>
+        </a>
+      </li>
     {% elsif request.design_mode %}
       <li class="lv-editor-note" {{ block.shopify_attributes }}>Select a real destination for {{ block.settings.label | escape }}.</li>
     {% endif %}

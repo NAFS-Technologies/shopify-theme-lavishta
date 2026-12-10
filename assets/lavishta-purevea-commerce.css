@@ -1,12 +1,70 @@
+/* Shopping help */
+body.lv-purevea .lv-shopping-services ul {
+  gap: 12px;
+}
+
+body.lv-purevea .lv-shopping-services li {
+  border: 0;
+}
+
+body.lv-purevea .lv-shopping-services li a {
+  min-block-size: 66px;
+  padding: 12px 16px;
+  border: 1px solid var(--lv-store-line);
+  border-radius: var(--lv-purevea-radius);
+  background: var(--lv-store-paper);
+  color: var(--lv-store-ink);
+  font: 600 var(--lv-type-body) / 1.3 var(--lv-store-font);
+  text-decoration: none;
+}
+
+body.lv-purevea .lv-shopping-services li a:is(:hover, :focus-visible) {
+  background: var(--lv-purevea-wash);
+  border-color: var(--lv-store-control-line);
+  color: var(--lv-store-ink);
+}
+
+body.lv-purevea .lv-shopping-services li a .lv-shopping-services__arrow {
+  display: grid;
+  flex: 0 0 34px;
+  block-size: 34px;
+  place-items: center;
+  border: 1px solid var(--lv-store-line);
+  border-radius: 50%;
+  background: var(--lv-store-white);
+  color: var(--lv-store-ink);
+}
+
+.lv-shopping-services__arrow svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+[dir='rtl'] .lv-shopping-services__arrow svg {
+  scale: -1 1;
+}
+
+@media (max-width: 749px) {
+  body.lv-purevea .lv-shopping-services ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  body.lv-purevea .lv-shopping-services li a {
+    min-block-size: 54px;
+    padding-block: 8px;
+  }
+}
+
 /* Purevea footer */
 body.lv-purevea .lv-page-footer {
-  --lv-footer-gap: clamp(24px, 4vw, 56px);
+  --lv-footer-gap: clamp(24px, 3vw, 44px);
   --lv-footer-muted: var(--lv-store-muted);
   --lv-footer-line: var(--lv-store-line);
   margin: 0;
-  padding-block: clamp(24px, 3.4vw, 48px) 16px;
+  padding-block: clamp(20px, 2.5vw, 36px) 12px;
   border-top: 1px solid var(--lv-footer-line);
-  background: var(--lv-store-paper);
+  background: var(--lv-store-white);
   color: var(--lv-store-ink);
   font: 500 var(--lv-type-body) / 1.5 var(--lv-store-font);
   letter-spacing: -.02em;
@@ -19,7 +77,7 @@ body.lv-purevea .lv-page-footer {
 
 body.lv-purevea .lv-page-footer .lv-newsletter {
   margin: 0;
-  padding: clamp(18px, 3vw, 36px);
+  padding: clamp(16px, 2.5vw, 32px);
   background: var(--lv-purevea-wash);
   border: 0;
   border-radius: var(--lv-purevea-radius);
@@ -28,14 +86,14 @@ body.lv-purevea .lv-page-footer .lv-newsletter {
 body.lv-purevea .lv-page-footer .lv-newsletter-inner,
 .lv-purevea-footer__main {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 33%);
   gap: var(--lv-footer-gap);
   align-items: start;
 }
 
 body.lv-purevea .lv-page-footer .lv-newsletter-inner {
   padding: 0;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 46%);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 52%);
   align-items: center;
 }
 
@@ -43,7 +101,7 @@ body.lv-purevea .lv-page-footer .lv-newsletter h2 {
   max-width: 28ch;
   margin: 0;
   color: var(--lv-store-ink);
-  font: 600 var(--lv-type-h2) / 1.2 var(--lv-store-display);
+  font: 600 var(--lv-type-h3) / 1.2 var(--lv-store-display);
   letter-spacing: -.04em;
 }
 
@@ -137,8 +195,8 @@ body.lv-purevea .lv-page-footer .lv-form-feedback {
 
 body.lv-purevea .lv-page-footer .lv-footer-top {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px clamp(14px, 2vw, 28px);
+  grid-template-columns: minmax(0, 1.1fr) repeat(3, minmax(0, 1fr));
+  gap: 16px clamp(12px, 1.6vw, 24px);
   padding: 0;
 }
 
@@ -148,11 +206,6 @@ body.lv-purevea .lv-purevea-footer__main--links-only .lv-footer-top {
 
 .lv-purevea-footer__brand {
   min-width: 0;
-  grid-column: 1 / -1;
-}
-
-.lv-purevea-footer__main--links-only .lv-purevea-footer__brand {
-  grid-column: auto;
 }
 
 body.lv-purevea .lv-page-footer .lv-footer-group {
@@ -206,15 +259,35 @@ body.lv-purevea .lv-page-footer .lv-footer-contact p {
 }
 
 .lv-purevea-footer__photos > div {
-  overflow: hidden;
-  aspect-ratio: 3 / 4;
-  border-radius: 12px;
+  min-inline-size: 0;
 }
 
-.lv-purevea-footer__photos :is(a, img) {
+.lv-purevea-footer__photos a {
+  display: block;
+  color: var(--lv-store-ink);
+  text-decoration: none;
+}
+
+.lv-purevea-footer__photo {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: var(--lv-purevea-radius);
+  background: var(--lv-store-paper);
+}
+
+.lv-purevea-footer__photos img {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.lv-purevea-footer__photo-label {
+  display: block;
+  padding-block-start: 7px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .lv-purevea-footer__photos img {
@@ -295,8 +368,7 @@ body.lv-purevea .lv-page-footer .lv-footer-contact p {
 
 .lv-purevea-footer__wordmark img {
   display: block;
-  width: 160px;
-  max-width: 100%;
+  width: min(140px, 100%);
   height: auto;
   mix-blend-mode: multiply;
 }
@@ -326,6 +398,16 @@ body.lv-purevea .lv-page-footer .lv-footer-policies a {
   min-height: 36px;
 }
 
+@media (max-width: 989px) {
+  body.lv-purevea .lv-page-footer .lv-purevea-footer__main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lv-purevea-footer__gallery {
+    max-inline-size: 460px;
+  }
+}
+
 @media (max-width: 749px) {
   body.lv-purevea .lv-page-footer {
     --lv-footer-gap: 16px;
@@ -334,8 +416,7 @@ body.lv-purevea .lv-page-footer .lv-footer-policies a {
 
   body.lv-purevea .lv-page-footer .lv-newsletter-inner,
   body.lv-purevea .lv-page-footer .lv-footer-top,
-  body.lv-purevea .lv-purevea-footer__main--links-only .lv-footer-top,
-  .lv-purevea-footer__main {
+  body.lv-purevea .lv-purevea-footer__main--links-only .lv-footer-top {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -353,7 +434,7 @@ body.lv-purevea .lv-page-footer .lv-footer-policies a {
   }
 
   .lv-purevea-footer__brand {
-    padding-block-end: 16px;
+    padding-block-end: 14px;
     border-bottom: 1px solid var(--lv-footer-line);
   }
 
@@ -375,6 +456,11 @@ body.lv-purevea .lv-page-footer .lv-footer-policies a {
 
   body.lv-purevea .lv-page-footer .lv-footer-group[open] summary svg path {
     d: path('M5 12h14');
+  }
+
+  body.lv-purevea .lv-page-footer .lv-footer-group ul {
+    gap: 0;
+    padding-block-end: 8px;
   }
 
   body.lv-purevea .lv-page-footer .lv-footer-group a {
