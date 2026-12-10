@@ -16,6 +16,10 @@ try{
  const res=await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
  if(!res?.ok()) throw new Error('Storefront HTTP '+res?.status());
  await page.locator('main').waitFor({state:'visible',timeout:15000});
+ findings.initial=await page.evaluate(()=>{
+ const image=document.querySelector('main .lv-campaign-tile:first-child .lv-campaign-tile__photo--partner img, main media-gallery [fetchpriority="high"]');
+ return {preloads:[...document.querySelectorAll('link[rel="preload"][as="image"]')].map(l=>({media:l.media,sizes:l.getAttribute('imagesizes'),hasSrcset:!!l.getAttribute('imagesrcset')})),image:image&&{src:image.currentSrc,loading:image.loading,priority:image.fetchPriority,sizes:image.sizes},catalogCss:!!document.querySelector('link[href*="lavishta-native-facets.css"]')};
+ });
  findings.accountComponents=await page.locator('shopify-account').count();
  if(target==='preview'){
    for (const sel of ['.lv-categories__grid img','.lv-home-guides img','.lv-card__image[src*="lv-shelf-"]']) {
@@ -80,6 +84,7 @@ try{
  const lhr=result.lhr;
  const summary={target,device,finalUrl:lhr.finalDisplayedUrl,performance:Math.round(lhr.categories.performance.score*100),accessibility:Math.round(lhr.categories.accessibility.score*100),lcp:lhr.audits['largest-contentful-paint'].displayValue,cls:lhr.audits['cumulative-layout-shift'].displayValue,tbt:lhr.audits['total-blocking-time'].displayValue,issues:Object.values(lhr.audits).filter(a=>a.score!==null&&a.score<.9&&a.scoreDisplayMode!=='informative').map(a=>({id:a.id,score:a.score,displayValue:a.displayValue})),runtimeError:lhr.runtimeError};
  await writeFile('qa-reports/lighthouse.json',JSON.stringify(lhr,null,2));console.log('RELEASE_LIGHTHOUSE '+JSON.stringify(summary));
+ console.log('RELEASE_NETWORK '+JSON.stringify({device,url,resources:lhr.audits['network-requests']?.details?.items?.filter(item=>/compiled_assets\/styles\.css|lavishta-native-facets\.css|lavishta-desktop-scroll\.js|lavishta-refinement\.js|BOJ-probiotic-spf-mini-front|SimpleBoosterSerum3_Hyaluronic/i.test(item.url)).map(item=>({url:item.url,transferSize:item.transferSize,resourceSize:item.resourceSize,startTime:item.startTime,endTime:item.endTime}))}));
  console.log('RELEASE_DIAGNOSTICS '+JSON.stringify({url,device,thirdParty:lhr.audits['third-party-summary']?.details?.items,shifts:lhr.audits['layout-shifts']?.details?.items,lcp:lhr.audits['largest-contentful-paint-element']?.details?.items,renderBlocking:lhr.audits['render-blocking-resources']?.details?.items,bootup:lhr.audits['bootup-time']?.details?.items?.slice(0,12)}));
 }catch(e){console.error('RELEASE_LIGHTHOUSE_ERROR '+String(e));process.exitCode=1}
 finally{chrome.kill('SIGTERM')}

@@ -11,9 +11,31 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [live]
-        device: [mobile, desktop]
-        route: [home, pdp]
+        include:
+          - device: mobile
+            route: home
+            url: "https://shop.lavishta.com/"
+          - device: mobile
+            route: pdp
+            url: "https://shop.lavishta.com/products/simple-booster-serum-3-hyaluronic-acid-b5-30ml"
+          - device: desktop
+            route: home
+            url: "https://shop.lavishta.com/"
+          - device: desktop
+            route: pdp
+            url: "https://shop.lavishta.com/products/simple-booster-serum-3-hyaluronic-acid-b5-30ml"
+          - device: mobile
+            route: collection
+            url: "https://shop.lavishta.com/collections/all"
+          - device: mobile
+            route: search
+            url: "https://shop.lavishta.com/search?q=cosrx"
+          - device: mobile
+            route: brands
+            url: "https://shop.lavishta.com/pages/brands"
+          - device: mobile
+            route: cart
+            url: "https://shop.lavishta.com/cart"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,10 +45,9 @@ jobs:
         run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund lighthouse@12.8.2 playwright@1.58.2 axe-core@4.10.3
       - name: Verify rendered storefront and run Lighthouse
         env:
-          TARGET: ${{ matrix.target }}
+          TARGET: live
           DEVICE: ${{ matrix.device }}
-          LIVE_URL: ${{ matrix.route == 'home' && 'https://shop.lavishta.com/' || 'https://shop.lavishta.com/products/simple-booster-serum-3-hyaluronic-acid-b5-30ml' }}
-          PREVIEW_URL: https://shop.lavishta.com/?preview_theme_id=191563563181&pb=0
+          LIVE_URL: ${{ matrix.url }}
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable)"
           mkdir -p qa-reports
