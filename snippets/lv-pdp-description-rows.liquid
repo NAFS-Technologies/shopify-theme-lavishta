@@ -1,0 +1,52 @@
+{% doc %}
+  Renders a flat product description as an overview and expandable rows.
+  @param {string} description - The merchant's product description HTML.
+  @param {string} detail_id - Unique suffix for the overview anchor.
+  @param {string} overview_label - Localized overview label.
+  @param {boolean} [purchase_rail] - Start with the overview closed on the purchase rail.
+  @param {boolean} [split_description] - Use simple imported h3 headings as disclosure labels.
+{% enddoc %}
+{% liquid
+  assign overview = description
+  assign parts = description | prepend: ' ' | split: '<h3>'
+  assign split_rows = false
+
+  if split_description and parts.size > 1
+    unless description contains '<div' or description contains '<section' or description contains '<table' or description contains '<blockquote' or description contains '<h3 ' or description contains '<pre'
+      assign split_rows = true
+      for part in parts offset: 1
+        assign heading = part | split: '</h3>' | first
+        assign heading_text = heading | strip_html | strip
+        unless part contains '</h3>' and heading == heading_text and heading_text != blank
+          assign split_rows = false
+          break
+        endunless
+      endfor
+    endunless
+  endif
+
+  if split_rows
+    assign overview = parts.first | strip
+  endif
+%}
+
+{% if overview != blank %}
+  <details class="lv-detail lv-editorial-product-story__lead" id="LvAbout-{{ detail_id }}"{% unless purchase_rail %} open{% endunless %}>
+    <summary>{{ overview_label }}<span aria-hidden="true">+</span></summary>
+    <div class="lv-detail__content rte">{{ overview }}</div>
+  </details>
+{% endif %}
+
+{% if split_rows %}
+  {% for part in parts offset: 1 %}
+    {% assign heading = part | split: '</h3>' | first %}
+    {% assign opening = heading | append: '</h3>' %}
+    {% assign body = part | remove_first: opening | strip %}
+    {% if body != blank %}
+      <details class="lv-detail">
+        <summary>{{ heading | escape_once }}<span aria-hidden="true">+</span></summary>
+        <div class="lv-detail__content rte">{{ body }}</div>
+      </details>
+    {% endif %}
+  {% endfor %}
+{% endif %}

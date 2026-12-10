@@ -76,3 +76,9 @@ Only Gulshan, Dhaka is seeded for the Experience Zone. The theme intentionally c
 - [Shopify Liquid metafield object](https://shopify.dev/docs/api/liquid/objects/metafield)
 - [Shopify native vendor collection URL filter](https://shopify.dev/docs/api/liquid/filters/url_for_vendor)
 - [Shopify theme architecture](https://shopify.dev/docs/storefronts/themes/architecture)
+
+## Mobile product layout
+
+The default product template uses the mobile-first layout. It presents the brand, title and short summary before the gallery on phones, with variants, availability, delivery and native purchase controls grouped below. Simple level-three description headings become expandable rows. Rich descriptions with layout wrappers stay intact.
+
+Use published descriptions or existing beauty metafields for product-specific directions, ingredients, benefits and other details. The Details row shows the Shopify product type and populated Shopify category fields for format, skin type and material. Additional verified data can use optional `lavishta` product metafields. Use single-line text for `finish`, `coverage`, `undertone`, `spf`, `concentration`, `scent_family` and `material`. Use a list of single-line text for `scent_notes` and `hair_types`. Empty values stay hidden. Shade and size availability continue to come from native variants. Gift cards use the same layout with their dedicated recipient form.

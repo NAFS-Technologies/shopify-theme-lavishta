@@ -1,6 +1,10 @@
 {% liquid
   assign beauty = product.metafields.lavishta
   assign has_details = false
+  assign split_description = section.settings.split_description
+  if template.suffix == 'pdp-pilot'
+    assign split_description = true
+  endif
   for detail_block in section.blocks
     assign detail_product = detail_block.settings.pilot_product
     if detail_product != blank and detail_product.id != product.id
@@ -14,7 +18,16 @@
   if section.settings.show_product_information
     if section.settings.show_description and product.description != blank
       assign has_details = true
-    elsif beauty.skin_types.value != blank or beauty.concerns.value != blank or beauty.key_ingredients.value != blank or beauty.benefits.value != blank or beauty.how_to_use.value != blank or beauty.ingredients.value != blank or beauty.routine_step.value != blank or beauty.origin.value != blank or beauty.texture.value != blank or beauty.volume.value != blank
+    elsif split_description
+      capture catalog_specs
+        render 'lv-pdp-catalog-specs', product: product
+      endcapture
+      assign catalog_specs = catalog_specs | strip
+      if catalog_specs != blank
+        assign has_details = true
+      endif
+    endif
+    if beauty.skin_types.value != blank or beauty.concerns.value != blank or beauty.key_ingredients.value != blank or beauty.benefits.value != blank or beauty.how_to_use.value != blank or beauty.ingredients.value != blank or beauty.routine_step.value != blank or beauty.origin.value != blank or beauty.texture.value != blank or beauty.volume.value != blank
       assign has_details = true
     endif
   endif
@@ -42,7 +55,8 @@
             product: product,
             detail_id: section.id,
             show_description: section.settings.show_description,
-            ingredient_note: section.settings.ingredient_note
+            ingredient_note: section.settings.ingredient_note,
+            split_description: split_description
           %}
         {% endif %}
         {% for block in section.blocks %}
@@ -84,6 +98,7 @@
   "settings": [
     { "type": "text", "id": "heading", "label": "Heading", "default": "The details" },
     { "type": "checkbox", "id": "show_product_information", "label": "Show built-in product information", "default": true },
+    { "type": "checkbox", "id": "split_description", "label": "Show description headings as expandable rows", "default": false },
     { "type": "checkbox", "id": "show_description", "label": "Show product description", "default": true },
     { "type": "checkbox", "id": "show_pairings", "label": "Show curated product pairings", "default": true },
     { "type": "text", "id": "ingredient_note", "label": "Ingredient note", "default": "Refer to the ingredient list on your product packaging for the most current information." }

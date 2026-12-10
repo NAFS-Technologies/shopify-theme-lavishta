@@ -424,16 +424,15 @@ const fixtureProduct = {
 };
 const productContext = { ...base, product: fixtureProduct, closest: { product: fixtureProduct }, template: { name: 'product' }, request: { ...base.request, page_type: 'product' } };
 const summary = await renderFixture('lv-beauty-summary', { ...productContext, block: { id: 'qa-beauty-facts', settings: { show_skin_types: false, show_concerns: false, show_ingredients: false, show_saved_actions: true, show_format: false } } });
-const pdpTitle=await renderFixture('lv-pdp-title',{...productContext,block:{id:'qa-title',settings:{}}});
 // Render the actual native product-information layout, with clearly labelled
 // local media and purchase controls rather than a live Shopify variant/cart session.
 const qaGallery = `<div class="qa-pdp-gallery"><img src="${products[0].featured_image.src}" alt="QA fixture product" style="display:block;width:100%;max-height:520px;object-fit:contain"></div>`;
 const countdown = await renderFixture('lv-pdp-sale-countdown', { ...productContext, block: { id: 'qa-countdown', settings: {} } });
-const qaDetails = `<div class="product-details"><div class="group-block" style="width:100%;min-width:0"><p class="lv-product-brand">${escape(products[0].vendor)}</p>${pdpTitle}<p class="qa-product-price">৳1,200 <small>QA price</small></p>${countdown}<div class="qa-product-actions"><button class="lv-button" type="button" disabled>QA add to bag</button></div>${summary}<p class="qa-note">Local visual fixture. Native purchase and media controls require a connected Shopify theme.</p></div></div>`;
+const qaDetails = `<div class="product-details"><div class="group-block" style="width:100%;min-width:0"><p class="qa-product-price">৳1,200 <small>QA price</small></p>${countdown}<div class="qa-product-actions"><button class="lv-button" type="button" disabled>QA add to bag</button></div>${summary}<p class="qa-note">Local visual fixture. Native purchase and media controls require a connected Shopify theme.</p></div></div>`;
 const productTemplate = await json('templates/product.json');
 const pdpSectionSettings = productTemplate.sections.main.settings;
-const productShell=await engine.parseAndRender("{% render 'product-information-content', product: product, section_id: 'qa-pdp', settings: pdpSectionSettings, media_gallery: qaGallery, product_details: qaDetails, additional_blocks: '', full_product_page: true %}",{...productContext,pdpSectionSettings,qaGallery,qaDetails});
-const productBody = productShell + await renderSection('beauty-details', { type: 'lv-beauty-details', settings: {} }, productContext) + await renderSection('beauty-bundle', { type: 'lv-bundle', settings: {} }, productContext);
+const productShell=await engine.parseAndRender("{% render 'product-information-content', product: product, section_id: 'qa-pdp', settings: pdpSectionSettings, media_gallery: qaGallery, product_details: qaDetails, additional_blocks: '', full_product_page: true, pdp_pilot: true %}",{...productContext,pdpSectionSettings,qaGallery,qaDetails});
+const productBody = productShell + await renderSection('beauty-details', { type: 'lv-beauty-details', settings: { split_description: true } }, productContext) + await renderSection('beauty-bundle', { type: 'lv-bundle', settings: {} }, productContext);
 let pdpEditorial = '';
 for (const id of ['lv_product_information_tabs', 'lv_product_highlights', 'lv_product_ingredient_carousel', 'lv_product_study_results']) {
   const section = productTemplate.sections[id];

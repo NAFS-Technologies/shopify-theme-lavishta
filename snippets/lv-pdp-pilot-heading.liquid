@@ -15,8 +15,8 @@
     </a>
   {% endif %}
   {% assign short_summary = product.metafields.lavishta.pdp_summary.value | default: product.metafields.lavishta.benefits.value.first %}
-  {% if short_summary == blank %}
-    {% assign short_summary = product.description | split: '</p>' | first | strip_html | strip | truncatewords: 22 %}
+  {% if short_summary == blank and product.gift_card? != true %}
+    {% assign short_summary = product.description | split: '<h3>' | first | split: '</p>' | first | strip_html | strip | truncatewords: 22 %}
   {% endif %}
   {% if short_summary != blank %}
     <p class="lv-pdp-pilot__summary">{{ short_summary | escape_once }}</p>

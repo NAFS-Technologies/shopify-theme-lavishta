@@ -2,8 +2,10 @@
   assign beauty_product = closest.product
   assign beauty = beauty_product.metafields.lavishta
   assign category_facts = blank
-  if template.suffix == 'pdp-pilot'
-    assign category_facts = beauty.pdp_facts.value
+  if request.page_type == 'product'
+    if template.suffix == blank or template.suffix == 'pdp-pilot'
+      assign category_facts = beauty.pdp_facts.value
+    endif
   endif
   assign has_facts = false
   if category_facts != blank

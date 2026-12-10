@@ -42,12 +42,44 @@ const render = async (path, context) => liquid.parseAndRender(clean(await readFi
   ...context,
 });
 
-test('the default product keeps its overview and detail disclosures by the purchase controls', async () => {
-  const { sections } = parse(await readFile(new URL('templates/product.json', root), 'utf8'));
-  const purchaseDetails = sections.main.blocks['product-details'].blocks.lv_product_information;
-  assert.equal(purchaseDetails.type, 'lv-pdp-details');
-  assert.equal(purchaseDetails.settings.show_description, true);
-  assert.equal(sections.lv_product_information_tabs.disabled, true);
+test('the catalog default uses the pilot purchase order and a single native product form', async () => {
+  const { sections, order } = parse(await readFile(new URL('templates/product.json', root), 'utf8'));
+  const purchase = sections.main.blocks['product-details'];
+  assert.deepEqual(purchase.block_order.slice(0, 5), [
+    'price_tVjtKg', 'variant_picker_R3rGDr', 'lv_product_inventory', 'lv_pdp_policies', 'buy_buttons_eYQEYi',
+  ]);
+  assert.equal(Object.values(purchase.blocks).filter((item) => item.type === 'buy-buttons').length, 1);
+  assert.equal(sections.beauty_details.settings.show_product_information, true);
+  assert.equal(sections.beauty_details.settings.split_description, true);
+  assert.ok(order.indexOf('beauty_details') < order.indexOf('lv_product_apps'));
+  assert.ok(order.indexOf('lv_product_apps') < order.indexOf('lv_complementary'));
+
+  const gift = parse(await readFile(new URL('templates/product.gift-card.json', root), 'utf8'));
+  const giftPurchase = gift.sections.main.blocks['product-details'].blocks;
+  assert.equal(giftPurchase.buy.settings.gift_card_form, true);
+  assert.equal(giftPurchase.value.type, 'variant-picker');
+});
+
+test('catalog disclosures preserve product content and use populated category facts', async () => {
+  const item = {
+    ...product({ scent_family: field('Gourmand') }),
+    type: 'Perfume',
+    description: '<p>Travel spray.</p><h3>Scent notes</h3><p>Vanilla &amp; amber.</p><h3>How to Use</h3><p>See the <a href="/pages/directions">directions</a>.</p>',
+  };
+  const path = 'snippets/lv-product-detail-rows.liquid';
+  const options = { detail_id: 'catalog', show_description: true, split_description: true };
+  const html = await render(path, { ...options, product: item });
+  assert.match(html, /<summary>Scent notes</);
+  assert.match(html, /<summary>How to Use</);
+  assert.match(html, /Vanilla &amp; amber/);
+  assert.match(html, /href="\/pages\/directions"/);
+  assert.match(html, /<dt>Scent family<\/dt>[\s\S]*Gourmand/);
+  assert.doesNotMatch(html, /Coverage|Skin type|<dt>Material<\/dt>/);
+
+  const wrapped = '<div><h3>Directions</h3><p>Rinse thoroughly.</p></div>';
+  const preserved = await render(path, { ...options, product: { ...item, description: wrapped } });
+  assert.ok(preserved.includes(wrapped));
+  assert.doesNotMatch(preserved, /<summary>Directions</);
 });
 
 test('product information tabs link to exactly the populated, product-scoped panels', async () => {

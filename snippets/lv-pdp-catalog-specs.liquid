@@ -1,0 +1,57 @@
+{% doc %}
+  Renders product specifications using verified product fields and Shopify taxonomy entries.
+  @param {product} product - The source of product facts.
+{% enddoc %}
+{% liquid
+  assign beauty = product.metafields.lavishta
+  assign taxonomy = product.metafields.shopify
+  assign spec_fields = 'finish|Finish|ফিনিশ,coverage|Coverage|কভারেজ,undertone|Undertone|আন্ডারটোন,spf|SPF|এসপিএফ,concentration|Concentration|ঘনত্ব,scent_family|Scent family|সুগন্ধের ধরন,scent_notes|Scent notes|সুগন্ধের নোট,hair_types|Hair type|চুলের ধরন,material|Material|উপাদান' | split: ','
+  assign category_fields = 'product-form|Format|ধরন,suitable-for-skin-type|Skin type|ত্বকের ধরন,material|Material|উপাদান' | split: ','
+  assign type_label = 'Product type'
+  if request.locale.iso_code == 'bn'
+    assign type_label = 'পণ্যের ধরন'
+  endif
+%}
+{% if product.type != blank %}
+  <div><dt>{{ type_label }}</dt><dd>{{ product.type | escape }}</dd></div>
+{% endif %}
+{% for field in spec_fields %}
+  {% assign spec = field | split: '|' %}
+  {% assign key = spec[0] %}
+  {% assign fact = beauty[key] %}
+  {% if fact.value != blank %}
+    <div>
+      <dt>{% if request.locale.iso_code == 'bn' %}{{ spec[2] }}{% else %}{{ spec[1] }}{% endif %}</dt>
+      <dd>
+        {% if fact.type == 'list.single_line_text_field' %}
+          {{ fact.value | join: ', ' | escape }}
+        {% else %}
+          {{ fact.value | escape }}
+        {% endif %}
+      </dd>
+    </div>
+  {% endif %}
+{% endfor %}
+{% for field in category_fields %}
+  {% assign spec = field | split: '|' %}
+  {% if spec[0] == 'suitable-for-skin-type' and beauty.skin_types.value != blank %}{% continue %}{% endif %}
+  {% if spec[0] == 'material' and beauty.material.value != blank %}{% continue %}{% endif %}
+  {% assign key = spec[0] %}
+  {%- capture labels -%}
+    {%- assign separated = false -%}
+    {%- for entry in taxonomy[key].value -%}
+      {%- assign label = entry.label.value -%}
+      {%- if label != blank -%}
+        {%- if separated -%}{{ ', ' }}{%- endif -%}
+        {{- label | escape -}}
+        {%- assign separated = true -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {% if labels != blank %}
+    <div>
+      <dt>{% if request.locale.iso_code == 'bn' %}{{ spec[2] }}{% else %}{{ spec[1] }}{% endif %}</dt>
+      <dd>{{ labels }}</dd>
+    </div>
+  {% endif %}
+{% endfor %}

@@ -1,6 +1,6 @@
 {% liquid
   assign pdp_pilot = false
-  if template.suffix == 'pdp-pilot'
+  if template.suffix == blank or template.suffix == 'pdp-pilot' or template.suffix == 'gift-card'
     assign pdp_pilot = true
   endif
 %}
