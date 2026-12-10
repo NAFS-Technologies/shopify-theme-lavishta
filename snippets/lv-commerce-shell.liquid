@@ -99,4 +99,10 @@
   .lv-commerce-notice:has([data-lv-notice-cart]:not([hidden])) {
     padding-block: 0.125rem;
   }
+
+  @media (max-width: 749px) {
+    .lv-theme .lv-commerce-notice:has([data-lv-notice-cart]:not([hidden])) {
+      bottom: calc(var(--lv-mobile-bar-offset, 0px) + 64px + env(safe-area-inset-bottom));
+    }
+  }
 {% endstylesheet %}
