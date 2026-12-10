@@ -43,7 +43,41 @@
     {% endfor %}
   {% endfor %}
   {% if brands_url != blank %}
-    <li><a href="{{ brands_url | escape }}"{% if request.page_type == 'page' and page.handle == settings.lv_brands_page.handle %} aria-current="page"{% endif %}>{{ 'lavishta.navigation.brands' | t }}</a></li>
+    {%- capture brand_links -%}
+      {%- if settings.lv_drawer_brands.links.size > 0 -%}
+        {%- for link in settings.lv_drawer_brands.links limit: 6 -%}
+          {%- unless link.url == blank or link.url == '#' or link.url == brands_url -%}
+            <li><a href="{{ link.url | escape }}">{{ link.title | escape }}</a></li>
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- else -%}
+        {%- assign directory_brands = 'Purito,Numbuzin,Round Lab' | split: ',' -%}
+        {%- for brand in directory_brands -%}
+          {%- if shop.vendors contains brand -%}
+            <li><a href="{{ brand | url_for_vendor | escape }}">{{ brand | escape }}</a></li>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endcapture -%}
+    <li>
+      <a href="{{ brands_url | escape }}"{% if brand_links != blank %} class="lv-department-link--compact"{% endif %}{% if request.page_type == 'page' and page.handle == settings.lv_brands_page.handle %} aria-current="page"{% endif %}>{{ 'lavishta.navigation.brands' | t }}</a>
+      {% if brand_links != blank %}
+        <details class="lv-nav-disclosure">
+          <summary{% if request.page_type == 'page' and page.handle == settings.lv_brands_page.handle %} aria-current="page"{% endif %}>
+            {{ 'lavishta.navigation.brands' | t }} {% render 'lv-icon', name: 'chevron' %}
+          </summary>
+          <div class="lv-mega-panel">
+            <div class="lv-mega-shell">
+              <div class="lv-mega-department__links">
+                <p class="lv-mega-title">{% if request.locale.iso_code == 'bn' %}নির্বাচিত ব্র্যান্ড{% else %}Featured Brands{% endif %}</p>
+                <ul class="lv-mega-department__categories" role="list">{{ brand_links }}</ul>
+                <a class="lv-text-link" href="{{ brands_url | escape }}">{{ 'lavishta.navigation.all_brands' | t }} {% render 'lv-icon', name: 'arrow' %}</a>
+              </div>
+            </div>
+          </div>
+        </details>
+      {% endif %}
+    </li>
   {% endif %}
   {% if offers_url != blank %}
     <li><a href="{{ offers_url | escape }}"{% if request.page_type == 'page' and page.handle == settings.lv_offers_page.handle %} aria-current="page"{% endif %}>{{ 'lavishta.navigation.offers' | t }}</a></li>

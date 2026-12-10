@@ -9,6 +9,22 @@
     {% liquid
       assign explore_title = 'lavishta.navigation.explore' | t | append: ' ' | append: department.title
       assign seen_urls = department.url | url_encode | prepend: '|' | append: '|'
+      assign skincare = false
+      if department.object.handle == 'skincare'
+        assign skincare = true
+        assign ingredient_url = pages['ingredients'].url
+        assign routine_url = settings.lv_drawer_routine_link | default: pages['routine'].url
+        assign concern_label = 'Shop by Concern'
+        assign ingredients_label = 'Popular Ingredients'
+        assign guide_label = 'Ingredient Guide'
+        assign routine_label = 'Build Your Routine'
+        if request.locale.iso_code == 'bn'
+          assign concern_label = 'ত্বকের সমস্যা অনুযায়ী'
+          assign ingredients_label = 'জনপ্রিয় উপাদান'
+          assign guide_label = 'উপাদান নির্দেশিকা'
+          assign routine_label = 'আপনার রুটিন তৈরি করুন'
+        endif
+      endif
     %}
     {%- capture feature_card -%}
       {%- render 'lv-collection-menu-tile', link: department, title: explore_title -%}
@@ -18,7 +34,7 @@
         {{ department.title | escape }} {% render 'lv-icon', name: 'chevron' %}
       </summary>
       <div class="lv-mega-panel">
-        <div class="lv-mega-shell lv-mega-department{% if feature_card != blank %} lv-mega-department--featured{% endif %}">
+        <div class="lv-mega-shell lv-mega-department{% if feature_card != blank %} lv-mega-department--featured{% endif %}{% if skincare %} lv-mega-department--skincare{% endif %}">
           <div class="lv-mega-department__links">
             {% if feature_card != blank %}
               <p class="lv-mega-title">{{ category_label | escape }}</p>
@@ -41,6 +57,24 @@
               {% endfor %}
             </ul>
           </div>
+          {% if skincare %}
+            <div class="lv-mega-department__links lv-mega-skincare">
+              <div>
+                <p class="lv-mega-title">{{ concern_label | escape }}</p>
+                <ul role="list">{% render 'lv-skincare-menu-links', group: 'concerns' %}</ul>
+              </div>
+              <div>
+                <p class="lv-mega-title">{{ ingredients_label | escape }}</p>
+                <ul role="list">{% render 'lv-skincare-menu-links', group: 'ingredients' %}</ul>
+              </div>
+              {% if ingredient_url != blank or routine_url != blank %}
+                <ul class="lv-mega-skincare__guides" role="list">
+                  {% if ingredient_url != blank %}<li><a href="{{ ingredient_url | escape }}">{{ guide_label | escape }} {% render 'lv-icon', name: 'arrow' %}</a></li>{% endif %}
+                  {% if routine_url != blank and routine_url != ingredient_url %}<li><a href="{{ routine_url | escape }}">{{ routine_label | escape }} {% render 'lv-icon', name: 'arrow' %}</a></li>{% endif %}
+                </ul>
+              {% endif %}
+            </div>
+          {% endif %}
           {% if feature_card != blank %}
             <div class="lv-mega-features" data-lv-category-feature>{{ feature_card }}</div><template data-lv-category-default>{{ feature_card }}</template>
           {% endif %}
@@ -51,6 +85,34 @@
 </li>
 
 {% stylesheet %}
+  @media (min-width: 992px) and (hover: hover) and (pointer: fine) {
+    body.lv-purevea #header-component[data-lv-navigation] .lv-mega-department--skincare {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: clamp(12px, 1.4vw, 24px);
+    }
+
+    body.lv-purevea #header-component[data-lv-navigation] .lv-mega-department--skincare.lv-mega-department--featured {
+      grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr) minmax(0, .92fr);
+    }
+
+    .lv-mega-skincare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .lv-mega-skincare ul { margin: 0; padding: 0; }
+    .lv-mega-skincare a { display: flex; align-items: center; min-block-size: 36px; }
+
+    .lv-mega-skincare__guides {
+      grid-column: 1 / -1;
+      border-block-start: 1px solid var(--lv-store-line);
+    }
+
+    .lv-mega-skincare__guides a { justify-content: space-between; }
+    .lv-mega-skincare__guides .lv-icon { inline-size: 14px; block-size: 14px; }
+  }
+
   #header-component[data-lv-navigation] .lv-mega-department [data-lv-category-feature] .lv-mega-tile__media {
     aspect-ratio: 2.6 / 1;
     min-block-size: 0;

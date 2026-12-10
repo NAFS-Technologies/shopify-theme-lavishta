@@ -33,6 +33,19 @@
         {% unless link.url == blank or link.url == '#' %}<a class="lv-sm-view-all" href="{{ link.url | escape }}">{{ explore_title | escape }} <span aria-hidden="true">→</span></a>{% endunless %}
       {% endif %}
       <ul class="lv-sm-list" role="list">
+        {% if with_features and link.object.handle == 'skincare' %}
+          {% assign ingredients_url = pages['ingredients'].url %}
+          {% assign routine_url = settings.lv_drawer_routine_link | default: pages['routine'].url %}
+          {% if request.locale.iso_code == 'bn' %}
+            {% assign ingredient_label = 'উপাদান নির্দেশিকা' %}
+            {% assign routine_label = 'আপনার রুটিন তৈরি করুন' %}
+          {% else %}
+            {% assign ingredient_label = 'Ingredient Guide' %}
+            {% assign routine_label = 'Build Your Routine' %}
+          {% endif %}
+          {% if ingredients_url != blank %}{% render 'lv-side-menu-row', title: ingredient_label, url: ingredients_url %}{% endif %}
+          {% if routine_url != blank and routine_url != ingredients_url %}{% render 'lv-side-menu-row', title: routine_label, url: routine_url %}{% endif %}
+        {% endif %}
         {% for child in link.links %}
           {% if child.links.size == 0 %}
             {% if child.url == promoted_url or child.url == link.url %}{% continue %}{% endif %}

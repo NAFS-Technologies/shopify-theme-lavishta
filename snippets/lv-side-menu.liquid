@@ -8,7 +8,6 @@
   assign root_departments = false
   assign brands = shop.vendors | sort_natural
   assign categories = 'Skincare|Cleanser,Toner,Essence,Serum,Moisturizer,Sunscreen,Face mask,Eye cream;Makeup|Foundation,Concealer,Blush,Lipstick,Mascara,Eyeshadow;Haircare|Shampoo,Conditioner,Hair treatment;Bath & Body|Body wash,Body lotion,Body scrub;Fragrance|Perfume,Body mist;Beauty Tools|Brush,Sponge,Beauty tool;Mini & Travel Sizes|Mini,Travel size' | split: ';'
-  assign concern_terms = 'Acne,Dark spots,Pigmentation,Dryness,Sensitivity,Oil control,Skin barrier,Dullness' | split: ','
   assign alphabet = 'A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#' | split: ','
   assign bn = false
   if request.locale.iso_code == 'bn'
@@ -63,6 +62,10 @@
               {% assign thumb = all_products['aromatica-rosemary-pdrn-scalp-serum-100ml'].featured_image %}
             {% endif %}
             {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, panel: panel_id, with_art: true, art: thumb %}
+            {% if link.object.handle == 'skincare' %}
+              {% render 'lv-side-menu-row', title: concerns_label, panel: 'lv-sm-concerns' %}
+              {% assign concerns_promoted = true %}
+            {% endif %}
             {% if link.object.handle == 'hair-and-body' %}
               {% for child in link.links %}
                 {% if child.object.handle == 'lavishta-fragrance' %}
@@ -77,6 +80,7 @@
         {% unless root_departments %}
           {% render 'lv-side-menu-row', title: categories_label, panel: 'lv-sm-collections' %}
         {% endunless %}
+        {% unless concerns_promoted %}{% render 'lv-side-menu-row', title: concerns_label, panel: 'lv-sm-concerns' %}{% endunless %}
         {% render 'lv-side-menu-row', title: brands_label, panel: 'lv-sm-brands' %}
         {% if sale_url != blank %}{% render 'lv-side-menu-row', title: offers_label, url: sale_url %}{% endif %}
         {% render 'lv-side-menu-row', title: more_label, panel: 'lv-sm-shop' %}
@@ -131,9 +135,6 @@
           <a href="{{ routes.collections_url }}">{{ 'accessibility.link_to_collections' | t }}</a>
         {% endunless %}
       </div>
-      <ul class="lv-sm-list lv-sm-shop-links" role="list">
-        {% render 'lv-side-menu-row', title: concerns_label, panel: 'lv-sm-concerns' %}
-      </ul>
       {% if settings.lv_recently_viewed and settings.lv_drawer_recent != false %}
         <section class="lv-sm-recent" data-lv-saved-section hidden aria-labelledby="lv-sm-recent-title">
           <h3 id="lv-sm-recent-title">{{ recent_label }}</h3>
@@ -193,11 +194,7 @@
         {% if settings.lv_drawer_concerns.links.size > 0 %}
           {% render 'lv-side-menu-links', menu: settings.lv_drawer_concerns, prefix: 'lv-sm-concern', mode: 'rows' %}
         {% else %}
-          {% for term in concern_terms %}
-            {% assign query = term | url_encode %}
-            {% assign target = routes.search_url | append: '?type=product&q=' | append: query %}
-            {% render 'lv-side-menu-row', title: term, url: target %}
-          {% endfor %}
+          {% render 'lv-skincare-menu-links', group: 'concerns', drawer: true %}
         {% endif %}
       </ul>
       {% if settings.lv_drawer_routine_link != blank %}<a class="lv-sm-routine" href="{{ settings.lv_drawer_routine_link | escape }}">{% render 'lv-icon', name: 'sparkle' %}<span>{{ routine_label }}</span><span aria-hidden="true">→</span></a>{% endif %}

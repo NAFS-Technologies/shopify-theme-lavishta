@@ -1,0 +1,34 @@
+{% doc %}
+  Renders the existing concern destinations or a short list of ingredient searches.
+  @param {string} group - Concerns or ingredients
+  @param {boolean} [drawer] - Uses the side menu row for fallback concerns
+{% enddoc %}
+{%- if group == 'concerns' and drawer != true and settings.lv_drawer_concerns.links.size > 0 -%}
+  {%- for link in settings.lv_drawer_concerns.links limit: 4 -%}
+    {%- unless link.url == blank or link.url == '#' -%}
+      <li><a href="{{ link.url | escape }}">{{ link.title | escape }}</a></li>
+    {%- endunless -%}
+  {%- endfor -%}
+{%- else -%}
+  {%- liquid
+    if group == 'ingredients'
+      assign terms = 'Niacinamide,Centella,Ceramides,Vitamin C' | split: ','
+    else
+      assign terms = 'Acne,Dark spots,Dryness,Sensitivity,Pigmentation,Oil control,Skin barrier,Dullness' | split: ','
+      unless drawer
+        assign terms = terms | slice: 0, 4
+      endunless
+    endif
+  -%}
+  {%- for term in terms -%}
+    {%- liquid
+      assign query = term | url_encode
+      assign url = routes.search_url | append: '?type=product&q=' | append: query
+    -%}
+    {%- if drawer -%}
+      {% render 'lv-side-menu-row', title: term, url: url %}
+    {%- else -%}
+      <li><a href="{{ url | escape }}">{{ term | escape }}</a></li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}

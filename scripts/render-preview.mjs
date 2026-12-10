@@ -763,6 +763,8 @@ const navigationMenu = {
 const navigationContext = {
   ...searchOverlayContext,
   nativeHeader: true,
+  pages: { ...searchOverlayContext.pages, ingredients: { url: '/pages/ingredients' } },
+  shop: { ...searchOverlayContext.shop, vendors: [...searchOverlayContext.shop.vendors, 'Purito', 'Numbuzin', 'Round Lab'] },
   template: { name: 'index' },
   request: { ...searchOverlayContext.request, page_type: 'index' },
   settings: { ...searchOverlayContext.settings, lv_department_menu: navigationMenu, lv_drawer_menu: navigationMenu },
