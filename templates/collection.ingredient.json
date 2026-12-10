@@ -245,9 +245,7 @@
     },
     "lv_catalog_heading": {
       "type": "lv-catalog-heading",
-      "settings": {
-        "open_description": false
-      }
+      "settings": {}
     }
   },
   "order": [

@@ -92,6 +92,26 @@
   </results-list>
 </collection-component>
 
+{% if collection.description != blank %}
+  <div class="lv-collection-description">
+    <div class="rte">{{ collection.description }}</div>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .lv-collection-description {
+    inline-size: min(1340px, calc(100% - 2 * clamp(16px, 3.48vw, 50px)));
+    margin: 0 auto clamp(24px, 4vw, 48px);
+    color: var(--lv-store-ink, #27202a);
+    font-size: .875rem;
+    line-height: 1.55;
+  }
+
+  .lv-collection-description > .rte {
+    max-inline-size: 70ch;
+  }
+{% endstylesheet %}
+
 {% schema %}
 {
   "name": "t:names.collection_container",

@@ -41,7 +41,6 @@
       ],
       "settings": {
         "layout": "image_cards",
-        "open_description": false,
         "show_collection_image": false
       }
     },

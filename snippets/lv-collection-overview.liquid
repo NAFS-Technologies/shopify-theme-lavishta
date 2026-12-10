@@ -6,7 +6,6 @@
 {% liquid
   assign heading = collection.title
   assign cover = collection.metafields.custom.lavishta_collection_artwork.value.image.value | default: collection.image
-  assign about_label = 'About this collection'
   assign brands_label = 'All brands'
   assign menu = settings.lv_department_menu | default: settings.lv_drawer_menu | default: settings.lv_menu
   assign brands_page = settings.lv_brands_page
@@ -19,7 +18,6 @@
   endfor
 
   if request.locale.iso_code == 'bn'
-    assign about_label = 'এই কালেকশন সম্পর্কে'
     assign brands_label = 'সব ব্র্যান্ড'
   endif
 
@@ -112,16 +110,6 @@
     <nav class="lv-collection-overview__categories" aria-label="{{ 'lavishta.navigation.category' | t | escape }}">
       <ul role="list">{{ shortcuts }}</ul>
     </nav>
-  {% endif %}
-  {% if collection.description != blank %}
-    {% if section.settings.open_description %}
-      <div class="lv-collection-overview__about rte">{{ collection.description }}</div>
-    {% else %}
-      <details class="lv-collection-overview__about">
-        <summary>{{ about_label }}{% render 'lv-icon', name: 'chevron' %}</summary>
-        <div class="rte">{{ collection.description }}</div>
-      </details>
-    {% endif %}
   {% endif %}
 </header>
 {% style %}
@@ -231,8 +219,7 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
   text-underline-offset: 3px;
 }
 
-.lv-collection-overview a:focus-visible,
-.lv-collection-overview summary:focus-visible { outline: 2px solid #653056; outline-offset: 3px; }
+.lv-collection-overview a:focus-visible { outline: 2px solid #653056; outline-offset: 3px; }
 
 .lv-skincare-shot {
   position: relative;
@@ -258,27 +245,6 @@ body.lv-purevea:has(.lv-collection-overview) .lv-spotlight__trigger { display: n
 .lv-collection-overview__art .lv-skincare-shot--toners { --lv-skin-shot-size: 22px; }
 .lv-collection-overview__art .lv-skincare-shot--sunscreen { --lv-skin-shot-size: 25px; }
 .lv-collection-overview__art .lv-skincare-shot--eyes { --lv-skin-shot-size: 19px; }
-
-.lv-collection-overview__about {
-  max-inline-size: 70ch;
-  margin-block: 0 8px;
-  color: #493b46;
-  font-size: .875rem;
-  line-height: 1.55;
-}
-.lv-collection-overview__about summary {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  inline-size: fit-content;
-  min-block-size: 44px;
-  font-weight: 600;
-  list-style: none;
-  cursor: pointer;
-}
-.lv-collection-overview__about summary::-webkit-details-marker { display: none; }
-.lv-collection-overview__about summary .lv-icon { width: 18px; height: 18px; flex: none; }
-.lv-collection-overview__about[open] summary .lv-icon { transform: rotate(180deg); }
 
 body.lv-purevea .lv-page-catalog-results--collection .lv-facet-toolbar {
   border-block: 1px solid #eee7ed;
