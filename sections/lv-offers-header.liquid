@@ -1,12 +1,35 @@
+{% liquid
+  assign sale_collection = settings.lv_sale_collection
+  assign offer_artwork = sale_collection.metafields.custom.lavishta_collection_artwork.value.image.value | default: sale_collection.image
+%}
 <section class="lv-container lv-section lv-offers-heading lv-retail-offers" aria-labelledby="LvOffersTitle-{{ section.id }}">
   <div class="lv-page-offers-head">
-    <div class="lv-page-offers-copy lv-support-masthead"><h1 class="lv-heading" id="LvOffersTitle-{{ section.id }}">{{ page.title | default: section.settings.heading | escape }}</h1>
-  {% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}
-  {% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}
-  {% if settings.lv_sale_collection != blank %}<a class="lv-button" href="{{ settings.lv_sale_collection.url }}">{% if request.locale.iso_code == 'bn' %}অফার দেখুন{% else %}Browse offers{% endif %}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}</div>
-    {% if settings.lv_sale_collection.image != blank %}<div class="lv-page-offers-art">{{ settings.lv_sale_collection.image | image_url: width: 1200 | image_tag: widths: '360, 600, 900, 1200', sizes: '(min-width: 750px) 42vw, 100vw', loading: 'eager', alt: '' }}</div>{% endif %}
+    <div class="lv-page-offers-copy lv-support-masthead">
+      <h1 class="lv-heading" id="LvOffersTitle-{{ section.id }}">{{ page.title | default: section.settings.heading | escape }}</h1>
+      {% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}
+      {% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}
+      {% if sale_collection.url != blank %}
+        <a class="lv-button" href="{{ sale_collection.url | escape }}">{% if request.locale.iso_code == 'bn' %}সব অফার দেখুন{% else %}Shop all offers{% endif %}{% render 'lv-icon', name: 'arrow' %}</a>
+      {% endif %}
+    </div>
+    {% if offer_artwork != blank %}
+      <div class="lv-page-offers-art">
+        {{ offer_artwork | image_url: width: 1200 | image_tag: widths: '360, 600, 768, 960, 1200', sizes: '(min-width: 1440px) 670px, (min-width: 750px) 48vw, calc(100vw - 32px)', loading: 'eager', alt: '' }}
+      </div>
+    {% endif %}
   </div>
 </section>
+{% stylesheet %}
+  body.lv-purevea main[data-template='page.offers'] .lv-offers-heading {
+    padding-block-end: clamp(12px, 2vw, 24px);
+  }
+
+  @media (max-width: 749px) {
+    body.lv-purevea main[data-template='page.offers'] .lv-offers-heading .lv-page-offers-art img {
+      aspect-ratio: 2.4;
+    }
+  }
+{% endstylesheet %}
 {% schema %}
 {
   "name": "Lavishta offers header",

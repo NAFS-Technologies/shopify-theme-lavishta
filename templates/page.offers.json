@@ -12,13 +12,14 @@
     "main": {
       "type": "lv-offers-header",
       "settings": {
-        "description": "Browse selected skincare, makeup and more, with current and regular prices shown together."
+        "description": "Browse current offers on skincare, makeup, hair care and more."
       }
     },
     "deals": {
       "type": "lv-merch-rail",
       "settings": {
-        "heading": "Shop the offers",
+        "heading": "Current offers",
+        "link_label": "View all offers",
         "use_sale": true,
         "product_limit": 8,
         "desktop_cards": 5,
@@ -28,14 +29,14 @@
     "campaigns": {
       "type": "lv-promo-grid",
       "settings": {
-        "heading": "Explore the edit",
+        "heading": "Browse by category",
         "columns": 3
       },
       "blocks": {
         "skincare": {
           "type": "tile",
           "settings": {
-            "title": "Skincare picks",
+            "title": "Skincare",
             "collection": "skincare",
             "image": "shopify://shop_images/lavishta-homepage-hero.jpg",
             "button": "Shop skincare"
@@ -44,7 +45,7 @@
         "makeup": {
           "type": "tile",
           "settings": {
-            "title": "Makeup picks",
+            "title": "Makeup",
             "collection": "makeup",
             "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
             "button": "Shop makeup"
@@ -53,7 +54,7 @@
         "hairbody": {
           "type": "tile",
           "settings": {
-            "title": "Hair and body picks",
+            "title": "Hair & Body",
             "collection": "hair-and-body",
             "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
             "button": "Shop hair and body"

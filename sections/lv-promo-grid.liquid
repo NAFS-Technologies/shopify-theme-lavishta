@@ -1,3 +1,5 @@
+{% assign directory_cards = false %}
+{% if request.page_type == 'page' and template.suffix == 'offers' %}{% assign directory_cards = true %}{% endif %}
 {% assign configured_count = 0 %}
 {% assign always_visible = 0 %}
 {% for block in section.blocks %}
@@ -6,21 +8,109 @@
 {% if configured_count > 0 or request.design_mode %}
   <lv-scheduled-promotions class="lv-scheduled-promotions lv-container lv-section lv-promo-grid-section" {% if always_visible == 0 and request.design_mode == false %}hidden{% endif %} role="region" aria-labelledby="lv-grid-{{ section.id }}">
     <div class="lv-section-heading"><h2 id="lv-grid-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2></div>
-    <div class="lv-promo-grid lv-v6-edits" style="--lv-grid-columns: {{ section.settings.columns }};">
+    <div class="lv-promo-grid {% if directory_cards %}lv-promo-grid--browse{% else %}lv-v6-edits{% endif %}" style="--lv-grid-columns: {{ section.settings.columns }};">
       {% for block in section.blocks %}
         {% assign target = block.settings.link | default: block.settings.collection.url %}
         {% assign art = block.settings.image | default: block.settings.collection.image | default: block.settings.collection.products.first.featured_image %}
         {% if target != blank or request.design_mode %}
-          <article class="lv-promo-tile lv-v6-edit lv-v6-tone--{{ block.settings.tone }}" data-lv-promo-tile data-lv-promo-start="{{ block.settings.starts_at | escape }}" data-lv-promo-end="{{ block.settings.ends_at | escape }}" {% if request.design_mode == false %}{% if block.settings.starts_at != blank or block.settings.ends_at != blank %}hidden{% endif %}{% endif %} {{ block.shopify_attributes }}>
-            {% if art != blank %}{{ art | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '320, 480, 720, 960, 1200', sizes: '(min-width: 990px) 40vw, 90vw', class: 'lv-promo-tile__image lv-v6-edit-image', alt: art.alt }}{% endif %}
-            <div class="lv-promo-tile__copy"><h3>{{ block.settings.title | default: block.settings.collection.title | escape }}</h3>{% if block.settings.body != blank %}<p>{{ block.settings.body | escape }}</p>{% endif %}{% if target != blank %}<a class="lv-text-link" href="{{ target }}">{{ block.settings.button | escape }}{% render 'lv-icon', name: 'arrow' %}<span class="visually-hidden"> — {{ block.settings.title | default: block.settings.collection.title | escape }}</span></a>{% elsif request.design_mode %}<p class="lv-editor-note">Choose a destination.</p>{% endif %}</div>
+          {% assign browse_card = false %}
+          {% if directory_cards and target != blank %}{% assign browse_card = true %}{% endif %}
+          <article class="lv-promo-tile {% if browse_card %}lv-promo-browse-card{% else %}lv-v6-edit lv-v6-tone--{{ block.settings.tone }}{% endif %}" data-lv-promo-tile data-lv-promo-start="{{ block.settings.starts_at | escape }}" data-lv-promo-end="{{ block.settings.ends_at | escape }}" {% if request.design_mode == false %}{% if block.settings.starts_at != blank or block.settings.ends_at != blank %}hidden{% endif %}{% endif %} {{ block.shopify_attributes }}>
+            {% if browse_card %}
+              {% assign title = block.settings.title | default: block.settings.collection.title | default: block.settings.button %}
+              {% assign art = block.settings.collection.metafields.custom.lavishta_collection_artwork.value.image.value | default: art %}
+              <a class="lv-promo-browse-card__link" href="{{ target | escape }}">
+                {% if art != blank %}
+                  {{ art | image_url: width: 900 | image_tag: loading: 'lazy', widths: '160, 240, 360, 440, 540, 720, 900', sizes: 'auto, (min-width: 1440px) 440px, (min-width: 990px) 32vw, 48vw', class: 'lv-promo-browse-card__image', alt: '' }}
+                {% endif %}
+                <div class="lv-promo-browse-card__copy">
+                  <h3>{{ title | escape }}</h3>
+                  {% render 'lv-icon', name: 'arrow' %}
+                </div>
+              </a>
+              {% if block.settings.body != blank %}<p>{{ block.settings.body | escape }}</p>{% endif %}
+            {% else %}
+              {% if art != blank %}{{ art | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '320, 480, 720, 960, 1200', sizes: '(min-width: 990px) 40vw, 90vw', class: 'lv-promo-tile__image lv-v6-edit-image', alt: art.alt }}{% endif %}
+              <div class="lv-promo-tile__copy"><h3>{{ block.settings.title | default: block.settings.collection.title | escape }}</h3>{% if block.settings.body != blank %}<p>{{ block.settings.body | escape }}</p>{% endif %}{% if target != blank %}<a class="lv-text-link" href="{{ target }}">{{ block.settings.button | escape }}{% render 'lv-icon', name: 'arrow' %}<span class="visually-hidden"> — {{ block.settings.title | default: block.settings.collection.title | escape }}</span></a>{% elsif request.design_mode %}<p class="lv-editor-note">Choose a destination.</p>{% endif %}</div>
+            {% endif %}
           </article>
         {% endif %}
       {% endfor %}
     </div>
-    {% render 'lv-rail-chrome', part: 'meter' %}
+    {% unless directory_cards %}{% render 'lv-rail-chrome', part: 'meter' %}{% endunless %}
   </lv-scheduled-promotions>
 {% endif %}
+{% stylesheet %}
+  body.lv-purevea .lv-promo-grid-section .lv-promo-grid--browse {
+    display: grid;
+    gap: clamp(10px, 1.4vw, 20px);
+  }
+
+  body.lv-purevea .lv-promo-grid--browse .lv-promo-browse-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--lv-store-line);
+    border-radius: var(--lv-purevea-radius);
+    background: var(--lv-store-white, #fff);
+  }
+
+  body.lv-purevea .lv-promo-grid--browse .lv-promo-browse-card[hidden] { display: none; }
+
+  body.lv-purevea .lv-promo-grid--browse .lv-promo-browse-card__link {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    color: var(--lv-store-ink);
+    text-decoration: none;
+  }
+
+  body.lv-purevea .lv-promo-grid--browse .lv-promo-browse-card__image {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  body.lv-purevea .lv-promo-grid--browse .lv-promo-browse-card__copy {
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 52px;
+    padding: 12px clamp(10px, 1.4vw, 20px);
+  }
+
+  body.lv-purevea .lv-promo-grid--browse .lv-promo-browse-card h3 {
+    margin: 0;
+    font: 600 clamp(15px, 1.4vw, 20px) / 1.25 var(--lv-store-display);
+    overflow-wrap: anywhere;
+  }
+
+  body.lv-purevea .lv-promo-grid--browse .lv-promo-browse-card__copy .lv-icon {
+    flex: none;
+    inline-size: 16px;
+    block-size: 16px;
+  }
+
+  body.lv-purevea .lv-promo-grid--browse .lv-promo-browse-card > p {
+    margin: 0;
+    padding: 0 clamp(10px, 1.4vw, 20px) 12px;
+    color: var(--lv-store-muted);
+  }
+
+  body.lv-purevea .lv-promo-grid--browse .lv-promo-browse-card__link:hover { background: var(--lv-store-paper); }
+  body.lv-purevea .lv-promo-grid--browse .lv-promo-browse-card__link:focus-visible {
+    outline: 2px solid var(--lv-store-ink);
+    outline-offset: -3px;
+  }
+
+  @media (max-width: 989px) {
+    body.lv-purevea .lv-promo-grid-section .lv-promo-grid--browse { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+{% endstylesheet %}
 {% schema %}
 {
   "name": "Lavishta promotion grid",
