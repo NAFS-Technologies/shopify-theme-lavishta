@@ -9,106 +9,85 @@
  */
 {
   "sections": {
-    "hero": {
-      "type": "lv-hero",
+    "lv_campaign_gallery": {
+      "type": "lv-home-campaign-gallery",
       "blocks": {
-        "slide_1": {
-          "type": "slide",
+        "kbeauty": {
+          "type": "campaign",
           "settings": {
-            "eyebrow": "",
-            "heading": "Beauty at\nLavishta",
-            "body": "",
-            "button_label": "Shop all beauty",
-            "link": "/collections/all",
-            "secondary_label": "Find your skincare",
-            "secondary_link": "/search?type=product&q=skincare",
-            "caption": "",
-            "image": "shopify://shop_images/lavishta-homepage-hero.jpg",
-            "mobile_image": "shopify://shop_images/lavishta-hero-mobile.webp",
-            "collection": "",
-            "product_offset": 0,
-            "visual_label": "",
-            "tone": "rose",
-            "full_artwork": true
+            "label": "Skincare",
+            "heading": "K-beauty edit",
+            "description": "Cleansers, toners and SPF.",
+            "cta": "Shop K-beauty",
+            "link": "shopify://collections/498398789805",
+            "palette": "lilac",
+            "lead": "anua-heartleaf-pore-control-cleansing-oil",
+            "lead_image": 1,
+            "partner": "im-from-rice-toner",
+            "partner_image": 2,
+            "third": "beauty-of-joseon-relief-sun-rice-probiotics-spf50pa",
+            "third_image": 2
           }
         },
-        "slide_2": {
-          "type": "slide",
+        "makeup": {
+          "type": "campaign",
           "settings": {
-            "eyebrow": "",
-            "heading": "Skincare\nessentials",
-            "body": "",
-            "button_label": "Shop skincare",
-            "link": "",
-            "secondary_label": "",
-            "secondary_link": "",
-            "caption": "",
-            "collection": "skincare",
-            "featured_product": "byoma-hydrating-milky-toner-150ml",
-            "product_offset": 3,
-            "visual_label": "",
-            "tone": "lilac"
+            "label": "Makeup",
+            "heading": "Makeup edit",
+            "description": "Lip color, blush and palettes.",
+            "cta": "Shop makeup",
+            "link": "shopify://collections/makeup",
+            "palette": "rose",
+            "lead": "mac-matte-lipstick",
+            "lead_image": 1,
+            "partner": "sheglam-mauve-mood-palette",
+            "partner_image": 1,
+            "third": "",
+            "third_image": 1
           }
         },
-        "slide_3": {
-          "type": "slide",
+        "offers": {
+          "type": "campaign",
           "settings": {
-            "eyebrow": "",
-            "heading": "Makeup\nfavourites",
-            "body": "",
-            "button_label": "Shop makeup",
-            "link": "",
-            "secondary_label": "",
-            "secondary_link": "",
-            "caption": "",
-            "collection": "makeup",
-            "featured_product": "sheglam-mauve-mood-palette",
-            "product_offset": 6,
-            "visual_label": "",
-            "tone": "peach"
+            "label": "Offers",
+            "heading": "Beauty for less",
+            "description": "Save on makeup, skincare and tools.",
+            "cta": "Shop offers",
+            "link": "shopify://collections/lavishta-current-offers",
+            "palette": "peach",
+            "lead": "nyx-duck-plump-high-pigment-plumping-lip-gloss",
+            "lead_image": 1,
+            "partner": "colourpop-pressed-eyeshadow-powder-palette-uh-huh-honey",
+            "partner_image": 3,
+            "third": "",
+            "third_image": 1
           }
         },
-        "slide_4": {
-          "type": "slide",
+        "sets": {
+          "type": "campaign",
           "settings": {
-            "eyebrow": "",
-            "heading": "Hair & body essentials.",
-            "body": "Explore hair care, body care and fragrance picks from Lavishta.",
-            "button_label": "Shop hair & body",
-            "link": "",
-            "secondary_label": "Explore new arrivals",
-            "secondary_link": "/collections/all?sort_by=created-descending",
-            "caption": "",
-            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
-            "collection": "hair-and-body",
-            "featured_product": "kitsch-pistachio-latte-hair-body-perfume-mist-50ml",
-            "product_offset": 9,
-            "visual_label": "",
-            "tone": "white"
+            "label": "Gift sets",
+            "heading": "Beauty, boxed",
+            "description": "Makeup and fragrance gift sets.",
+            "cta": "Shop gift sets",
+            "link": "shopify://collections/lavishta-gift-picks",
+            "palette": "rose",
+            "lead": "mac-3-pc-lip-combo-set-by-alex-consani",
+            "lead_image": 1,
+            "partner": "gucci-mini-duo-floral-gorgeous-gardenia-perfume-gift-set",
+            "partner_image": 1,
+            "third": "",
+            "third_image": 1
           }
         }
       },
       "block_order": [
-        "slide_1",
-        "slide_2",
-        "slide_3",
-        "slide_4"
+        "kbeauty",
+        "makeup",
+        "offers",
+        "sets"
       ],
-      "settings": {
-        "show_side_campaign": false,
-        "side_heading": "More beauty. Better value.",
-        "side_label": "Explore offers",
-        "side_collection": "lavishta-current-offers",
-        "show_eyebrow": true,
-        "show_secondary": false,
-        "campaign_artwork": false,
-        "layout": "split",
-        "visible_slides": 1,
-        "accessible_name": "Discover Lavishta beauty",
-        "autoplay": false,
-        "interval": 5
-      },
-      "disabled": true
+      "settings": {}
     },
     "categories": {
       "type": "lv-categories",
@@ -117,7 +96,9 @@
           "type": "category",
           "settings": {
             "label": "K-Beauty",
+            "collection": "",
             "link": "shopify://collections/k-beauty-edit",
+            "search_term": "",
             "icon": "k-beauty",
             "tone": "lilac"
           }
@@ -190,409 +171,145 @@
         "eyebrow": "",
         "heading": "Shop by category",
         "image_style": "photos",
+        "use_collection_artwork": false,
         "link_label": "Shop all",
         "link": ""
       }
     },
-    "discover": {
-      "type": "lv-product-tabs",
-      "blocks": {
-        "new_arrivals": {
-          "type": "collection",
-          "settings": {
-            "label": "New arrivals",
-            "collection": "lavishta-new-arrivals",
-            "link_label": "View all new arrivals"
-          }
-        },
-        "collection_1": {
-          "type": "collection",
-          "settings": {
-            "label": "All beauty",
-            "collection": "all",
-            "link_label": "Explore the collection"
-          }
-        },
-        "collection_2": {
-          "type": "collection",
-          "settings": {
-            "label": "Skincare",
-            "collection": "skincare",
-            "link_label": "Explore the collection"
-          }
-        },
-        "collection_3": {
-          "type": "collection",
-          "settings": {
-            "label": "Makeup",
-            "collection": "makeup",
-            "link_label": "Explore the collection"
-          }
-        },
-        "collection_4": {
-          "type": "collection",
-          "settings": {
-            "label": "Hair & body",
-            "collection": "hair-and-body",
-            "link_label": "Explore the collection"
-          }
-        },
-        "new_skin": {
-          "type": "promotion",
-          "settings": {
-            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
-            "heading": "Skincare essentials",
-            "link": "/collections/skincare",
-            "link_label": "Shop skincare"
-          },
-          "disabled": true
-        },
-        "new_makeup": {
-          "type": "promotion",
-          "settings": {
-            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
-            "heading": "Makeup favourites",
-            "link": "/collections/makeup",
-            "link_label": "Shop makeup"
-          },
-          "disabled": true
-        }
-      },
-      "block_order": [
-        "new_arrivals",
-        "collection_1",
-        "collection_2",
-        "collection_3",
-        "collection_4",
-        "new_skin",
-        "new_makeup"
-      ],
-      "settings": {
-        "eyebrow": "",
-        "heading": "New arrivals",
-        "body": "",
-        "visible_tabs": 1,
-        "desktop_cards": 4,
-        "mobile_cards": "2.25",
-        "promo_position": "end",
-        "product_limit": 8,
-        "empty_heading": "Your next beauty favorite is on the way.",
-        "empty_text": "Check back as we add more beauty discoveries.",
-        "hide_gift_cards": true
-      }
-    },
-    "brands": {
-      "type": "lv-brands",
-      "blocks": {
-        "brand_1": {
-          "type": "brand",
-          "settings": {
-            "label": "COSRX",
-            "logo": "shopify://shop_images/lavishta-brand-logo-cosrx.png",
-            "collection": "",
-            "link": "/collections/vendors?q=Cosrx",
-            "caption": "",
-            "style": "sans"
-          }
-        },
-        "brand_2": {
-          "type": "brand",
-          "settings": {
-            "label": "Beauty of Joseon",
-            "logo": "shopify://shop_images/lavishta-brand-logo-beauty-of-joseon.png",
-            "collection": "",
-            "link": "/collections/vendors?q=Beauty+of+Joseon",
-            "caption": "",
-            "style": "serif"
-          }
-        },
-        "brand_3": {
-          "type": "brand",
-          "settings": {
-            "label": "ANUA",
-            "logo": "shopify://shop_images/lavishta-brand-logo-anua.png",
-            "collection": "",
-            "link": "/collections/vendors?q=Anua",
-            "caption": "",
-            "style": "light"
-          }
-        },
-        "brand_4": {
-          "type": "brand",
-          "settings": {
-            "label": "SKIN1004",
-            "logo": "shopify://shop_images/lavishta-brand-logo-skin1004.png",
-            "collection": "",
-            "link": "/collections/vendors?q=SKIN1004",
-            "caption": "",
-            "style": "sans"
-          }
-        },
-        "brand_5": {
-          "type": "brand",
-          "settings": {
-            "label": "AXIS-Y",
-            "logo": "shopify://shop_images/lavishta-brand-logo-axis-y.png",
-            "collection": "",
-            "link": "/collections/vendors?q=AXIS-Y",
-            "caption": "",
-            "style": "sans"
-          }
-        },
-        "brand_6": {
-          "type": "brand",
-          "settings": {
-            "label": "I'm From",
-            "collection": "",
-            "link": "/collections/vendors?q=I%27m+From",
-            "caption": "",
-            "style": "serif"
-          }
-        }
-      },
-      "block_order": [
-        "brand_1",
-        "brand_2",
-        "brand_3",
-        "brand_4",
-        "brand_5",
-        "brand_6"
-      ],
-      "settings": {
-        "eyebrow": "",
-        "heading": "Shop by brand",
-        "show_captions": false,
-        "link_label": "All brands",
-        "link": ""
-      }
-    },
-    "routine": {
-      "type": "lv-routine",
-      "blocks": {
-        "cleanse": {
-          "type": "step",
-          "settings": {
-            "heading": "Cleanse",
-            "description": "Find a cleanser you enjoy using.",
-            "products": [
-              "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml"
-            ],
-            "collection": "",
-            "search_term": "cleanser"
-          }
-        },
-        "hydrate": {
-          "type": "step",
-          "settings": {
-            "heading": "Hydrate",
-            "description": "Explore toners and essences.",
-            "products": [
-              "byoma-hydrating-milky-toner-150ml"
-            ],
-            "collection": "",
-            "search_term": "toner"
-          }
-        },
-        "moisturise": {
-          "type": "step",
-          "settings": {
-            "heading": "Moisturise",
-            "description": "Choose your daily moisturiser.",
-            "products": [
-              "numbuzin-no-5-vitamin-glutathione-dark-spot-laser-50ml"
-            ],
-            "collection": "",
-            "search_term": "moisturizer"
-          }
-        },
-        "protect": {
-          "type": "step",
-          "settings": {
-            "heading": "Protect",
-            "description": "Finish your daytime routine with sunscreen.",
-            "products": [
-              "round-lab-birch-juice-mild-up-sunscreen-50ml"
-            ],
-            "collection": "",
-            "search_term": "sunscreen"
-          }
-        }
-      },
-      "block_order": [
-        "cleanse",
-        "hydrate",
-        "moisturise",
-        "protect"
-      ],
-      "disabled": true,
-      "settings": {
-        "eyebrow": "Make it your routine",
-        "heading": "A few good essentials.",
-        "description": "Build a considered routine around the products that work for you.",
-        "routine_label": "Everyday essentials"
-      }
-    },
-    "lv_offers_rail": {
+    "lv_makeup_edit": {
       "type": "lv-merch-rail",
       "settings": {
-        "heading": "Current offers",
-        "description": "",
-        "collection": "lavishta-current-offers",
-        "use_sale": true,
-        "use_current_collection": false,
-        "ranked": false,
-        "product_limit": 8,
-        "desktop_cards": 4,
-        "mobile_cards": "2.25",
-        "link_label": "View all offers",
-        "discounted_only": true
-      }
-    },
-    "lv_timed_campaign": {
-      "type": "lv-flash-sale",
-      "disabled": true,
-      "settings": {
-        "heading": "Limited-time offers",
+        "heading": "Makeup picks",
+        "products": [
+          "mac-matte-lipstick",
+          "essence-i-love-extreme-crazy-volume-mascara",
+          "sheglam-color-bloom-liquid-blush-matte-finish",
+          "colourpop-pressed-eyeshadow-powder-palette-uh-huh-honey"
+        ],
+        "discounted_only": false,
+        "anchor": "makeup-picks",
+        "link": "shopify://collections/makeup",
         "description": "",
         "collection": "",
-        "ends_at": "",
-        "product_limit": 8
+        "use_sale": false,
+        "use_current_collection": false,
+        "ranked": false,
+        "product_limit": 4,
+        "desktop_cards": 4,
+        "mobile_cards": "2.25",
+        "link_label": "Shop all makeup"
       }
     },
-    "lv_ingredient_links": {
-      "type": "lv-discovery-links",
+    "lv_makeup_categories": {
+      "type": "lv-categories",
       "blocks": {
-        "shade": {
-          "type": "link",
-          "settings": { "title": "Find your shade", "link": "shopify://pages/shade-finder" }
-        },
-        "ingredients": {
-          "type": "link",
-          "settings": { "title": "Explore skincare ingredients", "link": "shopify://pages/ingredients" }
-        },
-        "routine": {
-          "type": "link",
-          "settings": { "title": "Build a skincare routine", "link": "shopify://pages/routine" }
-        }
-      },
-      "block_order": ["shade", "ingredients", "routine"],
-      "settings": { "heading": "Beauty guides", "layout": "grid" }
-    },
-    "lv_shoppable_edit": {
-      "type": "lv-shoppable-image",
-      "blocks": {
-        "first": {
-          "type": "hotspot",
+        "foundation": {
+          "type": "category",
           "settings": {
-            "product": "sheglam-mauve-mood-palette",
-            "show_marker": true,
-            "x": 59,
-            "y": 62
+            "label": "Foundation",
+            "collection": "foundation",
+            "link": "",
+            "search_term": "",
+            "icon": "skincare",
+            "tone": "rose"
           }
         },
-        "second": {
-          "type": "hotspot",
+        "concealer": {
+          "type": "category",
           "settings": {
-            "product": "mac-matte-lipstick",
-            "show_marker": false,
-            "x": 75,
-            "y": 50
+            "label": "Concealer",
+            "collection": "concealer",
+            "link": "",
+            "search_term": "",
+            "icon": "skincare",
+            "tone": "rose"
           }
         },
-        "third": {
-          "type": "hotspot",
+        "blush": {
+          "type": "category",
           "settings": {
-            "product": "sheglam-true-stain-liquid-lip-liner",
-            "show_marker": false,
-            "x": 50,
-            "y": 50
+            "label": "Blush",
+            "collection": "blush",
+            "link": "",
+            "search_term": "",
+            "icon": "skincare",
+            "tone": "rose"
+          }
+        },
+        "eyeshadow": {
+          "type": "category",
+          "settings": {
+            "label": "Eyeshadow",
+            "collection": "eyeshadow",
+            "link": "",
+            "search_term": "",
+            "icon": "skincare",
+            "tone": "rose"
+          }
+        },
+        "eyeliner": {
+          "type": "category",
+          "settings": {
+            "label": "Eyeliner",
+            "collection": "eyeliner",
+            "link": "",
+            "search_term": "",
+            "icon": "skincare",
+            "tone": "rose"
+          }
+        },
+        "lipstick": {
+          "type": "category",
+          "settings": {
+            "label": "Lipstick",
+            "collection": "lipstick",
+            "link": "",
+            "search_term": "",
+            "icon": "skincare",
+            "tone": "rose"
           }
         }
       },
       "block_order": [
-        "first",
-        "second",
-        "third"
+        "foundation",
+        "concealer",
+        "blush",
+        "eyeshadow",
+        "eyeliner",
+        "lipstick"
       ],
       "settings": {
-        "heading": "The makeup edit",
-        "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
-        "show_lookbook": true
-      },
-      "disabled": true
-    },
-    "lv_video_edit": {
-      "type": "lv-vizup-reels",
-      "settings": {
-        "heading": "",
-        "show_lookbook": false
-      },
-      "blocks": {
-        "reeltap_watch_shop": {
-          "type": "shopify://apps/reeltap-for-lavishta/blocks/watch-shop/01a25dd5-19aa-7306-98de-f5f0091ca107",
-          "settings": {
-            "heading": "Watch & Buy",
-            "watch_buy": true,
-            "layout": "carousel",
-            "in_stock_only": true,
-            "playlist_handle": "lavishta-watch-buy"
-          }
-        }
-      },
-      "block_order": [
-        "reeltap_watch_shop"
-      ]
-    },
-    "lv_v2_store": {
-      "type": "lv-store-teaser",
-      "disabled": true,
-      "settings": {
-        "heading": "Visit our Experience Zone",
-        "description": "",
-        "page": "store"
+        "eyebrow": "",
+        "heading": "Shop makeup",
+        "image_style": "photos",
+        "use_collection_artwork": true,
+        "link_label": "Find your shade",
+        "link": "shopify://pages/shade-finder"
       }
     },
-    "lv_home_story_stack": {
-      "type": "lv-home-editorial-stack",
-      "blocks": {
-        "skin": {
-          "type": "story",
-          "settings": {
-            "heading": "Build a skincare routine",
-            "body": "Explore steps by your skin type and concerns.",
-            "image": "shopify://shop_images/8094143b-No.5-Vitamin-Glutathione-Dark-Spot-Laser-50ml-50ml.jpg",
-            "link": "shopify://pages/routine",
-            "link_label": "Plan a routine"
-          }
-        },
-        "makeup": {
-          "type": "story",
-          "settings": {
-            "heading": "Find your makeup shade",
-            "body": "Browse by finish and coverage, then check the available shades.",
-            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
-            "link": "shopify://pages/shade-finder",
-            "link_label": "Find your shade"
-          }
-        },
-        "hair_body": {
-          "type": "story",
-          "settings": {
-            "heading": "Shop hair and body",
-            "body": "Explore haircare, body care and fragrance in one place.",
-            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
-            "link": "shopify://collections/hair-and-body",
-            "link_label": "Shop hair and body"
-          }
-        }
-      },
-      "block_order": [
-        "skin",
-        "makeup",
-        "hair_body"
-      ],
-      "settings": {},
-      "disabled": true
+    "lv_kbeauty_edit": {
+      "type": "lv-merch-rail",
+      "settings": {
+        "heading": "Shop the K-beauty edit",
+        "products": [
+          "anua-heartleaf-pore-control-cleansing-oil",
+          "cosrx-advanced-snail-96-mucin-power-essence-100ml",
+          "im-from-rice-toner",
+          "beauty-of-joseon-relief-sun-rice-probiotics-spf50pa"
+        ],
+        "discounted_only": false,
+        "anchor": "shop-k-beauty",
+        "link": "shopify://collections/skincare",
+        "description": "From your first cleanse to daily SPF.",
+        "collection": "",
+        "use_sale": false,
+        "use_current_collection": false,
+        "ranked": false,
+        "product_limit": 4,
+        "desktop_cards": 4,
+        "mobile_cards": "2.25",
+        "link_label": "Shop all skincare"
+      }
     },
     "lv_skin_concerns": {
       "type": "lv-home-skin-discovery",
@@ -719,6 +436,271 @@
         "ingredient_link": "shopify://pages/ingredients"
       }
     },
+    "discover": {
+      "type": "lv-product-tabs",
+      "blocks": {
+        "new_arrivals": {
+          "type": "collection",
+          "settings": {
+            "label": "New arrivals",
+            "collection": "lavishta-new-arrivals",
+            "link_label": "View all new arrivals"
+          }
+        },
+        "collection_1": {
+          "type": "collection",
+          "settings": {
+            "label": "All beauty",
+            "collection": "all",
+            "link_label": "Explore the collection"
+          }
+        },
+        "collection_2": {
+          "type": "collection",
+          "settings": {
+            "label": "Skincare",
+            "collection": "skincare",
+            "link_label": "Explore the collection"
+          }
+        },
+        "collection_3": {
+          "type": "collection",
+          "settings": {
+            "label": "Makeup",
+            "collection": "makeup",
+            "link_label": "Explore the collection"
+          }
+        },
+        "collection_4": {
+          "type": "collection",
+          "settings": {
+            "label": "Hair & body",
+            "collection": "hair-and-body",
+            "link_label": "Explore the collection"
+          }
+        },
+        "new_skin": {
+          "type": "promotion",
+          "disabled": true,
+          "settings": {
+            "target_collection": "",
+            "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
+            "heading": "Skincare essentials",
+            "link": "/collections/skincare",
+            "link_label": "Shop skincare"
+          }
+        },
+        "new_makeup": {
+          "type": "promotion",
+          "disabled": true,
+          "settings": {
+            "target_collection": "",
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
+            "heading": "Makeup favourites",
+            "link": "/collections/makeup",
+            "link_label": "Shop makeup"
+          }
+        }
+      },
+      "block_order": [
+        "new_arrivals",
+        "collection_1",
+        "collection_2",
+        "collection_3",
+        "collection_4",
+        "new_skin",
+        "new_makeup"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "New arrivals",
+        "body": "",
+        "visible_tabs": 1,
+        "hide_gift_cards": true,
+        "desktop_cards": 4,
+        "mobile_cards": "2.25",
+        "promo_position": "end",
+        "available_first": false,
+        "product_limit": 8,
+        "empty_heading": "Your next beauty favorite is on the way.",
+        "empty_text": "Check back as we add more beauty discoveries."
+      }
+    },
+    "lv_video_edit": {
+      "type": "lv-vizup-reels",
+      "blocks": {
+        "reeltap_watch_shop": {
+          "type": "shopify://apps/reeltap-for-lavishta/blocks/watch-shop/01a25dd5-19aa-7306-98de-f5f0091ca107",
+          "settings": {
+            "heading": "Watch & Buy",
+            "preset_handle": "",
+            "playlist": "",
+            "playlist_handle": "lavishta-watch-buy",
+            "watch_buy": true,
+            "in_stock_only": true,
+            "current_product_only": false,
+            "layout": "carousel",
+            "mobile_cards": "2.25",
+            "desktop_cards": "5.25",
+            "shop_look": true,
+            "floating_bottom": 80,
+            "radius": 12,
+            "limit": 12
+          }
+        }
+      },
+      "block_order": [
+        "reeltap_watch_shop"
+      ],
+      "settings": {
+        "heading": "",
+        "show_lookbook": false
+      }
+    },
+    "lv_offers_rail": {
+      "type": "lv-merch-rail",
+      "settings": {
+        "heading": "Current offers",
+        "products": [],
+        "discounted_only": true,
+        "anchor": "",
+        "link": "",
+        "description": "",
+        "collection": "lavishta-current-offers",
+        "use_sale": true,
+        "use_current_collection": false,
+        "ranked": false,
+        "product_limit": 8,
+        "desktop_cards": 4,
+        "mobile_cards": "2.25",
+        "link_label": "View all offers"
+      }
+    },
+    "brands": {
+      "type": "lv-brands",
+      "blocks": {
+        "brand_1": {
+          "type": "brand",
+          "settings": {
+            "label": "COSRX",
+            "logo": "shopify://shop_images/lavishta-brand-logo-cosrx.png",
+            "collection": "",
+            "link": "/collections/vendors?q=Cosrx",
+            "caption": "",
+            "style": "sans"
+          }
+        },
+        "brand_2": {
+          "type": "brand",
+          "settings": {
+            "label": "Beauty of Joseon",
+            "logo": "shopify://shop_images/lavishta-brand-logo-beauty-of-joseon.png",
+            "collection": "",
+            "link": "/collections/vendors?q=Beauty+of+Joseon",
+            "caption": "",
+            "style": "serif"
+          }
+        },
+        "brand_3": {
+          "type": "brand",
+          "settings": {
+            "label": "ANUA",
+            "logo": "shopify://shop_images/lavishta-brand-logo-anua.png",
+            "collection": "",
+            "link": "/collections/vendors?q=Anua",
+            "caption": "",
+            "style": "light"
+          }
+        },
+        "brand_4": {
+          "type": "brand",
+          "settings": {
+            "label": "SKIN1004",
+            "logo": "shopify://shop_images/lavishta-brand-logo-skin1004.png",
+            "collection": "",
+            "link": "/collections/vendors?q=SKIN1004",
+            "caption": "",
+            "style": "sans"
+          }
+        },
+        "brand_5": {
+          "type": "brand",
+          "settings": {
+            "label": "AXIS-Y",
+            "logo": "shopify://shop_images/lavishta-brand-logo-axis-y.png",
+            "collection": "",
+            "link": "/collections/vendors?q=AXIS-Y",
+            "caption": "",
+            "style": "sans"
+          }
+        },
+        "brand_6": {
+          "type": "brand",
+          "settings": {
+            "label": "I'm From",
+            "collection": "",
+            "link": "/collections/vendors?q=I%27m+From",
+            "caption": "",
+            "style": "serif"
+          }
+        }
+      },
+      "block_order": [
+        "brand_1",
+        "brand_2",
+        "brand_3",
+        "brand_4",
+        "brand_5",
+        "brand_6"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "Shop by brand",
+        "show_captions": false,
+        "link_label": "All brands",
+        "link": ""
+      }
+    },
+    "lv_ingredient_links": {
+      "type": "lv-discovery-links",
+      "blocks": {
+        "shade": {
+          "type": "link",
+          "settings": {
+            "title": "Find your shade",
+            "collection": "",
+            "link": "shopify://pages/shade-finder"
+          }
+        },
+        "ingredients": {
+          "type": "link",
+          "settings": {
+            "title": "Explore skincare ingredients",
+            "collection": "",
+            "link": "shopify://pages/ingredients"
+          }
+        },
+        "routine": {
+          "type": "link",
+          "settings": {
+            "title": "Build a skincare routine",
+            "collection": "",
+            "link": "shopify://pages/routine"
+          }
+        }
+      },
+      "block_order": [
+        "shade",
+        "ingredients",
+        "routine"
+      ],
+      "settings": {
+        "heading": "Beauty guides",
+        "description": "",
+        "layout": "grid",
+        "columns": 6
+      }
+    },
     "lv_home_shopping_help": {
       "type": "lv-shopping-services",
       "blocks": {
@@ -726,13 +708,17 @@
           "type": "destination",
           "settings": {
             "label": "Delivery information",
-            "page": "delivery"
+            "page": "delivery",
+            "collection": "",
+            "link": ""
           }
         },
         "returns": {
           "type": "destination",
           "settings": {
             "label": "Returns & refunds",
+            "page": "",
+            "collection": "",
             "link": "/policies/refund-policy"
           }
         },
@@ -740,7 +726,9 @@
           "type": "destination",
           "settings": {
             "label": "Visit our Gulshan store",
-            "page": "store"
+            "page": "store",
+            "collection": "",
+            "link": ""
           }
         }
       },
@@ -753,18 +741,357 @@
         "heading": "Shopping help"
       }
     },
+    "hero": {
+      "type": "lv-hero",
+      "blocks": {
+        "slide_1": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "",
+            "heading": "Beauty at\nLavishta",
+            "body": "",
+            "button_label": "Shop all beauty",
+            "link": "/collections/all",
+            "secondary_label": "Find your skincare",
+            "secondary_link": "/search?type=product&q=skincare",
+            "caption": "",
+            "image": "shopify://shop_images/lavishta-homepage-hero.jpg",
+            "mobile_image": "shopify://shop_images/lavishta-hero-mobile.webp",
+            "collection": "",
+            "featured_product": "",
+            "product_offset": 0,
+            "visual_label": "",
+            "tone": "rose",
+            "full_artwork": true
+          }
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "",
+            "heading": "Skincare\nessentials",
+            "body": "",
+            "button_label": "Shop skincare",
+            "link": "",
+            "secondary_label": "",
+            "secondary_link": "",
+            "caption": "",
+            "collection": "skincare",
+            "featured_product": "byoma-hydrating-milky-toner-150ml",
+            "product_offset": 3,
+            "visual_label": "",
+            "tone": "lilac",
+            "full_artwork": false
+          }
+        },
+        "slide_3": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "",
+            "heading": "Makeup\nfavourites",
+            "body": "",
+            "button_label": "Shop makeup",
+            "link": "",
+            "secondary_label": "",
+            "secondary_link": "",
+            "caption": "",
+            "collection": "makeup",
+            "featured_product": "sheglam-mauve-mood-palette",
+            "product_offset": 6,
+            "visual_label": "",
+            "tone": "peach",
+            "full_artwork": false
+          }
+        },
+        "slide_4": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "",
+            "heading": "Hair & body essentials.",
+            "body": "Explore hair care, body care and fragrance picks from Lavishta.",
+            "button_label": "Shop hair & body",
+            "link": "",
+            "secondary_label": "Explore new arrivals",
+            "secondary_link": "/collections/all?sort_by=created-descending",
+            "caption": "",
+            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
+            "collection": "hair-and-body",
+            "featured_product": "kitsch-pistachio-latte-hair-body-perfume-mist-50ml",
+            "product_offset": 9,
+            "visual_label": "",
+            "tone": "white",
+            "full_artwork": false
+          }
+        }
+      },
+      "block_order": [
+        "slide_1",
+        "slide_2",
+        "slide_3",
+        "slide_4"
+      ],
+      "disabled": true,
+      "settings": {
+        "show_side_campaign": false,
+        "side_heading": "More beauty. Better value.",
+        "side_label": "Explore offers",
+        "side_collection": "lavishta-current-offers",
+        "side_link": "",
+        "show_eyebrow": true,
+        "show_secondary": false,
+        "campaign_artwork": false,
+        "layout": "split",
+        "visible_slides": 1,
+        "accessible_name": "Discover Lavishta beauty",
+        "autoplay": false,
+        "interval": 5
+      }
+    },
+    "lv_shoppable_edit": {
+      "type": "lv-shoppable-image",
+      "blocks": {
+        "first": {
+          "type": "hotspot",
+          "settings": {
+            "product": "sheglam-mauve-mood-palette",
+            "show_marker": true,
+            "x": 59,
+            "y": 62
+          }
+        },
+        "second": {
+          "type": "hotspot",
+          "settings": {
+            "product": "mac-matte-lipstick",
+            "show_marker": false,
+            "x": 75,
+            "y": 50
+          }
+        },
+        "third": {
+          "type": "hotspot",
+          "settings": {
+            "product": "sheglam-true-stain-liquid-lip-liner",
+            "show_marker": false,
+            "x": 50,
+            "y": 50
+          }
+        }
+      },
+      "block_order": [
+        "first",
+        "second",
+        "third"
+      ],
+      "disabled": true,
+      "settings": {
+        "heading": "The makeup edit",
+        "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
+        "show_lookbook": true
+      }
+    },
+    "lv_home_story_stack": {
+      "type": "lv-home-editorial-stack",
+      "blocks": {
+        "skin": {
+          "type": "story",
+          "settings": {
+            "label": "",
+            "heading": "Build a skincare routine",
+            "body": "Explore steps by your skin type and concerns.",
+            "image": "shopify://shop_images/8094143b-No.5-Vitamin-Glutathione-Dark-Spot-Laser-50ml-50ml.jpg",
+            "collection": "",
+            "link": "shopify://pages/routine",
+            "link_label": "Plan a routine"
+          }
+        },
+        "makeup": {
+          "type": "story",
+          "settings": {
+            "label": "",
+            "heading": "Find your makeup shade",
+            "body": "Browse by finish and coverage, then check the available shades.",
+            "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
+            "collection": "",
+            "link": "shopify://pages/shade-finder",
+            "link_label": "Find your shade"
+          }
+        },
+        "hair_body": {
+          "type": "story",
+          "settings": {
+            "label": "",
+            "heading": "Shop hair and body",
+            "body": "Explore haircare, body care and fragrance in one place.",
+            "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
+            "collection": "",
+            "link": "shopify://collections/hair-and-body",
+            "link_label": "Shop hair and body"
+          }
+        }
+      },
+      "block_order": [
+        "skin",
+        "makeup",
+        "hair_body"
+      ],
+      "disabled": true,
+      "settings": {
+        "heading": "",
+        "intro": ""
+      }
+    },
+    "lv_reviews_spotlight": {
+      "type": "lv-reviews-spotlight",
+      "blocks": {
+        "cosrx": {
+          "type": "review",
+          "settings": {
+            "reviewer": "",
+            "title": "",
+            "quote": "",
+            "source": "",
+            "portrait": "shopify://shop_images/0e1bd11b-Snail96Essence_8_1080x_8f13b95d-00a7-4fd1-9efc-74dcb3ab0b39.webp",
+            "product": "cosrx-advanced-snail-96-mucin-power-essence-100ml"
+          }
+        },
+        "mac": {
+          "type": "review",
+          "settings": {
+            "reviewer": "",
+            "title": "",
+            "quote": "",
+            "source": "",
+            "portrait": "shopify://shop_images/903195f3-aa80367a54c85d9f38b4b4ea72998501-jpg.webp",
+            "product": "mac-matte-lipstick"
+          }
+        },
+        "technic": {
+          "type": "review",
+          "settings": {
+            "reviewer": "",
+            "title": "",
+            "quote": "",
+            "source": "",
+            "portrait": "shopify://shop_images/9e086fc3-technic-colour-correcting-setting-powder.jpg",
+            "product": "technic-colour-correcting-setting-powder-20g"
+          }
+        }
+      },
+      "block_order": [
+        "cosrx",
+        "mac",
+        "technic"
+      ],
+      "disabled": true,
+      "settings": {
+        "eyebrow": "",
+        "heading": "Shop the reviews",
+        "autoplay": false,
+        "interval": 5
+      }
+    },
     "lv_pinned_edit": {
       "type": "lv-pinned-product-edit",
+      "disabled": true,
       "settings": {
         "heading": "The skincare edit",
+        "description": "",
         "image": "shopify://shop_images/57ecf29b-Hydrating-Milky-Toner-150ml-150ml.jpg",
         "image_heading": "Skincare essentials",
         "image_link": "/collections/skincare",
         "link_label": "Shop skincare",
         "collection": "skincare",
+        "products": [],
         "product_limit": 8
+      }
+    },
+    "lv_press_quotes": {
+      "type": "lv-press-quotes",
+      "blocks": {
+        "allure": {
+          "type": "quote",
+          "settings": {
+            "publisher": "Allure",
+            "quote": "surprisingly not tacky after a few seconds",
+            "product": "cosrx-advanced-snail-96-mucin-power-essence-100ml",
+            "source": "https://www.allure.com/story/best-korean-essences"
+          }
+        },
+        "glamour": {
+          "type": "quote",
+          "settings": {
+            "publisher": "Glamour UK",
+            "quote": "The lightweight texture absorbs quickly",
+            "product": "beauty-of-joseon-relief-sun-rice-probiotics-spf50-pa",
+            "source": "https://www.glamourmagazine.co.uk/article/beauty-of-joseon-sunscreen-review"
+          }
+        },
+        "nbc": {
+          "type": "quote",
+          "settings": {
+            "publisher": "NBC Selected",
+            "quote": "Our testers’ lips were noticeably softer by morning",
+            "product": "laneige-lip-sleeping-mask-3-g",
+            "source": "https://www.nbcnews.com/select/shopping/laneige-brand-review-rcna611336"
+          }
+        }
       },
-      "disabled": true
+      "block_order": [
+        "allure",
+        "glamour",
+        "nbc"
+      ],
+      "disabled": true,
+      "settings": {
+        "heading": "Products in the press",
+        "autoplay": false,
+        "interval": 5
+      }
+    },
+    "lv_trusted_customers": {
+      "type": "lv-trusted-by-customers",
+      "blocks": {
+        "experience": {
+          "type": "quote",
+          "settings": {
+            "reviewer": "",
+            "title": "",
+            "quote": "",
+            "source": "",
+            "story_key": "experience_zone",
+            "featured": true
+          }
+        },
+        "quality": {
+          "type": "quote",
+          "settings": {
+            "reviewer": "",
+            "title": "",
+            "quote": "",
+            "source": "",
+            "story_key": "beauty_finds",
+            "featured": true
+          }
+        }
+      },
+      "block_order": [
+        "experience",
+        "quality"
+      ],
+      "disabled": true,
+      "settings": {
+        "eyebrow": "",
+        "heading": "The Lavishta experience"
+      }
+    },
+    "lv_brand_reels": {
+      "type": "lv-vizup-reels",
+      "disabled": true,
+      "settings": {
+        "heading": "From Lavishta",
+        "show_lookbook": false
+      }
     },
     "lv_social_photos": {
       "type": "lv-social-gallery",
@@ -808,292 +1135,99 @@
         "color",
         "scent"
       ],
+      "disabled": true,
       "settings": {
-        "heading": "Lavishta in pictures"
-      },
-      "disabled": true
-    },
-    "lv_reviews_spotlight": {
-      "type": "lv-reviews-spotlight",
-      "blocks": {
-        "cosrx": {
-          "type": "review",
-          "settings": {
-            "portrait": "shopify://shop_images/0e1bd11b-Snail96Essence_8_1080x_8f13b95d-00a7-4fd1-9efc-74dcb3ab0b39.webp",
-            "product": "cosrx-advanced-snail-96-mucin-power-essence-100ml"
-          }
-        },
-        "mac": {
-          "type": "review",
-          "settings": {
-            "portrait": "shopify://shop_images/903195f3-aa80367a54c85d9f38b4b4ea72998501-jpg.webp",
-            "product": "mac-matte-lipstick"
-          }
-        },
-        "technic": {
-          "type": "review",
-          "settings": {
-            "portrait": "shopify://shop_images/9e086fc3-technic-colour-correcting-setting-powder.jpg",
-            "product": "technic-colour-correcting-setting-powder-20g"
-          }
-        }
-      },
-      "block_order": [
-        "cosrx",
-        "mac",
-        "technic"
-      ],
-      "settings": {
-        "heading": "Shop the reviews",
-        "autoplay": false
-      },
-      "disabled": true
-    },
-    "lv_trusted_customers": {
-      "type": "lv-trusted-by-customers",
-      "blocks": {
-        "experience": {
-          "type": "quote",
-          "settings": {
-            "story_key": "experience_zone",
-            "featured": true
-          }
-        },
-        "quality": {
-          "type": "quote",
-          "settings": {
-            "story_key": "beauty_finds",
-            "featured": true
-          }
-        }
-      },
-      "block_order": [
-        "experience",
-        "quality"
-      ],
-      "settings": {
-        "heading": "The Lavishta experience"
-      },
-      "disabled": true
-    },
-    "lv_brand_reels": {
-      "type": "lv-vizup-reels",
-      "settings": {
-        "heading": "From Lavishta",
-        "show_lookbook": false
-      },
-      "disabled": true
-    },
-    "lv_press_quotes": {
-      "type": "lv-press-quotes",
-      "blocks": {
-        "allure": {
-          "type": "quote",
-          "settings": {
-            "publisher": "Allure",
-            "quote": "surprisingly not tacky after a few seconds",
-            "product": "cosrx-advanced-snail-96-mucin-power-essence-100ml",
-            "source": "https://www.allure.com/story/best-korean-essences"
-          }
-        },
-        "glamour": {
-          "type": "quote",
-          "settings": {
-            "publisher": "Glamour UK",
-            "quote": "The lightweight texture absorbs quickly",
-            "product": "beauty-of-joseon-relief-sun-rice-probiotics-spf50-pa",
-            "source": "https://www.glamourmagazine.co.uk/article/beauty-of-joseon-sunscreen-review"
-          }
-        },
-        "nbc": {
-          "type": "quote",
-          "settings": {
-            "publisher": "NBC Selected",
-            "quote": "Our testers’ lips were noticeably softer by morning",
-            "product": "laneige-lip-sleeping-mask-3-g",
-            "source": "https://www.nbcnews.com/select/shopping/laneige-brand-review-rcna611336"
-          }
-        }
-      },
-      "block_order": [
-        "allure",
-        "glamour",
-        "nbc"
-      ],
-      "settings": {
-        "heading": "Products in the press",
-        "autoplay": false
-      },
-      "disabled": true
-    },
-    "lv_campaign_gallery": {
-      "type": "lv-home-campaign-gallery",
-      "blocks": {
-        "kbeauty": {
-          "type": "campaign",
-          "settings": {
-            "label": "Skincare",
-            "heading": "K-beauty edit",
-            "description": "Cleansers, toners and SPF.",
-            "cta": "Shop K-beauty",
-            "link": "shopify://collections/k-beauty-edit",
-            "palette": "lilac",
-            "lead": "anua-heartleaf-pore-control-cleansing-oil",
-            "lead_image": 1,
-            "partner": "im-from-rice-toner",
-            "partner_image": 2,
-            "third": "beauty-of-joseon-relief-sun-rice-probiotics-spf50pa",
-            "third_image": 2
-          }
-        },
-        "makeup": {
-          "type": "campaign",
-          "settings": {
-            "label": "Makeup",
-            "heading": "Makeup edit",
-            "description": "Lip color, blush and palettes.",
-            "cta": "Shop makeup",
-            "link": "shopify://collections/makeup",
-            "palette": "rose",
-            "lead": "mac-matte-lipstick",
-            "lead_image": 1,
-            "partner": "sheglam-mauve-mood-palette",
-            "partner_image": 1
-          }
-        },
-        "offers": {
-          "type": "campaign",
-          "settings": {
-            "label": "Offers",
-            "heading": "Beauty for less",
-            "description": "Save on makeup, skincare and tools.",
-            "cta": "Shop offers",
-            "link": "shopify://collections/lavishta-current-offers",
-            "palette": "peach",
-            "lead": "nyx-duck-plump-high-pigment-plumping-lip-gloss",
-            "partner": "colourpop-pressed-eyeshadow-powder-palette-uh-huh-honey",
-            "partner_image": 3
-          }
-        },
-        "sets": {
-          "type": "campaign",
-          "settings": {
-            "label": "Gift sets",
-            "heading": "Beauty, boxed",
-            "description": "Makeup and fragrance gift sets.",
-            "cta": "Shop gift sets",
-            "link": "shopify://collections/lavishta-gift-picks",
-            "palette": "rose",
-            "lead": "mac-3-pc-lip-combo-set-by-alex-consani",
-            "partner": "gucci-mini-duo-floral-gorgeous-gardenia-perfume-gift-set"
-          }
-        }
-      },
-      "block_order": [
-        "kbeauty",
-        "makeup",
-        "offers",
-        "sets"
-      ],
-      "settings": {}
-    },
-    "lv_makeup_categories": {
-      "type": "lv-categories",
-      "blocks": {
-        "foundation": {
-          "type": "category",
-          "settings": {
-            "label": "Foundation",
-            "collection": "foundation"
-          }
-        },
-        "concealer": {
-          "type": "category",
-          "settings": {
-            "label": "Concealer",
-            "collection": "concealer"
-          }
-        },
-        "blush": {
-          "type": "category",
-          "settings": {
-            "label": "Blush",
-            "collection": "blush"
-          }
-        },
-        "eyeshadow": {
-          "type": "category",
-          "settings": {
-            "label": "Eyeshadow",
-            "collection": "eyeshadow"
-          }
-        },
-        "eyeliner": {
-          "type": "category",
-          "settings": {
-            "label": "Eyeliner",
-            "collection": "eyeliner"
-          }
-        },
-        "lipstick": {
-          "type": "category",
-          "settings": {
-            "label": "Lipstick",
-            "collection": "lipstick"
-          }
-        }
-      },
-      "block_order": [
-        "foundation",
-        "concealer",
-        "blush",
-        "eyeshadow",
-        "eyeliner",
-        "lipstick"
-      ],
-      "settings": {
-        "heading": "Shop makeup",
-        "image_style": "photos",
-        "use_collection_artwork": true,
-        "link_label": "Find your shade",
-        "link": "shopify://pages/shade-finder"
+        "heading": "Lavishta in pictures",
+        "profile_label": "",
+        "profile_link": "",
+        "color_scheme": ""
       }
     },
-    "lv_makeup_edit": {
-      "type": "lv-merch-rail",
+    "lv_v2_store": {
+      "type": "lv-store-teaser",
+      "disabled": true,
       "settings": {
-        "heading": "Makeup picks",
-        "products": [
-          "mac-matte-lipstick",
-          "essence-i-love-extreme-crazy-volume-mascara",
-          "sheglam-color-bloom-liquid-blush-matte-finish",
-          "colourpop-pressed-eyeshadow-powder-palette-uh-huh-honey"
-        ],
-        "anchor": "makeup-picks",
-        "link": "shopify://collections/makeup",
-        "product_limit": 4,
-        "desktop_cards": 4,
-        "mobile_cards": "2.25",
-        "link_label": "Shop all makeup"
+        "heading": "Visit our Experience Zone",
+        "description": "",
+        "page": "store",
+        "button": "Plan your visit"
       }
     },
-    "lv_kbeauty_edit": {
-      "type": "lv-merch-rail",
+    "lv_timed_campaign": {
+      "type": "lv-flash-sale",
+      "disabled": true,
       "settings": {
-        "heading": "Shop the K-beauty edit",
-        "description": "From your first cleanse to daily SPF.",
-        "products": [
-          "anua-heartleaf-pore-control-cleansing-oil",
-          "cosrx-advanced-snail-96-mucin-power-essence-100ml",
-          "im-from-rice-toner",
-          "beauty-of-joseon-relief-sun-rice-probiotics-spf50pa"
-        ],
-        "anchor": "shop-k-beauty",
-        "product_limit": 4,
-        "desktop_cards": 4,
-        "mobile_cards": "2.25",
-        "link_label": "Shop all skincare",
-        "link": "shopify://collections/skincare"
+        "heading": "Limited-time offers",
+        "description": "",
+        "collection": "",
+        "ends_at": "",
+        "product_limit": 8
+      }
+    },
+    "routine": {
+      "type": "lv-routine",
+      "blocks": {
+        "cleanse": {
+          "type": "step",
+          "settings": {
+            "heading": "Cleanse",
+            "description": "Find a cleanser you enjoy using.",
+            "products": [
+              "numbuzin-no-2-deep-clean-fresh-cream-cleanser-120ml"
+            ],
+            "collection": "",
+            "search_term": "cleanser"
+          }
+        },
+        "hydrate": {
+          "type": "step",
+          "settings": {
+            "heading": "Hydrate",
+            "description": "Explore toners and essences.",
+            "products": [
+              "byoma-hydrating-milky-toner-150ml"
+            ],
+            "collection": "",
+            "search_term": "toner"
+          }
+        },
+        "moisturise": {
+          "type": "step",
+          "settings": {
+            "heading": "Moisturise",
+            "description": "Choose your daily moisturiser.",
+            "products": [
+              "numbuzin-no-5-vitamin-glutathione-dark-spot-laser-50ml"
+            ],
+            "collection": "",
+            "search_term": "moisturizer"
+          }
+        },
+        "protect": {
+          "type": "step",
+          "settings": {
+            "heading": "Protect",
+            "description": "Finish your daytime routine with sunscreen.",
+            "products": [
+              "round-lab-birch-juice-mild-up-sunscreen-50ml"
+            ],
+            "collection": "",
+            "search_term": "sunscreen"
+          }
+        }
+      },
+      "block_order": [
+        "cleanse",
+        "hydrate",
+        "moisturise",
+        "protect"
+      ],
+      "disabled": true,
+      "settings": {
+        "eyebrow": "Make it your routine",
+        "heading": "A few good essentials.",
+        "description": "Build a considered routine around the products that work for you.",
+        "routine_label": "Everyday essentials"
       }
     }
   },
