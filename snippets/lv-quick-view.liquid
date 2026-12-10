@@ -43,6 +43,13 @@
           assign show_quick_shades = false
           if settings.lv_shade_images and is_shade and product.options.size == 1 and product.variants_count > 1 and product.variants_count <= 8
             assign show_quick_shades = true
+            assign show_quick_shade_images = true
+            for item in product.variants
+              if item.featured_image == blank
+                assign show_quick_shade_images = false
+                break
+              endif
+            endfor
           endif
           assign select_id = form_id | append: '-variant'
           assign option_label = 'lavishta.shopping.choose_options' | t
@@ -79,7 +86,7 @@
             {% for item in product.variants %}
               {% assign shade_name = item.title | replace: escaped_comma, ', ' | escape %}
               <button type="button" data-lv-quick-choice="{{ item.id }}" aria-pressed="{% if item.id == variant.id %}true{% else %}false{% endif %}"{% unless item.available %} disabled aria-label="{{ shade_name }} — {{ 'lavishta.shopping.sold_out' | t | escape }}"{% endunless %}>
-                {% if item.featured_image != blank %}
+                {% if show_quick_shade_images %}
                   {{ item.featured_image | image_url: width: 64 | image_tag: loading: 'lazy', widths: '32, 64', sizes: '24px', alt: '' }}
                 {% endif %}
                 <span>{{ shade_name }}</span>

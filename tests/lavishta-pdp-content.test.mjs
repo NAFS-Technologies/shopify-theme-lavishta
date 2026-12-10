@@ -4,10 +4,14 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'jsonc-parser';
 import { Liquid } from 'liquidjs';
+import { JSDOM } from 'jsdom';
 import { campaignActive } from '../assets/lavishta-refinement-model.js';
 
 const clean = (source) => source
-  .replace(/{%-?\s*(doc|schema|stylesheet)\s*-?%}[\s\S]*?{%-?\s*end\1\s*-?%}/g, '');
+  .replace(/{%-?\s*#.*?%}/g, '')
+  .replace(/{%\s*form\b[^%]*%}/g, '<form>')
+  .replace(/{%\s*endform\s*%}/g, '</form>')
+  .replace(/{%-?\s*(doc|schema|stylesheet|style)\s*-?%}[\s\S]*?{%-?\s*end\1\s*-?%}/g, '');
 const fs = new Liquid().options.fs;
 const root = new URL('../', import.meta.url);
 const liquid = new Liquid({
@@ -194,4 +198,69 @@ test('purchase-panel countdown renders an active sale before scripts run', async
     renderOffer(at(-2), null),
     renderOffer(at(-1), at(1), false),
   ])) assert.equal(html.trim(), '');
+});
+
+test('shade pickers use names for the entire group when one shade has no visual', async () => {
+  const image = { src: '/products/nude.jpg' };
+  for (const complete of [false, true]) {
+    const variants = [
+      { id: 11, title: 'Black', available: false, featured_image: complete ? image : null },
+      { id: 12, title: 'Nude', available: true, featured_image: image },
+    ];
+    const shadeProduct = {
+      ...product(),
+      options: ['Color'],
+      options_with_values: [{
+        name: 'Color',
+        position: 1,
+        selected_value: 'Nude',
+        values: variants.map((variant) => ({
+          id: variant.id,
+          name: variant.title,
+          available: variant.available,
+          selected: variant.available,
+          variant: {
+            ...variant,
+            featured_media: variant.featured_image ? { preview_image: variant.featured_image } : null,
+          },
+        })),
+      }],
+      variants,
+      variants_count: variants.length,
+      selected_or_first_available_variant: variants[1],
+      requires_selling_plan: false,
+      selling_plan_groups: [],
+      'gift_card?': false,
+    };
+    const context = {
+      product: shadeProduct,
+      product_resource: shadeProduct,
+      settings: { lv_shade_images: true },
+      block: block('variants', { variant_style: 'buttons' }),
+    };
+
+    for (const quick of [false, true]) {
+      const native = await render('snippets/variant-main-picker.liquid', {
+        ...context,
+        request: { page_type: quick ? 'collection' : 'product', locale: { iso_code: 'en' } },
+        section: section({ enable_sticky_add_to_cart: true }),
+        lv_quick_shop: quick,
+      });
+      const { document } = new JSDOM(native).window;
+      const group = document.querySelector('fieldset');
+      assert.equal(group.classList.contains('lv-named-shades'), !complete);
+      assert.deepEqual([...group.querySelectorAll('.variant-option__button-label__text')].map((label) => label.textContent.trim()), ['Black', 'Nude']);
+      assert.equal(group.querySelectorAll('img').length, complete ? 2 : 0);
+      assert.equal(group.querySelector('[aria-disabled="true"]').getAttribute('aria-label'), 'Black - sold_out');
+      assert.equal(group.querySelector(':checked').getAttribute('data-variant-id'), '12');
+    }
+
+    const quick = await render('snippets/lv-quick-view.liquid', context);
+    const { document } = new JSDOM(quick).window;
+    const group = document.querySelector('.lv-quick-shades');
+    assert.deepEqual([...group.querySelectorAll('button')].map((button) => button.textContent.trim()), ['Black', 'Nude']);
+    assert.equal(group.querySelectorAll('img').length, complete ? 2 : 0);
+    assert.equal(group.querySelector('button:disabled').dataset.lvQuickChoice, '11');
+    assert.equal(group.querySelector('[aria-pressed="true"]').dataset.lvQuickChoice, '12');
+  }
 });
