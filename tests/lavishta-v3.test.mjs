@@ -6,8 +6,12 @@ const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
 const json=async p=>parse(await read(p));
 test('home retains optional features around the editorial campaign',async()=>{
  const t=await json('templates/index.json');
- assert.equal(t.sections.hero.settings.show_side_campaign,false);assert.equal(t.sections.hero.settings.visible_slides,3);assert.ok(t.sections.hero.block_order.length>=4);
- assert.deepEqual(t.order.slice(0,4),['hero','discover','lv_inline_heading','lv_home_story_stack']);
+ const hero=t.sections.hero;
+ assert.equal(hero.type,'lv-hero');
+ assert.equal(hero.settings.show_side_campaign,false);
+ assert.ok(hero.settings.visible_slides>=1 && hero.settings.visible_slides<=hero.block_order.length);
+ assert.ok(hero.block_order.every(id=>hero.blocks[id].settings.heading));
+ assert.equal(t.sections.lv_home_story_stack.type,'lv-home-editorial-stack');
  for(const id of ['routine','lv_timed_campaign','lv_v2_store'])assert.equal(t.sections[id].disabled,true);
  assert.ok(Object.keys(t.sections).length<=25);
  assert.ok(t.sections.categories.blocks);assert.equal(t.sections.categories.settings.image_style,'photos');

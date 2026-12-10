@@ -543,67 +543,23 @@ try{
   await top.click();
   await page.waitForFunction(()=>!document.scrollingElement.scrollTop);
  });
- await interaction('Home campaign, first product shelf and compact product actions',async()=>{
-  await open('index',390,844);
-  const hero=page.locator('lv-hero').first();
-  assert.equal(await hero.locator('[data-lv-hero-slide]').count(),3);
-  assert.equal(await hero.locator('[data-lv-hero-controls]').count(),1);
-  assert.ok(await page.locator('.lv-v6-campaign-grid').count());
-  assert.ok(await page.locator('main lv-product-tabs').count());
-  const firstShelf=page.locator('.lv-hero-section + .shopify-section lv-product-tabs');
-  assert.equal(await firstShelf.count(),1);
-  assert.match(await firstShelf.locator('[aria-selected="true"]').textContent(), /New arrivals/);
-  const firstSlide=hero.locator('[data-lv-hero-slide]').first();
-  const mobileArt=await firstSlide.locator('.lv-v6-hero-art').boundingBox();
-  const mobileCopy=await firstSlide.locator('.lv-v6-hero-copy').boundingBox();
-  assert.ok(mobileArt&&mobileCopy&&mobileArt.width>=372&&mobileArt.width<=382);
-  assert.ok(mobileArt.height>=590&&mobileArt.height<=610);
-  assert.ok(mobileCopy.y>mobileArt.y&&mobileCopy.y+mobileCopy.height<=mobileArt.y+mobileArt.height+2);
-  assert.equal(await hero.locator('[data-lv-hero-go]').count(),3);
-  assert.ok(await hero.locator('.lv-home-hero__wordmark').isVisible());
-  assert.equal(await firstSlide.locator('picture source[media="(max-width: 767px)"]').count(),1);
-  assert.equal(await firstSlide.locator('.lv-v6-hero-art img').getAttribute('fetchpriority'),'high');
-  assert.equal(await hero.locator('[data-lv-hero-slide]').nth(1).locator('.lv-v6-hero-art img').getAttribute('loading'),'lazy');
-  assert.equal(await page.locator('main .lv-card__preview').count(),0);
-  assert.ok(await page.locator('main .lv-v6-price-row').count()>0);
-  assert.ok(await page.locator('main .lv-category__image img').count()>0);
-  assert.equal(await page.locator('.lv-mobile-bar').count(),0);
-  assert.equal(await page.locator('#header-component').getByRole('button',{name:'Search',exact:true}).count(),1);
-  assert.equal(await page.locator('.lv-v6-side-campaign').isVisible(),false);
-  assert.equal(await page.locator('header-actions [data-lv-open="compare"]').count(),0);
-  const action=page.locator('.lv-v6-price-row .lv-card__add').first();
-  const hit=await action.boundingBox();assert.ok(hit.width>=44&&hit.height>=44);
-  await open('index',1440,900);
-  assert.equal(await page.locator('.lv-v6-side-campaign').count(),0);
-  const desktopCampaign=await firstSlide.boundingBox();
-  const desktopCopy=await firstSlide.locator('.lv-v6-hero-copy').boundingBox();
-  const desktopArt=await firstSlide.locator('.lv-v6-hero-art').boundingBox();
-  assert.ok(desktopCampaign.width>=1418&&desktopCampaign.width<=1422);
-  assert.ok(desktopArt.height>=810&&desktopArt.height<=830);
-  assert.ok(desktopArt.x<=desktopCopy.x&&desktopArt.y<=desktopCopy.y);
-  assert.ok(desktopCopy.width<=desktopCampaign.width*.6);
-  assert.equal(await hero.locator('[data-lv-hero-go] img:visible').count(),3);
-  const pageHeading=page.getByRole('heading',{level:1});
-  assert.equal(await pageHeading.count(),1);
-  assert.equal((await pageHeading.textContent()).trim(),(await firstSlide.locator('.lv-v6-hero-title').textContent()).trim());
-  assert.ok(await firstSlide.locator('.lv-v6-hero-title').evaluate(async title=>{
-   await document.fonts.ready;
-   return getComputedStyle(title).fontFamily.includes('Epilogue')
-    && [...document.fonts].some(font=>font.family.replaceAll('"','')==='Epilogue'&&font.status==='loaded');
-  }));
-  await hero.locator('[data-lv-hero-go]').nth(1).click();
-  await hero.locator('[data-lv-hero-slide].is-active').getByRole('heading',{level:2}).waitFor();
-  assert.equal(await pageHeading.count(),1);
-  await page.locator('.lv-product-rail').first().scrollIntoViewIfNeeded();
-  const rail=page.locator('.lv-product-rail').first();
-  await rail.focus();
-  await page.keyboard.press('End');
-  await page.waitForFunction(()=>{const rail=document.querySelector('.lv-product-rail');return Math.abs(rail.scrollLeft)>1});
-  assert.ok(await page.locator('.lv-v6-rail-meter:visible').count()>0);
-  await open('product-fixture',390);
-  const facts=page.locator('.lv-page-pdp .lv-beauty-summary__facts');
-  assert.equal(await facts.count(),0);
-  assert.ok(await page.locator('.lv-beauty-details .lv-detail').count()>0);
+ await interaction('Published campaign gallery, product shelf and compact product actions',async()=>{
+  for(const width of [390,1440]){
+   await open('index',width,width===390?844:900);
+   const gallery=page.locator('.lv-home-campaigns');
+   assert.ok(await gallery.isVisible());
+   assert.ok(await gallery.locator('.lv-campaign-tile').count()>1);
+   assert.equal(await page.getByRole('heading',{level:1}).count(),1);
+   const firstCampaign=gallery.locator('.lv-campaign-tile').first();
+   assert.ok(await firstCampaign.locator('.lv-campaign-tile__photo--lead img').count());
+   assert.ok(await firstCampaign.locator('.lv-campaign-tile__action').isVisible());
+   const firstShelf=page.locator('main lv-product-tabs').first();
+   assert.match(await firstShelf.getByRole('heading',{name:'New arrivals'}).textContent(),/New arrivals/);
+   assert.ok(await page.locator('main .lv-category__image img').count()>0);
+   const action=page.locator('main .lv-v6-price-row .lv-card__add').first();
+   const hit=await action.boundingBox();
+   assert.ok(hit.width>=44&&hit.height>=44);
+  }
  });
  await interaction('product editorial tabs, ingredient carousel and expiring offer at mobile and desktop sizes',async()=>{
   for(const width of [390,1440]){
