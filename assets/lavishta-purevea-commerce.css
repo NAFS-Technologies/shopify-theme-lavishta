@@ -67,9 +67,9 @@ body.lv-purevea .lv-page-footer {
   --lv-footer-muted: var(--lv-store-muted);
   --lv-footer-line: var(--lv-store-line);
   margin: 0;
-  padding-block: clamp(20px, 2.5vw, 36px) 12px;
+  padding-block: clamp(24px, 3vw, 44px) 16px;
   border-top: 1px solid var(--lv-footer-line);
-  background: var(--lv-store-white);
+  background: var(--lv-store-paper);
   color: var(--lv-store-ink);
   font: 500 var(--lv-type-body) / 1.5 var(--lv-store-font);
   letter-spacing: -.02em;
@@ -82,9 +82,9 @@ body.lv-purevea .lv-page-footer {
 
 body.lv-purevea .lv-page-footer .lv-newsletter {
   margin: 0;
-  padding: clamp(16px, 2.5vw, 32px);
+  padding: clamp(16px, 2.7vw, 36px);
   background: var(--lv-purevea-wash);
-  border: 0;
+  border: 1px solid var(--lv-footer-line);
   border-radius: var(--lv-purevea-radius);
 }
 
@@ -106,7 +106,7 @@ body.lv-purevea .lv-page-footer .lv-newsletter h2 {
   max-width: 28ch;
   margin: 0;
   color: var(--lv-store-ink);
-  font: 600 var(--lv-type-h3) / 1.2 var(--lv-store-display);
+  font: 600 var(--lv-type-h2) / 1.2 var(--lv-store-display);
   letter-spacing: -.04em;
 }
 
@@ -195,7 +195,7 @@ body.lv-purevea .lv-page-footer .lv-form-feedback {
 }
 
 .lv-purevea-footer__main {
-  padding-block: clamp(24px, 3vw, 40px);
+  padding-block: clamp(28px, 3.3vw, 46px);
 }
 
 body.lv-purevea .lv-page-footer .lv-footer-top {
@@ -269,6 +269,9 @@ body.lv-purevea .lv-page-footer .lv-footer-contact p {
 
 .lv-purevea-footer__photos a {
   display: block;
+  overflow: hidden;
+  border-radius: var(--lv-purevea-radius);
+  background: var(--lv-store-white);
   color: var(--lv-store-ink);
   text-decoration: none;
 }
@@ -277,7 +280,6 @@ body.lv-purevea .lv-page-footer .lv-footer-contact p {
   display: block;
   overflow: hidden;
   aspect-ratio: 1;
-  border-radius: var(--lv-purevea-radius);
   background: var(--lv-store-paper);
 }
 
@@ -285,19 +287,17 @@ body.lv-purevea .lv-page-footer .lv-footer-contact p {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  transition: scale 480ms cubic-bezier(.2,.65,.2,1);
 }
 
 .lv-purevea-footer__photo-label {
   display: block;
-  padding-block-start: 7px;
+  padding: 8px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.3;
   overflow-wrap: anywhere;
-}
-
-.lv-purevea-footer__photos img {
-  object-fit: cover;
-  transition: scale 480ms cubic-bezier(.2,.65,.2,1);
 }
 
 .lv-purevea-footer__photos a:hover img {
