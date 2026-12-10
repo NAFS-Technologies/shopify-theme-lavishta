@@ -78,7 +78,7 @@
   min-height: 385px;
   isolation: isolate;
   overflow: clip;
-  border-radius: 14px;
+  border-radius: 20px;
   background: radial-gradient(ellipse at 76% 86%, var(--lv-campaign-light), transparent 59%), var(--lv-campaign-bg);
   box-shadow: inset 0 0 0 1px rgb(33 22 29 / .055);
   --lv-campaign-ink: #261b24;
@@ -103,6 +103,18 @@
   --lv-campaign-light: #fff2df;
   --lv-campaign-ring: #ffe8dc;
   --lv-campaign-shadow: #d1a2af;
+}
+
+.lv-home-campaigns__track > .lv-campaign-tile:first-child {
+  --lv-campaign-bg: var(--lv-discovery-plum, #351a2d);
+  --lv-campaign-light: #74415e;
+  --lv-campaign-ring: #a9718e;
+  --lv-campaign-shadow: #5a2e4a;
+  --lv-campaign-ink: #fff;
+}
+
+.lv-home-campaigns__track > .lv-campaign-tile:first-child :is(.lv-campaign-tile__label, .lv-campaign-tile__description) {
+  color: var(--lv-discovery-rose, #f7dce6);
 }
 
 .lv-campaign-tile__copy {
@@ -170,6 +182,19 @@
 .lv-campaign-tile__action:focus-visible {
   outline: 2px solid #2a1925;
   outline-offset: 3px;
+}
+
+.lv-home-campaigns__track > .lv-campaign-tile:first-child .lv-campaign-tile__action {
+  background: #fff;
+  color: var(--lv-discovery-plum, #351a2d);
+}
+
+.lv-home-campaigns__track > .lv-campaign-tile:first-child .lv-campaign-tile__action:hover {
+  background: var(--lv-discovery-rose, #f7dce6);
+}
+
+.lv-home-campaigns__track > .lv-campaign-tile:first-child .lv-campaign-tile__action:focus-visible {
+  outline-color: #fff;
 }
 
 .lv-campaign-tile__art {
