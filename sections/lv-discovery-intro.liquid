@@ -4,9 +4,19 @@
 {% liquid
   assign ingredient_detail = false
   assign shopping_intro = false
+  assign campaign_collection = section.settings.campaign_collection
+  assign campaign_directory = section.settings.campaign_directory
+  assign intro_image = section.settings.image
+  assign image_priority = 'auto'
   assign shopping_templates = 'campaign,routine,beauty-sets' | split: ','
   if request.page_type == 'page' and shopping_templates contains template.suffix
     assign shopping_intro = true
+  endif
+  if campaign_collection != blank
+    assign shopping_intro = true
+    assign collection_artwork = campaign_collection.metafields.custom.lavishta_collection_artwork.value.image.value
+    assign intro_image = intro_image | default: collection_artwork | default: campaign_collection.image
+    assign image_priority = 'high'
   endif
   if request.page_type == 'page' and template.suffix == 'ingredient-detail'
     assign ingredient_detail = true
@@ -14,10 +24,15 @@
     assign ingredient_collection = page.metafields.lavishta.ingredient_collection.value
   endif
 %}
-<div class="lv-discovery-masthead{% if section.settings.image != blank %} lv-discovery-masthead--image{% endif %}{% if ingredient_detail %} lv-ingredient-detail-masthead{% endif %}{% if shopping_intro %} lv-discovery-masthead--shopping{% endif %}">
+<div class="lv-discovery-masthead{% if intro_image != blank %} lv-discovery-masthead--image{% endif %}{% if ingredient_detail %} lv-ingredient-detail-masthead{% endif %}{% if shopping_intro %} lv-discovery-masthead--shopping{% endif %}">
   <div class="lv-container lv-discovery-masthead__inner">
     <div class="lv-discovery-intro__content">
-      {% if ingredient_directory.url != blank %}
+      {% if campaign_directory.url != blank %}
+        <a class="lv-text-link" href="{{ campaign_directory.url | escape }}">
+          {% render 'lv-icon', name: 'left' %}
+          {{ 'actions.back_to' | t: title: campaign_directory.title | escape }}
+        </a>
+      {% elsif ingredient_directory.url != blank %}
         <a class="lv-text-link lv-ingredient-detail-back" href="{{ ingredient_directory.url | escape }}">
           {% render 'lv-icon', name: 'left' %}
           {% if request.locale.iso_code == 'bn' %}সব উপাদান{% else %}All ingredients{% endif %}
@@ -44,9 +59,9 @@
         </div>
       {% endif %}
     </div>
-    {% if section.settings.image != blank %}
+    {% if intro_image != blank %}
       <div class="lv-discovery-masthead__media">
-        {{ section.settings.image | image_url: width: 1400 | image_tag: loading: 'eager', widths: '360, 480, 720, 1000, 1400', sizes: '(min-width: 1440px) 665px, (min-width: 750px) 46vw, calc(100vw - 32px)', class: 'lv-discovery-intro__image' }}
+        {{ intro_image | image_url: width: 1400 | image_tag: loading: 'eager', fetchpriority: image_priority, widths: '360, 480, 720, 1000, 1400', sizes: '(min-width: 1440px) 665px, (min-width: 750px) 46vw, calc(100vw - 32px)', class: 'lv-discovery-intro__image' }}
       </div>
     {% endif %}
   </div>
@@ -112,6 +127,16 @@
       "type": "image_picker",
       "id": "image",
       "label": "Feature image"
+    },
+    {
+      "type": "collection",
+      "id": "campaign_collection",
+      "label": "Campaign artwork collection"
+    },
+    {
+      "type": "page",
+      "id": "campaign_directory",
+      "label": "Campaigns directory"
     }
   ],
   "presets": [

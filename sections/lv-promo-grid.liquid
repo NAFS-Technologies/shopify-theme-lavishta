@@ -4,14 +4,14 @@
 {% assign configured_count = 0 %}
 {% assign always_visible = 0 %}
 {% for block in section.blocks %}
-  {% if block.settings.link != blank or block.settings.collection != blank %}{% assign configured_count = configured_count | plus: 1 %}{% if block.settings.starts_at == blank and block.settings.ends_at == blank %}{% assign always_visible = always_visible | plus: 1 %}{% endif %}{% endif %}
+  {% if block.settings.link != blank or block.settings.landing_page.url != blank or block.settings.collection != blank %}{% assign configured_count = configured_count | plus: 1 %}{% if block.settings.starts_at == blank and block.settings.ends_at == blank %}{% assign always_visible = always_visible | plus: 1 %}{% endif %}{% endif %}
 {% endfor %}
 {% if configured_count > 0 or request.design_mode %}
   <lv-scheduled-promotions class="lv-scheduled-promotions lv-container lv-section lv-promo-grid-section" {% if always_visible == 0 and request.design_mode == false %}hidden{% endif %} role="region" aria-labelledby="lv-grid-{{ section.id }}">
     <div class="lv-section-heading"><h2 id="lv-grid-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2></div>
     <div class="lv-promo-grid {% if directory_cards %}lv-promo-grid--browse{% else %}lv-v6-edits{% endif %}" style="--lv-grid-columns: {{ section.settings.columns }};">
       {% for block in section.blocks %}
-        {% assign target = block.settings.link | default: block.settings.collection.url %}
+        {% assign target = block.settings.link | default: block.settings.landing_page.url | default: block.settings.collection.url %}
         {% assign art = block.settings.image | default: block.settings.collection.image | default: block.settings.collection.products.first.featured_image %}
         {% if target != blank or request.design_mode %}
           {% assign browse_card = false %}
@@ -165,6 +165,11 @@
           "type": "collection",
           "id": "collection",
           "label": "Collection"
+        },
+        {
+          "type": "page",
+          "id": "landing_page",
+          "label": "Campaign landing page"
         },
         {
           "type": "url",

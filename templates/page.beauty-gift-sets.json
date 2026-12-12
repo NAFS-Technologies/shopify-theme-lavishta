@@ -1,0 +1,37 @@
+{
+  "sections": {
+    "intro": {
+      "type": "lv-discovery-intro",
+      "settings": {
+        "heading": "Beauty Gift Sets",
+        "description": "Pick something they’ll use, from a lipstick duo to a mini fragrance set. Explore makeup kits, brush sets and fragrance pairings.",
+        "campaign_collection": "lavishta-gift-picks",
+        "campaign_directory": "campaigns"
+      }
+    },
+    "picks": {
+      "type": "lv-merch-rail",
+      "settings": {
+        "heading": "Shop the gift edit",
+        "collection": "lavishta-gift-picks",
+        "products": [
+          "mac-squirt-plumping-gloss-stick-duo-clear-amped",
+          "gucci-mini-duo-floral-gorgeous-gardenia-perfume-gift-set",
+          "charlotte-tilbury-hollywood-blush-and-glow-glide-kit",
+          "mac-3-pc-lip-combo-set-by-alex-consani",
+          "real-technique-everyday-essentials-brush-set",
+          "sephora-cozy-clean-makeup-value-set"
+        ],
+        "link": "shopify://collections/lavishta-gift-picks",
+        "link_label": "Browse all gift sets",
+        "product_limit": 6,
+        "desktop_cards": 5,
+        "mobile_cards": "2.25"
+      }
+    }
+  },
+  "order": [
+    "intro",
+    "picks"
+  ]
+}
