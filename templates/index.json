@@ -505,7 +505,7 @@
         "mobile_cards": "2.25",
         "promo_position": "end",
         "available_first": true,
-        "product_limit": 4,
+        "product_limit": 8,
         "empty_heading": "Your next beauty favorite is on the way.",
         "empty_text": "Check back as we add more beauty discoveries.",
         "hide_empty_tabs": true
@@ -1241,7 +1241,7 @@
         "mobile_cards": "2.25",
         "promo_position": "end",
         "available_first": true,
-        "product_limit": 4,
+        "product_limit": 8,
         "empty_heading": "Your next beauty favorite is on the way.",
         "empty_text": "Check back as we add more beauty discoveries.",
         "hide_empty_tabs": true

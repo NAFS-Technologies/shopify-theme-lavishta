@@ -233,8 +233,8 @@
   }
 
   body.lv-purevea main[data-template='index'] .lv-home-collection-shelves .lv-product-rail {
-    --lv-carousel-gap: 12px;
-    --lv-carousel-size: calc((100% - var(--lv-carousel-gap)) / 2.14);
+    --lv-carousel-gap: clamp(12px, 1.6vw, 16px);
+    --lv-carousel-size: clamp(144px, 37vw, 208px);
     gap: var(--lv-carousel-gap);
     grid-auto-columns: var(--lv-carousel-size);
   }
@@ -266,19 +266,6 @@
   .lv-home-preview-card__stock {
     color: var(--lv-muted);
     font-size: .75rem;
-  }
-
-  @media (min-width: 750px) {
-    body.lv-purevea main[data-template='index'] .lv-home-collection-shelves .lv-product-rail {
-      --lv-carousel-gap: 16px;
-      --lv-carousel-size: calc((100% - 2 * var(--lv-carousel-gap)) / 3.25);
-    }
-  }
-
-  @media (min-width: 990px) {
-    body.lv-purevea main[data-template='index'] .lv-home-collection-shelves .lv-product-rail {
-      --lv-carousel-size: calc((100% - 3 * var(--lv-carousel-gap)) / 4);
-    }
   }
 {% endstylesheet %}
 

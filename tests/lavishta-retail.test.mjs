@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {basename} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {parse} from 'jsonc-parser';
 import {Liquid} from 'liquidjs';
 const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
@@ -26,8 +28,8 @@ test('retail homepage places campaigns and catalog discovery ahead of optional s
  assert.ok(active.indexOf('brands') < active.indexOf('lv_new_arrivals'));
  const arrivals=t.sections.lv_new_arrivals;
  assert.equal(arrivals.settings.stacked_shelves,true);
- assert.equal(shelf.settings.product_limit,4);
- assert.equal(arrivals.settings.product_limit,4);
+ assert.equal(shelf.settings.product_limit,8);
+ assert.equal(arrivals.settings.product_limit,8);
  assert.equal(shelf.blocks.best_sellers.settings.collection,'lavishta-best-sellers');
  assert.equal(shelf.blocks.selling_fast.settings.low_stock_only,true);
  assert.equal(arrivals.blocks.new_arrivals.settings.collection,'lavishta-new-arrivals');
@@ -52,6 +54,44 @@ test('each catalog template uses an authoritative collection heading before nati
    assert.equal(t.sections.main.type,'main-collection');
    assert.ok(t.sections.main.blocks.filters);
  }
+});
+test('compact homepage shelves promote distinct categories and keep available products first', async () => {
+ const sources = {
+   'lv-pdp-category.liquid': await read('snippets/lv-pdp-category.liquid'),
+   'lv-product-card.liquid': '<a href="{{ product.url }}">{{ product.title }}</a>',
+ };
+ const fs = new Liquid().options.fs;
+ const engine = new Liquid({
+   root: fileURLToPath(new URL('../snippets/', import.meta.url)),
+   extname: '.liquid',
+   fs: {
+     ...fs,
+     exists: async name => Object.hasOwn(sources, basename(name)),
+     readFile: async name => sources[basename(name)].replace(/{%-? doc -?%}[\s\S]*?{%-? enddoc -?%}/g, ''),
+   },
+ });
+ engine.registerFilter('t', key => key);
+ const products = [
+   ['cleanser', 'Cleanser', true],
+   ['toner', 'Toner', true],
+   ['serum', 'Face Serum', true],
+   ['sold-out', 'Beauty Tool', false],
+   ['lipstick', 'Lipstick', true],
+   ['shampoo', 'Shampoo', true],
+   ['perfume', 'Perfume', true],
+ ].map(([title, type, available]) => ({ title, type, available, url: '/products/' + title }));
+ const source = (await read('snippets/lv-home-collection-shelves.liquid'))
+   .replace(/{%-? doc -?%}[\s\S]*?{%-? enddoc -?%}/g, '');
+ const render = async product_limit => {
+   const html = await engine.parseAndRender(source, {
+     collection_blocks: [{ id: 'collection', settings: { collection: { handle: 'home', products } } }],
+     section_id: 'home',
+     shelf_settings: { available_first: true, product_limit },
+   });
+   return [...html.matchAll(/href="\/products\/([^"]+)"/g)].map(match => match[1]);
+ };
+ assert.deepEqual(await render(4), ['cleanser', 'lipstick', 'shampoo', 'perfume']);
+ assert.deepEqual(await render(8), ['cleanser', 'lipstick', 'shampoo', 'perfume', 'toner', 'serum', 'sold-out']);
 });
 function withLinkedArtwork(collection, image) {
  return {...collection,metafields:{custom:{

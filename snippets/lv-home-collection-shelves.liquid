@@ -16,11 +16,29 @@
       if products == blank
         continue
       endif
+      assign unavailable_products = '' | split: ','
       if shelf_settings.available_first
-        assign available_products = products | where: 'available', true
         assign unavailable_products = products | where: 'available', false
-        assign products = available_products | concat: unavailable_products
+        assign products = products | where: 'available', true
       endif
+      assign featured_products = '' | split: ','
+      assign remaining_products = '' | split: ','
+      assign featured_categories = '' | split: ','
+      for product in products
+        capture category
+          render 'lv-pdp-category', product: product
+        endcapture
+        assign category = category | strip
+        assign candidate = products | slice: forloop.index0, 1
+        if featured_categories contains category
+          assign remaining_products = remaining_products | concat: candidate
+        else
+          assign featured_products = featured_products | concat: candidate
+          assign category_entry = category | split: ','
+          assign featured_categories = featured_categories | concat: category_entry
+        endif
+      endfor
+      assign products = featured_products | concat: remaining_products | concat: unavailable_products
       assign heading = block.settings.label | default: collection.title
       assign heading_id = 'lv-home-shelf-' | append: section_id | append: '-' | append: block.id
       assign rail_id = heading_id | append: '-products'
