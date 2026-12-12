@@ -517,16 +517,35 @@ const ingredientPages = {
     metafields: { lavishta: { ingredient_collection: { value: collections.all } } },
   },
 };
-for (const name of ['brands', 'store', 'faq', 'ingredients', 'skin-concerns', 'about','beauty-finder','beauty-sets','budget','campaign','compare','gifts','ingredient-detail','lookbook','minis','rankings','routine','shade-finder','wishlist','contact','account-hub']) {
+const campaignEditTitles = {
+  'daily-spf-edit': 'The Daily SPF Edit',
+  'blush-edit': 'The Blush Edit',
+  'beauty-gift-sets': 'Beauty Gift Sets',
+};
+const campaignPages = {
+  campaigns: { title: 'Campaigns', url: '/preview/campaign.html' },
+  lookbook: { title: 'Lookbook', url: '/preview/lookbook.html' },
+};
+for (const [handle, title] of Object.entries(campaignEditTitles)) {
+  campaignPages[handle] = { title, url: `/preview/${handle}.html` };
+}
+for (const name of ['brands', 'store', 'faq', 'ingredients', 'skin-concerns', 'about','beauty-finder','beauty-sets','budget','campaign','compare','gifts','ingredient-detail','lookbook','minis','rankings','routine','shade-finder','wishlist','contact','account-hub',...Object.keys(campaignEditTitles)]) {
   const supportPage = ['about', 'contact', 'faq', 'store'].includes(name);
   const page = name === 'ingredient-detail' ? ingredientPages['ingredient-niacinamide'] : {
-    title: { contact: 'Contact', campaign: 'Campaigns & Edits' }[name] ?? name, url: `/preview/${name}.html`,
+    title: { contact: 'Contact', campaign: 'Campaigns & Edits', ...campaignEditTitles }[name] ?? name, url: `/preview/${name}.html`,
     content: name === 'about' ? '<h2>QA merchant story</h2><p>Additional content from the merchant page.</p>' : '',
   };
   const context = {
     ...base, ...(supportPage ? supportContext : {}), template: { name: 'page', suffix: name },
     ...(['ingredients', 'ingredient-detail'].includes(name) ? { pages: ingredientPages } : {}),
-    ...(name === 'campaign' ? { pages: { lookbook: { url: '/preview/lookbook.html' } } } : {}),
+    ...(name === 'campaign' || name in campaignEditTitles ? {
+      pages: campaignPages,
+      fixtureLinks: {
+        'shopify://collections/sunscreen': '/collections/sunscreen',
+        'shopify://collections/blush': '/collections/blush',
+        'shopify://collections/lavishta-gift-picks': '/collections/lavishta-gift-picks',
+      },
+    } : {}),
     request: { ...base.request, page_type: 'page', path: page.url }, page,
   };
   await savePage(`${name}.html`, await renderTemplate(`templates/page.${name}.json`, context), context, `${name} page`);

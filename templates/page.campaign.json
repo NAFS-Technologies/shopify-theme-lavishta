@@ -25,6 +25,7 @@
             "title": "The daily SPF edit",
             "body": "Find a sunscreen for your morning routine.",
             "collection": "sunscreen",
+            "landing_page": "daily-spf-edit",
             "button": "Shop sunscreen"
           }
         },
@@ -34,6 +35,7 @@
             "title": "The blush edit",
             "body": "Explore cream, liquid and powder blush.",
             "collection": "blush",
+            "landing_page": "blush-edit",
             "button": "Shop blush"
           }
         },
@@ -43,6 +45,7 @@
             "title": "Beauty gift sets",
             "body": "Shop makeup and fragrance sets for gifting.",
             "collection": "lavishta-gift-picks",
+            "landing_page": "beauty-gift-sets",
             "button": "Shop gift sets"
           }
         }

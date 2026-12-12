@@ -399,17 +399,29 @@ try{
    assert.match(await action.evaluate(el => getComputedStyle(el).fontFamily), /^"?Instrument Sans/);
   }
  });
- await interaction('Campaigns links to themed collections and the Lookbook', async () => {
+ await interaction('Campaigns connects the three branded landing pages', async () => {
   for (const width of [320, 1440]) {
    await open('campaign', width);
    const main = page.locator('main');
    assert.equal(await main.getByRole('link', { name: 'Lookbook' }).getAttribute('href'), '/preview/lookbook.html');
    const edits = main.locator('.lv-promo-browse-card__link');
-   assert.deepEqual(await edits.evaluateAll(links => links.map(link => link.getAttribute('href'))), [
-    '/collections/sunscreen', '/collections/blush', '/collections/lavishta-gift-picks',
-   ]);
+   const destinations = [
+    ['daily-spf-edit', 'The Daily SPF Edit', 'sunscreen'],
+    ['blush-edit', 'The Blush Edit', 'blush'],
+    ['beauty-gift-sets', 'Beauty Gift Sets', 'lavishta-gift-picks'],
+   ];
+   assert.deepEqual(await edits.evaluateAll(links => links.map(link => link.getAttribute('href'))),
+    destinations.map(([handle]) => `/preview/${handle}.html`));
    assert.equal(await edits.locator('img').count(), 3);
    assert.equal(await main.locator('.lv-merch-rail').count(), 0);
+   for (const [handle, heading, collection] of destinations) {
+    await open(handle, width);
+    assert.equal(await main.getByRole('heading', { level: 1 }).textContent(), heading);
+    assert.ok(await main.locator('.lv-discovery-masthead__media img').isVisible());
+    assert.equal(await main.getByRole('link', { name: 'Back to Campaigns' }).getAttribute('href'), '/preview/campaign.html');
+    assert.equal(await main.locator('.lv-merch-rail .lv-retail-card').count(), 3);
+    assert.equal(await main.locator('.lv-section-heading .lv-text-link').getAttribute('href'), `/collections/${collection}`);
+   }
   }
  });
  await interaction('Offers shows stocked markdowns and a catalog link when none qualify', async () => {
