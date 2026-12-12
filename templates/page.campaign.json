@@ -13,116 +13,53 @@
       "type": "lv-discovery-intro",
       "settings": {
         "heading": "Campaigns & Edits",
-        "description": "Explore curated skincare, makeup, hair and body edits."
+        "description": "Explore curated beauty edits, from everyday essentials to gift sets."
       }
     },
     "campaigns": {
       "type": "lv-promo-grid",
       "blocks": {
-        "first": {
+        "daily_spf": {
           "type": "tile",
           "settings": {
-            "title": "Skincare picks",
-            "body": "",
-            "image": "",
-            "collection": "skincare",
-            "link": "",
-            "button": "Shop skincare",
-            "starts_at": "",
-            "ends_at": "",
-            "tone": "neutral"
+            "title": "The daily SPF edit",
+            "body": "Find a sunscreen for your morning routine.",
+            "collection": "sunscreen",
+            "button": "Shop sunscreen"
           }
         },
-        "second": {
+        "blush": {
           "type": "tile",
           "settings": {
-            "title": "Makeup picks",
-            "body": "",
-            "image": "",
-            "collection": "makeup",
-            "link": "",
-            "button": "Shop makeup",
-            "starts_at": "",
-            "ends_at": "",
-            "tone": "neutral"
+            "title": "The blush edit",
+            "body": "Explore cream, liquid and powder blush.",
+            "collection": "blush",
+            "button": "Shop blush"
           }
         },
-        "hairbody": {
+        "gift_sets": {
           "type": "tile",
           "settings": {
-            "title": "Hair and body picks",
-            "body": "",
-            "image": "",
-            "collection": "hair-and-body",
-            "link": "",
-            "button": "Shop hair and body",
-            "starts_at": "",
-            "ends_at": "",
-            "tone": "neutral"
+            "title": "Beauty gift sets",
+            "body": "Shop makeup and fragrance sets for gifting.",
+            "collection": "lavishta-gift-picks",
+            "button": "Shop gift sets"
           }
         }
       },
       "block_order": [
-        "first",
-        "second",
-        "hairbody"
+        "daily_spf",
+        "blush",
+        "gift_sets"
       ],
       "settings": {
-        "heading": "Shop the beauty edits",
+        "heading": "Shop the edits",
         "columns": 3
-      }
-    },
-    "products": {
-      "type": "lv-merch-rail",
-      "settings": {
-        "heading": "Shop current prices",
-        "description": "",
-        "collection": "",
-        "use_sale": true,
-        "use_current_collection": false,
-        "ranked": false,
-        "product_limit": 8,
-        "desktop_cards": 5,
-        "mobile_cards": "2.25",
-        "link_label": "View all offers"
-      }
-    },
-    "terms": {
-      "type": "lv-offer-terms",
-      "disabled": true,
-      "settings": {
-        "heading": "Prices and delivery",
-        "content": "<p>Current and regular prices are shown where available. Eligible Standard delivery in Bangladesh is ৳120, with free delivery on orders of ৳3,000 or more. Shopify confirms eligibility and the final delivery charge at checkout.</p>",
-        "collection": "",
-        "link": "/policies/shipping-policy",
-        "button": "View delivery information"
-      }
-    },
-    "set": {
-      "type": "lv-bundle",
-      "settings": {
-        "eyebrow": "",
-        "heading": "Build your set",
-        "description": "Pick the products and options you want, then add them together.",
-        "products": [],
-        "min_picks": 2,
-        "max_picks": 4
-      }
-    },
-    "apps": {
-      "type": "lv-app-integrations",
-      "settings": {
-        "heading": "",
-        "scope": "always"
       }
     }
   },
   "order": [
     "intro",
-    "campaigns",
-    "products",
-    "terms",
-    "set",
-    "apps"
+    "campaigns"
   ]
 }

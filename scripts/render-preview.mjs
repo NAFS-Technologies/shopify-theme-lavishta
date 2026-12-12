@@ -214,16 +214,18 @@ products[1].price_varies=true;
 products[1].compare_at_price_varies=true;
 products[0].metafields.lavishta.related_products = { value: products.slice(1, 4) };
 const collections = { all: { id: 1, title: 'QA beauty collection', url: '/preview/index.html', products, products_count: products.length } };
+const campaignArt = { sunscreen: products[2].featured_image, 'lavishta-gift-picks': products[3].featured_image };
 for (const handle of [
   'acne-prone-skincare', 'dark-spot-skincare', 'dry-skin-skincare', 'sensitive-skin-skincare',
   'oil-control-skincare', 'skin-barrier-skincare', 'dull-skin-skincare', 'pigmentation-skincare',
   'niacinamide-skincare', 'centella-skincare', 'ceramide-skincare', 'hyaluronic-acid-skincare',
-  'vitamin-c-skincare', 'retinol-skincare', 'foundation', 'concealer', 'blush',
+  'vitamin-c-skincare', 'retinol-skincare', 'foundation', 'concealer', 'blush', ...Object.keys(campaignArt),
 ]) {
   collections[handle] = {
+    ...(campaignArt[handle] ? collections.all : {}),
     handle,
     url: '/collections/' + handle,
-    metafields: { custom: { lavishta_collection_artwork: { value: { image: { value: products[0].featured_image } } } } },
+    metafields: { custom: { lavishta_collection_artwork: { value: { image: { value: campaignArt[handle] ?? products[0].featured_image } } } } },
   };
 }
 settings.lv_sale_collection = collections.all;
@@ -518,12 +520,13 @@ const ingredientPages = {
 for (const name of ['brands', 'store', 'faq', 'ingredients', 'skin-concerns', 'about','beauty-finder','beauty-sets','budget','campaign','compare','gifts','ingredient-detail','lookbook','minis','rankings','routine','shade-finder','wishlist','contact','account-hub']) {
   const supportPage = ['about', 'contact', 'faq', 'store'].includes(name);
   const page = name === 'ingredient-detail' ? ingredientPages['ingredient-niacinamide'] : {
-    title: name === 'contact' ? 'Contact' : name, url: `/preview/${name}.html`,
+    title: { contact: 'Contact', campaign: 'Campaigns & Edits' }[name] ?? name, url: `/preview/${name}.html`,
     content: name === 'about' ? '<h2>QA merchant story</h2><p>Additional content from the merchant page.</p>' : '',
   };
   const context = {
     ...base, ...(supportPage ? supportContext : {}), template: { name: 'page', suffix: name },
     ...(['ingredients', 'ingredient-detail'].includes(name) ? { pages: ingredientPages } : {}),
+    ...(name === 'campaign' ? { pages: { lookbook: { url: '/preview/lookbook.html' } } } : {}),
     request: { ...base.request, page_type: 'page', path: page.url }, page,
   };
   await savePage(`${name}.html`, await renderTemplate(`templates/page.${name}.json`, context), context, `${name} page`);
@@ -628,8 +631,25 @@ await fs.writeFile(path.join(output, 'gift-card.html'), await utilityMarkup(gift
 const history = await renderFixture('lv-search-history',base);
 const fixtureComparison = '<lv-saved-products data-mode="compare"><p data-lv-list-status role="status"></p><div data-lv-list-content class="lv-comparison-scroll"></div><div data-lv-list-empty hidden>No selected products</div></lv-saved-products>';
 await savePage('interactions.html','<section class="lv-container lv-section"><h1>QA search and comparison</h1><form action="/search" data-qa-history><label for="qa-search">Search fixture</label><input id="qa-search" name="q" type="search">'+history+'<button type="submit">Search</button></form>'+fixtureComparison+'</section>',base,'Search history and comparison fixture');
-const offersContext = { ...base, template: { name: 'page', suffix: 'offers' }, request: { ...base.request, page_type: 'page' }, page: { title: 'QA offers', content: '' } };
+const markdownFixture = (product) => {
+  const compareAtPrice = product.price + 30000;
+  const variant = { ...product.variants[0], compare_at_price: compareAtPrice };
+  return { ...product, compare_at_price: compareAtPrice, variants: [variant], selected_or_first_available_variant: variant };
+};
+const saleCollection = {
+  ...collections.all, url: '/collections/lavishta-current-offers', image: products[7].featured_image,
+  products: products.map((product, index) => [2, 3, 6].includes(index) ? markdownFixture(product) : product),
+};
+const offersContext = {
+  ...base, settings: { ...settings, lv_sale_collection: saleCollection },
+  template: { name: 'page', suffix: 'offers' }, request: { ...base.request, page_type: 'page' },
+  page: { title: 'Offers', content: '' },
+};
 await savePage('offers.html', await renderTemplate('templates/page.offers.json', offersContext), offersContext, 'Offers fixture');
+const offersEmptyContext = {
+  ...offersContext, settings: { ...offersContext.settings, lv_sale_collection: { ...saleCollection, products: [...products.slice(0, 6), saleCollection.products[6]] } },
+};
+await savePage('offers-empty.html', await renderTemplate('templates/page.offers.json', offersEmptyContext), offersEmptyContext, 'No qualifying offers fixture');
 const bagContext={...base,template:{name:'cart'},request:{...base.request,page_type:'cart'},cart:{...cart,item_count:2,total_price:255000,items_subtotal_price:255000,'empty?':false}};
 const bagItems=products.slice(0,2).map((product,index)=>`<article class="qa-bag-line" style="display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid #e5e7eb"><img src="${product.featured_image.src}" alt="" width="80" height="80" style="width:100%;object-fit:contain;background:#f6f6f6"><div><strong>${escape(product.title)}</strong><p>QA variant · ৳${index?1350:1200}</p><label>Quantity <input type="number" min="1" value="1" style="width:65px" aria-label="Quantity for ${escape(product.title)}"></label></div></article>`).join('');
 const bagSummary='<div class="cart-summary"><div class="cart-summary__inner"><div class="cart-totals"><p>QA subtotal <strong>৳2,550</strong></p><p>Shipping calculated at checkout.</p></div><button class="lv-button cart__checkout-button" disabled type="button">QA checkout</button></div></div>';

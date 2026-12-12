@@ -34,7 +34,7 @@
     <div class="lv-merch-item">
       {% if section.settings.ranked %}<span class="lv-rank"><span class="visually-hidden">Position </span>{{ shown }}</span>{% endif %}
       {% liquid
-        assign card_asset = nil
+        assign card_asset = ''
         if shelf_packshots contains product.handle
           assign card_asset = product.handle | prepend: 'lv-shelf-' | append: '.webp'
         endif
@@ -44,11 +44,11 @@
     {% if shown >= section.settings.product_limit %}{% break %}{% endif %}
   {% endfor %}
 {% endcapture %}
-{% if shown > 0 or request.design_mode %}
+{% if shown > 0 or request.design_mode or section.settings.empty_message != blank %}
   <section {% if rail_anchor != blank %}id="{{ rail_anchor }}" tabindex="-1"{% endif %} class="lv-container lv-section lv-merch lv-retail-merch" style="--lv-rail-desktop: {{ section.settings.desktop_cards }}; --lv-rail-mobile: {{ section.settings.mobile_cards }};" aria-labelledby="lv-merch-{{ section.id }}">
     <div class="lv-section-heading">
       <div><h2 id="lv-merch-{{ section.id }}" class="lv-heading">{{ section.settings.heading | escape }}</h2>{% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}</div>
-      {% if selected_url != blank and section.settings.link_label != blank %}<a class="lv-text-link" href="{{ selected_url }}">{{ section.settings.link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
+      {% if shown > 0 and selected_url != blank and section.settings.link_label != blank %}<a class="lv-text-link" href="{{ selected_url }}">{{ section.settings.link_label | escape }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
     </div>
     {% if shown > 0 %}
       {% if request.page_type != 'index' and shown > 3 %}{% render 'lv-rail-chrome', part: 'arrows' %}{% endif %}
@@ -56,7 +56,13 @@
         {{ cards }}
       </div>
       {% unless request.page_type == 'index' %}{% render 'lv-rail-chrome', part: 'meter' %}{% endunless %}
-    {% else %}<p class="lv-editor-note">Select a populated collection to show this section.</p>{% endif %}
+    {% else %}
+      {% if section.settings.empty_message != blank %}
+        <p class="lv-section-description">{{ section.settings.empty_message | escape }}</p>
+        <a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{{ 'actions.continue_shopping' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
+      {% endif %}
+      {% if request.design_mode %}<p class="lv-editor-note">Select a populated collection to show this section.</p>{% endif %}
+    {% endif %}
   </section>
 {% endif %}
 {% schema %}
@@ -72,6 +78,7 @@
     },
     { "type": "product_list", "id": "products", "label": "Curated products", "limit": 12 },
     { "type": "checkbox", "id": "discounted_only", "label": "Show only available products with a current markdown", "default": false },
+    { "type": "text", "id": "empty_message", "label": "Message when no products qualify" },
     { "type": "text", "id": "anchor", "label": "Section anchor", "info": "Optional: use this value in a link to jump to the rail." },
     { "type": "url", "id": "link", "label": "Link for curated products" },
     {

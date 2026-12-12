@@ -399,6 +399,38 @@ try{
    assert.match(await action.evaluate(el => getComputedStyle(el).fontFamily), /^"?Instrument Sans/);
   }
  });
+ await interaction('Campaigns links to themed collections and the Lookbook', async () => {
+  for (const width of [320, 1440]) {
+   await open('campaign', width);
+   const main = page.locator('main');
+   assert.equal(await main.getByRole('link', { name: 'Lookbook' }).getAttribute('href'), '/preview/lookbook.html');
+   const edits = main.locator('.lv-promo-browse-card__link');
+   assert.deepEqual(await edits.evaluateAll(links => links.map(link => link.getAttribute('href'))), [
+    '/collections/sunscreen', '/collections/blush', '/collections/lavishta-gift-picks',
+   ]);
+   assert.equal(await edits.locator('img').count(), 3);
+   assert.equal(await main.locator('.lv-merch-rail').count(), 0);
+  }
+ });
+ await interaction('Offers shows stocked markdowns and a catalog link when none qualify', async () => {
+  for (const width of [320, 1440]) {
+   await open('offers', width);
+   const main = page.locator('main');
+   const cards = main.locator('.lv-retail-card');
+   assert.deepEqual(await cards.evaluateAll(items => items.map(item => item.dataset.productHandle)), ['qa-beauty-2', 'qa-beauty-3', 'qa-beauty-7']);
+   assert.equal(await cards.locator('.lv-card__amounts s').count(), 3);
+   assert.equal(await cards.locator('img.lv-card__image[src^="/preview/fixtures/"]:not(.lv-card__image--hover)').count(), 3);
+   assert.equal(await main.getByRole('link', { name: 'Browse the sale collection' }).getAttribute('href'), '/collections/lavishta-current-offers');
+   assert.equal(await main.locator('.lv-promo-grid').count(), 0);
+   assert.ok(await main.locator('.lv-page-offers-art img').isVisible());
+
+   await open('offers-empty', width);
+   assert.equal(await cards.count(), 0);
+   assert.ok(await main.getByText('There are no offers available right now.').isVisible());
+   assert.equal(await main.getByRole('link', { name: 'Continue shopping' }).getAttribute('href'), '/preview/index.html');
+   assert.equal(await main.getByRole('link', { name: 'Browse the sale collection' }).count(), 0);
+  }
+ });
  await interaction('Sold-out cards retain the purchase button slot', async () => {
   for (const width of [320, 390, 1440]) {
    await open('collection', width);
