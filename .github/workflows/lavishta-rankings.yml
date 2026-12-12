@@ -11,6 +11,10 @@ on:
         required: true
         type: boolean
         default: false
+      backtest:
+        description: Compare proposed rules with Shopify data without writing collections
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -37,8 +41,11 @@ jobs:
           SHOPIFY_RANKINGS_CLIENT_ID: ${{ secrets.SHOPIFY_RANKINGS_CLIENT_ID }}
           SHOPIFY_RANKINGS_CLIENT_SECRET: ${{ secrets.SHOPIFY_RANKINGS_CLIENT_SECRET }}
           APPLY_RANKINGS: ${{ github.event_name == 'schedule' || inputs.apply }}
+          BACKTEST_RANKINGS: ${{ inputs.backtest }}
         run: |
-          if [ "$APPLY_RANKINGS" = true ]; then
+          if [ "$BACKTEST_RANKINGS" = true ]; then
+            node scripts/refresh-homepage-rankings.mjs --backtest
+          elif [ "$APPLY_RANKINGS" = true ]; then
             node scripts/refresh-homepage-rankings.mjs --apply
           else
             node scripts/refresh-homepage-rankings.mjs

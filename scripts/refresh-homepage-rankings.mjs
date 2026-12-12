@@ -31,6 +31,10 @@ export function dateWindows(now) {
   };
 }
 
+function reportDay(date, offset) {
+  return new Date(Date.parse(date + 'T00:00:00Z') + offset * 86_400_000).toISOString().slice(0, 10);
+}
+
 function chunks(values, size) {
   const batches = [];
   for (let start = 0; start < values.length; start += size) {
@@ -92,26 +96,38 @@ function rankedIds(list, products) {
   return result.slice(0, RANK_LIMIT);
 }
 
-export function rankProducts(best, recent, baseline, products) {
+export function rankProducts(best, recent, baseline, products, { fortnight, fortnightBaseline, selloutDays = 5, inventory } = {}) {
   const stock = new Map([...products].map(([id, product]) => [id, stockFor(product)]));
-  const candidates = recent.filter(({ id }) => stock.get(id));
   const bestSellers = best.filter(({ id, units, orders }) => stock.get(id) && units > 0 && orders >= 1)
     .sort((a, b) => b.units - a.units || b.orders - a.orders || byId(a, b));
 
-  const trending = candidates.filter(({ units, orders }) => units >= 7 && orders >= 4)
-    .map((sale) => {
-      const lift = (sale.units + 4) / (Math.max(0, baseline.get(sale.id) ?? 0) / 4 + 4);
-      return { ...sale, lift, score: Math.log(lift) * Math.sqrt(sale.units) };
-    })
-    .filter(({ lift }) => lift >= 1.5)
-    .sort((a, b) => b.score - a.score || b.units - a.units || byId(a, b));
+  const trends = new Map();
+  const weeklySales = new Map(recent.map((sale) => [sale.id, sale]));
+  function addTrends(sales, reference, weeks) {
+    for (const sale of sales) {
+      if (!stock.get(sale.id) || sale.units < 7 || sale.orders < 4) continue;
+      if (weeks === 2) {
+        const lastWeek = weeklySales.get(sale.id);
+        if (!lastWeek || lastWeek.orders < 1 || lastWeek.units < 2 || sale.units - lastWeek.units < 2) continue;
+      }
+      const weeklyUnits = sale.units / weeks;
+      const lift = (weeklyUnits + 4) / (Math.max(0, reference.get(sale.id) ?? 0) / 4 + 4);
+      const score = Math.log(lift) * Math.sqrt(weeklyUnits);
+      if (lift >= 1.5 && score > (trends.get(sale.id)?.score ?? 0)) {
+        trends.set(sale.id, { ...sale, weeklyUnits, score });
+      }
+    }
+  }
+  addTrends(recent, baseline, 1);
+  if (fortnight) addTrends(fortnight, fortnightBaseline, 2);
+  const trending = [...trends.values()].sort((a, b) => b.score - a.score || b.weeklyUnits - a.weeklyUnits || byId(a, b));
 
-  const sellingFast = candidates.filter(({ units, orders }) => units >= 3 && orders >= 3)
+  const sellingFast = recent.filter(({ id, units, orders }) => stock.get(id)?.units != null && units >= 3 && orders >= 3)
     .map((sale) => {
-      const onHand = stock.get(sale.id).units;
+      const onHand = inventory ? inventory.get(sale.id) : stock.get(sale.id).units;
       return { ...sale, onHand, days: 7 * onHand / sale.units };
     })
-    .filter(({ onHand, days }) => onHand >= 1 && onHand <= 5 && days <= 5)
+    .filter(({ onHand, days }) => onHand >= 1 && onHand <= 5 && days <= selloutDays)
     .sort((a, b) => a.days - b.days || b.units - a.units || byId(a, b));
 
   return {
@@ -376,7 +392,79 @@ async function applyCollection(admin, handle, preflight, desired, wait) {
   }, (observed) => sameOrder(observed.order, desired), wait);
 }
 
-export async function refreshHomepageRankings(admin, { apply = false, now = new Date(), wait = delay, log = console.log } = {}) {
+const indexUnits = (sales) => new Map(sales.map(({ id, units }) => [id, units]));
+
+async function historicalStock(admin, day, ids) {
+  const result = new Map();
+  for (const batch of chunks(ids, 50)) {
+    const query = `FROM inventory SHOW ending_inventory_units WHERE inventory_is_tracked = true AND product_id IN (${batch.join(',')}) GROUP BY product_id SINCE ${day} UNTIL ${day} LIMIT 1000`;
+    const { shopifyqlQuery: report } = await admin(SALES_REPORT, { query });
+    if (report?.parseErrors?.length || report?.parseWarnings?.length || !Array.isArray(report?.tableData?.rows)) {
+      throw new Error('Historical ending inventory report unavailable.');
+    }
+    for (const row of report.tableData.rows) {
+      const id = String(row.product_id);
+      if (!batch.includes(id) || result.has(id)) throw new Error('Historical inventory returned unexpected products.');
+      if (row.ending_inventory_units != null) result.set(id, reportInteger(row.ending_inventory_units));
+    }
+  }
+  return result;
+}
+
+async function backtestRankings(admin, current, log) {
+  const snapshots = [];
+  for (const offset of [0, -7, -14, -21, -29]) {
+    const date = reportDay(current, offset);
+    const sales = (start, end) => readSales(admin, [reportDay(date, start), reportDay(date, end)]);
+    const [recent, baseline, fortnight, fortnightBaseline, followup] = await Promise.all([
+      sales(-6, 0), sales(-34, -7), sales(-13, 0), sales(-41, -14), offset ? sales(1, 7) : [],
+    ]);
+    snapshots.push({ date, recent, baseline: indexUnits(baseline), fortnight, fortnightBaseline: indexUnits(fortnightBaseline), followup: indexUnits(followup) });
+  }
+  const ids = [...new Set(snapshots.flatMap(({ recent, fortnight }) => [
+    ...recent.filter(({ units, orders }) => units >= 3 && orders >= 3),
+    ...fortnight.filter(({ units, orders }) => units >= 7 && orders >= 4),
+  ].map(({ id }) => id)))];
+  const products = await readProducts(admin, ids);
+  const categoryCounts = (picks) => {
+    const totals = {};
+    for (const gid of picks) {
+      const department = departmentFor(products.get(gid.split('/').at(-1)));
+      totals[department] = (totals[department] ?? 0) + 1;
+    }
+    return totals;
+  };
+  for (const snapshot of snapshots) {
+    const { date, recent, baseline, fortnight, fortnightBaseline, followup } = snapshot;
+    const asOfToday = date === current;
+    let inventory;
+    if (!asOfToday) {
+      const stockIds = recent.filter(({ id, units, orders }) => products.has(id) && units >= 3 && orders >= 3).map(({ id }) => id);
+      try {
+        inventory = await historicalStock(admin, date, stockIds);
+      } catch (error) {
+        log(`Backtest ${date}: ${error.message}`);
+      }
+    }
+    const original = rankProducts([], recent, baseline, products, { inventory });
+    const proposed = rankProducts([], recent, baseline, products, { fortnight, fortnightBaseline, selloutDays: 7, inventory });
+    for (const key of ['trending', 'sellingFast']) {
+      if (key === 'sellingFast' && !asOfToday && !inventory?.size) continue;
+      const added = proposed[key].filter((id) => !original[key].includes(id));
+      const validated = asOfToday ? null : added.filter((gid) => {
+        const id = gid.split('/').at(-1);
+        const minimum = key === 'sellingFast' ? inventory.get(id) : 2;
+        return (followup.get(id) ?? 0) >= minimum;
+      }).length;
+      log(`Backtest ${JSON.stringify({ date, key, before: original[key].length, after: proposed[key].length,
+        previousDepartments: categoryCounts(original[key]), departments: categoryCounts(proposed[key]),
+        added: categoryCounts(added), followupDemandConfirmed: validated,
+        stock: asOfToday ? 'live online inventory' : 'historical on-hand snapshot', inventoryProducts: inventory?.size })}`);
+    }
+  }
+}
+
+export async function refreshHomepageRankings(admin, { apply = false, backtest = false, now = new Date(), wait = delay, log = console.log } = {}) {
   const identity = await admin(`query RankingStore($publication: ID!) {
     shop { myshopifyDomain ianaTimezone }
     publication(id: $publication) { channels(first: 10) { nodes { handle } } }
@@ -387,6 +475,7 @@ export async function refreshHomepageRankings(admin, { apply = false, now = new 
   }
 
   const windows = dateWindows(now);
+  if (backtest) return backtestRankings(admin, windows.recent[1], log);
   const best = await readSales(admin, windows.best);
   const recent = await readSales(admin, windows.recent);
   const candidateIds = [...new Set([
@@ -493,8 +582,8 @@ async function createShopifyClient({ fetch, clientId, clientSecret, wait }) {
 }
 
 async function main(args) {
-  if (args.length > 1 || (args.length === 1 && args[0] !== '--apply')) {
-    throw new Error('Usage: node scripts/refresh-homepage-rankings.mjs [--apply]');
+  if (args.length > 1 || (args.length === 1 && !['--apply', '--backtest'].includes(args[0]))) {
+    throw new Error('Usage: node scripts/refresh-homepage-rankings.mjs [--apply|--backtest]');
   }
   const admin = await createShopifyClient({
     fetch: globalThis.fetch,
@@ -502,7 +591,7 @@ async function main(args) {
     clientSecret: process.env.SHOPIFY_RANKINGS_CLIENT_SECRET,
     wait: delay,
   });
-  await refreshHomepageRankings(admin, { apply: args[0] === '--apply' });
+  await refreshHomepageRankings(admin, { apply: args[0] === '--apply', backtest: args[0] === '--backtest' });
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
