@@ -476,22 +476,32 @@ export async function refreshHomepageRankings(admin, { apply = false, backtest =
 
   const windows = dateWindows(now);
   if (backtest) return backtestRankings(admin, windows.recent[1], log);
-  const best = await readSales(admin, windows.best);
-  const recent = await readSales(admin, windows.recent);
+  const cutoff = windows.recent[1];
+  const [best, recent, fortnight] = await Promise.all([
+    readSales(admin, windows.best),
+    readSales(admin, windows.recent),
+    readSales(admin, [reportDay(cutoff, -13), cutoff]),
+  ]);
   const candidateIds = [...new Set([
     ...best.filter(({ units, orders }) => units > 0 && orders >= 1).map(({ id }) => id),
     ...recent.filter(({ units, orders }) => units >= 3 && orders >= 3).map(({ id }) => id),
+    ...fortnight.filter(({ units, orders }) => units >= 7 && orders >= 4).map(({ id }) => id),
   ])];
   const products = await readProducts(admin, candidateIds);
-  const baseline = new Map();
-  const trendIds = recent.filter(({ id, units, orders }) => products.has(id) && units >= 7 && orders >= 4)
-    .map(({ id }) => id);
-  for (const batch of chunks(trendIds, 50)) {
-    for (const { id, units } of await readSales(admin, windows.baseline, batch)) {
-      baseline.set(id, units);
+  async function trendBaseline(sales, dates) {
+    const baseline = new Map();
+    const ids = sales.filter(({ id, units, orders }) => products.has(id) && units >= 7 && orders >= 4)
+      .map(({ id }) => id);
+    for (const batch of chunks(ids, 50)) {
+      for (const { id, units } of await readSales(admin, dates, batch)) baseline.set(id, units);
     }
+    return baseline;
   }
-  const ranked = rankProducts(best, recent, baseline, products);
+  const [baseline, fortnightBaseline] = await Promise.all([
+    trendBaseline(recent, windows.baseline),
+    trendBaseline(fortnight, [reportDay(cutoff, -41), reportDay(cutoff, -14)]),
+  ]);
+  const ranked = rankProducts(best, recent, baseline, products, { fortnight, fortnightBaseline, selloutDays: 7 });
 
   // Verify all target collections before making the first write.
   const plans = [];

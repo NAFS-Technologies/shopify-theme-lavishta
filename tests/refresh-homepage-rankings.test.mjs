@@ -85,6 +85,28 @@ test('each ranking includes each eligible department before repeating one', () =
   for (const picks of Object.values(ranked)) assert.deepEqual(picks, [1, 3, 4, 2].map(gid));
 });
 
+test('proposed rules retain weekly signals and require sustained demand and verified stock', () => {
+  const recent = [sale(1, 8, 5), sale(2, 3, 2), sale(3, 1, 1), sale(4, 4, 3), sale(5, 4, 3), sale(6, 4, 3)];
+  const products = new Map([
+    ['1', product([variant(8)])],
+    ['2', product([variant(8)])],
+    ['3', product([variant(8)])],
+    ['4', product([variant(4)])],
+    ['5', product([variant(4, { tracked: false })])],
+    ['6', product([variant(6)])],
+  ]);
+  const fortnight = [sale(2, 10, 6), sale(3, 10, 6), sale(4, 5, 4)];
+  const ranked = rankProducts([], recent, new Map(), products, {
+    fortnight, fortnightBaseline: new Map(), selloutDays: 7,
+  });
+  assert.deepEqual(ranked.trending, [1, 2].map(gid));
+  assert.deepEqual(ranked.sellingFast, [4].map(gid));
+  const historical = rankProducts([], recent, new Map(), products, {
+    inventory: new Map([['6', 4]]), selloutDays: 7,
+  });
+  assert.deepEqual(historical.sellingFast, [6].map(gid));
+});
+
 const handles = ['lavishta-best-sellers', 'lavishta-trending-now', 'lavishta-selling-fast'];
 
 function fixture({ invalidCollection, truncated, paginated, secondVariant } = {}) {
@@ -98,6 +120,8 @@ function fixture({ invalidCollection, truncated, paginated, secondVariant } = {}
     ['2026-11-11', [sale(1, 11, 4), sale(2, 10, 4)]],
     ['2026-12-04', [sale(1, 8, 4), sale(2, 7, 4)]],
     ['2026-11-06', []],
+    ['2026-11-27', [sale(1, 8, 4), sale(2, 7, 4)]],
+    ['2026-10-30', []],
   ]);
   const job = { id: 'gid://shopify/Job/test', done: false };
 
