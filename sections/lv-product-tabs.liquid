@@ -178,7 +178,6 @@
 
   body.lv-purevea main[data-template='index'] .lv-home-shelf.lv-home-collection-shelves {
     display: grid;
-    max-width: 1120px;
     gap: clamp(24px, 3vw, 40px);
   }
 
@@ -228,8 +227,41 @@
 
   body.lv-v6 .lv-home-collection-shelf__actions .lv-rail-controls:not([hidden]) {
     display: flex;
-    gap: 4px;
+    gap: 0;
     margin: 0;
+    border-radius: 999px;
+    background: var(--lv-store-paper);
+  }
+
+  body.lv-purevea main[data-template='index'] .lv-home-collection-shelf__actions .lv-rail-controls button {
+    box-sizing: border-box;
+    inline-size: 36px;
+    min-inline-size: 36px;
+    min-block-size: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--lv-store-ink);
+    font-size: 0;
+  }
+
+  body.lv-purevea main[data-template='index'] .lv-home-collection-shelf__actions .lv-rail-controls button:not(:disabled):hover {
+    background: var(--lv-store-line);
+  }
+
+  .lv-home-collection-shelf__actions .lv-rail-controls button::before {
+    content: '';
+    inline-size: 8px;
+    block-size: 8px;
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  .lv-home-collection-shelf__actions .lv-rail-controls button:first-child:dir(ltr)::before,
+  .lv-home-collection-shelf__actions .lv-rail-controls button:last-child:dir(rtl)::before {
+    transform: rotate(-135deg);
   }
 
   body.lv-purevea main[data-template='index'] .lv-home-collection-shelves .lv-product-rail {
