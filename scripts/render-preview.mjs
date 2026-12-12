@@ -520,6 +520,7 @@ const ingredientPages = {
   },
 };
 const campaignEditTitles = {
+  'winter-skincare-edit': 'Winter Skincare Edit',
   'daily-spf-edit': 'The Daily SPF Edit',
   'blush-edit': 'The Blush Edit',
   'beauty-gift-sets': 'Beauty Gift Sets',

@@ -399,7 +399,7 @@ try{
    assert.match(await action.evaluate(el => getComputedStyle(el).fontFamily), /^"?Instrument Sans/);
   }
  });
- await interaction('Campaigns connects the three branded landing pages', async () => {
+ await interaction('Campaigns connects the featured landing pages', async () => {
   for (const width of [320, 1440]) {
    await open('campaign', width);
    const main = page.locator('main');
@@ -407,17 +407,18 @@ try{
    const hubEdits = main.locator('.lv-campaign-hub__edit');
    const edits = hubEdits.locator('.lv-campaign-hub__summary a');
    const destinations = [
+    ['winter-skincare-edit', 'Winter Skincare Edit', 'dry-skin-skincare'],
     ['daily-spf-edit', 'The Daily SPF Edit', 'sunscreen'],
     ['blush-edit', 'The Blush Edit', 'blush'],
     ['beauty-gift-sets', 'Beauty Gift Sets', 'lavishta-gift-picks'],
    ];
    assert.deepEqual(await edits.evaluateAll(links => links.map(link => link.getAttribute('href'))),
     destinations.map(([handle]) => `/preview/${handle}.html`));
-   assert.equal(await hubEdits.locator('.lv-campaign-hub__art img').count(), 3);
-   assert.equal(await hubEdits.locator('.lv-campaign-hub__preview a[data-product-handle] img').count(), 9);
+   assert.equal(await hubEdits.locator('.lv-campaign-hub__art img').count(), destinations.length);
+   assert.equal(await hubEdits.locator('.lv-campaign-hub__preview a[data-product-handle] img').count(), destinations.length * 3);
    assert.equal(await hubEdits.locator('.lv-campaign-hub__preview a[data-product-handle]').evaluateAll(
     links => new Set(links.map(link => link.dataset.productHandle)).size,
-   ), 9);
+   ), destinations.length * 3);
    const jumpToGift = main.locator('.lv-campaign-hub__nav').getByRole('link', { name: 'Gift sets' });
    const hubFragment = await jumpToGift.getAttribute('href');
    assert.equal(hubFragment, '#' + await hubEdits.last().getAttribute('id'));

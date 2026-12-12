@@ -17,6 +17,23 @@
         "preview_heading": "Featured in the edit"
       },
       "blocks": {
+        "winter_skincare": {
+          "type": "edit",
+          "settings": {
+            "heading": "Winter Skincare Edit",
+            "nav_label": "Winter skincare",
+            "description": "Build a cold-weather routine around gentle cleansing, optional hydration, and a moisturizer texture you enjoy.",
+            "landing_page": "winter-skincare-edit",
+            "collection": "dry-skin-skincare",
+            "button": "Explore winter skincare",
+            "tone": "lavender",
+            "products": [
+              "cerave-hydrating-cleanser-for-normal-to-dry-skin",
+              "byoma-hydrating-milky-toner-150ml",
+              "the-face-shop-rice-ceramide-moisture-cream-50ml"
+            ]
+          }
+        },
         "daily_spf": {
           "type": "edit",
           "settings": {
@@ -70,6 +87,7 @@
         }
       },
       "block_order": [
+        "winter_skincare",
         "daily_spf",
         "blush",
         "gift_sets"
