@@ -1,0 +1,90 @@
+{
+  "sections": {
+    "edit": {
+      "type": "lv-campaign-edit",
+      "settings": {
+        "heading": "Winter Skincare Edit",
+        "intro": "When cooler weather makes your skin feel dry or tight, start with a gentle cleanse. Compare optional hydrating layers and choose a moisturizer texture you’ll enjoy using.",
+        "directory": "campaigns",
+        "collection": "dry-skin-skincare",
+        "tone": "lavender",
+        "guide_heading": "Explore the winter routine",
+        "questions_heading": "Build a winter routine that suits you",
+        "collection_label": "Browse dry skin essentials"
+      },
+      "blocks": {
+        "cleanse": {
+          "type": "chapter",
+          "settings": {
+            "heading": "Start with a gentle cleanse",
+            "label": "Cleanse",
+            "description": "Look for a cleanser that leaves your skin feeling comfortable after rinsing. Compare CeraVe’s hydrating cleanser, Cetaphil’s gentle cleanser and Glow Recipe’s avocado ceramide cleanser.",
+            "featured_product": "cerave-hydrating-cleanser-for-normal-to-dry-skin",
+            "products": [
+              "cetaphil-gentle-skin-cleanser-236ml",
+              "glow-recipe-avocado-ceramide-moisture-barrier-cleanser-150ml"
+            ]
+          }
+        },
+        "hydrate": {
+          "type": "chapter",
+          "settings": {
+            "heading": "Add a hydrating layer",
+            "label": "Hydrate",
+            "description": "If you like an extra layer before moisturizer, compare BYOMA’s milky toner with rice ceramide serum from Anua and The Ordinary’s Soothing & Barrier Support Serum.",
+            "featured_product": "byoma-hydrating-milky-toner-150ml",
+            "products": [
+              "anua-7-rice-ceramide-hydrating-barrier-serum-50ml",
+              "ordinary-soothing-barrier-support-serum-30ml"
+            ]
+          }
+        },
+        "moisturize": {
+          "type": "chapter",
+          "settings": {
+            "heading": "Choose a cream or lotion",
+            "label": "Moisturize",
+            "description": "Try The Face Shop’s rice ceramide cream if you enjoy a rich texture. Compare CeraVe’s moisturizing cream and lotion if you prefer a different feel.",
+            "featured_product": "the-face-shop-rice-ceramide-moisture-cream-50ml",
+            "products": [
+              "cerave-moisturizing-cream-236ml-for-normal-to-dry-skin-236ml",
+              "cerave-moisturizing-lotion-for-dry-to-very-dry-skin"
+            ]
+          }
+        },
+        "question1": {
+          "type": "question",
+          "settings": {
+            "heading": "Do I need all three steps?",
+            "answer": "<p>Start with the step you want to change. A toner or serum is optional if you already like how your cleanser and moisturizer feel.</p>"
+          }
+        },
+        "question2": {
+          "type": "question",
+          "settings": {
+            "heading": "How do I choose between cream and lotion?",
+            "answer": "<p>Start with a lotion if you like a lighter texture. Compare the creams if you want a richer feel. Check the product directions for where to use each one.</p>"
+          }
+        },
+        "question3": {
+          "type": "question",
+          "settings": {
+            "heading": "In what order do the products go?",
+            "answer": "<p>After cleansing, use your toner or serum if you’re including one, then follow with moisturizer. For daytime sunscreen, explore the Daily SPF Edit on the Campaigns hub.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "cleanse",
+        "hydrate",
+        "moisturize",
+        "question1",
+        "question2",
+        "question3"
+      ]
+    }
+  },
+  "order": [
+    "edit"
+  ]
+}
