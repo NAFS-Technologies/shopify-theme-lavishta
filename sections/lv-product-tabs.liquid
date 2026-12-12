@@ -225,7 +225,8 @@
     --lv-visible-cards: var(--lv-shelf-visible, 2);
     --lv-next-card-preview: 26px;
     gap: var(--lv-carousel-gap);
-    grid-auto-columns: calc((100% - var(--lv-carousel-gap) * var(--lv-visible-cards) - var(--lv-next-card-preview)) / var(--lv-visible-cards));
+    --lv-carousel-size: calc((100% - var(--lv-carousel-gap) * var(--lv-visible-cards) - var(--lv-next-card-preview)) / var(--lv-visible-cards));
+    grid-auto-columns: var(--lv-carousel-size);
     scrollbar-width: thin;
     scrollbar-color: var(--lv-store-line) transparent;
   }
