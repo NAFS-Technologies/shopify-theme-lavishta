@@ -4,11 +4,11 @@
       "type": "lv-campaign-edit",
       "settings": {
         "heading": "The Blush Edit",
-        "intro": "Start with the way you like to apply blush. Explore liquid color you can build drop by drop, creams and sticks for tapping on, and powders for sweeping on with a brush.",
+        "intro": "Find your blush by formula and finish, from buildable liquids to soft matte and luminous powders.",
         "directory": "campaigns",
         "collection": "blush",
         "tone": "rose",
-        "guide_heading": "Choose by formula",
+        "guide_heading": "Compare blush formulas",
         "questions_heading": "Find your blush formula",
         "collection_label": "Browse all blush"
       },
@@ -18,6 +18,7 @@
           "settings": {
             "heading": "Liquid color you can build",
             "label": "Liquids",
+            "comparison": "Build color a dot at a time.",
             "description": "Start with a small dot and blend outward. Compare Rare Beauty’s Soft Pinch with SHEGLAM’s matte liquid and the liquid formula from Juvia’s Place.",
             "featured_product": "rare-beauty-soft-pinch-liquid-blush",
             "products": [
@@ -31,6 +32,7 @@
           "settings": {
             "heading": "Creams and sticks for tapping on",
             "label": "Creams & sticks",
+            "comparison": "Tap on a cream or swipe on a stick.",
             "description": "Compare the texture of Rare Beauty’s melting blush, L.A. Girl’s soft matte cream and Essence’s twist-up stick.",
             "featured_product": "rare-beauty-stay-vulnerable-melting-blush",
             "products": [
@@ -44,6 +46,7 @@
           "settings": {
             "heading": "Powders to sweep on with a brush",
             "label": "Powders",
+            "comparison": "Sweep on a matte or luminous powder.",
             "description": "Choose a Technic matte palette if you want multiple shades, or compare single powders from Dior and Rare Beauty.",
             "featured_product": "technic-matte-mega-blush-blusher-palette",
             "products": [

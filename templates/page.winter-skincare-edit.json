@@ -4,11 +4,11 @@
       "type": "lv-campaign-edit",
       "settings": {
         "heading": "Winter Skincare Edit",
-        "intro": "When cooler weather makes your skin feel dry or tight, start with a gentle cleanse. Compare optional hydrating layers and choose a moisturizer texture you’ll enjoy using.",
+        "intro": "Build a cold-weather routine with a gentle cleanse, an optional hydrating layer, and a cream or lotion.",
         "directory": "campaigns",
         "collection": "dry-skin-skincare",
         "tone": "lavender",
-        "guide_heading": "Explore the winter routine",
+        "guide_heading": "Compare the routine steps",
         "questions_heading": "Build a winter routine that suits you",
         "collection_label": "Browse dry skin essentials"
       },
@@ -18,6 +18,7 @@
           "settings": {
             "heading": "Start with a gentle cleanse",
             "label": "Cleanse",
+            "comparison": "Rinse-off formulas for the first step.",
             "description": "Look for a cleanser that leaves your skin feeling comfortable after rinsing. Compare CeraVe’s hydrating cleanser, Cetaphil’s gentle cleanser and Glow Recipe’s avocado ceramide cleanser.",
             "featured_product": "cerave-hydrating-cleanser-for-normal-to-dry-skin",
             "products": [
@@ -31,6 +32,7 @@
           "settings": {
             "heading": "Add a hydrating layer",
             "label": "Hydrate",
+            "comparison": "An optional milky toner or serum.",
             "description": "If you like an extra layer before moisturizer, compare BYOMA’s milky toner with rice ceramide serum from Anua and The Ordinary’s Soothing & Barrier Support Serum.",
             "featured_product": "byoma-hydrating-milky-toner-150ml",
             "products": [
@@ -44,6 +46,7 @@
           "settings": {
             "heading": "Choose a cream or lotion",
             "label": "Moisturize",
+            "comparison": "Lighter lotions and richer creams.",
             "description": "Try The Face Shop’s rice ceramide cream if you enjoy a rich texture. Compare CeraVe’s moisturizing cream and lotion if you prefer a different feel.",
             "featured_product": "the-face-shop-rice-ceramide-moisture-cream-50ml",
             "products": [

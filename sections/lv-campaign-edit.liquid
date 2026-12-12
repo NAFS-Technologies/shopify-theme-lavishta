@@ -20,9 +20,9 @@
       {% endif %}
       <h1>{{ page.title | default: section.settings.heading | escape }}</h1>
       {% if section.settings.intro != blank %}<p>{{ section.settings.intro | escape }}</p>{% endif %}
-      {% if chapters.size > 0 and section.settings.guide_heading != blank %}
-        <a class="lv-merch-pill" href="#{{ id_prefix }}-guide">
-          {{ section.settings.guide_heading | escape }}
+      {% if chapters.size > 0 %}
+        <a class="lv-merch-pill" href="#{{ id_prefix }}-{{ chapters.first.id }}">
+          {{ section.settings.shop_label | escape }}
           {% render 'lv-icon', name: 'chevron' %}
         </a>
       {% endif %}
@@ -35,12 +35,16 @@
   </header>
 
   {% if chapters.size > 0 %}
-    <nav class="lv-campaign-edit__guide" id="{{ id_prefix }}-guide" aria-label="{{ section.settings.guide_heading | escape }}" tabindex="-1">
+    <nav class="lv-campaign-edit__guide" aria-labelledby="{{ id_prefix }}-guide">
+      <h2 id="{{ id_prefix }}-guide">{{ section.settings.guide_heading | escape }}</h2>
       <ul role="list">
         {% for chapter in chapters %}
           <li>
             <a href="#{{ id_prefix }}-{{ chapter.id }}">
-              {{ chapter.settings.label | default: chapter.settings.heading | escape }}
+              <span class="lv-campaign-edit__choice">
+                <strong>{{ chapter.settings.label | default: chapter.settings.heading | escape }}</strong>
+                {% if chapter.settings.comparison != blank %}<span>{{ chapter.settings.comparison | escape }}</span>{% endif %}
+              </span>
               {% render 'lv-icon', name: 'chevron' %}
             </a>
           </li>
@@ -51,8 +55,8 @@
       {% for chapter in chapters %}
         {% liquid
           assign lead = chapter.settings.featured_product
-          assign photo = chapter.settings.image | default: lead.featured_image
           assign chapter_id = id_prefix | append: '-' | append: chapter.id
+          assign lead_index = chapter.id | append: '-lead'
         %}
         <section class="lv-campaign-edit__chapter" id="{{ chapter_id }}" aria-labelledby="{{ chapter_id }}-title" tabindex="-1" {{ chapter.shopify_attributes }}>
           <div class="lv-campaign-edit__chapter-copy">
@@ -61,18 +65,9 @@
           </div>
 
           {% if lead != blank %}
-            <a class="lv-campaign-edit__feature" href="{{ lead.url }}">
-              {% if photo != blank %}
-                {{ photo | image_url: width: 960 | image_tag: widths: '320, 480, 640, 800, 960', sizes: '(min-width: 1440px) 570px, (min-width: 900px) 44vw, calc(100vw - 32px)', loading: 'lazy', alt: '' }}
-              {% endif %}
-              <span class="lv-campaign-edit__feature-caption">
-                <span>
-                  <span class="lv-campaign-edit__vendor">{{ lead.vendor | escape }}</span>
-                  <strong>{% render 'lv-display-title', product: lead %}</strong>
-                </span>
-                {% render 'lv-icon', name: 'arrow' %}
-              </span>
-            </a>
+            <div class="lv-campaign-edit__feature">
+              {% render 'lv-product-card', product: lead, index: lead_index, card_image: chapter.settings.image, card_layout: 'standard' %}
+            </div>
           {% endif %}
 
           {% if chapter.settings.products != blank %}
@@ -139,7 +134,8 @@
         { "value": "peach", "label": "Peach" }
       ]
     },
-    { "type": "text", "id": "guide_heading", "label": "Chapter navigation", "default": "Shop the edit" },
+    { "type": "text", "id": "shop_label", "label": "First chapter link label", "default": "Shop the edit" },
+    { "type": "text", "id": "guide_heading", "label": "Comparison guide heading", "default": "Shop by chapter" },
     { "type": "text", "id": "questions_heading", "label": "Shopping guide heading", "default": "Shopping questions" },
     { "type": "text", "id": "collection_label", "label": "Full collection link label", "default": "View collection" }
   ],
@@ -149,6 +145,7 @@
       "settings": [
         { "type": "text", "id": "heading", "label": "Heading", "default": "Discover the edit" },
         { "type": "text", "id": "label", "label": "Short navigation label" },
+        { "type": "text", "id": "comparison", "label": "At-a-glance comparison" },
         { "type": "textarea", "id": "description", "label": "Selection guidance" },
         { "type": "product", "id": "featured_product", "label": "Featured product" },
         { "type": "image_picker", "id": "image", "label": "Featured artwork override" },

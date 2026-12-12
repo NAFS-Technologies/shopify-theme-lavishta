@@ -4,11 +4,11 @@
       "type": "lv-campaign-edit",
       "settings": {
         "heading": "The Daily SPF Edit",
-        "intro": "Find a formula that fits your morning. Compare moisturizing creams, light gels and serums, and sticks you can keep in your bag.",
+        "intro": "Find a sunscreen texture you’ll want to wear daily, from creams and fluids to solid sticks.",
         "directory": "campaigns",
         "collection": "sunscreen",
         "tone": "lavender",
-        "guide_heading": "Choose by texture or format",
+        "guide_heading": "Compare sunscreen formats",
         "questions_heading": "Before you choose your SPF",
         "collection_label": "Browse all sunscreen"
       },
@@ -18,6 +18,7 @@
           "settings": {
             "heading": "Moisturizing creams",
             "label": "Creams",
+            "comparison": "Moisturizer-like textures, including a mineral cream.",
             "description": "Start here if you enjoy a cream texture. Compare the rice-based Beauty of Joseon cream, COSRX’s aloe cream, and a mineral cream from CeraVe.",
             "featured_product": "beauty-of-joseon-relief-sun-rice-probiotics-spf50pa",
             "products": [
@@ -31,6 +32,7 @@
           "settings": {
             "heading": "Light gels and serums",
             "label": "Gels & serums",
+            "comparison": "Lightweight formulas for a thinner layer.",
             "description": "For a lighter feel, compare SKIN1004’s sun serum with Isntree’s watery gel and Beauty of Joseon’s Aqua-Fresh formula.",
             "featured_product": "skin1004-centella-hyalu-cica-water-fit-sun-serum",
             "products": [
@@ -44,6 +46,7 @@
           "settings": {
             "heading": "Sticks for your bag",
             "label": "Sticks",
+            "comparison": "Solid formats that are easy to carry.",
             "description": "Want a solid format you can carry? Compare Beauty of Joseon’s matte stick, Tocobo’s Cotton Soft Sun Stick and Isntree’s Airy Sun Stick.",
             "featured_product": "beauty-of-joseon-matte-sun-stick-mugwortcamelia-spf-50-pa-18g",
             "products": [
