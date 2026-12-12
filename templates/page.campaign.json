@@ -9,44 +9,63 @@
  */
 {
   "sections": {
-    "intro": {
-      "type": "lv-discovery-intro",
-      "settings": {
-        "heading": "Campaigns & Edits",
-        "description": "Explore curated beauty edits, from everyday essentials to gift sets."
-      }
-    },
     "campaigns": {
-      "type": "lv-promo-grid",
+      "type": "lv-campaign-hub",
+      "settings": {
+        "heading": "Campaigns",
+        "description": "Explore Lavishta’s beauty edits for your daily routine, your makeup bag, and the people you’re shopping for.",
+        "preview_heading": "Featured in the edit"
+      },
       "blocks": {
         "daily_spf": {
-          "type": "tile",
+          "type": "edit",
           "settings": {
-            "title": "The daily SPF edit",
-            "body": "Find a sunscreen for your morning routine.",
-            "collection": "sunscreen",
+            "heading": "The Daily SPF Edit",
+            "nav_label": "Daily SPF",
+            "description": "Compare moisturizing creams, lightweight gels and serums, and solid sticks. Start with the texture or format that fits your routine.",
             "landing_page": "daily-spf-edit",
-            "button": "Shop sunscreen"
+            "collection": "sunscreen",
+            "button": "Explore the SPF edit",
+            "tone": "lavender",
+            "products": [
+              "beauty-of-joseon-relief-sun-rice-probiotics-spf50pa",
+              "skin1004-centella-hyalu-cica-water-fit-sun-serum",
+              "beauty-of-joseon-matte-sun-stick-mugwortcamelia-spf-50-pa-18g"
+            ]
           }
         },
         "blush": {
-          "type": "tile",
+          "type": "edit",
           "settings": {
-            "title": "The blush edit",
-            "body": "Explore cream, liquid and powder blush.",
-            "collection": "blush",
+            "heading": "The Blush Edit",
+            "nav_label": "Blush",
+            "description": "See how liquids, creams, sticks and powders differ. Find an easy everyday flush or a formula you can build for bolder color.",
             "landing_page": "blush-edit",
-            "button": "Shop blush"
+            "collection": "blush",
+            "button": "Explore the blush edit",
+            "tone": "rose",
+            "products": [
+              "rare-beauty-soft-pinch-liquid-blush",
+              "rare-beauty-stay-vulnerable-melting-blush",
+              "technic-matte-mega-blush-blusher-palette"
+            ]
           }
         },
         "gift_sets": {
-          "type": "tile",
+          "type": "edit",
           "settings": {
-            "title": "Beauty gift sets",
-            "body": "Shop makeup and fragrance sets for gifting.",
-            "collection": "lavishta-gift-picks",
+            "heading": "Beauty Gift Sets",
+            "nav_label": "Gift sets",
+            "description": "Shop for what they enjoy using. Explore makeup sets, mini fragrances, and brushes and styling tools they can reach for often.",
             "landing_page": "beauty-gift-sets",
-            "button": "Shop gift sets"
+            "collection": "lavishta-gift-picks",
+            "button": "Explore the gift edit",
+            "tone": "peach",
+            "products": [
+              "mac-squirt-plumping-gloss-stick-duo-clear-amped",
+              "gucci-mini-duo-floral-gorgeous-gardenia-perfume-gift-set",
+              "real-technique-everyday-essentials-brush-set"
+            ]
           }
         }
       },
@@ -54,15 +73,10 @@
         "daily_spf",
         "blush",
         "gift_sets"
-      ],
-      "settings": {
-        "heading": "Shop the edits",
-        "columns": 3
-      }
+      ]
     }
   },
   "order": [
-    "intro",
     "campaigns"
   ]
 }

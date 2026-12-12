@@ -404,7 +404,8 @@ try{
    await open('campaign', width);
    const main = page.locator('main');
    assert.equal(await main.getByRole('link', { name: 'Lookbook' }).getAttribute('href'), '/preview/lookbook.html');
-   const edits = main.locator('.lv-promo-browse-card__link');
+   const hubEdits = main.locator('.lv-campaign-hub__edit');
+   const edits = hubEdits.locator('.lv-campaign-hub__summary a');
    const destinations = [
     ['daily-spf-edit', 'The Daily SPF Edit', 'sunscreen'],
     ['blush-edit', 'The Blush Edit', 'blush'],
@@ -412,7 +413,17 @@ try{
    ];
    assert.deepEqual(await edits.evaluateAll(links => links.map(link => link.getAttribute('href'))),
     destinations.map(([handle]) => `/preview/${handle}.html`));
-   assert.equal(await edits.locator('img').count(), 3);
+   assert.equal(await hubEdits.locator('.lv-campaign-hub__art img').count(), 3);
+   assert.equal(await hubEdits.locator('.lv-campaign-hub__preview a[data-product-handle] img').count(), 9);
+   assert.equal(await hubEdits.locator('.lv-campaign-hub__preview a[data-product-handle]').evaluateAll(
+    links => new Set(links.map(link => link.dataset.productHandle)).size,
+   ), 9);
+   const jumpToGift = main.locator('.lv-campaign-hub__nav').getByRole('link', { name: 'Gift sets' });
+   const hubFragment = await jumpToGift.getAttribute('href');
+   assert.equal(hubFragment, '#' + await hubEdits.last().getAttribute('id'));
+   await jumpToGift.click();
+   assert.equal(new URL(page.url()).hash, hubFragment);
+   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
    assert.equal(await main.locator('.lv-merch-rail').count(), 0);
    for (const [handle, heading, collection] of destinations) {
     await open(handle, width);

@@ -535,16 +535,19 @@ for (const name of ['brands', 'store', 'faq', 'ingredients', 'skin-concerns', 'a
   const supportPage = ['about', 'contact', 'faq', 'store'].includes(name);
   const templateName = `templates/page.${name}.json`;
   let fixtureProducts;
-  if (name in campaignEditTitles) {
+  if (name === 'campaign' || name in campaignEditTitles) {
     const { sections } = await json(templateName);
-    const chapters = Object.values(sections.edit.blocks).filter(block => block.type === 'chapter');
-    const handles = chapters.flatMap(({ settings }) => [settings.featured_product, ...settings.products]);
+    const blocks = Object.values(name === 'campaign' ? sections.campaigns.blocks : sections.edit.blocks);
+    const handles = blocks
+      .filter(block => block.type === 'chapter' || block.type === 'edit')
+      .flatMap(({ settings }) => [settings.featured_product, ...settings.products])
+      .filter(Boolean);
     fixtureProducts = Object.fromEntries(handles.map((handle, index) => [
       handle, { ...products[index % products.length], handle },
     ]));
   }
   const page = name === 'ingredient-detail' ? ingredientPages['ingredient-niacinamide'] : {
-    title: { contact: 'Contact', campaign: 'Campaigns & Edits', ...campaignEditTitles }[name] ?? name, url: `/preview/${name}.html`,
+    title: { contact: 'Contact', campaign: 'Campaigns', ...campaignEditTitles }[name] ?? name, url: `/preview/${name}.html`,
     content: name === 'about' ? '<h2>QA merchant story</h2><p>Additional content from the merchant page.</p>' : '',
   };
   const context = {

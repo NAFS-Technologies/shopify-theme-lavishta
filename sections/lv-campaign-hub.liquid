@@ -1,0 +1,133 @@
+{{ 'lavishta-campaign-hub.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign hub_id = 'CampaignHub-' | append: section.id
+  assign heading = page.title | default: section.settings.heading
+%}
+<div class="lv-container lv-campaign-hub">
+  <header class="lv-campaign-hub__intro">
+    <h1>{{ heading | escape }}</h1>
+    <div class="lv-campaign-hub__intro-copy">
+      {% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}
+      {% render 'lv-lookbook-link', class: 'lv-text-link' %}
+    </div>
+  </header>
+
+  {% if section.blocks.size > 0 %}
+    <nav class="lv-campaign-hub__nav" aria-label="{{ heading | escape }}">
+      <ul role="list">
+        {% for block in section.blocks %}
+          {% assign destination = block.settings.landing_page.url | default: block.settings.collection.url %}
+          {% if destination != blank %}
+            <li>
+              <a href="#{{ hub_id }}-{{ block.id }}">
+                {{ block.settings.nav_label | default: block.settings.heading | escape }}
+                {% render 'lv-icon', name: 'chevron' %}
+              </a>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </nav>
+  {% endif %}
+
+  <div class="lv-campaign-hub__edits">
+    {% for block in section.blocks %}
+      {% liquid
+        assign edit = block.settings
+        assign edit_id = hub_id | append: '-' | append: block.id
+        assign destination = edit.landing_page.url | default: edit.collection.url
+        assign title = edit.heading | default: edit.landing_page.title | default: edit.collection.title
+        assign collection_art = edit.collection.metafields.custom.lavishta_collection_artwork.value.image.value
+        assign cover = edit.image | default: collection_art | default: edit.collection.image
+        assign image_loading = 'lazy'
+        assign image_priority = 'auto'
+        if forloop.first
+          assign image_loading = 'eager'
+          assign image_priority = 'high'
+        endif
+      %}
+      {% if destination != blank %}
+        <article id="{{ edit_id }}" class="lv-campaign-hub__edit lv-campaign-hub__edit--{{ edit.tone }}{% if cover != blank %} lv-campaign-hub__edit--art{% endif %}" aria-labelledby="{{ edit_id }}-heading" tabindex="-1" {{ block.shopify_attributes }}>
+          {% if cover != blank %}
+            <div class="lv-campaign-hub__art">
+              {{ cover | image_url: width: 1200 | image_tag: widths: '360, 540, 750, 960, 1200', sizes: '(min-width: 1440px) 670px, (min-width: 750px) 48vw, calc(100vw - 32px)', loading: image_loading, fetchpriority: image_priority }}
+            </div>
+          {% endif %}
+
+          <div class="lv-campaign-hub__copy">
+            <div class="lv-campaign-hub__summary">
+              <h2 id="{{ edit_id }}-heading">{{ title | escape }}</h2>
+              {% if edit.description != blank %}<p>{{ edit.description | escape }}</p>{% endif %}
+              <a class="lv-merch-pill" href="{{ destination | escape }}">
+                {{ edit.button | default: title | escape }}
+                {% render 'lv-icon', name: 'arrow' %}
+              </a>
+            </div>
+
+            {% if edit.products != blank %}
+              <div class="lv-campaign-hub__preview">
+                <h3>{{ section.settings.preview_heading | escape }}</h3>
+                <ul role="list">
+                  {% for product in edit.products %}
+                    <li>
+                      <a href="{{ product.url | escape }}" data-product-handle="{{ product.handle | escape }}">
+                        {% if product.featured_image != blank %}
+                          {{ product.featured_image | image_url: width: 280 | image_tag: widths: '96, 140, 210, 280', sizes: '(min-width: 1440px) 150px, (min-width: 750px) 10vw, 26vw', loading: 'lazy', alt: '' }}
+                        {% endif %}
+                        <span class="lv-campaign-hub__product">
+                          {% if product.vendor != blank %}<span>{{ product.vendor | escape }}</span>{% endif %}
+                          <strong>{% render 'lv-display-title', product: product %}</strong>
+                        </span>
+                      </a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+          </div>
+        </article>
+      {% elsif request.design_mode %}
+        <p class="lv-editor-note" {{ block.shopify_attributes }}>Select a landing page or a collection for this edit.</p>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Lavishta campaign hub",
+  "tag": "section",
+  "enabled_on": { "templates": ["page"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Fallback heading", "default": "Campaigns" },
+    { "type": "textarea", "id": "description", "label": "Introduction" },
+    { "type": "text", "id": "preview_heading", "label": "Product preview heading", "default": "Featured in the edit" }
+  ],
+  "blocks": [
+    {
+      "type": "edit", "name": "Campaign preview",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Campaign edit" },
+        { "type": "text", "id": "nav_label", "label": "Short navigation label" },
+        { "type": "textarea", "id": "description", "label": "What shoppers will find in this edit" },
+        { "type": "page", "id": "landing_page", "label": "Campaign landing page" },
+        { "type": "collection", "id": "collection", "label": "Artwork and fallback collection" },
+        { "type": "image_picker", "id": "image", "label": "Optional cover artwork" },
+        { "type": "product_list", "id": "products", "label": "Featured products", "limit": 3 },
+        { "type": "text", "id": "button", "label": "Link label", "default": "Explore the edit" },
+        {
+          "type": "select", "id": "tone", "label": "Surface color", "default": "default",
+          "options": [
+            { "value": "default", "label": "Theme gradient" },
+            { "value": "lavender", "label": "Lavender" },
+            { "value": "rose", "label": "Rose" },
+            { "value": "peach", "label": "Peach" }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Lavishta campaign hub" }]
+}
+{% endschema %}
