@@ -5,7 +5,7 @@ const SHOP = '3gu0ew-f9.myshopify.com';
 const API_VERSION = '2026-10';
 const TIME_ZONE = 'Asia/Dhaka';
 const PUBLICATION_ID = 'gid://shopify/Publication/240105947309';
-const RANK_LIMIT = 20;
+const RANK_LIMIT = 48;
 const REPORT_LIMIT = 1000;
 const COLLECTIONS = {
   bestSellers: 'lavishta-best-sellers',
@@ -58,6 +58,40 @@ function stockFor(product) {
   return { units: variants.reduce((total, { sellableOnlineQuantity }) => total + Math.max(0, sellableOnlineQuantity), 0) };
 }
 
+function departmentFor(product) {
+  const taxonomy = product.category?.id?.split('/').at(-1) ?? '';
+  const inCategory = (id) => taxonomy === id || taxonomy.startsWith(id + '-');
+  if (inCategory('hb-3-10-12')) return 'tools';
+  if (inCategory('hb-3-2-8')) return 'fragrance';
+  if (inCategory('hb-3-2-6')) return 'makeup';
+  if (inCategory('hb-3-2-9')) return 'skincare';
+  if (inCategory('hb-3-10')) return 'hair_body';
+
+  const type = product.productType ?? '';
+  if (/beauty tools?|makeup (brush|sponge)|hair dryers?|straighteners?/i.test(type)) return 'tools';
+  if (/perfume|fragrance|body mist|cologne/i.test(type)) return 'fragrance';
+  if (/makeup|lipstick|lip gloss|lip liner|foundation|concealer|mascara|blush|eye ?liner/i.test(type)) return 'makeup';
+  if (/hair|shampoo|conditioner|body wash|body lotion/i.test(type)) return 'hair_body';
+  if (/skin ?care|serum|sunscreen|cleanser|moisturi[sz]er|toner/i.test(type)) return 'skincare';
+  return 'other';
+}
+
+function rankedIds(list, products) {
+  const departments = new Map();
+  for (const { id } of list) {
+    const department = departmentFor(products.get(id));
+    if (!departments.has(department)) departments.set(department, []);
+    departments.get(department).push(productId(id));
+  }
+  const result = [];
+  for (let position = 0; result.length < Math.min(RANK_LIMIT, list.length); position++) {
+    for (const group of departments.values()) {
+      if (position < group.length) result.push(group[position]);
+    }
+  }
+  return result.slice(0, RANK_LIMIT);
+}
+
 export function rankProducts(best, recent, baseline, products) {
   const stock = new Map([...products].map(([id, product]) => [id, stockFor(product)]));
   const candidates = recent.filter(({ id }) => stock.get(id));
@@ -80,11 +114,10 @@ export function rankProducts(best, recent, baseline, products) {
     .filter(({ onHand, days }) => onHand >= 1 && onHand <= 5 && days <= 5)
     .sort((a, b) => a.days - b.days || b.units - a.units || byId(a, b));
 
-  const rankedIds = (list) => list.slice(0, RANK_LIMIT).map(({ id }) => productId(id));
   return {
-    bestSellers: rankedIds(bestSellers),
-    trending: rankedIds(trending),
-    sellingFast: rankedIds(sellingFast),
+    bestSellers: rankedIds(bestSellers, products),
+    trending: rankedIds(trending, products),
+    sellingFast: rankedIds(sellingFast, products),
   };
 }
 
@@ -148,7 +181,8 @@ const VARIANT_FIELDS = `
 const PRODUCTS_QUERY = `query RankingProducts($ids: [ID!]!, $publication: ID!) {
   nodes(ids: $ids) {
     ... on Product {
-      id status isGiftCard publishedOnPublication(publicationId: $publication)
+      id status isGiftCard productType category { id }
+      publishedOnPublication(publicationId: $publication)
       variants(first: 10) { ${VARIANT_FIELDS} }
     }
   }
@@ -213,14 +247,14 @@ const COLLECTION_QUERY = `query RankedCollection($handle: String!, $publication:
         id title
         inclusion {
           conditions { __typename }
-          selections(first: 25) {
+          selections(first: 50) {
             nodes { product { id } }
             pageInfo { hasNextPage }
           }
         }
       }
     }
-    products(first: 25) { nodes { id } pageInfo { hasNextPage } }
+    products(first: 50) { nodes { id } pageInfo { hasNextPage } }
   }
 }`;
 

@@ -79,12 +79,13 @@ test('compact homepage shelves promote distinct categories and keep available pr
    ['lipstick', 'Lipstick', true],
    ['shampoo', 'Shampoo', true],
    ['perfume', 'Perfume', true],
- ].map(([title, type, available]) => ({ title, type, available, url: '/products/' + title }));
+ ].map(([title, type, available], id) => ({ id: id + 1, title, type, available, url: '/products/' + title }));
  const source = (await read('snippets/lv-home-collection-shelves.liquid'))
    .replace(/{%-? doc -?%}[\s\S]*?{%-? enddoc -?%}/g, '');
- const render = async product_limit => {
+ const render = async (product_limit, handle = 'home', collections = {}) => {
    const html = await engine.parseAndRender(source, {
-     collection_blocks: [{ id: 'collection', settings: { collection: { handle: 'home', products } } }],
+     collection_blocks: [{ id: 'collection', settings: { collection: { handle, products } } }],
+     collections,
      section_id: 'home',
      shelf_settings: { available_first: true, product_limit },
    });
@@ -92,6 +93,9 @@ test('compact homepage shelves promote distinct categories and keep available pr
  };
  assert.deepEqual(await render(4), ['cleanser', 'lipstick', 'shampoo', 'perfume']);
  assert.deepEqual(await render(8), ['cleanser', 'lipstick', 'shampoo', 'perfume', 'toner', 'serum', 'sold-out']);
+ assert.deepEqual(await render(8, 'lavishta-best-sellers', {
+   'lavishta-trending-now': { products: [products[0], products[4]] },
+ }), ['toner', 'shampoo', 'perfume', 'serum', 'sold-out']);
 });
 function withLinkedArtwork(collection, image) {
  return {...collection,metafields:{custom:{

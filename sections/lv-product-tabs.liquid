@@ -220,55 +220,30 @@
     white-space: nowrap;
   }
 
-  .lv-home-collection-shelf__actions [data-lv-rail-controls]:empty,
-  .lv-home-collection-shelf__actions [data-lv-rail-controls]:has(> [hidden]) {
-    display: none;
-  }
-
-  body.lv-v6 .lv-home-collection-shelf__actions .lv-rail-controls:not([hidden]) {
-    display: flex;
-    gap: 0;
-    margin: 0;
-    border-radius: 999px;
-    background: var(--lv-store-paper);
-  }
-
-  body.lv-purevea main[data-template='index'] .lv-home-collection-shelf__actions .lv-rail-controls button {
-    box-sizing: border-box;
-    inline-size: 36px;
-    min-inline-size: 36px;
-    min-block-size: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--lv-store-ink);
-    font-size: 0;
-  }
-
-  body.lv-purevea main[data-template='index'] .lv-home-collection-shelf__actions .lv-rail-controls button:not(:disabled):hover {
-    background: var(--lv-store-line);
-  }
-
-  .lv-home-collection-shelf__actions .lv-rail-controls button::before {
-    content: '';
-    inline-size: 8px;
-    block-size: 8px;
-    border-top: 1.5px solid currentColor;
-    border-right: 1.5px solid currentColor;
-    transform: rotate(45deg);
-  }
-
-  .lv-home-collection-shelf__actions .lv-rail-controls button:first-child:dir(ltr)::before,
-  .lv-home-collection-shelf__actions .lv-rail-controls button:last-child:dir(rtl)::before {
-    transform: rotate(-135deg);
-  }
-
   body.lv-purevea main[data-template='index'] .lv-home-collection-shelves .lv-product-rail {
     --lv-carousel-gap: clamp(12px, 1.6vw, 16px);
-    --lv-carousel-size: clamp(144px, 37vw, 208px);
+    --lv-visible-cards: var(--lv-shelf-visible, 2);
+    --lv-next-card-preview: 26px;
     gap: var(--lv-carousel-gap);
-    grid-auto-columns: var(--lv-carousel-size);
+    grid-auto-columns: calc((100% - var(--lv-carousel-gap) * var(--lv-visible-cards) - var(--lv-next-card-preview)) / var(--lv-visible-cards));
+    scrollbar-width: thin;
+    scrollbar-color: var(--lv-store-line) transparent;
+  }
+
+  @media (min-width: 650px) {
+    .lv-home-collection-shelves { --lv-shelf-visible: 3; }
+  }
+
+  @media (min-width: 900px) {
+    .lv-home-collection-shelves { --lv-shelf-visible: 4; }
+  }
+
+  @media (min-width: 1120px) {
+    .lv-home-collection-shelves { --lv-shelf-visible: 5; }
+  }
+
+  @media (min-width: 1380px) {
+    .lv-home-collection-shelves { --lv-shelf-visible: 6; }
   }
 
   body.lv-v6.lv-purevea [data-lv-compact-rail] .lv-home-preview-card {

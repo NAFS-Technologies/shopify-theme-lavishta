@@ -77,8 +77,7 @@ if (document.querySelector('lv-search-history')) {
 // Native swipe rails remain scrollable; controls are optional enhancements for mouse/keyboard users.
 const enhancedRails = new Map();
 const railViewport = window.matchMedia('(min-width: 750px)');
-const compactRailSelector = '[data-lv-compact-rail]';
-const railSelector = compactRailSelector + ',.lv-product-rail:not([data-lv-home-rail]),.lv-brands__rail:not(.lv-v6-brand-grid),.lv-categories__rail,.lv-video-rail';
+const railSelector = '.lv-product-rail:not([data-lv-home-rail]),.lv-brands__rail:not(.lv-v6-brand-grid),.lv-categories__rail,.lv-video-rail';
 function releaseRail(rail) {
   const entry=enhancedRails.get(rail);
   if (!entry) return;
@@ -92,7 +91,7 @@ function releaseRail(rail) {
 function enhanceRails(root = document) {
   for (const rail of enhancedRails.keys()) if (!rail.isConnected || rail.closest('[data-lv-tab-panel][hidden]')) releaseRail(rail);
   root.querySelectorAll(railSelector).forEach(rail => {
-    if (!rail.matches(compactRailSelector) && (!railViewport.matches || document.body.dataset.lvRailNavigation !== 'true')) return;
+    if (!railViewport.matches || document.body.dataset.lvRailNavigation !== 'true') return;
     if(enhancedRails.has(rail) || rail.closest('[data-lv-tab-panel][hidden]'))return;
     const controller = new AbortController();
     const {signal} = controller;
@@ -129,7 +128,7 @@ function enhanceRails(root = document) {
 enhanceRails();
 railViewport.addEventListener('change', () => {
   if (railViewport.matches) enhanceRails();
-  else for (const rail of enhancedRails.keys()) if (!rail.matches(compactRailSelector)) releaseRail(rail);
+  else for (const rail of enhancedRails.keys()) releaseRail(rail);
 });
 document.addEventListener('shopify:section:load',e=>enhanceRails(e.target));
 document.addEventListener('lv:tab-change',e=>enhanceRails(e.target));

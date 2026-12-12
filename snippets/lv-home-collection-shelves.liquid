@@ -6,6 +6,23 @@
 {% enddoc %}
 <div class="lv-container lv-section lv-home-shelf lv-home-collection-shelves">
   {% assign view_all = 'actions.view_all' | t %}
+  {% liquid
+    assign best = collections['lavishta-best-sellers']
+    assign trending = collections['lavishta-trending-now']
+    assign fast = collections['lavishta-selling-fast']
+    assign best_ids = best.products | map: 'id'
+    assign trending_ids = trending.products | map: 'id'
+    assign fast_ids = '' | split: ','
+    if fast.products_count >= 3
+      capture fast_count
+        render 'lv-verified-low-stock-count', collection: fast
+      endcapture
+      assign fast_count = fast_count | plus: 0
+      if fast_count == fast.products_count
+        assign fast_ids = fast.products | map: 'id'
+      endif
+    endif
+  %}
   {% for block in collection_blocks %}
     {% liquid
       assign collection = block.settings.collection
@@ -16,20 +33,32 @@
       if products == blank
         continue
       endif
+      assign covered_ids = '' | split: ','
+      case collection.handle
+        when 'lavishta-new-arrivals'
+          assign covered_ids = best_ids | concat: trending_ids | concat: fast_ids
+        when 'lavishta-best-sellers'
+          assign covered_ids = trending_ids | concat: fast_ids
+        when 'lavishta-trending-now'
+          assign covered_ids = fast_ids
+      endcase
       assign unavailable_products = '' | split: ','
-      if shelf_settings.available_first
-        assign unavailable_products = products | where: 'available', false
-        assign products = products | where: 'available', true
-      endif
       assign featured_products = '' | split: ','
       assign remaining_products = '' | split: ','
       assign featured_categories = '' | split: ','
       for product in products
+        if covered_ids contains product.id
+          continue
+        endif
+        assign candidate = products | slice: forloop.index0, 1
+        if shelf_settings.available_first and product.available == false
+          assign unavailable_products = unavailable_products | concat: candidate
+          continue
+        endif
         capture category
           render 'lv-pdp-category', product: product
         endcapture
         assign category = category | strip
-        assign candidate = products | slice: forloop.index0, 1
         if featured_categories contains category
           assign remaining_products = remaining_products | concat: candidate
         else
@@ -39,6 +68,9 @@
         endif
       endfor
       assign products = featured_products | concat: remaining_products | concat: unavailable_products
+      if products == blank
+        continue
+      endif
       assign heading = block.settings.label | default: collection.title
       assign heading_id = 'lv-home-shelf-' | append: section_id | append: '-' | append: block.id
       assign rail_id = heading_id | append: '-products'
@@ -50,10 +82,9 @@
           <a class="lv-text-link" href="{{ collection.url }}" aria-labelledby="{{ heading_id }}-link {{ heading_id }}">
             <span id="{{ heading_id }}-link">{{ view_all | escape }}</span>
           </a>
-          <div data-lv-rail-controls></div>
         </div>
       </div>
-      <div id="{{ rail_id }}" class="lv-product-rail" data-lv-home-rail data-lv-compact-rail role="group" aria-labelledby="{{ heading_id }}">
+      <div id="{{ rail_id }}" class="lv-product-rail" data-lv-home-rail data-lv-compact-rail role="group" aria-labelledby="{{ heading_id }}" tabindex="0">
         {% for product in products limit: shelf_settings.product_limit %}
           {% liquid
             assign card_index = block.id | append: '-' | append: forloop.index

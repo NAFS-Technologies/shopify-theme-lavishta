@@ -55,13 +55,13 @@ test('rankings keep the sales thresholds, tie breaks, eligibility and complete o
   assert.deepEqual(result.sellingFast, [10, 2, 20].map(gid));
 });
 
-test('ranking lists cap at 20 and reorder sends only necessary moves with exact positions', () => {
-  const sample = Array.from({ length: 25 }, (_, index) => sale(index + 1, 50 - index, 4));
+test('ranking lists cap at 48 and reorder sends only necessary moves with exact positions', () => {
+  const sample = Array.from({ length: 55 }, (_, index) => sale(index + 1, 100 - index, 4));
   const products = new Map(sample.map(({ id }) => [id, product([variant(1)])]));
   const ranked = rankProducts(sample, sample, new Map(), products);
-  assert.equal(ranked.bestSellers.length, 20);
-  assert.equal(ranked.trending.length, 20);
-  assert.equal(ranked.sellingFast.length, 20);
+  assert.equal(ranked.bestSellers.length, 48);
+  assert.equal(ranked.trending.length, 48);
+  assert.equal(ranked.sellingFast.length, 48);
   assert.deepEqual(changesFor({ members: ['a', 'b'] }, ['b', 'c']), {
     selectionsToAdd: [{ productId: 'c' }],
     selectionsToRemove: [{ productId: 'a' }],
@@ -71,6 +71,18 @@ test('ranking lists cap at 20 and reorder sends only necessary moves with exact 
   ]);
   assert.deepEqual(reorderMoves(['a', 'b'], ['a', 'b']), []);
   assert.throws(() => reorderMoves(['a', 'x'], ['a', 'b']), /different memberships/);
+});
+
+test('each ranking includes each eligible department before repeating one', () => {
+  const sample = [sale(1, 15, 6), sale(2, 14, 6), sale(3, 13, 6), sale(4, 12, 6)];
+  const products = new Map([
+    ['1', product([variant(1)], { category: { id: 'gid://shopify/TaxonomyCategory/hb-3-2-9-1' } })],
+    ['2', product([variant(1)], { productType: 'Cleansers' })],
+    ['3', product([variant(1)], { category: { id: 'gid://shopify/TaxonomyCategory/hb-3-2-6-1' } })],
+    ['4', product([variant(1)], { productType: 'Shampoo' })],
+  ]);
+  const ranked = rankProducts(sample, sample, new Map(), products);
+  for (const picks of Object.values(ranked)) assert.deepEqual(picks, [1, 3, 4, 2].map(gid));
 });
 
 const handles = ['lavishta-best-sellers', 'lavishta-trending-now', 'lavishta-selling-fast'];
