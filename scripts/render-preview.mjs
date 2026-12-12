@@ -672,9 +672,20 @@ const markdownFixture = (product) => {
   const variant = { ...product.variants[0], compare_at_price: compareAtPrice };
   return { ...product, compare_at_price: compareAtPrice, variants: [variant], selected_or_first_available_variant: variant };
 };
+const extraOfferFixtures = Array.from({ length: 10 }, (_, index) => {
+  const baseProduct = products[2 + index % 4];
+  const variant = { ...baseProduct.variants[0], id: 910000 + index };
+  return markdownFixture({
+    ...baseProduct, id: 910000 + index, handle: `qa-extra-offer-${index + 1}`,
+    variants: [variant], selected_or_first_available_variant: variant,
+  });
+});
 const saleCollection = {
   ...collections.all, url: '/collections/lavishta-current-offers', image: products[7].featured_image,
-  products: products.map((product, index) => [2, 3, 6].includes(index) ? markdownFixture(product) : product),
+  products: [
+    ...products.map((product, index) => [2, 3, 6].includes(index) ? markdownFixture(product) : product),
+    ...extraOfferFixtures,
+  ],
 };
 const offersContext = {
   ...base, settings: { ...settings, lv_sale_collection: saleCollection },

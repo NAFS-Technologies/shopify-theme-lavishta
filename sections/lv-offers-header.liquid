@@ -1,13 +1,33 @@
 {% liquid
   assign sale_collection = settings.lv_sale_collection
   assign offer_artwork = sale_collection.metafields.custom.lavishta_collection_artwork.value.image.value | default: sale_collection.image
+  assign currency = cart.currency.iso_code | default: localization.country.currency.iso_code
+  assign offer_count = 0
+  assign sale_url = sale_collection.url | append: '?filter.v.availability=1'
 %}
-<section class="lv-container lv-section lv-offers-heading lv-retail-offers" aria-labelledby="LvOffersTitle-{{ section.id }}">
+{% if section.settings.show_products %}
+  {{ 'lavishta-offers-shop.css' | asset_url | stylesheet_tag }}
+  {% capture offer_cards %}
+    {% for product in sale_collection.products %}
+      {% unless product.available and product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price %}{% continue %}{% endunless %}
+      {% assign offer_count = offer_count | plus: 1 %}
+      <li>{% render 'lv-product-card', product: product, index: offer_count %}</li>
+      {% if offer_count >= section.settings.product_limit %}{% break %}{% endif %}
+    {% endfor %}
+  {% endcapture %}
+{% endif %}
+<section class="lv-container lv-section lv-offers-heading lv-retail-offers{% if section.settings.show_products %} lv-offers-shop{% endif %}" aria-labelledby="LvOffersTitle-{{ section.id }}">
   <div class="lv-page-offers-head">
     <div class="lv-page-offers-copy lv-support-masthead">
       <h1 class="lv-heading" id="LvOffersTitle-{{ section.id }}">{{ page.title | default: section.settings.heading | escape }}</h1>
       {% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}
       {% if section.settings.description != blank %}<p class="lv-section-description">{{ section.settings.description | escape }}</p>{% endif %}
+      {% if offer_count > 0 %}
+        <a class="lv-merch-pill" href="{{ sale_url | escape }}">
+          {{ section.settings.collection_button | escape }}
+          {% render 'lv-icon', name: 'arrow' %}
+        </a>
+      {% endif %}
     </div>
     {% if offer_artwork != blank %}
       <div class="lv-page-offers-art">
@@ -15,6 +35,45 @@
       </div>
     {% endif %}
   </div>
+
+  {% if section.settings.show_products %}
+    {% if offer_count > 0 %}
+      {% if section.settings.show_budget_links and currency == 'BDT' %}
+        <nav class="lv-offers-shop__budget" aria-labelledby="LvOffersBudget-{{ section.id }}">
+          <h2 id="LvOffersBudget-{{ section.id }}">{{ section.settings.budget_heading | escape }}</h2>
+          <ul role="list">
+            {% assign ceilings = '1000,2000' | split: ',' %}
+            {% for ceiling in ceilings %}
+              {% assign amount = ceiling | times: 100 %}
+              <li>
+                <a class="lv-merch-pill lv-merch-pill--secondary" href="{{ sale_url | escape }}&amp;filter.v.price.lte={{ ceiling }}&amp;sort_by=price-ascending">
+                  {{ amount | money_without_trailing_zeros }}
+                  {% if request.locale.iso_code == 'bn' %}বা কম{% else %}or less{% endif %}
+                  {% render 'lv-icon', name: 'arrow' %}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </nav>
+      {% endif %}
+
+      <section class="lv-offers-shop__listing" aria-labelledby="LvOffersGrid-{{ section.id }}">
+        <h2 class="lv-heading" id="LvOffersGrid-{{ section.id }}">{{ section.settings.products_heading | escape }}</h2>
+        <ul class="lv-offers-shop__grid" role="list">{{ offer_cards }}</ul>
+        <a class="lv-merch-pill lv-offers-shop__more" href="{{ sale_url | escape }}">
+          {{ section.settings.collection_button | escape }}
+          {% render 'lv-icon', name: 'arrow' %}
+        </a>
+      </section>
+    {% else %}
+      <div class="lv-offers-shop__empty">
+        <p>{{ section.settings.empty_message | escape }}</p>
+        <a class="lv-text-link" href="{{ routes.all_products_collection_url }}">
+          {{ 'actions.continue_shopping' | t }}{% render 'lv-icon', name: 'arrow' %}
+        </a>
+      </div>
+    {% endif %}
+  {% endif %}
 </section>
 {% stylesheet %}
   body.lv-purevea main[data-template='page.offers'] .lv-offers-heading {
@@ -40,7 +99,14 @@
       "type": "textarea",
       "id": "description",
       "label": "Description"
-    }
+    },
+    { "type": "checkbox", "id": "show_products", "label": "Show the offers grid", "default": false },
+    { "type": "text", "id": "collection_button", "label": "Full collection link label", "default": "Shop all offers" },
+    { "type": "text", "id": "products_heading", "label": "Grid heading", "default": "Current offers" },
+    { "type": "range", "id": "product_limit", "label": "Number of featured offers", "min": 4, "max": 16, "step": 1, "default": 12 },
+    { "type": "checkbox", "id": "show_budget_links", "label": "Show BDT price shortcuts", "default": false },
+    { "type": "text", "id": "budget_heading", "label": "Price shortcuts heading", "default": "Shop by price" },
+    { "type": "text", "id": "empty_message", "label": "Message when no markdowns qualify", "default": "There are no offers available right now." }
   ],
   "presets": [
     {

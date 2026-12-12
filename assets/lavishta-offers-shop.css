@@ -1,0 +1,92 @@
+body.lv-purevea .lv-offers-shop .lv-page-offers-head:has(.lv-page-offers-art) {
+  grid-template-columns: minmax(0, 1fr) min(34%, 138px);
+}
+
+body.lv-purevea .lv-offers-shop .lv-page-offers-copy {
+  display: grid;
+  justify-items: start;
+  gap: clamp(8px, 1.3vw, 17px);
+  padding: clamp(18px, 3.5vw, 48px);
+}
+
+body.lv-purevea .lv-offers-shop .lv-page-offers-copy .lv-heading {
+  margin: 0;
+  font: 650 clamp(2rem, 4.8vw, 4.4rem) / 1.05 var(--lv-store-display);
+  letter-spacing: -.055em;
+}
+
+body.lv-purevea .lv-offers-shop .lv-page-offers-copy :is(.lv-section-description, .rte) { margin: 0; max-inline-size: 45ch; }
+body.lv-purevea .lv-offers-shop .lv-page-offers-copy .lv-merch-pill { max-inline-size: 100%; text-wrap: wrap; }
+
+body.lv-purevea .lv-offers-shop .lv-page-offers-art {
+  margin: clamp(9px, 1.8vw, 24px) clamp(10px, 2vw, 28px) clamp(9px, 1.8vw, 24px) 0;
+  border-radius: var(--lv-purevea-radius);
+}
+
+body.lv-purevea main[data-template='page.offers'] .lv-offers-shop .lv-page-offers-art img {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.lv-offers-shop__budget {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px clamp(12px, 2vw, 28px);
+  margin-block: clamp(16px, 2.8vw, 38px);
+  padding-block: 9px;
+  border-block: 1px solid var(--lv-store-line);
+}
+
+.lv-offers-shop__budget h2 {
+  margin: 0;
+  font: 600 clamp(.95rem, 1.4vw, 1.12rem) / 1.3 var(--lv-store-display);
+}
+
+.lv-offers-shop__budget ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lv-offers-shop__budget .lv-merch-pill {
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--lv-store-line);
+  color: var(--lv-store-ink);
+  background: var(--lv-store-white);
+  font-size: .875rem;
+}
+
+.lv-offers-shop__budget .lv-merch-pill:hover { color: var(--lv-store-ink); background: var(--lv-store-paper); }
+.lv-offers-shop__listing, .lv-offers-shop__empty { margin-block-start: clamp(18px, 3vw, 40px); }
+.lv-offers-shop__listing > .lv-heading { margin-block: 0 clamp(12px, 2vw, 24px); }
+
+.lv-offers-shop__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3.5vw, 48px) clamp(9px, 1.7vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lv-offers-shop__grid li { min-inline-size: 0; }
+.lv-offers-shop__grid .lv-retail-card { height: 100%; }
+.lv-offers-shop__more { display: flex; width: max-content; max-width: 100%; margin: clamp(24px, 4vw, 55px) auto 0; }
+
+@media (min-width: 750px) {
+  body.lv-purevea .lv-offers-shop .lv-page-offers-head:has(.lv-page-offers-art) {
+    grid-template-columns: minmax(0, 1fr) min(31%, 380px);
+  }
+
+  body.lv-purevea main[data-template='page.offers'] .lv-offers-shop .lv-page-offers-art img { aspect-ratio: 3 / 2; }
+  .lv-offers-shop__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 990px) {
+  .lv-offers-shop__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

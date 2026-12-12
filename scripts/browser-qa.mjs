@@ -460,23 +460,35 @@ try{
    }
   }
  });
- await interaction('Offers shows stocked markdowns and a catalog link when none qualify', async () => {
-  for (const width of [320, 1440]) {
+ await interaction('Offers shows a responsive markdown grid, budgets and an empty state', async () => {
+  for (const width of [320, 390, 768, 1440]) {
    await open('offers', width);
    const main = page.locator('main');
-   const cards = main.locator('.lv-retail-card');
-   assert.deepEqual(await cards.evaluateAll(items => items.map(item => item.dataset.productHandle)), ['qa-beauty-2', 'qa-beauty-3', 'qa-beauty-7']);
-   assert.equal(await cards.locator('.lv-card__amounts s').count(), 3);
-   assert.equal(await cards.locator('img.lv-card__image[src^="/preview/fixtures/"]:not(.lv-card__image--hover)').count(), 3);
-   assert.equal(await main.getByRole('link', { name: 'Browse the sale collection' }).getAttribute('href'), '/collections/lavishta-current-offers');
-   assert.equal(await main.locator('.lv-promo-grid').count(), 0);
+   const grid = main.locator('.lv-offers-shop__grid');
+   const cards = grid.locator('.lv-retail-card');
+   assert.deepEqual(await cards.evaluateAll(items => items.map(item => item.dataset.productHandle)), [
+    'qa-beauty-2', 'qa-beauty-3', 'qa-beauty-7',
+    ...Array.from({ length: 9 }, (_, index) => `qa-extra-offer-${index + 1}`),
+   ]);
+   assert.equal(await cards.locator('.lv-card__amounts s').count(), 12);
+   assert.equal(await grid.locator('.lv-retail-card.lv-card--sold-out').count(), 0);
+   assert.equal(await cards.locator('img.lv-card__image[src^="/preview/fixtures/"]:not(.lv-card__image--hover)').count(), 12);
+   assert.equal(await grid.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), width >= 990 ? 4 : width >= 750 ? 3 : 2);
+   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
+   const saleHref = '/collections/lavishta-current-offers?filter.v.availability=1';
+   assert.deepEqual(await main.getByRole('link', { name: 'Shop all offers' }).evaluateAll(links => links.map(link => link.getAttribute('href'))), [saleHref, saleHref]);
+   assert.deepEqual(await main.locator('.lv-offers-shop__budget a').evaluateAll(links => links.map(link => link.getAttribute('href'))), [
+    saleHref + '&filter.v.price.lte=1000&sort_by=price-ascending',
+    saleHref + '&filter.v.price.lte=2000&sort_by=price-ascending',
+   ]);
    assert.ok(await main.locator('.lv-page-offers-art img').isVisible());
 
    await open('offers-empty', width);
    assert.equal(await cards.count(), 0);
    assert.ok(await main.getByText('There are no offers available right now.').isVisible());
    assert.equal(await main.getByRole('link', { name: 'Continue shopping' }).getAttribute('href'), '/preview/index.html');
-   assert.equal(await main.getByRole('link', { name: 'Browse the sale collection' }).count(), 0);
+   assert.equal(await main.getByRole('link', { name: 'Shop all offers' }).count(), 0);
+   assert.equal(await main.locator('.lv-offers-shop__budget').count(), 0);
   }
  });
  await interaction('Sold-out cards retain the purchase button slot', async () => {

@@ -12,25 +12,18 @@
     "main": {
       "type": "lv-offers-header",
       "settings": {
-        "description": "Shop in-stock beauty products at reduced prices."
-      }
-    },
-    "deals": {
-      "type": "lv-merch-rail",
-      "settings": {
-        "heading": "Current offers",
-        "link_label": "Browse the sale collection",
-        "use_sale": true,
-        "discounted_only": true,
-        "empty_message": "There are no offers available right now.",
-        "product_limit": 8,
-        "desktop_cards": 5,
-        "mobile_cards": "2.25"
+        "description": "Compare current and regular prices on in-stock beauty.",
+        "show_products": true,
+        "collection_button": "Shop all offers",
+        "products_heading": "Current offers",
+        "product_limit": 12,
+        "show_budget_links": true,
+        "budget_heading": "Shop by price",
+        "empty_message": "There are no offers available right now."
       }
     }
   },
   "order": [
-    "main",
-    "deals"
+    "main"
   ]
 }
