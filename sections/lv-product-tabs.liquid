@@ -178,6 +178,7 @@
 
   body.lv-purevea main[data-template='index'] .lv-home-shelf.lv-home-collection-shelves {
     display: grid;
+    max-width: 1120px;
     gap: clamp(24px, 3vw, 40px);
   }
 
@@ -239,13 +240,9 @@
   }
 
   body.lv-v6.lv-purevea [data-lv-compact-rail] .lv-home-preview-card {
-    --lv-card-media-ratio: 4 / 3;
+    --lv-card-media-ratio: 1;
     --lv-card-photo-inset: 0px;
     --lv-card-surface: var(--lv-product-surface, #f7f5f5);
-  }
-
-  body.lv-v6.lv-purevea [data-lv-compact-rail] .lv-home-preview-card .lv-card__media {
-    max-block-size: 186px;
   }
 
   body.lv-v6.lv-purevea .lv-home-preview-card.lv-retail-card .lv-card__details {
