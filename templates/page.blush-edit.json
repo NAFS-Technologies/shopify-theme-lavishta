@@ -1,37 +1,90 @@
 {
   "sections": {
-    "intro": {
-      "type": "lv-discovery-intro",
+    "edit": {
+      "type": "lv-campaign-edit",
       "settings": {
         "heading": "The Blush Edit",
-        "description": "Find your flush in liquid, cream, stick or powder. Start with a soft wash of color or build it up for a bolder cheek.",
-        "campaign_collection": "blush",
-        "campaign_directory": "campaigns"
-      }
-    },
-    "picks": {
-      "type": "lv-merch-rail",
-      "settings": {
-        "heading": "Shop the blush edit",
+        "intro": "Start with the way you like to apply blush. Explore liquid color you can build drop by drop, creams and sticks for tapping on, and powders for sweeping on with a brush.",
+        "directory": "campaigns",
         "collection": "blush",
-        "products": [
-          "technic-matte-mega-blush-blusher-palette",
-          "rare-beauty-soft-pinch-liquid-blush",
-          "sheglam-color-bloom-liquid-blush-matte-finish",
-          "l-a-girl-soft-matte-cream-blush",
-          "dior-rosy-glow-powder-blush",
-          "essence-baby-got-blush"
-        ],
-        "link": "shopify://collections/blush",
-        "link_label": "Browse all blush",
-        "product_limit": 6,
-        "desktop_cards": 5,
-        "mobile_cards": "2.25"
-      }
+        "tone": "rose",
+        "guide_heading": "Choose by formula",
+        "questions_heading": "Find your blush formula",
+        "collection_label": "Browse all blush"
+      },
+      "blocks": {
+        "chapter1": {
+          "type": "chapter",
+          "settings": {
+            "heading": "Liquid color you can build",
+            "label": "Liquids",
+            "description": "Start with a small dot and blend outward. Compare Rare Beauty’s Soft Pinch with SHEGLAM’s matte liquid and the liquid formula from Juvia’s Place.",
+            "featured_product": "rare-beauty-soft-pinch-liquid-blush",
+            "products": [
+              "sheglam-color-bloom-liquid-blush-matte-finish",
+              "juvias-place-blushed-liquid-blush"
+            ]
+          }
+        },
+        "chapter2": {
+          "type": "chapter",
+          "settings": {
+            "heading": "Creams and sticks for tapping on",
+            "label": "Creams & sticks",
+            "description": "Compare the texture of Rare Beauty’s melting blush, L.A. Girl’s soft matte cream and Essence’s twist-up stick.",
+            "featured_product": "rare-beauty-stay-vulnerable-melting-blush",
+            "products": [
+              "l-a-girl-soft-matte-cream-blush",
+              "essence-baby-got-blush"
+            ]
+          }
+        },
+        "chapter3": {
+          "type": "chapter",
+          "settings": {
+            "heading": "Powders to sweep on with a brush",
+            "label": "Powders",
+            "description": "Choose a Technic matte palette if you want multiple shades, or compare single powders from Dior and Rare Beauty.",
+            "featured_product": "technic-matte-mega-blush-blusher-palette",
+            "products": [
+              "dior-rosy-glow-powder-blush",
+              "rare-beauty-soft-pinch-luminous-powder-blush"
+            ]
+          }
+        },
+        "question1": {
+          "type": "question",
+          "settings": {
+            "heading": "What’s the difference between formula and finish?",
+            "answer": "<p>Formula describes the format, such as liquid, cream or powder. Finish describes how it looks once applied, such as matte or luminous. Check both on the product page when choosing.</p>"
+          }
+        },
+        "question2": {
+          "type": "question",
+          "settings": {
+            "heading": "How do I choose between a single shade and a palette?",
+            "answer": "<p>A single shade makes sense if you already know the color you reach for. A palette lets you switch colors or blend shades together.</p>"
+          }
+        },
+        "question3": {
+          "type": "question",
+          "settings": {
+            "heading": "Where can I check the shade I’m ordering?",
+            "answer": "<p>Open the product and select your shade. Check the selected shade name, its photos when available, and the price before adding it to your bag.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "chapter1",
+        "chapter2",
+        "chapter3",
+        "question1",
+        "question2",
+        "question3"
+      ]
     }
   },
   "order": [
-    "intro",
-    "picks"
+    "edit"
   ]
 }

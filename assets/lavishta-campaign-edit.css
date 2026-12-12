@@ -1,0 +1,170 @@
+.lv-campaign-edit {
+  --lv-edit-surface: var(--lv-purevea-wash);
+  padding-block: clamp(18px, 3vw, 44px) var(--lv-store-section-space);
+  color: var(--lv-store-ink);
+}
+
+.lv-campaign-edit--lavender { --lv-edit-surface: #f3eefb; }
+.lv-campaign-edit--rose { --lv-edit-surface: #fbeef3; }
+.lv-campaign-edit--peach { --lv-edit-surface: #fbefe9; }
+
+.lv-campaign-edit__hero {
+  display: grid;
+  border-radius: var(--lv-purevea-radius);
+  overflow: hidden;
+  background: var(--lv-edit-surface);
+}
+
+.lv-campaign-edit__hero-copy {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: clamp(13px, 2vw, 26px);
+  padding: clamp(24px, 5vw, 72px);
+}
+
+.lv-campaign-edit h1,
+.lv-campaign-edit h2 {
+  margin: 0;
+  color: inherit;
+  font-family: var(--lv-store-display);
+  line-height: 1.09;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.lv-campaign-edit h1 { max-inline-size: 14ch; font-size: clamp(2.25rem, 5.3vw, 5.1rem); letter-spacing: -.055em; }
+.lv-campaign-edit h2 { font-size: clamp(1.6rem, 3vw, 2.8rem); letter-spacing: -.04em; }
+
+.lv-campaign-edit__hero-copy > p,
+.lv-campaign-edit__chapter-copy > p {
+  max-inline-size: 46ch;
+  margin: 0;
+  color: var(--lv-store-muted);
+  font: 500 clamp(1rem, 1.25vw, 1.16rem) / 1.6 var(--lv-store-font);
+}
+
+.lv-campaign-edit__cover { aspect-ratio: 3 / 2; }
+.lv-campaign-edit__cover img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+
+.lv-campaign-edit__guide,
+.lv-campaign-edit__chapter { scroll-margin-block-start: max(5rem, var(--header-height, 0px)); }
+
+.lv-campaign-edit__guide {
+  margin-block: clamp(18px, 3vw, 40px) clamp(30px, 5vw, 72px);
+  padding-block: 8px;
+  border-block: 1px solid var(--lv-store-line);
+}
+
+.lv-campaign-edit__guide ul,
+.lv-campaign-edit__products { margin: 0; padding: 0; list-style: none; }
+.lv-campaign-edit__guide ul { display: flex; flex-wrap: wrap; gap: 4px clamp(6px, 2vw, 30px); }
+
+.lv-campaign-edit__guide a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  padding-inline: clamp(6px, 1.5vw, 20px);
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lv-campaign-edit__guide a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.lv-campaign-edit__guide svg, .lv-campaign-edit__feature-caption svg { inline-size: 16px; block-size: 16px; flex: none; }
+.lv-campaign-edit__chapters { display: grid; gap: clamp(40px, 7vw, 96px); }
+.lv-campaign-edit__chapter { display: grid; gap: clamp(14px, 2.5vw, 34px); min-inline-size: 0; }
+.lv-campaign-edit__chapter-copy { align-self: end; }
+.lv-campaign-edit__chapter-copy > p { margin-block-start: .6rem; }
+
+.lv-campaign-edit__feature {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  overflow: hidden;
+  color: inherit;
+  border: 1px solid var(--lv-store-line);
+  border-radius: var(--lv-purevea-radius);
+  text-decoration: none;
+  align-self: start;
+}
+
+.lv-campaign-edit__feature img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 5 / 4;
+  object-fit: contain;
+  background: var(--lv-edit-surface);
+}
+
+.lv-campaign-edit__feature-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(13px, 2.4vw, 28px);
+  overflow-wrap: anywhere;
+}
+
+.lv-campaign-edit__feature:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+.lv-campaign-edit__vendor { display: block; margin-block-end: 4px; color: var(--lv-store-muted); font-size: .875rem; }
+.lv-campaign-edit__products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(9px, 1.4vw, 18px); align-items: stretch; }
+.lv-campaign-edit__products .lv-retail-card { block-size: 100%; }
+.lv-campaign-edit__products:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.lv-campaign-edit__products > :only-child { max-inline-size: 22rem; inline-size: 100%; }
+
+.lv-campaign-edit__answers {
+  display: grid;
+  gap: clamp(18px, 4vw, 56px);
+  margin-block-start: var(--lv-store-section-space);
+  padding: clamp(18px, 4.5vw, 60px);
+  border-radius: var(--lv-purevea-radius);
+  background: var(--lv-edit-surface);
+}
+
+.lv-campaign-edit__answers-heading { display: grid; align-content: start; justify-items: start; gap: 18px; }
+.lv-campaign-edit__answer { border-block-start: 1px solid var(--lv-store-line); }
+.lv-campaign-edit__answer:last-child { border-block-end: 1px solid var(--lv-store-line); }
+
+.lv-campaign-edit__answer summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 52px;
+  padding-block: .65rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.lv-campaign-edit__answer summary::-webkit-details-marker { display: none; }
+.lv-campaign-edit__answer summary svg { flex: 0 0 16px; block-size: 16px; }
+.lv-campaign-edit__answer[open] summary svg { rotate: 45deg; }
+.lv-campaign-edit__answer .rte { padding-block: 0 1rem; color: var(--lv-store-muted); }
+.lv-campaign-edit__answer .rte > :first-child { margin-block-start: 0; }
+.lv-campaign-edit__collection { margin-block-start: 24px; }
+
+@media (min-width: 750px) {
+  .lv-campaign-edit__hero--art { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+  .lv-campaign-edit__cover { position: relative; min-block-size: clamp(330px, 37vw, 540px); aspect-ratio: auto; }
+  .lv-campaign-edit__cover img { position: absolute; inset: 0; }
+  .lv-campaign-edit__answers { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); }
+}
+
+@media (min-width: 900px) {
+  .lv-campaign-edit__chapter:has(.lv-campaign-edit__feature) {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+    grid-template-areas: 'photo copy' 'photo products';
+    grid-template-rows: auto 1fr;
+  }
+  .lv-campaign-edit__chapter:has(.lv-campaign-edit__feature):nth-child(even) {
+    grid-template-areas: 'copy photo' 'products photo';
+    grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
+  }
+  .lv-campaign-edit__chapter:has(.lv-campaign-edit__feature) > .lv-campaign-edit__chapter-copy { grid-area: copy; }
+  .lv-campaign-edit__feature { grid-area: photo; }
+  .lv-campaign-edit__chapter:has(.lv-campaign-edit__feature) > .lv-campaign-edit__products { grid-area: products; align-self: start; }
+}

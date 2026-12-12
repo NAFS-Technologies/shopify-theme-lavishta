@@ -1,37 +1,90 @@
 {
   "sections": {
-    "intro": {
-      "type": "lv-discovery-intro",
+    "edit": {
+      "type": "lv-campaign-edit",
       "settings": {
         "heading": "The Daily SPF Edit",
-        "description": "Find a daily sunscreen in a texture you’ll want to wear. Explore lightweight gels, moisturizing creams and a stick for top-ups on the go.",
-        "campaign_collection": "sunscreen",
-        "campaign_directory": "campaigns"
-      }
-    },
-    "picks": {
-      "type": "lv-merch-rail",
-      "settings": {
-        "heading": "Shop the SPF edit",
+        "intro": "Find a formula that fits your morning. Compare moisturizing creams, light gels and serums, and sticks you can keep in your bag.",
+        "directory": "campaigns",
         "collection": "sunscreen",
-        "products": [
-          "beauty-of-joseon-relief-sun-rice-probiotics-spf50pa",
-          "skin1004-centella-hyalu-cica-water-fit-sun-serum",
-          "isntree-hyaluronic-acid-watery-sun-gel",
-          "cosrx-aloe-soothing-sun-cream-spf50-pa-50ml",
-          "missha-all-around-safe-block-soft-finish-sun-milk-spf50-70ml",
-          "beauty-of-joseon-matte-sun-stick-mugwortcamelia-spf-50-pa-18g"
-        ],
-        "link": "shopify://collections/sunscreen",
-        "link_label": "Browse all sunscreen",
-        "product_limit": 6,
-        "desktop_cards": 5,
-        "mobile_cards": "2.25"
-      }
+        "tone": "lavender",
+        "guide_heading": "Choose by texture or format",
+        "questions_heading": "Before you choose your SPF",
+        "collection_label": "Browse all sunscreen"
+      },
+      "blocks": {
+        "chapter1": {
+          "type": "chapter",
+          "settings": {
+            "heading": "Moisturizing creams",
+            "label": "Creams",
+            "description": "Start here if you enjoy a cream texture. Compare the rice-based Beauty of Joseon cream, COSRX’s aloe cream, and a mineral cream from CeraVe.",
+            "featured_product": "beauty-of-joseon-relief-sun-rice-probiotics-spf50pa",
+            "products": [
+              "cosrx-aloe-soothing-sun-cream-spf50-pa-50ml",
+              "cerave-hydrating-mineral-face-sunscreen-broad-spectrum-spf-50-75ml"
+            ]
+          }
+        },
+        "chapter2": {
+          "type": "chapter",
+          "settings": {
+            "heading": "Light gels and serums",
+            "label": "Gels & serums",
+            "description": "For a lighter feel, compare SKIN1004’s sun serum with Isntree’s watery gel and Beauty of Joseon’s Aqua-Fresh formula.",
+            "featured_product": "skin1004-centella-hyalu-cica-water-fit-sun-serum",
+            "products": [
+              "isntree-hyaluronic-acid-watery-sun-gel",
+              "beauty-of-joseon-relief-sun-aqua-fresh-rice-b5-spf50-pa-50ml"
+            ]
+          }
+        },
+        "chapter3": {
+          "type": "chapter",
+          "settings": {
+            "heading": "Sticks for your bag",
+            "label": "Sticks",
+            "description": "Want a solid format you can carry? Compare Beauty of Joseon’s matte stick, Tocobo’s Cotton Soft Sun Stick and Isntree’s Airy Sun Stick.",
+            "featured_product": "beauty-of-joseon-matte-sun-stick-mugwortcamelia-spf-50-pa-18g",
+            "products": [
+              "tocobo-cotton-soft-sun-stick-spf50pa-19g",
+              "isntree-hyaluronic-acid-airy-sun-stick-22g"
+            ]
+          }
+        },
+        "question1": {
+          "type": "question",
+          "settings": {
+            "heading": "Which format should I start with?",
+            "answer": "<p>If you already like a moisturizer-style texture, start with creams. If you prefer something lighter, compare the gels and serums. The stick section is for shoppers who prefer a solid format.</p>"
+          }
+        },
+        "question2": {
+          "type": "question",
+          "settings": {
+            "heading": "How can I compare SPF and directions?",
+            "answer": "<p>Open a product page for its labeled SPF, available sizes and ingredient information. Follow the application and reapplication directions on the packaging.</p>"
+          }
+        },
+        "question3": {
+          "type": "question",
+          "settings": {
+            "heading": "Where can I see which size is in stock?",
+            "answer": "<p>Open the product and select a size or other option to see its current availability and price.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "chapter1",
+        "chapter2",
+        "chapter3",
+        "question1",
+        "question2",
+        "question3"
+      ]
     }
   },
   "order": [
-    "intro",
-    "picks"
+    "edit"
   ]
 }

@@ -1,37 +1,89 @@
 {
   "sections": {
-    "intro": {
-      "type": "lv-discovery-intro",
+    "edit": {
+      "type": "lv-campaign-edit",
       "settings": {
         "heading": "Beauty Gift Sets",
-        "description": "Pick something they’ll use, from a lipstick duo to a mini fragrance set. Explore makeup kits, brush sets and fragrance pairings.",
-        "campaign_collection": "lavishta-gift-picks",
-        "campaign_directory": "campaigns"
-      }
-    },
-    "picks": {
-      "type": "lv-merch-rail",
-      "settings": {
-        "heading": "Shop the gift edit",
+        "intro": "Choose around what they already love. Shop a lip or cheek set for the makeup lover, minis for the fragrance fan, or useful tools for someone who enjoys getting ready.",
+        "directory": "campaigns",
         "collection": "lavishta-gift-picks",
-        "products": [
-          "mac-squirt-plumping-gloss-stick-duo-clear-amped",
-          "gucci-mini-duo-floral-gorgeous-gardenia-perfume-gift-set",
-          "charlotte-tilbury-hollywood-blush-and-glow-glide-kit",
-          "mac-3-pc-lip-combo-set-by-alex-consani",
-          "real-technique-everyday-essentials-brush-set",
-          "sephora-cozy-clean-makeup-value-set"
-        ],
-        "link": "shopify://collections/lavishta-gift-picks",
-        "link_label": "Browse all gift sets",
-        "product_limit": 6,
-        "desktop_cards": 5,
-        "mobile_cards": "2.25"
-      }
+        "tone": "peach",
+        "guide_heading": "Choose by what they love",
+        "questions_heading": "Before you pick a gift",
+        "collection_label": "Browse all gift sets"
+      },
+      "blocks": {
+        "chapter1": {
+          "type": "chapter",
+          "settings": {
+            "heading": "For the makeup lover",
+            "label": "Makeup sets",
+            "description": "Choose a MAC gloss duo for someone who reaches for lip color, a Charlotte Tilbury blush-and-glow kit for cheeks, or a Huda Beauty set for a lip look.",
+            "featured_product": "mac-squirt-plumping-gloss-stick-duo-clear-amped",
+            "products": [
+              "charlotte-tilbury-hollywood-blush-and-glow-glide-kit",
+              "huda-beauty-lip-contour-set"
+            ]
+          }
+        },
+        "chapter2": {
+          "type": "chapter",
+          "settings": {
+            "heading": "For the fragrance fan",
+            "label": "Fragrance minis",
+            "description": "Compare two Gucci Flora mini duos. Open each product to check which scents and bottle sizes come in the set.",
+            "featured_product": "gucci-mini-duo-floral-gorgeous-gardenia-perfume-gift-set",
+            "products": [
+              "gucci-mini-flora-gorgeous-eau-de-parfum-duo-set"
+            ]
+          }
+        },
+        "chapter3": {
+          "type": "chapter",
+          "settings": {
+            "heading": "For someone who loves getting ready",
+            "label": "Brushes & tools",
+            "description": "Go for everyday makeup brushes or compare Remington and Revlon styling sets if they spend more time on their hair.",
+            "featured_product": "real-technique-everyday-essentials-brush-set",
+            "products": [
+              "remington-style-essentials-gift-set-with-2000w-hair-dryer-and-thin-plate-straightener-d3016gp",
+              "revlon-ultra-straight-and-smooth-styler-set-rvst2176gpuk"
+            ]
+          }
+        },
+        "question1": {
+          "type": "question",
+          "settings": {
+            "heading": "What should I check before ordering a set?",
+            "answer": "<p>Check which items and sizes are included on the product page. For styling tools, check the attachments and electrical specifications listed for that model.</p>"
+          }
+        },
+        "question2": {
+          "type": "question",
+          "settings": {
+            "heading": "What if I don’t know their makeup shade?",
+            "answer": "<p>A brush set avoids having to choose a color. If they already like a fragrance family, you can also compare the scents included in a mini set.</p>"
+          }
+        },
+        "question3": {
+          "type": "question",
+          "settings": {
+            "heading": "Can I send it straight to the recipient?",
+            "answer": "<p>Enter their delivery address at checkout and check the available delivery options before placing the order.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "chapter1",
+        "chapter2",
+        "chapter3",
+        "question1",
+        "question2",
+        "question3"
+      ]
     }
   },
   "order": [
-    "intro",
-    "picks"
+    "edit"
   ]
 }

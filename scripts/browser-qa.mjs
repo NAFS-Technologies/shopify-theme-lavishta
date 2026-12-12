@@ -417,10 +417,22 @@ try{
    for (const [handle, heading, collection] of destinations) {
     await open(handle, width);
     assert.equal(await main.getByRole('heading', { level: 1 }).textContent(), heading);
-    assert.ok(await main.locator('.lv-discovery-masthead__media img').isVisible());
+    assert.ok(await main.locator('.lv-campaign-edit__cover img').isVisible());
     assert.equal(await main.getByRole('link', { name: 'Back to Campaigns' }).getAttribute('href'), '/preview/campaign.html');
-    assert.equal(await main.locator('.lv-merch-rail .lv-retail-card').count(), 3);
-    assert.equal(await main.locator('.lv-section-heading .lv-text-link').getAttribute('href'), `/collections/${collection}`);
+    const chapters = main.locator('.lv-campaign-edit__chapter');
+    assert.equal(await chapters.count(), 3);
+    assert.equal(await chapters.locator('.lv-campaign-edit__feature img').count(), 3);
+    assert.equal(await chapters.locator('.lv-retail-card').count(), handle === 'beauty-gift-sets' ? 5 : 6);
+    const jump = main.locator('.lv-campaign-edit__guide a').first();
+    const fragment = await jump.getAttribute('href');
+    assert.ok(fragment && await chapters.first().getAttribute('id') === fragment.slice(1));
+    await jump.click();
+    assert.equal(new URL(page.url()).hash, fragment);
+    const question = main.locator('.lv-campaign-edit__answer').first();
+    await question.locator('summary').click();
+    assert.equal(await question.getAttribute('open'), '');
+    assert.equal(await main.locator('.lv-campaign-edit__answers-heading a').getAttribute('href'), `/collections/${collection}`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
    }
   }
  });

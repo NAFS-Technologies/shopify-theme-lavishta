@@ -252,8 +252,10 @@ function normalizeResources(definitions, input, context) {
     switch (def.type) {
       case 'collection': values[def.id]=context.collections[value] ?? context.collections.all; break;
       case 'collection_list': if (context.qaNativeBlocks) values[def.id]=catalogCollections; break;
-      case 'product': values[def.id]=catalog[0] || null; break;
-      case 'product_list': values[def.id]=catalog.slice(0,Math.min(Array.isArray(value)?value.length:1,3)); break;
+      case 'product': values[def.id]=context.fixtureProducts ? context.fixtureProducts[value] ?? null : catalog[0] || null; break;
+      case 'product_list': values[def.id]=context.fixtureProducts
+        ? value.map(handle => context.fixtureProducts[handle]).filter(Boolean)
+        : catalog.slice(0,Math.min(Array.isArray(value)?value.length:1,3)); break;
       case 'image_picker': values[def.id]=value?.src ? value : catalog[0]?.featured_image || null; break;
       case 'link_list': values[def.id]={links:[]}; break;
       case 'page': values[def.id]=context.pages?.[value] ?? {title:'QA page',url:'/preview/index.html'}; break;
@@ -531,12 +533,23 @@ for (const [handle, title] of Object.entries(campaignEditTitles)) {
 }
 for (const name of ['brands', 'store', 'faq', 'ingredients', 'skin-concerns', 'about','beauty-finder','beauty-sets','budget','campaign','compare','gifts','ingredient-detail','lookbook','minis','rankings','routine','shade-finder','wishlist','contact','account-hub',...Object.keys(campaignEditTitles)]) {
   const supportPage = ['about', 'contact', 'faq', 'store'].includes(name);
+  const templateName = `templates/page.${name}.json`;
+  let fixtureProducts;
+  if (name in campaignEditTitles) {
+    const { sections } = await json(templateName);
+    const chapters = Object.values(sections.edit.blocks).filter(block => block.type === 'chapter');
+    const handles = chapters.flatMap(({ settings }) => [settings.featured_product, ...settings.products]);
+    fixtureProducts = Object.fromEntries(handles.map((handle, index) => [
+      handle, { ...products[index % products.length], handle },
+    ]));
+  }
   const page = name === 'ingredient-detail' ? ingredientPages['ingredient-niacinamide'] : {
     title: { contact: 'Contact', campaign: 'Campaigns & Edits', ...campaignEditTitles }[name] ?? name, url: `/preview/${name}.html`,
     content: name === 'about' ? '<h2>QA merchant story</h2><p>Additional content from the merchant page.</p>' : '',
   };
   const context = {
     ...base, ...(supportPage ? supportContext : {}), template: { name: 'page', suffix: name },
+    fixtureProducts,
     ...(['ingredients', 'ingredient-detail'].includes(name) ? { pages: ingredientPages } : {}),
     ...(name === 'campaign' || name in campaignEditTitles ? {
       pages: campaignPages,
@@ -548,7 +561,7 @@ for (const name of ['brands', 'store', 'faq', 'ingredients', 'skin-concerns', 'a
     } : {}),
     request: { ...base.request, page_type: 'page', path: page.url }, page,
   };
-  await savePage(`${name}.html`, await renderTemplate(`templates/page.${name}.json`, context), context, `${name} page`);
+  await savePage(`${name}.html`, await renderTemplate(templateName, context), context, `${name} page`);
   if (name === 'contact') {
     const qaContactForm = { errors: ['email'], name: 'QA visitor', body: 'Preserve this message after an error.' };
     const errorContext = { ...context, qaContactForm };

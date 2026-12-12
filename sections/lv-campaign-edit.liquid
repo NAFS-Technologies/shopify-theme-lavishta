@@ -1,0 +1,168 @@
+{{ 'lavishta-campaign-edit.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign edit_collection = section.settings.collection
+  assign collection_art = edit_collection.metafields.custom.lavishta_collection_artwork.value.image.value
+  assign cover = section.settings.image | default: collection_art | default: edit_collection.image
+  assign chapters = section.blocks | where: 'type', 'chapter'
+  assign questions = section.blocks | where: 'type', 'question'
+  assign directory = section.settings.directory
+  assign id_prefix = 'CampaignEdit-' | append: section.id
+%}
+<div class="lv-container lv-campaign-edit lv-campaign-edit--{{ section.settings.tone }}">
+  <header class="lv-campaign-edit__hero{% if cover != blank %} lv-campaign-edit__hero--art{% endif %}">
+    <div class="lv-campaign-edit__hero-copy">
+      {% if directory.url != blank %}
+        <a class="lv-text-link" href="{{ directory.url | escape }}">
+          {% render 'lv-icon', name: 'left' %}
+          {{ 'actions.back_to' | t: title: directory.title | escape }}
+        </a>
+      {% endif %}
+      <h1>{{ page.title | default: section.settings.heading | escape }}</h1>
+      {% if section.settings.intro != blank %}<p>{{ section.settings.intro | escape }}</p>{% endif %}
+      {% if chapters.size > 0 and section.settings.guide_heading != blank %}
+        <a class="lv-merch-pill" href="#{{ id_prefix }}-guide">
+          {{ section.settings.guide_heading | escape }}
+          {% render 'lv-icon', name: 'chevron' %}
+        </a>
+      {% endif %}
+    </div>
+    {% if cover != blank %}
+      <div class="lv-campaign-edit__cover">
+        {{ cover | image_url: width: 1440 | image_tag: widths: '360, 540, 750, 1000, 1440', sizes: '(min-width: 1440px) 730px, (min-width: 750px) 54vw, calc(100vw - 32px)', loading: 'eager', fetchpriority: 'high' }}
+      </div>
+    {% endif %}
+  </header>
+
+  {% if chapters.size > 0 %}
+    <nav class="lv-campaign-edit__guide" id="{{ id_prefix }}-guide" aria-label="{{ section.settings.guide_heading | escape }}" tabindex="-1">
+      <ul role="list">
+        {% for chapter in chapters %}
+          <li>
+            <a href="#{{ id_prefix }}-{{ chapter.id }}">
+              {{ chapter.settings.label | default: chapter.settings.heading | escape }}
+              {% render 'lv-icon', name: 'chevron' %}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <div class="lv-campaign-edit__chapters">
+      {% for chapter in chapters %}
+        {% liquid
+          assign lead = chapter.settings.featured_product
+          assign photo = chapter.settings.image | default: lead.featured_image
+          assign chapter_id = id_prefix | append: '-' | append: chapter.id
+        %}
+        <section class="lv-campaign-edit__chapter" id="{{ chapter_id }}" aria-labelledby="{{ chapter_id }}-title" tabindex="-1" {{ chapter.shopify_attributes }}>
+          <div class="lv-campaign-edit__chapter-copy">
+            <h2 id="{{ chapter_id }}-title">{{ chapter.settings.heading | escape }}</h2>
+            {% if chapter.settings.description != blank %}<p>{{ chapter.settings.description | escape }}</p>{% endif %}
+          </div>
+
+          {% if lead != blank %}
+            <a class="lv-campaign-edit__feature" href="{{ lead.url }}">
+              {% if photo != blank %}
+                {{ photo | image_url: width: 960 | image_tag: widths: '320, 480, 640, 800, 960', sizes: '(min-width: 1440px) 570px, (min-width: 900px) 44vw, calc(100vw - 32px)', loading: 'lazy', alt: '' }}
+              {% endif %}
+              <span class="lv-campaign-edit__feature-caption">
+                <span>
+                  <span class="lv-campaign-edit__vendor">{{ lead.vendor | escape }}</span>
+                  <strong>{% render 'lv-display-title', product: lead %}</strong>
+                </span>
+                {% render 'lv-icon', name: 'arrow' %}
+              </span>
+            </a>
+          {% endif %}
+
+          {% if chapter.settings.products != blank %}
+            <ul class="lv-campaign-edit__products" role="list">
+              {% for product in chapter.settings.products %}
+                {% assign card_index = chapter.id | append: '-' | append: forloop.index %}
+                <li>{% render 'lv-product-card', product: product, index: card_index %}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </section>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if questions.size > 0 %}
+    <section class="lv-campaign-edit__answers" aria-labelledby="{{ id_prefix }}-answers">
+      <div class="lv-campaign-edit__answers-heading">
+        <h2 id="{{ id_prefix }}-answers">{{ section.settings.questions_heading | escape }}</h2>
+        {% if edit_collection.url != blank and section.settings.collection_label != blank %}
+          <a class="lv-merch-pill" href="{{ edit_collection.url | escape }}">
+            {{ section.settings.collection_label | escape }}
+            {% render 'lv-icon', name: 'arrow' %}
+          </a>
+        {% endif %}
+      </div>
+      <div>
+        {% for question in questions %}
+          {% if question.settings.heading != blank and question.settings.answer != blank %}
+            <details class="lv-campaign-edit__answer" {{ question.shopify_attributes }}>
+              <summary>{{ question.settings.heading | escape }}{% render 'lv-icon', name: 'plus' %}</summary>
+              <div class="rte">{{ question.settings.answer }}</div>
+            </details>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </section>
+  {% elsif edit_collection.url != blank and section.settings.collection_label != blank %}
+    <a class="lv-merch-pill lv-campaign-edit__collection" href="{{ edit_collection.url | escape }}">
+      {{ section.settings.collection_label | escape }}
+      {% render 'lv-icon', name: 'arrow' %}
+    </a>
+  {% endif %}
+</div>
+
+
+{% schema %}
+{
+  "name": "Lavishta campaign edit",
+  "tag": "section",
+  "enabled_on": { "templates": ["page"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Fallback heading", "default": "Campaign edit" },
+    { "type": "textarea", "id": "intro", "label": "Introduction" },
+    { "type": "page", "id": "directory", "label": "Campaigns directory" },
+    { "type": "collection", "id": "collection", "label": "Campaign collection" },
+    { "type": "image_picker", "id": "image", "label": "Cover artwork override" },
+    {
+      "type": "select", "id": "tone", "label": "Surface color", "default": "default",
+      "options": [
+        { "value": "default", "label": "Theme gradient" },
+        { "value": "lavender", "label": "Lavender" },
+        { "value": "rose", "label": "Rose" },
+        { "value": "peach", "label": "Peach" }
+      ]
+    },
+    { "type": "text", "id": "guide_heading", "label": "Chapter navigation", "default": "Shop the edit" },
+    { "type": "text", "id": "questions_heading", "label": "Shopping guide heading", "default": "Shopping questions" },
+    { "type": "text", "id": "collection_label", "label": "Full collection link label", "default": "View collection" }
+  ],
+  "blocks": [
+    {
+      "type": "chapter", "name": "Shopping chapter",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Discover the edit" },
+        { "type": "text", "id": "label", "label": "Short navigation label" },
+        { "type": "textarea", "id": "description", "label": "Selection guidance" },
+        { "type": "product", "id": "featured_product", "label": "Featured product" },
+        { "type": "image_picker", "id": "image", "label": "Featured artwork override" },
+        { "type": "product_list", "id": "products", "label": "Other products in this chapter", "limit": 2 }
+      ]
+    },
+    {
+      "type": "question", "name": "Shopping question",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Question" },
+        { "type": "richtext", "id": "answer", "label": "Answer" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Lavishta campaign edit" }]
+}
+{% endschema %}
