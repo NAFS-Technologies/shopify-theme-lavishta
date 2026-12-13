@@ -22,6 +22,12 @@
   assign og_title = page_title | default: shop.name
   assign og_url = canonical_url | default: request.origin
   assign og_type = 'website'
+
+  if page_description == blank and request.page_type == 'collection' and collection.handle == 'all' and current_tags.size == 1
+    assign tag_name = current_tags | first
+    assign page_description = 'Explore the ' | append: tag_name | append: ' selection at Lavishta. Compare products and prices in Bangladesh.'
+  endif
+
   assign og_description = page_description | default: shop.description | default: shop.name
 
   if request.page_type == 'product'
