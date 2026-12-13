@@ -21,7 +21,7 @@
     "lv_menu_feature_link": "",
     "lv_menu_feature_label": "Explore beauty",
     "lv_wordmark": "Lavishta",
-    "lv_accent": "#D90063",
+    "lv_accent": "#F00060",
     "lv_custom_navigation": true,
     "lv_menu": "lavishta-main-menu",
     "lv_mobile_navigation": false,
@@ -30,7 +30,7 @@
     "lv_sale_collection": "lavishta-current-offers",
     "lv_compare_differences": true,
     "lv_quick_view": true,
-    "lv_quick_view_layout": "modal",
+    "lv_quick_view_layout": "drawer",
     "lv_wishlist": true,
     "lv_compare": true,
     "lv_recently_viewed": true,
@@ -48,10 +48,10 @@
     "lv_promo_link": "/pages/offers",
     "lv_promo_button": "Browse offers",
     "lv_promo_delay": 20,
-    "logo": "shopify://shop_images/lavishta-official-logo.jpg",
+    "logo": "shopify://shop_images/01-lavishta-default-logo.png",
     "logo_height": 54,
     "logo_height_mobile": 44,
-    "favicon": "shopify://shop_images/lavishta-official-icon.png",
+    "favicon": "shopify://shop_images/favicon-32x32.png",
     "type_body_font": "inter_n4",
     "type_subheading_font": "inter_n5",
     "type_heading_font": "inter_n6",
@@ -173,11 +173,11 @@
       }
     },
     "color_palette": {
-      "background": "#FFFFFF",
-      "foreground": "#201B1E",
-      "color1": "#D90063",
-      "color2": "#FFF3F7",
-      "color3": "#E9E3E6"
+      "background": "#ffffff",
+      "foreground": "#201b1e",
+      "color1": "#F00060",
+      "color2": "#fff3f7",
+      "color3": "#e9e3e6"
     }
   },
   "presets": {
