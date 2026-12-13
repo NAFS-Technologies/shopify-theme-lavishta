@@ -155,7 +155,8 @@
       "type": "lv-contact",
       "settings": {
         "submit_label": "Send message",
-        "support_phone": "+880 1601 212-340"
+        "support_phone": "+880 1601 212-340",
+        "support_email": "admin@lavishta.com"
       }
     }
   },

@@ -14,11 +14,13 @@ test('dedicated page layout remains attached to Shopify native components',async
  assert.match(search,/content_for 'block', type: 'filters', id: 'filters', results: search/);
  assert.match(search,/render 'product-grid'/);
  assert.match(contact,/{% form 'contact'/);assert.match(contact,/contact\[email\]/);
+ assert.match(contact,/href="mailto:\{\{ support_email \| escape \}\}"/);
  assert.match(layout,/lv-shared-styles/);assert.match(layout,/lavishta-pages\.js/);
 });
 test('page templates preserve configured sections and mobile catalog controls',async()=>{
  const contact=parse(await read('templates/page.contact.json'));
  assert.equal(contact.sections[contact.order[0]].type,'lv-contact');
+ assert.equal(contact.sections[contact.order[0]].settings.support_email,'admin@lavishta.com');
  const hub=parse(await read('templates/page.account-hub.json'));
  assert.equal(hub.sections[hub.order[0]].type,'lv-account-hub');
  for(const name of ['collection','collection.brand','collection.ingredient','search']){
