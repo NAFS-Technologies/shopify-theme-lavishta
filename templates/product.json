@@ -88,9 +88,27 @@
             "padding-inline-end": 0
           },
           "blocks": {
-            "lv_pdp_sale_countdown": {
-              "type": "lv-pdp-sale-countdown",
-              "settings": {}
+            "price_tVjtKg": {
+              "type": "price",
+              "settings": {
+                "show_sale_price_first": false,
+                "show_installments": false,
+                "show_tax_info": true,
+                "type_preset": "h4",
+                "width": "100%",
+                "alignment": "left",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "text_color": "",
+                "padding-block-start": 4,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
             },
             "variant_picker_R3rGDr": {
               "type": "variant-picker",
@@ -112,6 +130,11 @@
                 "padding-inline-start": 0,
                 "padding-inline-end": 0
               },
+              "blocks": {}
+            },
+            "lv_category_facts": {
+              "type": "lv-pdp-facts",
+              "settings": {},
               "blocks": {}
             },
             "lv_product_inventory": {
@@ -189,6 +212,21 @@
               },
               "block_order": []
             },
+            "lv_pdp_policies": {
+              "type": "lv-pdp-policies",
+              "settings": {},
+              "blocks": {}
+            },
+            "lv_pdp_sale_countdown": {
+              "type": "lv-pdp-sale-countdown",
+              "settings": {
+                "product": "",
+                "heading": "",
+                "starts_at": "",
+                "ends_at": ""
+              },
+              "blocks": {}
+            },
             "lv_beauty_facts": {
               "type": "lv-beauty-summary",
               "settings": {
@@ -199,36 +237,6 @@
                 "show_saved_actions": true
               },
               "blocks": {}
-            },
-            "lv_pdp_policies": {
-              "type": "lv-pdp-policies",
-              "settings": {}
-            },
-            "price_tVjtKg": {
-              "type": "price",
-              "settings": {
-                "show_sale_price_first": false,
-                "show_installments": false,
-                "show_tax_info": true,
-                "type_preset": "h4",
-                "width": "100%",
-                "alignment": "left",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "text_color": "",
-                "padding-block-start": 4,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "lv_category_facts": {
-              "type": "lv-pdp-facts",
-              "settings": {}
             }
           },
           "block_order": [
@@ -258,47 +266,94 @@
         "padding-block-end": 56
       }
     },
+    "179712062498c53053": {
+      "type": "_blocks",
+      "blocks": {
+        "reeltap_for_lavishta_watch_shop_iGx7BR": {
+          "type": "shopify://apps/reeltap-for-lavishta/blocks/watch-shop/01a25dd5-19aa-7306-98de-f5f0091ca107",
+          "settings": {
+            "heading": "Watch & Shop",
+            "preset_handle": "lavishta-product-reels-3bcb80f3",
+            "playlist": "",
+            "playlist_handle": "",
+            "watch_buy": false,
+            "in_stock_only": false,
+            "current_product_only": true,
+            "layout": "carousel",
+            "mobile_cards": "2.25",
+            "desktop_cards": "5.25",
+            "shop_look": true,
+            "floating_bottom": 80,
+            "radius": 12,
+            "limit": 12
+          }
+        }
+      },
+      "block_order": [
+        "reeltap_for_lavishta_watch_shop_iGx7BR"
+      ],
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 12,
+        "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "background_media": "none",
+        "background_color": "",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
     "beauty_details": {
       "type": "lv-beauty-details",
-      "settings": {
-        "heading": "Product details",
-        "show_product_information": true,
-        "show_description": true,
-        "show_pairings": false,
-        "ingredient_note": "Refer to the ingredient list on your product packaging for the most current information.",
-        "split_description": true
-      },
       "blocks": {
         "serum_use": {
           "type": "detail",
           "settings": {
-            "pilot_product": "ordinary-niacinamide-10-zinc-1-30ml",
             "heading": "How to use",
-            "content": "<p>Apply a few drops to the face in the morning and evening. Patch test before use and follow the directions on your packaging.</p>"
+            "content": "<p>Apply a few drops to the face in the morning and evening. Patch test before use and follow the directions on your packaging.</p>",
+            "pilot_product": "ordinary-niacinamide-10-zinc-1-30ml"
           }
         },
         "serum_ingredients": {
           "type": "detail",
           "settings": {
-            "pilot_product": "ordinary-niacinamide-10-zinc-1-30ml",
             "heading": "Ingredients",
-            "content": "<p>Key ingredients: niacinamide and zinc PCA. Check the packaging for your batch’s ingredient list, or see the <a href=\"https://theordinary.com/en-ad/niacinamide-10-zinc-1-serum-100436.html\">brand’s formula and directions</a>.</p>"
+            "content": "<p>Key ingredients: niacinamide and zinc PCA. Check the packaging for your batch’s ingredient list, or see the <a href=\"https://theordinary.com/en-ad/niacinamide-10-zinc-1-serum-100436.html\">brand’s formula and directions</a>.</p>",
+            "pilot_product": "ordinary-niacinamide-10-zinc-1-30ml"
           }
         },
         "fragrance_notes": {
           "type": "detail",
           "settings": {
-            "pilot_product": "kitsch-warm-sugar-hair-body-perfume-mist-50ml",
             "heading": "Scent notes",
-            "content": "<p>A sweet gourmand with vanilla, spun sugar and pink grapefruit.</p>"
+            "content": "<p>A sweet gourmand with vanilla, spun sugar and pink grapefruit.</p>",
+            "pilot_product": "kitsch-warm-sugar-hair-body-perfume-mist-50ml"
           }
         },
         "fragrance_use": {
           "type": "detail",
           "settings": {
-            "pilot_product": "kitsch-warm-sugar-hair-body-perfume-mist-50ml",
             "heading": "How to use",
-            "content": "<p>Lightly mist over hair or body. See the <a href=\"https://www.mykitsch.com/collections/best-sellers/products/warm-sugar-hair-perfume\">brand’s directions and ingredients</a>.</p>"
+            "content": "<p>Lightly mist over hair or body. See the <a href=\"https://www.mykitsch.com/collections/best-sellers/products/warm-sugar-hair-perfume\">brand’s directions and ingredients</a>.</p>",
+            "pilot_product": "kitsch-warm-sugar-hair-body-perfume-mist-50ml"
           }
         }
       },
@@ -307,7 +362,15 @@
         "serum_ingredients",
         "fragrance_notes",
         "fragrance_use"
-      ]
+      ],
+      "settings": {
+        "heading": "Product details",
+        "show_product_information": true,
+        "split_description": true,
+        "show_description": true,
+        "show_pairings": false,
+        "ingredient_note": "Refer to the ingredient list on your product packaging for the most current information."
+      }
     },
     "lv_product_reels": {
       "type": "lv-vizup-reels",
@@ -316,10 +379,19 @@
           "type": "shopify://apps/reeltap-for-lavishta/blocks/watch-shop/01a25dd5-19aa-7306-98de-f5f0091ca107",
           "settings": {
             "heading": "See it in action",
+            "preset_handle": "",
+            "playlist": "",
+            "playlist_handle": "",
             "watch_buy": true,
-            "layout": "carousel",
             "in_stock_only": true,
-            "current_product_only": true
+            "current_product_only": true,
+            "layout": "carousel",
+            "mobile_cards": "2.25",
+            "desktop_cards": "5.25",
+            "shop_look": true,
+            "floating_bottom": 80,
+            "radius": 12,
+            "limit": 12
           }
         }
       },
@@ -329,258 +401,6 @@
       "settings": {
         "heading": "",
         "show_lookbook": false
-      }
-    },
-    "lv_product_information_tabs": {
-      "type": "lv-product-information-tabs",
-      "disabled": true,
-      "blocks": {
-        "overview": {
-          "type": "tab",
-          "settings": {
-            "source": "overview"
-          }
-        },
-        "usage": {
-          "type": "tab",
-          "settings": {
-            "source": "usage"
-          }
-        },
-        "ingredients": {
-          "type": "tab",
-          "settings": {
-            "source": "ingredients"
-          }
-        },
-        "details": {
-          "type": "tab",
-          "settings": {
-            "source": "specs"
-          }
-        }
-      },
-      "block_order": [
-        "overview",
-        "usage",
-        "ingredients",
-        "details"
-      ],
-      "settings": {}
-    },
-    "lv_product_ingredient_carousel": {
-      "type": "lv-product-ingredient-carousel",
-      "settings": {
-        "product": "purito-wonder-releaf-centella-spot-patch"
-      },
-      "blocks": {
-        "centella": {
-          "type": "ingredient",
-          "settings": {
-            "heading": "Korean centella asiatica",
-            "image": "shopify://shop_images/117e540c-Purito-Seoul-Spot-Patch-51-Patches-700x700-1.webp",
-            "preserve_artwork": true,
-            "description": "The formula contains extract from Korean centella asiatica."
-          }
-        },
-        "actives": {
-          "type": "ingredient",
-          "settings": {
-            "heading": "Centella actives",
-            "image": "shopify://shop_images/b6d566b3-Wonder-Releaf-Centella-Spot-Patch.jpg",
-            "description": "The patch formula lists madecassic acid, asiaticoside and asiatic acid."
-          }
-        }
-      },
-      "block_order": [
-        "centella",
-        "actives"
-      ]
-    },
-    "lv_product_study_results": {
-      "type": "lv-product-study-results",
-      "settings": {
-        "product": "purito-wonder-releaf-centella-spot-patch",
-        "heading": "Purito clinical study results",
-        "image": "shopify://shop_images/405d7fc3-Centella-Spot-Patch-proven1.jpg",
-        "source": "Korea Institute of Dermatological Sciences, reported by Purito Seoul",
-        "source_url": "https://purito.com/product/wonder-releaf-centella-spot-patch/?sort=product",
-        "methodology": "The institute studied 21 adults between 22 December 2023 and 8 February 2024. It compared measured skin sebum before use and after four weeks. Individual results can vary."
-      },
-      "blocks": {
-        "sebum": {
-          "type": "result",
-          "settings": {
-            "percent": 23.25,
-            "statement": "Lower measured sebum after four weeks compared with baseline, as reported by Purito."
-          }
-        }
-      },
-      "block_order": [
-        "sebum"
-      ]
-    },
-    "lv_compare_explore": {
-      "type": "lv-compare-explore",
-      "blocks": {
-        "comparison": {
-          "type": "comparison-slider",
-          "static": true,
-          "settings": {
-            "before_image": "shopify://shop_images/16d2001b-916022673fa69636ca6ee954f65db40c-jpg.webp",
-            "after_image": "shopify://shop_images/7a104708-e366bb94e25afdb3f781c5af0a7502fe-jpg.webp",
-            "slider_style": "horizontal",
-            "show_text": true,
-            "before_text": "Lady Danger",
-            "after_text": "So Chaud",
-            "text_preset": "",
-            "text_position_horizontal": "start",
-            "text_position_vertical": "start",
-            "text_background": false,
-            "text_background_color": "{{ settings.color_palette.background }}",
-            "text_corner_radius": 0,
-            "text_color": "{{ settings.color_palette.foreground }}",
-            "image_ratio": "adapt",
-            "width": "fill",
-            "custom_width": 100,
-            "width_mobile": "fill",
-            "custom_width_mobile": 100,
-            "height": "fit",
-            "slider_bg_color": "",
-            "slider_handle_color": "",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_color": "",
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
-        }
-      },
-      "settings": {
-        "heading": "Compare two red shades",
-        "description": "",
-        "only_products": [
-          "mac-matte-lipstick"
-        ]
-      }
-    },
-    "lv_product_routine": {
-      "type": "lv-product-routine-gallery",
-      "blocks": {
-        "panel_1": {
-          "type": "panel",
-          "settings": {
-            "title": "",
-            "text": "",
-            "link": "",
-            "link_label": ""
-          }
-        },
-        "panel_2": {
-          "type": "panel",
-          "settings": {
-            "title": "",
-            "text": "",
-            "link": "",
-            "link_label": ""
-          }
-        },
-        "panel_3": {
-          "type": "panel",
-          "settings": {
-            "title": "",
-            "text": "",
-            "link": "",
-            "link_label": ""
-          }
-        },
-        "panel_4": {
-          "type": "panel",
-          "settings": {
-            "title": "",
-            "text": "",
-            "link": "",
-            "link_label": ""
-          }
-        }
-      },
-      "block_order": [
-        "panel_1",
-        "panel_2",
-        "panel_3",
-        "panel_4"
-      ],
-      "settings": {
-        "eyebrow": "",
-        "heading": "Available shades",
-        "only_products": [
-          "mac-matte-lipstick"
-        ],
-        "panel_source": "shades",
-        "auto_advance": true
-      }
-    },
-    "lv_product_faq": {
-      "type": "lv-product-photo-faq",
-      "blocks": {
-        "question_1": {
-          "type": "question",
-          "settings": {
-            "question": "How do I choose a shade?",
-            "answer": "<p>Choose a shade in the color options near the price. Check the selected shade name and photos before adding it to your bag.</p>"
-          }
-        },
-        "question_2": {
-          "type": "question",
-          "settings": {
-            "question": "Why are some shades hidden?",
-            "answer": "<p>Turn on Show sold-out shades to see unavailable options. You can add an in-stock shade to your bag.</p>"
-          }
-        },
-        "question_3": {
-          "type": "question",
-          "settings": {
-            "question": "Where can I check delivery costs?",
-            "answer": "<p>Select Shipping next to the price to open Lavishta’s delivery policy. Your final shipping charge appears at checkout.</p>"
-          }
-        },
-        "question_4": {
-          "type": "question",
-          "settings": {
-            "question": "",
-            "answer": ""
-          }
-        },
-        "question_5": {
-          "type": "question",
-          "settings": {
-            "question": "",
-            "answer": ""
-          }
-        }
-      },
-      "block_order": [
-        "question_1",
-        "question_2",
-        "question_3",
-        "question_4",
-        "question_5"
-      ],
-      "settings": {
-        "heading": "Product questions",
-        "intro": "",
-        "only_products": [
-          "mac-matte-lipstick"
-        ],
-        "image_heading": "",
-        "support_page": "contact",
-        "support_label": "",
-        "open_first": true
       }
     },
     "lv_product_apps": {
@@ -600,160 +420,9 @@
         "judge_me_reviews_review_widget_T8MNFC"
       ],
       "settings": {
+        "pilot_reviews": true,
         "heading": "",
-        "scope": "always",
-        "pilot_reviews": true
-      }
-    },
-    "product_recommendations_qggXJq": {
-      "type": "product-recommendations",
-      "blocks": {
-        "text_cbcgyb": {
-          "type": "text",
-          "name": "t:names.header",
-          "settings": {
-            "text": "<h2>Similar products</h2>",
-            "width": "fit-content",
-            "max_width": "normal",
-            "alignment": "left",
-            "type_preset": "h4",
-            "font": "var(--font-body--family)",
-            "font_size": "",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "text_color": "",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
-        },
-        "static-product-card": {
-          "type": "_product-card",
-          "name": "t:names.product_card",
-          "static": true,
-          "settings": {
-            "product_card_gap": 8,
-            "lv_product_card_layout": "theme",
-            "background_color": "",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_color": "",
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 8,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "product_card_gallery_DNizbJ": {
-              "type": "_product-card-gallery",
-              "name": "t:names.product_card_media",
-              "settings": {
-                "image_ratio": "square",
-                "border": "none",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_color": "",
-                "border_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_title_M7MJkb": {
-              "type": "product-title",
-              "name": "t:names.product_title",
-              "settings": {
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "paragraph",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "text_color": "",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 4,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "price_gLWgA6": {
-              "type": "price",
-              "settings": {
-                "show_sale_price_first": true,
-                "show_installments": false,
-                "show_tax_info": false,
-                "type_preset": "paragraph",
-                "width": "100%",
-                "alignment": "left",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "text_color": "",
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "product_card_gallery_DNizbJ",
-            "product_title_M7MJkb",
-            "price_gLWgA6"
-          ]
-        }
-      },
-      "block_order": [
-        "text_cbcgyb"
-      ],
-      "name": "t:names.product_recommendations",
-      "settings": {
-        "product": "{{ closest.product }}",
-        "recommendation_type": "related",
-        "hide_for_products": [],
-        "layout_type": "carousel",
-        "carousel_on_mobile": true,
-        "max_products": 8,
-        "columns": 4,
-        "mobile_columns": "2",
-        "columns_gap": 20,
-        "rows_gap": 28,
-        "icons_style": "chevron",
-        "icons_shape": "none",
-        "section_width": "page-width",
-        "gap": 28,
-        "background_color": "",
-        "padding-block-start": 48,
-        "padding-block-end": 56
-      }
-    },
-    "lv_brand_more": {
-      "type": "lv-brand-more",
-      "settings": {
-        "collection": "",
-        "limit": 4
+        "scope": "always"
       }
     },
     "lv_complementary": {
@@ -902,6 +571,452 @@
         "padding-block-end": 40
       }
     },
+    "product_recommendations_qggXJq": {
+      "type": "product-recommendations",
+      "blocks": {
+        "text_cbcgyb": {
+          "type": "text",
+          "name": "t:names.header",
+          "settings": {
+            "text": "<h2>Similar products</h2>",
+            "width": "fit-content",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "h4",
+            "font": "var(--font-body--family)",
+            "font_size": "",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "static-product-card": {
+          "type": "_product-card",
+          "name": "t:names.product_card",
+          "static": true,
+          "settings": {
+            "product_card_gap": 8,
+            "lv_product_card_layout": "theme",
+            "background_color": "",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 8,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "product_card_gallery_DNizbJ": {
+              "type": "_product-card-gallery",
+              "name": "t:names.product_card_media",
+              "settings": {
+                "image_ratio": "square",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_color": "",
+                "border_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "product_title_M7MJkb": {
+              "type": "product-title",
+              "name": "t:names.product_title",
+              "settings": {
+                "width": "100%",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "paragraph",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 4,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "price_gLWgA6": {
+              "type": "price",
+              "settings": {
+                "show_sale_price_first": true,
+                "show_installments": false,
+                "show_tax_info": false,
+                "type_preset": "paragraph",
+                "width": "100%",
+                "alignment": "left",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "text_color": "",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "product_card_gallery_DNizbJ",
+            "product_title_M7MJkb",
+            "price_gLWgA6"
+          ]
+        }
+      },
+      "block_order": [
+        "text_cbcgyb"
+      ],
+      "name": "t:names.product_recommendations",
+      "settings": {
+        "product": "{{ closest.product }}",
+        "recommendation_type": "related",
+        "hide_for_products": [],
+        "layout_type": "carousel",
+        "carousel_on_mobile": true,
+        "max_products": 8,
+        "columns": 4,
+        "mobile_columns": "2",
+        "columns_gap": 20,
+        "rows_gap": 28,
+        "icons_style": "chevron",
+        "icons_shape": "none",
+        "section_width": "page-width",
+        "gap": 28,
+        "background_color": "",
+        "padding-block-start": 48,
+        "padding-block-end": 56
+      }
+    },
+    "lv_product_information_tabs": {
+      "type": "lv-product-information-tabs",
+      "blocks": {
+        "overview": {
+          "type": "tab",
+          "settings": {
+            "source": "overview",
+            "heading": "",
+            "product": "",
+            "content": ""
+          }
+        },
+        "usage": {
+          "type": "tab",
+          "settings": {
+            "source": "usage",
+            "heading": "",
+            "product": "",
+            "content": ""
+          }
+        },
+        "ingredients": {
+          "type": "tab",
+          "settings": {
+            "source": "ingredients",
+            "heading": "",
+            "product": "",
+            "content": ""
+          }
+        },
+        "details": {
+          "type": "tab",
+          "settings": {
+            "source": "specs",
+            "heading": "",
+            "product": "",
+            "content": ""
+          }
+        }
+      },
+      "block_order": [
+        "overview",
+        "usage",
+        "ingredients",
+        "details"
+      ],
+      "disabled": true,
+      "settings": {
+        "heading": ""
+      }
+    },
+    "lv_product_highlights": {
+      "type": "lv-product-highlights",
+      "settings": {
+        "heading": "",
+        "show_product_image": true,
+        "product": ""
+      }
+    },
+    "lv_compare_explore": {
+      "type": "lv-compare-explore",
+      "blocks": {
+        "comparison": {
+          "type": "comparison-slider",
+          "static": true,
+          "settings": {
+            "before_image": "shopify://shop_images/16d2001b-916022673fa69636ca6ee954f65db40c-jpg.webp",
+            "after_image": "shopify://shop_images/7a104708-e366bb94e25afdb3f781c5af0a7502fe-jpg.webp",
+            "slider_style": "horizontal",
+            "show_text": true,
+            "before_text": "Lady Danger",
+            "after_text": "So Chaud",
+            "text_preset": "",
+            "text_position_horizontal": "start",
+            "text_position_vertical": "start",
+            "text_background": false,
+            "text_background_color": "{{ settings.color_palette.background }}",
+            "text_corner_radius": 0,
+            "text_color": "{{ settings.color_palette.foreground }}",
+            "image_ratio": "adapt",
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "slider_bg_color": "",
+            "slider_handle_color": "",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        }
+      },
+      "settings": {
+        "heading": "Compare two red shades",
+        "description": "",
+        "only_products": [
+          "mac-matte-lipstick"
+        ]
+      }
+    },
+    "lv_product_ingredient_carousel": {
+      "type": "lv-product-ingredient-carousel",
+      "blocks": {
+        "centella": {
+          "type": "ingredient",
+          "settings": {
+            "heading": "Korean centella asiatica",
+            "image": "shopify://shop_images/117e540c-Purito-Seoul-Spot-Patch-51-Patches-700x700-1.webp",
+            "preserve_artwork": true,
+            "description": "The formula contains extract from Korean centella asiatica."
+          }
+        },
+        "actives": {
+          "type": "ingredient",
+          "settings": {
+            "heading": "Centella actives",
+            "image": "shopify://shop_images/b6d566b3-Wonder-Releaf-Centella-Spot-Patch.jpg",
+            "preserve_artwork": false,
+            "description": "The patch formula lists madecassic acid, asiaticoside and asiatic acid."
+          }
+        }
+      },
+      "block_order": [
+        "centella",
+        "actives"
+      ],
+      "settings": {
+        "heading": "",
+        "intro": "",
+        "product": "purito-wonder-releaf-centella-spot-patch"
+      }
+    },
+    "lv_product_study_results": {
+      "type": "lv-product-study-results",
+      "blocks": {
+        "sebum": {
+          "type": "result",
+          "settings": {
+            "percent": 23.3,
+            "statement": "Lower measured sebum after four weeks compared with baseline, as reported by Purito."
+          }
+        }
+      },
+      "block_order": [
+        "sebum"
+      ],
+      "settings": {
+        "heading": "Purito clinical study results",
+        "product": "purito-wonder-releaf-centella-spot-patch",
+        "image": "shopify://shop_images/405d7fc3-Centella-Spot-Patch-proven1.jpg",
+        "source": "Korea Institute of Dermatological Sciences, reported by Purito Seoul",
+        "source_url": "https://purito.com/product/wonder-releaf-centella-spot-patch/?sort=product",
+        "methodology": "The institute studied 21 adults between 22 December 2023 and 8 February 2024. It compared measured skin sebum before use and after four weeks. Individual results can vary."
+      }
+    },
+    "lv_pdp_press": {
+      "type": "lv-press-quotes",
+      "settings": {
+        "heading": "In the press",
+        "autoplay": true,
+        "interval": 5
+      }
+    },
+    "lv_pdp_testimonials": {
+      "type": "lv-reviews-spotlight",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Customer reviews",
+        "autoplay": true,
+        "interval": 5
+      }
+    },
+    "lv_product_routine": {
+      "type": "lv-product-routine-gallery",
+      "blocks": {
+        "panel_1": {
+          "type": "panel",
+          "settings": {
+            "title": "",
+            "text": "",
+            "link": "",
+            "link_label": ""
+          }
+        },
+        "panel_2": {
+          "type": "panel",
+          "settings": {
+            "title": "",
+            "text": "",
+            "link": "",
+            "link_label": ""
+          }
+        },
+        "panel_3": {
+          "type": "panel",
+          "settings": {
+            "title": "",
+            "text": "",
+            "link": "",
+            "link_label": ""
+          }
+        },
+        "panel_4": {
+          "type": "panel",
+          "settings": {
+            "title": "",
+            "text": "",
+            "link": "",
+            "link_label": ""
+          }
+        }
+      },
+      "block_order": [
+        "panel_1",
+        "panel_2",
+        "panel_3",
+        "panel_4"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "Available shades",
+        "only_products": [
+          "mac-matte-lipstick"
+        ],
+        "panel_source": "shades",
+        "panel_trigger": "click",
+        "auto_advance": true
+      }
+    },
+    "lv_product_faq": {
+      "type": "lv-product-photo-faq",
+      "blocks": {
+        "question_1": {
+          "type": "question",
+          "settings": {
+            "question": "How do I choose a shade?",
+            "answer": "<p>Choose a shade in the color options near the price. Check the selected shade name and photos before adding it to your bag.</p>"
+          }
+        },
+        "question_2": {
+          "type": "question",
+          "settings": {
+            "question": "Why are some shades hidden?",
+            "answer": "<p>Turn on Show sold-out shades to see unavailable options. You can add an in-stock shade to your bag.</p>"
+          }
+        },
+        "question_3": {
+          "type": "question",
+          "settings": {
+            "question": "Where can I check delivery costs?",
+            "answer": "<p>Select Shipping next to the price to open Lavishta’s delivery policy. Your final shipping charge appears at checkout.</p>"
+          }
+        },
+        "question_4": {
+          "type": "question",
+          "settings": {
+            "question": "",
+            "answer": ""
+          }
+        },
+        "question_5": {
+          "type": "question",
+          "settings": {
+            "question": "",
+            "answer": ""
+          }
+        }
+      },
+      "block_order": [
+        "question_1",
+        "question_2",
+        "question_3",
+        "question_4",
+        "question_5"
+      ],
+      "settings": {
+        "heading": "Product questions",
+        "intro": "",
+        "only_products": [
+          "mac-matte-lipstick"
+        ],
+        "image_heading": "",
+        "support_page": "contact",
+        "support_label": "",
+        "open_first": true
+      }
+    },
+    "lv_brand_more": {
+      "type": "lv-brand-more",
+      "settings": {
+        "collection": "",
+        "limit": 4
+      }
+    },
     "lv_recent": {
       "type": "lv-saved-products",
       "settings": {
@@ -925,24 +1040,11 @@
         "min_picks": 1,
         "max_picks": 0
       }
-    },
-    "lv_product_highlights": {
-      "type": "lv-product-highlights",
-      "settings": {
-        "show_product_image": true
-      }
-    },
-    "lv_pdp_press": {
-      "type": "lv-press-quotes",
-      "settings": {}
-    },
-    "lv_pdp_testimonials": {
-      "type": "lv-reviews-spotlight",
-      "settings": {}
     }
   },
   "order": [
     "main",
+    "179712062498c53053",
     "beauty_details",
     "lv_product_reels",
     "lv_product_apps",
