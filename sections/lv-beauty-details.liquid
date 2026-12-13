@@ -74,6 +74,7 @@
         <div class="lv-beauty-details__intro lv-page-product-story-nav">
           {% if section.settings.heading != blank %}<h2 class="lv-heading" id="BeautyDetails-{{ section.id }}">{{ section.settings.heading | escape }}</h2>{% endif %}
           {{ brand_card }}
+          {% render 'lv-product-knowledge-links', product: product %}
           {% unless split_description %}
             {% capture story_links %}
               {% if beauty.how_to_use.value != blank %}<a href="#LvUse-{{ section.id }}" data-lv-disclosure-jump>{{ 'lavishta.shopping.how_to_use' | t }}{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}

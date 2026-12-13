@@ -187,8 +187,16 @@
       {% endif %}
       <ul id="BrandList-{{ section.id }}" class="lv-brand-list" role="list">
         {% for brand in brands %}
+          {% liquid
+            assign brand_collection_handle = brand | handleize | prepend: 'brand-'
+            assign brand_collection = collections[brand_collection_handle]
+            assign brand_url = brand | url_for_vendor
+            if brand_collection.url != blank and brand_collection.all_products_count > 0
+              assign brand_url = brand_collection.url
+            endif
+          %}
           <li data-lv-brand-name="{{ brand | escape }}">
-            <a href="{{ brand | url_for_vendor | escape }}"><span>{{ brand | escape }}</span>{% render 'lv-icon', name: 'arrow' %}</a>
+            <a href="{{ brand_url | escape }}"><span>{{ brand | escape }}</span>{% render 'lv-icon', name: 'arrow' %}</a>
           </li>
         {% endfor %}
       </ul>
