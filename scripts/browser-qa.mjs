@@ -760,6 +760,8 @@ try{
    assert.equal(await page.getByRole('heading',{level:1}).count(),1);
    const hero=tiles.first().getByRole('link',{name:/Is it original/});
    assert.ok(await hero.isVisible());
+   assert.equal(await hero.getAttribute('href'),'/preview/collection.html');
+   assert.equal(await hero.locator('img').evaluate(img=>getComputedStyle(img).objectFit),'contain');
    assert.equal(await hero.locator('img').getAttribute('loading'),'eager');
    assert.ok(await hero.locator('img').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
    const firstCampaign=tiles.nth(1);

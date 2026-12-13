@@ -18,8 +18,11 @@ test('retail homepage places campaigns and catalog discovery ahead of optional s
  assert.equal(gallery.type,'lv-home-campaign-gallery');
  const [hero,...campaigns]=gallery.block_order;
  assert.equal(gallery.blocks[hero].type,'brand_hero');
- assert.equal(gallery.blocks[hero].settings.link,'shopify://pages/brands');
- assert.ok(gallery.blocks[hero].settings.alt);
+ assert.equal(gallery.blocks[hero].settings.link,'/collections/all');
+ assert.match(gallery.blocks[hero].settings.alt,/Is it original.*Always.*Shop all products/);
+ const message=await read('assets/lv-authenticity-message.svg');
+ assert.deepEqual([...message.matchAll(/aria-label="([^"]+)"/g)].map(match=>match[1]),['“Is it original?”','Always.']);
+ assert.doesNotMatch(message,/mark-|200\+/);
  assert.deepEqual(campaigns,['kbeauty','makeup','offers','sets']);
  assert.ok(campaigns.every(id=>gallery.blocks[id].settings.lead && gallery.blocks[id].settings.link));
  assert.ok(t.sections.lv_social_photos.block_order.length>0);

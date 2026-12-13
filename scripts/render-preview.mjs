@@ -407,7 +407,7 @@ async function savePage(filename, body, context, label) {
   await fs.writeFile(path.join(output, filename), document);
 }
 
-const homeContext = { ...base, fixtureLinks: { 'shopify://pages/ingredients': '/preview/ingredients.html' } };
+const homeContext = { ...base, fixtureLinks: { '/collections/all': '/preview/collection.html', 'shopify://pages/ingredients': '/preview/ingredients.html' } };
 await savePage('index.html', await renderTemplate('templates/index.json', homeContext), homeContext, 'V6 retail catalog layout');
 await savePage('index-motion.html', await renderTemplate('templates/index.json', homeContext), {...homeContext,motionEnabled:true}, 'Motion-enabled local performance fixture');
 // The default has three published campaigns. Keep the full optional carousel and bottom navigation regression fixtures.
