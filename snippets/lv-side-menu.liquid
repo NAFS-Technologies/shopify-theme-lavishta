@@ -115,8 +115,8 @@
       <section id="lv-sm-fragrance" class="lv-sm-panel" data-lv-sm-panel aria-labelledby="lv-sm-fragrance-title" hidden>
         <h2 id="lv-sm-fragrance-title" class="visually-hidden" tabindex="-1">{{ flat_fragrance.title | escape }}</h2>
         {% if fragrance_card != blank %}<div class="lv-sm-features">{{ fragrance_card }}</div>{% endif %}
+        <a class="lv-sm-view-all" href="{{ flat_fragrance.url | escape }}">{% render 'lv-menu-all-title', link: flat_fragrance %} <span aria-hidden="true">→</span></a>
         <ul class="lv-sm-list lv-sm-surface" role="list">
-          {% if fragrance_card == blank %}{% render 'lv-side-menu-row', title: fragrance_title, url: flat_fragrance.url, current: flat_fragrance.current %}{% endif %}
           {% render 'lv-fragrance-menu-links', fragrance_collection: flat_fragrance.object, drawer: true %}
         </ul>
       </section>
@@ -239,6 +239,7 @@
           {%- capture discovery_card -%}{%- render 'lv-skincare-menu-links', group: 'concerns', feature: true -%}{%- endcapture -%}
           {%- if discovery_card != blank -%}<div class="lv-sm-features">{{ discovery_card }}</div>{%- endif -%}
         {%- endif -%}
+        <a class="lv-sm-view-all" href="{{ pages['skin-concerns'].url | escape }}">{{ 'lavishta.navigation.all_concerns' | t }} <span aria-hidden="true">→</span></a>
         <ul class="lv-sm-list lv-sm-surface" role="list">{{ concern_links }}</ul>
         {% if settings.lv_drawer_routine_link != blank %}<a class="lv-sm-routine" href="{{ settings.lv_drawer_routine_link | escape }}">{% render 'lv-icon', name: 'sparkle' %}<span>{{ routine_label }}</span><span aria-hidden="true">→</span></a>{% endif %}
       </section>
@@ -250,6 +251,7 @@
           {%- capture discovery_card -%}{%- render 'lv-skincare-menu-links', group: 'ingredients', feature: true -%}{%- endcapture -%}
           {%- if discovery_card != blank -%}<div class="lv-sm-features">{{ discovery_card }}</div>{%- endif -%}
         {%- endif -%}
+        <a class="lv-sm-view-all" href="{{ pages['ingredients'].url | escape }}">{{ 'lavishta.navigation.all_ingredients' | t }} <span aria-hidden="true">→</span></a>
         <ul class="lv-sm-list lv-sm-surface" role="list">{{ ingredient_links }}</ul>
       </section>
     {% endif %}

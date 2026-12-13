@@ -1,0 +1,9 @@
+{% doc %}
+  Localized destination label for a menu link.
+  @param {object} link - Shopify navigation link
+{% enddoc %}
+{%- if link.object.handle == 'skincare' -%}
+  {{- 'lavishta.navigation.all_skin_care' | t | escape -}}
+{%- else -%}
+  {{- 'lavishta.navigation.all_items' | t: title: link.title | escape -}}
+{%- endif -%}

@@ -450,6 +450,12 @@
       "gift_message_error": "উপহারের বার্তা সেভ করা যায়নি। আবার চেষ্টা করুন।"
     },
     "navigation": {
+      "all_items": "সব {{ title }}",
+      "all_skin_care": "সব স্কিন কেয়ার",
+      "all_concerns": "ত্বকের সব সমস্যা",
+      "all_ingredients": "সব উপাদান",
+      "all_brands_heading": "সব ব্র্যান্ড",
+      "all_collections": "সব কালেকশন",
       "main": "মূল নেভিগেশন",
       "explore": "দেখুন",
       "category": "ক্যাটাগরি অনুযায়ী কেনাকাটা",

@@ -24,6 +24,7 @@
 >
   <label id="{{ select_id }}-caption" for="{{ select_id }}">{{ option_label | escape }}</label>
   {{ options_markup }}
+  <span class="lv-quick-picker__fallback-caret" aria-hidden="true">{{ 'icon-caret.svg' | inline_asset_content }}</span>
   <div class="lv-quick-picker__enhancement">
     <button
       type="button"
@@ -51,3 +52,45 @@
     </div>
   </div>
 </lv-quick-options>
+
+{% stylesheet %}
+/* ponytail: match the native fallback to the enhanced control; keep panel CSS lazy. */
+body.lv-purevea .lv-quick-picker {
+  display: grid;
+  min-inline-size: 0;
+  gap: 6px;
+}
+body.lv-purevea .lv-quick-picker > select,
+body.lv-purevea .lv-quick-picker__toggle {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 44px;
+  margin: 0;
+  padding-block: 8px;
+  padding-inline: 14px;
+  border: 1px solid var(--lv-store-control-line);
+  border-radius: 999px;
+  background: var(--lv-store-white);
+  color: var(--lv-store-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+body.lv-purevea .lv-quick-picker > select {
+  grid-area: 2 / 1;
+  appearance: none;
+  padding-inline-end: 38px;
+}
+body.lv-purevea .lv-quick-picker__fallback-caret {
+  grid-area: 2 / 1;
+  justify-self: end;
+  align-self: center;
+  margin-inline-end: 14px;
+  pointer-events: none;
+}
+body.lv-purevea .lv-quick-picker__fallback-caret svg {
+  inline-size: 12px;
+  block-size: 12px;
+}
+body.lv-purevea .lv-quick-picker:defined > :is(select, .lv-quick-picker__fallback-caret) { display: none; }
+{% endstylesheet %}

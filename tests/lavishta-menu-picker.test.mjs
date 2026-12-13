@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { Liquid } from 'liquidjs';
+import { parse } from 'jsonc-parser';
+import { JSDOM } from 'jsdom';
+
+const root = new URL('../', import.meta.url);
+const read = path => readFile(new URL(path, root), 'utf8');
+const clean = source => source.replace(/{%-?\s*(doc|stylesheet|style)\s*-?%}[\s\S]*?{%-?\s*end\1\s*-?%}/g, '');
+const fs = new Liquid().options.fs;
+const liquid = new Liquid({root: fileURLToPath(new URL('snippets/', root)), extname: '.liquid', jsTruthy: false,
+  fs: {...fs, async readFile(path) { return clean(await fs.readFile(path)); }}});
+const translations = parse(await read('locales/en.default.json'));
+liquid.registerFilter('t', (key, ...args) => {
+  let value = key.split('.').reduce((obj, part) => obj?.[part], translations) ?? key;
+  for (const [name, replacement] of args.filter(Array.isArray)) value = value.replaceAll('{{ ' + name + ' }}', replacement);
+  return value;
+});
+liquid.registerFilter('url_for_vendor', name => '/collections/vendors?q=' + encodeURIComponent(name));
+liquid.registerFilter('asset_url', name => '/assets/' + name);
+liquid.registerFilter('inline_asset_content', () => '<svg aria-hidden="true"></svg>');
+const department = (handle, title, links = [{title: 'Child', url: '/collections/child', links: []}]) => ({title, url: '/collections/' + handle, type: 'collection_link', links, object: {handle}});
+const pages = Object.fromEntries(['ingredients', 'skin-concerns', 'brands'].map(handle => [handle, {url: '/pages/' + handle, handle}]));
+const context = {
+  request: {locale: {iso_code: 'en'}, page_type: 'product'}, pages,
+  routes: {collections_url: '/collections', all_products_collection_url: '/collections/all'},
+  settings: {lv_department_menu: {links: [department('skincare', 'Skincare'), department('makeup', 'Makeup'), department('hair-and-body', 'Hair & Body'), department('lavishta-fragrance', 'Fragrance'), department('tools', 'Tools')]}, lv_brands_page: pages.brands},
+  collections: Object.fromEntries(['acne-prone-skincare', 'niacinamide-skincare'].map(handle => [handle, {url: '/collections/' + handle, title: handle, all_products_count: 1}])),
+  shop: {vendors: ['Purito']},
+};
+
+liquid.options.globals = context;
+
+test('every desktop submenu has a descriptive heading linked to its destination', async t => {
+  const html = await liquid.parseAndRender(clean(await read('snippets/lv-navigation-links.liquid')), context);
+  const dom = new JSDOM(html); t.after(() => dom.window.close());
+  const headings = [...dom.window.document.querySelectorAll('a.lv-mega-title')].map(a => [a.textContent.trim(), a.getAttribute('href')]);
+  assert.deepEqual(headings, [['All Skin Care', '/collections/skincare'], ['All Makeup', '/collections/makeup'], ['All Hair & Body', '/collections/hair-and-body'], ['All Fragrance', '/collections/lavishta-fragrance'], ['All Skin Concerns', '/pages/skin-concerns'], ['All Ingredients', '/pages/ingredients'], ['All Brands', '/pages/brands'], ['All Collections', '/collections']]);
+});
+
+test('mobile department panels retain a linked All heading', async t => {
+  const html = await liquid.parseAndRender(clean(await read('snippets/lv-side-menu-links.liquid')), {...context, menu: context.settings.lv_department_menu, mode: 'panels', prefix: 'test', with_features: true});
+  const dom = new JSDOM(html); t.after(() => dom.window.close());
+  assert.equal(dom.window.document.querySelector('.lv-sm-view-all').textContent.trim().replace(/\s*→$/, ''), 'All Skin Care');
+});
+
+for (const quickView of [false, true]) test('native picker geometry stays stable: ' + (quickView ? 'Quick View' : 'product page'), async t => {
+  const markup = await liquid.parseAndRender(clean(await read('snippets/lv-quick-option-picker.liquid')), {...context, select_id: 'color', option_label: 'Color', selected_label: '100g', options_markup: '<select id="color" ' + (quickView ? 'data-lv-quick-variant' : 'class="variant-option__select"') + '><option>100g</option></select>'});
+  const early = await read('assets/lavishta-editorial-cards.css') + (await read('snippets/lv-quick-option-picker.liquid')).match(/{% stylesheet %}([\s\S]*?){% endstylesheet %}/)[1];
+  const dom = new JSDOM('<body class="lv-purevea"><style>' + early + '</style>' + (quickView ? '<div class="lv-quick-view-dialog"><form class="lv-quick-form">' + markup + '</form></div>' : markup)); t.after(() => dom.window.close());
+  const {window} = dom;
+  const select = window.document.querySelector('select');
+  const button = window.document.querySelector('button');
+  const geometry = element => {
+    const css = window.getComputedStyle(element);
+    return [css.borderRadius, css.minBlockSize, css.paddingBlock, css.paddingInline.split(' ')[0], css.boxSizing];
+  };
+  assert.equal(window.getComputedStyle(select).borderRadius, '999px');
+  assert.deepEqual(geometry(select), geometry(button));
+  assert.equal(window.getComputedStyle(window.document.querySelector('.lv-quick-picker__enhancement')).display, 'none');
+  window.customElements.define('lv-quick-options', class extends window.HTMLElement {});
+  window.document.querySelector('style').textContent += '\n';
+  assert.equal(window.getComputedStyle(select).display, 'none');
+  assert.notEqual(window.getComputedStyle(button.parentElement).display, 'none');
+});
+
+test('mobile flat Fragrance retains its linked All heading', async t => {
+  const source = clean(await read('snippets/lv-side-menu.liquid')).replace(/{%\s*form\b[^%]*%}/g, '<form>').replace(/{%\s*endform\s*%}/g, '</form>');
+  const fixture = {...context, settings: {...context.settings, lv_drawer_menu: {links: [department('lavishta-fragrance', 'Fragrance', [])]}}, localization: {available_languages: []}};
+  const dom = new JSDOM(await liquid.parseAndRender(source, fixture)); t.after(() => dom.window.close());
+  const link = dom.window.document.querySelector('#lv-sm-fragrance .lv-sm-view-all');
+  assert.equal(link?.getAttribute('href'), '/collections/lavishta-fragrance');
+  assert.equal(link.textContent.trim().replace(/\s*→$/, ''), 'All Fragrance');
+});

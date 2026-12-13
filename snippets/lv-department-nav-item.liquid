@@ -1,7 +1,6 @@
 {% doc %}
   Renders one department with a desktop disclosure and a compact collection link.
   @param {object} department - The merchant's Shopify menu link
-  @param {string} category_label - Localized heading for the child links
 {% enddoc %}
 {% liquid
   assign has_submenu = false
@@ -11,7 +10,6 @@
   elsif department.object.handle == 'lavishta-fragrance'
     assign has_submenu = true
     assign fragrance_shortcuts = true
-    assign category_label = 'lavishta.navigation.discover' | t
   endif
 %}
 <li>
@@ -43,13 +41,7 @@
       <div class="lv-mega-panel">
         <div class="lv-mega-shell lv-mega-department{% if feature_card != blank %} lv-mega-department--featured{% endif %}">
           <div class="lv-mega-department__links">
-            {% if feature_card != blank %}
-              <p class="lv-mega-title">{{ category_label | escape }}</p>
-            {% else %}
-              <a class="lv-mega-department__all" href="{{ department.url | escape }}"{% if department.current %} aria-current="page"{% endif %}>
-                {{ explore_title | escape }} {% render 'lv-icon', name: 'arrow' %}
-              </a>
-            {% endif %}
+            <a class="lv-mega-title" href="{{ department.url | escape }}"{% if department.current %} aria-current="page"{% endif %}>{% render 'lv-menu-all-title', link: department %}</a>
             <ul class="lv-mega-department__categories" role="list">
               {% for link in department.links %}
                 {% assign url_key = link.url | url_encode | prepend: '|' | append: '|' %}

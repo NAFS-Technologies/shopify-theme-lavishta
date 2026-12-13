@@ -549,7 +549,7 @@ body.lv-purevea #header-component[data-lv-navigation] .lv-mega-panel :is(li > a,
 body.lv-purevea #header-component[data-lv-navigation] .lv-mega-panel .lv-mega-entry :is(li > a, .lv-mega-branch summary){min-height:44px;font:600 var(--lv-type-body) / 1.35 var(--lv-store-font, sans-serif);}
 body.lv-purevea #header-component[data-lv-navigation] .lv-mega-panel :is(ul, li){margin-block:0;}
 body.lv-purevea #header-component[data-lv-navigation] .lv-mega-panel :is(li > a, .lv-mega-branch summary):is(:hover, :focus-visible){color:var(--lv-store-ink);text-decoration:underline;text-underline-offset:.25em;background:var(--lv-store-tint);}
-body.lv-purevea #header-component[data-lv-navigation] .lv-mega-panel .lv-mega-title{min-height:0;margin:0 8px 6px;color:var(--lv-store-ink);font:600 var(--lv-type-h5) / 1.2 var(--lv-store-display, sans-serif);text-transform:none;letter-spacing:-.04em;}
+body.lv-purevea #header-component[data-lv-navigation] .lv-mega-panel .lv-mega-title{display:block;min-height:0;margin:0 8px 6px;color:var(--lv-store-ink);font:600 var(--lv-type-h5) / 1.2 var(--lv-store-display, sans-serif);text-transform:none;letter-spacing:-.04em;}
 body.lv-purevea #header-component[data-lv-navigation] .lv-mega-features{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px;}
 body.lv-purevea #header-component[data-lv-navigation] .lv-mega-features--collections{grid-template-columns:repeat(3, minmax(0, 1fr));}
 body.lv-purevea #header-component[data-lv-navigation] .lv-mega-features:has(> :only-child){grid-template-columns:minmax(0, 1fr);}
@@ -829,7 +829,7 @@ body.lv-purevea .lv-quick-view-dialog .lv-quick-shades button{display:inline-fle
 body.lv-purevea .lv-quick-view-dialog .lv-quick-shades button[aria-label]:disabled{border-style:dashed;text-decoration:line-through;}
 body.lv-purevea .lv-quick-view-dialog .lv-quick-shades img{flex:none;inline-size:24px;block-size:24px;border-radius:50%;}
 body.lv-purevea .lv-quick-picker:not(:defined) .lv-quick-picker__enhancement{display:none;}
-body.lv-purevea .lv-quick-view-dialog .lv-quick-form :is(select, input:not([data-lv-picker-search])){min-block-size:48px;border-color:var(--lv-store-control-line);border-radius:999px;background:var(--lv-store-white);}
+body.lv-purevea .lv-quick-view-dialog .lv-quick-form :is(select, input:not([data-lv-picker-search])):not(lv-quick-options > select){min-block-size:48px;border-color:var(--lv-store-control-line);border-radius:999px;background:var(--lv-store-white);}
 body.lv-purevea .lv-quick-view-dialog .lv-quick-form__purchase{display:grid;grid-template-columns:minmax(72px, 100px) minmax(0, 1fr);align-items:end;gap:12px;}
 body.lv-purevea .lv-quick-view-dialog .lv-quick-form__quantity{display:grid;gap:6px;}
 @media (max-width: 749px){

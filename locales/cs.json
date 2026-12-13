@@ -464,6 +464,12 @@
       "gift_message_error": "Your gift message could not be saved. Try again."
     },
     "navigation": {
+      "all_items": "All {{ title }}",
+      "all_skin_care": "All Skin Care",
+      "all_concerns": "All Skin Concerns",
+      "all_ingredients": "All Ingredients",
+      "all_brands_heading": "All Brands",
+      "all_collections": "All Collections",
       "main": "Main navigation",
       "explore": "Explore",
       "category": "Shop by category",

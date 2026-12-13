@@ -451,6 +451,7 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
   }
 
   body.lv-purevea #header-component[data-lv-navigation] .lv-mega-panel .lv-mega-title {
+    display: block;
     min-height: 0;
     margin: 0 8px 6px;
     color: var(--lv-store-ink);
