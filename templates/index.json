@@ -16,7 +16,7 @@
           "type": "brand_hero",
           "settings": {
             "alt": "“Is it original?” Always.",
-            "cta": "Shop all products",
+            "cta": "Shop Now !",
             "link": "/collections/all"
           }
         },
@@ -196,6 +196,7 @@
           "colourpop-pressed-eyeshadow-powder-palette-uh-huh-honey"
         ],
         "discounted_only": false,
+        "empty_message": "",
         "anchor": "makeup-picks",
         "link": "shopify://collections/makeup",
         "description": "",
@@ -307,6 +308,7 @@
           "beauty-of-joseon-relief-sun-rice-probiotics-spf50pa"
         ],
         "discounted_only": false,
+        "empty_message": "",
         "anchor": "shop-k-beauty",
         "link": "shopify://collections/skincare",
         "description": "From your first cleanse to daily SPF.",
@@ -453,6 +455,7 @@
           "settings": {
             "label": "Best sellers",
             "collection": "lavishta-best-sellers",
+            "low_stock_only": false,
             "link_label": "View all best sellers"
           }
         },
@@ -461,6 +464,7 @@
           "settings": {
             "label": "Trending now",
             "collection": "lavishta-trending-now",
+            "low_stock_only": false,
             "link_label": "View all trending products"
           }
         },
@@ -469,8 +473,8 @@
           "settings": {
             "label": "Selling fast",
             "collection": "lavishta-selling-fast",
-            "link_label": "View all selling fast",
-            "low_stock_only": true
+            "low_stock_only": true,
+            "link_label": "View all selling fast"
           }
         },
         "new_skin": {
@@ -507,8 +511,9 @@
         "eyebrow": "",
         "heading": "What’s popular",
         "body": "",
-        "visible_tabs": 3,
         "stacked_shelves": true,
+        "hide_empty_tabs": true,
+        "visible_tabs": 3,
         "hide_gift_cards": true,
         "desktop_cards": 4,
         "mobile_cards": "2.25",
@@ -516,8 +521,7 @@
         "available_first": true,
         "product_limit": 8,
         "empty_heading": "Your next beauty favorite is on the way.",
-        "empty_text": "Check back as we add more beauty discoveries.",
-        "hide_empty_tabs": true
+        "empty_text": "Check back as we add more beauty discoveries."
       }
     },
     "lv_video_edit": {
@@ -527,6 +531,8 @@
           "type": "shopify://apps/reeltap-for-lavishta/blocks/watch-shop/01a25dd5-19aa-7306-98de-f5f0091ca107",
           "settings": {
             "heading": "Watch & Buy",
+            "browse_videos_url": "",
+            "continuous_discovery": true,
             "preset_handle": "",
             "playlist": "",
             "playlist_handle": "lavishta-watch-buy",
@@ -557,6 +563,7 @@
         "heading": "Current offers",
         "products": [],
         "discounted_only": true,
+        "empty_message": "",
         "anchor": "",
         "link": "",
         "description": "",
@@ -653,6 +660,39 @@
         "show_captions": false,
         "link_label": "All brands",
         "link": ""
+      }
+    },
+    "lv_new_arrivals": {
+      "type": "lv-product-tabs",
+      "blocks": {
+        "new_arrivals": {
+          "type": "collection",
+          "settings": {
+            "label": "New arrivals",
+            "collection": "lavishta-new-arrivals",
+            "low_stock_only": false,
+            "link_label": "View all new arrivals"
+          }
+        }
+      },
+      "block_order": [
+        "new_arrivals"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "New arrivals",
+        "body": "",
+        "stacked_shelves": true,
+        "hide_empty_tabs": true,
+        "visible_tabs": 1,
+        "hide_gift_cards": true,
+        "desktop_cards": 4,
+        "mobile_cards": "2.25",
+        "promo_position": "end",
+        "available_first": true,
+        "product_limit": 8,
+        "empty_heading": "Your next beauty favorite is on the way.",
+        "empty_text": "Check back as we add more beauty discoveries."
       }
     },
     "lv_ingredient_links": {
@@ -1222,38 +1262,6 @@
         "heading": "A few good essentials.",
         "description": "Build a considered routine around the products that work for you.",
         "routine_label": "Everyday essentials"
-      }
-    },
-    "lv_new_arrivals": {
-      "type": "lv-product-tabs",
-      "blocks": {
-        "new_arrivals": {
-          "type": "collection",
-          "settings": {
-            "label": "New arrivals",
-            "collection": "lavishta-new-arrivals",
-            "link_label": "View all new arrivals"
-          }
-        }
-      },
-      "block_order": [
-        "new_arrivals"
-      ],
-      "settings": {
-        "eyebrow": "",
-        "heading": "New arrivals",
-        "body": "",
-        "visible_tabs": 1,
-        "stacked_shelves": true,
-        "hide_gift_cards": true,
-        "desktop_cards": 4,
-        "mobile_cards": "2.25",
-        "promo_position": "end",
-        "available_first": true,
-        "product_limit": 8,
-        "empty_heading": "Your next beauty favorite is on the way.",
-        "empty_text": "Check back as we add more beauty discoveries.",
-        "hide_empty_tabs": true
       }
     }
   },
