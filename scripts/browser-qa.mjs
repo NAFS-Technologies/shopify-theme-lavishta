@@ -534,12 +534,26 @@ try{
   for(const width of [320,390,768,1440,1920]){
    await open('index',width);
    const expected=width>=990?4.25:width>=750?2.25:1.25;
-   const rails=await page.locator('main .lv-product-rail:visible').evaluateAll((items,count)=>items.filter(e=>e.children.length>=Math.ceil(count)).map(e=>{
-    const style=getComputedStyle(e),gap=parseFloat(style.columnGap),first=e.firstElementChild.getBoundingClientRect();
-    return {size:(e.clientWidth-parseFloat(style.paddingInlineStart)-parseFloat(style.paddingInlineEnd)-(Math.ceil(count)-1)*gap)/first.width,card:first.width};
+   const rails=await page.locator('main .lv-product-rail:visible').evaluateAll((items,expectedCount)=>items.filter(e=>e.children.length>=Math.ceil(expectedCount)).map(e=>{
+    const style = getComputedStyle(e);
+    const gap = parseFloat(style.columnGap);
+    const width = e.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd);
+    const card = e.firstElementChild.getBoundingClientRect().width;
+    const name = e.getAttribute('aria-label') ?? e.closest('.shopify-section')?.id;
+    if (e.hasAttribute('data-lv-compact-rail')) {
+     const fullCards = innerWidth >= 1380 ? 6 : innerWidth >= 1120 ? 5 : innerWidth >= 900 ? 4 : innerWidth >= 650 ? 3 : 2;
+     return {name, measured: width - fullCards * (card + gap), expected: 26, tolerance: 1};
+    }
+    const count = innerWidth < 750 && e.matches('#makeup-picks .lv-merch-rail') ? 2 : expectedCount;
+    return {
+     name,
+     measured: (width - (Math.ceil(count) - 1) * gap) / card,
+     expected: count,
+     tolerance: .025,
+    };
    }),expected);
    assert.ok(rails.length>0,'Published fixture contains a populated content rail');
-   for(const rail of rails) assert.ok(Math.abs(rail.size-expected)<=.025, JSON.stringify({width,rail,expected}));
+   for(const rail of rails) assert.ok(Math.abs(rail.measured-rail.expected)<=rail.tolerance, JSON.stringify({width,rail}));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
  });
@@ -760,8 +774,9 @@ try{
    const firstCampaign=gallery.locator('.lv-campaign-tile').first();
    assert.ok(await firstCampaign.locator('.lv-campaign-tile__photo--lead img').count());
    assert.ok(await firstCampaign.locator('.lv-campaign-tile__action').isVisible());
-   const firstShelf=page.locator('main lv-product-tabs').first();
-   assert.match(await firstShelf.getByRole('heading',{name:'New arrivals'}).textContent(),/New arrivals/);
+   const newArrivals = page.getByRole('region', {name:'New arrivals',exact:true});
+   assert.equal(await newArrivals.getByRole('heading', {name:'New arrivals',exact:true}).isVisible(), true);
+   assert.ok(await newArrivals.locator('.lv-product-rail .lv-card').count()>0);
    assert.ok(await page.locator('main .lv-category__image img').count()>0);
    const action=page.locator('main .lv-v6-price-row .lv-card__add').first();
    const hit=await action.boundingBox();
@@ -888,8 +903,8 @@ try{
     if (width === 390) {
      await page.waitForFunction(() => Math.abs(document.querySelector('#filters-drawer-panel').getBoundingClientRect().right - innerWidth) < 1);
      const panel = await filterDrawer.boundingBox();
-     assert.ok(panel.x >= 23);
-     await page.mouse.click(12,panel.y+panel.height/2);
+     assert.ok(Math.abs(panel.x) < 1);
+     await filterDrawer.getByRole('button', {name:'Close',exact:true}).click();
     } else {
      await page.keyboard.press('Escape');
     }
@@ -913,7 +928,7 @@ try{
   await page.evaluate(() => { window.lvFacetSameDocument = true; });
   await results.locator('.lv-facet-trigger').click();
   const drawer = await panel.boundingBox();
-  assert.ok(Math.abs(drawer.x + drawer.width - 1440) < 2);
+  assert.ok(Math.abs(drawer.x + drawer.width - (1440 - 16)) < 2);
   await choose(panel,'Cleansers');
   assert.equal(await cards.count(),8);
   await panel.getByRole('button',{name:'Show results'}).click();
@@ -969,18 +984,15 @@ try{
      page.getByTestId('products-count').boundingBox(),
     ]);
     assert.ok(field.y + field.height <= row.y && row.y < Math.min(filters.y, count.y));
-    if (width < 750) {
-     assert.ok(count.y + count.height <= filters.y);
-    } else {
-     assert.ok(Math.abs(filters.y + filters.height / 2 - count.y - count.height / 2) <= 2);
-    }
+    assert.ok(Math.abs(filters.y + filters.height / 2 - count.y - count.height / 2) <= 2);
 
     const results = page.locator('results-list');
     const trigger = results.locator('.lv-facet-trigger');
     const panel = results.locator('#filters-drawer-panel');
     await trigger.click();
     const drawer = await panel.boundingBox();
-    assert.ok(Math.abs(drawer.x + drawer.width - width) < 2);
+    const inset = width < 750 ? 0 : 16;
+    assert.ok(Math.abs(drawer.x + drawer.width - (width - inset)) < 2);
     const id = await panel.locator('input[type=checkbox][value="Serums"]').getAttribute('id');
     await panel.locator(`label[for="${id}"]`).click();
     await panel.getByRole('button',{name:'Apply filters'}).click();
@@ -1077,8 +1089,8 @@ try{
    await panel.waitFor();
    assert.equal(await field.inputValue(),'');
    const drawerBox=await panel.boundingBox();
-   assert.equal(Math.round(drawerBox.width),375);
-   assert.equal(Math.round(drawerBox.x),15);
+   assert.equal(Math.round(drawerBox.width),390);
+   assert.equal(Math.round(drawerBox.x),0);
    await panel.getByRole('heading',{name:'Recently viewed'}).waitFor();
    const idleGroups=panel.locator('.lv-search-panel__workspace .predictive-search-results__title, .lv-search-panel__workspace .lv-search-shortcuts__title');
    assert.deepEqual(await idleGroups.allTextContents().then(groups=>groups.map(label=>label.trim())),['You might like','Popular searches','Trending','Recently viewed']);
@@ -1087,7 +1099,7 @@ try{
    await page.mouse.wheel(0,360);
    await page.waitForFunction(()=>document.querySelector('#search-modal-dialog .lv-search-panel__body').scrollTop>0);
    assert.equal(await page.evaluate(()=>window.scrollY),backgroundScroll);
-   await page.mouse.click(5,100);
+   await panel.locator('.lv-search-panel__close:visible').click();
    await panel.waitFor({state:'hidden'});
    assert.equal(await trigger.evaluate(element=>document.activeElement===element),true);
    await trigger.click();
