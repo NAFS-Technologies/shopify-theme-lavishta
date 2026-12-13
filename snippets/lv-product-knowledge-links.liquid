@@ -1,0 +1,70 @@
+{% doc %}
+  Links published education and ingredient collections using verified product metadata.
+  @param {product} product - Product whose facts determine relevant links.
+{% enddoc %}
+{% liquid
+  assign journal = blogs['beauty-journal']
+  assign guide = blank
+  capture category
+    render 'lv-pdp-category', product: product
+  endcapture
+  case category
+    when 'skincare'
+      assign guide = articles['beauty-journal/how-to-choose-a-skincare-routine']
+      if product.metafields.lavishta.spf.value != blank
+        assign guide = articles['beauty-journal/choosing-sunscreen-spf-format-size']
+      endif
+    when 'makeup'
+      assign guide = articles['beauty-journal/makeup-shade-finish-coverage-guide']
+    when 'hair_body'
+      assign guide = articles['beauty-journal/haircare-product-format-guide']
+    when 'fragrance'
+      assign guide = articles['beauty-journal/fragrance-concentration-size-discovery-sets']
+  endcase
+  assign ingredient_links = ''
+  assign linked_count = 0
+  for ingredient in product.metafields.lavishta.key_ingredients.value
+    assign ingredient_handle = blank
+    case ingredient
+      when 'Niacinamide'
+        assign ingredient_handle = 'niacinamide-skincare'
+      when 'Centella', 'Centella asiatica', 'Cica'
+        assign ingredient_handle = 'centella-skincare'
+      when 'Ceramides'
+        assign ingredient_handle = 'ceramide-skincare'
+      when 'Vitamin C'
+        assign ingredient_handle = 'vitamin-c-skincare'
+      when 'Hyaluronic acid'
+        assign ingredient_handle = 'hyaluronic-acid-skincare'
+      when 'Retinol'
+        assign ingredient_handle = 'retinol-skincare'
+    endcase
+    if ingredient_handle == blank
+      continue
+    endif
+    assign ingredient_collection = collections[ingredient_handle]
+    if ingredient_collection.url == blank or ingredient_collection.all_products_count == 0
+      continue
+    endif
+    unless ingredient_links contains ingredient_collection.url
+      capture item
+        echo '<a href="'
+        echo ingredient_collection.url | escape
+        echo '">'
+        echo ingredient_collection.title | escape
+        echo '</a>'
+      endcapture
+      assign ingredient_links = ingredient_links | append: item
+      assign linked_count = linked_count | plus: 1
+    endunless
+    if linked_count >= 2
+      break
+    endif
+  endfor
+%}
+{% if guide.url != blank or ingredient_links != blank %}
+  <nav class="lv-page-journal-tags" aria-label="{% if request.locale.iso_code == 'bn' %}পণ্য সম্পর্কে জানুন{% else %}Product learning resources{% endif %}">
+    {% if guide.url != blank and journal.url != blank %}<a href="{{ guide.url | escape }}">{{ guide.title | escape }}</a>{% endif %}
+    {{ ingredient_links }}
+  </nav>
+{% endif %}
