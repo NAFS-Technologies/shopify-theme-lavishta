@@ -22,3 +22,24 @@ test('uses concise branding for short titles only', async () => {
 test('escapes titles and retains pagination', async () => {
   assert.equal(await renderTitle('Makeup & Skin Care', { current_page: 2 }), 'Makeup &amp; Skin Care &ndash; Page 2 | Lavishta');
 });
+
+test('describes single-tag catalog pages that have no description', async () => {
+  const context = {
+    request: { page_type: 'collection' },
+    collection: { handle: 'all' },
+    current_tags: ['Mini & Travel Size'],
+    current_page: 1,
+    shop: { name: 'Lavishta' },
+  };
+  const render = overrides => liquid.parseAndRender(snippet.replace(/{% doc %}[\s\S]*?{% enddoc %}/, ''), { ...context, ...overrides });
+  const metaDescription = /name="description"\s+content="([^"]*)"/;
+  const prepared = await render();
+  const expected = 'Explore the Mini &amp; Travel Size selection at Lavishta. Compare products and prices in Bangladesh.';
+
+  assert.equal(prepared.match(metaDescription)?.[1], expected);
+  assert.equal(prepared.match(/property="og:description"\s+content="([^"]*)"/)?.[1], expected);
+  assert.equal((await render({ page_description: 'Existing description' })).match(metaDescription)?.[1], 'Existing description');
+  assert.doesNotMatch(await render({ current_tags: [] }), metaDescription);
+  assert.doesNotMatch(await render({ collection: { handle: 'skincare' } }), metaDescription);
+  assert.doesNotMatch(await render({ request: { page_type: 'blog' } }), metaDescription);
+});
