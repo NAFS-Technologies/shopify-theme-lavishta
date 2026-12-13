@@ -29,7 +29,7 @@
           "disabled": true,
           "settings": {
             "text": "Free standard delivery on eligible orders of ৳3,000 or more in Bangladesh.",
-            "link": "/policies/shipping-policy",
+            "link": "/pages/delivery",
             "campaign_product": "",
             "starts_at": "",
             "ends_at": ""
