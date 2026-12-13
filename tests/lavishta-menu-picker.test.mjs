@@ -74,3 +74,9 @@ test('mobile flat Fragrance retains its linked All heading', async t => {
   assert.equal(link?.getAttribute('href'), '/collections/lavishta-fragrance');
   assert.equal(link.textContent.trim().replace(/\s*→$/, ''), 'All Fragrance');
 });
+
+test('translated menu titles escape an ampersand only once', async t => {
+  const html = await liquid.parseAndRender(clean(await read('snippets/lv-menu-all-title.liquid')), {link: department('hair-and-body', 'Hair &amp; Body')});
+  const dom = new JSDOM(html); t.after(() => dom.window.close());
+  assert.equal(dom.window.document.body.textContent, 'All Hair & Body');
+});

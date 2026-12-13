@@ -3,7 +3,7 @@
   @param {object} link - Shopify navigation link
 {% enddoc %}
 {%- if link.object.handle == 'skincare' -%}
-  {{- 'lavishta.navigation.all_skin_care' | t | escape -}}
+  {{- 'lavishta.navigation.all_skin_care' | t | escape_once -}}
 {%- else -%}
-  {{- 'lavishta.navigation.all_items' | t: title: link.title | escape -}}
+  {{- 'lavishta.navigation.all_items' | t: title: link.title | escape_once -}}
 {%- endif -%}
