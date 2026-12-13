@@ -525,7 +525,12 @@
   }
 
   #cart-drawer .lv-page-bag-drawer .cart__checkout-button:focus-visible {
-    outline-color: var(--lv-store-primary-text, #fff);
+    outline-color: var(--lv-cart-pressed);
+    outline-offset: 3px;
+  }
+
+  #cart-drawer .lv-page-bag-drawer .cart-discount__button:focus-visible {
+    outline-offset: -5px;
   }
 
   #cart-drawer .lv-purevea-collection-rail--drawer :is(slideshow-component, slideshow-container, slideshow-slides, slideshow-slide) {

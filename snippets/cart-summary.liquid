@@ -162,7 +162,8 @@
                   >
                   <button
                     type="submit"
-                    class="button cart-discount__button"
+                    class="button cart-discount__button lv-cart-button"
+                    style="{% render 'lv-cart-button-style', action: 'apply' %}"
                   >
                     {{ 'actions.apply' | t }}
                   </button>
@@ -307,7 +308,8 @@
   <button
     type="submit"
     id="checkout"
-    class="cart__checkout-button button"
+    class="cart__checkout-button button lv-cart-button"
+    style="{% render 'lv-cart-button-style', action: 'checkout' %}"
     name="checkout"
     {% if merchandise_count == 0 %}
       disabled
@@ -573,23 +575,55 @@
     margin: 0;
   }
 
-  .cart-discount__button {
+  .button.lv-cart-button {
+    --lv-store-primary: var(--lv-cart-bg);
+    --lv-store-primary-hover: var(--lv-store-primary);
+    --lv-store-primary-text: var(--lv-cart-text);
+    --lv-store-primary-hover-text: var(--lv-cart-text);
+  }
+
+  .cart-discount__form .button.cart-discount__button {
     padding-inline: 14px;
-    border: 1px solid var(--lv-store-control-line);
-    border-radius: 8px;
-    background: var(--lv-store-paper);
-    color: var(--lv-store-ink);
-    font-weight: 650;
+    border: 0;
+    background: var(--lv-store-primary);
+    color: var(--lv-store-primary-text);
+    font-weight: 700;
   }
 
-  .cart-discount__button:is(:hover, :focus-visible) {
-    border-color: currentColor;
-    background: var(--lv-store-white);
+  @media (hover: hover) {
+    .button.lv-cart-button:hover {
+      --lv-store-primary: var(--lv-cart-hover);
+    }
   }
 
-  .cart-discount__button[aria-disabled='true'] {
-    opacity: .65;
+  .button.lv-cart-button:active {
+    --lv-store-primary: var(--lv-cart-pressed);
+  }
+
+  .button.lv-cart-button:is(:disabled, [aria-disabled='true']) {
+    --lv-store-primary: var(--lv-cart-disabled);
+    opacity: 1;
+    cursor: not-allowed;
+  }
+
+  .button.cart-discount__button[aria-disabled='true'] {
     cursor: wait;
+  }
+
+  .cart__ctas .cart__checkout-button:focus-visible {
+    outline: 2px solid var(--lv-cart-pressed);
+    outline-offset: 3px;
+  }
+
+  .cart-discount__form .cart-discount__button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -5px;
+  }
+
+  .lv-cart-button .button-text::selection,
+  .lv-cart-button::selection {
+    background: var(--lv-cart-text);
+    color: var(--lv-cart-pressed);
   }
 
   .cart-discount__pill-code {

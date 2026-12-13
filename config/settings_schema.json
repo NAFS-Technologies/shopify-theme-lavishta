@@ -1956,6 +1956,115 @@
     ]
   },
   {
+    "name": "Cart buttons",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Applies to the cart page and cart drawer. Manage the payment page separately in the checkout editor."
+      },
+      {
+        "type": "header",
+        "content": "Check out"
+      },
+      {
+        "type": "color",
+        "id": "lv_checkout_bg",
+        "label": "Background",
+        "default": "#E0005A"
+      },
+      {
+        "type": "color",
+        "id": "lv_checkout_text",
+        "label": "Text and icons",
+        "default": "#FFFFFF"
+      },
+      {
+        "type": "color",
+        "id": "lv_checkout_hover",
+        "label": "Hover background",
+        "default": "#C5004F"
+      },
+      {
+        "type": "color",
+        "id": "lv_checkout_pressed",
+        "label": "Pressed background",
+        "default": "#A60042"
+      },
+      {
+        "type": "color",
+        "id": "lv_checkout_disabled",
+        "label": "Disabled background",
+        "default": "#765963"
+      },
+      {
+        "type": "range",
+        "id": "lv_checkout_radius",
+        "label": "Corner radius",
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "unit": "px",
+        "default": 56
+      },
+      {
+        "type": "header",
+        "content": "Apply discount"
+      },
+      {
+        "type": "checkbox",
+        "id": "lv_apply_match",
+        "label": "Use Check out colors",
+        "default": true,
+        "info": "Turn off to choose separate colors for Apply."
+      },
+      {
+        "type": "color",
+        "id": "lv_apply_bg",
+        "label": "Background",
+        "default": "#E0005A",
+        "visible_if": "{{ settings.lv_apply_match == false }}"
+      },
+      {
+        "type": "color",
+        "id": "lv_apply_text",
+        "label": "Text and icons",
+        "default": "#FFFFFF",
+        "visible_if": "{{ settings.lv_apply_match == false }}"
+      },
+      {
+        "type": "color",
+        "id": "lv_apply_hover",
+        "label": "Hover background",
+        "default": "#C5004F",
+        "visible_if": "{{ settings.lv_apply_match == false }}"
+      },
+      {
+        "type": "color",
+        "id": "lv_apply_pressed",
+        "label": "Pressed background",
+        "default": "#A60042",
+        "visible_if": "{{ settings.lv_apply_match == false }}"
+      },
+      {
+        "type": "color",
+        "id": "lv_apply_disabled",
+        "label": "Disabled background",
+        "default": "#765963",
+        "visible_if": "{{ settings.lv_apply_match == false }}"
+      },
+      {
+        "type": "range",
+        "id": "lv_apply_radius",
+        "label": "Corner radius",
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "unit": "px",
+        "default": 8
+      }
+    ]
+  },
+  {
     "name": "t:names.drawers",
     "settings": [
       {

@@ -1,0 +1,23 @@
+{%- doc -%}
+  Color and shape settings shared by the cart page and drawer.
+  @param {string} action - 'checkout' or 'apply'
+{%- enddoc -%}
+
+{%- if action == 'apply' and settings.lv_apply_match == false -%}
+  --lv-cart-bg: {{ settings.lv_apply_bg | default: '#E0005A' }};
+  --lv-cart-text: {{ settings.lv_apply_text | default: '#FFFFFF' }};
+  --lv-cart-hover: {{ settings.lv_apply_hover | default: '#C5004F' }};
+  --lv-cart-pressed: {{ settings.lv_apply_pressed | default: '#A60042' }};
+  --lv-cart-disabled: {{ settings.lv_apply_disabled | default: '#765963' }};
+{%- else -%}
+  --lv-cart-bg: {{ settings.lv_checkout_bg | default: '#E0005A' }};
+  --lv-cart-text: {{ settings.lv_checkout_text | default: '#FFFFFF' }};
+  --lv-cart-hover: {{ settings.lv_checkout_hover | default: '#C5004F' }};
+  --lv-cart-pressed: {{ settings.lv_checkout_pressed | default: '#A60042' }};
+  --lv-cart-disabled: {{ settings.lv_checkout_disabled | default: '#765963' }};
+{%- endif -%}
+{%- if action == 'apply' -%}
+  border-radius: {{ settings.lv_apply_radius | default: 8 }}px;
+{%- else -%}
+  border-radius: {{ settings.lv_checkout_radius | default: 56 }}px;
+{%- endif -%}
