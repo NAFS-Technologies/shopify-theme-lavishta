@@ -16,6 +16,9 @@
         <noscript><meta http-equiv="refresh" content="0;url={{ routes.all_products_collection_url | escape }}"></noscript>
       {%- endif -%}
     {%- endunless -%}
+    {%- if request.page_type == 'product' and request.design_mode == false -%}
+      {%- render 'lavishta-legacy-variant-link' -%}
+    {%- endif -%}
     {%- if settings.favicon != blank -%}
       <link
         rel="icon"
