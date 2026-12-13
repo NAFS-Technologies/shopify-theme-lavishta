@@ -1625,13 +1625,24 @@ try{
   assert.equal(await railHeight(),before);
  });
  await interaction('comparison mode discloses card actions without losing wishlist',async()=>{
-  await open('index',1440); const card = page.locator('.lv-card:visible').first();
-  assert.equal(await card.locator('.lv-card-compare').isVisible(),false);
-  assert.equal(await card.locator('[data-lv-save]').isVisible(),true);
-  await page.evaluate(()=>{const b=document.createElement('button');b.dataset.lvCompareMode='';b.textContent='Compare';b.setAttribute('aria-pressed','false');document.querySelector('main lv-product-tabs').before(b)});
-  const mode=page.locator('[data-lv-compare-mode]').first(); await mode.click();
-  assert.equal(await mode.getAttribute('aria-pressed'),'true'); assert.equal(await card.locator('.lv-card-compare').isVisible(),true);
-  await mode.click(); assert.equal(await card.locator('.lv-card-compare').isVisible(),false);
+  await open('collection-facets', 1440);
+  const card = page.locator('#ResultsList .lv-card:visible').first();
+  const mode = page.locator('[data-lv-compare-mode]');
+  const compare = card.locator('.lv-card-compare');
+  const wishlist = card.locator('[data-lv-save]');
+  assert.equal(await mode.getAttribute('aria-pressed'), 'false');
+  assert.equal(await compare.isVisible(), false);
+  assert.equal(await wishlist.isVisible(), true);
+
+  await mode.click();
+  assert.equal(await mode.getAttribute('aria-pressed'), 'true');
+  assert.equal(await compare.isVisible(), true);
+  assert.equal(await wishlist.isVisible(), true);
+
+  await mode.click();
+  assert.equal(await mode.getAttribute('aria-pressed'), 'false');
+  assert.equal(await compare.isVisible(), false);
+  assert.equal(await wishlist.isVisible(), true);
  });
  await interaction('guided routine supports back, next and full overview',async()=>{
   await open('routine-flow',390); const flow=page.locator('lv-routine-flow');
