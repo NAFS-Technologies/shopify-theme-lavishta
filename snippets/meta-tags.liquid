@@ -104,10 +104,14 @@
 >
 
 <title>
-  {{ page_title }}
+  {{ page_title | escape }}
   {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
   {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-  {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+  {%- assign normalized_title = page_title | downcase -%}
+  {%- assign title_length = page_title | size -%}
+  {%- unless normalized_title contains 'lavishta' -%}
+    {%- if title_length <= 59 %} | Lavishta{% endif -%}
+  {%- endunless -%}
 </title>
 
 <link
