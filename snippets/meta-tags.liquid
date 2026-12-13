@@ -119,6 +119,10 @@
   href="{{ canonical_url }}"
 >
 
+{% if request.host == 'shop.lavishta.com' %}
+  <meta name="robots" content="noindex">
+{% endif %}
+
 {% if page_description %}
   <meta
     name="description"

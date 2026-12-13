@@ -22,3 +22,19 @@ test('uses concise branding for short titles only', async () => {
 test('escapes titles and retains pagination', async () => {
   assert.equal(await renderTitle('Makeup & Skin Care', { current_page: 2 }), 'Makeup &amp; Skin Care &ndash; Page 2 | Lavishta');
 });
+
+test('adds noindex only on the staging hostname and preserves the canonical link', async () => {
+  const metaTags = snippet.replace(/^{% doc %}[\s\S]*?{% enddoc %}/, '');
+  for (const host of ['shop.lavishta.com', 'lavishta.com', 'www.lavishta.com']) {
+    const canonical = `https://${host}/pages/delivery`;
+    const rendered = await liquid.parseAndRender(metaTags, {
+      request: { host, page_type: 'page' },
+      current_page: 1,
+      page_title: 'Delivery',
+      canonical_url: canonical,
+      shop: { name: 'Lavishta' },
+    });
+    assert.equal(rendered.includes('<meta name="robots" content="noindex">'), host === 'shop.lavishta.com');
+    assert.ok(rendered.includes(`href="${canonical}"`));
+  }
+});
