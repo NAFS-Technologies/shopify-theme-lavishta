@@ -570,7 +570,7 @@
             "label": "COSRX",
             "logo": "shopify://shop_images/lavishta-brand-logo-cosrx.png",
             "collection": "",
-            "link": "/collections/vendors?q=Cosrx",
+            "link": "/collections/brand-cosrx",
             "caption": "",
             "style": "sans"
           }
@@ -581,7 +581,7 @@
             "label": "Beauty of Joseon",
             "logo": "shopify://shop_images/lavishta-brand-logo-beauty-of-joseon.png",
             "collection": "",
-            "link": "/collections/vendors?q=Beauty+of+Joseon",
+            "link": "/collections/brand-beauty-of-joseon",
             "caption": "",
             "style": "serif"
           }
@@ -592,7 +592,7 @@
             "label": "ANUA",
             "logo": "shopify://shop_images/lavishta-brand-logo-anua.png",
             "collection": "",
-            "link": "/collections/vendors?q=Anua",
+            "link": "/collections/brand-anua",
             "caption": "",
             "style": "light"
           }
@@ -603,7 +603,7 @@
             "label": "SKIN1004",
             "logo": "shopify://shop_images/lavishta-brand-logo-skin1004.png",
             "collection": "",
-            "link": "/collections/vendors?q=SKIN1004",
+            "link": "/collections/brand-skin1004",
             "caption": "",
             "style": "sans"
           }
@@ -614,7 +614,7 @@
             "label": "AXIS-Y",
             "logo": "shopify://shop_images/lavishta-brand-logo-axis-y.png",
             "collection": "",
-            "link": "/collections/vendors?q=AXIS-Y",
+            "link": "/collections/brand-axis-y",
             "caption": "",
             "style": "sans"
           }
