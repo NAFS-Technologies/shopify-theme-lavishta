@@ -22,14 +22,13 @@
   assign og_title = page_title | default: shop.name
   assign og_url = canonical_url | default: request.origin
   assign og_type = 'website'
-  assign seo_description = page_description
 
-  if seo_description == blank and request.page_type == 'collection' and collection.handle == 'all' and current_tags.size == 1
+  if page_description == blank and request.page_type == 'collection' and collection.handle == 'all' and current_tags.size == 1
     assign tag_name = current_tags | first
-    assign seo_description = 'Explore the ' | append: tag_name | append: ' selection at Lavishta. Compare products and prices in Bangladesh.'
+    assign page_description = 'Explore the ' | append: tag_name | append: ' selection at Lavishta. Compare products and prices in Bangladesh.'
   endif
 
-  assign og_description = seo_description | default: shop.description | default: shop.name
+  assign og_description = page_description | default: shop.description | default: shop.name
 
   if request.page_type == 'product'
     assign og_type = 'product'
@@ -126,9 +125,9 @@
   href="{{ canonical_url }}"
 >
 
-{% if seo_description != blank %}
+{% if page_description %}
   <meta
     name="description"
-    content="{{ seo_description | escape }}"
+    content="{{ page_description | escape }}"
   >
 {% endif %}
