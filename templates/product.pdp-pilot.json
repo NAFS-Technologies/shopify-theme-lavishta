@@ -88,6 +88,28 @@
             "padding-inline-end": 0
           },
           "blocks": {
+            "price_tVjtKg": {
+              "type": "price",
+              "settings": {
+                "show_sale_price_first": false,
+                "show_installments": false,
+                "show_tax_info": true,
+                "type_preset": "h4",
+                "width": "100%",
+                "alignment": "left",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "text_color": "",
+                "padding-block-start": 4,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
             "variant_picker_R3rGDr": {
               "type": "variant-picker",
               "settings": {
@@ -108,6 +130,11 @@
                 "padding-inline-start": 0,
                 "padding-inline-end": 0
               },
+              "blocks": {}
+            },
+            "lv_category_facts": {
+              "type": "lv-pdp-facts",
+              "settings": {},
               "blocks": {}
             },
             "lv_product_inventory": {
@@ -185,6 +212,11 @@
               },
               "block_order": []
             },
+            "lv_pdp_policies": {
+              "type": "lv-pdp-policies",
+              "settings": {},
+              "blocks": {}
+            },
             "lv_beauty_facts": {
               "type": "lv-beauty-summary",
               "settings": {
@@ -195,36 +227,6 @@
                 "show_saved_actions": true
               },
               "blocks": {}
-            },
-            "lv_pdp_policies": {
-              "type": "lv-pdp-policies",
-              "settings": {}
-            },
-            "price_tVjtKg": {
-              "type": "price",
-              "settings": {
-                "show_sale_price_first": false,
-                "show_installments": false,
-                "show_tax_info": true,
-                "type_preset": "h4",
-                "width": "100%",
-                "alignment": "left",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "text_color": "",
-                "padding-block-start": 4,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "lv_category_facts": {
-              "type": "lv-pdp-facts",
-              "settings": {}
             }
           },
           "block_order": [
@@ -253,46 +255,94 @@
         "padding-block-end": 56
       }
     },
+    "1797120466e1fe0af7": {
+      "type": "_blocks",
+      "blocks": {
+        "reeltap_for_lavishta_watch_shop_TREq3J": {
+          "type": "shopify://apps/reeltap-for-lavishta/blocks/watch-shop/01a25dd5-19aa-7306-98de-f5f0091ca107",
+          "settings": {
+            "heading": "Watch & Shop",
+            "preset_handle": "lavishta-product-reels-3bcb80f3",
+            "playlist": "",
+            "playlist_handle": "",
+            "watch_buy": false,
+            "in_stock_only": false,
+            "current_product_only": true,
+            "layout": "carousel",
+            "mobile_cards": "2.25",
+            "desktop_cards": "5.25",
+            "shop_look": true,
+            "floating_bottom": 80,
+            "radius": 12,
+            "limit": 12
+          }
+        }
+      },
+      "block_order": [
+        "reeltap_for_lavishta_watch_shop_TREq3J"
+      ],
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 12,
+        "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "background_media": "none",
+        "background_color": "",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
     "beauty_details": {
       "type": "lv-beauty-details",
-      "settings": {
-        "heading": "Product details",
-        "show_product_information": true,
-        "show_description": true,
-        "show_pairings": false,
-        "ingredient_note": "Refer to the ingredient list on your product packaging for the most current information."
-      },
       "blocks": {
         "serum_use": {
           "type": "detail",
           "settings": {
-            "pilot_product": "ordinary-niacinamide-10-zinc-1-30ml",
             "heading": "How to use",
-            "content": "<p>Apply a few drops to the face in the morning and evening. Patch test before use and follow the directions on your packaging.</p>"
+            "content": "<p>Apply a few drops to the face in the morning and evening. Patch test before use and follow the directions on your packaging.</p>",
+            "pilot_product": "ordinary-niacinamide-10-zinc-1-30ml"
           }
         },
         "serum_ingredients": {
           "type": "detail",
           "settings": {
-            "pilot_product": "ordinary-niacinamide-10-zinc-1-30ml",
             "heading": "Ingredients",
-            "content": "<p>Key ingredients: niacinamide and zinc PCA. Check the packaging for your batch’s ingredient list, or see the <a href=\"https://theordinary.com/en-ad/niacinamide-10-zinc-1-serum-100436.html\">brand’s formula and directions</a>.</p>"
+            "content": "<p>Key ingredients: niacinamide and zinc PCA. Check the packaging for your batch’s ingredient list, or see the <a href=\"https://theordinary.com/en-ad/niacinamide-10-zinc-1-serum-100436.html\">brand’s formula and directions</a>.</p>",
+            "pilot_product": "ordinary-niacinamide-10-zinc-1-30ml"
           }
         },
         "fragrance_notes": {
           "type": "detail",
           "settings": {
-            "pilot_product": "kitsch-warm-sugar-hair-body-perfume-mist-50ml",
             "heading": "Scent notes",
-            "content": "<p>A sweet gourmand with vanilla, spun sugar and pink grapefruit.</p>"
+            "content": "<p>A sweet gourmand with vanilla, spun sugar and pink grapefruit.</p>",
+            "pilot_product": "kitsch-warm-sugar-hair-body-perfume-mist-50ml"
           }
         },
         "fragrance_use": {
           "type": "detail",
           "settings": {
-            "pilot_product": "kitsch-warm-sugar-hair-body-perfume-mist-50ml",
             "heading": "How to use",
-            "content": "<p>Lightly mist over hair or body. See the <a href=\"https://www.mykitsch.com/collections/best-sellers/products/warm-sugar-hair-perfume\">brand’s directions and ingredients</a>.</p>"
+            "content": "<p>Lightly mist over hair or body. See the <a href=\"https://www.mykitsch.com/collections/best-sellers/products/warm-sugar-hair-perfume\">brand’s directions and ingredients</a>.</p>",
+            "pilot_product": "kitsch-warm-sugar-hair-body-perfume-mist-50ml"
           }
         }
       },
@@ -301,7 +351,15 @@
         "serum_ingredients",
         "fragrance_notes",
         "fragrance_use"
-      ]
+      ],
+      "settings": {
+        "heading": "Product details",
+        "show_product_information": true,
+        "split_description": false,
+        "show_description": true,
+        "show_pairings": false,
+        "ingredient_note": "Refer to the ingredient list on your product packaging for the most current information."
+      }
     },
     "lv_product_apps": {
       "type": "lv-app-integrations",
@@ -321,14 +379,19 @@
       ],
       "settings": {
         "pilot_reviews": true,
+        "heading": "",
         "scope": "always"
       }
     },
     "lv_pilot_pairings": {
       "type": "lv-beauty-details",
       "settings": {
+        "heading": "The details",
         "show_product_information": false,
-        "show_pairings": true
+        "split_description": false,
+        "show_description": true,
+        "show_pairings": true,
+        "ingredient_note": "Refer to the ingredient list on your product packaging for the most current information."
       }
     },
     "product_recommendations_qggXJq": {
@@ -478,6 +541,7 @@
   },
   "order": [
     "main",
+    "1797120466e1fe0af7",
     "beauty_details",
     "lv_product_apps",
     "lv_pilot_pairings",
