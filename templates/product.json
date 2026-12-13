@@ -273,6 +273,8 @@
           "type": "shopify://apps/reeltap-for-lavishta/blocks/watch-shop/01a25dd5-19aa-7306-98de-f5f0091ca107",
           "settings": {
             "heading": "Watch & Shop",
+            "browse_videos_url": "",
+            "continuous_discovery": true,
             "preset_handle": "lavishta-product-reels-3bcb80f3",
             "playlist": "",
             "playlist_handle": "",
@@ -292,6 +294,7 @@
       "block_order": [
         "reeltap_for_lavishta_watch_shop_iGx7BR"
       ],
+      "disabled": true,
       "settings": {
         "content_direction": "column",
         "vertical_on_mobile": true,
@@ -379,6 +382,8 @@
           "type": "shopify://apps/reeltap-for-lavishta/blocks/watch-shop/01a25dd5-19aa-7306-98de-f5f0091ca107",
           "settings": {
             "heading": "See it in action",
+            "browse_videos_url": "",
+            "continuous_discovery": true,
             "preset_handle": "",
             "playlist": "",
             "playlist_handle": "",
