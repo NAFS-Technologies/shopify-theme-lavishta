@@ -37,14 +37,14 @@
         },
         "campaigns": {
           "type": "message",
+          "disabled": true,
           "settings": {
             "text": "Explore Lavishta’s skincare, makeup, hair and body edits.",
             "link": "/pages/campaigns",
             "campaign_product": "",
             "starts_at": "",
             "ends_at": ""
-          },
-          "disabled": true
+          }
         }
       },
       "block_order": [
@@ -130,7 +130,7 @@
         "background_color_bottom": "",
         "text_color_bottom": "",
         "bubble_style": "custom",
-        "bubble_background_color": "#000000",
+        "bubble_background_color": "#E0005A",
         "bubble_text_color": "#ffffff",
         "enable_transparent_header_home": false,
         "home_inverse_logo": false,

@@ -288,16 +288,18 @@
   },
   "platform_customizations": {
     "custom_css": [
-      "#header-component[data-lv-navigation] .header-logo__image {width: 116px !important; height: auto !important; max-width: 100%;}",
-      "@media (max-width: 989px) {#header-component[data-lv-navigation] .header-logo__image {width: clamp(96px, 28vw, 108px) !important; }}",
-      ".cart-bubble__background {background-color: var(--lv-cart, #e0005a) !important;}",
-      ".cart-bubble .cart-bubble__text {color: #fff !important; font-size: 11px; font-weight: 700;}",
-      ".cart__checkout-button {background-color: var(--lv-cart, #e0005a) !important; border-color: transparent !important; color: #fff !important;}",
-      "@media (hover: hover) {:is(.header-actions__action:has(.cart-bubble),.cart__checkout-button):hover {--lv-cart: #c5004f; }}",
-      ":is(.header-actions__action:has(.cart-bubble),.cart__checkout-button):is(:active,[aria-expanded=true],[aria-current=page]),body:has(.cart-page) .action__cart {--lv-cart: #a60042;}",
-      ":is(.header-actions__action:has(.cart-bubble),.cart__checkout-button):focus-visible {outline: 2px solid #a60042 !important; outline-offset: 3px !important;}",
-      ".cart__checkout-button:is(:disabled,[aria-disabled=true]) {--lv-cart: #765963 !important; opacity: 1 !important; cursor: not-allowed;}",
-      ":is(.cart-bubble__text-count,.cart__checkout-button,.cart__checkout-button *)::selection {background: #fff; color: #a60042;}"
+      "#header-component[data-lv-navigation] .header-logo__image{width:116px!important;height:auto!important;max-width:100%}",
+      "@media (max-width:989px){#header-component[data-lv-navigation] .header-logo__image{width:clamp(96px, 28vw, 108px)!important}}",
+      ".cart-title .cart-bubble .cart-bubble__background{background:#e0005a}",
+      ".cart-title .cart-bubble__text{color:#fff}",
+      ".cart-bubble .cart-bubble__text{font-size:11px;font-weight:700}",
+      ":is(.cart__checkout-button,.cart-discount__button){--lv-store-primary:#e0005a;--lv-store-primary-hover:var(--lv-store-primary)}",
+      "form .button.cart-discount__button{background:var(--lv-store-primary);border-color:transparent;color:var(--lv-store-primary-text);font-weight:700}",
+      "@media (hover:hover){:is(.cart__checkout-button,.cart-discount__button,button:has(>cart-icon)):hover{--lv-store-primary:#c5004f;--cart-bubble-background:#c5004f}}",
+      ":is(.cart__checkout-button,.cart-discount__button,button:has(>cart-icon)):is(:active,[aria-expanded=true]),body:has(.cart-page) .action__cart{--lv-store-primary:#a60042;--cart-bubble-background:#a60042}",
+      ":is(.cart__checkout-button,.cart-discount__button,button:has(>cart-icon),.action__cart):focus-visible{outline:2px solid #a60042;outline-offset:3px}",
+      ":is(.cart__checkout-button,.cart-discount__button):is(:disabled,[aria-disabled=true]){--lv-store-primary:#765963;opacity:1;cursor:wait}",
+      ":is(.cart-bubble__text-count,.cart__checkout-button *,.cart-discount__button)::selection{background:#fff;color:#a60042}"
     ]
   }
 }
