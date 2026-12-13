@@ -15,7 +15,8 @@
         "authenticity": {
           "type": "brand_hero",
           "settings": {
-            "alt": "“Is it original?” Always. Shop all products.",
+            "alt": "“Is it original?” Always.",
+            "cta": "Shop all products",
             "link": "/collections/all"
           }
         },

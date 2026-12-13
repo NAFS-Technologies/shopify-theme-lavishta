@@ -19,7 +19,8 @@ test('retail homepage places campaigns and catalog discovery ahead of optional s
  const [hero,...campaigns]=gallery.block_order;
  assert.equal(gallery.blocks[hero].type,'brand_hero');
  assert.equal(gallery.blocks[hero].settings.link,'/collections/all');
- assert.match(gallery.blocks[hero].settings.alt,/Is it original.*Always.*Shop all products/);
+ assert.equal(gallery.blocks[hero].settings.alt,'“Is it original?” Always.');
+ assert.equal(gallery.blocks[hero].settings.cta,'Shop all products');
  const message=await read('assets/lv-authenticity-message.svg');
  assert.deepEqual([...message.matchAll(/aria-label="([^"]+)"/g)].map(match=>match[1]),['“Is it original?”','Always.']);
  assert.doesNotMatch(message,/mark-|200\+/);

@@ -760,6 +760,10 @@ try{
    assert.equal(await page.getByRole('heading',{level:1}).count(),1);
    const hero=tiles.first().getByRole('link',{name:/Is it original/});
    assert.ok(await hero.isVisible());
+   const heroAction=hero.getByText('Shop all products',{exact:true});
+   assert.ok(await heroAction.isVisible());
+   const artwork=await hero.locator('img').boundingBox();
+   assert.ok(artwork.y+artwork.height<=(await heroAction.boundingBox()).y);
    assert.equal(await hero.getAttribute('href'),'/preview/collection.html');
    assert.equal(await hero.locator('img').evaluate(img=>getComputedStyle(img).objectFit),'contain');
    assert.equal(await hero.locator('img').getAttribute('loading'),'eager');
