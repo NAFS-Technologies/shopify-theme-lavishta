@@ -295,9 +295,9 @@
       ".cart-bubble .cart-bubble__text{font-size:11px;font-weight:700}",
       ":is(.cart__checkout-button,.cart-discount__button){--lv-store-primary:#e0005a;--lv-store-primary-hover:var(--lv-store-primary)}",
       "form .button.cart-discount__button{background:var(--lv-store-primary);border-color:transparent;color:var(--lv-store-primary-text);font-weight:700}",
-      "@media (hover:hover){:is(.cart__checkout-button,.cart-discount__button,button:has(>cart-icon)):hover{--lv-store-primary:#c5004f;--cart-bubble-background:#c5004f}}",
-      ":is(.cart__checkout-button,.cart-discount__button,button:has(>cart-icon)):is(:active,[aria-expanded=true]),body:has(.cart-page) .action__cart{--lv-store-primary:#a60042;--cart-bubble-background:#a60042}",
-      ":is(.cart__checkout-button,.cart-discount__button,button:has(>cart-icon),.action__cart):focus-visible{outline:2px solid #a60042;outline-offset:3px}",
+      "@media (hover:hover){:is(.cart__checkout-button,.cart-discount__button,button:has(cart-icon)):hover{--lv-store-primary:#c5004f;--cart-bubble-background:#c5004f}}",
+      ":is(.cart__checkout-button,.cart-discount__button,button:has(cart-icon)):is(:active,[aria-expanded=true]),body:has(.cart-page) .action__cart{--lv-store-primary:#a60042;--cart-bubble-background:#a60042}",
+      ":is(.cart__checkout-button,.cart-discount__button,button:has(cart-icon),.action__cart):focus-visible{outline:2px solid #a60042!important;outline-offset:3px!important}",
       ":is(.cart__checkout-button,.cart-discount__button):is(:disabled,[aria-disabled=true]){--lv-store-primary:#765963;opacity:1;cursor:wait}",
       ":is(.cart-bubble__text-count,.cart__checkout-button *,.cart-discount__button)::selection{background:#fff;color:#a60042}"
     ]
