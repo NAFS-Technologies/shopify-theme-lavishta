@@ -458,6 +458,7 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
     font: 600 var(--lv-type-h5) / 1.2 var(--lv-store-display, sans-serif);
     text-transform: none;
     letter-spacing: -.04em;
+    text-decoration: underline;
   }
 
   body.lv-purevea #header-component[data-lv-navigation] .lv-mega-features {

@@ -181,6 +181,16 @@
       {% endif %}
     </div>
 
+    <div class="lv-footer-payment-banner">
+      <img
+        src="{{ 'lv-sslcommerz-payments.png' | asset_url }}"
+        alt="{{ 'lavishta.footer.payments' | t | escape }} — SSLCOMMERZ"
+        width="5235"
+        height="586"
+        loading="lazy"
+      >
+    </div>
+
     <div class="lv-footer-bottom">
       <p>&copy; {{ 'now' | date: '%Y' }} {{ footer_brand_name | escape }}.</p>
       <div class="lv-footer-policies">
@@ -197,6 +207,16 @@
   </div>
 </div>
 {% stylesheet %}
+  .lv-footer-payment-banner {
+    padding-block: 16px;
+  }
+
+  .lv-footer-payment-banner img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
   .lv-purevea-footer__main.lv-purevea-footer__main--links-only {
     grid-template-columns: minmax(0, 1fr);
   }
