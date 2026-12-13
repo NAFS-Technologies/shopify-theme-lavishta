@@ -16,7 +16,12 @@ test('retail homepage places campaigns and catalog discovery ahead of optional s
  assert.ok(active.indexOf('discover') < active.indexOf('brands'));
  const gallery=t.sections.lv_campaign_gallery;
  assert.equal(gallery.type,'lv-home-campaign-gallery');
- assert.ok(gallery.block_order.every(id=>gallery.blocks[id].settings.lead && gallery.blocks[id].settings.link));
+ const [hero,...campaigns]=gallery.block_order;
+ assert.equal(gallery.blocks[hero].type,'brand_hero');
+ assert.equal(gallery.blocks[hero].settings.link,'shopify://pages/brands');
+ assert.ok(gallery.blocks[hero].settings.alt);
+ assert.deepEqual(campaigns,['kbeauty','makeup','offers','sets']);
+ assert.ok(campaigns.every(id=>gallery.blocks[id].settings.lead && gallery.blocks[id].settings.link));
  assert.ok(t.sections.lv_social_photos.block_order.length>0);
  const { lv_reviews_spotlight: reviews, lv_trusted_customers: stories, lv_press_quotes: press } = t.sections;
  assert.ok(reviews.block_order.every(id=>reviews.blocks[id].settings.product));

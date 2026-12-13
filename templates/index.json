@@ -12,6 +12,13 @@
     "lv_campaign_gallery": {
       "type": "lv-home-campaign-gallery",
       "blocks": {
+        "authenticity": {
+          "type": "brand_hero",
+          "settings": {
+            "alt": "Lavishta. “Is it original?” Always. Shop 200+ beauty brands including MAC, Dior, CeraVe, COSRX, Revlon and Olaplex.",
+            "link": "shopify://pages/brands"
+          }
+        },
         "kbeauty": {
           "type": "campaign",
           "settings": {
@@ -82,6 +89,7 @@
         }
       },
       "block_order": [
+        "authenticity",
         "kbeauty",
         "makeup",
         "offers",

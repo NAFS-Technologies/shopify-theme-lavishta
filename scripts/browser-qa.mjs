@@ -755,9 +755,14 @@ try{
    await open('index',width,width===390?844:900);
    const gallery=page.locator('.lv-home-campaigns');
    assert.ok(await gallery.isVisible());
-   assert.ok(await gallery.locator('.lv-campaign-tile').count()>1);
+   const tiles=gallery.locator('.lv-campaign-tile');
+   assert.equal(await tiles.count(),5);
    assert.equal(await page.getByRole('heading',{level:1}).count(),1);
-   const firstCampaign=gallery.locator('.lv-campaign-tile').first();
+   const hero=tiles.first().getByRole('link',{name:/Is it original/});
+   assert.ok(await hero.isVisible());
+   assert.equal(await hero.locator('img').getAttribute('loading'),'eager');
+   assert.ok(await hero.locator('img').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+   const firstCampaign=tiles.nth(1);
    assert.ok(await firstCampaign.locator('.lv-campaign-tile__photo--lead img').count());
    assert.ok(await firstCampaign.locator('.lv-campaign-tile__action').isVisible());
    const firstShelf=page.locator('main lv-product-tabs').first();

@@ -8,6 +8,31 @@
         if block.settings.link != blank
           assign card_tag = 'a'
         endif
+        assign loading = 'lazy'
+        if forloop.first
+          assign loading = 'eager'
+        endif
+      %}
+      {% if block.type == 'brand_hero' %}
+        {% liquid
+          assign priority = 'low'
+          if forloop.first
+            assign priority = 'high'
+          endif
+          assign hero_alt = block.settings.alt | default: block.settings.image.alt | default: 'Shop beauty brands at Lavishta'
+        %}
+        <li class="lv-campaign-tile lv-campaign-tile--brand" {{ block.shopify_attributes }}>
+          <{{ card_tag }} class="lv-campaign-tile__surface"{% if card_tag == 'a' %} href="{{ block.settings.link | escape }}"{% endif %}>
+            {% if block.settings.image != blank %}
+              {{ block.settings.image | image_url: width: 1280 | image_tag: widths: '320, 480, 640, 900, 1280', sizes: '(min-width: 1100px) 424px, (min-width: 600px) 46vw, 86vw', alt: hero_alt, loading: loading, fetchpriority: priority }}
+            {% else %}
+              <img src="{{ 'lv-authenticity-hero.webp' | asset_url }}" alt="{{ hero_alt | escape }}" width="900" height="765" loading="{{ loading }}" fetchpriority="{{ priority }}">
+            {% endif %}
+          </{{ card_tag }}>
+        </li>
+        {% continue %}
+      {% endif %}
+      {% liquid
         assign action_id = 'lv-campaign-action-' | append: section.id | append: '-' | append: block.id
         assign lead = block.settings.lead
         assign partner = block.settings.partner
@@ -18,7 +43,6 @@
         assign partner_image = partner.images[partner_index] | default: partner.featured_image
         assign third_index = block.settings.third_image | minus: 1
         assign third_image = third.images[third_index] | default: third.featured_image
-        assign loading = 'lazy'
         assign partner_priority = 'low'
         assign third_priority = 'low'
         assign lead_priority = 'low'
@@ -26,7 +50,6 @@
         assign preload_third = false
         assign preload_lead = false
         if forloop.first
-          assign loading = 'eager'
           assign partner_priority = 'auto'
           assign third_priority = 'auto'
           assign lead_priority = 'auto'
@@ -228,6 +251,23 @@
   outline: 2px solid #2a1925;
   outline-offset: -4px;
   z-index: 3;
+}
+
+.lv-campaign-tile--brand {
+  background: var(--lv-accent, #f00060);
+}
+
+.lv-campaign-tile--brand .lv-campaign-tile__surface {
+  position: relative;
+  display: block;
+}
+
+.lv-campaign-tile--brand img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .lv-campaign-tile__copy {
@@ -505,8 +545,17 @@ body[data-lv-page='index'] main .lv-brands {
 {
   "name": "Lavishta campaign gallery",
   "enabled_on": { "templates": ["index"] },
-  "max_blocks": 4,
+  "max_blocks": 5,
   "blocks": [{
+    "type": "brand_hero",
+    "name": "Brand hero",
+    "limit": 1,
+    "settings": [
+      { "type": "image_picker", "id": "image", "label": "Artwork", "info": "Leave blank for the Lavishta authenticity hero. Keep important details in the center for narrow screens." },
+      { "type": "text", "id": "alt", "label": "Image description", "info": "Update this when replacing the artwork." },
+      { "type": "url", "id": "link", "label": "Link" }
+    ]
+  }, {
     "type": "campaign",
     "name": "Campaign",
     "settings": [
