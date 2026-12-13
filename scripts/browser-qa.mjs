@@ -1624,7 +1624,7 @@ try{
   await position.evaluate(el=>{el.hidden=true});
   assert.equal(await railHeight(),before);
  });
- await interaction('comparison mode discloses card actions without losing wishlist',async()=>{
+ await interaction('comparison mode swaps card actions and restores wishlist',async()=>{
   await open('collection-facets', 1440);
   const card = page.locator('#ResultsList .lv-card:visible').first();
   const mode = page.locator('[data-lv-compare-mode]');
@@ -1637,7 +1637,7 @@ try{
   await mode.click();
   assert.equal(await mode.getAttribute('aria-pressed'), 'true');
   assert.equal(await compare.isVisible(), true);
-  assert.equal(await wishlist.isVisible(), true);
+  assert.equal(await wishlist.isVisible(), false);
 
   await mode.click();
   assert.equal(await mode.getAttribute('aria-pressed'), 'false');
