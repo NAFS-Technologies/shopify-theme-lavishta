@@ -45,3 +45,10 @@ test('journal pages have a concise description and articles use their published 
  const article = await liquid.parseAndRender(metaLogic,{request:{page_type:'article'},blog,article:{excerpt:'<p>Compare sizes and product formats.</p>'},page_description:'Long generated body excerpt'});
  assert.equal(article.trim(),'Compare sizes and product formats.');
 });
+
+test('brand directory prefers published brand collections and retains vendor fallback', async () => {
+ const source = await readFile(new URL('../sections/lv-brand-directory.liquid', root), 'utf8');
+ assert.match(source,/assign brand_collection_handle = brand \| handleize \| prepend: 'brand-'/);
+ assert.match(source,/assign brand_url = brand \| url_for_vendor/);
+ assert.match(source,/if brand_collection.url != blank and brand_collection.all_products_count > 0\s+assign brand_url = brand_collection.url/);
+});
