@@ -1524,3 +1524,32 @@ body.lv-purevea main[data-template^='product'] :is(.lv-detail, #lv-pdp-pilot-rev
     scroll-behavior: smooth;
   }
 }
+.lv-pdp-pilot__heading .lv-pdp-pilot__summary.lv-more-less[data-collapsible] .lv-more-less__viewport {
+  max-block-size: none;
+  overflow: visible;
+  mask-image: none;
+}
+.lv-pdp-pilot__summary .lv-more-less__button:not([hidden]) {
+  display: inline-block;
+  position: relative;
+  min-block-size: 0;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+.lv-pdp-pilot__summary .lv-more-less__button::after {
+  content: '';
+  position: absolute;
+  inset: calc((1lh - 44px) / 2) 0;
+}
+.lv-pdp-pilot__summary .lv-more-less__button[aria-expanded='false']::before {
+  content: '';
+  position: absolute;
+  inset-inline-end: 100%;
+  inset-block: 0;
+  inline-size: 3em;
+  background: linear-gradient(90deg, transparent, var(--lv-store-white));
+  pointer-events: none;
+}
+.lv-pdp-pilot__summary:dir(rtl) .lv-more-less__button::before {
+  scale: -1 1;
+}
