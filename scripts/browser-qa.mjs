@@ -1698,8 +1698,12 @@ try{
   assert.equal(await concerns.locator('img.lv-home-skin__art').count(),8);
   assert.equal(await ingredients.locator('img.lv-home-skin__art').count(),6);
   await page.setViewportSize({width:1440,height:900});
-  const concernRow=await concerns.boundingBox();
-  const ingredientRow=await ingredients.boundingBox();
+  // Compare both rows in the same layout snapshot after the viewport resize.
+  const sections = await Promise.all([concerns.elementHandle(), ingredients.elementHandle()]);
+  const [concernRow, ingredientRow] = await page.evaluate(
+   elements => elements.map(element => element.getBoundingClientRect().toJSON()),
+   sections
+  );
   assert.ok(ingredientRow.y>=concernRow.y+concernRow.height);
   assert.equal(ingredientRow.width,concernRow.width);
   await open('ingredients',390,844);
