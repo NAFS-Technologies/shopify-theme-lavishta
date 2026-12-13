@@ -342,12 +342,20 @@ try{
   const bundleLink=/<link rel="stylesheet" href="\/assets\/lavishta-shared-\d+\.css">/g;
   const originalLinks=commonStyles.map(name=>'<link rel="stylesheet" href="/assets/'+name+'">').join('');
   const snapshot=()=>page.evaluate(async()=>{
+   // Resolve off-screen layouts the same way before comparing used values.
+   for (const element of document.querySelectorAll('body *')) {
+    if (getComputedStyle(element).contentVisibility === 'auto') {
+     element.style.contentVisibility = 'visible';
+    }
+   }
+   for (const image of document.images) image.loading = 'eager';
+   await Promise.allSettled([...document.images].map(image => image.decode()));
    await document.fonts.ready;
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    const props=['display','position','fontFamily','fontSize','fontWeight','lineHeight','color','backgroundColor','borderRadius','padding','margin','opacity','visibility','transform'];
    return [...document.querySelectorAll('body, body *')].filter(el=>el.getClientRects().length&&!el.closest('[hidden]')).map(el=>{
     const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
-    return [el.tagName,...['x','y','width','height'].map(k=>Math.round(rect[k]*100)/100),...props.map(key=>style[key])];
+    return [el.tagName,el.id || el.getAttribute('class'),...['x','y','width','height'].map(k=>Math.round(rect[k]*100)/100),...props.map(key=>style[key])];
    });
   });
   for(const name of ['index','product-fixture','collection','cart','search','account-hub','faq','lookbook']){
