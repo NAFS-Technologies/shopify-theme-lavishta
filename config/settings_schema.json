@@ -1896,6 +1896,13 @@
         "default": true
       },
       {
+        "type": "checkbox",
+        "id": "lv_checkout_district",
+        "label": "Require a delivery district",
+        "info": "Enable after configuring district-based shipping rates in Shopify.",
+        "default": false
+      },
+      {
         "type": "url",
         "id": "empty_cart_button_link",
         "label": "t:settings.empty_cart_button_link",

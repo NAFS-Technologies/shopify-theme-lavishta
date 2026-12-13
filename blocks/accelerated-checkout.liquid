@@ -17,9 +17,11 @@
 %}
 
 {% capture accelerated_checkout_button %}
-  {% if product != blank and form_obj != blank %}
-    {{ form_obj | payment_button }}
-  {% endif %}
+  {% unless settings.lv_checkout_district %}
+    {% if product != blank and form_obj != blank %}
+      {{ form_obj | payment_button }}
+    {% endif %}
+  {% endunless %}
 {% endcapture %}
 
 {% if accelerated_checkout_button != blank %}

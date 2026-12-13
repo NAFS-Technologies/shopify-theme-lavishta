@@ -27,6 +27,9 @@
     {%- render 'view-transition-opt-in' -%}
 
     {%- render 'meta-tags' -%}
+    {%- if request.page_type == 'product' and request.design_mode == false -%}
+      {%- render 'lavishta-legacy-variant-link', product: product -%}
+    {%- endif -%}
     {%- render 'lv-critical-product-image' -%}
     {%- render 'lv-critical-catalog-image' -%}
     {{ 'lv-instrument-sans.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}

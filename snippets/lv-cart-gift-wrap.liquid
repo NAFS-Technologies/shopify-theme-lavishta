@@ -3,6 +3,7 @@
 
   @param {number} merchandise_count - Cart item count excluding managed wrapping lines.
   @param {string} section_id - Cart section ID used for Ajax rendering.
+  @param {string} cart_form_id - ID of the cart form this note belongs to.
 {% enddoc %}
 
 {% liquid
@@ -46,7 +47,7 @@
         data-gift-note
         data-skip-node-update
         name="attributes[Gift message]"
-        form="cart-form"
+        form="{{ cart_form_id }}"
         {% unless is_wrapped %}disabled{% endunless %}
         rows="2"
         maxlength="200"

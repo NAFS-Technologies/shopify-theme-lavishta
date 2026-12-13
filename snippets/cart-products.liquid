@@ -15,6 +15,10 @@
 {% render 'price-styles' %}
 
 {% liquid
+  assign cart_form_id = 'cart-form'
+  if settings.lv_checkout_district and context == 'drawer'
+    assign cart_form_id = 'cart-drawer-form'
+  endif
   assign block_settings = block.settings
   assign escaped_comma = '%5C%2C' | url_decode
   assign gift_product = settings.lv_gift_wrap_product
@@ -93,7 +97,7 @@
     <form
       action="{{ routes.cart_url }}"
       class="cart-form"
-      id="cart-form"
+      id="{{ cart_form_id }}"
       method="post"
       on:submit="/holdCheckoutForQuantitySave"
     >

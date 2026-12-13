@@ -1,0 +1,19 @@
+{% doc %}
+  Selects a verified Shopify variant when a WooCommerce variant link reaches this product.
+{% enddoc %}
+
+<script type="module">
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has('variant') && [...url.searchParams.keys()].some((name) => name.startsWith('attribute_'))) {
+    import({{ 'lavishta-legacy-variants.js' | asset_url | json }})
+      .then(({ findLegacyVariant }) => {
+        if (window.location.href !== url.href) return;
+        const variantId = findLegacyVariant({{ product.id | append: '' | json }}, url.searchParams);
+        if (!variantId) return;
+
+        url.searchParams.set('variant', variantId);
+        window.location.replace(url.href);
+      })
+      .catch(() => {});
+  }
+</script>
