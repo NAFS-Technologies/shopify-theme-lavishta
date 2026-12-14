@@ -19,16 +19,12 @@
   assign categories_label = 'Categories'
   assign collections_label = 'content.search_results_resource_collections' | t
   assign brand_search_label = 'Find a brand'
-  assign recent_label = 'Recently viewed'
-  assign guide_heading = 'Guides & Edits'
   if bn
     assign back_label = 'ফিরে যান'
     assign concerns_label = 'ত্বকের সমস্যা'
     assign ingredients_label = 'উপাদান'
     assign categories_label = 'বিভাগসমূহ'
     assign brand_search_label = 'ব্র্যান্ড খুঁজুন'
-    assign recent_label = 'সম্প্রতি দেখা পণ্য'
-    assign guide_heading = 'গাইড ও বাছাই'
   endif
 %}
 {%- capture concern_links -%}{%- render 'lv-skincare-menu-links', group: 'concerns', drawer: true -%}{%- endcapture -%}
@@ -128,39 +124,13 @@
           {%- for link in menu.links -%}
             {%- if link.object.handle == 'new-arrivals' -%}
               {%- render 'lv-collection-menu-tile', link: link -%}
-              {%- assign featured_url = link.url -%}
               {%- break -%}
             {%- endif -%}
           {%- endfor -%}
         {%- endcapture -%}
       {%- endif -%}
-      {%- if new_arrivals_tile == blank -%}
-        {%- assign featured_url = '' -%}
-        {%- if settings.lv_drawer_images != false and settings.lv_drawer_campaign_image != blank and settings.lv_drawer_campaign_link != blank and settings.lv_drawer_campaign_label != blank -%}
-          {%- unless settings.lv_drawer_campaign_link == sale_url or settings.lv_drawer_campaign_link == brands_url or settings.lv_drawer_campaign_link == routes.all_products_collection_url -%}
-            {%- assign featured_url = settings.lv_drawer_campaign_link -%}
-            {%- capture new_arrivals_tile -%}
-              {%- render 'lv-mega-menu-tile', image: settings.lv_drawer_campaign_image, url: featured_url, title: settings.lv_drawer_campaign_label -%}
-            {%- endcapture -%}
-          {%- endunless -%}
-        {%- endif -%}
-      {%- endif -%}
       {% if new_arrivals_tile != blank %}<div class="lv-sm-features">{{ new_arrivals_tile }}</div>{% endif %}
-      <h3 class="lv-sm-group-title">{{ 'lavishta.navigation.shop' | t }}</h3>
-      <div class="lv-sm-shortcuts lv-page-nav-shortcuts lv-sm-surface">
-        {% render 'lv-menu-shop-links', menu: menu, featured_url: featured_url, drawer: true %}
-      </div>
-      {%- capture guide_links -%}{%- render 'lv-menu-guide-links', menu: menu, drawer: true -%}{%- endcapture -%}
-      {% if guide_links != blank %}
-        <h3 class="lv-sm-group-title">{{ guide_heading | escape }}</h3>
-        <ul class="lv-sm-list lv-sm-surface" role="list">{{ guide_links }}</ul>
-      {% endif %}
-      {% if settings.lv_recently_viewed and settings.lv_drawer_recent != false %}
-        <section class="lv-sm-recent" data-lv-saved-section hidden aria-labelledby="lv-sm-recent-title">
-          <h3 id="lv-sm-recent-title">{{ recent_label }}</h3>
-          <lv-saved-products data-mode="recent" data-limit="3" data-hide-empty data-lv-menu-recent><p data-lv-list-status role="status"></p><div data-lv-list-content class="lv-sm-recent-grid"></div><div data-lv-list-empty hidden></div></lv-saved-products>
-        </section>
-      {% endif %}
+      {% render 'lv-menu-shop-links', menu: menu, drawer: true %}
     </section>
     <section id="lv-sm-collections" class="lv-sm-panel" data-lv-sm-panel aria-labelledby="lv-sm-collections-title" hidden>
       <h2 id="lv-sm-collections-title" class="visually-hidden" tabindex="-1">{{ collections_label | escape }}</h2>

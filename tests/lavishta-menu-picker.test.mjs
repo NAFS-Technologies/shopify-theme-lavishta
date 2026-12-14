@@ -26,21 +26,32 @@ const pages = Object.fromEntries(['ingredients', 'skin-concerns', 'brands'].map(
 const context = {
   request: {locale: {iso_code: 'en'}, page_type: 'product'}, pages,
   routes: {collections_url: '/collections', all_products_collection_url: '/collections/all'},
-  settings: {lv_department_menu: {links: [department('skincare', 'Skincare'), department('makeup', 'Makeup'), department('hair-and-body', 'Hair & Body'), department('fragrance', 'Fragrance'), department('tools', 'Tools')]}, lv_brands_page: pages.brands},
+  settings: {
+    lv_department_menu: {links: [
+      department('skincare', 'Skincare'), department('makeup', 'Makeup'), department('hair-and-body', 'Hair & Body'),
+      department('fragrance', 'Fragrance'), department('tools', 'Tools'), department('gift-picks', 'Gift Sets', []),
+      department('under-1500', 'Under ৳1,500', []), { title: 'Campaigns', type: 'page_link', url: '/pages/campaigns' },
+    ]},
+    lv_drawer_shortcuts: {links: [{ title: 'Digital Gift Card', url: '/products/lavishta-gift-card' }]},
+    lv_brands_page: pages.brands,
+  },
   collections: Object.fromEntries(['acne-prone-skincare', 'niacinamide-skincare'].map(handle => [handle, {url: '/collections/' + handle, title: handle, all_products_count: 1}])),
   shop: {vendors: ['Purito']},
 };
 
 liquid.options.globals = context;
 
-test('desktop departments link to their shop destinations and editorial links sit under More', async t => {
+test('desktop departments link to their shop destinations and More shows the budget and gift shortcuts', async t => {
   const html = await liquid.parseAndRender(clean(await read('snippets/lv-navigation-links.liquid')), context);
   const dom = new JSDOM(html); t.after(() => dom.window.close());
   const headings = [...dom.window.document.querySelectorAll('a.lv-mega-title')].map(a => [a.textContent.trim(), a.getAttribute('href')]);
   assert.deepEqual(headings, [['All Skin Care', '/collections/skincare'], ['All Makeup', '/collections/makeup'], ['All Hair & Body', '/collections/hair-and-body'], ['All Fragrance', '/collections/fragrance'], ['All Brands', '/pages/brands']]);
   assert.equal(dom.window.document.querySelectorAll('.lv-mega-department__categories a[href^="/pages/"]').length,0);
-  const editorial = [...dom.window.document.querySelectorAll('.lv-mega-index h2')].find(heading => heading.textContent === 'Guides & Edits');
-  assert.deepEqual([...editorial.parentElement.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/pages/skin-concerns', '/pages/ingredients']);
+  const more = dom.window.document.querySelector('.lv-mega-shop');
+  const gifts = more.querySelector('h2');
+  assert.equal(gifts.textContent, 'Gifts');
+  assert.deepEqual([...gifts.parentElement.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/collections/gift-picks', '/products/lavishta-gift-card']);
+  assert.deepEqual([...more.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/collections/under-1500', '/collections/gift-picks', '/products/lavishta-gift-card']);
 });
 
 test('mobile department panels retain a linked All heading', async t => {

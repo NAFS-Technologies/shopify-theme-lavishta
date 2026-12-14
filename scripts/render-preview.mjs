@@ -859,6 +859,8 @@ const navigationMenu = {
     },
     links: children.map((child) => ({ title: child, type: 'http_link', url: '/preview/collection.html?category=' + encodeURIComponent(child), links: [] })),
   })).concat([
+    {title:'Under ৳1,500',type:'collection_link',url:'/collections/under-1500',links:[],object:{handle:'under-1500'}},
+    {title:'Gift Sets',type:'collection_link',url:'/collections/gift-picks',links:[],object:{handle:'gift-picks'}},
     {title:'Build Your Routine',type:'page_link',url:'/pages/routine',links:[]},
     {title:'Build Your Beauty Set',type:'page_link',url:'/pages/beauty-sets',links:[]},
   ]),

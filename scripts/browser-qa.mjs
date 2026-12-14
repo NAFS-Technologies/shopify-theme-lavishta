@@ -1284,7 +1284,7 @@ try{
    const urls=await morePanel.locator('a[href]').evaluateAll(links=>links.map(link=>link.href));
    assert.equal(new Set(urls).size,urls.length);
    assert.equal(await morePanel.getByText('Skincare',{exact:true}).count(),0);
-   assert.equal(await morePanel.getByText('Beauty Tools',{exact:true}).count(),1);
+   assert.equal(await morePanel.getByText('Beauty Tools',{exact:true}).count(),0);
    assert.equal(await morePanel.getByText('New Arrivals',{exact:true}).count(),1);
    assert.match(await morePanel.locator('.lv-mega-tile img').first().getAttribute('src'),/product-4\.svg/);
    assert.equal(await morePanel.locator('.lv-mega-tile__media--pair img').count(),2);
@@ -1359,17 +1359,6 @@ try{
   assert.equal(await brands.locator('.lv-mega-features a').getAttribute('href'),'/collections/vendors?q=Cerave');
   assert.ok(await brands.locator('a[href="/preview/brands.html"]').isVisible());
   await page.keyboard.press('Escape');
-  const moreMenu=page.locator('.lv-department-nav summary').and(page.getByText('More',{exact:true}));
-  await moreMenu.press('ArrowDown');
-  assert.equal(await moreMenu.locator('..').locator('.lv-mega-features a').count(),1);
-  for(const name of ['Brush Sets','Digital Gift Card']){
-   assert.equal(await moreMenu.locator('..').getByRole('link',{name,exact:true}).isVisible(),true);
-  }
-  const editorial=moreMenu.locator('..').getByRole('heading',{name:'Guides & Edits',exact:true}).locator('..');
-  for(const name of ['Find Your Shade','The Blush Edit','Skin Concern Guide','Beauty Journal']){
-   assert.equal(await editorial.getByRole('link',{name,exact:true}).isVisible(),true);
-  }
-  await page.keyboard.press('Escape');
   await open('navigation',390,844);
   await page.locator('#header-component .lv-mobile-menu-trigger [data-lv-dialog="lv-menu-dialog"]').click();
   const mobileMenu=page.locator('#lv-menu-dialog');
@@ -1396,15 +1385,6 @@ try{
   await mobileMenu.locator('#lv-sm-home').getByRole('button',{name:'Ingredients',exact:true}).click();
   assert.equal(await mobileMenu.locator('#lv-sm-ingredients').getByRole('link',{name:'Niacinamide',exact:true}).getAttribute('href'),'/collections/niacinamide-skincare');
   await mobileMenu.locator('[data-lv-sm-back]').click();
-  await mobileMenu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-shop"]').click();
-  const moreMobile=mobileMenu.locator('#lv-sm-shop');
-  assert.equal(await moreMobile.locator('[data-lv-sm-push="lv-sm-collections"]').count(),0);
-  assert.equal(await moreMobile.getByText('New Arrivals',{exact:true}).count(),1);
-  assert.match(await moreMobile.locator('.lv-mega-tile img').first().getAttribute('src'),/product-4\.svg/);
-  assert.equal(await moreMobile.locator('.lv-mega-tile__media--pair img').count(),2);
-  assert.equal(await moreMobile.getByRole('heading',{name:'Guides & Edits',exact:true}).isVisible(),true);
-  assert.equal(await moreMobile.getByRole('link',{name:'Find Your Shade',exact:true}).isVisible(),true);
-  await mobileMenu.locator('[data-lv-sm-back]').click();
   await mobileMenu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-cat-1"]').click();
   const mobileDepartment=mobileMenu.locator('#lv-sm-cat-1');
   assert.equal(await mobileDepartment.getByRole('link',{name:'Ingredient Guide'}).count(),0);
@@ -1420,6 +1400,33 @@ try{
   assert.equal(await page.locator('#cmdk-input').evaluate(el=>el===document.activeElement),true);
   await page.keyboard.press('Escape');
   await page.locator('#search-modal-dialog').waitFor({state:'hidden'});
+ });
+ await interaction('More shows the budget shortcut, Gifts, and the New Arrivals banner',async()=>{
+  async function verifyMore(panel) {
+   const budget=panel.getByRole('link',{name:'Under ৳1,500',exact:true});
+   await budget.waitFor();
+   assert.equal(await budget.getAttribute('href'),'/collections/under-1500');
+   const heading=panel.getByRole('heading',{name:'Gifts',exact:true});
+   assert.equal(await heading.isVisible(),true);
+   const gifts=heading.locator('..').getByRole('link');
+   assert.deepEqual(await gifts.allTextContents().then(labels=>labels.map(label=>label.trim())),['Gift Sets','Digital Gift Card']);
+   assert.deepEqual(await gifts.evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['/collections/gift-picks','/products/lavishta-gift-card']);
+   assert.equal(await panel.getByRole('link').count(),4);
+   const banner=panel.getByRole('link',{name:'New Arrivals',exact:true});
+   assert.equal(await banner.getAttribute('href'),'/preview/collection.html?department=new-arrivals');
+   assert.match(await banner.locator('img').first().getAttribute('src'),/product-4\.svg/);
+  }
+  await open('navigation',1440,900);
+  const more=page.locator('.lv-department-nav summary').and(page.getByText('More',{exact:true}));
+  await more.press('ArrowDown');
+  await verifyMore(more.locator('..').locator('.lv-mega-shop'));
+  await open('navigation',390,844);
+  await page.locator('#header-component .lv-mobile-menu-trigger [data-lv-dialog="lv-menu-dialog"]').click();
+  const mobileMenu=page.locator('#lv-menu-dialog');
+  const moreMobile=mobileMenu.locator('#lv-sm-shop');
+  await moreMobile.waitFor({state:'hidden'});
+  await mobileMenu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-shop"]').click();
+  await verifyMore(moreMobile);
  });
  await interaction('side menu navigation, brand filter, keyboard and focus restoration',async()=>{
   await open('index',390,844);
