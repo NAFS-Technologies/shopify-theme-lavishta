@@ -39,33 +39,76 @@
   }
 
   body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brands {
-    gap: clamp(10px, 1.4vw, 20px);
-    margin-block-start: clamp(14px, 2vw, 20px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    gap: clamp(8px, 1vw, 14px);
+    padding: 0;
+    margin-block-start: 16px;
+    overflow: visible;
   }
 
   body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brand {
-    padding: 0;
+    grid-template-rows: auto auto;
+    justify-items: center;
+    align-content: center;
+    min-block-size: 116px;
+    gap: 8px;
+    padding: 20px 14px 14px;
     border: 1px solid var(--lv-store-line);
     background: var(--lv-store-white, #fff);
+    text-align: center;
   }
 
-  body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brand__media {
-    aspect-ratio: 1;
-    border-radius: 0;
+  body.lv-purevea .lv-page-brand-directory .lv-featured-brand:is(:hover, :focus-visible) {
+    border-color: var(--lv-store-ink);
   }
 
-  body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brand__image { mix-blend-mode: normal; }
-
-  body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brand__copy {
-    min-block-size: 54px;
-    padding: 12px 34px 12px clamp(10px, 1.4vw, 20px);
+  body.lv-purevea .lv-page-brand-directory .lv-featured-brand__logo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: min(100%, 138px);
+    block-size: 48px;
   }
 
-  body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brand__copy span {
-    font: 600 clamp(15px, 1.4vw, 20px) / 1.25 var(--lv-store-display);
+  body.lv-purevea .lv-page-brand-directory .lv-featured-brand__logo img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    display: block;
   }
 
-  body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brand > .lv-icon { inset-block-end: 19px; }
+  body.lv-purevea .lv-page-brand-directory .lv-featured-brand__name {
+    font: 600 18px / 1.25 var(--lv-store-display);
+    overflow-wrap: anywhere;
+  }
+
+  body.lv-purevea .lv-page-brand-directory .lv-featured-brand__category {
+    color: var(--lv-store-muted);
+    font: 500 13px / 1.25 var(--lv-store-font);
+  }
+
+  body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brand > .lv-icon {
+    inset-block: 9px auto;
+    inset-inline-end: 9px;
+    inline-size: 14px;
+    block-size: 14px;
+  }
+
+  @media (min-width: 750px) {
+    body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brands {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1100px) {
+    body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brands {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
 
   body.lv-purevea .lv-page-brand-directory .lv-page-brand-filters .lv-brand-search input {
     border: 1px solid var(--lv-store-line);
@@ -85,14 +128,6 @@
   }
 
   @media (max-width: 989px) {
-    body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured .lv-featured-brands {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-auto-flow: row;
-      grid-auto-columns: auto;
-      padding: 0;
-      overflow: visible;
-    }
-
     body.lv-purevea .lv-page-brand-directory .lv-page-brand-filters .lv-brand-alphabet {
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -107,34 +142,27 @@
 {% unless request.design_mode %}<script src="{{ 'lavishta-beauty.js' | asset_url }}" type="module"></script>{% endunless %}
 {% assign brands = shop.vendors | sort_natural %}
 {% assign banner = section.settings.banner_image | default: section.settings.banner_mobile_image %}
+{% assign bundled_logos = 'arencia,color-wow,inglot,kitsch,maybelline,vaseline' | split: ',' %}
 {% capture featured_brands %}
   {% for block in section.blocks %}
     {% liquid
-      assign brand_name = block.settings.brand | default: block.settings.collection.title
-      assign brand_href = block.settings.collection.url
-      if brand_href == blank and brand_name != blank
-        assign featured_collection_handle = brand_name | handleize | prepend: 'brand-'
-        assign featured_collection = collections[featured_collection_handle]
-        if featured_collection.url != blank and featured_collection.all_products_count > 0
-          assign brand_href = featured_collection.url
-        else
-          assign brand_href = brand_name | url_for_vendor
-        endif
-      endif
-      assign brand_image = block.settings.image | default: block.settings.collection.image
+      assign brand_name = block.settings.brand | strip
+      assign brand_handle = brand_name | handleize
     %}
-    {% if brand_href != blank and brand_name != blank %}
+    {% if brands contains brand_name %}
       <li {{ block.shopify_attributes }}>
-        <a class="lv-featured-brand" href="{{ brand_href | escape }}">
-          {% if brand_image != blank %}
-            <div class="lv-featured-brand__media">
-              {{ brand_image | image_url: width: 800 | image_tag: widths: '220, 360, 480, 640, 800', sizes: 'auto, (min-width: 1440px) 440px, (min-width: 990px) 32vw, 48vw', loading: 'lazy', class: 'lv-featured-brand__image', alt: '' }}
-            </div>
-          {% endif %}
-          <div class="lv-featured-brand__copy">
-            <span>{{ brand_name | escape }}</span>
-            {% if block.settings.caption != blank %}<small>{{ block.settings.caption | escape }}</small>{% endif %}
-          </div>
+        <a class="lv-featured-brand" href="{{ brand_name | url_for_vendor | escape }}">
+          <span class="lv-featured-brand__logo">
+            {% if block.settings.image != blank %}
+              {{ block.settings.image | image_url: width: 420 | image_tag: widths: '140, 280, 420', sizes: '138px', loading: 'lazy', alt: brand_name }}
+            {% elsif bundled_logos contains brand_handle %}
+              {% assign logo_asset = 'lv-brand-logo-' | append: brand_handle | append: '.webp' %}
+              <img src="{{ logo_asset | asset_url }}" width="138" height="48" loading="lazy" alt="{{ brand_name | escape }}">
+            {% else %}
+              <span class="lv-featured-brand__name">{{ brand_name | escape }}</span>
+            {% endif %}
+          </span>
+          {% if block.settings.caption != blank %}<span class="lv-featured-brand__category">{{ block.settings.caption | escape }}</span>{% endif %}
           {% render 'lv-icon', name: 'arrow' %}
         </a>
       </li>
@@ -199,16 +227,8 @@
       {% endif %}
       <ul id="BrandList-{{ section.id }}" class="lv-brand-list" role="list">
         {% for brand in brands %}
-          {% liquid
-            assign brand_collection_handle = brand | handleize | prepend: 'brand-'
-            assign brand_collection = collections[brand_collection_handle]
-            assign brand_url = brand | url_for_vendor
-            if brand_collection.url != blank and brand_collection.all_products_count > 0
-              assign brand_url = brand_collection.url
-            endif
-          %}
           <li data-lv-brand-name="{{ brand | escape }}">
-            <a href="{{ brand_url | escape }}"><span>{{ brand | escape }}</span>{% render 'lv-icon', name: 'arrow' %}</a>
+            <a href="{{ brand | url_for_vendor | escape }}"><span>{{ brand | escape }}</span>{% render 'lv-icon', name: 'arrow' %}</a>
           </li>
         {% endfor %}
       </ul>
@@ -236,9 +256,8 @@
   "max_blocks": 8,
   "blocks": [{ "type": "brand", "name": "Featured brand", "settings": [
     { "type": "text", "id": "brand", "label": "Exact product vendor name" },
-    { "type": "collection", "id": "collection", "label": "Brand collection (optional)" },
-    { "type": "image_picker", "id": "image", "label": "Brand image" },
-    { "type": "text", "id": "caption", "label": "Caption" }
+    { "type": "image_picker", "id": "image", "label": "Brand logo" },
+    { "type": "text", "id": "caption", "label": "Category label" }
   ] }],
   "presets": [{ "name": "Lavishta brand directory" }]
 }
