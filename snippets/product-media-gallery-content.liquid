@@ -486,7 +486,8 @@
     "
     style="{% render 'spacing-style', settings: block_settings %} --thumbnail-width: {{ block_settings.thumbnail_width }}px; --media-radius: {{ block_settings.media_radius }}px;{% if icons_style contains 'large' %} --slideshow-icon-padding: 0px;{% endif %}--image-gap: {{ block_settings.image_gap }}px;{% unless block_settings.aspect_ratio == 'adapt' %} --gallery-aspect-ratio: {{ block_settings.aspect_ratio }};{% endunless %}{% if constrained_gallery_extra_height != blank %} --constrained-gallery-extra-height: calc({{ constrained_gallery_extra_height }});{% endif %}"
     data-presentation="{{ media_presentation }}"
-    {% if full_product_page %}data-lv-product-gallery data-lv-media-count="{{ sorted_media.size }}"{% endif %}
+    {% comment %}Gift cards use the native adaptive gallery so their amount stays on the card face.{% endcomment %}
+    {% if full_product_page and selected_product.gift_card? == false %}data-lv-product-gallery data-lv-media-count="{{ sorted_media.size }}"{% endif %}
     {% if lv_product_grid %}data-lv-main-gallery{% endif %}
     {% if lv_split_gallery %}data-lv-split-gallery{% endif %}
     {{ block_shopify_attributes }}

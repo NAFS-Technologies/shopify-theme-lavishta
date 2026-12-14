@@ -85,7 +85,7 @@
             <h2>{{ block.settings.heading | escape }}</h2>
             {% if gift_campaign %}
               <p class="lv-campaign-tile__description">
-                From {{ lead.price_min | money_without_trailing_zeros }}
+                From {{ lead.price_min | money_without_trailing_zeros | replace: 'Tk ', '৳' }}
                 {%- if block.settings.description != blank %} · {{ block.settings.description | escape }}{% endif %}
               </p>
             {% elsif block.settings.description != blank %}<p class="lv-campaign-tile__description">{{ block.settings.description | escape }}</p>{% endif %}
