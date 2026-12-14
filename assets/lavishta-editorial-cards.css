@@ -1047,6 +1047,17 @@ body.lv-purevea :is(.quick-add-modal__content product-price .price, .lv-quick-vi
   font-weight: 700;
 }
 
+body.lv-purevea :is(
+  .quick-add-modal__content product-price [ref='priceContainer']:has(.compare-at-price) .price,
+  .lv-quick-view-dialog .lv-quick-pricing:has(> [data-lv-quick-original]:not([hidden])) > .lv-quick-price
+) {
+  color: var(--lv-accent-deep, var(--lv-store-accent));
+}
+
+body.lv-purevea .quick-add-modal__content product-price .compare-at-price {
+  color: var(--lv-store-muted);
+}
+
 body.lv-purevea .quick-add-modal__content [ref='priceContainer'] {
   display: flex;
   align-items: baseline;

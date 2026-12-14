@@ -2410,13 +2410,6 @@ body.lv-v6 .lv-page-account-layout{grid-template-columns:minmax(0,1fr)}
 /* Contain dedicated builder rails and preserve native section padding. */
 body.lv-v6 .lv-page-bundle-layout .lv-bundle-grid,body.lv-v6 .lv-page-routine-main .lv-routine__choices{position:relative;min-width:0;max-width:100%;contain:inline-size}
 body.lv-v6 .lv-page-bag-section.spacing-style{padding-block:var(--padding-block-start,24px) var(--padding-block-end,40px)}
-/* Narrow purchase controls must wrap without exceeding their grid track. */
-body.lv-v6 .lv-page-pdp-grid .lv-beauty-summary-wrapper,body.lv-v6 .lv-page-pdp-grid .lv-beauty-save{min-width:0;max-width:100%}
-body.lv-v6 .lv-page-pdp-grid .lv-detail-actions{display:flex;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%}
-body.lv-v6 .lv-page-pdp-grid .lv-detail-actions .lv-icon-button{flex:1 1 auto;min-width:0;max-width:100%;white-space:normal}
-body.lv-v6 .lv-page-pdp-grid .lv-detail-actions .lv-icon-button span{min-width:0;overflow-wrap:anywhere}
-@media(max-width:360px){body.lv-v6 .lv-page-pdp-grid .lv-detail-actions .lv-icon-button{flex:1 1 100%;width:100%}
-}
 /* lavishta-card-layouts.css */
 /* The card's native forms, swatches, wishlist, and price markup are shared by the layouts. */
 .lv-card-action-label{display:none;}
@@ -2815,6 +2808,8 @@ body.lv-purevea .quick-add-modal__content .variant-option__button-label:has(inpu
 body.lv-purevea .quick-add-modal__content .variant-option__button-label:has(input[data-option-available='false']) :is(.lv-shade-image, .swatch){opacity:.5;}
 body.lv-purevea .quick-add-modal__content .variant-option__button-label:has(input:focus-visible){outline:2px solid var(--lv-store-ink);outline-offset:4px;}
 body.lv-purevea :is(.quick-add-modal__content product-price .price, .lv-quick-view-dialog .lv-quick-price){margin:0;color:var(--lv-store-ink);font-size:1.25rem;font-weight:700;}
+body.lv-purevea :is( .quick-add-modal__content product-price [ref='priceContainer']:has(.compare-at-price) .price, .lv-quick-view-dialog .lv-quick-pricing:has(> [data-lv-quick-original]:not([hidden])) > .lv-quick-price ){color:var(--lv-accent-deep, var(--lv-store-accent));}
+body.lv-purevea .quick-add-modal__content product-price .compare-at-price{color:var(--lv-store-muted);}
 body.lv-purevea .quick-add-modal__content [ref='priceContainer']{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;}
 body.lv-purevea :is(.quick-add-modal__content .add-to-cart-button, .lv-quick-view-dialog .lv-quick-form .lv-button){min-block-size:48px;margin:0;border-radius:999px;}
 body.lv-purevea :is(.quick-add-modal__content .add-to-cart-button, .lv-quick-view-dialog .lv-quick-form .lv-button):enabled{border-color:var(--lv-store-primary);background:var(--lv-store-primary);color:var(--lv-store-primary-text);}
