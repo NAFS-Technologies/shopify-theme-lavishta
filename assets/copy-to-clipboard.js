@@ -6,12 +6,20 @@ import { Component } from '@theme/component';
  * @extends {Component}
  */
 class CopyToClipboardComponent extends Component {
-  copyToClipboard() {
+  async copyToClipboard() {
     const copyContent = this.getAttribute('text-to-copy');
 
     if (!copyContent) return;
 
-    navigator.clipboard.writeText(copyContent);
+    const hint = this.querySelector('[data-copy-help]');
+    if (hint instanceof HTMLElement) hint.hidden = true;
+    this.refs.copySuccessMessage?.classList.add('visually-hidden');
+    try {
+      await navigator.clipboard.writeText(copyContent);
+    } catch {
+      if (hint instanceof HTMLElement) hint.hidden = false;
+      return;
+    }
 
     const copySuccessMessage = this.refs.copySuccessMessage;
 

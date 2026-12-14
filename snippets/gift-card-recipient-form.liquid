@@ -60,12 +60,19 @@
       <span>{{ 'content.recipient_form_email_label' | t }}</span>
     </label>
   </fieldset>
+  {% if template.suffix == 'gift-card' %}
+    <div class="lv-gift-route" aria-live="polite">
+      <p class="lv-gift-self">We’ll send the code to your checkout email. You can use it yourself or forward it as a gift.</p>
+      <p class="lv-gift-other">We’ll email the gift card directly to them and send you a receipt. Double-check their address before paying.</p>
+    </div>
+  {% endif %}
   <div
     ref="recipientFields"
     class="recipient-fields"
     hidden
   >
     <div>
+      <label class="lv-recipient-label" for="Recipient-email-{{ block.id }}">{{ 'content.recipient_form_email_address' | t }}</label>
       <div class="field">
         <input
           ref="recipientEmail"
@@ -100,6 +107,7 @@
     </div>
 
     <div>
+      <label class="lv-recipient-label" for="Recipient-name-{{ block.id }}">{{ 'content.recipient_form_name_label' | t }}</label>
       <div class="field">
         <input
           ref="recipientName"
@@ -138,6 +146,7 @@
         | t: used_chars: current_chars, max_chars: max_chars_message
       -%}
       {%- assign message_label_rendered = 'content.recipient_form_message' | t -%}
+      <label class="lv-recipient-label" for="Recipient-message-{{ block.id }}">{{ message_label_rendered }}</label>
       <div class="field">
         <textarea
           ref="recipientMessage"
@@ -183,9 +192,9 @@
 
     <div>
       <div class="field field--send-on">
-        <div for="Recipient-send-on-{{ block.id }}">
+        <label class="lv-recipient-label" for="Recipient-send-on-{{ block.id }}">
           {{ 'content.recipient_form_send_on_label' | t }}
-        </div>
+        </label>
         <input
           ref="recipientSendOn"
           class="recipient-fields__input"
@@ -202,6 +211,9 @@
           {% endif %}
         >
       </div>
+      {% if template.suffix == 'gift-card' %}
+        <p class="lv-gift-date-help">Choose a date up to 90 days ahead or leave it blank to send once your order is processed.</p>
+      {% endif %}
       <div
         ref="sendOnError"
         class="recipient-form__message{% unless form.errors contains 'send_on' %} hidden{% endunless %}"

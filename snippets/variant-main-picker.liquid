@@ -64,6 +64,9 @@
           assign variant_style = block_settings.variant_style
           assign lv_option_name = product_option.name | downcase | strip
           assign option_name_label = product_option.name
+          if product_resource.gift_card? and lv_option_name == 'denominations' and template.suffix == 'gift-card'
+            assign option_name_label = 'Choose an amount'
+          endif
           assign selected_option_label = product_option.selected_value | replace: escaped_comma, ', '
           assign lv_visual_shade = false
           assign lv_product_shade = false

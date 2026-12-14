@@ -1,0 +1,100 @@
+/* Gift card product only. Keep layout and purchase controls native to the product page. */
+#MainContent .lv-page-pdp-grid:has(.lv-gift-intro) {
+  row-gap: 16px;
+  align-content: start;
+  & .lv-page-pdp-gallery { position: relative; }
+  & .lv-page-pdp-gallery img { mix-blend-mode: normal; }
+  & .lv-page-pdp-gallery .product-media-container { border-radius: 14px; overflow: clip; }
+  & .lv-gift-intro { padding-inline: 0; }
+  & .lv-gift-intro p {
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 0;
+    font-size: .9rem; color: var(--lv-store-muted, #54444c);
+  }
+  & .lv-gift-intro .lv-icon { width: 17px; height: 17px; }
+  & .lv-gift-intro a { margin-inline-start: 5px; color: #971042; font-weight: 600; }
+  & :is(.variant-option legend, .recipient-form__send-to) {
+    margin: 0 0 9px; font: 650 1rem/1.35 var(--lv-store-font, sans-serif);
+  }
+  & .variant-option--buttons {
+    display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 106px),1fr)); gap: 8px;
+  }
+  & :is(.variant-option__button-label, .gift-card-form-option__button-label) {
+    border-radius: 10px; min-height: 44px; padding-inline: 5px; font-size: .9375rem;
+    min-width: 0; width: 100%; font-weight: 550; cursor: pointer;
+  }
+  & .gift-card-form-option { margin: 0; gap: 8px; }
+  & .recipient-form { padding-block-end: 18px; }
+  & .recipient-fields { gap: 14px; padding-block-start: 14px; }
+  & .recipient-fields__input { border-radius: 10px; font-size: 1rem; min-height: 46px; width: 100%; min-width: 0; }
+  & .recipient-fields__input:focus-visible { outline: 2px solid #9c1245; outline-offset: 2px; }
+  & .recipient-fields .field:has(.recipient-fields__textarea) { display: grid; gap: 5px; }
+  & .recipient-fields__textarea { height: 6rem; min-height: 6rem; padding-block-end: 12px; resize: vertical; }
+  & .recipient-form-field-label { position: static; font-style: normal; font-size: .8rem; justify-self: end; color: var(--lv-store-muted); }
+  & .lv-recipient-label { display: block; margin-bottom: 6px; font-size: .9rem; font-weight: 600; }
+}
+.lv-gift-route p, .lv-gift-date-help { margin: 8px 0 0; color: var(--lv-store-muted, #54444c); font-size: .9rem; line-height: 1.45; }
+.recipient-form:has(.recipient-fields[hidden]) .lv-gift-other,
+.recipient-form:has(.recipient-fields:not([hidden])) .lv-gift-self { display: none; }
+@media (min-width: 750px) {
+  #MainContent .lv-page-pdp-grid:has(.lv-gift-intro):not(.product-information--media-none) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(26px, 4vw, 64px);
+  }
+}
+@media (min-width: 990px) and (min-height: 800px) {
+  #MainContent .lv-page-pdp-grid:has(.lv-gift-intro) .lv-page-pdp-gallery {
+    position: sticky; top: calc(var(--header-group-height, 110px) + 12px); align-self: start;
+  }
+}
+@media (max-width: 749px) {
+  #MainContent .lv-page-pdp-grid:has(.lv-gift-intro) {
+    grid-column: 1 / -1; width: calc(100% - 32px); justify-self: center; row-gap: 14px;
+    & .slideshow--single-media slideshow-slides { padding-inline: 0; }
+    & .slideshow--single-media slideshow-slide { flex-basis: 100%; }
+    & .variant-option--buttons { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+    & :is(.variant-option__button-label, .gift-card-form-option__button-label) { font-size: .86rem; }
+  }
+}
+.lv-gift-guide { border-top: 1px solid var(--lv-store-rule, #e6dfe2); padding-block: clamp(24px, 3vw, 42px) 56px; scroll-margin-top: 18px; color: var(--lv-store-ink); }
+.lv-gift-guide h2 { margin: 0 0 20px; }
+.lv-gift-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0 0 20px; list-style: none; padding: 24px 0; border-radius: 14px; background: #fff3f6; }
+.lv-gift-steps li { padding-inline: clamp(20px, 2vw, 32px); counter-increment: lv-step; }
+.lv-gift-steps li + li { border-inline-start: 1px solid #ead3dc; }
+.lv-gift-steps h3 { display: flex; gap: 10px; align-items: baseline; font: 650 1.1rem/1.25 var(--lv-store-display, sans-serif); letter-spacing: -.035em; margin: 0 0 9px; }
+.lv-gift-steps h3::before { content: counter(lv-step, decimal-leading-zero); font: 650 .95rem/1.3 var(--lv-store-font, sans-serif); color: #ae0d4d; }
+.lv-gift-guide p { margin: 0; font-size: .96rem; line-height: 1.5; color: #50414a; text-wrap: pretty; }
+.lv-gift-questions { margin-bottom: 22px; }
+.lv-gift-questions details { border-bottom: 1px solid var(--lv-store-rule, #e6dfe2); }
+.lv-gift-questions summary { display: flex; justify-content: space-between; align-items: center; gap: 15px; cursor: pointer; padding: 16px 0; font-size: 1rem; font-weight: 600; }
+.lv-gift-questions summary::-webkit-details-marker { display:none; }
+.lv-gift-questions .lv-icon { flex: none; width: 18px; height: 18px; }
+.lv-gift-questions details[open] svg { transform: rotate(45deg); }
+.lv-gift-questions p { max-width: 72ch; padding-bottom: 18px; }
+@media (max-width: 749px) {
+  .lv-gift-steps { grid-template-columns: 1fr; padding: 2px 18px; }
+  .lv-gift-steps li { padding: 18px 0; }
+  .lv-gift-steps li + li { border-inline-start: 0; border-top: 1px solid #ead3dc; }
+}
+.lv-gift-preview { pointer-events: none; }
+.lv-gift-preview__amount {
+  position: absolute; z-index: 5; inset-block-start: calc(var(--lv-gift-media, 0px) * .83); inset-inline-end: 7.2%;
+  transform: translateY(-50%); color: #fff; white-space: nowrap;
+  font: 580 calc(var(--lv-gift-media, 0px) * .1266)/1 var(--lv-store-font, sans-serif);
+  letter-spacing: -.03em; font-variant-numeric: lining-nums;
+}
+.lv-gift-preview__note {
+  position: relative; z-index: 5; margin: -18px 5% 0; padding: 16px 20px;
+  border: 1px solid #ead3dc; border-radius: 12px; background: #fff;
+  box-shadow: 0 4px 12px rgb(32 27 30 / .08); overflow-wrap: anywhere;
+}
+.lv-gift-preview__label { display: block; margin-bottom: 5px; color: var(--lv-store-muted); font-size: .75rem; }
+.lv-gift-preview__note p { margin: 4px 0 0; white-space: pre-wrap; }
+.lv-gift-suggestions > span { display: block; margin-bottom: 6px; font-size: .8rem; }
+.lv-gift-suggestions > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.lv-gift-suggestions button {
+  border: 1px solid #e5cbd4; border-radius: 999px; padding: 5px 10px; min-height: 44px;
+  background: #fff4f8; color: var(--lv-store-ink); font: inherit; font-size: .8rem; cursor: pointer;
+}
+.lv-gift-suggestions button:hover, .lv-gift-suggestions button:focus-visible { border-color: currentColor; }
+.lv-gift-suggestions { margin-bottom: 10px; }
+.lv-gift-suggestions[hidden] { display: none; }
+.recipient-fields .lv-gift-preview__note { margin: 8px 0 0; background: #fff5f8; box-shadow: none; }

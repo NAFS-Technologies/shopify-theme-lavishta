@@ -1,0 +1,23 @@
+{% doc %}
+  Preview the selected value and personal message alongside the digital card.
+  @param {product} product - The current gift card product.
+{% enddoc %}
+<template id="lv-gift-preview-template">
+  <div class="lv-gift-preview" aria-label="Gift preview">
+    <span class="lv-gift-preview__amount" data-gift-amount hidden>{{ product.selected_or_first_available_variant.title | escape }}</span>
+    <div class="lv-gift-preview__note" data-gift-note hidden>
+      <span class="lv-gift-preview__label">Gift note preview</span>
+      <strong data-gift-name hidden></strong>
+      <p data-gift-message hidden></p>
+    </div>
+  </div>
+  <div class="lv-gift-suggestions">
+    <span>Need an idea?</span>
+    <div>
+      <button type="button" data-gift-suggestion="Happy birthday! That thing you keep adding to your wishlist? It’s yours.">Birthday</button>
+      <button type="button" data-gift-suggestion="Thank you for always showing up for me. This one’s for you.">Thank you</button>
+      <button type="button" data-gift-suggestion="No occasion. Just saw this and thought of you.">Just because</button>
+    </div>
+  </div>
+</template>
+<script src="{{ 'lv-gift-preview.js' | asset_url }}" defer></script>

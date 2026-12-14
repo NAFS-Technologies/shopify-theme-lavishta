@@ -272,3 +272,37 @@ test('product pages and both Quick View paths share shade search, real visuals a
     }
   }
 });
+
+test('gift card page links directly to checkout instructions and keeps standard product headings intact', async () => {
+  const template = parse(await readFile(new URL('templates/product.gift-card.json', root), 'utf8'));
+  const guide = template.sections.guide;
+  const section = { ...guide, blocks: guide.block_order.map(id => guide.blocks[id]) };
+  const heading = await liquid.renderFile('lv-pdp-pilot-heading', {
+    product: { title: 'Lavishta Gift Card', vendor: 'Shop', 'gift_card?': true }, template: { suffix: 'gift-card' }
+  });
+  const markup = clean(await readFile(new URL('sections/' + guide.type + '.liquid', root), 'utf8'));
+  const html = await liquid.parseAndRender(markup, { section, routes: { all_products_collection_url: '/collections/all' } });
+  const { document } = new JSDOM(heading + html).window;
+  const link = document.querySelector('.lv-gift-intro a');
+  assert.equal(document.querySelector('h1').textContent, 'Lavishta Gift Card');
+  assert.equal(document.querySelector(link.hash).querySelectorAll('ol li').length, 3);
+  assert.match(document.querySelector(link.hash).textContent, /gift card field and select Apply/);
+  assert.match(document.querySelector('.lv-gift-questions').textContent, /৳300 left/);
+  assert.equal(document.querySelector('.lv-gift-guide a').getAttribute('href'), '/collections/all');
+  const regular = await liquid.renderFile('lv-pdp-pilot-heading', { product: { title: 'Serum', vendor: 'Skin' } });
+  assert.match(regular, /lv-pdp-pilot__vendor/);
+  assert.doesNotMatch(regular, /lv-gift/);
+});
+
+test('gift recipients see the copy action and guidance only with spendable balance', async () => {
+  const source = clean(await readFile(new URL('templates/gift_card.liquid',root),'utf8'));
+  const fragment = source.slice(source.indexOf('<main'), source.indexOf('</main>'));
+  const renderCard = data => liquid.parseAndRender(fragment, { gift_card: { enabled: true, balance: 100000, code: 'TEST', ...data } });
+  const active = await renderCard({pass_url:'https://example.test/pass'});
+  assert.match(active, /text-to-copy="TEST"/);
+  assert.match(active, /order summary/);
+  assert.match(active, /Apple Wallet/);
+  for (const data of [{enabled:false},{expired:true},{balance:0}]) {
+    assert.doesNotMatch(await renderCard(data), /text-to-copy|Shop at Lavishta/);
+  }
+});

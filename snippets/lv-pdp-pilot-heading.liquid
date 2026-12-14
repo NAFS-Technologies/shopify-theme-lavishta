@@ -2,6 +2,14 @@
   Shows the product identity and a compact product summary above the mobile gallery.
   @param {product} product - Product displayed in the pilot template.
 {% enddoc %}
+{% if product.gift_card? and template.suffix == 'gift-card' %}
+  {{ 'lv-gift-journey.css' | asset_url | stylesheet_tag }}
+  <div class="lv-pdp-pilot__heading lv-gift-intro">
+    <h1 class="lv-pdp-title">{{ product.title | escape }}</h1>
+    <p>{% render 'lv-icon', name: 'mail' %} Delivered by email <a href="#lv-gift-guide">How to use it</a></p>
+    {% render 'lv-gift-preview', product: product %}
+  </div>
+{% else %}
 <div class="lv-pdp-pilot__heading">
   {% if product.vendor != blank %}
     <a class="lv-pdp-pilot__vendor" href="{{ product.vendor | url_for_vendor | escape }}">{{ product.vendor | escape }}</a>
@@ -22,3 +30,4 @@
     {% render 'lv-more-less', text: short_summary, class: 'lv-pdp-pilot__summary' %}
   {% endif %}
 </div>
+{% endif %}

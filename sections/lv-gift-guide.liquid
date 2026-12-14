@@ -1,0 +1,48 @@
+{% assign steps = section.blocks | where: 'type', 'step' %}
+{% assign questions = section.blocks | where: 'type', 'question' %}
+<section class="lv-container lv-gift-guide" id="lv-gift-guide" aria-labelledby="lv-gift-guide-title" tabindex="-1">
+  <h2 class="lv-heading" id="lv-gift-guide-title">{{ section.settings.heading | escape }}</h2>
+  <ol class="lv-gift-steps">
+    {% for block in steps %}
+      <li {{ block.shopify_attributes }}>
+        <h3>{{ block.settings.title | escape }}</h3>
+        <p>{{ block.settings.text | escape }}</p>
+      </li>
+    {% endfor %}
+  </ol>
+  <div class="lv-gift-questions">
+    {% for block in questions %}
+      <details {{ block.shopify_attributes }}>
+        <summary>{{ block.settings.title | escape }}{% render 'lv-icon', name: 'plus' %}</summary>
+        <p>{{ block.settings.text | escape }}</p>
+      </details>
+    {% endfor %}
+  </div>
+  <a class="lv-text-link" href="{{ routes.all_products_collection_url }}">Shop all products {% render 'lv-icon', name: 'arrow' %}</a>
+</section>
+{% schema %}
+{
+  "name": "Gift card guide",
+  "enabled_on": { "templates": ["product"] },
+  "limit": 1,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "How to use your gift card" }
+  ],
+  "blocks": [
+    {
+      "type": "step", "name": "Redemption step", "limit": 3,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "textarea", "id": "text", "label": "Instructions" }
+      ]
+    },
+    {
+      "type": "question", "name": "Question",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Question" },
+        { "type": "textarea", "id": "text", "label": "Answer" }
+      ]
+    }
+  ]
+}
+{% endschema %}

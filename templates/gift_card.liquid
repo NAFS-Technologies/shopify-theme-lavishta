@@ -131,6 +131,7 @@
         height="1232"
         loading="eager"
       >
+      <p class="lv-balance-label">Available balance</p>
       <div class="gift-card__price">
         <h2>
           <bdi>{{ gift_card.balance | money_with_currency }}</bdi>
@@ -145,69 +146,85 @@
           {{ 'gift_cards.issued.expiration_date_html' | t: expires_on: expires_on_formatted }}
         </p>
       {% endif %}
-      <div class="gift-card__text-wrapper">
-        <p>{{ 'gift_cards.issued.how_to_use_gift_card' | t }}</p>
-        <h3
-          class="gift-card__code"
-        >
-          <bdi>{{ gift_card.code | format_code }}</bdi>
-        </h3>
-      </div>
-      {%- assign qr_size = 72 -%}
-      <qr-code-image
-        class="gift-card__qr-code"
-        data-identifier="{{ gift_card.qr_identifier }}"
-        width="{{ qr_size }}"
-        height="{{ qr_size }}"
-        style="--gift-card-qr-size: {{ qr_size }}px"
-        alt="{{ 'gift_cards.issued.qr_image_alt' | t }}"
-      ></qr-code-image>
-      <div class="gift-card__buttons buttons-container">
-        {%- if gift_card.pass_url -%}
-          <a
-            href="{{ gift_card.pass_url }}"
-            class="gift-card__buttons-full-width"
+      {% if gift_card.enabled and gift_card.expired != true and gift_card.balance > 0 %}
+        <div class="gift-card__text-wrapper">
+          <p class="lv-card-label">Your gift card code</p>
+          <h3
+            class="gift-card__code"
           >
-            <img
-              src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}"
-              width="120"
-              height="40"
-              alt="{{ 'gift_cards.issued.add_to_apple_wallet' | t }}"
-              loading="lazy"
+            <bdi>{{ gift_card.code | format_code }}</bdi>
+          </h3>
+        </div>
+        <div class="gift-card__buttons buttons-container">
+          <copy-to-clipboard-component
+            class="gift-card__buttons-full-width gift-card__copy-button"
+            text-to-copy="{{ gift_card.code }}"
+          >
+            <span
+              class="form__message visually-hidden"
+              ref="copySuccessMessage"
+              role="status"
             >
-          </a>
-        {%- endif -%}
-        <copy-to-clipboard-component
-          class="gift-card__buttons-full-width gift-card__copy-button"
-          text-to-copy="{{ gift_card.code }}"
-        >
-          <span
-            class="form__message visually-hidden"
-            ref="copySuccessMessage"
-            role="status"
-          >
-            <span class="svg-wrapper icon-success">
-              {{ 'icon-checkmark.svg' | inline_asset_content }}
+              <span class="svg-wrapper icon-success">
+                {{ 'icon-checkmark.svg' | inline_asset_content }}
+              </span>
+              {{ 'gift_cards.issued.copy_code_success' | t }}
             </span>
-            {{ 'gift_cards.issued.copy_code_success' | t }}
-          </span>
-          <button
-            class="button gift-card__buttons-full-width"
-            on:click="/copyToClipboard"
+            <button
+              class="button gift-card__buttons-full-width"
+              on:click="/copyToClipboard"
+            >
+              {{ 'gift_cards.issued.copy_code' | t }}
+            </button>
+            <p data-copy-help role="status" hidden>Couldn’t copy automatically. Select the code above and copy it manually.</p>
+          </copy-to-clipboard-component>
+          <a
+            href="{{ shop.url }}"
+            class="gift-card__buttons-full-width button button-secondary"
+            target="_blank"
+            rel="noopener"
+            aria-describedby="a11y-new-window-message"
           >
-            {{ 'gift_cards.issued.copy_code' | t }}
-          </button>
-        </copy-to-clipboard-component>
-        <a
-          href="{{ shop.url }}"
-          class="gift-card__buttons-full-width button button-secondary"
-          target="_blank"
-          rel="noopener"
-          aria-describedby="a11y-new-window-message"
-        >
-          {{ 'gift_cards.issued.shop_link' | t }}
-        </a>
-      </div>
+            Shop at Lavishta
+          </a>
+        </div>
+        <div class="lv-redeem">
+          <h3>How to use your gift card</h3>
+          <ol>
+            <li>Copy your code and shop at Lavishta.</li>
+            <li>At checkout, paste it into the gift card field and select <strong>Apply</strong>. On mobile, open the order summary if the field is hidden.</li>
+            <li>Check the updated total and pay any difference. Save this page to check your balance and use the same code again.</li>
+          </ol>
+        </div>
+        <details class="lv-wallet">
+          <summary>Show QR code{% if gift_card.pass_url %} or add to Apple Wallet{% endif %}</summary>
+          {%- assign qr_size = 72 -%}
+          <qr-code-image
+            class="gift-card__qr-code"
+            data-identifier="{{ gift_card.qr_identifier }}"
+            width="{{ qr_size }}"
+            height="{{ qr_size }}"
+            style="--gift-card-qr-size: {{ qr_size }}px"
+            alt="{{ 'gift_cards.issued.qr_image_alt' | t }}"
+          ></qr-code-image>
+          {%- if gift_card.pass_url -%}
+            <a
+              href="{{ gift_card.pass_url }}"
+              class="gift-card__buttons-full-width"
+            >
+              <img
+                src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}"
+                width="120"
+                height="40"
+                alt="{{ 'gift_cards.issued.add_to_apple_wallet' | t }}"
+                loading="lazy"
+              >
+            </a>
+          {%- endif -%}
+        </details>
+      {% elsif gift_card.enabled and gift_card.expired != true %}
+        <p class="gift-card__text-wrapper">This gift card has no balance left.</p>
+      {% endif %}
     </main>
 
     <div hidden>

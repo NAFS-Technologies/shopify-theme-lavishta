@@ -153,3 +153,21 @@
   opacity: 1;
   transform: translateY(0);
 }
+
+.lv-balance-label, .lv-card-label {
+  margin: 0 0 5px;
+  color: #594652;
+  font-size: .94rem;
+  text-align: center;
+}
+.lv-card-label { margin-top: 18px; }
+.lv-retail-gift-card .gift-card__code { margin-block: 6px 26px; font-variant-numeric: tabular-nums; }
+.lv-redeem { margin-top: 24px; padding: 18px 20px; background: #fff3f6; border-radius: 14px; color: #2a1925; }
+.lv-redeem h3 { font-size: 1.1rem; font-weight: 650; margin: 0; }
+.lv-redeem ol { padding-inline-start: 20px; margin: 12px 0 0; font-size: .94rem; line-height: 1.5; }
+.lv-redeem li + li { margin-top: 8px; }
+.lv-wallet { text-align: center; }
+.lv-wallet summary { cursor: pointer; padding: 15px 0; text-decoration: underline; text-underline-offset: 3px; }
+.lv-wallet img { margin-inline: auto; }
+.lv-retail-gift-card .gift-card__code bdi { user-select: all; }
+.lv-retail-gift-card [data-copy-help] { font-size: .9rem; line-height: 1.4; text-align: center; }
