@@ -1,9 +1,17 @@
 {% doc %}
-  Renders a shortcut in More using the merchant's label and destination.
-  @param {object} link - Shopify menu link
+  Renders a shortcut in More using a merchant link or curated destination.
+  @param {object} [link] - Shopify menu link
+  @param {string} [title] - Display label for a curated destination
+  @param {string} [url] - Curated destination
+  @param {boolean} [current] - Whether the curated destination is current
+  @param {boolean} [as_row] - Render a list item
+  @param {boolean} [drawer] - Use the existing drawer row styles
 {% enddoc %}
 {%- liquid
-  assign handle = link.object.handle | default: link.url | split: '?' | first | split: '/' | last
+  assign title = title | default: link.title
+  assign url = url | default: link.url
+  assign current = current | default: link.current
+  assign handle = link.object.handle | default: url | split: '?' | first | split: '/' | last
   assign icon = ''
   case handle
     when 'routine'
@@ -12,7 +20,15 @@
       assign icon = 'bag'
   endcase
 -%}
-<a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}{% if icon != blank %} class="lv-more-service"{% endif %}>
-  {% if icon != blank %}<span class="lv-more-service__icon" aria-hidden="true">{% render 'lv-icon', name: icon %}</span>{% endif %}
-  <span>{{ link.title | escape }}</span>
-</a>
+{%- if url != blank -%}
+  {%- if drawer -%}
+    {% render 'lv-side-menu-row', title: title, url: url, current: current %}
+  {%- else -%}
+    {% if as_row %}<li>{% endif %}
+      <a href="{{ url | escape }}"{% if current %} aria-current="page"{% endif %}{% if icon != blank %} class="lv-more-service"{% endif %}>
+        {% if icon != blank %}<span class="lv-more-service__icon" aria-hidden="true">{% render 'lv-icon', name: icon %}</span>{% endif %}
+        <span>{{ title | escape }}</span>
+      </a>
+    {% if as_row %}</li>{% endif %}
+  {%- endif -%}
+{%- endif -%}

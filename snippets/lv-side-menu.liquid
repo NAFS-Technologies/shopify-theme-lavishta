@@ -129,8 +129,8 @@
           {%- endfor -%}
         {%- endcapture -%}
       {%- endif -%}
-      {% if new_arrivals_tile != blank %}<div class="lv-sm-features">{{ new_arrivals_tile }}</div>{% endif %}
       {% render 'lv-menu-shop-links', menu: menu, drawer: true %}
+      {% if new_arrivals_tile != blank %}<div class="lv-sm-features">{{ new_arrivals_tile }}</div>{% endif %}
     </section>
     <section id="lv-sm-collections" class="lv-sm-panel" data-lv-sm-panel aria-labelledby="lv-sm-collections-title" hidden>
       <h2 id="lv-sm-collections-title" class="visually-hidden" tabindex="-1">{{ collections_label | escape }}</h2>

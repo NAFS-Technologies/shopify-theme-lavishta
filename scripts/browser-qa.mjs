@@ -1401,20 +1401,24 @@ try{
   await page.keyboard.press('Escape');
   await page.locator('#search-modal-dialog').waitFor({state:'hidden'});
  });
- await interaction('More shows the budget shortcut, Gifts, and the New Arrivals banner',async()=>{
+ await interaction('More groups Shop, Gifts, and Explore with one featured banner',async()=>{
   async function verifyMore(panel) {
-   const budget=panel.getByRole('link',{name:'Under ৳1,500',exact:true});
-   await budget.waitFor();
-   assert.equal(await budget.getAttribute('href'),'/collections/under-1500');
-   const heading=panel.getByRole('heading',{name:'Gifts',exact:true});
-   assert.equal(await heading.isVisible(),true);
-   const gifts=heading.locator('..').getByRole('link');
-   assert.deepEqual(await gifts.allTextContents().then(labels=>labels.map(label=>label.trim())),['Gift Sets','Digital Gift Card']);
-   assert.deepEqual(await gifts.evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['/collections/gift-picks','/products/lavishta-gift-card']);
-   assert.equal(await panel.getByRole('link').count(),4);
+   const groups = [
+    ['Shop', [['Best Sellers','/collections/best-sellers'],['Under ৳1,500','/collections/under-1500']]],
+    ['Gifts', [['Gift Sets','/collections/gift-picks'],['Digital Gift Card','/products/lavishta-gift-card']]],
+    ['Explore', [['Beauty Journal','/blogs/beauty-journal'],['Beauty Edits','/pages/campaigns']]],
+   ];
+   for (const [name, expected] of groups) {
+    const heading=panel.getByRole('heading',{name,exact:true});
+    await heading.waitFor();
+    const links=heading.locator('..').getByRole('link');
+    assert.deepEqual(await links.evaluateAll(items=>items.map(link=>[link.textContent.trim(),link.getAttribute('href')])),expected);
+   }
+   assert.equal(await panel.getByRole('link').count(),7);
    const banner=panel.getByRole('link',{name:'New Arrivals',exact:true});
    assert.equal(await banner.getAttribute('href'),'/preview/collection.html?department=new-arrivals');
    assert.match(await banner.locator('img').first().getAttribute('src'),/product-4\.svg/);
+   assert.equal(await panel.getByRole('link').last().getAttribute('href'),await banner.getAttribute('href'));
   }
   await open('navigation',1440,900);
   const more=page.locator('.lv-department-nav summary').and(page.getByText('More',{exact:true}));

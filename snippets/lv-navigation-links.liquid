@@ -161,6 +161,18 @@
 </ul>
 
 {% style %}
+  #header-component[data-lv-navigation] .lv-mega-shop .lv-more-explore {
+    grid-column: 1 / -1;
+    border-block-start: 1px solid var(--lv-store-line);
+    padding-block-start: 10px;
+  }
+
+  #header-component[data-lv-navigation] .lv-mega-shop .lv-more-explore .lv-mega-entry {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+  }
+
   body.lv-purevea #header-component[data-lv-navigation] .header__row--top > .header__columns:has(.lv-department-nav) {
     grid-template-rows: minmax(64px, auto) minmax(0, 44px);
     transition: grid-template-rows 220ms cubic-bezier(.22,.68,.3,1), row-gap 220ms cubic-bezier(.22,.68,.3,1), min-height 220ms cubic-bezier(.22,.68,.3,1);

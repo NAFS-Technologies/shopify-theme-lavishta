@@ -1,5 +1,5 @@
 {% doc %}
-  Renders the budget shortcut and Gifts group in More.
+  Renders the Shop, Gifts, and Explore shortcuts in More.
   @param {object} menu - Store navigation menu
   @param {boolean} [drawer] - Use the mobile drawer's heading and list styles
 {% enddoc %}
@@ -25,46 +25,76 @@
     endcase
   endfor
 
+  assign best_sellers = collections['best-sellers']
+  assign journal = blogs['beauty-journal']
+  assign campaigns = pages['campaigns']
+  assign best_sellers_current = false
+  assign journal_current = false
+  assign campaigns_current = false
+  if collection.handle == best_sellers.handle and best_sellers != blank
+    assign best_sellers_current = true
+  endif
+  if request.page_type == 'blog' and blog.handle == journal.handle and journal != blank
+    assign journal_current = true
+  endif
+  if page.handle == campaigns.handle and campaigns != blank
+    assign campaigns_current = true
+  endif
+
+  assign shop_label = 'lavishta.navigation.shop' | t
   assign gifts_label = 'Gifts'
+  assign explore_label = 'Explore'
+  assign best_sellers_label = 'Best Sellers'
+  assign journal_label = 'Beauty Journal'
+  assign campaigns_label = 'Beauty Edits'
   if request.locale.iso_code == 'bn'
     assign gifts_label = 'উপহার'
+    assign explore_label = 'ঘুরে দেখুন'
+    assign best_sellers_label = 'সর্বাধিক বিক্রিত'
+    assign journal_label = 'বিউটি জার্নাল'
+    assign campaigns_label = 'বিউটি এডিটস'
   endif
+  assign groups = 'shop,gifts,explore' | split: ','
   assign list_class = 'lv-mega-entry'
   if drawer
     assign list_class = 'lv-sm-list lv-sm-surface'
   endif
 -%}
-{%- if budget_link != blank -%}
-  <ul class="{{ list_class }}{% unless drawer %} lv-mega-column{% endunless %}" role="list">
+{%- capture shop_rows -%}
+  {% render 'lv-more-menu-link', title: best_sellers_label, url: best_sellers.url, current: best_sellers_current, as_row: true, drawer: drawer %}
+  {% render 'lv-more-menu-link', link: budget_link, as_row: true, drawer: drawer %}
+{%- endcapture -%}
+{%- capture gift_rows -%}
+  {% render 'lv-more-menu-link', link: gift_sets_link, as_row: true, drawer: drawer %}
+  {% render 'lv-more-menu-link', link: gift_card_link, as_row: true, drawer: drawer %}
+{%- endcapture -%}
+{%- capture explore_rows -%}
+  {% render 'lv-more-menu-link', title: journal_label, url: journal.url, current: journal_current, as_row: true, drawer: drawer %}
+  {% render 'lv-more-menu-link', title: campaigns_label, url: campaigns.url, current: campaigns_current, as_row: true, drawer: drawer %}
+{%- endcapture -%}
+{%- for group in groups -%}
+  {%- liquid
+    case group
+      when 'shop'
+        assign group_title = shop_label
+        assign group_rows = shop_rows
+      when 'gifts'
+        assign group_title = gifts_label
+        assign group_rows = gift_rows
+      when 'explore'
+        assign group_title = explore_label
+        assign group_rows = explore_rows
+    endcase
+    if group_rows == blank
+      continue
+    endif
+  -%}
+  <div{% unless drawer %} class="lv-mega-column{% if group == 'explore' %} lv-more-explore{% endif %}"{% endunless %}>
     {% if drawer %}
-      {% render 'lv-side-menu-row', title: budget_link.title, url: budget_link.url, current: budget_link.current %}
+      <h3 class="lv-sm-group-title">{{ group_title | escape }}</h3>
     {% else %}
-      <li>{% render 'lv-more-menu-link', link: budget_link %}</li>
+      <h2 class="lv-mega-title">{{ group_title | escape }}</h2>
     {% endif %}
-  </ul>
-{%- endif -%}
-{%- if gift_sets_link != blank or gift_card_link != blank -%}
-  <div{% unless drawer %} class="lv-mega-column"{% endunless %}>
-    {% if drawer %}
-      <h3 class="lv-sm-group-title">{{ gifts_label | escape }}</h3>
-    {% else %}
-      <h2 class="lv-mega-title">{{ gifts_label | escape }}</h2>
-    {% endif %}
-    <ul class="{{ list_class }}" role="list">
-      {% if gift_sets_link != blank %}
-        {% if drawer %}
-          {% render 'lv-side-menu-row', title: gift_sets_link.title, url: gift_sets_link.url, current: gift_sets_link.current %}
-        {% else %}
-          <li>{% render 'lv-more-menu-link', link: gift_sets_link %}</li>
-        {% endif %}
-      {% endif %}
-      {% if gift_card_link != blank %}
-        {% if drawer %}
-          {% render 'lv-side-menu-row', title: gift_card_link.title, url: gift_card_link.url, current: gift_card_link.current %}
-        {% else %}
-          <li>{% render 'lv-more-menu-link', link: gift_card_link %}</li>
-        {% endif %}
-      {% endif %}
-    </ul>
+    <ul class="{{ list_class }}" role="list">{{ group_rows }}</ul>
   </div>
-{%- endif -%}
+{%- endfor -%}

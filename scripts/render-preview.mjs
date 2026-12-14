@@ -239,7 +239,7 @@ const base = { settings, collections, routes, shop, cart, request: { page_type: 
 // Shopify global drops remain accessible inside isolated Liquid render snippets.
 // Set them per fixture so an empty catalog never inherits populated fixture data.
 function renderFixture(name, context) {
-  engine.options.globals = {settings:context.settings, shop:context.shop, routes:context.routes, collections:context.collections, images:context.images, request:context.request, localization:context.localization, cart:context.cart, template:context.template, product:context.product, page:context.page, search:context.search, pages:context.pages ?? {campaigns:{url:'/preview/lookbook.html'}, 'skin-concerns':{handle:'skin-concerns',url:'/preview/skin-concerns.html'}}, section:context.section, blog:context.blog, article:context.article};
+  engine.options.globals = {settings:context.settings, shop:context.shop, routes:context.routes, collections:context.collections, images:context.images, request:context.request, localization:context.localization, cart:context.cart, template:context.template, product:context.product, page:context.page, search:context.search, pages:context.pages ?? {campaigns:{url:'/preview/lookbook.html'}, 'skin-concerns':{handle:'skin-concerns',url:'/preview/skin-concerns.html'}}, section:context.section, blogs:context.blogs, blog:context.blog, article:context.article};
   return engine.renderFile(name,context);
 }
 
@@ -876,6 +876,7 @@ const navigationContext = {
   nativeHeader: true,
   collections: {
     ...searchOverlayContext.collections,
+    'best-sellers': { handle: 'best-sellers', url: '/collections/best-sellers' },
     'brand-mac': { handle: 'brand-mac', url: '/collections/brand-mac' },
     'haircare': {
       handle: 'haircare', title: 'Hair Care', url: '/collections/haircare', image: { src: '/assets/lv-category-hair-editorial.webp' },
@@ -895,6 +896,7 @@ const navigationContext = {
   },
   pages: {
     ...searchOverlayContext.pages,
+    campaigns: { url: '/pages/campaigns', handle: 'campaigns' },
     ingredients: { url: '/pages/ingredients' },
     'skin-concerns': { handle: 'skin-concerns', url: '/preview/skin-concerns.html' },
     'winter-skincare-edit': { handle: 'winter-skincare-edit', title: 'Winter Skincare Edit', url: '/pages/winter-skincare-edit' },
@@ -902,6 +904,7 @@ const navigationContext = {
     'blush-edit': { handle: 'blush-edit', title: 'The Blush Edit', url: '/pages/blush-edit' },
     'shade-finder': { handle: 'shade-finder', title: 'Find Your Shade', url: '/pages/shade-finder' },
   },
+  blogs: { 'beauty-journal': { url: '/blogs/beauty-journal', handle: 'beauty-journal' } },
   shop: { ...searchOverlayContext.shop, vendors: [...searchOverlayContext.shop.vendors, 'Purito', 'Numbuzin', 'Round Lab', 'Cerave'] },
   template: { name: 'index' },
   request: { ...searchOverlayContext.request, page_type: 'index' },

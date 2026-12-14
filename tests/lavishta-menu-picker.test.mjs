@@ -22,9 +22,10 @@ liquid.registerFilter('url_for_vendor', name => '/collections/vendors?q=' + enco
 liquid.registerFilter('asset_url', name => '/assets/' + name);
 liquid.registerFilter('inline_asset_content', () => '<svg aria-hidden="true"></svg>');
 const department = (handle, title, links = [{title: 'Child', url: '/collections/child', links: []}]) => ({title, url: '/collections/' + handle, type: 'collection_link', links, object: {handle}});
-const pages = Object.fromEntries(['ingredients', 'skin-concerns', 'brands'].map(handle => [handle, {url: '/pages/' + handle, handle}]));
+const pages = Object.fromEntries(['ingredients', 'skin-concerns', 'brands', 'campaigns'].map(handle => [handle, {url: '/pages/' + handle, handle}]));
 const context = {
   request: {locale: {iso_code: 'en'}, page_type: 'product'}, pages,
+  blogs: {'beauty-journal': {url: '/blogs/beauty-journal', handle: 'beauty-journal'}},
   routes: {collections_url: '/collections', all_products_collection_url: '/collections/all'},
   settings: {
     lv_department_menu: {links: [
@@ -35,23 +36,26 @@ const context = {
     lv_drawer_shortcuts: {links: [{ title: 'Digital Gift Card', url: '/products/lavishta-gift-card' }]},
     lv_brands_page: pages.brands,
   },
-  collections: Object.fromEntries(['acne-prone-skincare', 'niacinamide-skincare'].map(handle => [handle, {url: '/collections/' + handle, title: handle, all_products_count: 1}])),
+  collections: Object.fromEntries(['acne-prone-skincare', 'niacinamide-skincare', 'best-sellers'].map(handle => [handle, {url: '/collections/' + handle, handle, title: handle, all_products_count: 1}])),
   shop: {vendors: ['Purito']},
 };
 
 liquid.options.globals = context;
 
-test('desktop departments link to their shop destinations and More shows the budget and gift shortcuts', async t => {
+test('desktop departments keep their destinations and More groups direct shopping and editorial links', async t => {
   const html = await liquid.parseAndRender(clean(await read('snippets/lv-navigation-links.liquid')), context);
   const dom = new JSDOM(html); t.after(() => dom.window.close());
   const headings = [...dom.window.document.querySelectorAll('a.lv-mega-title')].map(a => [a.textContent.trim(), a.getAttribute('href')]);
   assert.deepEqual(headings, [['All Skin Care', '/collections/skincare'], ['All Makeup', '/collections/makeup'], ['All Hair & Body', '/collections/hair-and-body'], ['All Fragrance', '/collections/fragrance'], ['All Brands', '/pages/brands']]);
   assert.equal(dom.window.document.querySelectorAll('.lv-mega-department__categories a[href^="/pages/"]').length,0);
   const more = dom.window.document.querySelector('.lv-mega-shop');
-  const gifts = more.querySelector('h2');
-  assert.equal(gifts.textContent, 'Gifts');
-  assert.deepEqual([...gifts.parentElement.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/collections/gift-picks', '/products/lavishta-gift-card']);
-  assert.deepEqual([...more.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/collections/under-1500', '/collections/gift-picks', '/products/lavishta-gift-card']);
+  assert.deepEqual([...more.querySelectorAll('h2')].map(heading => [
+    heading.textContent, [...heading.parentElement.querySelectorAll('a')].map(a => a.getAttribute('href')),
+  ]), [
+    ['Shop', ['/collections/best-sellers', '/collections/under-1500']],
+    ['Gifts', ['/collections/gift-picks', '/products/lavishta-gift-card']],
+    ['Explore', ['/blogs/beauty-journal', '/pages/campaigns']],
+  ]);
 });
 
 test('mobile department panels retain a linked All heading', async t => {
