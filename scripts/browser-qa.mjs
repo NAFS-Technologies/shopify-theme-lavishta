@@ -536,6 +536,7 @@ try{
    await fs.readFile(path.join(root,'assets','base.css'),'utf8'),
    extractStyles(await fs.readFile(path.join(root,'snippets','buy-buttons-styles.liquid'),'utf8')),
    extractStyles(await fs.readFile(path.join(root,'snippets','quantity-selector-styles.liquid'),'utf8')),
+   extractStyles(await fs.readFile(path.join(root,'snippets','quantity-selector.liquid'),'utf8')),
    await fs.readFile(path.join(root,'assets','lavishta-editorial-product.css'),'utf8'),
   ].join('\n');
   const fixture = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+styles+
@@ -553,6 +554,7 @@ try{
      return {pill:box(selector),children:Array.from(selector.children,box),bag:box(document.querySelector('.add-to-cart-button'))};
     });
     const {pill,children,bag}=bounds;
+    assert.equal(pill.width,128,`Quantity pill width at ${width}px`);
     for(const child of children){
      assert.ok(child.left>=pill.left+0.5 && child.right<=pill.right-0.5,`Horizontal quantity overflow at ${width}px: ${JSON.stringify(bounds)}`);
     }
