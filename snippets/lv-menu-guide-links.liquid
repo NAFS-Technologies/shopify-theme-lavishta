@@ -4,12 +4,7 @@
   @param {boolean} [drawer] - Render drawer navigation rows
 {% enddoc %}
 {%- liquid
-  assign handles = 'shade-finder,skin-concerns,ingredients,routine,campaigns,lookbook' | split: ','
-  assign campaign_edits = 'daily-spf-edit,blush-edit,winter-skincare-edit,beauty-gift-sets' | split: ','
-  assign campaigns = pages['campaigns']
-  if campaigns.url == blank
-    assign handles = handles | concat: campaign_edits
-  endif
+  assign handles = 'shade-finder,skin-concerns,ingredients,routine,daily-spf-edit,blush-edit,winter-skincare-edit,campaigns,lookbook' | split: ','
   assign seen_urls = '|'
   assign offers_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url
 -%}
@@ -36,11 +31,6 @@
         if request.locale.iso_code == 'bn'
           assign title = 'আপনার রুটিন তৈরি করুন'
         endif
-      when 'campaigns'
-        assign title = 'Beauty Edits'
-        if request.locale.iso_code == 'bn'
-          assign title = 'বাছাই করা বিউটি কালেকশন'
-        endif
     endcase
     assign url_key = url | url_encode | prepend: '|' | append: '|'
     if url == blank or seen_urls contains url_key
@@ -63,7 +53,6 @@
 {%- for link in candidate_links -%}
   {%- unless link.type == 'page_link' or link.type == 'blog_link' or link.type == 'article_link' or link.url contains '/pages/' or link.url contains '/blogs/' -%}{%- continue -%}{%- endunless -%}
   {%- assign target_handle = link.object.handle | default: link.url | split: '?' | first | split: '/' | last -%}
-  {%- if campaigns.url != blank and campaign_edits contains target_handle -%}{%- continue -%}{%- endif -%}
   {%- assign url_key = link.url | url_encode | prepend: '|' | append: '|' -%}
   {%- if link.url == blank or link.url == offers_url or link.url == settings.lv_brands_page.url or target_handle == 'beauty-sets' or seen_urls contains url_key -%}
     {%- continue -%}

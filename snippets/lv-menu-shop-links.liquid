@@ -1,6 +1,7 @@
 {% doc %}
   Renders the shopping shortcuts in More.
   @param {object} menu - Store navigation menu
+  @param {string} [featured_url] - Destination already shown in the banner
   @param {boolean} [drawer] - Render the drawer's flat links
 {% enddoc %}
 {%- liquid
@@ -23,7 +24,7 @@
     if link.url == blank or link.url == '#' or link.links.size > 0 or seen_urls contains url_key or excluded_handles contains target_handle
       continue
     endif
-    if link.url == routes.collections_url or link.url == offers_url or link.url == settings.lv_brands_page.url
+    if link.url == featured_url or link.url == offers_url or link.url == settings.lv_brands_page.url
       continue
     endif
     if link.type == 'blog_link' or link.type == 'article_link' or link.url contains '/blogs/'
@@ -37,8 +38,16 @@
     assign seen_urls = seen_urls | append: url_key
   -%}
   {%- if drawer -%}
-    <a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+    {% render 'lv-more-menu-link', link: link %}
   {%- else -%}
-    <li><a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
+    <li>{% render 'lv-more-menu-link', link: link %}</li>
   {%- endif -%}
 {%- endfor -%}
+{%- assign collections_key = routes.collections_url | url_encode | prepend: '|' | append: '|' -%}
+{%- unless seen_urls contains collections_key -%}
+  {%- if drawer -%}
+    <a href="{{ routes.collections_url }}">{{ 'accessibility.link_to_collections' | t }}</a>
+  {%- else -%}
+    <li><a href="{{ routes.collections_url }}">{{ 'accessibility.link_to_collections' | t }}</a></li>
+  {%- endif -%}
+{%- endunless -%}

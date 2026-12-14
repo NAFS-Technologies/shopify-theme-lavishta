@@ -15,6 +15,16 @@
   assign offers_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url
   assign discovery_groups = 'concerns,ingredients' | split: ','
 %}
+{%- capture more_feature -%}
+  {%- for link in departments -%}
+    {%- if link.object.handle == 'lavishta-new-arrivals' -%}
+      {%- render 'lv-collection-menu-tile', link: link, title: link.title, prefer_navigation_art: true -%}
+      {%- assign featured_url = link.url -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if more_feature == blank -%}{%- assign featured_url = '' -%}{%- endif -%}
 <ul class="lv-nav-list lv-nav-list--desktop lv-department-nav" role="list">
   {% for handle in primary_handles %}
     {% for department in departments %}
@@ -140,16 +150,16 @@
   <li>
     <details class="lv-nav-disclosure">
       <summary>{{ more_label }} {% render 'lv-icon', name: 'chevron' %}</summary>
-      <div class="lv-mega-panel lv-mega-panel--more">
-        <div class="lv-mega-shell">
+      <div class="lv-mega-panel">
+        <div class="lv-mega-shell lv-mega-shop{% if more_feature != blank %} lv-mega-shop--featured{% endif %}"{% if more_feature != blank %} data-lv-featured-edit="new-arrivals"{% endif %}>
           <div class="lv-mega-index">
             <div class="lv-mega-column">
               <h2 class="lv-mega-title">{{ 'lavishta.navigation.shop' | t }}</h2>
               <ul class="lv-mega-entry lv-mega-quick" role="list">
-                {% render 'lv-menu-shop-links', menu: merchant_menu %}
+                {% render 'lv-menu-shop-links', menu: merchant_menu, featured_url: featured_url %}
                 {% for link in merchant_menu.links %}
                   {% if link.links.size > 0 and link.type == 'collection_link' %}
-                    {% unless primary_handles contains link.object.handle %}{% render 'lv-mega-menu-item', link: link %}{% endunless %}
+                    {% unless primary_handles contains link.object.handle %}{% render 'lv-mega-menu-item', link: link, inline_children: true %}{% endunless %}
                   {% endif %}
                 {% endfor %}
               </ul>
@@ -162,6 +172,9 @@
               </div>
             {% endif %}
           </div>
+          {% if more_feature != blank %}
+            <div class="lv-mega-features">{{ more_feature }}</div>
+          {% endif %}
         </div>
       </div>
     </details>

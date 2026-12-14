@@ -895,7 +895,6 @@ const navigationContext = {
     ...searchOverlayContext.pages,
     ingredients: { url: '/pages/ingredients' },
     'skin-concerns': { handle: 'skin-concerns', url: '/preview/skin-concerns.html' },
-    campaigns: { handle: 'campaigns', title: 'Campaigns', url: '/preview/campaign.html' },
     'winter-skincare-edit': { handle: 'winter-skincare-edit', title: 'Winter Skincare Edit', url: '/pages/winter-skincare-edit' },
     'daily-spf-edit': { handle: 'daily-spf-edit', title: 'The Daily SPF Edit', url: '/pages/daily-spf-edit' },
     'blush-edit': { handle: 'blush-edit', title: 'The Blush Edit', url: '/pages/blush-edit' },

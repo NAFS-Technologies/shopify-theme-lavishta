@@ -22,7 +22,7 @@ liquid.registerFilter('url_for_vendor', name => '/collections/vendors?q=' + enco
 liquid.registerFilter('asset_url', name => '/assets/' + name);
 liquid.registerFilter('inline_asset_content', () => '<svg aria-hidden="true"></svg>');
 const department = (handle, title, links = [{title: 'Child', url: '/collections/child', links: []}]) => ({title, url: '/collections/' + handle, type: 'collection_link', links, object: {handle}});
-const pages = Object.fromEntries(['ingredients', 'skin-concerns', 'brands', 'campaigns', 'blush-edit'].map(handle => [handle, {url: '/pages/' + handle, handle}]));
+const pages = Object.fromEntries(['ingredients', 'skin-concerns', 'brands'].map(handle => [handle, {url: '/pages/' + handle, handle}]));
 const context = {
   request: {locale: {iso_code: 'en'}, page_type: 'product'}, pages,
   routes: {collections_url: '/collections', all_products_collection_url: '/collections/all'},
@@ -40,7 +40,7 @@ test('desktop departments link to their shop destinations and editorial links si
   assert.deepEqual(headings, [['All Skin Care', '/collections/skincare'], ['All Makeup', '/collections/makeup'], ['All Hair & Body', '/collections/hair-and-body'], ['All Fragrance', '/collections/lavishta-fragrance'], ['All Brands', '/pages/brands']]);
   assert.equal(dom.window.document.querySelectorAll('.lv-mega-department__categories a[href^="/pages/"]').length,0);
   const editorial = [...dom.window.document.querySelectorAll('.lv-mega-index h2')].find(heading => heading.textContent === 'Guides & Edits');
-  assert.deepEqual([...editorial.parentElement.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/pages/skin-concerns', '/pages/ingredients', '/pages/campaigns']);
+  assert.deepEqual([...editorial.parentElement.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/pages/skin-concerns', '/pages/ingredients']);
 });
 
 test('mobile department panels retain a linked All heading', async t => {
