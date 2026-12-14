@@ -1,5 +1,6 @@
 {% doc %}
   Renders the featured brand links shared by the desktop menu and drawer.
+  @param {boolean} [drawer] - Render side-menu rows
 {% enddoc %}
 {%- assign brands_url = settings.lv_brands_page.url -%}
 {%- if settings.lv_drawer_brands.links.size > 0 -%}
@@ -22,7 +23,13 @@
       {%- endif -%}
     {%- endif -%}
     {%- if brand_url != blank -%}
-      <li><a href="{{ brand_url | escape }}"{% if collection.handle == handle and brand_url == destination.url %} aria-current="page"{% endif %}>{{ brand | escape }}</a></li>
+      {%- assign current = false -%}
+      {%- if collection.handle == handle and brand_url == destination.url -%}{%- assign current = true -%}{%- endif -%}
+      {%- if drawer -%}
+        {%- render 'lv-side-menu-row', title: brand, url: brand_url, current: current -%}
+      {%- else -%}
+        <li><a href="{{ brand_url | escape }}"{% if current %} aria-current="page"{% endif %}>{{ brand | escape }}</a></li>
+      {%- endif -%}
     {%- endif -%}
   {%- endfor -%}
 {%- endif -%}

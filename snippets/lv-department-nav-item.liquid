@@ -32,37 +32,36 @@
       endif
       case department.object.handle
         when 'skincare'
-          assign edit_page = pages['daily-spf-edit']
+          assign edit_page_handle = 'daily-spf-edit'
           assign edit_collection = collections['sunscreen']
         when 'makeup'
-          assign edit_page = pages['blush-edit']
+          assign edit_page_handle = 'blush-edit'
           assign edit_collection = collections['blush']
+        when 'hair-and-body'
+          assign edit_collection = collections['lavishta-haircare']
+        when 'lavishta-fragrance'
+          assign edit_collection = collections['body-mist-accessories']
       endcase
-      assign edit_art = edit_collection.metafields.custom.lavishta_collection_artwork.value.image.value | default: edit_collection.image
-      assign featured_edit = false
-      assign category_preview = true
-      assign edit_current = false
-      if edit_page.url != blank and edit_art != blank
-        assign featured_edit = true
-        assign category_preview = false
-        if page.handle == edit_page.handle
-          assign edit_current = true
-        endif
-      endif
+      assign edit_page = pages[edit_page_handle]
+      assign edit_key = edit_page.handle | default: edit_collection.handle | default: department.object.handle
     %}
-    {%- capture feature_card -%}
-      {%- if featured_edit -%}
-        {%- render 'lv-mega-menu-tile', image: edit_art, url: edit_page.url, title: edit_page.title, current: edit_current -%}
-      {%- else -%}
-        {%- render 'lv-collection-menu-tile', link: department, title: explore_title -%}
+    {%- capture featured_tile -%}
+      {%- if edit_page_handle == blank or edit_page.url != blank -%}
+        {%- render 'lv-collection-menu-tile', menu_collection: edit_collection, edit_page: edit_page, prefer_navigation_art: true -%}
       {%- endif -%}
     {%- endcapture -%}
+    {%- if featured_tile == blank -%}
+      {%- assign category_preview = true -%}
+      {%- capture featured_tile -%}
+        {%- render 'lv-collection-menu-tile', link: department, title: explore_title, prefer_navigation_art: true -%}
+      {%- endcapture -%}
+    {%- endif -%}
     <details class="lv-nav-disclosure">
       <summary{% if department.active %} class="lv-department-active"{% endif %}{% if department.current %} aria-current="page"{% endif %}>
         {{ department.title | escape }} {% render 'lv-icon', name: 'chevron' %}
       </summary>
       <div class="lv-mega-panel">
-        <div class="lv-mega-shell lv-mega-department{% if feature_card != blank %} lv-mega-department--featured{% endif %}"{% if featured_edit %} data-lv-featured-edit="{{ edit_page.handle | escape }}"{% endif %}>
+        <div class="lv-mega-shell lv-mega-department{% if featured_tile != blank %} lv-mega-department--featured{% endif %}"{% if featured_tile != blank %} data-lv-featured-edit="{{ edit_key | escape }}"{% endif %}>
           <div class="lv-mega-department__links">
             <a class="lv-mega-title" href="{{ department.url | escape }}"{% if department.current %} aria-current="page"{% endif %}>{% render 'lv-menu-all-title', link: department %}</a>
             <ul class="lv-mega-department__categories" role="list">
@@ -88,9 +87,9 @@
               </ul>
             {% endif %}
           </div>
-          {% if feature_card != blank %}
-            <div class="lv-mega-features"{% if category_preview %} data-lv-category-feature{% endif %}>{{ feature_card }}</div>
-            {% if category_preview %}<template data-lv-category-default>{{ feature_card }}</template>{% endif %}
+          {% if featured_tile != blank %}
+            <div class="lv-mega-features"{% if category_preview %} data-lv-category-feature{% endif %}>{{ featured_tile }}</div>
+            {% if category_preview %}<template data-lv-category-default>{{ featured_tile }}</template>{% endif %}
           {% endif %}
         </div>
       </div>
@@ -112,11 +111,4 @@
 
   .lv-mega-skincare__guides .lv-icon { inline-size: 14px; block-size: 14px; }
 
-  #header-component[data-lv-navigation] .lv-mega-department [data-lv-category-feature] .lv-mega-tile__media {
-    aspect-ratio: 2.6 / 1;
-    min-block-size: 0;
-  }
-  #header-component[data-lv-navigation] .lv-mega-department [data-lv-category-feature] .lv-mega-tile__media img {
-    object-fit: contain;
-  }
 {% endstylesheet %}

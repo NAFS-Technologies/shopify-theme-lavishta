@@ -1253,8 +1253,12 @@ html:not(.lv-js) .lv-theme header-actions .lv-header-cart-drawer-trigger {
   body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav [data-lv-featured-edit] {
     --lv-menu-edit-surface: #e8e1f3;
 
-    &[data-lv-featured-edit='blush-edit'] {
+    &:is([data-lv-featured-edit='blush-edit'], [data-lv-featured-edit='new-arrivals']) {
       --lv-menu-edit-surface: #f3d8df;
+    }
+
+    &:is([data-lv-featured-edit='lavishta-haircare'], [data-lv-featured-edit='body-mist-accessories']) {
+      --lv-menu-edit-surface: #f9d8cb;
     }
 
     .lv-mega-tile {
@@ -1268,8 +1272,14 @@ html:not(.lv-js) .lv-theme header-actions .lv-header-cart-drawer-trigger {
     .lv-mega-tile__media {
       grid-area: 1 / 2;
       aspect-ratio: 1;
+      max-block-size: none;
       border-radius: 0;
       background: transparent;
+    }
+
+    .lv-mega-tile__media:not(.lv-mega-tile__media--pair) img {
+      object-fit: cover;
+      padding: 0;
     }
 
     .lv-mega-tile__label {
@@ -1465,39 +1475,6 @@ body.lv-purevea #header-component[data-lv-navigation] .menu-list--mobile [data-l
 }
 @media (min-width: 992px) and (hover: hover) and (pointer: fine), (forced-colors: active) {
   body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav { mask-image: none; }
-}
-
-#lv-menu-dialog[data-lv-side-menu] .lv-sm-root-shortcuts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 8px;
-  margin: 0 0 8px;
-  padding: 0;
-  list-style: none;
-}
-
-#lv-menu-dialog.lv-page-navigation[data-lv-side-menu] .lv-sm-root-shortcuts > li {
-  min-inline-size: 0;
-  border: 0;
-}
-
-body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation[data-lv-side-menu] ul.lv-sm-root-shortcuts > li > a {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  block-size: 100%;
-  min-block-size: 44px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  color: var(--lv-store-ink);
-  font: 500 .875rem / 1.3 var(--lv-store-font, sans-serif);
-  overflow-wrap: anywhere;
-  text-decoration: none;
-}
-
-#lv-menu-dialog[data-lv-side-menu] .lv-sm-root-shortcuts a:is(:hover, :focus-visible, [aria-current='page']) {
-  text-decoration: underline;
-  text-underline-offset: .2em;
 }
 
 #header-component[data-lv-navigation] .lv-mega-inline-links {

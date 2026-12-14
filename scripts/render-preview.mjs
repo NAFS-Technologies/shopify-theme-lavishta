@@ -239,7 +239,7 @@ const base = { settings, collections, routes, shop, cart, request: { page_type: 
 // Shopify global drops remain accessible inside isolated Liquid render snippets.
 // Set them per fixture so an empty catalog never inherits populated fixture data.
 function renderFixture(name, context) {
-  engine.options.globals = {settings:context.settings, shop:context.shop, routes:context.routes, collections:context.collections, request:context.request, localization:context.localization, cart:context.cart, template:context.template, product:context.product, page:context.page, search:context.search, pages:context.pages ?? {campaigns:{url:'/preview/lookbook.html'}, 'skin-concerns':{handle:'skin-concerns',url:'/preview/skin-concerns.html'}}, section:context.section, blog:context.blog, article:context.article};
+  engine.options.globals = {settings:context.settings, shop:context.shop, routes:context.routes, collections:context.collections, images:context.images, request:context.request, localization:context.localization, cart:context.cart, template:context.template, product:context.product, page:context.page, search:context.search, pages:context.pages ?? {campaigns:{url:'/preview/lookbook.html'}, 'skin-concerns':{handle:'skin-concerns',url:'/preview/skin-concerns.html'}}, section:context.section, blog:context.blog, article:context.article};
   return engine.renderFile(name,context);
 }
 
@@ -870,16 +870,27 @@ navigationMenu.links.find(link => link.object?.handle === 'lavishta-beauty-tools
 const navigationContext = {
   ...searchOverlayContext,
   nativeHeader: true,
-  collections: { ...searchOverlayContext.collections, 'brand-mac': { handle: 'brand-mac', url: '/collections/brand-mac' } },
+  collections: {
+    ...searchOverlayContext.collections,
+    'brand-mac': { handle: 'brand-mac', url: '/collections/brand-mac' },
+    'lavishta-haircare': {
+      handle: 'lavishta-haircare', title: 'Hair Care', url: '/collections/lavishta-haircare', image: { src: '/assets/lv-category-hair-editorial.webp' },
+    },
+    'body-mist-accessories': {
+      handle: 'body-mist-accessories', title: 'Body Mists', url: '/collections/body-mist-accessories', image: { src: '/assets/lv-category-fragrance-editorial.webp' },
+    },
+    'niacinamide-skincare': { ...searchOverlayContext.collections['niacinamide-skincare'], title: 'Niacinamide Skincare' },
+  },
+  images: { 'lavishta-collection-art-cerave-v1.webp': products[1].featured_image },
   pages: {
     ...searchOverlayContext.pages,
     ingredients: { url: '/pages/ingredients' },
     'skin-concerns': { handle: 'skin-concerns', url: '/preview/skin-concerns.html' },
-    'winter-skincare-edit': { handle: 'winter-skincare-edit', url: '/pages/winter-skincare-edit' },
+    'winter-skincare-edit': { handle: 'winter-skincare-edit', title: 'Winter Skincare Edit', url: '/pages/winter-skincare-edit' },
     'daily-spf-edit': { handle: 'daily-spf-edit', title: 'The Daily SPF Edit', url: '/pages/daily-spf-edit' },
     'blush-edit': { handle: 'blush-edit', title: 'The Blush Edit', url: '/pages/blush-edit' },
   },
-  shop: { ...searchOverlayContext.shop, vendors: [...searchOverlayContext.shop.vendors, 'Purito', 'Numbuzin', 'Round Lab'] },
+  shop: { ...searchOverlayContext.shop, vendors: [...searchOverlayContext.shop.vendors, 'Purito', 'Numbuzin', 'Round Lab', 'Cerave'] },
   template: { name: 'index' },
   request: { ...searchOverlayContext.request, page_type: 'index' },
   settings: {

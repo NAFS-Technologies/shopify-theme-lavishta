@@ -18,7 +18,7 @@
 {%- capture more_feature -%}
   {%- for link in departments -%}
     {%- if link.object.handle == 'lavishta-new-arrivals' -%}
-      {%- render 'lv-collection-menu-tile', link: link -%}
+      {%- render 'lv-collection-menu-tile', link: link, title: link.title, prefer_navigation_art: true -%}
       {%- assign featured_url = link.url -%}
       {%- break -%}
     {%- endif -%}
@@ -47,19 +47,28 @@
     {% if collection_links != blank %}
       {% if group == 'concerns' %}
         {% assign discovery_label = 'Shop by Concern' %}
+        {% assign discovery_edit = pages['winter-skincare-edit'] %}
+        {% assign discovery_collection = collections['dry-skin-skincare'] %}
         {% if request.locale.iso_code == 'bn' %}{% assign discovery_label = 'ত্বকের সমস্যা অনুযায়ী' %}{% endif %}
       {% else %}
         {% assign discovery_label = 'Ingredients' %}
+        {% assign discovery_edit = blank %}
+        {% assign discovery_collection = collections['niacinamide-skincare'] %}
         {% if request.locale.iso_code == 'bn' %}{% assign discovery_label = 'উপাদান' %}{% endif %}
       {% endif %}
       {%- capture discovery_feature -%}
-        {%- render 'lv-skincare-menu-links', group: group, feature: true -%}
+        {%- if group == 'ingredients' or discovery_edit.url != blank -%}
+          {%- render 'lv-collection-menu-tile', menu_collection: discovery_collection, edit_page: discovery_edit, prefer_navigation_art: true -%}
+        {%- endif -%}
       {%- endcapture -%}
+      {%- if discovery_feature == blank -%}
+        {%- capture discovery_feature -%}{%- render 'lv-skincare-menu-links', group: group, feature: true -%}{%- endcapture -%}
+      {%- endif -%}
       <li>
         <details class="lv-nav-disclosure">
           <summary>{{ discovery_label | escape }} {% render 'lv-icon', name: 'chevron' %}</summary>
           <div class="lv-mega-panel">
-            <div class="lv-mega-shell lv-mega-department{% if discovery_feature != blank %} lv-mega-department--featured{% endif %}">
+            <div class="lv-mega-shell lv-mega-department{% if discovery_feature != blank %} lv-mega-department--featured{% endif %}"{% if discovery_feature != blank %} data-lv-featured-edit="{{ group | escape }}"{% endif %}>
               <div class="lv-mega-department__links">
                 {% if group == 'concerns' %}
                   <a class="lv-mega-title" href="{{ pages['skin-concerns'].url | escape }}">{{ 'lavishta.navigation.all_concerns' | t }}</a>
@@ -103,6 +112,15 @@
           {%- endif -%}
         {%- endfor -%}
       {%- endcapture -%}
+      {%- if brand_feature == blank and shop.vendors contains 'Cerave' -%}
+        {%- assign cerave_art = images['lavishta-collection-art-cerave-v1.webp'] -%}
+        {%- if cerave_art != blank -%}
+          {%- assign cerave_url = 'Cerave' | url_for_vendor -%}
+          {%- capture brand_feature -%}
+            {%- render 'lv-mega-menu-tile', image: cerave_art, url: cerave_url, title: 'CeraVe' -%}
+          {%- endcapture -%}
+        {%- endif -%}
+      {%- endif -%}
       {%- if brand_feature == blank and settings.lv_drawer_campaign_image != blank -%}
         {%- assign brand_directory_card = true -%}
         {%- capture brand_feature -%}
@@ -118,7 +136,7 @@
             {{ 'lavishta.navigation.brands' | t }} {% render 'lv-icon', name: 'chevron' %}
           </summary>
           <div class="lv-mega-panel">
-            <div class="lv-mega-shell lv-mega-department{% if brand_feature != blank %} lv-mega-department--featured{% endif %}">
+            <div class="lv-mega-shell lv-mega-department{% if brand_feature != blank %} lv-mega-department--featured{% endif %}"{% if brand_feature != blank %} data-lv-featured-edit="brands"{% endif %}>
               <div class="lv-mega-department__links">
                 <a class="lv-mega-title" href="{{ brands_url | escape }}"{% if brand_directory_current %} aria-current="page"{% endif %}>{{ 'lavishta.navigation.all_brands_heading' | t }}</a>
                 <ul class="lv-mega-department__categories" role="list">{{ brand_links }}</ul>
@@ -142,7 +160,7 @@
     <details class="lv-nav-disclosure">
       <summary>{{ more_label }} {% render 'lv-icon', name: 'chevron' %}</summary>
       <div class="lv-mega-panel">
-        <div class="lv-mega-shell lv-mega-shop{% if more_feature != blank %} lv-mega-shop--featured{% endif %}">
+        <div class="lv-mega-shell lv-mega-shop{% if more_feature != blank %} lv-mega-shop--featured{% endif %}"{% if more_feature != blank %} data-lv-featured-edit="new-arrivals"{% endif %}>
           <div class="lv-mega-index">
             <ul class="lv-mega-entry lv-mega-quick" role="list">
               <li><a class="lv-mega-start" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a></li>

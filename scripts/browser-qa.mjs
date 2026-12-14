@@ -1328,14 +1328,23 @@ try{
   assert.equal((await header.boundingBox()).height,headerHeight);
   await page.locator('#lv-header-search').focus();
   await mega.waitFor({state:'hidden'});
-  for(const [label,child,path] of [
-   ['Shop by Concern','Dark Spots','/collections/dark-spot-skincare'],
-   ['Ingredients','Niacinamide','/collections/niacinamide-skincare'],
+  for(const [label,child,path,featurePath] of [
+   ['Hair & Body','Haircare','/preview/collection.html?category=Haircare','/collections/lavishta-haircare'],
+   ['Fragrance','Eau de Parfum','/search?type=product&q=title%3A%22eau+de+parfum%22','/collections/body-mist-accessories'],
+   ['Shop by Concern','Dark Spots','/collections/dark-spot-skincare','/pages/winter-skincare-edit'],
+   ['Ingredients','Niacinamide','/collections/niacinamide-skincare','/collections/niacinamide-skincare'],
   ]){
    const summary=page.locator('.lv-department-nav > li > details > summary').and(page.getByText(label,{exact:true}));
    await summary.press('ArrowDown');
    const popup=summary.locator('..').locator('.lv-mega-panel');
-   assert.equal(await popup.getByRole('link',{name:child,exact:true}).getAttribute('href'),path);
+   const shortcut=popup.getByRole('link',{name:child,exact:true});
+   const feature=popup.locator('.lv-mega-features a');
+   assert.equal(await shortcut.getAttribute('href'),path);
+   assert.equal(await feature.count(),1);
+   assert.equal(await feature.getAttribute('href'),featurePath);
+   assert.ok((await feature.boundingBox()).width<=388);
+   await shortcut.hover();
+   assert.equal(await feature.getAttribute('href'),featurePath);
    await page.keyboard.press('Escape');
   }
   const concernMenu=page.locator('.lv-department-nav summary').and(page.getByText('Shop by Concern',{exact:true}));
@@ -1346,10 +1355,12 @@ try{
   const brands=page.locator('.lv-department-nav details[open] .lv-mega-panel');
   assert.equal(new URL(await brands.getByRole('link',{name:'Purito',exact:true}).getAttribute('href'),origin).searchParams.get('q'),'Purito');
   assert.equal(await brands.getByRole('link',{name:'MAC',exact:true}).getAttribute('href'),'/collections/brand-mac');
+  assert.equal(await brands.locator('.lv-mega-features a').getAttribute('href'),'/collections/vendors?q=Cerave');
   assert.ok(await brands.locator('a[href="/preview/brands.html"]').isVisible());
   await page.keyboard.press('Escape');
   const moreMenu=page.locator('.lv-department-nav summary').and(page.getByText('More',{exact:true}));
   await moreMenu.press('ArrowDown');
+  assert.equal(await moreMenu.locator('..').locator('.lv-mega-features a').count(),1);
   for(const name of ['Brush Sets','Digital Gift Card']){
    assert.equal(await moreMenu.locator('..').getByRole('link',{name,exact:true}).isVisible(),true);
   }
@@ -1357,8 +1368,17 @@ try{
   await open('navigation',390,844);
   await page.locator('#header-component .lv-mobile-menu-trigger [data-lv-dialog="lv-menu-dialog"]').click();
   const mobileMenu=page.locator('#lv-menu-dialog');
-  for(const name of ['Cleansing Oils','Eau de Parfum','Winter Skincare Edit','Hyaluronic Acid','MAC','Brush Sets','Digital Gift Card']){
-   assert.equal(await mobileMenu.locator('#lv-sm-home').getByRole('link',{name,exact:true}).isVisible(),true,name);
+  const mobileRoot=mobileMenu.locator('#lv-sm-home');
+  assert.equal(await mobileRoot.locator('[data-lv-sm-push][aria-expanded="true"]').count(),0);
+  for(const [section,links] of [
+   ['Skincare',['Cleansing Oils']],['Fragrance',['Eau de Parfum']],
+   ['Shop by Concern',['Winter Skincare Edit']],['Ingredients',['Hyaluronic Acid']],
+   ['Brands',['MAC']],['Beauty Tools',['Brush Sets']],['More ways to shop',['Digital Gift Card']],
+  ]){
+   for(const name of links) assert.equal(await mobileRoot.getByRole('link',{name,exact:true}).count(),0,name);
+   await mobileRoot.getByRole('button',{name:section,exact:true}).click();
+   for(const name of links) assert.equal(await mobileMenu.locator('[data-lv-sm-panel]:visible').getByRole('link',{name,exact:true}).isVisible(),true,name);
+   await mobileMenu.locator('[data-lv-sm-back]').click();
   }
   const concernTrigger=mobileMenu.locator('#lv-sm-home').getByRole('button',{name:'Shop by Concern'});
   await concernTrigger.click();

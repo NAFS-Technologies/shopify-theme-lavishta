@@ -57,18 +57,6 @@
       {% if bn %}{% assign more_label = 'কেনাকাটার আরও উপায়' %}{% endif %}
       {% assign brands_label = 'lavishta.navigation.brands' | t %}
       {% assign offers_label = 'lavishta.navigation.offers' | t %}
-      {%- capture brand_shortcuts -%}{%- render 'lv-featured-brand-menu-links' -%}{%- endcapture -%}
-      {%- capture concern_shortcuts -%}
-        {{- concern_links -}}
-        {%- if routine_url != blank -%}<li><a href="{{ routine_url | escape }}">{{ routine_label | escape }}</a></li>{%- endif -%}
-      {%- endcapture -%}
-      {%- capture more_shortcuts -%}
-        {%- for link in shortcut_links -%}
-          {%- if link.url != blank and link.url != '#' and link.url != sale_url and link.url != brands_url and link.object.handle != 'lavishta-new-arrivals' -%}
-            <li>{% render 'lv-more-menu-link', link: link %}</li>
-          {%- endif -%}
-        {%- endfor -%}
-      {%- endcapture -%}
       <div class="lv-sm-surface">
         <h2 class="lv-sm-group-title">{{ 'lavishta.navigation.shop' | t }}</h2>
         <ul class="lv-sm-list lv-sm-root-links" role="list">
@@ -80,15 +68,7 @@
               {% if settings.lv_drawer_images != false and link.object.handle == 'hair-and-body' and thumb == blank %}
                 {% assign thumb = all_products['aromatica-rosemary-pdrn-scalp-serum-100ml'].featured_image %}
               {% endif %}
-              {%- capture department_shortcuts -%}
-                {%- for child in link.links -%}
-                  {%- if child.url == blank or child.url == '#' or child.url == link.url or child.object.handle == 'lavishta-fragrance' -%}
-                    {%- continue -%}
-                  {%- endif -%}
-                  <li><a href="{{ child.url | escape }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a></li>
-                {%- endfor -%}
-              {%- endcapture -%}
-              {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, panel: panel_id, with_art: true, art: thumb, shortcuts: department_shortcuts %}
+              {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, panel: panel_id, with_art: true, art: thumb %}
               {% if link.object.handle == 'hair-and-body' %}
                 {% for child in link.links %}
                   {% if child.object.handle == 'lavishta-fragrance' %}
@@ -99,8 +79,7 @@
                       {% assign flat_fragrance = child %}
                       {% assign fragrance_panel = 'lv-sm-fragrance' %}
                     {% endif %}
-                    {%- capture fragrance_shortcuts -%}{%- render 'lv-fragrance-menu-links', fragrance_collection: child.object -%}{%- endcapture -%}
-                    {% render 'lv-side-menu-row', link: child, title: child.title, url: child.url, panel: fragrance_panel, with_art: true, shortcuts: fragrance_shortcuts %}
+                    {% render 'lv-side-menu-row', link: child, title: child.title, url: child.url, panel: fragrance_panel, with_art: true %}
                     {% break %}
                   {% endif %}
                 {% endfor %}
@@ -108,8 +87,7 @@
             {% elsif link.object.handle == 'lavishta-fragrance' %}
               {% assign promoted_fragrance = link.url %}
               {% assign flat_fragrance = link %}
-              {%- capture fragrance_shortcuts -%}{%- render 'lv-fragrance-menu-links', fragrance_collection: link.object -%}{%- endcapture -%}
-              {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, panel: 'lv-sm-fragrance', with_art: true, shortcuts: fragrance_shortcuts %}
+              {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, panel: 'lv-sm-fragrance', with_art: true %}
             {% endif %}
           {% endfor %}
           {% unless root_departments %}
@@ -120,11 +98,11 @@
       <div class="lv-sm-surface">
         <h2 class="lv-sm-group-title">{{ 'lavishta.navigation.discover' | t }}</h2>
         <ul class="lv-sm-list lv-sm-root-links" role="list">
-          {% if concern_links != blank %}{% render 'lv-side-menu-row', title: concerns_label, panel: 'lv-sm-concerns', shortcuts: concern_shortcuts %}{% endif %}
-          {% if ingredient_links != blank %}{% render 'lv-side-menu-row', title: ingredients_label, panel: 'lv-sm-ingredients', shortcuts: ingredient_links %}{% endif %}
-          {% render 'lv-side-menu-row', title: brands_label, panel: 'lv-sm-brands', shortcuts: brand_shortcuts %}
+          {% if concern_links != blank %}{% render 'lv-side-menu-row', title: concerns_label, panel: 'lv-sm-concerns' %}{% endif %}
+          {% if ingredient_links != blank %}{% render 'lv-side-menu-row', title: ingredients_label, panel: 'lv-sm-ingredients' %}{% endif %}
+          {% render 'lv-side-menu-row', title: brands_label, panel: 'lv-sm-brands' %}
           {% if sale_url != blank %}{% render 'lv-side-menu-row', title: offers_label, url: sale_url %}{% endif %}
-          {% render 'lv-side-menu-row', title: more_label, panel: 'lv-sm-shop', shortcuts: more_shortcuts %}
+          {% render 'lv-side-menu-row', title: more_label, panel: 'lv-sm-shop' %}
         </ul>
       </div>
     </section>
@@ -231,12 +209,21 @@
           {%- render 'lv-mega-menu-tile', image: settings.lv_drawer_campaign_image, url: brands_url, title: directory_title, collection_handle: 'brands' -%}
         {%- endif -%}
       {%- endcapture -%}
-      {% if settings.lv_drawer_brands.links.size > 0 or directory_card != blank %}
+      {%- capture fallback_brand_links -%}
+        {%- if settings.lv_drawer_brands.links.size == 0 -%}
+          {%- render 'lv-featured-brand-menu-links', drawer: true -%}
+        {%- endif -%}
+      {%- endcapture -%}
+      {% if settings.lv_drawer_brands.links.size > 0 or directory_card != blank or fallback_brand_links != blank %}
         <div data-lv-sm-featured-brands>
           {% if directory_card != blank %}<div class="lv-sm-features">{{ directory_card }}</div>{% endif %}
-          {% if settings.lv_drawer_brands.links.size > 0 %}
+          {% if settings.lv_drawer_brands.links.size > 0 or fallback_brand_links != blank %}
             <h2 class="lv-sm-kicker">{% if bn %}নির্বাচিত ব্র্যান্ড{% else %}Featured brands{% endif %}</h2>
+          {% endif %}
+          {% if settings.lv_drawer_brands.links.size > 0 %}
             <div class="lv-sm-featured-brands">{% for link in settings.lv_drawer_brands.links limit: 8 %}<a href="{{ link.url | escape }}">{% if settings.lv_drawer_images != false and link.type == 'collection_link' and link.object.image != blank %}{{ link.object.image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 240', sizes: '120px', alt: '' }}{% endif %}<span>{{ link.title | escape }}</span></a>{% endfor %}</div>
+          {% elsif fallback_brand_links != blank %}
+            <ul class="lv-sm-list lv-sm-surface" role="list">{{ fallback_brand_links }}</ul>
           {% endif %}
         </div>
       {% endif %}
@@ -264,7 +251,7 @@
         {%- endif -%}
         <a class="lv-sm-view-all" href="{{ pages['skin-concerns'].url | escape }}">{{ 'lavishta.navigation.all_concerns' | t }} <span aria-hidden="true">→</span></a>
         <ul class="lv-sm-list lv-sm-surface" role="list">{{ concern_links }}</ul>
-        {% if settings.lv_drawer_routine_link != blank %}<a class="lv-sm-routine" href="{{ settings.lv_drawer_routine_link | escape }}">{% render 'lv-icon', name: 'sparkle' %}<span>{{ routine_label }}</span><span aria-hidden="true">→</span></a>{% endif %}
+        {% if routine_url != blank %}<a class="lv-sm-routine" href="{{ routine_url | escape }}">{% render 'lv-icon', name: 'sparkle' %}<span>{{ routine_label }}</span><span aria-hidden="true">→</span></a>{% endif %}
       </section>
     {% endif %}
     {% if ingredient_links != blank %}
