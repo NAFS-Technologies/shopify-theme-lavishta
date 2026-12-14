@@ -2,33 +2,27 @@
   Renders the featured brand links shared by the desktop menu and drawer.
   @param {boolean} [drawer] - Render side-menu rows
 {% enddoc %}
-{%- assign brands_url = settings.lv_brands_page.url -%}
-{%- if settings.lv_drawer_brands.links.size > 0 -%}
+{%- capture configured_links -%}
   {%- for link in settings.lv_drawer_brands.links limit: 8 -%}
-    {%- unless link.url == blank or link.url == '#' or link.url == brands_url -%}
-      <li><a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
-    {%- endunless -%}
+    {%- capture vendor_url -%}{%- render 'lv-brand-menu-vendor-url', link: link -%}{%- endcapture -%}
+    {%- if vendor_url != blank -%}
+      <li><a href="{{ vendor_url | escape }}"{% if link.current and link.url == vendor_url %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
+    {%- endif -%}
   {%- endfor -%}
+{%- endcapture -%}
+{%- if configured_links != blank -%}
+  {{- configured_links -}}
 {%- else -%}
-  {%- assign directory_brands = 'Purito|brand-purito,Numbuzin|brand-numbuzin,Round Lab|brand-round-lab,MAC|brand-mac,SHEGLAM|brand-sheglam,CeraVe|brand-cerave,COSRX|brand-cosrx' | split: ',' -%}
+  {%- assign directory_brands = 'Purito|Purito,Numbuzin|Numbuzin,Round Lab|Round Lab,MAC|Mac,SHEGLAM|Sheglam,CeraVe|Cerave,COSRX|Cosrx' | split: ',' -%}
   {%- for entry in directory_brands -%}
     {%- assign parts = entry | split: '|' -%}
-    {%- assign brand = parts.first -%}
-    {%- assign handle = parts.last -%}
-    {%- assign destination = collections[handle] -%}
-    {%- assign brand_url = destination.url -%}
-    {%- if shop.vendors contains brand -%}
-      {%- if forloop.index <= 3 or brand_url == blank -%}
-        {%- assign brand_url = brand | url_for_vendor -%}
-      {%- endif -%}
-    {%- endif -%}
-    {%- if brand_url != blank -%}
-      {%- assign current = false -%}
-      {%- if collection.handle == handle and brand_url == destination.url -%}{%- assign current = true -%}{%- endif -%}
+    {%- assign vendor = parts.last -%}
+    {%- if shop.vendors contains vendor -%}
+      {%- assign vendor_url = vendor | url_for_vendor -%}
       {%- if drawer -%}
-        {%- render 'lv-side-menu-row', title: brand, url: brand_url, current: current -%}
+        {%- render 'lv-side-menu-row', title: parts.first, url: vendor_url -%}
       {%- else -%}
-        <li><a href="{{ brand_url | escape }}"{% if current %} aria-current="page"{% endif %}>{{ brand | escape }}</a></li>
+        <li><a href="{{ vendor_url | escape }}">{{ parts.first | escape }}</a></li>
       {%- endif -%}
     {%- endif -%}
   {%- endfor -%}

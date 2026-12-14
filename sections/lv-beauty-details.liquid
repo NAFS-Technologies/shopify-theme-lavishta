@@ -40,19 +40,10 @@
     {% if section.settings.show_product_information or details != blank %}
       {% liquid
         assign vendor_handle = product.vendor | handleize
-        assign brand_collection = beauty.brand_collection.value
-        assign vendor_collection = collections[vendor_handle]
-        if brand_collection == blank and vendor_collection.template_suffix == 'brand'
-          assign brand_collection = vendor_collection
-        endif
-        assign brand_url = product.vendor | url_for_vendor
-        if brand_collection.url != blank
-          assign brand_url = brand_collection.url
-        endif
         assign logo_key = 'lavishta-brand-logo-' | append: vendor_handle | append: '.png'
         assign brand_logo = images[logo_key]
       %}
-      <a href="{{ brand_url | escape }}" class="lv-pdp-brand-card">
+      <a href="{{ product.vendor | url_for_vendor | escape }}" class="lv-pdp-brand-card">
         <span class="lv-pdp-brand-card__mark" aria-hidden="true">
           {% if brand_logo != blank %}
             {{ brand_logo | image_url: width: 96 | image_tag: widths: '48, 96', sizes: '48px', loading: 'lazy', alt: '' }}

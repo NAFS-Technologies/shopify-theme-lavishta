@@ -4,13 +4,16 @@
   @param {collection} [menu_collection] - Collection supplied without a navigation link
   @param {page} [edit_page] - Editorial page using the collection's artwork
   @param {string} [title] - Override the visible destination label
+  @param {string} [destination_url] - Override the link destination while retaining collection artwork
   @param {boolean} [prefer_navigation_art] - Prefer dedicated collection artwork
 {% enddoc %}
 {%- liquid
   assign menu_collection = menu_collection | default: link.object
-  assign tile_url = link.url | default: menu_collection.url
-  assign tile_current = link.current
-  if collection.handle == menu_collection.handle
+  assign tile_url = destination_url | default: link.url | default: menu_collection.url
+  assign tile_current = false
+  if destination_url == blank and link.current
+    assign tile_current = true
+  elsif destination_url == blank and collection.handle == menu_collection.handle
     assign tile_current = true
   endif
   if edit_page.url != blank

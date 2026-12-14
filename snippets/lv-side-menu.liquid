@@ -209,19 +209,27 @@
           {%- render 'lv-mega-menu-tile', image: settings.lv_drawer_campaign_image, url: brands_url, title: directory_title, collection_handle: 'brands' -%}
         {%- endif -%}
       {%- endcapture -%}
+      {%- capture featured_brand_tiles -%}
+        {%- for link in settings.lv_drawer_brands.links limit: 8 -%}
+          {%- capture vendor_url -%}{%- render 'lv-brand-menu-vendor-url', link: link -%}{%- endcapture -%}
+          {%- if vendor_url != blank -%}
+            <a href="{{ vendor_url | escape }}">{% if settings.lv_drawer_images != false and link.type == 'collection_link' and link.object.image != blank %}{{ link.object.image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 240', sizes: '120px', alt: '' }}{% endif %}<span>{{ link.title | escape }}</span></a>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
       {%- capture fallback_brand_links -%}
-        {%- if settings.lv_drawer_brands.links.size == 0 -%}
+        {%- if featured_brand_tiles == blank -%}
           {%- render 'lv-featured-brand-menu-links', drawer: true -%}
         {%- endif -%}
       {%- endcapture -%}
-      {% if settings.lv_drawer_brands.links.size > 0 or directory_card != blank or fallback_brand_links != blank %}
+      {% if featured_brand_tiles != blank or directory_card != blank or fallback_brand_links != blank %}
         <div data-lv-sm-featured-brands>
           {% if directory_card != blank %}<div class="lv-sm-features">{{ directory_card }}</div>{% endif %}
-          {% if settings.lv_drawer_brands.links.size > 0 or fallback_brand_links != blank %}
+          {% if featured_brand_tiles != blank or fallback_brand_links != blank %}
             <h2 class="lv-sm-kicker">{% if bn %}নির্বাচিত ব্র্যান্ড{% else %}Featured brands{% endif %}</h2>
           {% endif %}
-          {% if settings.lv_drawer_brands.links.size > 0 %}
-            <div class="lv-sm-featured-brands">{% for link in settings.lv_drawer_brands.links limit: 8 %}<a href="{{ link.url | escape }}">{% if settings.lv_drawer_images != false and link.type == 'collection_link' and link.object.image != blank %}{{ link.object.image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 240', sizes: '120px', alt: '' }}{% endif %}<span>{{ link.title | escape }}</span></a>{% endfor %}</div>
+          {% if featured_brand_tiles != blank %}
+            <div class="lv-sm-featured-brands">{{ featured_brand_tiles }}</div>
           {% elsif fallback_brand_links != blank %}
             <ul class="lv-sm-list lv-sm-surface" role="list">{{ fallback_brand_links }}</ul>
           {% endif %}

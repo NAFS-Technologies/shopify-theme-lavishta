@@ -103,8 +103,10 @@
       {%- capture brand_feature -%}
         {%- for link in settings.lv_drawer_brands.links limit: 6 -%}
           {%- if link.type != 'collection_link' or link.url == brands_url -%}{%- continue -%}{%- endif -%}
+          {%- capture vendor_url -%}{%- render 'lv-brand-menu-vendor-url', link: link -%}{%- endcapture -%}
+          {%- if vendor_url == blank -%}{%- continue -%}{%- endif -%}
           {%- capture brand_tile -%}
-            {%- render 'lv-collection-menu-tile', link: link, prefer_navigation_art: true -%}
+            {%- render 'lv-collection-menu-tile', link: link, prefer_navigation_art: true, destination_url: vendor_url -%}
           {%- endcapture -%}
           {%- if brand_tile != blank -%}
             {{- brand_tile -}}

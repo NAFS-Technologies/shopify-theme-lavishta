@@ -1,0 +1,46 @@
+{% doc %}
+  Resolves a configured Brands menu item to the matching Shopify vendor URL.
+  @param {object} link - A Brands menu item
+{% enddoc %}
+{%- liquid
+  assign url = link.url | split: '#' | first
+  assign path = url | split: '?' | first
+  assign brands_url = settings.lv_brands_page.url
+  if path != blank and path != brands_url
+    assign label = link.title | strip
+    assign vendor_name = label
+    assign vendor_handle = path | split: '/' | last | remove_first: 'brand-' | handleize
+    if path contains '/collections/vendors'
+      assign params = url | split: '?' | last | split: '&'
+      for param in params
+        assign param_name = param | split: '=' | first
+        if param_name == 'q'
+          assign vendor_name = param | remove_first: 'q=' | replace: '+', ' ' | url_decode | strip
+          assign vendor_handle = vendor_name | handleize
+          break
+        endif
+      endfor
+    endif
+    if shop.vendors contains vendor_name
+      echo vendor_name | url_for_vendor
+    else
+      assign label_handle = label | handleize
+      assign label_vendor = ''
+      assign matched_vendor = ''
+      for vendor in shop.vendors
+        assign handle = vendor | handleize
+        if handle == vendor_handle
+          assign matched_vendor = vendor
+          break
+        endif
+        if handle == label_handle
+          assign label_vendor = vendor
+        endif
+      endfor
+      assign matched_vendor = matched_vendor | default: label_vendor
+      if matched_vendor != blank
+        echo matched_vendor | url_for_vendor
+      endif
+    endif
+  endif
+-%}
