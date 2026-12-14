@@ -2,15 +2,6 @@
   assign heading_id = 'LvSpotlightTitle-' | append: section.id
   assign dialog_id = 'LvSpotlight-' | append: section.id
   assign more_url = section.settings.link | default: settings.lv_offers_page.url | default: settings.lv_sale_collection.url
-  assign show_spotlight = request.design_mode
-  case request.page_type
-    when 'collection', 'list-collections', 'product', 'search'
-      assign show_spotlight = true
-    when 'page'
-      if template.suffix == 'offers' or template.suffix == 'campaign' or template.suffix == 'lookbook'
-        assign show_spotlight = true
-      endif
-  endcase
 -%}
 {%- capture picks -%}
   {%- for block in section.blocks -%}
@@ -56,7 +47,7 @@
 {%- endcapture -%}
 {%- assign picks = picks | strip -%}
 
-{%- if picks != blank and show_spotlight -%}
+{%- if picks != blank -%}
   <div class="lv-spotlight" data-lv-spotlight>
     {%- if more_url != blank -%}
       <a class="lv-spotlight__trigger" href="{{ more_url | escape }}" data-lv-dialog="{{ dialog_id }}" aria-haspopup="dialog">
@@ -114,8 +105,8 @@
   .lv-spotlight__trigger {
     position: fixed;
     z-index: 11;
-    inset-inline-start: max(16px, env(safe-area-inset-left));
-    inset-block-end: calc(max(16px, env(safe-area-inset-bottom)) + var(--lv-mobile-bar-offset, 0px));
+    inset-inline-start: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+    inset-block-end: calc(max(16px, env(safe-area-inset-bottom)) + var(--lv-mobile-bar-offset, 0px) + var(--lv-spotlight-sticky-offset, var(--lv-compare-tray-height, 0px)));
     display: inline-flex;
     align-items: center;
     min-block-size: 44px;
@@ -129,10 +120,10 @@
     box-shadow: 0 4px 20px #24101b14;
     cursor: pointer;
   }
-  body:has(dialog[open], .sticky-add-to-cart__bar[data-stuck='true']) .lv-spotlight__trigger { visibility: hidden; }
-  @media (max-width: 749px) {
-    body[data-lv-page='product'] .lv-spotlight__trigger { display: none; }
+  body:is([data-lv-keyboard-open], :has(dialog[open], theme-drawer[open])) .lv-spotlight__trigger {
+    visibility: hidden;
   }
+
   .lv-spotlight__dialog {
     position: fixed;
     inset: 0;
