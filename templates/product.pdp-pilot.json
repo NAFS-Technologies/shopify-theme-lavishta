@@ -88,6 +88,10 @@
             "padding-inline-end": 0
           },
           "blocks": {
+            "judge_me_reviews_preview_badge_6NaWCg": {
+              "type": "shopify://apps/judge-me-reviews/blocks/preview_badge/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+              "settings": {}
+            },
             "price_tVjtKg": {
               "type": "price",
               "settings": {
@@ -230,6 +234,7 @@
             }
           },
           "block_order": [
+            "judge_me_reviews_preview_badge_6NaWCg",
             "price_tVjtKg",
             "variant_picker_R3rGDr",
             "lv_category_facts",
@@ -262,6 +267,8 @@
           "type": "shopify://apps/reeltap-for-lavishta/blocks/watch-shop/01a25dd5-19aa-7306-98de-f5f0091ca107",
           "settings": {
             "heading": "Watch & Shop",
+            "browse_videos_url": "",
+            "continuous_discovery": true,
             "preset_handle": "lavishta-product-reels-3bcb80f3",
             "playlist": "",
             "playlist_handle": "",
