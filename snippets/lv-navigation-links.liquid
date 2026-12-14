@@ -12,6 +12,7 @@
   assign departments = merchant_menu.links | where: 'type', 'collection_link'
   assign brands_url = settings.lv_brands_page.url
   assign offers_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url
+  assign routine_url = settings.lv_drawer_routine_link | default: pages['routine'].url
   assign discovery_groups = 'concerns,ingredients' | split: ','
 %}
 {%- capture more_feature -%}
@@ -65,7 +66,12 @@
                 {% else %}
                   <a class="lv-mega-title" href="{{ pages['ingredients'].url | escape }}">{{ 'lavishta.navigation.all_ingredients' | t }}</a>
                 {% endif %}
-                <ul class="lv-mega-department__categories" role="list">{{ collection_links }}</ul>
+                <ul class="lv-mega-department__categories" role="list">
+                  {{ collection_links }}
+                  {% if group == 'concerns' and routine_url != blank %}
+                    <li><a href="{{ routine_url | escape }}">{% if request.locale.iso_code == 'bn' %}আপনার স্কিনকেয়ার রুটিন তৈরি করুন{% else %}Build Your Routine{% endif %}</a></li>
+                  {% endif %}
+                </ul>
               </div>
               {% if discovery_feature != blank %}
                 <div class="lv-mega-features">{{ discovery_feature }}</div>
@@ -77,22 +83,7 @@
     {% endif %}
   {% endfor %}
   {% if brands_url != blank %}
-    {%- capture brand_links -%}
-      {%- if settings.lv_drawer_brands.links.size > 0 -%}
-        {%- for link in settings.lv_drawer_brands.links limit: 6 -%}
-          {%- unless link.url == blank or link.url == '#' or link.url == brands_url -%}
-            <li><a href="{{ link.url | escape }}">{{ link.title | escape }}</a></li>
-          {%- endunless -%}
-        {%- endfor -%}
-      {%- else -%}
-        {%- assign directory_brands = 'Purito,Numbuzin,Round Lab' | split: ',' -%}
-        {%- for brand in directory_brands -%}
-          {%- if shop.vendors contains brand -%}
-            <li><a href="{{ brand | url_for_vendor | escape }}">{{ brand | escape }}</a></li>
-          {%- endif -%}
-        {%- endfor -%}
-      {%- endif -%}
-    {%- endcapture -%}
+    {%- capture brand_links -%}{%- render 'lv-featured-brand-menu-links' -%}{%- endcapture -%}
     {%- if brand_links != blank -%}
       {%- assign brand_directory_title = 'lavishta.navigation.all_brands' | t -%}
       {%- assign brand_directory_card = false -%}
@@ -164,6 +155,14 @@
                 <li>{% render 'lv-more-menu-link', link: link %}</li>
                 {% assign seen_urls = seen_urls | append: url_key %}
               {% endfor %}
+              {% for link in settings.lv_drawer_shortcuts.links %}
+                {% assign url_key = link.url | url_encode | prepend: '|' | append: '|' %}
+                {% if link.url == blank or link.url == '#' or seen_urls contains url_key or link.url == brands_url or link.url == offers_url or link.url == featured_url %}
+                  {% continue %}
+                {% endif %}
+                <li>{% render 'lv-more-menu-link', link: link %}</li>
+                {% assign seen_urls = seen_urls | append: url_key %}
+              {% endfor %}
               {% assign collections_key = routes.collections_url | url_encode | prepend: '|' | append: '|' %}
               {% unless seen_urls contains collections_key %}
                 <li><a href="{{ routes.collections_url }}">{{ 'accessibility.link_to_collections' | t }}</a></li>
@@ -179,7 +178,7 @@
               {% for link in merchant_menu.links %}
                 {% if link.links.size > 0 %}
                   {% unless primary_handles contains link.object.handle %}
-                    {% render 'lv-mega-menu-item', link: link %}
+                    {% render 'lv-mega-menu-item', link: link, inline_children: true %}
                   {% endunless %}
                 {% endif %}
               {% endfor %}

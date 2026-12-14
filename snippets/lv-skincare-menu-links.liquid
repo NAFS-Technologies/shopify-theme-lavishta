@@ -6,9 +6,9 @@
 {% enddoc %}
 {%- liquid
   if group == 'ingredients'
-    assign entries = 'Niacinamide|niacinamide-skincare,Centella|centella-skincare,Ceramides|ceramide-skincare,Vitamin C|vitamin-c-skincare' | split: ','
+    assign entries = 'Niacinamide|niacinamide-skincare,Centella|centella-skincare,Ceramides|ceramide-skincare,Vitamin C|vitamin-c-skincare,Hyaluronic Acid|hyaluronic-acid-skincare,Retinol|retinol-skincare' | split: ','
   else
-    assign entries = 'Acne|acne-prone-skincare,Dark Spots|dark-spot-skincare,Dryness|dry-skin-skincare,Sensitivity|sensitive-skin-skincare,Pigmentation|pigmentation-skincare,Oil Control|oil-control-skincare,Skin Barrier|skin-barrier-skincare,Dullness|dull-skin-skincare' | split: ','
+    assign entries = 'Acne|acne-prone-skincare,Dark Spots|dark-spot-skincare,Dryness|dry-skin-skincare,Winter Skincare Edit|winter-skincare-edit,Sensitivity|sensitive-skin-skincare,Pigmentation|pigmentation-skincare,Oil Control|oil-control-skincare,Skin Barrier|skin-barrier-skincare,Dullness|dull-skin-skincare' | split: ','
   endif
 -%}
 {%- if group == 'concerns' and pages['skin-concerns'].url != blank and feature != true -%}
@@ -32,9 +32,25 @@
 {%- for entry in entries -%}
   {%- assign parts = entry | split: '|' -%}
   {%- assign destination = collections[parts.last] -%}
+  {%- assign title = parts.first -%}
+  {%- assign current = false -%}
+  {%- if parts.last == 'winter-skincare-edit' -%}
+    {%- if feature -%}{%- continue -%}{%- endif -%}
+    {%- assign destination = pages[parts.last] -%}
+    {%- if page.handle == destination.handle -%}{%- assign current = true -%}{%- endif -%}
+  {%- elsif collection.handle == destination.handle -%}
+    {%- assign current = true -%}
+  {%- endif -%}
+  {%- if request.locale.iso_code == 'bn' -%}
+    {%- case parts.last -%}
+      {%- when 'winter-skincare-edit' -%}{%- assign title = 'শীতের ত্বকের যত্ন' -%}
+      {%- when 'hyaluronic-acid-skincare' -%}{%- assign title = 'হায়ালুরোনিক অ্যাসিড' -%}
+      {%- when 'retinol-skincare' -%}{%- assign title = 'রেটিনল' -%}
+    {%- endcase -%}
+  {%- endif -%}
   {%- if destination.url != blank -%}
     {%- if feature -%}
-      {%- assign feature_title = 'lavishta.navigation.explore' | t | append: ' ' | append: parts.first -%}
+      {%- assign feature_title = 'lavishta.navigation.explore' | t | append: ' ' | append: title -%}
       {%- capture collection_feature -%}
         {%- render 'lv-collection-menu-tile', menu_collection: destination, title: feature_title, prefer_navigation_art: true -%}
       {%- endcapture -%}
@@ -43,11 +59,9 @@
         {%- break -%}
       {%- endif -%}
     {%- elsif drawer -%}
-      {%- assign current = false -%}
-      {%- if collection.handle == destination.handle -%}{%- assign current = true -%}{%- endif -%}
-      {% render 'lv-side-menu-row', title: parts.first, url: destination.url, current: current %}
+      {% render 'lv-side-menu-row', title: title, url: destination.url, current: current %}
     {%- else -%}
-      <li><a href="{{ destination.url | escape }}"{% if collection.handle == destination.handle %} aria-current="page"{% endif %}>{{ parts.first | escape }}</a></li>
+      <li><a href="{{ destination.url | escape }}"{% if current %} aria-current="page"{% endif %}>{{ title | escape }}</a></li>
     {%- endif -%}
   {%- endif -%}
 {%- endfor -%}

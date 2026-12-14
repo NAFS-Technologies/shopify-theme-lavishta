@@ -1310,6 +1310,7 @@ try{
   assert.equal(await mega.getByRole('link',{name:'Niacinamide',exact:true}).count(),0);
   assert.equal(await mega.getByRole('link',{name:'Ingredient Guide'}).getAttribute('href'),'/pages/ingredients');
   assert.equal(await mega.getByRole('link',{name:'Build Your Routine'}).getAttribute('href'),'/pages/routine');
+  assert.equal(await mega.getByRole('link',{name:'Cleansing Oils',exact:true}).isVisible(),true);
   const megaArtwork=mega.getByRole('link',{name:'Explore Skincare'}).locator('img');
   assert.equal(await megaArtwork.count(),1);
   assert.match(await megaArtwork.getAttribute('src'),/lv-category-skincare-editorial\.webp$/);
@@ -1338,11 +1339,21 @@ try{
   await page.locator('.lv-department-nav summary').and(page.getByText('Brands',{exact:true})).press('ArrowDown');
   const brands=page.locator('.lv-department-nav details[open] .lv-mega-panel');
   assert.equal(new URL(await brands.getByRole('link',{name:'Purito',exact:true}).getAttribute('href'),origin).searchParams.get('q'),'Purito');
+  assert.equal(await brands.getByRole('link',{name:'MAC',exact:true}).getAttribute('href'),'/collections/brand-mac');
   assert.ok(await brands.locator('a[href="/preview/brands.html"]').isVisible());
+  await page.keyboard.press('Escape');
+  const moreMenu=page.locator('.lv-department-nav summary').and(page.getByText('More',{exact:true}));
+  await moreMenu.press('ArrowDown');
+  for(const name of ['Brush Sets','Digital Gift Card']){
+   assert.equal(await moreMenu.locator('..').getByRole('link',{name,exact:true}).isVisible(),true);
+  }
   await page.keyboard.press('Escape');
   await open('navigation',390,844);
   await page.locator('#header-component .lv-mobile-menu-trigger [data-lv-dialog="lv-menu-dialog"]').click();
   const mobileMenu=page.locator('#lv-menu-dialog');
+  for(const name of ['Cleansing Oils','Eau de Parfum','Winter Skincare Edit','Hyaluronic Acid','MAC','Brush Sets','Digital Gift Card']){
+   assert.equal(await mobileMenu.locator('#lv-sm-home').getByRole('link',{name,exact:true}).isVisible(),true,name);
+  }
   const concernTrigger=mobileMenu.locator('#lv-sm-home').getByRole('button',{name:'Shop by Concern'});
   await concernTrigger.click();
   const concerns=mobileMenu.locator('#lv-sm-concerns');

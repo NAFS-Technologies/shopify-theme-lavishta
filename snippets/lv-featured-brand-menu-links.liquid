@@ -1,0 +1,28 @@
+{% doc %}
+  Renders the featured brand links shared by the desktop menu and drawer.
+{% enddoc %}
+{%- assign brands_url = settings.lv_brands_page.url -%}
+{%- if settings.lv_drawer_brands.links.size > 0 -%}
+  {%- for link in settings.lv_drawer_brands.links limit: 8 -%}
+    {%- unless link.url == blank or link.url == '#' or link.url == brands_url -%}
+      <li><a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
+    {%- endunless -%}
+  {%- endfor -%}
+{%- else -%}
+  {%- assign directory_brands = 'Purito|brand-purito,Numbuzin|brand-numbuzin,Round Lab|brand-round-lab,MAC|brand-mac,SHEGLAM|brand-sheglam,CeraVe|brand-cerave,COSRX|brand-cosrx' | split: ',' -%}
+  {%- for entry in directory_brands -%}
+    {%- assign parts = entry | split: '|' -%}
+    {%- assign brand = parts.first -%}
+    {%- assign handle = parts.last -%}
+    {%- assign destination = collections[handle] -%}
+    {%- assign brand_url = destination.url -%}
+    {%- if shop.vendors contains brand -%}
+      {%- if forloop.index <= 3 or brand_url == blank -%}
+        {%- assign brand_url = brand | url_for_vendor -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- if brand_url != blank -%}
+      <li><a href="{{ brand_url | escape }}"{% if collection.handle == handle and brand_url == destination.url %} aria-current="page"{% endif %}>{{ brand | escape }}</a></li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}

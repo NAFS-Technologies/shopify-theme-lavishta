@@ -1,6 +1,6 @@
 {% liquid
   assign menu = settings.lv_drawer_menu | default: settings.lv_menu
-  assign shortcut_links = settings.lv_drawer_shortcuts.links | slice: 0, 4
+  assign shortcut_links = settings.lv_drawer_shortcuts.links
   assign shortcut_urls = shortcut_links | map: 'url'
   assign brand_name = settings.lv_wordmark | default: shop.name
   assign sale_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url
@@ -20,7 +20,8 @@
   assign collections_label = 'content.search_results_resource_collections' | t
   assign brand_search_label = 'Find a brand'
   assign recent_label = 'Recently viewed'
-  assign routine_label = 'Build your skincare routine'
+  assign routine_label = 'Build Your Routine'
+  assign routine_url = settings.lv_drawer_routine_link | default: pages['routine'].url
   if bn
     assign back_label = 'ফিরে যান'
     assign concerns_label = 'ত্বকের সমস্যা'
@@ -56,6 +57,18 @@
       {% if bn %}{% assign more_label = 'কেনাকাটার আরও উপায়' %}{% endif %}
       {% assign brands_label = 'lavishta.navigation.brands' | t %}
       {% assign offers_label = 'lavishta.navigation.offers' | t %}
+      {%- capture brand_shortcuts -%}{%- render 'lv-featured-brand-menu-links' -%}{%- endcapture -%}
+      {%- capture concern_shortcuts -%}
+        {{- concern_links -}}
+        {%- if routine_url != blank -%}<li><a href="{{ routine_url | escape }}">{{ routine_label | escape }}</a></li>{%- endif -%}
+      {%- endcapture -%}
+      {%- capture more_shortcuts -%}
+        {%- for link in shortcut_links -%}
+          {%- if link.url != blank and link.url != '#' and link.url != sale_url and link.url != brands_url and link.object.handle != 'lavishta-new-arrivals' -%}
+            <li>{% render 'lv-more-menu-link', link: link %}</li>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
       <div class="lv-sm-surface">
         <h2 class="lv-sm-group-title">{{ 'lavishta.navigation.shop' | t }}</h2>
         <ul class="lv-sm-list lv-sm-root-links" role="list">
@@ -67,7 +80,15 @@
               {% if settings.lv_drawer_images != false and link.object.handle == 'hair-and-body' and thumb == blank %}
                 {% assign thumb = all_products['aromatica-rosemary-pdrn-scalp-serum-100ml'].featured_image %}
               {% endif %}
-              {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, panel: panel_id, with_art: true, art: thumb %}
+              {%- capture department_shortcuts -%}
+                {%- for child in link.links -%}
+                  {%- if child.url == blank or child.url == '#' or child.url == link.url or child.object.handle == 'lavishta-fragrance' -%}
+                    {%- continue -%}
+                  {%- endif -%}
+                  <li><a href="{{ child.url | escape }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a></li>
+                {%- endfor -%}
+              {%- endcapture -%}
+              {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, panel: panel_id, with_art: true, art: thumb, shortcuts: department_shortcuts %}
               {% if link.object.handle == 'hair-and-body' %}
                 {% for child in link.links %}
                   {% if child.object.handle == 'lavishta-fragrance' %}
@@ -78,7 +99,8 @@
                       {% assign flat_fragrance = child %}
                       {% assign fragrance_panel = 'lv-sm-fragrance' %}
                     {% endif %}
-                    {% render 'lv-side-menu-row', link: child, title: child.title, url: child.url, panel: fragrance_panel, with_art: true %}
+                    {%- capture fragrance_shortcuts -%}{%- render 'lv-fragrance-menu-links', fragrance_collection: child.object -%}{%- endcapture -%}
+                    {% render 'lv-side-menu-row', link: child, title: child.title, url: child.url, panel: fragrance_panel, with_art: true, shortcuts: fragrance_shortcuts %}
                     {% break %}
                   {% endif %}
                 {% endfor %}
@@ -86,7 +108,8 @@
             {% elsif link.object.handle == 'lavishta-fragrance' %}
               {% assign promoted_fragrance = link.url %}
               {% assign flat_fragrance = link %}
-              {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, panel: 'lv-sm-fragrance', with_art: true %}
+              {%- capture fragrance_shortcuts -%}{%- render 'lv-fragrance-menu-links', fragrance_collection: link.object -%}{%- endcapture -%}
+              {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, panel: 'lv-sm-fragrance', with_art: true, shortcuts: fragrance_shortcuts %}
             {% endif %}
           {% endfor %}
           {% unless root_departments %}
@@ -97,11 +120,11 @@
       <div class="lv-sm-surface">
         <h2 class="lv-sm-group-title">{{ 'lavishta.navigation.discover' | t }}</h2>
         <ul class="lv-sm-list lv-sm-root-links" role="list">
-          {% if concern_links != blank %}{% render 'lv-side-menu-row', title: concerns_label, panel: 'lv-sm-concerns' %}{% endif %}
-          {% if ingredient_links != blank %}{% render 'lv-side-menu-row', title: ingredients_label, panel: 'lv-sm-ingredients' %}{% endif %}
-          {% render 'lv-side-menu-row', title: brands_label, panel: 'lv-sm-brands' %}
+          {% if concern_links != blank %}{% render 'lv-side-menu-row', title: concerns_label, panel: 'lv-sm-concerns', shortcuts: concern_shortcuts %}{% endif %}
+          {% if ingredient_links != blank %}{% render 'lv-side-menu-row', title: ingredients_label, panel: 'lv-sm-ingredients', shortcuts: ingredient_links %}{% endif %}
+          {% render 'lv-side-menu-row', title: brands_label, panel: 'lv-sm-brands', shortcuts: brand_shortcuts %}
           {% if sale_url != blank %}{% render 'lv-side-menu-row', title: offers_label, url: sale_url %}{% endif %}
-          {% render 'lv-side-menu-row', title: more_label, panel: 'lv-sm-shop' %}
+          {% render 'lv-side-menu-row', title: more_label, panel: 'lv-sm-shop', shortcuts: more_shortcuts %}
         </ul>
       </div>
     </section>

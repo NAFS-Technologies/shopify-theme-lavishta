@@ -863,14 +863,22 @@ const navigationMenu = {
     {title:'Build Your Beauty Set',type:'page_link',url:'/pages/beauty-sets',links:[]},
   ]),
 };
+navigationMenu.links[0].links.push({ title: 'Cleansing Oils', url: '/search?type=product&q=title%3A%22cleansing+oil%22', links: [] });
+navigationMenu.links.find(link => link.object?.handle === 'lavishta-beauty-tools').links.push({
+  title: 'Brush Sets', url: '/search?type=product&q=title%3A%22brush+set%22', links: [],
+});
 const navigationContext = {
   ...searchOverlayContext,
   nativeHeader: true,
-  pages: { ...searchOverlayContext.pages, ingredients: { url: '/pages/ingredients' }, 'skin-concerns': { handle: 'skin-concerns', url: '/preview/skin-concerns.html' } },
+  collections: { ...searchOverlayContext.collections, 'brand-mac': { handle: 'brand-mac', url: '/collections/brand-mac' } },
+  pages: { ...searchOverlayContext.pages, ingredients: { url: '/pages/ingredients' }, 'skin-concerns': { handle: 'skin-concerns', url: '/preview/skin-concerns.html' }, 'winter-skincare-edit': { handle: 'winter-skincare-edit', url: '/pages/winter-skincare-edit' } },
   shop: { ...searchOverlayContext.shop, vendors: [...searchOverlayContext.shop.vendors, 'Purito', 'Numbuzin', 'Round Lab'] },
   template: { name: 'index' },
   request: { ...searchOverlayContext.request, page_type: 'index' },
-  settings: { ...searchOverlayContext.settings, lv_department_menu: navigationMenu, lv_drawer_menu: navigationMenu },
+  settings: {
+    ...searchOverlayContext.settings, lv_department_menu: navigationMenu, lv_drawer_menu: navigationMenu,
+    lv_drawer_shortcuts: { links: [{ title: 'Digital Gift Card', url: '/products/lavishta-gift-card', links: [] }] },
+  },
 };
 await savePage('navigation.html', await renderTemplate('templates/index.json', navigationContext), navigationContext, 'Navigation preview');
 for (const filtered of [false, true]) {
