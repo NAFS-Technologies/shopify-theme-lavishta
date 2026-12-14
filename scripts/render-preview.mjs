@@ -888,7 +888,7 @@ const navigationContext = {
   },
   images: {
     'lavishta-collection-art-cerave-v1.webp': products[1].featured_image,
-    'anua-heartleaf-pore-control-cleansing-oil-mild-200ml-anoa-hart-lyf-zyt-mnthf-llthkm-fy-almsam-khfyf-9923350.webp': products[0].featured_image,
+    '71wm9sSGeLL._SL1500.jpg': products[0].featured_image,
     'Bombshell-Eau-de-Parfum-100ml50ml.jpg': products[2].featured_image,
   },
   pages: {

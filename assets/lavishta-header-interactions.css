@@ -1481,6 +1481,12 @@ body.lv-purevea #header-component[data-lv-navigation] .menu-list--mobile [data-l
   padding-inline-start: 12px;
 }
 
+#header-component[data-lv-navigation] h2.lv-mega-title {
+  text-decoration: none;
+}
+
 body.lv-purevea #lv-menu-dialog.lv-page-navigation .lv-page-nav-art.lv-page-nav-art--packshot {
-  background: linear-gradient(145deg, #f3dbe5, #f8e9e0);
+  background:
+    radial-gradient(ellipse at 85% 115%, #efd1dc 0 50%, #fff9f5 51%, transparent 53%),
+    linear-gradient(145deg, #f2d9e7, #fae9df);
 }
