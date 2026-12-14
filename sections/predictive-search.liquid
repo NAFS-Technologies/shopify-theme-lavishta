@@ -4,13 +4,48 @@
     assign displayed_queries = predictive_search.resources.queries | slice: 0, 4
     assign text_result_count = predictive_search.resources.pages.size | plus: predictive_search.resources.articles.size | plus: predictive_search.resources.collections.size
     assign search_results_count = text_result_count | plus: displayed_products.size
-    assign text_option_count = text_result_count | plus: displayed_queries.size
-    assign search_option_count = search_results_count | plus: displayed_queries.size
     assign terms = predictive_search.terms | escape
     assign suggestion_title = 'Suggestions'
     if request.locale.iso_code != 'en'
       assign suggestion_title = 'content.search_results_resource_queries' | t
     endif
+  %}
+  {% assign suggestion_count = 0 %}
+  {% capture suggestions %}
+    {% if predictive_search.performed %}
+      {%- capture searched_vendor -%}{%- render 'lv-search-brand-vendor', name: predictive_search.terms -%}{%- endcapture -%}
+      {% assign searched_vendor = searched_vendor | strip %}
+      {% if searched_vendor != blank %}
+        <li ref="resultsItems[]">
+          <a class="predictive-search-results__pill" href="{{ searched_vendor | url_for_vendor | escape }}" data-lv-brand-suggestion>
+            <span>{{ searched_vendor | escape }}</span>
+          </a>
+        </li>
+        {% assign suggestion_count = 1 %}
+      {% endif %}
+      {% for resource in displayed_queries %}
+        {% if suggestion_count == 4 %}{% break %}{% endif %}
+        {%- capture suggested_vendor -%}{%- render 'lv-search-brand-vendor', name: resource.text -%}{%- endcapture -%}
+        {% assign suggested_vendor = suggested_vendor | strip %}
+        {% if suggested_vendor != blank and suggested_vendor == searched_vendor %}{% continue %}{% endif %}
+        <li ref="resultsItems[]">
+          {% if suggested_vendor != blank %}
+            <a class="predictive-search-results__pill" href="{{ suggested_vendor | url_for_vendor | escape }}" data-lv-brand-suggestion>
+              <span>{{ suggested_vendor | escape }}</span>
+            </a>
+          {% else %}
+            <a class="predictive-search-results__pill" href="{{ resource.url | escape }}" aria-label="{{ resource.text | escape }}">
+              <span>{{ resource.styled_text }}</span>
+            </a>
+          {% endif %}
+        </li>
+        {% assign suggestion_count = suggestion_count | plus: 1 %}
+      {% endfor %}
+    {% endif %}
+  {% endcapture %}
+  {% liquid
+    assign text_option_count = text_result_count | plus: suggestion_count
+    assign search_option_count = search_results_count | plus: suggestion_count
   %}
   <div id="predictive-search-results" class="predictive-search-dropdown">
     <div class="predictive-search-results__inner">
@@ -18,7 +53,7 @@
         <span hidden data-search-result-status>
           {%- if search_results_count > 0 -%}
             {{ 'accessibility.search_results_count' | t: count: search_results_count, query: terms }}
-          {%- elsif displayed_queries.size > 0 -%}
+          {%- elsif suggestion_count > 0 -%}
             {{ 'accessibility.search_suggestions_available' | t: query: terms }}
           {%- else -%}
             {{ 'accessibility.search_results_no_results' | t: query: terms }}
@@ -32,19 +67,13 @@
             role="listbox"
             aria-label="{{ 'content.search_results_label' | t }}"
           >
-            {% if displayed_queries.size > 0 %}
+            {% if suggestion_count > 0 %}
               <div class="lv-search-suggestions" role="group" aria-labelledby="lv-search-suggestions-heading">
                 <h3 class="predictive-search-results__title" id="lv-search-suggestions-heading" aria-hidden="true">
                   {{ suggestion_title }}
                 </h3>
                 <ul class="predictive-search-results__list predictive-search-results__wrapper-queries list-unstyled" role="presentation">
-                  {% for resource in displayed_queries %}
-                    <li ref="resultsItems[]">
-                      <a class="predictive-search-results__pill" href="{{ resource.url }}" aria-label="{{ resource.text | escape }}">
-                        <span>{{ resource.styled_text }}</span>
-                      </a>
-                    </li>
-                  {% endfor %}
+                  {{ suggestions }}
                 </ul>
               </div>
             {% endif %}
@@ -58,8 +87,16 @@
                   <h3 class="predictive-search-results__title" id="lv-search-{{ resource_type }}-heading" aria-hidden="true">{{ title_key | t }}</h3>
                   <ul class="predictive-search-results__list lv-search-resource-list list-unstyled" role="presentation">
                     {% for resource in resources %}
+                      {% assign resource_url = resource.url %}
+                      {% if resource_type == 'collections' %}
+                        {%- capture collection_vendor -%}{%- render 'lv-search-brand-vendor', name: resource.title -%}{%- endcapture -%}
+                        {% assign collection_vendor = collection_vendor | strip %}
+                        {% if collection_vendor != blank %}
+                          {% assign resource_url = collection_vendor | url_for_vendor %}
+                        {% endif %}
+                      {% endif %}
                       <li ref="resultsItems[]">
-                        <a class="lv-search-resource-link" href="{{ resource.url }}">
+                        <a class="lv-search-resource-link" href="{{ resource_url | escape }}">
                           <span>{{ resource.title | escape }}</span>
                         </a>
                       </li>
@@ -79,7 +116,7 @@
           {% render 'predictive-search-products-list', title: title, products: displayed_products, is_suggestion: true %}
         {% endif %}
 
-        {% if search_results_count == 0 and displayed_queries.size == 0 %}
+        {% if search_option_count == 0 %}
           <div class="predictive-search-results__no-results">
             <h3>{{ 'accessibility.search_results_no_results' | t: query: terms }}</h3>
             {% render 'lv-search-recovery' %}

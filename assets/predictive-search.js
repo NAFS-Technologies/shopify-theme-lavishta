@@ -406,7 +406,7 @@ class PredictiveSearchComponent extends Component {
         } else {
           option.closest('li').setAttribute('role', 'presentation');
         }
-        if (option.classList.contains('predictive-search-results__pill')) {
+        if (option.classList.contains('predictive-search-results__pill') && !option.hasAttribute('data-lv-brand-suggestion')) {
           const url = new URL(option.href, location.origin);
           url.searchParams.set('type', 'product');
           url.searchParams.set('options[prefix]', 'last');

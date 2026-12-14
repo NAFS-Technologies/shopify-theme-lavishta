@@ -1,0 +1,25 @@
+{% doc %}
+  Returns the catalog spelling of a brand-only search term.
+  @param {string} name - Search text or a collection suggestion's title
+{% enddoc %}
+{%- liquid
+  assign search_name = name | strip | downcase
+  assign search_key = search_name | handleize | remove: '-'
+  assign matched_vendors = 0
+  if search_key != blank
+    for vendor in shop.vendors
+      assign vendor_key = vendor | handleize | remove: '-'
+      if vendor_key != search_key
+        continue
+      endif
+      assign matched_vendor = vendor
+      assign vendor_name = vendor | downcase
+      if vendor_name == search_name
+        assign matched_vendors = 1
+        break
+      endif
+      assign matched_vendors = matched_vendors | plus: 1
+    endfor
+  endif
+-%}
+{%- if matched_vendors == 1 -%}{{- matched_vendor -}}{%- endif -%}
