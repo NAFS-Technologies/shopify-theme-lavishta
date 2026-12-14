@@ -8,9 +8,14 @@ function initial(value) {
   return /^[A-Z]$/.test(first) ? first : '#';
 }
 
+function brandSearchKey(value) {
+  return value.replace(/[\p{P}\p{S}\s]+/gu, '');
+}
+
 export function brandMatches(name, query = '', letter = 'all') {
   const value = normaliseBrand(name);
-  return (letter === 'all' || initial(value) === letter) && value.includes(normaliseBrand(query));
+  return (letter === 'all' || initial(value) === letter) &&
+    brandSearchKey(value).includes(brandSearchKey(normaliseBrand(query)));
 }
 
 if (typeof window !== 'undefined' && !customElements.get('lv-brand-directory')) {
@@ -21,16 +26,22 @@ if (typeof window !== 'undefined' && !customElements.get('lv-brand-directory')) 
       const options = { signal: this.abort.signal };
       this.items = Array.from(this.querySelectorAll('[data-lv-brand-name]'), node => {
         const name = normaliseBrand(node.dataset.lvBrandName);
-        return { node, name, letter: initial(name) };
+        return { node, searchKey: brandSearchKey(name), letter: initial(name) };
       });
       const availableLetters = new Set(this.items.map(item => item.letter));
-      this.input = this.querySelector('[data-lv-brand-search]');
+      const section = this.closest('.lv-page-brand-directory') || this;
+      const searchControls = section.querySelector('[data-lv-brand-search-controls]');
+      this.input = searchControls?.querySelector('[data-lv-brand-search]') || this.querySelector('[data-lv-brand-search]');
+      this.featured = section.querySelector('[data-lv-brand-featured]');
       this.letters = [...this.querySelectorAll('[data-lv-brand-letter]')];
       this.count = this.querySelector('[data-lv-brand-count]');
       this.empty = this.querySelector('[data-lv-brand-empty]');
       this.reset = this.querySelector('[data-lv-brand-reset]');
       this.activeLetter = 'all';
-      this.input?.addEventListener('input', () => this.filter(), options);
+      this.input?.addEventListener('input', () => {
+        this.activeLetter = 'all';
+        this.filter();
+      }, options);
       this.letters.forEach((button) => {
         const letter = button.dataset.lvBrandLetter;
         button.disabled = letter !== 'all' && !availableLetters.has(letter);
@@ -42,10 +53,11 @@ if (typeof window !== 'undefined' && !customElements.get('lv-brand-directory')) 
       this.reset?.addEventListener('click', () => {
         this.activeLetter = 'all';
         if (this.input) this.input.value = '';
-        this.input?.focus({ preventScroll: true });
         this.filter();
+        this.input?.focus();
       }, options);
       this.filter();
+      searchControls?.removeAttribute('inert');
       this.querySelector('[data-lv-brand-controls]')?.removeAttribute('inert');
     }
 
@@ -54,10 +66,10 @@ if (typeof window !== 'undefined' && !customElements.get('lv-brand-directory')) 
     }
 
     filter() {
-      const query = normaliseBrand(this.input?.value || '');
+      const query = brandSearchKey(normaliseBrand(this.input?.value || ''));
       let visible = 0;
-      for (const { node, name, letter } of this.items) {
-        const matches = (this.activeLetter === 'all' || this.activeLetter === letter) && name.includes(query);
+      for (const { node, searchKey, letter } of this.items) {
+        const matches = (this.activeLetter === 'all' || this.activeLetter === letter) && searchKey.includes(query);
         if (node.hidden === matches) node.hidden = !matches;
         if (matches) visible += 1;
       }
@@ -66,6 +78,7 @@ if (typeof window !== 'undefined' && !customElements.get('lv-brand-directory')) 
       if (this.count && this.count.textContent !== message) this.count.textContent = message;
       if (this.empty) this.empty.hidden = visible > 0;
       if (this.reset) this.reset.hidden = !query && this.activeLetter === 'all';
+      if (this.featured) this.featured.hidden = Boolean(query);
     }
   }
   customElements.define('lv-brand-directory', BrandDirectory);

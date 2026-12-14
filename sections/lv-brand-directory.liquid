@@ -19,6 +19,8 @@
 
   body.lv-purevea .lv-page-brand-directory .lv-brand-directory-jump { gap: 8px; margin-block-start: 6px; }
   body.lv-purevea .lv-page-brand-directory .lv-brand-directory-jump .lv-icon { inline-size: 14px; block-size: 14px; }
+  body.lv-purevea .lv-page-brand-directory .lv-brand-hero__search { inline-size: 100%; }
+  body.lv-purevea .lv-page-brand-directory .lv-page-brand-featured[hidden] { display: none; }
 
   body.lv-purevea .lv-page-brand-directory .lv-brand-hero__media {
     position: relative;
@@ -111,7 +113,13 @@
       assign brand_name = block.settings.brand | default: block.settings.collection.title
       assign brand_href = block.settings.collection.url
       if brand_href == blank and brand_name != blank
-        assign brand_href = brand_name | url_for_vendor
+        assign featured_collection_handle = brand_name | handleize | prepend: 'brand-'
+        assign featured_collection = collections[featured_collection_handle]
+        if featured_collection.url != blank and featured_collection.all_products_count > 0
+          assign brand_href = featured_collection.url
+        else
+          assign brand_href = brand_name | url_for_vendor
+        endif
       endif
       assign brand_image = block.settings.image | default: block.settings.collection.image
     %}
@@ -140,6 +148,15 @@
       <div class="lv-brand-hero__copy lv-support-masthead">
         <h1 class="lv-heading" id="BrandsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
         {% if section.settings.intro != blank %}<p>{{ section.settings.intro | escape }}</p>{% endif %}
+        {% if brands.size > 0 %}
+          <div class="lv-page-brand-filters lv-brand-hero__search" data-lv-brand-search-controls inert>
+            <div class="lv-brand-search">
+              <label for="BrandSearch-{{ section.id }}" class="visually-hidden">{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড খুঁজুন{% else %}Find a brand{% endif %}</label>
+              {% render 'lv-icon', name: 'search' %}
+              <input id="BrandSearch-{{ section.id }}" type="search" placeholder="{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড সার্চ করুন{% else %}Search brands{% endif %}" autocomplete="off" data-lv-brand-search aria-controls="BrandList-{{ section.id }}">
+            </div>
+          </div>
+        {% endif %}
         {% if featured_brands != blank and brands.size > 0 %}
           <a class="lv-merch-pill lv-brand-directory-jump" href="#BrandDirectory-{{ section.id }}">
             {% if request.locale.iso_code == 'bn' %}সব ব্র্যান্ড দেখুন{% else %}Browse all brands{% endif %}
@@ -161,7 +178,7 @@
       {% endif %}
     </header>
     {% if featured_brands != blank %}
-      <section class="lv-page-brand-featured" aria-labelledby="FeaturedBrandsTitle-{{ section.id }}">
+      <section class="lv-page-brand-featured" aria-labelledby="FeaturedBrandsTitle-{{ section.id }}" data-lv-brand-featured>
         <h2 class="lv-heading" id="FeaturedBrandsTitle-{{ section.id }}">{% if request.locale.iso_code == 'bn' %}নির্বাচিত ব্র্যান্ড{% else %}Featured brands{% endif %}</h2>
         <ul class="lv-featured-brands" role="list">{{ featured_brands }}</ul>
       </section>
@@ -173,11 +190,6 @@
       </div>
       {% if brands.size > 0 %}
       <div class="lv-brand-tools lv-page-brand-filters" data-lv-brand-controls inert>
-        <div class="lv-brand-search">
-          <label for="BrandSearch-{{ section.id }}" class="visually-hidden">{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড খুঁজুন{% else %}Find a brand{% endif %}</label>
-          {% render 'lv-icon', name: 'search' %}
-          <input id="BrandSearch-{{ section.id }}" type="search" placeholder="{% if request.locale.iso_code == 'bn' %}ব্র্যান্ড সার্চ করুন{% else %}Search brands{% endif %}" autocomplete="off" data-lv-brand-search aria-controls="BrandList-{{ section.id }}">
-        </div>
         <div class="lv-brand-alphabet" role="group" aria-label="{% if request.locale.iso_code == 'bn' %}প্রথম অক্ষর অনুযায়ী ব্র্যান্ড{% else %}Filter brands by first letter{% endif %}">
           <button type="button" aria-pressed="true" data-lv-brand-letter="all">{% if request.locale.iso_code == 'bn' %}সব{% else %}All{% endif %}</button>
           {% assign alphabet = 'A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,#' | split: ',' %}
