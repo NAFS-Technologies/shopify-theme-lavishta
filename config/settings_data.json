@@ -170,6 +170,11 @@
         "type": "shopify://apps/microsoft-clarity/blocks/clarity_js/31c3d126-8116-4b4a-8ba1-baeda7c4aeea",
         "disabled": false,
         "settings": {}
+      },
+      "14060646107696862457": {
+        "type": "shopify://apps/judge-me-reviews/blocks/judgeme_core/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+        "disabled": false,
+        "settings": {}
       }
     },
     "color_palette": {
@@ -288,15 +293,15 @@
   },
   "platform_customizations": {
     "custom_css": [
-      "#header-component[data-lv-navigation] .header-logo__image{width:116px!important;height:auto!important;max-width:100%}",
-      "@media (max-width:989px){#header-component[data-lv-navigation] .header-logo__image{width:clamp(96px,28vw,108px)!important}}",
-      ".cart-title .cart-bubble .cart-bubble__background{background:#e0005a}",
-      ".cart-title .cart-bubble__text{color:#fff}",
-      ".cart-bubble .cart-bubble__text{font-size:11px;font-weight:700}",
-      "@media (hover:hover){button:has(cart-icon):hover{--cart-bubble-background:#c5004f}}",
-      "button:has(cart-icon):is(:active,[aria-expanded=true]),body:has(.cart-page) .action__cart{--cart-bubble-background:#a60042}",
-      ":is(button:has(cart-icon),.action__cart):focus-visible{outline:2px solid #a60042!important;outline-offset:3px!important}",
-      ".cart-bubble__text-count::selection{background:#fff;color:#a60042}"
+      "#header-component[data-lv-navigation] .header-logo__image {width: 116px !important; height: auto !important; max-width: 100%;}",
+      "@media (max-width: 989px) {#header-component[data-lv-navigation] .header-logo__image {width: clamp(96px, 28vw, 108px) !important; }}",
+      ".cart-title .cart-bubble .cart-bubble__background {background: #e0005a;}",
+      ".cart-title .cart-bubble__text {color: #fff;}",
+      ".cart-bubble .cart-bubble__text {font-size: 11px; font-weight: 700;}",
+      "@media (hover: hover) {button:has(cart-icon):hover {--cart-bubble-background: #c5004f; }}",
+      "button:has(cart-icon):is(:active, [aria-expanded=\"true\"]),body:has(.cart-page) .action__cart {--cart-bubble-background: #a60042;}",
+      ":is(button:has(cart-icon), .action__cart):focus-visible {outline: 2px solid #a60042 !important; outline-offset: 3px !important;}",
+      ".cart-bubble__text-count::selection {background: #fff; color: #a60042;}"
     ]
   }
 }
