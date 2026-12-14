@@ -1,3 +1,20 @@
+{% unless request.design_mode %}
+<script>
+  (() => {
+    const path = window.location.pathname.replace(/\/+$/, '');
+    const collections = new Map([
+      ['/shop/face/blush', '/collections/blush'],
+      ['/shop/eyes/eyeliner', '/collections/eyeliner'],
+      ['/shop/eyes/eyeshadow', '/collections/eyeshadow'],
+    ]);
+    const collection = collections.get(path);
+    if (collection) {
+      window.location.replace(collection + window.location.search + window.location.hash);
+    }
+  })();
+</script>
+{% endunless %}
+
 {% liquid
   if section.settings.background_color != blank
     render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
