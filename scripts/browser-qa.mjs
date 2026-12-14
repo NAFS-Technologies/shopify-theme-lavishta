@@ -530,6 +530,41 @@ try{
    assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).getPropertyValue('--lv-store-reveal-duration').trim()),'300ms');
   }finally{await page.emulateMedia({reducedMotion:'reduce'})}
  });
+ await interaction('Native PDP quantity controls stay inside their pill at narrow and wide viewports', async()=>{
+  const extractStyles = source => source.match(/{% stylesheet %}([\s\S]*?){% endstylesheet %}/)[1];
+  const styles = [
+   await fs.readFile(path.join(root,'assets','base.css'),'utf8'),
+   extractStyles(await fs.readFile(path.join(root,'snippets','buy-buttons-styles.liquid'),'utf8')),
+   extractStyles(await fs.readFile(path.join(root,'snippets','quantity-selector-styles.liquid'),'utf8')),
+   await fs.readFile(path.join(root,'assets','lavishta-editorial-product.css'),'utf8'),
+  ].join('\n');
+  const fixture = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+styles+
+   ':root{--minimum-touch-target:44px;--style-border-width-inputs:1px;--lv-pdp-line:#aaa;--lv-store-white:white;--lv-pdp-font:Arial}body{font:16px Arial}.qa-quantity{width:calc(100% - 32px);max-width:500px;margin:16px auto}</style></head>'+
+   '<body class="lv-purevea"><section class="lv-editorial-product"><div class="lv-pdp-pilot"><div class="product-details qa-quantity"><div class="product-form-buttons">'+
+   '<div class="quantity-selector-wrapper"><quantity-selector-component class="quantity-selector"><button class="button quantity-minus button-unstyled" aria-label="Decrease quantity">−</button><input type="number" min="1" value="2" aria-label="Quantity"><button class="button quantity-plus button-unstyled" aria-label="Increase quantity">+</button></quantity-selector-component></div>'+
+   '<div><add-to-cart-component><button class="add-to-cart-button">Add to bag</button></add-to-cart-component></div></div></div></div></section></body></html>';
+  const quantityPage = await context.newPage();
+  try {
+   for(const width of [320,360,390,402,430,749,750,1440]){
+    await quantityPage.setViewportSize({width,height:900});
+    await quantityPage.setContent(fixture);
+    const bounds = await quantityPage.locator('.quantity-selector').evaluate(selector=>{
+     const box=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
+     return {pill:box(selector),children:Array.from(selector.children,box),bag:box(document.querySelector('.add-to-cart-button'))};
+    });
+    const {pill,children,bag}=bounds;
+    for(const child of children){
+     assert.ok(child.left>=pill.left+0.5 && child.right<=pill.right-0.5,`Horizontal quantity overflow at ${width}px: ${JSON.stringify(bounds)}`);
+    }
+    for(const button of [children[0],children[2]]){
+     assert.ok(button.width>=44 && button.height>=44,`Quantity touch target at ${width}px`);
+    }
+    assert.ok(children[1].width>=32,`Count field too narrow at ${width}px`);
+    assert.ok(pill.right<bag.left,`Purchase controls overlap at ${width}px`);
+    assert.equal(pill.height,bag.height,`Purchase controls have unequal heights at ${width}px`);
+   }
+  } finally { await quantityPage.close(); }
+ });
  await interaction('Content rails keep exact fractional previews across viewport sizes', async()=>{
   for(const width of [320,390,768,1440,1920]){
    await open('index',width);
