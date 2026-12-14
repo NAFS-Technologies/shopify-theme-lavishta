@@ -6,16 +6,54 @@
   @param {string} [panel]
   @param {boolean} [current]
   @param {boolean} [with_art] - Render collection artwork in the primary drawer
+  @param {collection} [menu_collection] - Collection artwork when a link object is unavailable
   @param {image} [art] - Preferred thumbnail
 {% enddoc %}
 {% capture row_content %}
   {% liquid
-    assign menu_art = ''
-    if with_art and settings.lv_drawer_images != false and link.type == 'collection_link'
-      assign menu_art = art | default: link.object.metafields.custom.lavishta_collection_artwork.value.image.value | default: link.object.image | default: link.object.products.first.featured_image
+    if with_art and settings.lv_drawer_images != false
+      if link.type == 'collection_link'
+        assign menu_collection = link.object
+      endif
+      if menu_collection.handle == 'k-beauty'
+        assign asset_art = 'lv-category-k-beauty-editorial-w240.webp'
+      elsif menu_collection != blank
+        assign menu_art = art | default: menu_collection.metafields.custom.lavishta_collection_artwork.value.image.value | default: menu_collection.image | default: menu_collection.products.first.featured_image
+      elsif url contains 'type=product&q='
+        assign term = url | split: '&q=' | last | split: '&' | first | replace: '+', ' ' | url_decode
+        case term
+          when 'title:"cleansing oil"'
+            assign packshot_file = 'anua-heartleaf-pore-control-cleansing-oil-mild-200ml-anoa-hart-lyf-zyt-mnthf-llthkm-fy-almsam-khfyf-9923350.webp'
+          when 'title:"setting powder"'
+            assign packshot_file = 'Translucent-Loose-Setting-Powder-Mini-TranslucentTranslucent-Honey.jpg'
+          when 'mascara'
+            assign packshot_file = '51poeS24b6L._AC_UF1000_1000_QL80.webp'
+          when 'shampoo'
+            assign packshot_file = 'Color-Security-Shampoo-250ml-250ml.jpg'
+          when 'conditioner'
+            assign packshot_file = 'Color-Security-Conditioner-For-Normal-To-Thick-Hair-250ml-250ml.jpg'
+          when 'title:"hair mask"'
+            assign packshot_file = '088bf56ef4cca1818cd4a65593f1cb7c.jpg'
+          when 'body wash'
+            assign packshot_file = 'Kojic-Acid-Turmeric-Vita-Brightening-Body-Wash-400ml-400ml.jpg'
+          when 'body lotion'
+            assign packshot_file = 'Marshmallow-Pumpkin-Latte-Body-Lotion-236ml-236ml.jpg'
+          when 'title:"eau de parfum"'
+            assign packshot_file = 'Bombshell-Eau-de-Parfum-100ml50ml.jpg'
+          when 'fragrance gift set'
+            assign packshot_file = 'Rare-Eau-de-Parfum-Fragrance-Gift-Set.jpg'
+          when 'title:"brush set"'
+            assign packshot_file = 'Glam-101-Face-Essentials-Brush-Set-With-Bag-Dusty-Pink-Dusty-Pink.jpg'
+        endcase
+        assign menu_art = images[packshot_file]
+      endif
     endif
   %}
-  {% if menu_art != blank %}<span class="lv-page-nav-art">{{ menu_art | image_url: width: 132 | image_tag: widths: '44, 88, 132', sizes: '44px', loading: 'lazy', class: 'lv-sm-thumb', alt: '' }}</span>{% endif %}
+  {% if asset_art != blank %}
+    <span class="lv-page-nav-art"><img src="{{ asset_art | asset_url }}" width="44" height="44" loading="lazy" class="lv-sm-thumb" alt=""></span>
+  {% elsif menu_art != blank %}
+    <span class="lv-page-nav-art{% if packshot_file != blank %} lv-page-nav-art--packshot{% endif %}">{{ menu_art | image_url: width: 132 | image_tag: widths: '44, 88, 132', sizes: '44px', loading: 'lazy', class: 'lv-sm-thumb', alt: '' }}</span>
+  {% endif %}
   <span class="lv-page-nav-label">{{ title | escape }}</span>
   {% if panel != blank %}{% render 'lv-icon', name: 'chevron' %}{% endif %}
 {% endcapture %}

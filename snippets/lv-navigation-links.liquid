@@ -4,15 +4,15 @@
 {% liquid
   assign merchant_menu = settings.lv_department_menu | default: settings.lv_drawer_menu | default: settings.lv_menu
   assign more_label = 'More'
-  assign lookbook_url = pages['lookbook'].url
+  assign guide_heading = 'Guides & Edits'
   if request.locale.iso_code == 'bn'
     assign more_label = 'আরও'
+    assign guide_heading = 'গাইড ও বাছাই'
   endif
   assign primary_handles = 'skincare,makeup,hair-and-body,lavishta-fragrance' | split: ','
   assign departments = merchant_menu.links | where: 'type', 'collection_link'
   assign brands_url = settings.lv_brands_page.url
   assign offers_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url
-  assign routine_url = settings.lv_drawer_routine_link | default: pages['routine'].url
   assign discovery_groups = 'concerns,ingredients' | split: ','
 %}
 {%- capture more_feature -%}
@@ -47,18 +47,16 @@
     {% if collection_links != blank %}
       {% if group == 'concerns' %}
         {% assign discovery_label = 'Shop by Concern' %}
-        {% assign discovery_edit = pages['winter-skincare-edit'] %}
         {% assign discovery_collection = collections['dry-skin-skincare'] %}
         {% if request.locale.iso_code == 'bn' %}{% assign discovery_label = 'ত্বকের সমস্যা অনুযায়ী' %}{% endif %}
       {% else %}
         {% assign discovery_label = 'Ingredients' %}
-        {% assign discovery_edit = blank %}
         {% assign discovery_collection = collections['niacinamide-skincare'] %}
         {% if request.locale.iso_code == 'bn' %}{% assign discovery_label = 'উপাদান' %}{% endif %}
       {% endif %}
       {%- capture discovery_feature -%}
-        {%- if group == 'ingredients' or discovery_edit.url != blank -%}
-          {%- render 'lv-collection-menu-tile', menu_collection: discovery_collection, edit_page: discovery_edit, prefer_navigation_art: true -%}
+        {%- if discovery_collection != blank -%}
+          {%- render 'lv-collection-menu-tile', menu_collection: discovery_collection, prefer_navigation_art: true -%}
         {%- endif -%}
       {%- endcapture -%}
       {%- if discovery_feature == blank -%}
@@ -70,17 +68,8 @@
           <div class="lv-mega-panel">
             <div class="lv-mega-shell lv-mega-department{% if discovery_feature != blank %} lv-mega-department--featured{% endif %}"{% if discovery_feature != blank %} data-lv-featured-edit="{{ group | escape }}"{% endif %}>
               <div class="lv-mega-department__links">
-                {% if group == 'concerns' %}
-                  <a class="lv-mega-title" href="{{ pages['skin-concerns'].url | escape }}">{{ 'lavishta.navigation.all_concerns' | t }}</a>
-                {% else %}
-                  <a class="lv-mega-title" href="{{ pages['ingredients'].url | escape }}">{{ 'lavishta.navigation.all_ingredients' | t }}</a>
-                {% endif %}
-                <ul class="lv-mega-department__categories" role="list">
-                  {{ collection_links }}
-                  {% if group == 'concerns' and routine_url != blank %}
-                    <li><a href="{{ routine_url | escape }}">{% if request.locale.iso_code == 'bn' %}আপনার স্কিনকেয়ার রুটিন তৈরি করুন{% else %}Build Your Routine{% endif %}</a></li>
-                  {% endif %}
-                </ul>
+                <h2 class="lv-mega-title">{{ discovery_label | escape }}</h2>
+                <ul class="lv-mega-department__categories" role="list">{{ collection_links }}</ul>
               </div>
               {% if discovery_feature != blank %}
                 <div class="lv-mega-features">{{ discovery_feature }}</div>
@@ -164,49 +153,22 @@
       <div class="lv-mega-panel">
         <div class="lv-mega-shell lv-mega-shop{% if more_feature != blank %} lv-mega-shop--featured{% endif %}"{% if more_feature != blank %} data-lv-featured-edit="new-arrivals"{% endif %}>
           <div class="lv-mega-index">
-            <ul class="lv-mega-entry lv-mega-quick" role="list">
-              <li><a class="lv-mega-start" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a></li>
-              {% assign seen_urls = routes.all_products_collection_url | url_encode | prepend: '|' | append: '|' %}
-              {% for link in merchant_menu.links %}
-                {% assign url_key = link.url | url_encode | prepend: '|' | append: '|' %}
-                {% if link.links.size > 0 or primary_handles contains link.object.handle or seen_urls contains url_key or link.url == brands_url or link.url == offers_url or link.url == featured_url %}
-                  {% continue %}
-                {% endif %}
-                <li>{% render 'lv-more-menu-link', link: link %}</li>
-                {% assign seen_urls = seen_urls | append: url_key %}
-              {% endfor %}
-              {% for link in settings.lv_drawer_shortcuts.links %}
-                {% assign url_key = link.url | url_encode | prepend: '|' | append: '|' %}
-                {% if link.url == blank or link.url == '#' or seen_urls contains url_key or link.url == brands_url or link.url == offers_url or link.url == featured_url %}
-                  {% continue %}
-                {% endif %}
-                <li>{% render 'lv-more-menu-link', link: link %}</li>
-                {% assign seen_urls = seen_urls | append: url_key %}
-              {% endfor %}
-              {% assign collections_key = routes.collections_url | url_encode | prepend: '|' | append: '|' %}
-              {% unless seen_urls contains collections_key %}
-                <li><a href="{{ routes.collections_url }}">{{ 'accessibility.link_to_collections' | t }}</a></li>
-              {% endunless %}
-              {% assign lookbook_key = lookbook_url | url_encode | prepend: '|' | append: '|' %}
-              {% if lookbook_url != blank and lookbook_url != pages['campaigns'].url %}
-                {% unless seen_urls contains lookbook_key %}
-                  <li>{% render 'lv-lookbook-link' %}</li>
-                {% endunless %}
-              {% endif %}
-            </ul>
-            {% capture other_departments %}
-              {% for link in merchant_menu.links %}
-                {% if link.links.size > 0 %}
-                  {% unless primary_handles contains link.object.handle %}
-                    {% render 'lv-mega-menu-item', link: link, inline_children: true %}
-                  {% endunless %}
-                {% endif %}
-              {% endfor %}
-            {% endcapture %}
-            {% if other_departments != blank %}
+            <div class="lv-mega-column">
+              <h2 class="lv-mega-title">{{ 'lavishta.navigation.shop' | t }}</h2>
+              <ul class="lv-mega-entry lv-mega-quick" role="list">
+                {% render 'lv-menu-shop-links', menu: merchant_menu, featured_url: featured_url %}
+                {% for link in merchant_menu.links %}
+                  {% if link.links.size > 0 and link.type == 'collection_link' %}
+                    {% unless primary_handles contains link.object.handle %}{% render 'lv-mega-menu-item', link: link, inline_children: true %}{% endunless %}
+                  {% endif %}
+                {% endfor %}
+              </ul>
+            </div>
+            {%- capture guide_links -%}{%- render 'lv-menu-guide-links', menu: merchant_menu -%}{%- endcapture -%}
+            {% if guide_links != blank %}
               <div class="lv-mega-column">
-                <a class="lv-mega-title" href="{{ routes.collections_url }}">{{ 'lavishta.navigation.all_collections' | t }}</a>
-                <ul role="list">{{ other_departments }}</ul>
+                <h2 class="lv-mega-title">{{ guide_heading | escape }}</h2>
+                <ul role="list">{{ guide_links }}</ul>
               </div>
             {% endif %}
           </div>

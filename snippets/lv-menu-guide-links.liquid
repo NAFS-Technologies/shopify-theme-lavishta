@@ -1,0 +1,66 @@
+{% doc %}
+  Renders the editorial links shown together under More on desktop and in the drawer.
+  @param {object} menu - Store navigation menu
+  @param {boolean} [drawer] - Render drawer navigation rows
+{% enddoc %}
+{%- liquid
+  assign handles = 'shade-finder,skin-concerns,ingredients,routine,daily-spf-edit,blush-edit,winter-skincare-edit,campaigns,lookbook' | split: ','
+  assign seen_urls = '|'
+  assign offers_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url
+-%}
+{%- for handle in handles -%}
+  {%- liquid
+    assign guide = pages[handle]
+    assign title = guide.title
+    assign url = guide.url
+    assign current = false
+    case handle
+      when 'skin-concerns'
+        assign title = 'Skin Concern Guide'
+        if request.locale.iso_code == 'bn'
+          assign title = 'ত্বকের সমস্যা নির্দেশিকা'
+        endif
+      when 'ingredients'
+        assign title = 'Ingredient Guide'
+        if request.locale.iso_code == 'bn'
+          assign title = 'উপাদান নির্দেশিকা'
+        endif
+      when 'routine'
+        assign url = settings.lv_drawer_routine_link | default: url
+        assign title = 'Build Your Routine'
+        if request.locale.iso_code == 'bn'
+          assign title = 'আপনার রুটিন তৈরি করুন'
+        endif
+    endcase
+    assign url_key = url | url_encode | prepend: '|' | append: '|'
+    if url == blank or seen_urls contains url_key
+      continue
+    endif
+    if page.handle == handle
+      assign current = true
+    endif
+    assign seen_urls = seen_urls | append: url_key
+  -%}
+  {%- if drawer -%}
+    {% render 'lv-side-menu-row', title: title, url: url, current: current %}
+  {%- else -%}
+    <li><a href="{{ url | escape }}"{% if current %} aria-current="page"{% endif %}>{{ title | escape }}</a></li>
+  {%- endif -%}
+{%- endfor -%}
+{%- assign empty_links = '' | split: ',' -%}
+{%- assign shortcut_links = settings.lv_drawer_shortcuts.links | default: empty_links -%}
+{%- assign candidate_links = menu.links | default: empty_links | concat: shortcut_links -%}
+{%- for link in candidate_links -%}
+  {%- unless link.type == 'page_link' or link.type == 'blog_link' or link.type == 'article_link' or link.url contains '/pages/' or link.url contains '/blogs/' -%}{%- continue -%}{%- endunless -%}
+  {%- assign target_handle = link.object.handle | default: link.url | split: '?' | first | split: '/' | last -%}
+  {%- assign url_key = link.url | url_encode | prepend: '|' | append: '|' -%}
+  {%- if link.url == blank or link.url == offers_url or link.url == settings.lv_brands_page.url or target_handle == 'beauty-sets' or seen_urls contains url_key -%}
+    {%- continue -%}
+  {%- endif -%}
+  {%- assign seen_urls = seen_urls | append: url_key -%}
+  {%- if drawer -%}
+    {% render 'lv-side-menu-row', title: link.title, url: link.url, current: link.current %}
+  {%- else -%}
+    <li>{% render 'lv-more-menu-link', link: link %}</li>
+  {%- endif -%}
+{%- endfor -%}

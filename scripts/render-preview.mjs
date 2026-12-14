@@ -864,6 +864,8 @@ const navigationMenu = {
   ]),
 };
 navigationMenu.links[0].links.push({ title: 'Cleansing Oils', url: '/search?type=product&q=title%3A%22cleansing+oil%22', links: [] });
+navigationMenu.links[1].links.push({ title: 'Find Your Shade', type: 'page_link', url: '/pages/shade-finder', links: [] });
+navigationMenu.links.push({ title: 'Beauty Journal', type: 'blog_link', url: '/blogs/beauty-journal', links: [] });
 navigationMenu.links.find(link => link.object?.handle === 'lavishta-beauty-tools').links.push({
   title: 'Brush Sets', url: '/search?type=product&q=title%3A%22brush+set%22', links: [],
 });
@@ -880,8 +882,15 @@ const navigationContext = {
       handle: 'body-mist-accessories', title: 'Body Mists', url: '/collections/body-mist-accessories', image: { src: '/assets/lv-category-fragrance-editorial.webp' },
     },
     'niacinamide-skincare': { ...searchOverlayContext.collections['niacinamide-skincare'], title: 'Niacinamide Skincare' },
+    'sunscreen': { ...searchOverlayContext.collections.sunscreen, title: 'Sunscreen' },
+    'blush': { ...searchOverlayContext.collections.blush, title: 'Blush' },
+    'dry-skin-skincare': { ...searchOverlayContext.collections['dry-skin-skincare'], title: 'Dry Skin Skincare' },
   },
-  images: { 'lavishta-collection-art-cerave-v1.webp': products[1].featured_image },
+  images: {
+    'lavishta-collection-art-cerave-v1.webp': products[1].featured_image,
+    'anua-heartleaf-pore-control-cleansing-oil-mild-200ml-anoa-hart-lyf-zyt-mnthf-llthkm-fy-almsam-khfyf-9923350.webp': products[0].featured_image,
+    'Bombshell-Eau-de-Parfum-100ml50ml.jpg': products[2].featured_image,
+  },
   pages: {
     ...searchOverlayContext.pages,
     ingredients: { url: '/pages/ingredients' },
@@ -889,6 +898,7 @@ const navigationContext = {
     'winter-skincare-edit': { handle: 'winter-skincare-edit', title: 'Winter Skincare Edit', url: '/pages/winter-skincare-edit' },
     'daily-spf-edit': { handle: 'daily-spf-edit', title: 'The Daily SPF Edit', url: '/pages/daily-spf-edit' },
     'blush-edit': { handle: 'blush-edit', title: 'The Blush Edit', url: '/pages/blush-edit' },
+    'shade-finder': { handle: 'shade-finder', title: 'Find Your Shade', url: '/pages/shade-finder' },
   },
   shop: { ...searchOverlayContext.shop, vendors: [...searchOverlayContext.shop.vendors, 'Purito', 'Numbuzin', 'Round Lab', 'Cerave'] },
   template: { name: 'index' },

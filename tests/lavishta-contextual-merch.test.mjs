@@ -27,7 +27,7 @@ test('contextual preview follows keyboard focus and resets when menu closes', as
 test('drawer uses collection thumbnails and brand gallery retains accessible fallback', async () => {
   const [drawer, row, brands, reels] = await Promise.all(['snippets/lv-side-menu-links.liquid', 'snippets/lv-side-menu-row.liquid', 'sections/lv-brands.liquid', 'sections/lv-vizup-reels.liquid'].map(read));
   assert.match(drawer, /current: child.current, with_art: true/);
-  assert.match(row, /link.object.products.first.featured_image/);
+  assert.match(row, /menu_collection.products.first.featured_image/);
   assert.match(brands, /alt: block.settings.label/);
   assert.match(brands, /repeat\(3, minmax\(0, 1fr\)\)/);
   assert.match(brands, /background: transparent/);

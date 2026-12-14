@@ -8,42 +8,19 @@
   if group == 'ingredients'
     assign entries = 'Niacinamide|niacinamide-skincare,Centella|centella-skincare,Ceramides|ceramide-skincare,Vitamin C|vitamin-c-skincare,Hyaluronic Acid|hyaluronic-acid-skincare,Retinol|retinol-skincare' | split: ','
   else
-    assign entries = 'Acne|acne-prone-skincare,Dark Spots|dark-spot-skincare,Dryness|dry-skin-skincare,Winter Skincare Edit|winter-skincare-edit,Sensitivity|sensitive-skin-skincare,Pigmentation|pigmentation-skincare,Oil Control|oil-control-skincare,Skin Barrier|skin-barrier-skincare,Dullness|dull-skin-skincare' | split: ','
+    assign entries = 'Acne|acne-prone-skincare,Dark Spots|dark-spot-skincare,Dryness|dry-skin-skincare,Sensitivity|sensitive-skin-skincare,Pigmentation|pigmentation-skincare,Oil Control|oil-control-skincare,Skin Barrier|skin-barrier-skincare,Dullness|dull-skin-skincare' | split: ','
   endif
 -%}
-{%- if group == 'concerns' and pages['skin-concerns'].url != blank and feature != true -%}
-  {%- liquid
-    assign concern_guide = pages['skin-concerns']
-    assign guide_title = 'Skin Concern Guide'
-    assign guide_current = false
-    if page.handle == concern_guide.handle
-      assign guide_current = true
-    endif
-    if request.locale.iso_code == 'bn'
-      assign guide_title = 'ত্বকের সমস্যা নির্দেশিকা'
-    endif
-  -%}
-  {%- if drawer -%}
-    {% render 'lv-side-menu-row', title: guide_title, url: concern_guide.url, current: guide_current %}
-  {%- else -%}
-    <li><a href="{{ concern_guide.url | escape }}"{% if guide_current %} aria-current="page"{% endif %}>{{ guide_title | escape }}</a></li>
-  {%- endif -%}
-{%- endif -%}
 {%- for entry in entries -%}
   {%- assign parts = entry | split: '|' -%}
   {%- assign destination = collections[parts.last] -%}
   {%- assign title = parts.first -%}
   {%- assign current = false -%}
-  {%- if parts.last == 'winter-skincare-edit' -%}
-    {%- if feature -%}{%- continue -%}{%- endif -%}
-    {%- assign destination = pages[parts.last] -%}
-    {%- if page.handle == destination.handle -%}{%- assign current = true -%}{%- endif -%}
-  {%- elsif collection.handle == destination.handle -%}
+  {%- if collection.handle == destination.handle -%}
     {%- assign current = true -%}
   {%- endif -%}
   {%- if request.locale.iso_code == 'bn' -%}
     {%- case parts.last -%}
-      {%- when 'winter-skincare-edit' -%}{%- assign title = 'শীতের ত্বকের যত্ন' -%}
       {%- when 'hyaluronic-acid-skincare' -%}{%- assign title = 'হায়ালুরোনিক অ্যাসিড' -%}
       {%- when 'retinol-skincare' -%}{%- assign title = 'রেটিনল' -%}
     {%- endcase -%}
@@ -59,7 +36,7 @@
         {%- break -%}
       {%- endif -%}
     {%- elsif drawer -%}
-      {% render 'lv-side-menu-row', title: title, url: destination.url, current: current %}
+      {% render 'lv-side-menu-row', title: title, url: destination.url, current: current, with_art: true, menu_collection: destination %}
     {%- else -%}
       <li><a href="{{ destination.url | escape }}"{% if current %} aria-current="page"{% endif %}>{{ title | escape }}</a></li>
     {%- endif -%}

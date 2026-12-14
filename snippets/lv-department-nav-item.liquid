@@ -18,36 +18,21 @@
     {% liquid
       assign explore_title = 'lavishta.navigation.explore' | t | append: ' ' | append: department.title
       assign seen_urls = department.url | url_encode | prepend: '|' | append: '|'
-      assign skincare = false
-      if department.object.handle == 'skincare'
-        assign skincare = true
-        assign ingredient_url = pages['ingredients'].url
-        assign routine_url = settings.lv_drawer_routine_link | default: pages['routine'].url
-        assign guide_label = 'Ingredient Guide'
-        assign routine_label = 'Build Your Routine'
-        if request.locale.iso_code == 'bn'
-          assign guide_label = 'উপাদান নির্দেশিকা'
-          assign routine_label = 'আপনার রুটিন তৈরি করুন'
-        endif
-      endif
       case department.object.handle
         when 'skincare'
-          assign edit_page_handle = 'daily-spf-edit'
           assign edit_collection = collections['sunscreen']
         when 'makeup'
-          assign edit_page_handle = 'blush-edit'
           assign edit_collection = collections['blush']
         when 'hair-and-body'
           assign edit_collection = collections['lavishta-haircare']
         when 'lavishta-fragrance'
           assign edit_collection = collections['body-mist-accessories']
       endcase
-      assign edit_page = pages[edit_page_handle]
-      assign edit_key = edit_page.handle | default: edit_collection.handle | default: department.object.handle
+      assign edit_key = edit_collection.handle | default: department.object.handle
     %}
     {%- capture featured_tile -%}
-      {%- if edit_page_handle == blank or edit_page.url != blank -%}
-        {%- render 'lv-collection-menu-tile', menu_collection: edit_collection, edit_page: edit_page, prefer_navigation_art: true -%}
+      {%- if edit_collection != blank -%}
+        {%- render 'lv-collection-menu-tile', menu_collection: edit_collection, prefer_navigation_art: true -%}
       {%- endif -%}
     {%- endcapture -%}
     {%- if featured_tile == blank -%}
@@ -66,6 +51,9 @@
             <a class="lv-mega-title" href="{{ department.url | escape }}"{% if department.current %} aria-current="page"{% endif %}>{% render 'lv-menu-all-title', link: department %}</a>
             <ul class="lv-mega-department__categories" role="list">
               {% for link in department.links %}
+                {% if link.type == 'page_link' or link.type == 'blog_link' or link.type == 'article_link' or link.url contains '/pages/' or link.url contains '/blogs/' %}
+                  {% continue %}
+                {% endif %}
                 {% assign url_key = link.url | url_encode | prepend: '|' | append: '|' %}
                 {% if link.object.handle == 'lavishta-fragrance' and department.object.handle == 'hair-and-body' %}
                   {%- continue -%}
@@ -80,12 +68,6 @@
                 {% render 'lv-fragrance-menu-links', fragrance_collection: department.object %}
               {% endif %}
             </ul>
-            {% if skincare and ingredient_url != blank or skincare and routine_url != blank %}
-              <ul class="lv-mega-skincare__guides" role="list">
-                {% if ingredient_url != blank %}<li><a href="{{ ingredient_url | escape }}">{{ guide_label | escape }} {% render 'lv-icon', name: 'arrow' %}</a></li>{% endif %}
-                {% if routine_url != blank and routine_url != ingredient_url %}<li><a href="{{ routine_url | escape }}">{{ routine_label | escape }} {% render 'lv-icon', name: 'arrow' %}</a></li>{% endif %}
-              </ul>
-            {% endif %}
           </div>
           {% if featured_tile != blank %}
             <div class="lv-mega-features"{% if category_preview %} data-lv-category-feature{% endif %}>{{ featured_tile }}</div>
@@ -96,19 +78,3 @@
     </details>
   {% endif %}
 </li>
-
-{% stylesheet %}
-  .lv-mega-skincare__guides {
-    border-block-start: 1px solid var(--lv-store-line);
-  }
-
-  .lv-mega-skincare__guides a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-block-size: 36px;
-  }
-
-  .lv-mega-skincare__guides .lv-icon { inline-size: 14px; block-size: 14px; }
-
-{% endstylesheet %}

@@ -1,0 +1,53 @@
+{% doc %}
+  Renders the shopping shortcuts in More.
+  @param {object} menu - Store navigation menu
+  @param {string} [featured_url] - Destination already shown in the banner
+  @param {boolean} [drawer] - Render the drawer's flat links
+{% enddoc %}
+{%- liquid
+  assign empty_links = '' | split: ','
+  assign shortcut_links = settings.lv_drawer_shortcuts.links | default: empty_links
+  assign shop_links = menu.links | default: empty_links | concat: shortcut_links
+  assign excluded_handles = 'skincare,makeup,hair-and-body,lavishta-fragrance' | split: ','
+  assign offers_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url
+  assign seen_urls = routes.all_products_collection_url | url_encode | prepend: '|' | append: '|'
+-%}
+{%- if drawer -%}
+  <a class="lv-sm-primary" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a>
+{%- else -%}
+  <li><a class="lv-mega-start" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a></li>
+{%- endif -%}
+{%- for link in shop_links -%}
+  {%- liquid
+    assign url_key = link.url | url_encode | prepend: '|' | append: '|'
+    assign target_handle = link.object.handle | default: link.url | split: '?' | first | split: '/' | last
+    if link.url == blank or link.url == '#' or link.links.size > 0 or seen_urls contains url_key or excluded_handles contains target_handle
+      continue
+    endif
+    if link.url == featured_url or link.url == offers_url or link.url == settings.lv_brands_page.url
+      continue
+    endif
+    if link.type == 'blog_link' or link.type == 'article_link' or link.url contains '/blogs/'
+      continue
+    endif
+    if link.type == 'page_link' or link.url contains '/pages/'
+      unless target_handle == 'beauty-sets'
+        continue
+      endunless
+    endif
+    assign seen_urls = seen_urls | append: url_key
+  -%}
+  {%- if drawer -%}
+    {% render 'lv-more-menu-link', link: link %}
+  {%- else -%}
+    <li>{% render 'lv-more-menu-link', link: link %}</li>
+  {%- endif -%}
+{%- endfor -%}
+{%- assign collections_key = routes.collections_url | url_encode | prepend: '|' | append: '|' -%}
+{%- unless seen_urls contains collections_key -%}
+  {%- if drawer -%}
+    <a href="{{ routes.collections_url }}">{{ 'accessibility.link_to_collections' | t }}</a>
+  {%- else -%}
+    <li><a href="{{ routes.collections_url }}">{{ 'accessibility.link_to_collections' | t }}</a></li>
+  {%- endif -%}
+{%- endunless -%}

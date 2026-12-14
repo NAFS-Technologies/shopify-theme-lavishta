@@ -33,11 +33,14 @@ const context = {
 
 liquid.options.globals = context;
 
-test('every desktop submenu has a descriptive heading linked to its destination', async t => {
+test('desktop departments link to their shop destinations and editorial links sit under More', async t => {
   const html = await liquid.parseAndRender(clean(await read('snippets/lv-navigation-links.liquid')), context);
   const dom = new JSDOM(html); t.after(() => dom.window.close());
   const headings = [...dom.window.document.querySelectorAll('a.lv-mega-title')].map(a => [a.textContent.trim(), a.getAttribute('href')]);
-  assert.deepEqual(headings, [['All Skin Care', '/collections/skincare'], ['All Makeup', '/collections/makeup'], ['All Hair & Body', '/collections/hair-and-body'], ['All Fragrance', '/collections/lavishta-fragrance'], ['All Skin Concerns', '/pages/skin-concerns'], ['All Ingredients', '/pages/ingredients'], ['All Brands', '/pages/brands'], ['All Collections', '/collections']]);
+  assert.deepEqual(headings, [['All Skin Care', '/collections/skincare'], ['All Makeup', '/collections/makeup'], ['All Hair & Body', '/collections/hair-and-body'], ['All Fragrance', '/collections/lavishta-fragrance'], ['All Brands', '/pages/brands']]);
+  assert.equal(dom.window.document.querySelectorAll('.lv-mega-department__categories a[href^="/pages/"]').length,0);
+  const editorial = [...dom.window.document.querySelectorAll('.lv-mega-index h2')].find(heading => heading.textContent === 'Guides & Edits');
+  assert.deepEqual([...editorial.parentElement.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/pages/skin-concerns', '/pages/ingredients']);
 });
 
 test('mobile department panels retain a linked All heading', async t => {

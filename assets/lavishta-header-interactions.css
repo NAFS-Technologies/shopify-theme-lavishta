@@ -1253,7 +1253,7 @@ html:not(.lv-js) .lv-theme header-actions .lv-header-cart-drawer-trigger {
   body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav [data-lv-featured-edit] {
     --lv-menu-edit-surface: #e8e1f3;
 
-    &:is([data-lv-featured-edit='blush-edit'], [data-lv-featured-edit='new-arrivals']) {
+    &:is([data-lv-featured-edit='blush'], [data-lv-featured-edit='new-arrivals']) {
       --lv-menu-edit-surface: #f3d8df;
     }
 
@@ -1479,4 +1479,8 @@ body.lv-purevea #header-component[data-lv-navigation] .menu-list--mobile [data-l
 
 #header-component[data-lv-navigation] .lv-mega-inline-links {
   padding-inline-start: 12px;
+}
+
+body.lv-purevea #lv-menu-dialog.lv-page-navigation .lv-page-nav-art.lv-page-nav-art--packshot {
+  background: linear-gradient(145deg, #f3dbe5, #f8e9e0);
 }

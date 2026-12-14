@@ -8,6 +8,7 @@
   @param {string} [promoted_url] - A flat child link placed on the drawer home
 {% enddoc %}
 {% for link in menu.links %}
+  {% if link.type == 'page_link' or link.type == 'blog_link' or link.type == 'article_link' or link.url contains '/pages/' or link.url contains '/blogs/' %}{% continue %}{% endif %}
   {% assign panel_id = prefix | append: '-' | append: forloop.index %}
   {% if mode == 'rows' %}
     {% if link.links.size > 0 %}
@@ -33,20 +34,8 @@
       {% endif %}
       {% unless link.url == blank or link.url == '#' %}<a class="lv-sm-view-all" href="{{ link.url | escape }}">{% render 'lv-menu-all-title', link: link %} <span aria-hidden="true">→</span></a>{% endunless %}
       <ul class="lv-sm-list lv-sm-surface" role="list">
-        {% if with_features and link.object.handle == 'skincare' %}
-          {% assign ingredients_url = pages['ingredients'].url %}
-          {% assign routine_url = settings.lv_drawer_routine_link | default: pages['routine'].url %}
-          {% if request.locale.iso_code == 'bn' %}
-            {% assign ingredient_label = 'উপাদান নির্দেশিকা' %}
-            {% assign routine_label = 'আপনার রুটিন তৈরি করুন' %}
-          {% else %}
-            {% assign ingredient_label = 'Ingredient Guide' %}
-            {% assign routine_label = 'Build Your Routine' %}
-          {% endif %}
-          {% if ingredients_url != blank %}{% render 'lv-side-menu-row', title: ingredient_label, url: ingredients_url %}{% endif %}
-          {% if routine_url != blank and routine_url != ingredients_url %}{% render 'lv-side-menu-row', title: routine_label, url: routine_url %}{% endif %}
-        {% endif %}
         {% for child in link.links %}
+          {% if child.type == 'page_link' or child.type == 'blog_link' or child.type == 'article_link' or child.url contains '/pages/' or child.url contains '/blogs/' %}{% continue %}{% endif %}
           {% if promoted_url != blank and child.url == promoted_url %}{% continue %}{% endif %}
           {% if child.links.size == 0 and child.url == link.url %}{% continue %}{% endif %}
           {% assign child_id = panel_id | append: '-' | append: forloop.index %}
@@ -72,7 +61,10 @@
           {% endif %}
           {% unless child.url == blank or child.url == '#' %}<a class="lv-sm-view-all" href="{{ child.url | escape }}">{% render 'lv-menu-all-title', link: child %} <span aria-hidden="true">→</span></a>{% endunless %}
           <ul class="lv-sm-list lv-sm-surface" role="list">
-            {% for grandchild in child.links %}{% render 'lv-side-menu-row', link: grandchild, title: grandchild.title, url: grandchild.url, current: grandchild.current, with_art: true %}{% endfor %}
+            {% for grandchild in child.links %}
+              {% if grandchild.type == 'page_link' or grandchild.type == 'blog_link' or grandchild.type == 'article_link' or grandchild.url contains '/pages/' or grandchild.url contains '/blogs/' %}{% continue %}{% endif %}
+              {% render 'lv-side-menu-row', link: grandchild, title: grandchild.title, url: grandchild.url, current: grandchild.current, with_art: true %}
+            {% endfor %}
           </ul>
         </section>
       {% endif %}

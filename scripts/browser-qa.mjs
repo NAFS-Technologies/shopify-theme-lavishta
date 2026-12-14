@@ -1292,7 +1292,7 @@ try{
    const skincare=navigation.locator('summary').filter({hasText:'Skincare'});
    await skincare.press('ArrowDown');
    const panel=navigation.locator('details[open] .lv-mega-department');
-   const hrefs=await panel.locator('a[href]').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+   const hrefs=await panel.locator('.lv-mega-department__links a[href]').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
    assert.equal(new Set(hrefs).size,hrefs.length);
   }
  });
@@ -1308,22 +1308,23 @@ try{
   assert.equal(await mega.getByRole('link',{name:'Cleansers'}).evaluate(el=>el===document.activeElement),true);
   assert.equal(await mega.getByRole('link',{name:'Dark Spots',exact:true}).count(),0);
   assert.equal(await mega.getByRole('link',{name:'Niacinamide',exact:true}).count(),0);
-  assert.equal(await mega.getByRole('link',{name:'Ingredient Guide'}).getAttribute('href'),'/pages/ingredients');
-  assert.equal(await mega.getByRole('link',{name:'Build Your Routine'}).getAttribute('href'),'/pages/routine');
+  assert.equal(await mega.getByRole('link',{name:'Ingredient Guide'}).count(),0);
+  assert.equal(await mega.getByRole('link',{name:'Build Your Routine'}).count(),0);
   assert.equal(await mega.getByRole('link',{name:'Cleansing Oils',exact:true}).isVisible(),true);
-  const spfEdit=mega.getByRole('link',{name:'The Daily SPF Edit',exact:true});
-  assert.equal(await spfEdit.getAttribute('href'),'/pages/daily-spf-edit');
-  assert.match(await spfEdit.locator('img').getAttribute('src'),/product-2\.svg$/);
+  const sunscreen=mega.locator('.lv-mega-features').getByRole('link',{name:'Sunscreen',exact:true});
+  assert.equal(await sunscreen.getAttribute('href'),'/collections/sunscreen');
+  assert.match(await sunscreen.locator('img').getAttribute('src'),/product-2\.svg$/);
   assert.equal(await mega.locator('.lv-mega-features a').count(),1);
-  assert.ok((await spfEdit.boundingBox()).width<=388);
+  assert.ok((await sunscreen.boundingBox()).width<=388);
   await mega.getByRole('link',{name:'Cleansing Oils',exact:true}).hover();
-  assert.equal(await spfEdit.isVisible(),true);
+  assert.equal(await sunscreen.isVisible(),true);
   await page.keyboard.press('Escape');
   assert.equal(await skincare.evaluate(el=>el===document.activeElement),true);
   await makeup.hover();
-  const blushEdit=mega.getByRole('link',{name:'The Blush Edit',exact:true});
-  await blushEdit.waitFor();
-  assert.equal(await blushEdit.getAttribute('href'),'/pages/blush-edit');
+  const blush=mega.locator('.lv-mega-features').getByRole('link',{name:'Blush',exact:true});
+  await blush.waitFor();
+  assert.equal(await blush.getAttribute('href'),'/collections/blush');
+  assert.equal(await mega.getByRole('link',{name:'Find Your Shade',exact:true}).count(),0);
   assert.equal(await mega.locator('.lv-mega-features a').count(),1);
   assert.equal((await header.boundingBox()).height,headerHeight);
   await page.locator('#lv-header-search').focus();
@@ -1331,7 +1332,7 @@ try{
   for(const [label,child,path,featurePath] of [
    ['Hair & Body','Haircare','/preview/collection.html?category=Haircare','/collections/lavishta-haircare'],
    ['Fragrance','Eau de Parfum','/search?type=product&q=title%3A%22eau+de+parfum%22','/collections/body-mist-accessories'],
-   ['Shop by Concern','Dark Spots','/collections/dark-spot-skincare','/pages/winter-skincare-edit'],
+   ['Shop by Concern','Dark Spots','/collections/dark-spot-skincare','/collections/dry-skin-skincare'],
    ['Ingredients','Niacinamide','/collections/niacinamide-skincare','/collections/niacinamide-skincare'],
   ]){
    const summary=page.locator('.lv-department-nav > li > details > summary').and(page.getByText(label,{exact:true}));
@@ -1349,7 +1350,7 @@ try{
   }
   const concernMenu=page.locator('.lv-department-nav summary').and(page.getByText('Shop by Concern',{exact:true}));
   await concernMenu.press('ArrowDown');
-  assert.equal(await concernMenu.locator('..').getByRole('link',{name:'Skin Concern Guide'}).getAttribute('href'),'/preview/skin-concerns.html');
+  assert.equal(await concernMenu.locator('..').getByRole('link',{name:'Skin Concern Guide'}).count(),0);
   await page.keyboard.press('Escape');
   await page.locator('.lv-department-nav summary').and(page.getByText('Brands',{exact:true})).press('ArrowDown');
   const brands=page.locator('.lv-department-nav details[open] .lv-mega-panel');
@@ -1364,6 +1365,10 @@ try{
   for(const name of ['Brush Sets','Digital Gift Card']){
    assert.equal(await moreMenu.locator('..').getByRole('link',{name,exact:true}).isVisible(),true);
   }
+  const editorial=moreMenu.locator('..').getByRole('heading',{name:'Guides & Edits',exact:true}).locator('..');
+  for(const name of ['Find Your Shade','The Blush Edit','Skin Concern Guide','Beauty Journal']){
+   assert.equal(await editorial.getByRole('link',{name,exact:true}).isVisible(),true);
+  }
   await page.keyboard.press('Escape');
   await open('navigation',390,844);
   await page.locator('#header-component .lv-mobile-menu-trigger [data-lv-dialog="lv-menu-dialog"]').click();
@@ -1372,7 +1377,7 @@ try{
   assert.equal(await mobileRoot.locator('[data-lv-sm-push][aria-expanded="true"]').count(),0);
   for(const [section,links] of [
    ['Skincare',['Cleansing Oils']],['Fragrance',['Eau de Parfum']],
-   ['Shop by Concern',['Winter Skincare Edit']],['Ingredients',['Hyaluronic Acid']],
+   ['Shop by Concern',['Dryness']],['Ingredients',['Hyaluronic Acid']],
    ['Brands',['MAC']],['Beauty Tools',['Brush Sets']],['More ways to shop',['Digital Gift Card']],
   ]){
    for(const name of links) assert.equal(await mobileRoot.getByRole('link',{name,exact:true}).count(),0,name);
@@ -1384,7 +1389,8 @@ try{
   await concernTrigger.click();
   const concerns=mobileMenu.locator('#lv-sm-concerns');
   assert.equal(await concerns.getByRole('link',{name:'Acne',exact:true}).getAttribute('href'),'/collections/acne-prone-skincare');
-  assert.equal(await concerns.getByRole('link',{name:'Skin Concern Guide'}).getAttribute('href'),'/preview/skin-concerns.html');
+  assert.equal(await concerns.getByRole('link',{name:'Skin Concern Guide'}).count(),0);
+  assert.equal(await concerns.getByRole('link',{name:'Dryness',exact:true}).locator('img').count(),1);
   await mobileMenu.locator('[data-lv-sm-back]').click();
   assert.equal(await concernTrigger.evaluate(e=>e===document.activeElement),true);
   await mobileMenu.locator('#lv-sm-home').getByRole('button',{name:'Ingredients',exact:true}).click();
@@ -1396,10 +1402,13 @@ try{
   assert.equal(await moreMobile.getByText('New Arrivals',{exact:true}).count(),1);
   assert.match(await moreMobile.locator('.lv-mega-tile img').first().getAttribute('src'),/product-4\.svg/);
   assert.equal(await moreMobile.locator('.lv-mega-tile__media--pair img').count(),2);
+  assert.equal(await moreMobile.getByRole('heading',{name:'Guides & Edits',exact:true}).isVisible(),true);
+  assert.equal(await moreMobile.getByRole('link',{name:'Find Your Shade',exact:true}).isVisible(),true);
   await mobileMenu.locator('[data-lv-sm-back]').click();
   await mobileMenu.locator('#lv-sm-home [data-lv-sm-push="lv-sm-cat-1"]').click();
   const mobileDepartment=mobileMenu.locator('#lv-sm-cat-1');
-  assert.equal(await mobileDepartment.getByRole('link',{name:'Ingredient Guide'}).getAttribute('href'),'/pages/ingredients');
+  assert.equal(await mobileDepartment.getByRole('link',{name:'Ingredient Guide'}).count(),0);
+  assert.equal(await mobileDepartment.getByRole('link',{name:'Cleansing Oils',exact:true}).locator('img').count(),1);
   const mobileDepartmentArtwork=mobileDepartment.getByRole('link',{name:'Explore Skincare'}).locator('img');
   assert.equal(await mobileDepartmentArtwork.count(),1);
   assert.match(await mobileDepartmentArtwork.getAttribute('src'),/lv-category-skincare-editorial\.webp$/);

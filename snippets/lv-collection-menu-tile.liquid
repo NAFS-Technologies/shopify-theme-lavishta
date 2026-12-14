@@ -2,7 +2,6 @@
   Renders a shared collection feature from merchant artwork, with available product images as a fallback.
   @param {object} [link] - Collection navigation link
   @param {collection} [menu_collection] - Collection supplied without a navigation link
-  @param {page} [edit_page] - Editorial page using the collection's artwork
   @param {string} [title] - Override the visible destination label
   @param {string} [destination_url] - Override the link destination while retaining collection artwork
   @param {boolean} [prefer_navigation_art] - Prefer dedicated collection artwork
@@ -15,13 +14,6 @@
     assign tile_current = true
   elsif destination_url == blank and collection.handle == menu_collection.handle
     assign tile_current = true
-  endif
-  if edit_page.url != blank
-    assign tile_url = edit_page.url
-    assign tile_current = false
-    if page.handle == edit_page.handle
-      assign tile_current = true
-    endif
   endif
   assign art = menu_collection.image
   if request.page_type != 'index' or prefer_navigation_art
@@ -41,8 +33,8 @@
     endfor
   endif
   if art != blank and tile_url != blank
-    assign tile_title = title | default: edit_page.title | default: link.title | default: menu_collection.title
-    if prefer_navigation_art and title == blank and edit_page.title == blank and link.title != blank
+    assign tile_title = title | default: link.title | default: menu_collection.title
+    if prefer_navigation_art and title == blank and link.title != blank
       assign tile_title = 'lavishta.navigation.explore' | t | append: ' ' | append: link.title
     endif
     render 'lv-mega-menu-tile', image: art, companion_image: companion_image, product_image: product_image, url: tile_url, title: tile_title, collection_handle: menu_collection.handle, current: tile_current

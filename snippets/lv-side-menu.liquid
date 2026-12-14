@@ -20,8 +20,7 @@
   assign collections_label = 'content.search_results_resource_collections' | t
   assign brand_search_label = 'Find a brand'
   assign recent_label = 'Recently viewed'
-  assign routine_label = 'Build Your Routine'
-  assign routine_url = settings.lv_drawer_routine_link | default: pages['routine'].url
+  assign guide_heading = 'Guides & Edits'
   if bn
     assign back_label = 'ফিরে যান'
     assign concerns_label = 'ত্বকের সমস্যা'
@@ -29,7 +28,7 @@
     assign categories_label = 'বিভাগসমূহ'
     assign brand_search_label = 'ব্র্যান্ড খুঁজুন'
     assign recent_label = 'সম্প্রতি দেখা পণ্য'
-    assign routine_label = 'আপনার স্কিনকেয়ার রুটিন তৈরি করুন'
+    assign guide_heading = 'গাইড ও বাছাই'
   endif
 %}
 {%- capture concern_links -%}{%- render 'lv-skincare-menu-links', group: 'concerns', drawer: true -%}{%- endcapture -%}
@@ -147,30 +146,15 @@
         {%- endif -%}
       {%- endif -%}
       {% if new_arrivals_tile != blank %}<div class="lv-sm-features">{{ new_arrivals_tile }}</div>{% endif %}
+      <h3 class="lv-sm-group-title">{{ 'lavishta.navigation.shop' | t }}</h3>
       <div class="lv-sm-shortcuts lv-page-nav-shortcuts lv-sm-surface">
-        <a class="lv-sm-primary" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a>
-        {% assign seen_urls = routes.all_products_collection_url | url_encode | prepend: '|' | append: '|' %}
-        {% for link in shortcut_links %}
-          {% assign url_key = link.url | url_encode | prepend: '|' | append: '|' %}
-          {% if link.url == blank or link.url == '#' or link.url == featured_url or link.url == promoted_fragrance or link.url == sale_url or link.url == brands_url or seen_urls contains url_key %}
-            {% continue %}
-          {% endif %}
-          {% render 'lv-more-menu-link', link: link %}
-          {% assign seen_urls = seen_urls | append: url_key %}
-        {% endfor %}
-        {% for link in menu.links %}
-          {% assign url_key = link.url | url_encode | prepend: '|' | append: '|' %}
-          {% if link.links.size > 0 or link.url == blank or link.url == '#' or link.url == featured_url or link.url == promoted_fragrance or link.url == sale_url or link.url == brands_url or seen_urls contains url_key %}
-            {% continue %}
-          {% endif %}
-          {% render 'lv-more-menu-link', link: link %}
-          {% assign seen_urls = seen_urls | append: url_key %}
-        {% endfor %}
-        {% assign collections_key = routes.collections_url | url_encode | prepend: '|' | append: '|' %}
-        {% unless seen_urls contains collections_key %}
-          <a href="{{ routes.collections_url }}">{{ 'accessibility.link_to_collections' | t }}</a>
-        {% endunless %}
+        {% render 'lv-menu-shop-links', menu: menu, featured_url: featured_url, drawer: true %}
       </div>
+      {%- capture guide_links -%}{%- render 'lv-menu-guide-links', menu: menu, drawer: true -%}{%- endcapture -%}
+      {% if guide_links != blank %}
+        <h3 class="lv-sm-group-title">{{ guide_heading | escape }}</h3>
+        <ul class="lv-sm-list lv-sm-surface" role="list">{{ guide_links }}</ul>
+      {% endif %}
       {% if settings.lv_recently_viewed and settings.lv_drawer_recent != false %}
         <section class="lv-sm-recent" data-lv-saved-section hidden aria-labelledby="lv-sm-recent-title">
           <h3 id="lv-sm-recent-title">{{ recent_label }}</h3>
@@ -257,9 +241,7 @@
           {%- capture discovery_card -%}{%- render 'lv-skincare-menu-links', group: 'concerns', feature: true -%}{%- endcapture -%}
           {%- if discovery_card != blank -%}<div class="lv-sm-features">{{ discovery_card }}</div>{%- endif -%}
         {%- endif -%}
-        <a class="lv-sm-view-all" href="{{ pages['skin-concerns'].url | escape }}">{{ 'lavishta.navigation.all_concerns' | t }} <span aria-hidden="true">→</span></a>
         <ul class="lv-sm-list lv-sm-surface" role="list">{{ concern_links }}</ul>
-        {% if routine_url != blank %}<a class="lv-sm-routine" href="{{ routine_url | escape }}">{% render 'lv-icon', name: 'sparkle' %}<span>{{ routine_label }}</span><span aria-hidden="true">→</span></a>{% endif %}
       </section>
     {% endif %}
     {% if ingredient_links != blank %}
@@ -269,7 +251,6 @@
           {%- capture discovery_card -%}{%- render 'lv-skincare-menu-links', group: 'ingredients', feature: true -%}{%- endcapture -%}
           {%- if discovery_card != blank -%}<div class="lv-sm-features">{{ discovery_card }}</div>{%- endif -%}
         {%- endif -%}
-        <a class="lv-sm-view-all" href="{{ pages['ingredients'].url | escape }}">{{ 'lavishta.navigation.all_ingredients' | t }} <span aria-hidden="true">→</span></a>
         <ul class="lv-sm-list lv-sm-surface" role="list">{{ ingredient_links }}</ul>
       </section>
     {% endif %}
