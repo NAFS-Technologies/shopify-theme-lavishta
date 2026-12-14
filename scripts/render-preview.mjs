@@ -252,7 +252,7 @@ function normalizeResources(definitions, input, context) {
     switch (def.type) {
       case 'collection': values[def.id]=context.collections[value] ?? context.collections.all; break;
       case 'collection_list': if (context.qaNativeBlocks) values[def.id]=catalogCollections; break;
-      case 'product': values[def.id]=context.fixtureProducts ? context.fixtureProducts[value] ?? null : catalog[0] || null; break;
+      case 'product': values[def.id]=value === 'lavishta-gift-card' ? { handle: value, price_min: 50000, 'gift_card?': true } : context.fixtureProducts ? context.fixtureProducts[value] ?? null : catalog[0] || null; break;
       case 'product_list': values[def.id]=context.fixtureProducts
         ? value.map(handle => context.fixtureProducts[handle]).filter(Boolean)
         : catalog.slice(0,Math.min(Array.isArray(value)?value.length:1,3)); break;
@@ -407,7 +407,7 @@ async function savePage(filename, body, context, label) {
   await fs.writeFile(path.join(output, filename), document);
 }
 
-const homeContext = { ...base, fixtureLinks: { '/collections/all': '/preview/collection.html', 'shopify://pages/ingredients': '/preview/ingredients.html' } };
+const homeContext = { ...base, fixtureLinks: { 'shopify://products/lavishta-gift-card': '/preview/product-fixture.html', '/collections/all': '/preview/collection.html', 'shopify://pages/ingredients': '/preview/ingredients.html' } };
 await savePage('index.html', await renderTemplate('templates/index.json', homeContext), homeContext, 'V6 retail catalog layout');
 await savePage('index-motion.html', await renderTemplate('templates/index.json', homeContext), {...homeContext,motionEnabled:true}, 'Motion-enabled local performance fixture');
 // The default has three published campaigns. Keep the full optional carousel and bottom navigation regression fixtures.

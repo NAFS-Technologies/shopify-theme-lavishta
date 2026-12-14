@@ -20,6 +20,19 @@
             "link": "/collections/all"
           }
         },
+        "gift_card": {
+          "type": "campaign",
+          "settings": {
+            "label": "Digital gift card",
+            "heading": "Her wishlist. Your treat.",
+            "description": "Delivered by email",
+            "cta": "Shop gift cards",
+            "link": "shopify://products/lavishta-gift-card",
+            "palette": "rose",
+            "lead": "lavishta-gift-card",
+            "lead_image": 1
+          }
+        },
         "kbeauty": {
           "type": "campaign",
           "settings": {
@@ -91,6 +104,7 @@
       },
       "block_order": [
         "authenticity",
+        "gift_card",
         "kbeauty",
         "makeup",
         "offers",

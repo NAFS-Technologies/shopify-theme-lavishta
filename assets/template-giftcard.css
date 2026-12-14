@@ -17,6 +17,14 @@
   flex-direction: column;
 }
 
+.lv-issued-card {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: var(--gift-card-image-max-width);
+  margin: 0 auto 22px;
+}
+
 .gift-card__image-wrapper {
   display: flex;
   align-items: center;
