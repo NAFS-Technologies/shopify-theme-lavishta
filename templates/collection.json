@@ -185,10 +185,6 @@
               },
               "blocks": {}
             },
-            "judge_me_reviews_preview_badge_Kcbxtx": {
-              "type": "shopify://apps/judge-me-reviews/blocks/preview_badge/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
-              "settings": {}
-            },
             "swatches": {
               "type": "swatches",
               "name": "t:names.swatches",
@@ -208,7 +204,6 @@
             "card-gallery",
             "product_title_4nY4eT",
             "price_EzJzMm",
-            "judge_me_reviews_preview_badge_Kcbxtx",
             "swatches"
           ]
         }
