@@ -175,6 +175,13 @@
         "type": "shopify://apps/judge-me-reviews/blocks/judgeme_core/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
         "disabled": false,
         "settings": {}
+      },
+      "9877792781011385207": {
+        "type": "shopify://apps/tm-ai-broken-link-manager/blocks/detector/019e9332-5b6a-7ea0-8332-9c8c75825a78",
+        "disabled": false,
+        "settings": {
+          "proxy_path": "/apps/blm"
+        }
       }
     },
     "color_palette": {
