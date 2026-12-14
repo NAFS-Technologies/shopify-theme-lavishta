@@ -6,7 +6,7 @@
   {{ 'lv-gift-journey.css' | asset_url | stylesheet_tag }}
   <div class="lv-pdp-pilot__heading lv-gift-intro">
     <h1 class="lv-pdp-title">{{ product.title | escape }}</h1>
-    <p>{% render 'lv-icon', name: 'mail' %} Delivered by email</p>
+    <p>{% render 'lv-icon', name: 'mail' %} Delivered by email{% if product.id == 15528683438253 %} · Online payment only{% endif %}</p>
     {% render 'lv-gift-preview', product: product %}
   </div>
 {% else %}

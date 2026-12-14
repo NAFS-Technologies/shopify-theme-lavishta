@@ -288,9 +288,13 @@ test('gift page uses one purchase action and native theme accordions for buyer h
   assert.match(guide.balance.blocks.copy.settings.text, /৳300 left/);
   assert.match(guide.delivery.blocks.copy.settings.text, /email your gift card/);
   const heading = await liquid.renderFile('lv-pdp-pilot-heading', {
-    product: { title: 'Lavishta Gift Card', vendor: 'Shop', 'gift_card?': true }, template: { suffix: 'gift-card' }
+    product: { id: 15528683438253, title: 'Lavishta Gift Card', vendor: 'Shop', 'gift_card?': true }, template: { suffix: 'gift-card' }
   });
-  assert.match(heading, /Delivered by email/);
+  assert.match(heading, /Delivered by email · Online payment only/);
+  const otherCard = await liquid.renderFile('lv-pdp-pilot-heading', {
+    product: { id: 42, title: 'Other card', 'gift_card?': true }, template: { suffix: 'gift-card' }
+  });
+  assert.doesNotMatch(otherCard, /Online payment only/);
   assert.doesNotMatch(heading, /gift-suggestion|Gift note preview|lv-gift-guide/);
   const regular = await liquid.renderFile('lv-pdp-pilot-heading', { product: { title: 'Serum', vendor: 'Skin' } });
   assert.match(regular, /lv-pdp-pilot__vendor/);
