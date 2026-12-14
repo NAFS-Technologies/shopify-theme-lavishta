@@ -88,10 +88,6 @@
             "padding-inline-end": 0
           },
           "blocks": {
-            "judge_me_reviews_preview_badge_6NaWCg": {
-              "type": "shopify://apps/judge-me-reviews/blocks/preview_badge/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
-              "settings": {}
-            },
             "price_tVjtKg": {
               "type": "price",
               "settings": {
@@ -234,7 +230,6 @@
             }
           },
           "block_order": [
-            "judge_me_reviews_preview_badge_6NaWCg",
             "price_tVjtKg",
             "variant_picker_R3rGDr",
             "lv_category_facts",
