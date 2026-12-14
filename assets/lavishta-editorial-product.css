@@ -290,6 +290,7 @@ body.lv-purevea .lv-editorial-product .product-details .product-form-buttons :is
 body.lv-purevea .lv-editorial-product .product-details .quantity-selector {
   block-size: var(--height-buy-buttons);
   inline-size: 100%;
+  flex: 0 0 100%;
   border: 1px solid var(--lv-pdp-line);
   background: var(--lv-store-white);
 }
