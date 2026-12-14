@@ -13,7 +13,10 @@
   fetchpriority="low"
 ></script>
 
+{% assign lv_gifting = false %}
+{% if template.suffix == 'gift-card' %}{% assign lv_gifting = true %}{% endif %}
 <gift-card-recipient-form
+  {% if lv_gifting %}data-lv-gifting{% endif %}
   class="recipient-form"
   style="
     {% if block.settings.input_style == 'custom' %}
@@ -32,21 +35,8 @@
     class="gift-card-form-option"
   >
     <legend class="recipient-form__send-to">
-      {{ 'content.recipient_form_send_to' | t }}
+      {% if lv_gifting %}Who is it for?{% else %}{{ 'content.recipient_form_send_to' | t }}{% endif %}
     </legend>
-    <label class="gift-card-form-option__button-label">
-      <input
-        type="radio"
-        id="My-email-button-{{ block.id }}"
-        name="gift-card-delivery-{{ block.id }}"
-        ref="myEmailButton"
-        on:change="/toggleRecipientForm/self"
-        value="self"
-        checked
-        aria-controls="recipient-fields"
-      >
-      <span>{{- 'content.recipient_form_email_label_my_email' | t -}}</span>
-    </label>
     <label class="gift-card-form-option__button-label">
       <input
         type="radio"
@@ -55,21 +45,36 @@
         ref="recipientEmailButton"
         on:change="/toggleRecipientForm/recipient_form"
         value="recipient_form"
-        aria-controls="recipient-fields"
+        {% if lv_gifting %}checked{% endif %}
+        aria-controls="recipient-fields-{{ block.id }}"
       >
-      <span>{{ 'content.recipient_form_email_label' | t }}</span>
+      <span>{% if lv_gifting %}Someone else{% else %}{{ 'content.recipient_form_email_label' | t }}{% endif %}</span>
+    </label>
+    <label class="gift-card-form-option__button-label">
+      <input
+        type="radio"
+        id="My-email-button-{{ block.id }}"
+        name="gift-card-delivery-{{ block.id }}"
+        ref="myEmailButton"
+        on:change="/toggleRecipientForm/self"
+        value="self"
+        {% unless lv_gifting %}checked{% endunless %}
+        aria-controls="recipient-fields-{{ block.id }}"
+      >
+      <span>{% if lv_gifting %}Myself{% else %}{{ 'content.recipient_form_email_label_my_email' | t }}{% endif %}</span>
     </label>
   </fieldset>
   {% if template.suffix == 'gift-card' %}
     <div class="lv-gift-route" aria-live="polite">
-      <p class="lv-gift-self">We’ll send the code to your checkout email. You can use it yourself or forward it as a gift.</p>
-      <p class="lv-gift-other">We’ll email the gift card directly to them and send you a receipt. Double-check their address before paying.</p>
+      <p class="lv-gift-self">We’ll send the code to your checkout email.</p>
+      <p class="lv-gift-other">The gift goes to their inbox. You’ll get a receipt.</p>
     </div>
   {% endif %}
   <div
     ref="recipientFields"
+    id="recipient-fields-{{ block.id }}"
     class="recipient-fields"
-    hidden
+    {% unless lv_gifting %}hidden{% endunless %}
   >
     <div>
       <label class="lv-recipient-label" for="Recipient-email-{{ block.id }}">{{ 'content.recipient_form_email_address' | t }}</label>
@@ -79,13 +84,13 @@
           class="recipient-fields__input"
           id="Recipient-email-{{ block.id }}"
           type="email"
-          placeholder="{{ 'content.recipient_form_email_address' | t }}"
+          {% if lv_gifting %}required{% endif %}
           name="properties[Recipient email]"
           autocorrect="off"
           autocapitalize="off"
-          autocomplete="email"
+          autocomplete="off"
           pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
-          value="{{ form.email }}"
+          value="{{ form.email | escape }}"
           {% if form.errors contains 'email' %}
             aria-invalid="true"
             aria-describedby="RecipientForm-email-error-{{ block.id }}"
@@ -94,6 +99,7 @@
       </div>
 
       <div
+        id="RecipientForm-email-error-{{ block.id }}"
         ref="emailError"
         class="recipient-form__message{% unless form.errors contains 'email' %} hidden{% endunless %}"
       >
@@ -106,18 +112,21 @@
       </div>
     </div>
 
+    {% if lv_gifting %}
+      <details class="lv-gift-extra" data-lv-note>
+        <summary>{% render 'lv-icon', name: 'plus' %}<span>Add a personal message</span></summary>
+    {% endif %}
     <div>
       <label class="lv-recipient-label" for="Recipient-name-{{ block.id }}">{{ 'content.recipient_form_name_label' | t }}</label>
       <div class="field">
         <input
           ref="recipientName"
           class="recipient-fields__input"
-          autocomplete="name"
+          autocomplete="off"
           type="text"
           id="Recipient-name-{{ block.id }}"
           name="properties[Recipient name]"
-          placeholder="{{ 'content.recipient_form_name_label' | t }}"
-          value="{{ form.name }}"
+          value="{{ form.name | escape }}"
           maxlength="100"
           {% if form.errors contains 'name' %}
             aria-invalid="true"
@@ -127,6 +136,7 @@
       </div>
 
       <div
+        id="RecipientForm-name-error-{{ block.id }}"
         ref="nameError"
         class="recipient-form__message{% unless form.errors contains 'name' %} hidden{% endunless %}"
       >
@@ -155,29 +165,28 @@
           class="recipient-fields__input recipient-fields__textarea"
           name="properties[Message]"
           maxlength="{{ max_chars_message }}"
-          placeholder="{{ 'content.recipient_form_message' | t }}"
-          aria-label="{{ message_label_rendered }} {{ max_chars_message_rendered }}"
+          aria-describedby="Recipient-count-{{ block.id }}{% if form.errors contains 'message' %} RecipientForm-message-error-{{ block.id }}{% endif %}"
           {% if form.errors contains 'message' %}
             aria-invalid="true"
-            aria-describedby="RecipientForm-message-error-{{ block.id }}"
           {% endif %}
-        >{{ form.message }}</textarea>
+        >{{ form.message | escape }}</textarea>
 
-        <label
-          for="Recipient-message-{{ block.id }}"
+        <div
+          id="Recipient-count-{{ block.id }}"
           class="recipient-form-field-label"
         >
           <span
             ref="characterCount"
-            data-template="{{ 'content.recipient_form_characters_used' | t: used_chars: '[current]', max_chars: '[max]' }}"
+            data-template="{% if lv_gifting %}[current]/[max]{% else %}{{ 'content.recipient_form_characters_used' | t: used_chars: '[current]', max_chars: '[max]' }}{% endif %}"
             data-max="{{ max_chars_message }}"
           >
-            {{- max_chars_message_rendered -}}
+            {% if lv_gifting %}{{ current_chars }}/{{ max_chars_message }}{% else %}{{ max_chars_message_rendered }}{% endif %}
           </span>
-        </label>
+        </div>
       </div>
 
       <div
+        id="RecipientForm-message-error-{{ block.id }}"
         ref="messageError"
         class="recipient-form__message{% unless form.errors contains 'message' %} hidden{% endunless %}"
       >
@@ -190,6 +199,11 @@
       </div>
     </div>
 
+    {% if lv_gifting %}
+      </details>
+      <details class="lv-gift-extra" data-lv-date>
+        <summary>{% render 'lv-icon', name: 'plus' %}<span>Schedule delivery</span></summary>
+    {% endif %}
     <div>
       <div class="field field--send-on">
         <label class="lv-recipient-label" for="Recipient-send-on-{{ block.id }}">
@@ -198,11 +212,10 @@
         <input
           ref="recipientSendOn"
           class="recipient-fields__input"
-          autocomplete="send_on"
+          autocomplete="off"
           type="date"
           id="Recipient-send-on-{{ block.id }}"
           name="properties[Send on]"
-          placeholder="{{ 'content.recipient_form_send_on_label' | t }}"
           pattern="\d{4}-\d{2}-\d{2}"
           value="{{ form.send_on }}"
           {% if form.errors contains 'send_on' %}
@@ -212,9 +225,10 @@
         >
       </div>
       {% if template.suffix == 'gift-card' %}
-        <p class="lv-gift-date-help">Choose a date up to 90 days ahead or leave it blank to send once your order is processed.</p>
+        <p class="lv-gift-date-help">Choose a date within 90 days. Leave blank for delivery after processing.</p>
       {% endif %}
       <div
+        id="RecipientForm-send_on-error-{{ block.id }}"
         ref="sendOnError"
         class="recipient-form__message{% unless form.errors contains 'send_on' %} hidden{% endunless %}"
       >
@@ -226,7 +240,11 @@
         </span>
       </div>
     </div>
+    {% if lv_gifting %}</details>{% endif %}
   </div>
+  {% if lv_gifting %}
+    <input type="hidden" name="properties[__shopify_send_gift_card_to_recipient]" value="on">
+  {% endif %}
   <input
     ref="timezoneOffset"
     type="hidden"

@@ -92,9 +92,16 @@ class GiftCardRecipientForm extends Component {
   }
 
   /**
-   * Initialize form with default state, self delivery is selected by default
+   * Start the gift page in recipient mode without moving focus or opening the keyboard.
    */
   #initializeForm() {
+    if (this.hasAttribute('data-lv-gifting')) {
+      this.#currentMode = GiftCardRecipientForm.DeliveryMode.RECIPIENT;
+      this.#updateButtonStates(this.#currentMode);
+      this.refs.recipientFields.hidden = false;
+      this.#enableRecipientFields();
+      return;
+    }
     this.#updateButtonStates(GiftCardRecipientForm.DeliveryMode.SELF);
 
     this.refs.recipientFields.hidden = true;
@@ -150,7 +157,8 @@ class GiftCardRecipientForm extends Component {
       // Focus first field for accessibility
       this.refs.recipientEmail.focus();
     } else {
-      this.#clearRecipientFields();
+      // Disabled properties stay out of self-delivery orders. Preserve a draft across accidental switches.
+      if (!this.hasAttribute('data-lv-gifting')) this.#clearRecipientFields();
       this.#disableRecipientFields();
 
       // Announce to screen readers
@@ -364,8 +372,9 @@ class GiftCardRecipientForm extends Component {
         if (inputElement && inputElement instanceof HTMLElement) {
           // Set ARIA attributes for accessibility
           inputElement.setAttribute('aria-invalid', 'true');
-          const errorId = `RecipientForm-${field}-error-${this.dataset.sectionId || 'default'}`;
-          inputElement.setAttribute('aria-describedby', errorId);
+          const extra = inputElement.closest('details');
+          if (extra) extra.open = true;
+          if (errorContainer?.id) inputElement.setAttribute('aria-describedby', errorContainer.id);
         }
       }
     }
@@ -400,6 +409,9 @@ class GiftCardRecipientForm extends Component {
       field.removeAttribute('aria-invalid');
       field.removeAttribute('aria-describedby');
     }
+
+    const count = this.refs.characterCount?.parentElement;
+    if (count?.id) this.refs.recipientMessage.setAttribute('aria-describedby', count.id);
 
     // Clear live region announcement
     if (this.refs.liveRegion) {

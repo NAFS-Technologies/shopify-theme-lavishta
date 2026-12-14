@@ -273,25 +273,71 @@ test('product pages and both Quick View paths share shade search, real visuals a
   }
 });
 
-test('gift card page links directly to checkout instructions and keeps standard product headings intact', async () => {
+test('gift page uses one purchase action and native theme accordions for buyer help', async () => {
   const template = parse(await readFile(new URL('templates/product.gift-card.json', root), 'utf8'));
-  const guide = template.sections.guide;
-  const section = { ...guide, blocks: guide.block_order.map(id => guide.blocks[id]) };
+  const { blocks, block_order } = template.sections.main.blocks['product-details'];
+  assert.deepEqual(template.order, ['main']);
+  assert.deepEqual(block_order.filter(key => !blocks[key].disabled), ['value', 'buy', 'guide']);
+  assert.equal(blocks.buy.blocks.quantity.disabled, true);
+  assert.equal(blocks.buy.blocks['accelerated-checkout'].disabled, true);
+  assert.equal(blocks.buy.settings.gift_card_form, true);
+  assert.equal(blocks.guide.type, 'accordion');
+  const guide = blocks.guide.blocks;
+  assert.equal(guide.redeem.type, '_accordion-row');
+  assert.match(guide.redeem.blocks.copy.settings.text, /gift card field and select <strong>Apply/);
+  assert.match(guide.balance.blocks.copy.settings.text, /৳300 left/);
+  assert.match(guide.delivery.blocks.copy.settings.text, /email your gift card/);
   const heading = await liquid.renderFile('lv-pdp-pilot-heading', {
     product: { title: 'Lavishta Gift Card', vendor: 'Shop', 'gift_card?': true }, template: { suffix: 'gift-card' }
   });
-  const markup = clean(await readFile(new URL('sections/' + guide.type + '.liquid', root), 'utf8'));
-  const html = await liquid.parseAndRender(markup, { section, routes: { all_products_collection_url: '/collections/all' } });
-  const { document } = new JSDOM(heading + html).window;
-  const link = document.querySelector('.lv-gift-intro a');
-  assert.equal(document.querySelector('h1').textContent, 'Lavishta Gift Card');
-  assert.equal(document.querySelector(link.hash).querySelectorAll('ol li').length, 3);
-  assert.match(document.querySelector(link.hash).textContent, /gift card field and select Apply/);
-  assert.match(document.querySelector('.lv-gift-questions').textContent, /৳300 left/);
-  assert.equal(document.querySelector('.lv-gift-guide a').getAttribute('href'), '/collections/all');
+  assert.match(heading, /Delivered by email/);
+  assert.doesNotMatch(heading, /gift-suggestion|Gift note preview|lv-gift-guide/);
   const regular = await liquid.renderFile('lv-pdp-pilot-heading', { product: { title: 'Serum', vendor: 'Skin' } });
   assert.match(regular, /lv-pdp-pilot__vendor/);
   assert.doesNotMatch(regular, /lv-gift/);
+});
+
+test('gift details stay optional and personal data is excluded from self delivery', async () => {
+  const html = await liquid.renderFile('gift-card-recipient-form', {
+    block: block('gift'), template: { suffix: 'gift-card' }, section: section(), form: {}
+  });
+  const { window } = new JSDOM('<form>' + html + '</form>', { runScripts: 'outside-only' });
+  const { document } = window;
+  const script = (await readFile(new URL('assets/gift-card-recipient-form.js', root), 'utf8')).replace(/^import .*$/gm, '');
+  window.eval(`
+    class Component extends HTMLElement {
+      connectedCallback() { this.refs = Object.fromEntries([...this.querySelectorAll('[ref]')].map(e => [e.getAttribute('ref'),e])); }
+      disconnectedCallback() {}
+    }
+    const StandardEvents = { cartError: 'cartError', cartLinesUpdate: 'cartLinesUpdate' }, Theme = {};
+    ${script}
+  `);
+  const recipient = document.querySelector('gift-card-recipient-form');
+  const form = document.querySelector('form');
+  const values = () => Object.fromEntries(new window.FormData(form));
+  const { recipientEmail, recipientMessage, recipientSendOn, characterCount } = recipient.refs;
+  assert.equal(recipientEmail.required, true);
+  assert.equal(form.checkValidity(), false);
+  assert.equal(recipient.querySelectorAll('details:not([open])').length, 2);
+  assert.equal(document.querySelectorAll('[placeholder]').length, 0);
+  assert.equal(recipientSendOn.value, '');
+  assert.equal((Date.parse(recipientSendOn.max) - Date.parse(recipientSendOn.min)) / 86400000, 90);
+  recipientEmail.value = 'gift@example.com';
+  assert.equal(form.checkValidity(), true);
+  recipientSendOn.value = recipientSendOn.max;
+  recipientMessage.value = 'For you';
+  recipientMessage.dispatchEvent(new window.Event('input'));
+  assert.equal(characterCount.textContent, '7/200');
+  assert.equal(values()['properties[__shopify_send_gift_card_to_recipient]'], 'on');
+  recipient.toggleRecipientForm('self');
+  assert.deepEqual(Object.keys(values()).filter(k => k.startsWith('properties[')), []);
+  assert.equal(form.checkValidity(), true);
+  recipient.toggleRecipientForm('recipient_form');
+  assert.equal(values()['properties[Message]'], 'For you');
+  assert.equal(values()['properties[Send on]'], recipientSendOn.max);
+  assert.equal(values()['properties[Recipient email]'], 'gift@example.com');
+  assert.equal(recipient.querySelectorAll('[name="properties[__shopify_send_gift_card_to_recipient]"]').length, 1);
+  window.close();
 });
 
 test('gift recipients see the copy action and guidance only with spendable balance', async () => {

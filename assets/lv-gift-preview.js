@@ -5,15 +5,8 @@
 
   const make = selector => template.content.querySelector(selector).cloneNode(true);
   const preview = make('.lv-gift-preview');
-  const suggestions = make('.lv-gift-suggestions');
-  const examples = new Set([...suggestions.querySelectorAll('[data-gift-suggestion]')].map(button => button.dataset.giftSuggestion));
-  const hasPersonalNote = input => input.value.trim() !== '' && !examples.has(input.value);
   const amount = preview.querySelector('[data-gift-amount]');
-  const note = preview.querySelector('[data-gift-note]');
-  const name = preview.querySelector('[data-gift-name]');
-  const message = preview.querySelector('[data-gift-message]');
   let media;
-  const compact = matchMedia('(max-width: 749px)');
   const resize = new ResizeObserver(() => {
     if (media) preview.style.setProperty('--lv-gift-media', media.offsetHeight + 'px');
   });
@@ -36,25 +29,6 @@
 
     const selected = grid.querySelector('variant-picker .variant-option input:checked');
     if (selected) amount.textContent = selected.value.replace(/\.00$/, '');
-
-    const fields = grid.querySelector('.recipient-fields:not([hidden])');
-    const messageInput = fields?.querySelector('[name="properties[Message]"]');
-    const messageField = messageInput?.closest('.field');
-    if (messageField && suggestions.nextElementSibling !== messageField) messageField.before(suggestions);
-    if (messageInput) {
-      suggestions.hidden = hasPersonalNote(messageInput);
-    }
-    if (messageField && compact.matches) {
-      if (note.previousElementSibling !== messageField) messageField.after(note);
-    } else if (note.parentElement !== preview) {
-      preview.append(note);
-    }
-
-    name.textContent = fields?.querySelector('[name="properties[Recipient name]"]')?.value.trim() || '';
-    message.textContent = messageInput?.value.trim() || '';
-    name.hidden = !name.textContent;
-    message.hidden = !message.textContent;
-    note.hidden = name.hidden && message.hidden;
   }
 
   let frame = 0;
@@ -62,24 +36,25 @@
     if (frame) return;
     frame = requestAnimationFrame(() => { frame = 0; update(); });
   };
-  main.addEventListener('input', schedule);
+  // Summarise filled fields when a buyer folds them up. Closing keeps the message and date.
+  main.addEventListener('input', event => {
+    const extra = event.target.closest('.lv-gift-extra');
+    if (!extra) return;
+    const label = extra.querySelector('summary span');
+    if (extra.hasAttribute('data-lv-date')) {
+      const date = extra.querySelector('input').valueAsDate;
+      label.textContent = date
+        ? 'Delivery on ' + date.toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
+        : 'Schedule delivery';
+    } else {
+      const filled = [...extra.querySelectorAll('input, textarea')].some(field => field.value.trim());
+      label.textContent = filled ? 'Edit personal message' : 'Add a personal message';
+    }
+  });
   main.addEventListener('change', schedule);
   main.addEventListener('load', schedule, true);
-  compact.addEventListener('change', schedule);
-  suggestions.addEventListener('click', event => {
-    const choice = event.target.closest('[data-gift-suggestion]');
-    const input = main.querySelector('.recipient-fields:not([hidden]) [name="properties[Message]"]');
-    if (!choice || !input) return;
-    if (hasPersonalNote(input)) {
-      input.focus();
-      return;
-    }
-    input.value = choice.dataset.giftSuggestion;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.focus();
-  });
   const observer = new MutationObserver(records => {
-    if (records.some(record => !preview.contains(record.target) && !note.contains(record.target) && !suggestions.contains(record.target))) schedule();
+    if (records.some(record => !preview.contains(record.target))) schedule();
   });
   observer.observe(main, { childList: true, subtree: true });
   schedule();

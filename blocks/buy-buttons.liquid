@@ -38,7 +38,10 @@
     endif
   endif
 
-  if lv_quick_shop and can_add_to_cart
+  if product.gift_card? and template.suffix == 'gift-card' and can_add_to_cart
+    assign gift_value = variant.price | money_without_trailing_zeros | replace: 'Tk ', '৳'
+    assign add_to_cart_text = 'lavishta.shopping.add_to_bag' | t | append: ' · ' | append: gift_value
+  elsif lv_quick_shop and can_add_to_cart
     assign add_to_cart_text = 'lavishta.shopping.add_to_bag' | t
   endif
 %}
