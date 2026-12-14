@@ -70,7 +70,7 @@
               {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, panel: panel_id, with_art: true, art: thumb %}
               {% if link.object.handle == 'hair-and-body' %}
                 {% for child in link.links %}
-                  {% if child.object.handle == 'lavishta-fragrance' %}
+                  {% if child.object.handle == 'fragrance' %}
                     {% assign promoted_fragrance = child.url %}
                     {% if child.links.size > 0 %}
                       {% assign fragrance_panel = panel_id | append: '-' | append: forloop.index %}
@@ -83,7 +83,7 @@
                   {% endif %}
                 {% endfor %}
               {% endif %}
-            {% elsif link.object.handle == 'lavishta-fragrance' %}
+            {% elsif link.object.handle == 'fragrance' %}
               {% assign promoted_fragrance = link.url %}
               {% assign flat_fragrance = link %}
               {% render 'lv-side-menu-row', link: link, title: link.title, url: link.url, panel: 'lv-sm-fragrance', with_art: true %}
@@ -126,7 +126,7 @@
       {%- if settings.lv_drawer_images != false -%}
         {%- capture new_arrivals_tile -%}
           {%- for link in menu.links -%}
-            {%- if link.object.handle == 'lavishta-new-arrivals' -%}
+            {%- if link.object.handle == 'new-arrivals' -%}
               {%- render 'lv-collection-menu-tile', link: link -%}
               {%- assign featured_url = link.url -%}
               {%- break -%}

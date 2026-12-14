@@ -214,7 +214,7 @@ products[1].price_varies=true;
 products[1].compare_at_price_varies=true;
 products[0].metafields.lavishta.related_products = { value: products.slice(1, 4) };
 const collections = { all: { id: 1, title: 'QA beauty collection', url: '/preview/index.html', products, products_count: products.length } };
-const campaignArt = { sunscreen: products[2].featured_image, 'lavishta-gift-picks': products[3].featured_image };
+const campaignArt = { sunscreen: products[2].featured_image, 'gift-picks': products[3].featured_image };
 for (const handle of [
   'acne-prone-skincare', 'dark-spot-skincare', 'dry-skin-skincare', 'sensitive-skin-skincare',
   'oil-control-skincare', 'skin-barrier-skincare', 'dull-skin-skincare', 'pigmentation-skincare',
@@ -560,7 +560,7 @@ for (const name of ['brands', 'store', 'faq', 'ingredients', 'skin-concerns', 'a
       fixtureLinks: {
         'shopify://collections/sunscreen': '/collections/sunscreen',
         'shopify://collections/blush': '/collections/blush',
-        'shopify://collections/lavishta-gift-picks': '/collections/lavishta-gift-picks',
+        'shopify://collections/gift-picks': '/collections/gift-picks',
       },
     } : {}),
     request: { ...base.request, page_type: 'page', path: page.url }, page,
@@ -595,12 +595,12 @@ const directoryContext = nativeContext('list-collections', {
   collections: Object.assign([...catalogCollections], collections, {
     skincare: { ...catalogCollections[0], products: products.slice(0, 6), url: '/collections/skincare' },
     makeup: { ...catalogCollections[1], products: products.slice(2, 8), url: '/collections/makeup' },
-    'lavishta-bath-body': { ...catalogCollections[2], products: products.slice(4, 10), url: '/collections/lavishta-bath-body' },
+    'bath-body': { ...catalogCollections[2], products: products.slice(4, 10), url: '/collections/bath-body' },
   }),
   fixtureLinks: {
     'shopify://collections/skincare': '/collections/skincare',
     'shopify://collections/makeup': '/collections/makeup',
-    'shopify://collections/lavishta-bath-body': '/collections/lavishta-bath-body',
+    'shopify://collections/bath-body': '/collections/bath-body',
   },
 });
 const nativePages = [
@@ -681,7 +681,7 @@ const extraOfferFixtures = Array.from({ length: 10 }, (_, index) => {
   });
 });
 const saleCollection = {
-  ...collections.all, url: '/collections/lavishta-current-offers', image: products[7].featured_image,
+  ...collections.all, url: '/collections/current-offers', image: products[7].featured_image,
   products: [
     ...products.map((product, index) => [2, 3, 6].includes(index) ? markdownFixture(product) : product),
     ...extraOfferFixtures,
@@ -846,15 +846,15 @@ const navigationMenu = {
     ['skincare', 'Skincare', ['Cleansers', 'Toners', 'Serums', 'Moisturisers', 'Sun care', 'Eye care']],
     ['makeup', 'Makeup', ['Lips', 'Face', 'Eyes', 'Makeup sets']],
     ['hair-and-body', 'Hair & Body', ['Haircare', 'Body care']],
-    ['lavishta-fragrance', 'Fragrance', []],
-    ['lavishta-new-arrivals', 'New Arrivals', []],
-    ['lavishta-beauty-tools', 'Beauty Tools', ['Makeup Brushes', 'Sponges']],
+    ['fragrance', 'Fragrance', []],
+    ['new-arrivals', 'New Arrivals', []],
+    ['beauty-tools', 'Beauty Tools', ['Makeup Brushes', 'Sponges']],
   ].map(([handle, title, children], index) => ({
     title, type: 'collection_link', url: '/preview/collection.html?department=' + handle,
     object: {
       handle,
       image: handle === 'skincare' ? {src:'/assets/lv-category-skincare-editorial.webp'} : undefined,
-      products: handle === 'lavishta-new-arrivals' ? [{ ...products[0], title: 'Gift card', 'gift_card?': true }, products[index], products[5]] : [products[index], products[5]],
+      products: handle === 'new-arrivals' ? [{ ...products[0], title: 'Gift card', 'gift_card?': true }, products[index], products[5]] : [products[index], products[5]],
       all_products_count: products.length,
     },
     links: children.map((child) => ({ title: child, type: 'http_link', url: '/preview/collection.html?category=' + encodeURIComponent(child), links: [] })),
@@ -866,7 +866,7 @@ const navigationMenu = {
 navigationMenu.links[0].links.push({ title: 'Cleansing Oils', url: '/search?type=product&q=title%3A%22cleansing+oil%22', links: [] });
 navigationMenu.links[1].links.push({ title: 'Find Your Shade', type: 'page_link', url: '/pages/shade-finder', links: [] });
 navigationMenu.links.push({ title: 'Beauty Journal', type: 'blog_link', url: '/blogs/beauty-journal', links: [] });
-navigationMenu.links.find(link => link.object?.handle === 'lavishta-beauty-tools').links.push({
+navigationMenu.links.find(link => link.object?.handle === 'beauty-tools').links.push({
   title: 'Brush Sets', url: '/search?type=product&q=title%3A%22brush+set%22', links: [],
 });
 const navigationContext = {
@@ -875,8 +875,8 @@ const navigationContext = {
   collections: {
     ...searchOverlayContext.collections,
     'brand-mac': { handle: 'brand-mac', url: '/collections/brand-mac' },
-    'lavishta-haircare': {
-      handle: 'lavishta-haircare', title: 'Hair Care', url: '/collections/lavishta-haircare', image: { src: '/assets/lv-category-hair-editorial.webp' },
+    'haircare': {
+      handle: 'haircare', title: 'Hair Care', url: '/collections/haircare', image: { src: '/assets/lv-category-hair-editorial.webp' },
     },
     'body-mist-accessories': {
       handle: 'body-mist-accessories', title: 'Body Mists', url: '/collections/body-mist-accessories', image: { src: '/assets/lv-category-fragrance-editorial.webp' },

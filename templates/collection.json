@@ -36,21 +36,21 @@
         "haircare_photo": {
           "type": "category_photo",
           "settings": {
-            "collection": "lavishta-haircare",
+            "collection": "haircare",
             "image": "shopify://shop_images/782c551c-Rosemary-Pdrn-Scalp-Serum-100ml-100ml.jpg"
           }
         },
         "bath_body_photo": {
           "type": "category_photo",
           "settings": {
-            "collection": "lavishta-bath-body",
+            "collection": "bath-body",
             "image": "shopify://shop_images/3ed18a94-Vanilla-Screnade-Body-Shower-Gel-400ml-400ml.jpg"
           }
         },
         "fragrance_photo": {
           "type": "category_photo",
           "settings": {
-            "collection": "lavishta-fragrance",
+            "collection": "fragrance",
             "image": "shopify://shop_images/b49c9ee4-Pistachio-Latte-Hair-Body-Perfume-Mist-50ml-50ml.jpg"
           }
         }
@@ -71,9 +71,9 @@
           "skincare",
           "makeup",
           "sunscreen",
-          "lavishta-haircare",
-          "lavishta-bath-body",
-          "lavishta-fragrance"
+          "haircare",
+          "bath-body",
+          "fragrance"
         ]
       }
     },

@@ -107,7 +107,12 @@ test('proposed rules retain weekly signals and require sustained demand and veri
   assert.deepEqual(historical.sellingFast, [6].map(gid));
 });
 
-const handles = ['lavishta-best-sellers', 'lavishta-trending-now', 'lavishta-selling-fast'];
+const handles = ['best-sellers', 'trending-now', 'selling-fast'];
+const handlesById = new Map([
+  ['gid://shopify/Collection/498399051949', handles[0]],
+  ['gid://shopify/Collection/498399084717', handles[1]],
+  ['gid://shopify/Collection/498399019181', handles[2]],
+]);
 
 function fixture({ invalidCollection, truncated, paginated, secondVariant } = {}) {
   const current = new Map([
@@ -167,11 +172,12 @@ function fixture({ invalidCollection, truncated, paginated, secondVariant } = {}
         assert.deepEqual(variables, { id: gid(1), after: 'first' });
         return { product: { variants: { nodes: [secondVariant], pageInfo: { hasNextPage: false } } } };
       case 'RankedCollection': {
-        const { handle } = variables;
+        const { id } = variables;
+        const handle = handlesById.get(id);
         const rows = current.get(handle);
         return {
-          collectionByIdentifier: {
-            id: handle, handle, sortOrder: 'MANUAL', publishedOnPublication: true,
+          collection: {
+            id, handle, sortOrder: 'MANUAL', publishedOnPublication: true,
             sources: [{ id: handle + '-source', title: 'Ranked products', inclusion: {
               conditions: handle === invalidCollection ? [{ __typename: 'Other condition' }] : [],
               selections: { nodes: rows.map((id) => ({ product: { id } })), pageInfo: { hasNextPage: false } },
@@ -182,7 +188,7 @@ function fixture({ invalidCollection, truncated, paginated, secondVariant } = {}
       }
       case 'UpdateRankingMembers': {
         assert.equal(options.write, true);
-        const handle = variables.collection.id;
+        const handle = handlesById.get(variables.collection.id);
         const { selectionsToAdd, selectionsToRemove } = variables.collection.sourcesToUpdate[0].condition.inclusion;
         const removed = new Set(selectionsToRemove.map(({ productId }) => productId));
         current.set(handle, [...current.get(handle).filter((id) => !removed.has(id)),
@@ -191,8 +197,8 @@ function fixture({ invalidCollection, truncated, paginated, secondVariant } = {}
       }
       case 'UpdateRankingOrder': {
         assert.equal(options.write, true);
-        const { id: handle, moves } = variables;
-        const list = current.get(handle);
+        const { id, moves } = variables;
+        const list = current.get(handlesById.get(id));
         for (const { id, newPosition } of moves) {
           list.splice(list.indexOf(id), 1);
           list.splice(Number(newPosition), 0, id);

@@ -1257,7 +1257,7 @@ html:not(.lv-js) .lv-theme header-actions .lv-header-cart-drawer-trigger {
       --lv-menu-edit-surface: #f3d8df;
     }
 
-    &:is([data-lv-featured-edit='lavishta-haircare'], [data-lv-featured-edit='body-mist-accessories']) {
+    &:is([data-lv-featured-edit='haircare'], [data-lv-featured-edit='body-mist-accessories']) {
       --lv-menu-edit-surface: #f9d8cb;
     }
 

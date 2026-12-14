@@ -88,7 +88,7 @@
             "product": "",
             "heading": "Current offers",
             "description": "",
-            "link": "/collections/lavishta-current-offers"
+            "link": "/collections/current-offers"
           }
         }
       },
@@ -100,7 +100,7 @@
       "settings": {
         "heading": "Offers",
         "trigger": "Offers",
-        "link": "/collections/lavishta-current-offers",
+        "link": "/collections/current-offers",
         "link_label": "Explore offers"
       }
     }

@@ -47,9 +47,9 @@ test('retail homepage places campaigns and catalog discovery ahead of optional s
  assert.equal(arrivals.settings.stacked_shelves,true);
  assert.equal(shelf.settings.product_limit,8);
  assert.equal(arrivals.settings.product_limit,8);
- assert.equal(shelf.blocks.best_sellers.settings.collection,'lavishta-best-sellers');
+ assert.equal(shelf.blocks.best_sellers.settings.collection,'best-sellers');
  assert.equal(shelf.blocks.selling_fast.settings.low_stock_only,true);
- assert.equal(arrivals.blocks.new_arrivals.settings.collection,'lavishta-new-arrivals');
+ assert.equal(arrivals.blocks.new_arrivals.settings.collection,'new-arrivals');
  assert.ok(t.order.length <= 25, 'Homepage must fit the Shopify template section limit');
  const reels=t.sections.lv_video_edit;
  const reelBlock=reels.blocks[reels.block_order[0]];
@@ -110,8 +110,8 @@ test('compact homepage shelves promote distinct categories and keep available pr
  };
  assert.deepEqual(await render(4), ['cleanser', 'lipstick', 'shampoo', 'perfume']);
  assert.deepEqual(await render(8), ['cleanser', 'lipstick', 'shampoo', 'perfume', 'toner', 'serum', 'sold-out']);
- assert.deepEqual(await render(8, 'lavishta-best-sellers', {
-   'lavishta-trending-now': { products: [products[0], products[4]] },
+ assert.deepEqual(await render(8, 'best-sellers', {
+   'trending-now': { products: [products[0], products[4]] },
  }), ['toner', 'shampoo', 'perfume', 'serum', 'sold-out']);
 });
 function withLinkedArtwork(collection, image) {

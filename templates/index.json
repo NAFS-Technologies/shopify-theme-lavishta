@@ -74,7 +74,7 @@
             "heading": "Beauty for less",
             "description": "Save on makeup, skincare and tools.",
             "cta": "Shop offers",
-            "link": "shopify://collections/lavishta-current-offers",
+            "link": "shopify://collections/current-offers",
             "palette": "peach",
             "lead": "nyx-duck-plump-high-pigment-plumping-lip-gloss",
             "lead_image": 1,
@@ -91,7 +91,7 @@
             "heading": "Beauty, boxed",
             "description": "Makeup and fragrance gift sets.",
             "cta": "Shop gift sets",
-            "link": "shopify://collections/lavishta-gift-picks",
+            "link": "shopify://collections/gift-picks",
             "palette": "rose",
             "lead": "mac-3-pc-lip-combo-set-by-alex-consani",
             "lead_image": 1,
@@ -152,7 +152,7 @@
           "type": "category",
           "settings": {
             "label": "Haircare",
-            "collection": "lavishta-haircare",
+            "collection": "haircare",
             "link": "",
             "search_term": "conditioner",
             "icon": "hair",
@@ -163,7 +163,7 @@
           "type": "category",
           "settings": {
             "label": "Fragrance",
-            "collection": "lavishta-fragrance",
+            "collection": "fragrance",
             "link": "",
             "search_term": "perfume mist",
             "icon": "fragrance",
@@ -174,7 +174,7 @@
           "type": "category",
           "settings": {
             "label": "Tools",
-            "collection": "lavishta-beauty-tools",
+            "collection": "beauty-tools",
             "link": "",
             "search_term": "makeup brush",
             "icon": "tools",
@@ -468,7 +468,7 @@
           "type": "collection",
           "settings": {
             "label": "Best sellers",
-            "collection": "lavishta-best-sellers",
+            "collection": "best-sellers",
             "low_stock_only": false,
             "link_label": "View all best sellers"
           }
@@ -477,7 +477,7 @@
           "type": "collection",
           "settings": {
             "label": "Trending now",
-            "collection": "lavishta-trending-now",
+            "collection": "trending-now",
             "low_stock_only": false,
             "link_label": "View all trending products"
           }
@@ -486,7 +486,7 @@
           "type": "collection",
           "settings": {
             "label": "Selling fast",
-            "collection": "lavishta-selling-fast",
+            "collection": "selling-fast",
             "low_stock_only": true,
             "link_label": "View all selling fast"
           }
@@ -581,7 +581,7 @@
         "anchor": "",
         "link": "",
         "description": "",
-        "collection": "lavishta-current-offers",
+        "collection": "current-offers",
         "use_sale": true,
         "use_current_collection": false,
         "ranked": false,
@@ -683,7 +683,7 @@
           "type": "collection",
           "settings": {
             "label": "New arrivals",
-            "collection": "lavishta-new-arrivals",
+            "collection": "new-arrivals",
             "low_stock_only": false,
             "link_label": "View all new arrivals"
           }
@@ -883,7 +883,7 @@
         "show_side_campaign": false,
         "side_heading": "More beauty. Better value.",
         "side_label": "Explore offers",
-        "side_collection": "lavishta-current-offers",
+        "side_collection": "current-offers",
         "side_link": "",
         "show_eyebrow": true,
         "show_secondary": false,

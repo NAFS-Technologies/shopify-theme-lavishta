@@ -410,7 +410,7 @@ try{
     ['winter-skincare-edit', 'Winter Skincare Edit', 'dry-skin-skincare'],
     ['daily-spf-edit', 'The Daily SPF Edit', 'sunscreen'],
     ['blush-edit', 'The Blush Edit', 'blush'],
-    ['beauty-gift-sets', 'Beauty Gift Sets', 'lavishta-gift-picks'],
+    ['beauty-gift-sets', 'Beauty Gift Sets', 'gift-picks'],
    ];
    assert.deepEqual(await edits.evaluateAll(links => links.map(link => link.getAttribute('href'))),
     destinations.map(([handle]) => `/preview/${handle}.html`));
@@ -475,7 +475,7 @@ try{
    assert.equal(await cards.locator('img.lv-card__image[src^="/preview/fixtures/"]:not(.lv-card__image--hover)').count(), 12);
    assert.equal(await grid.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), width >= 990 ? 4 : width >= 750 ? 3 : 2);
    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
-   const saleHref = '/collections/lavishta-current-offers?filter.v.availability=1';
+   const saleHref = '/collections/current-offers?filter.v.availability=1';
    assert.deepEqual(await main.getByRole('link', { name: 'Shop all offers' }).evaluateAll(links => links.map(link => link.getAttribute('href'))), [saleHref, saleHref]);
    assert.deepEqual(await main.locator('.lv-offers-shop__budget a').evaluateAll(links => links.map(link => link.getAttribute('href'))), [
     saleHref + '&filter.v.price.lte=1000&sort_by=price-ascending',
@@ -1330,7 +1330,7 @@ try{
   await page.locator('#lv-header-search').focus();
   await mega.waitFor({state:'hidden'});
   for(const [label,child,path,featurePath] of [
-   ['Hair & Body','Haircare','/preview/collection.html?category=Haircare','/collections/lavishta-haircare'],
+   ['Hair & Body','Haircare','/preview/collection.html?category=Haircare','/collections/haircare'],
    ['Fragrance','Eau de Parfum','/search?type=product&q=title%3A%22eau+de+parfum%22','/collections/body-mist-accessories'],
    ['Shop by Concern','Dark Spots','/collections/dark-spot-skincare','/collections/dry-skin-skincare'],
    ['Ingredients','Niacinamide','/collections/niacinamide-skincare','/collections/niacinamide-skincare'],

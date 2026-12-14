@@ -9,7 +9,7 @@
     assign more_label = 'আরও'
     assign guide_heading = 'গাইড ও বাছাই'
   endif
-  assign primary_handles = 'skincare,makeup,hair-and-body,lavishta-fragrance' | split: ','
+  assign primary_handles = 'skincare,makeup,hair-and-body,fragrance' | split: ','
   assign departments = merchant_menu.links | where: 'type', 'collection_link'
   assign brands_url = settings.lv_brands_page.url
   assign offers_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url
@@ -17,7 +17,7 @@
 %}
 {%- capture more_feature -%}
   {%- for link in departments -%}
-    {%- if link.object.handle == 'lavishta-new-arrivals' -%}
+    {%- if link.object.handle == 'new-arrivals' -%}
       {%- render 'lv-collection-menu-tile', link: link, title: link.title, prefer_navigation_art: true -%}
       {%- assign featured_url = link.url -%}
       {%- break -%}
@@ -32,7 +32,7 @@
         {% render 'lv-department-nav-item', department: department %}
         {% break %}
       {% endif %}
-      {% if handle == 'lavishta-fragrance' and department.object.handle == 'hair-and-body' %}
+      {% if handle == 'fragrance' and department.object.handle == 'hair-and-body' %}
         {% for child in department.links %}
           {% if child.object.handle == handle %}
             {% render 'lv-department-nav-item', department: child %}

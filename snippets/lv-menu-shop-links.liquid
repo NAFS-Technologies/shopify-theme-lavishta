@@ -8,7 +8,7 @@
   assign empty_links = '' | split: ','
   assign shortcut_links = settings.lv_drawer_shortcuts.links | default: empty_links
   assign shop_links = menu.links | default: empty_links | concat: shortcut_links
-  assign excluded_handles = 'skincare,makeup,hair-and-body,lavishta-fragrance' | split: ','
+  assign excluded_handles = 'skincare,makeup,hair-and-body,fragrance' | split: ','
   assign offers_url = settings.lv_offers_page.url | default: settings.lv_sale_collection.url
   assign seen_urls = routes.all_products_collection_url | url_encode | prepend: '|' | append: '|'
 -%}

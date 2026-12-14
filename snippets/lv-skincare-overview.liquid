@@ -4,7 +4,7 @@
 {% enddoc %}
 {% liquid
   assign menu = settings.lv_department_menu | default: settings.lv_drawer_menu | default: settings.lv_menu
-  assign categories = 'lavishta-cleansers:cleansers,lavishta-face-serums:serums,moisturizer:moisturizers,face-toner:toners,sunscreen:sunscreen,lavishta-eye-care:eyes' | split: ','
+  assign categories = 'cleansers:cleansers,face-serums:serums,moisturizer:moisturizers,face-toner:toners,sunscreen:sunscreen,eye-care:eyes' | split: ','
   assign heading = 'Skincare'
   assign categories_heading = 'Shop by category'
   assign about_label = 'About this collection'

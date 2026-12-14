@@ -8,9 +8,9 @@ const PUBLICATION_ID = 'gid://shopify/Publication/240105947309';
 const RANK_LIMIT = 48;
 const REPORT_LIMIT = 1000;
 const COLLECTIONS = {
-  bestSellers: 'lavishta-best-sellers',
-  trending: 'lavishta-trending-now',
-  sellingFast: 'lavishta-selling-fast',
+  bestSellers: 'gid://shopify/Collection/498399051949',
+  trending: 'gid://shopify/Collection/498399084717',
+  sellingFast: 'gid://shopify/Collection/498399019181',
 };
 
 const storeDate = new Intl.DateTimeFormat('en-CA', {
@@ -255,8 +255,8 @@ async function readProducts(admin, ids) {
   return products;
 }
 
-const COLLECTION_QUERY = `query RankedCollection($handle: String!, $publication: ID!) {
-  collectionByIdentifier(identifier: {handle: $handle}) {
+const COLLECTION_QUERY = `query RankedCollection($id: ID!, $publication: ID!) {
+  collection(id: $id) {
     id handle sortOrder publishedOnPublication(publicationId: $publication)
     sources {
       ... on CollectionConditionsSource {
@@ -282,11 +282,12 @@ function sameMembers(left, right) {
   return sameOrder([...left].sort(), [...right].sort());
 }
 
-async function readCollection(admin, handle) {
-  const { collectionByIdentifier: collection } = await admin(COLLECTION_QUERY, { handle, publication: PUBLICATION_ID });
+async function readCollection(admin, id) {
+  const { collection } = await admin(COLLECTION_QUERY, { id, publication: PUBLICATION_ID });
+  const handle = collection?.handle ?? id;
   const source = collection?.sources?.[0];
   const inclusion = source?.inclusion;
-  if (!collection?.id || collection.handle !== handle || collection.sortOrder !== 'MANUAL' ||
+  if (collection?.id !== id || !collection.handle || collection.sortOrder !== 'MANUAL' ||
       !collection.publishedOnPublication || collection.sources?.length !== 1 ||
       !source?.id || source.title !== 'Ranked products' || inclusion?.conditions?.length !== 0 ||
       inclusion?.selections?.pageInfo?.hasNextPage !== false || collection.products?.pageInfo?.hasNextPage !== false) {
@@ -297,7 +298,7 @@ async function readCollection(admin, handle) {
   if (members.some((id) => !id) || new Set(members).size !== members.length || !sameMembers(members, order)) {
     throw new Error(`${handle} does not match its dedicated collection source.`);
   }
-  return { id: collection.id, sourceId: source.id, members, order };
+  return { id, handle, sourceId: source.id, members, order };
 }
 
 export function changesFor(current, desired) {
@@ -359,7 +360,7 @@ async function verifiedChange(admin, handle, before, write, verify, wait) {
   // instead of sending the mutation again from the old snapshot.
   for (let attempt = 0; attempt < 5; attempt += 1) {
     if (attempt) await wait(2500);
-    const observed = await readCollection(admin, handle);
+    const observed = await readCollection(admin, before.id);
     if (observed.id !== before.id || observed.sourceId !== before.sourceId) {
       throw new Error(`${handle} changed its collection or source during the update.`);
     }
@@ -369,7 +370,7 @@ async function verifiedChange(admin, handle, before, write, verify, wait) {
 }
 
 async function applyCollection(admin, handle, preflight, desired, wait) {
-  let current = await readCollection(admin, handle);
+  let current = await readCollection(admin, preflight.id);
   if (current.id !== preflight.id || current.sourceId !== preflight.sourceId ||
       !sameOrder(current.order, preflight.order)) {
     throw new Error(`${handle} changed during preflight. Re-run against its current state.`);
@@ -505,8 +506,9 @@ export async function refreshHomepageRankings(admin, { apply = false, backtest =
 
   // Verify all target collections before making the first write.
   const plans = [];
-  for (const [key, handle] of Object.entries(COLLECTIONS)) {
-    const current = await readCollection(admin, handle);
+  for (const [key, id] of Object.entries(COLLECTIONS)) {
+    const current = await readCollection(admin, id);
+    const { handle } = current;
     const desired = ranked[key];
     const hold = desired.length === 0 && key !== 'sellingFast';
     const changed = !hold && !sameOrder(current.order, desired);

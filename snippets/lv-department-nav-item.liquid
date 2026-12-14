@@ -7,7 +7,7 @@
   assign fragrance_shortcuts = false
   if department.links.size > 0
     assign has_submenu = true
-  elsif department.object.handle == 'lavishta-fragrance'
+  elsif department.object.handle == 'fragrance'
     assign has_submenu = true
     assign fragrance_shortcuts = true
   endif
@@ -24,8 +24,8 @@
         when 'makeup'
           assign edit_collection = collections['blush']
         when 'hair-and-body'
-          assign edit_collection = collections['lavishta-haircare']
-        when 'lavishta-fragrance'
+          assign edit_collection = collections['haircare']
+        when 'fragrance'
           assign edit_collection = collections['body-mist-accessories']
       endcase
       assign edit_key = edit_collection.handle | default: department.object.handle
@@ -55,7 +55,7 @@
                   {% continue %}
                 {% endif %}
                 {% assign url_key = link.url | url_encode | prepend: '|' | append: '|' %}
-                {% if link.object.handle == 'lavishta-fragrance' and department.object.handle == 'hair-and-body' %}
+                {% if link.object.handle == 'fragrance' and department.object.handle == 'hair-and-body' %}
                   {%- continue -%}
                 {% endif %}
                 {% if link.url != blank and link.url != '#' %}

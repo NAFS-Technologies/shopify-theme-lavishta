@@ -116,7 +116,7 @@
             {% render 'lv-search-shortcuts', search_panel: true %}
             {% if settings.lv_recent_search %}{% render 'lv-search-history' %}{% endif %}
           </nav>
-          {%- assign search_feature = collections['lavishta-new-arrivals'] -%}
+          {%- assign search_feature = collections['new-arrivals'] -%}
           {%- if search_feature.url != blank -%}
             {%- capture search_feature_card -%}
               {%- render 'lv-collection-menu-tile', menu_collection: search_feature, title: search_feature.title -%}

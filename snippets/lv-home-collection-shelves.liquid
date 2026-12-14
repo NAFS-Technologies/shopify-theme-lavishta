@@ -7,9 +7,9 @@
 <div class="lv-container lv-section lv-home-shelf lv-home-collection-shelves">
   {% assign view_all = 'actions.view_all' | t %}
   {% liquid
-    assign best = collections['lavishta-best-sellers']
-    assign trending = collections['lavishta-trending-now']
-    assign fast = collections['lavishta-selling-fast']
+    assign best = collections['best-sellers']
+    assign trending = collections['trending-now']
+    assign fast = collections['selling-fast']
     assign best_ids = best.products | map: 'id'
     assign trending_ids = trending.products | map: 'id'
     assign fast_ids = '' | split: ','
@@ -35,11 +35,11 @@
       endif
       assign covered_ids = '' | split: ','
       case collection.handle
-        when 'lavishta-new-arrivals'
+        when 'new-arrivals'
           assign covered_ids = best_ids | concat: trending_ids | concat: fast_ids
-        when 'lavishta-best-sellers'
+        when 'best-sellers'
           assign covered_ids = trending_ids | concat: fast_ids
-        when 'lavishta-trending-now'
+        when 'trending-now'
           assign covered_ids = fast_ids
       endcase
       assign unavailable_products = '' | split: ','
@@ -75,7 +75,7 @@
       assign heading_id = 'lv-home-shelf-' | append: section_id | append: '-' | append: block.id
       assign rail_id = heading_id | append: '-products'
     %}
-    <section class="lv-home-collection-shelf{% if collection.handle == 'lavishta-best-sellers' %} lv-home-collection-shelf--lead{% endif %}" aria-labelledby="{{ heading_id }}" {{ block.shopify_attributes }}>
+    <section class="lv-home-collection-shelf{% if collection.handle == 'best-sellers' %} lv-home-collection-shelf--lead{% endif %}" aria-labelledby="{{ heading_id }}" {{ block.shopify_attributes }}>
       <div class="lv-section-heading">
         <h2 class="lv-heading" id="{{ heading_id }}">{{ heading | escape }}</h2>
         <div class="lv-home-collection-shelf__actions">

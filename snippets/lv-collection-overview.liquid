@@ -36,7 +36,7 @@
 %}
 {% capture shortcuts %}
   {% if curated_skincare %}
-    {% assign categories = 'lavishta-cleansers:cleansers,lavishta-face-serums:serums,moisturizer:moisturizers,face-toner:toners,sunscreen:sunscreen,lavishta-eye-care:eyes' | split: ',' %}
+    {% assign categories = 'cleansers:cleansers,face-serums:serums,moisturizer:moisturizers,face-toner:toners,sunscreen:sunscreen,eye-care:eyes' | split: ',' %}
     {% for entry in categories %}
       {% assign parts = entry | split: ':' %}
       {% assign category = collections[parts.first] %}

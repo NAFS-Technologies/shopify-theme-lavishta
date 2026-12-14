@@ -26,7 +26,7 @@ const pages = Object.fromEntries(['ingredients', 'skin-concerns', 'brands'].map(
 const context = {
   request: {locale: {iso_code: 'en'}, page_type: 'product'}, pages,
   routes: {collections_url: '/collections', all_products_collection_url: '/collections/all'},
-  settings: {lv_department_menu: {links: [department('skincare', 'Skincare'), department('makeup', 'Makeup'), department('hair-and-body', 'Hair & Body'), department('lavishta-fragrance', 'Fragrance'), department('tools', 'Tools')]}, lv_brands_page: pages.brands},
+  settings: {lv_department_menu: {links: [department('skincare', 'Skincare'), department('makeup', 'Makeup'), department('hair-and-body', 'Hair & Body'), department('fragrance', 'Fragrance'), department('tools', 'Tools')]}, lv_brands_page: pages.brands},
   collections: Object.fromEntries(['acne-prone-skincare', 'niacinamide-skincare'].map(handle => [handle, {url: '/collections/' + handle, title: handle, all_products_count: 1}])),
   shop: {vendors: ['Purito']},
 };
@@ -37,7 +37,7 @@ test('desktop departments link to their shop destinations and editorial links si
   const html = await liquid.parseAndRender(clean(await read('snippets/lv-navigation-links.liquid')), context);
   const dom = new JSDOM(html); t.after(() => dom.window.close());
   const headings = [...dom.window.document.querySelectorAll('a.lv-mega-title')].map(a => [a.textContent.trim(), a.getAttribute('href')]);
-  assert.deepEqual(headings, [['All Skin Care', '/collections/skincare'], ['All Makeup', '/collections/makeup'], ['All Hair & Body', '/collections/hair-and-body'], ['All Fragrance', '/collections/lavishta-fragrance'], ['All Brands', '/pages/brands']]);
+  assert.deepEqual(headings, [['All Skin Care', '/collections/skincare'], ['All Makeup', '/collections/makeup'], ['All Hair & Body', '/collections/hair-and-body'], ['All Fragrance', '/collections/fragrance'], ['All Brands', '/pages/brands']]);
   assert.equal(dom.window.document.querySelectorAll('.lv-mega-department__categories a[href^="/pages/"]').length,0);
   const editorial = [...dom.window.document.querySelectorAll('.lv-mega-index h2')].find(heading => heading.textContent === 'Guides & Edits');
   assert.deepEqual([...editorial.parentElement.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/pages/skin-concerns', '/pages/ingredients']);
@@ -71,10 +71,10 @@ for (const quickView of [false, true]) test('native picker geometry stays stable
 
 test('mobile flat Fragrance retains its linked All heading', async t => {
   const source = clean(await read('snippets/lv-side-menu.liquid')).replace(/{%\s*form\b[^%]*%}/g, '<form>').replace(/{%\s*endform\s*%}/g, '</form>');
-  const fixture = {...context, settings: {...context.settings, lv_drawer_menu: {links: [department('lavishta-fragrance', 'Fragrance', [])]}}, localization: {available_languages: []}};
+  const fixture = {...context, settings: {...context.settings, lv_drawer_menu: {links: [department('fragrance', 'Fragrance', [])]}}, localization: {available_languages: []}};
   const dom = new JSDOM(await liquid.parseAndRender(source, fixture)); t.after(() => dom.window.close());
   const link = dom.window.document.querySelector('#lv-sm-fragrance .lv-sm-view-all');
-  assert.equal(link?.getAttribute('href'), '/collections/lavishta-fragrance');
+  assert.equal(link?.getAttribute('href'), '/collections/fragrance');
   assert.equal(link.textContent.trim().replace(/\s*→$/, ''), 'All Fragrance');
 });
 

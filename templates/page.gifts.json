@@ -36,7 +36,7 @@
           "settings": {
             "title": "Birthday gifts",
             "category": "Occasion",
-            "collection": "lavishta-gift-picks",
+            "collection": "gift-picks",
             "image": "shopify://shop_images/0fb92774-Mauve-Mood-Palette.jpg",
             "description": "A curated mix of makeup, fragrance and hair care."
           }
@@ -62,7 +62,7 @@
         "mode": "gifts",
         "require_collection": true,
         "show_unconfigured": true,
-        "collection": "lavishta-gift-picks",
+        "collection": "gift-picks",
         "budget_currency": "BDT",
         "budget_values": "1500,2000,2500,3000"
       }
