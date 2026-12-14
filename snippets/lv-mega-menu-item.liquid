@@ -2,19 +2,22 @@
   A merchant navigation link and optional disclosure for its Shopify submenu.
   @param {object} link - Shopify link including child links
   @param {boolean} [category_preview] - Include an inert contextual collection feature
-  @param {boolean} [inline_children] - Show child links directly in the open panel
 {% enddoc %}
 {%- assign has_destination = true -%}
 {%- if link.url == blank or link.url == '#' -%}
   {%- assign has_destination = false -%}
 {%- endif -%}
-<li{% if link.links.size > 0 and inline_children != true %} class="lv-mega-branch{% if has_destination %} lv-mega-branch--linked{% endif %}"{% endif %}>
+<li{% if link.links.size > 0 %} class="lv-mega-branch{% if has_destination %} lv-mega-branch--linked{% endif %}"{% endif %}>
   {% if has_destination or link.links.size == 0 %}
     <a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
   {% endif %}
   {% if link.links.size > 0 %}
-    {% capture child_links %}
-      <ul{% if inline_children %} class="lv-mega-inline-links"{% endif %} role="list">
+    <details{% if link.child_active %} open{% endif %}>
+      <summary{% if has_destination %} aria-label="{{ 'lavishta.navigation.explore' | t | escape }} {{ link.title | escape }}"{% endif %}>
+        {% unless has_destination %}{{ link.title | escape }}{% endunless %}
+        {% render 'lv-icon', name: 'chevron' %}
+      </summary>
+      <ul role="list">
         {% for child in link.links %}
           <li>
             {% if child.url != blank and child.url != '#' %}
@@ -32,19 +35,7 @@
           </li>
         {% endfor %}
       </ul>
-    {% endcapture %}
-    {% if inline_children %}
-      {% unless has_destination %}<span>{{ link.title | escape }}</span>{% endunless %}
-      {{ child_links }}
-    {% else %}
-      <details{% if link.child_active %} open{% endif %}>
-        <summary{% if has_destination %} aria-label="{{ 'lavishta.navigation.explore' | t | escape }} {{ link.title | escape }}"{% endif %}>
-          {% unless has_destination %}{{ link.title | escape }}{% endunless %}
-          {% render 'lv-icon', name: 'chevron' %}
-        </summary>
-        {{ child_links }}
-      </details>
-    {% endif %}
+    </details>
   {% endif %}
   {% if category_preview and link.type == 'collection_link' and link.url != blank and link.url != '#' %}
     {%- capture category_card -%}{%- render 'lv-collection-menu-tile', link: link, prefer_navigation_art: true -%}{%- endcapture -%}

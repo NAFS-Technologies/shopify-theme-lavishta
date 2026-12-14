@@ -123,32 +123,9 @@
     {% endif %}
     <section id="lv-sm-shop" class="lv-sm-panel" data-lv-sm-panel aria-labelledby="lv-sm-shop-title" hidden>
       <h2 id="lv-sm-shop-title" class="visually-hidden" tabindex="-1">{{ more_label | escape }}</h2>
-      {%- if settings.lv_drawer_images != false -%}
-        {%- capture new_arrivals_tile -%}
-          {%- for link in menu.links -%}
-            {%- if link.object.handle == 'lavishta-new-arrivals' -%}
-              {%- render 'lv-collection-menu-tile', link: link -%}
-              {%- assign featured_url = link.url -%}
-              {%- break -%}
-            {%- endif -%}
-          {%- endfor -%}
-        {%- endcapture -%}
-      {%- endif -%}
-      {%- if new_arrivals_tile == blank -%}
-        {%- assign featured_url = '' -%}
-        {%- if settings.lv_drawer_images != false and settings.lv_drawer_campaign_image != blank and settings.lv_drawer_campaign_link != blank and settings.lv_drawer_campaign_label != blank -%}
-          {%- unless settings.lv_drawer_campaign_link == sale_url or settings.lv_drawer_campaign_link == brands_url or settings.lv_drawer_campaign_link == routes.all_products_collection_url -%}
-            {%- assign featured_url = settings.lv_drawer_campaign_link -%}
-            {%- capture new_arrivals_tile -%}
-              {%- render 'lv-mega-menu-tile', image: settings.lv_drawer_campaign_image, url: featured_url, title: settings.lv_drawer_campaign_label -%}
-            {%- endcapture -%}
-          {%- endunless -%}
-        {%- endif -%}
-      {%- endif -%}
-      {% if new_arrivals_tile != blank %}<div class="lv-sm-features">{{ new_arrivals_tile }}</div>{% endif %}
       <h3 class="lv-sm-group-title">{{ 'lavishta.navigation.shop' | t }}</h3>
       <div class="lv-sm-shortcuts lv-page-nav-shortcuts lv-sm-surface">
-        {% render 'lv-menu-shop-links', menu: menu, featured_url: featured_url, drawer: true %}
+        {% render 'lv-menu-shop-links', menu: menu, drawer: true %}
       </div>
       {%- capture guide_links -%}{%- render 'lv-menu-guide-links', menu: menu, drawer: true -%}{%- endcapture -%}
       {% if guide_links != blank %}
