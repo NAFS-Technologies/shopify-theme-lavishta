@@ -1246,6 +1246,48 @@ html:not(.lv-js) .lv-theme header-actions .lv-header-cart-drawer-trigger {
     gap: clamp(16px, 2vw, 32px);
   }
 
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav .lv-mega-shell[data-lv-featured-edit] {
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 34%, 388px);
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav [data-lv-featured-edit] {
+    --lv-menu-edit-surface: #e8e1f3;
+
+    &[data-lv-featured-edit='blush-edit'] {
+      --lv-menu-edit-surface: #f3d8df;
+    }
+
+    .lv-mega-tile {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 49%;
+      align-items: center;
+      overflow: hidden;
+      background: var(--lv-menu-edit-surface);
+    }
+
+    .lv-mega-tile__media {
+      grid-area: 1 / 2;
+      aspect-ratio: 1;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .lv-mega-tile__label {
+      grid-area: 1 / 1;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: clamp(14px, 1.5vw, 22px);
+      font-size: clamp(17px, 1.4vw, 21px);
+    }
+
+    .lv-mega-tile__arrow {
+      flex: 0 0 32px;
+      inline-size: 32px;
+      block-size: 32px;
+    }
+  }
+
   body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav .lv-mega-index {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: clamp(12px, 2vw, 24px);

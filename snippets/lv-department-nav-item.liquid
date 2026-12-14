@@ -30,16 +30,39 @@
           assign routine_label = 'আপনার রুটিন তৈরি করুন'
         endif
       endif
+      case department.object.handle
+        when 'skincare'
+          assign edit_page = pages['daily-spf-edit']
+          assign edit_collection = collections['sunscreen']
+        when 'makeup'
+          assign edit_page = pages['blush-edit']
+          assign edit_collection = collections['blush']
+      endcase
+      assign edit_art = edit_collection.metafields.custom.lavishta_collection_artwork.value.image.value | default: edit_collection.image
+      assign featured_edit = false
+      assign category_preview = true
+      assign edit_current = false
+      if edit_page.url != blank and edit_art != blank
+        assign featured_edit = true
+        assign category_preview = false
+        if page.handle == edit_page.handle
+          assign edit_current = true
+        endif
+      endif
     %}
     {%- capture feature_card -%}
-      {%- render 'lv-collection-menu-tile', link: department, title: explore_title -%}
+      {%- if featured_edit -%}
+        {%- render 'lv-mega-menu-tile', image: edit_art, url: edit_page.url, title: edit_page.title, current: edit_current -%}
+      {%- else -%}
+        {%- render 'lv-collection-menu-tile', link: department, title: explore_title -%}
+      {%- endif -%}
     {%- endcapture -%}
     <details class="lv-nav-disclosure">
       <summary{% if department.active %} class="lv-department-active"{% endif %}{% if department.current %} aria-current="page"{% endif %}>
         {{ department.title | escape }} {% render 'lv-icon', name: 'chevron' %}
       </summary>
       <div class="lv-mega-panel">
-        <div class="lv-mega-shell lv-mega-department{% if feature_card != blank %} lv-mega-department--featured{% endif %}">
+        <div class="lv-mega-shell lv-mega-department{% if feature_card != blank %} lv-mega-department--featured{% endif %}"{% if featured_edit %} data-lv-featured-edit="{{ edit_page.handle | escape }}"{% endif %}>
           <div class="lv-mega-department__links">
             <a class="lv-mega-title" href="{{ department.url | escape }}"{% if department.current %} aria-current="page"{% endif %}>{% render 'lv-menu-all-title', link: department %}</a>
             <ul class="lv-mega-department__categories" role="list">
@@ -52,7 +75,7 @@
                   {% if seen_urls contains url_key %}{% continue %}{% endif %}
                   {% assign seen_urls = seen_urls | append: url_key %}
                 {% endif %}
-                {% render 'lv-mega-menu-item', link: link, category_preview: true %}
+                {% render 'lv-mega-menu-item', link: link, category_preview: category_preview %}
               {% endfor %}
               {% if fragrance_shortcuts %}
                 {% render 'lv-fragrance-menu-links', fragrance_collection: department.object %}
@@ -66,7 +89,8 @@
             {% endif %}
           </div>
           {% if feature_card != blank %}
-            <div class="lv-mega-features" data-lv-category-feature>{{ feature_card }}</div><template data-lv-category-default>{{ feature_card }}</template>
+            <div class="lv-mega-features"{% if category_preview %} data-lv-category-feature{% endif %}>{{ feature_card }}</div>
+            {% if category_preview %}<template data-lv-category-default>{{ feature_card }}</template>{% endif %}
           {% endif %}
         </div>
       </div>
