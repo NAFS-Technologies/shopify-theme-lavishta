@@ -1,7 +1,7 @@
 {% doc %}
   Renders all meta tags for the page including Open Graph, Twitter Cards, and SEO tags.
 
-  @param {object} [product] - The product object, available on product pages for price meta tags.
+  @param {object} [product] - The product object, available on product pages for social title and price meta tags.
 {% enddoc %}
 
 <meta charset="utf-8">
@@ -19,7 +19,7 @@
 >
 
 {%- liquid
-  assign og_title = page_title | default: shop.name
+  assign og_title = page_title | default: shop.name | escape
   assign og_url = canonical_url | default: request.origin
   assign og_type = 'website'
   assign seo_description = page_description
@@ -43,6 +43,10 @@
 
   if request.page_type == 'product'
     assign og_type = 'product'
+    capture product_share_title
+      render 'lv-display-title', product: product
+    endcapture
+    assign og_title = product_share_title | default: og_title
   elsif request.page_type == 'article'
     assign og_type = 'article'
   elsif request.page_type == 'password'
@@ -60,7 +64,7 @@
 >
 <meta
   property="og:title"
-  content="{{ og_title | escape }}"
+  content="{{ og_title }}"
 >
 <meta
   property="og:type"
@@ -113,7 +117,7 @@
 >
 <meta
   name="twitter:title"
-  content="{{ og_title | escape }}"
+  content="{{ og_title }}"
 >
 <meta
   name="twitter:description"
