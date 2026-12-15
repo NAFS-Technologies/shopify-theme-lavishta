@@ -154,7 +154,7 @@
   {% if settings.lv_wishlist %}
     <button class="header-actions__action lv-header-wishlist lv-js-only" type="button" data-lv-open="wishlist" aria-controls="lv-wishlist-dialog" aria-haspopup="dialog">
       {% render 'lv-icon', name: 'heart' %}
-      <span>{% if request.locale.iso_code == 'bn' %}পছন্দ{% else %}Wishlist{% endif %}</span>
+      <span class="visually-hidden">{% if request.locale.iso_code == 'bn' %}পছন্দের তালিকা{% else %}Wishlist{% endif %}</span>
       <span class="lv-header-wishlist__count" data-lv-count="wishlist" hidden></span>
     </button>
   {% endif %}
