@@ -114,6 +114,8 @@
 
         {% if active_filters or search.results_count > 0 and products.size > 0 %}
           {% content_for 'block', type: 'filters', id: 'filters', results: search, results_size: search.results_count %}
+        {% elsif products.size > 0 %}
+          {% render 'lv-compare-toolbar', compact: true, section_id: section.id %}
         {% endif %}
 
         {% if products.size > 0 or resources.size == 0 or active_filters %}

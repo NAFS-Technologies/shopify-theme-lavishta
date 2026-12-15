@@ -105,6 +105,15 @@ function mountCompareMode() {
     const close = event.target.closest?.('[data-lv-compare-preview-close]');
     if (close) closeCompareMode(close.closest('lv-compare-preview'));
     if (event.target.closest?.('[data-lv-compare-mode]')) setCompareMode(!comparing());
+    const browse = event.target.closest?.('[data-lv-compare-browse]');
+    if (!browse || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const toolbar = [...document.querySelectorAll('[data-lv-compare-mode]')].find(button => button.getClientRects().length);
+    const dialog = browse.closest('dialog[open]');
+    if (!toolbar || !dialog || document.querySelectorAll('dialog[open]').length > 1) return;
+    event.preventDefault();
+    setCompareMode(true);
+    dialog.addEventListener('close', () => toolbar.focus(), { once: true });
+    dialog.close();
   });
   document.addEventListener('keydown', (event) => {
     const preview = event.target.closest?.('lv-compare-preview');
@@ -113,10 +122,15 @@ function mountCompareMode() {
     closeCompareMode(preview);
   });
   const syncCompareMode = () => setCompareMode(comparing());
+  if (new URLSearchParams(window.location.search).get('compare') === '1' && document.querySelector('[data-lv-compare-mode]')) {
+    setCompareMode(true);
+  }
   document.addEventListener('shopify:section:load', syncCompareMode);
-  document.addEventListener('shopify:collection:update', (event) => {
-    Promise.resolve(event.promise).then(syncCompareMode).catch(() => {});
-  });
+  for (const type of ['shopify:collection:update', 'shopify:search:update']) {
+    document.addEventListener(type, event => {
+      Promise.resolve(event.promise).then(syncCompareMode).catch(() => {});
+    });
+  }
 }
 
 if (typeof document !== 'undefined') {

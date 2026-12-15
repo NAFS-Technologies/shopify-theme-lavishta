@@ -18,6 +18,10 @@
   data-add="{{ routes.cart_add_url | escape }}"
   data-wishlist="{{ settings.lv_wishlist }}"
   data-compare="{{ settings.lv_compare }}"
+  {% if request.page_type == 'collection' or request.page_type == 'search' %}
+    data-compare-preview-module="{{ 'lavishta-compare-preview.js' | asset_url }}"
+    data-compare-preview-style="{{ 'lavishta-compare-preview.css' | asset_url }}"
+  {% endif %}
   data-recent="{{ settings.lv_recently_viewed }}"
   data-product="{{ product.handle | escape }}"
 ></div>
@@ -41,6 +45,11 @@
   </dialog>
 {%- endif -%}
 {%- if settings.lv_compare -%}
+  {% if request.page_type == 'collection' or request.page_type == 'search' %}
+    <div class="lv-compare-dock" data-lv-compare-dock hidden>
+      {% render 'lv-compare-shortcut', class: 'lv-compare-dock__button' %}
+    </div>
+  {% endif %}
   <dialog id="lv-compare-dialog" class="lv-commerce-dialog lv-commerce-dialog--compare lv-utility-dialog lv-utility-dialog--compare" aria-labelledby="lv-compare-title">
     <div class="lv-commerce-dialog__top">
       <h2 id="lv-compare-title">{{ 'lavishta.shopping.compare_title' | t }}</h2>
@@ -50,6 +59,10 @@
     <lv-saved-products data-mode="compare">
       <p data-lv-list-status role="status"></p>
       <div data-lv-list-content class="lv-comparison-scroll" tabindex="0" role="region" aria-label="{{ 'lavishta.shopping.comparison' | t | escape }}"></div>
+      <div class="lv-comparison-browse" data-lv-compare-single hidden>
+        <p>{% if request.locale.iso_code == 'bn' %}তুলনা করতে আরও একটি পণ্য বেছে নিন।{% else %}Choose one more product to compare.{% endif %}</p>
+        <a class="lv-button" href="{{ routes.all_products_collection_url }}?compare=1" data-lv-compare-browse>{% if request.locale.iso_code == 'bn' %}আরও একটি পণ্য বেছে নিন{% else %}Add another product{% endif %}</a>
+      </div>
       <div data-lv-list-empty class="lv-saved-empty" hidden>
         <h3>{{ 'lavishta.shopping.compare_empty' | t }}</h3>
         <p>{{ 'lavishta.shopping.compare_hint' | t }}</p>
@@ -82,6 +95,7 @@
   <span class="lv-commerce-notice__bag" aria-hidden="true">{{ 'icon-cart.svg' | inline_asset_content }}</span>
   <span role="status" aria-live="polite" aria-atomic="true"></span>
   <a href="{{ routes.cart_url }}" data-lv-notice-cart hidden>{{ 'content.view_cart' | t }}</a>
+  <button type="button" class="lv-commerce-notice__action" data-lv-notice-action aria-haspopup="dialog" hidden></button>
 </div>
 
 {% stylesheet %}

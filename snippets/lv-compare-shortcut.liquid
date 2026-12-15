@@ -1,0 +1,8 @@
+{% doc %}
+  Opens the browser-local comparison list and shows its current item count.
+  @param {string} [class] - Additional classes for the button.
+{% enddoc %}
+<button class="lv-compare-shortcut {{ class }}" type="button" data-lv-open="compare" aria-controls="lv-compare-dialog" aria-haspopup="dialog">
+  {% render 'lv-icon', name: 'compare' %}
+  <span>{% if request.locale.iso_code == 'bn' %}তুলনা{% else %}Compare{% endif %}<span data-lv-count="compare" data-lv-count-format="parentheses" hidden></span></span>
+</button>

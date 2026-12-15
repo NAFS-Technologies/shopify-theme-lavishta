@@ -12,7 +12,8 @@
   hidden
 >
   <div class="lv-compare-preview__header">
-    <p>{% if request.locale.iso_code == 'bn' %}তুলনা করতে ২–৪টি পণ্য বেছে নিন{% else %}Select 2–4 items{% endif %}</p>
+    <p class="lv-compare-preview__instruction">{% if request.locale.iso_code == 'bn' %}তুলনা করতে ২–৪টি পণ্য বেছে নিন{% else %}Select 2–4 items{% endif %}</p>
+    {% render 'lv-compare-shortcut', class: 'lv-compare-preview__shortcut' %}
     <button
       class="lv-compare-preview__close"
       type="button"

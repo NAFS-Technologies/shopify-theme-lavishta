@@ -17,6 +17,7 @@ const compareCache = createFragmentCache({ aliases: fragment => [fragment.datase
 const previousFocus = new WeakMap();
 const quickViewSearch = new WeakMap();
 let noticeTimer;
+let noticeSource;
 let suggestionsTimer;
 let suggestionsController;
 let cloneSequence = 0;
@@ -24,7 +25,7 @@ let quickController;
 let quickRevision = 0;
 const enabled = (kind) => config[kind] !== 'false';
 
-function announce(message, { cart = false } = {}) {
+function announce(message, { cart = false, kind, source } = {}) {
   const notice = document.querySelector('[data-lv-notice]');
   if (!notice) return;
   const status = notice.querySelector('[role="status"]') || notice;
@@ -32,6 +33,18 @@ function announce(message, { cart = false } = {}) {
   clearTimeout(noticeTimer);
   status.textContent = message;
   if (viewCart) viewCart.hidden = !cart;
+  const action = notice.querySelector('[data-lv-notice-action]');
+  noticeSource = source;
+  if (action) {
+    action.hidden = !kind;
+    if (kind) {
+      action.dataset.lvOpen = kind;
+      action.setAttribute('aria-controls', `lv-${kind}-dialog`);
+      action.textContent = kind === 'wishlist'
+        ? copy('View wishlist', 'পছন্দের তালিকা দেখুন')
+        : copy('View compare list', 'তুলনার তালিকা দেখুন');
+    }
+  }
   notice.dataset.visible = 'true';
 
   const hideAfterDelay = () => {
@@ -71,9 +84,16 @@ function refreshControls(scope = document) {
       }
     });
     document.querySelectorAll(`[data-lv-count="${kind}"]`).forEach((counter) => {
-      if (counter.textContent !== String(handles.length)) counter.textContent = String(handles.length);
+      const count = counter.dataset.lvCountFormat === 'parentheses'
+        ? ` (${compareNumber.format(handles.length)})`
+        : String(handles.length);
+      if (counter.textContent !== count) counter.textContent = count;
       if (counter.hidden !== (handles.length === 0)) counter.hidden = handles.length === 0;
     });
+    if (kind === 'compare') {
+      const dock = document.querySelector('[data-lv-compare-dock]');
+      if (dock) dock.hidden = !enabled(kind) || handles.length === 0;
+    }
   }
 }
 
@@ -85,8 +105,29 @@ function refreshLists(kind) {
   if (!kind || kind === 'compare') refreshComparePreviews();
 }
 
+let previewLoad;
 function refreshComparePreviews() {
-  document.querySelectorAll('lv-compare-preview').forEach((preview) => preview.render?.());
+  const previews = document.querySelectorAll('lv-compare-preview');
+  if (!previews.length) return;
+  if (customElements.get('lv-compare-preview')) {
+    previews.forEach(preview => preview.render());
+    return;
+  }
+  if (!document.body.hasAttribute('data-lv-comparing')) return;
+  previewLoad ||= import(config.comparePreviewModule || './lavishta-compare-preview.js').then(async ({ registerComparePreview }) => {
+    if (config.comparePreviewStyle && !document.querySelector('[data-lv-compare-style]')) {
+      await new Promise(resolve => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = config.comparePreviewStyle;
+        link.dataset.lvCompareStyle = '';
+        link.addEventListener('load', resolve, { once: true });
+        link.addEventListener('error', resolve, { once: true });
+        document.head.append(link);
+      });
+    }
+    registerComparePreview({ compareCache, compareNumber, copy, element, enabled, fetchProduct, mapLimited, refreshLists, rememberRemovalFocus, root, saved });
+  }).catch(error => { previewLoad = undefined; console.warn('[Lavishta] Compare preview initialization failed', error); });
 }
 
 async function fetchProduct(handle, signal, purpose = 'card') {
@@ -215,6 +256,7 @@ class SavedProducts extends HTMLElement {
       const placeholder = element('div', 'lv-comparison-placeholder');
       placeholder.setAttribute('aria-hidden', 'true');
       placeholder.classList.toggle('lv-comparison-placeholder--with-tools', count > 1 && config.compareDifferences !== 'false');
+      placeholder.classList.toggle('lv-comparison-placeholder--single', count === 1 && Boolean(this.querySelector('[data-lv-compare-single]')));
       content.append(placeholder);
     }
   }
@@ -247,6 +289,8 @@ class SavedProducts extends HTMLElement {
     const content = this.querySelector('[data-lv-list-content]');
     const empty = this.querySelector('[data-lv-list-empty]');
     if (!content || !status || !empty) return;
+    const single = this.querySelector('[data-lv-compare-single]');
+    if (single) single.hidden = handles.length !== 1;
     const removalAttribute = mode === 'compare' ? 'data-lv-compare' : 'data-lv-save';
     const section = this.closest('[data-lv-saved-section]');
     if (section && this.hasAttribute('data-hide-empty')) section.hidden = handles.length === 0;
@@ -275,7 +319,21 @@ class SavedProducts extends HTMLElement {
     const comparisonOffset = mode === 'compare' ? content.scrollLeft : 0;
     content.replaceChildren();
     const loaded = [...new Map(results.flatMap((result) => result.value ? [[result.value.dataset.handle, result.value]] : [])).values()];
-    if (mode === 'compare' && loaded.length) content.append(this.comparison(loaded));
+    if (mode === 'compare' && loaded.length) {
+      if (single && handles.length === 1) {
+        const details = loaded[0].querySelector('template[data-lv-comparison]')?.content;
+        const heading = details?.querySelector('[data-lv-product-heading]');
+        if (heading) {
+          const card = heading.cloneNode(true);
+          card.classList.add('lv-comparison-single');
+          const price = details.querySelector('[data-lv-field="Price"]');
+          if (price) card.querySelector('a')?.append(element('span', '', price.textContent));
+          content.append(card);
+        }
+      } else {
+        content.append(this.comparison(loaded));
+      }
+    }
     if (mode !== 'compare') {
       const renderedHandles = new Set();
       results.forEach((result, index) => {
@@ -383,136 +441,6 @@ class SavedProducts extends HTMLElement {
   }
 }
 
-class ComparePreview extends HTMLElement {
-  controller;
-
-  constructor() {
-    super();
-    this.addEventListener('click', (event) => {
-      const toggle = event.target.closest?.('[data-lv-compare-preview-toggle]');
-      if (toggle) {
-        toggle.setAttribute('aria-expanded', String(!this.toggleAttribute('data-collapsed')));
-        return;
-      }
-      const clear = event.target.closest?.('[data-lv-compare-preview-clear]');
-      if (clear && !clear.disabled) {
-        saved.write('compare', []);
-        refreshLists('compare');
-        this.headerControl()?.focus({ preventScroll: true });
-      }
-    });
-  }
-
-  connectedCallback() { this.render(); }
-  disconnectedCallback() { this.controller?.abort(); }
-
-  headerControl() {
-    const compact = window.matchMedia?.('(max-width: 749px)').matches;
-    const selector = compact ? '[data-lv-compare-preview-toggle]' : '[data-lv-compare-preview-close]';
-    return this.querySelector(selector);
-  }
-
-  async render() {
-    this.controller?.abort();
-    const open = enabled('compare') && document.body.hasAttribute('data-lv-comparing');
-    const wasHidden = this.hidden;
-    this.hidden = !open;
-    if (!open) return;
-
-    const toggle = this.querySelector('[data-lv-compare-preview-toggle]');
-    if (wasHidden) {
-      this.removeAttribute('data-collapsed');
-      toggle?.setAttribute('aria-expanded', 'true');
-    }
-    const list = this.querySelector('[data-lv-compare-preview-products]');
-    const action = this.querySelector('[data-lv-open="compare"]');
-    const clear = this.querySelector('[data-lv-compare-preview-clear]');
-    const status = this.querySelector('[data-lv-compare-preview-status]');
-    if (!list || !action || !clear || !status) return;
-
-    const handles = saved.read('compare');
-    const minimum = 2;
-    action.disabled = handles.length < minimum;
-    clear.disabled = handles.length === 0;
-    const count = compareNumber.format(handles.length);
-    const maximum = compareNumber.format(LIST_LIMITS.compare);
-    const minimumCount = compareNumber.format(minimum);
-    const countStatus = copy(
-      `${count} of ${maximum} selected.`,
-      `${maximum}টির মধ্যে ${count}টি নির্বাচিত।`,
-    );
-    status.textContent = countStatus + (action.disabled ? copy(
-      ` Select at least ${minimumCount} items to compare.`,
-      ` তুলনা করতে অন্তত ${minimumCount}টি পণ্য বেছে নিন।`,
-    ) : ''
-    );
-    const restoreFocus = rememberRemovalFocus(list, 'data-lv-compare');
-    const tiles = Array.from({ length: LIST_LIMITS.compare }, (_, index) => this.tile(handles[index]));
-    list.replaceChildren(...tiles);
-    restoreFocus?.(this.headerControl());
-
-    if (!handles.length) {
-      list.removeAttribute('aria-busy');
-      return;
-    }
-    const controller = new AbortController();
-    this.controller = controller;
-    list.setAttribute('aria-busy', 'true');
-    const products = await mapLimited(handles, (handle) => fetchProduct(handle, controller.signal, 'compare'), 4, controller.signal);
-    if (controller.signal.aborted || !this.isConnected) return;
-    const current = saved.read('compare');
-    if (current.length !== handles.length || current.some((handle, index) => handle !== handles[index])) {
-      refreshLists('compare');
-      return;
-    }
-    products.forEach((result, index) => this.paintTile(tiles[index], result.value));
-    list.removeAttribute('aria-busy');
-  }
-
-  tile(handle) {
-    const tile = element('li', 'lv-compare-preview__item');
-    if (!handle) {
-      tile.setAttribute('aria-hidden', 'true');
-      return tile;
-    }
-    const name = handle.replace(/[-_]/g, ' ');
-    const link = element('a', 'lv-compare-preview__product');
-    link.href = `${root}products/${encodeURIComponent(handle)}`;
-    link.setAttribute('aria-label', name);
-    link.append(element('span', 'lv-compare-preview__fallback', name));
-    const remove = element('button', 'lv-compare-preview__remove', '×');
-    remove.type = 'button';
-    remove.setAttribute('data-lv-compare', handle);
-    remove.setAttribute('aria-pressed', 'true');
-    tile.append(link, remove);
-    this.paintTile(tile, compareCache.peek(handle));
-    return tile;
-  }
-
-  paintTile(tile, product) {
-    const template = product?.querySelector('template[data-lv-comparison]');
-    const source = template?.content.querySelector('.lv-comparison-product');
-    const link = tile.querySelector('a');
-    const remove = tile.querySelector('button');
-    const name = source?.querySelector('span')?.textContent?.trim() || link.getAttribute('aria-label');
-    const href = source?.getAttribute('href');
-    const photo = source?.querySelector('img');
-    link.setAttribute('aria-label', name);
-    remove.setAttribute('aria-label', copy(`Remove ${name} from comparison`, `তুলনা থেকে ${name} সরান`));
-    if (href) link.setAttribute('href', href);
-    if (photo) {
-      if (link.querySelector('img')) return;
-      const image = photo.cloneNode(false);
-      image.alt = '';
-      image.className = 'lv-compare-preview__image';
-      image.sizes = '(min-width: 750px) 132px, 80px';
-      link.replaceChildren(image);
-    } else {
-      const fallback = link.querySelector('span');
-      if (fallback) fallback.textContent = name;
-    }
-  }
-}
 
 function closeCommerceDialogs() {
   document.querySelectorAll('dialog.lv-commerce-dialog[open]').forEach((dialog) => {
@@ -754,7 +682,10 @@ document.addEventListener('click', (event) => {
       return;
     }
     refreshLists(kind);
-    announce(copy(`${result.added ? 'Added to' : 'Removed from'} ${kind === 'wishlist' ? 'your wishlist' : 'comparison'}.${saved.persistent ? '' : ' Saved for this visit; browser storage is unavailable.'}`,`${kind === 'wishlist' ? 'পছন্দের তালিকা' : 'তুলনার তালিকা'}${result.added ? 'য় যোগ হয়েছে।' : ' থেকে সরানো হয়েছে।'}${saved.persistent ? '' : ' শুধু এই ভিজিটের জন্য সংরক্ষিত।'}`));
+    const message = kind === 'wishlist'
+      ? copy(result.added ? 'Added to wishlist.' : 'Removed from wishlist.', result.added ? 'পছন্দের তালিকায় যোগ হয়েছে।' : 'পছন্দের তালিকা থেকে সরানো হয়েছে।')
+      : copy(result.added ? 'Added to compare list.' : 'Removed from compare list.', result.added ? 'তুলনার তালিকায় যোগ হয়েছে।' : 'তুলনার তালিকা থেকে সরানো হয়েছে।');
+    announce(message + (saved.persistent ? '' : copy(' Saved for this visit.', ' শুধু এই ভিজিটের জন্য সংরক্ষিত।')), { kind: result.added ? kind : undefined, source: saveButton });
     return;
   }
   const opener = target?.closest('[data-lv-open]');
@@ -763,11 +694,18 @@ document.addEventListener('click', (event) => {
     const dialog = document.getElementById(`lv-${kind}-dialog`);
     if (!dialog || typeof dialog.showModal !== 'function') return;
     event.preventDefault();
-    previousFocus.set(dialog, opener);
+    const notice = opener.closest('[data-lv-notice]');
+    const menu = opener.closest('details.lv-nav-disclosure');
+    previousFocus.set(dialog, notice ? noticeSource : menu?.querySelector('summary') || opener);
     if (!dialog.open) {
       lockScroll(dialog);
       try { dialog.showModal(); }
       catch { unlockScroll(dialog); return; }
+    }
+    if (menu) menu.open = false;
+    if (notice) {
+      clearTimeout(noticeTimer);
+      delete notice.dataset.visible;
     }
     dialog.querySelector('lv-saved-products')?.render();
   }
@@ -829,10 +767,19 @@ document.querySelectorAll('dialog.lv-commerce-dialog').forEach((dialog) => {
       const activeSearch = search.isConnected ? search : document.querySelector('[data-search-inline]');
       if (activeSearch?.restoreQuickViewFocus?.(trigger)) return;
     }
+    const active = document.activeElement;
+    // Native dialog close can already return focus before the close event is dispatched.
+    // Keep a focus target the shopper has moved to in the meantime.
+    if (active && active !== document.body && active !== trigger && !dialog.contains(active) && !active.closest('[data-lv-notice]')) return;
     const destination = trigger?.disabled && trigger.matches('.lv-compare-preview__open')
       ? trigger.closest('lv-compare-preview')?.headerControl()
       : trigger;
-    if (destination?.isConnected) destination.focus({ preventScroll: true });
+    if (trigger?.closest('[data-lv-compare-dock][hidden]') || trigger?.closest('.lv-compare-preview:not([data-has-selection]) .lv-compare-preview__shortcut')) {
+      const fallback = trigger.closest('lv-compare-preview')?.headerControl() || document.querySelector('[data-lv-compare-mode]');
+      fallback?.focus({ preventScroll: true });
+    } else if (destination?.isConnected) {
+      destination.focus({ preventScroll: true });
+    }
   });
 });
 
@@ -914,7 +861,6 @@ document.addEventListener('shopify:cart:lines-update', (event) => {
 
 if (enabled('recent') && validHandle(config.product)) saved.record(config.product);
 if (!customElements.get('lv-saved-products')) customElements.define('lv-saved-products', SavedProducts);
-if (!customElements.get('lv-compare-preview')) customElements.define('lv-compare-preview', ComparePreview);
 let bundleLoad;
 function loadBeautyBundle(scope = document) {
   if (customElements.get('lv-beauty-bundle')) return Promise.resolve();

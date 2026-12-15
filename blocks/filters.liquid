@@ -35,8 +35,10 @@
   assign remaining_filters = filters | reject: 'type', 'price_range'
   assign ordered_filters = price_filters | concat: remaining_filters
   assign show_compare = false
-  if page_type == 'collection' and products_count > 0 and settings.lv_compare
-    assign show_compare = true
+  if products_count > 0 and settings.lv_compare
+    if page_type == 'collection' or page_type == 'search'
+      assign show_compare = true
+    endif
   endif
 
   assign total_active_values = 0

@@ -63,6 +63,9 @@
 {%- capture shop_rows -%}
   {% render 'lv-more-menu-link', title: best_sellers_label, url: best_sellers.url, current: best_sellers_current, as_row: true, drawer: drawer %}
   {% render 'lv-more-menu-link', link: budget_link, as_row: true, drawer: drawer %}
+  {% if settings.lv_compare and drawer != true %}
+    <li>{% render 'lv-compare-shortcut', class: 'lv-mega-compare' %}</li>
+  {% endif %}
 {%- endcapture -%}
 {%- capture gift_rows -%}
   {% render 'lv-more-menu-link', link: gift_sets_link, as_row: true, drawer: drawer %}

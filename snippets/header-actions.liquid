@@ -73,11 +73,6 @@
       </a>
     </noscript>
   {% endif %}
-  {% if settings.lv_wishlist %}
-    <button class="lv-icon-button lv-header-extra lv-header-extra--wishlist lv-js-only" type="button" data-lv-open="wishlist" aria-label="{{ 'lavishta.navigation.saved' | t }}" aria-haspopup="dialog">
-      {% render 'lv-icon', name: 'heart' %}<span data-lv-count="wishlist" aria-hidden="true"></span>
-    </button>
-  {% endif %}
   {% if settings.lv_compare and settings.lv_header_compare %}
     <button class="lv-icon-button lv-header-extra lv-header-extra--compare lv-js-only" type="button" data-lv-open="compare" aria-label="Compare products" aria-haspopup="dialog">
       {% render 'lv-icon', name: 'compare' %}<span data-lv-count="compare" aria-hidden="true"></span>
@@ -154,6 +149,14 @@
         </script>
       {% endif %}
     </div>
+  {% endif %}
+
+  {% if settings.lv_wishlist %}
+    <button class="header-actions__action lv-header-wishlist lv-js-only" type="button" data-lv-open="wishlist" aria-controls="lv-wishlist-dialog" aria-haspopup="dialog">
+      {% render 'lv-icon', name: 'heart' %}
+      <span>{% if request.locale.iso_code == 'bn' %}পছন্দ{% else %}Wishlist{% endif %}</span>
+      <span class="lv-header-wishlist__count" data-lv-count="wishlist" hidden></span>
+    </button>
   {% endif %}
 
   {% if settings.cart_type == 'drawer' and template.name != 'cart' %}

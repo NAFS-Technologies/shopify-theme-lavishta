@@ -18,8 +18,10 @@
     render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
   endif
   assign show_compare_preview = false
-  if settings.lv_compare and request.page_type == 'collection'
-    assign show_compare_preview = true
+  if settings.lv_compare
+    if request.page_type == 'collection' or request.page_type == 'search'
+      assign show_compare_preview = true
+    endif
   endif
 -%}
 
