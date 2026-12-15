@@ -35,12 +35,20 @@
       assign delivery_url = pages.delivery.url | default: shop.shipping_policy.url
       assign support_phone = section.settings.support_phone | strip
       assign support_phone_href = support_phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-'
+      assign support_email = section.settings.support_email | strip
     -%}
     {% capture support_links %}
       {% if support_phone_href != blank %}
         <a href="tel:{{ support_phone_href | escape }}">
           {% render 'lv-icon', name: 'phone' %}
           <span class="lv-page-contact-phone">{% if request.locale.iso_code == 'bn' %}ফোন করুন{% else %}Call us{% endif %}<bdi dir="ltr">{{ support_phone | escape }}</bdi></span>
+          {% render 'lv-icon', name: 'arrow' %}
+        </a>
+      {% endif %}
+      {% if support_email != blank %}
+        <a href="mailto:{{ support_email | escape }}">
+          {% render 'lv-icon', name: 'mail' %}
+          <span><bdi dir="ltr">{{ support_email | escape }}</bdi></span>
           {% render 'lv-icon', name: 'arrow' %}
         </a>
       {% endif %}
@@ -65,7 +73,8 @@
   "enabled_on": { "templates": ["page"] },
   "settings": [
     { "type": "text", "id": "submit_label", "label": "Submit label", "default": "Send message" },
-    { "type": "text", "id": "support_phone", "label": "Public support phone", "info": "Include the country code. Leave blank to hide the call link." }
+    { "type": "text", "id": "support_phone", "label": "Public support phone", "info": "Include the country code. Leave blank to hide the call link." },
+    { "type": "text", "id": "support_email", "label": "Public support email", "info": "Enter one email address. Leave blank to hide the email link." }
   ],
   "presets": [{ "name": "Lavishta contact centre" }]
 }

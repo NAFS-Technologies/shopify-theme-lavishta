@@ -88,6 +88,17 @@
     property="og:image:height"
     content="{{ page_image.height }}"
   >
+{%- elsif request.page_type == 'index' -%}
+  {%- assign homepage_image = images['lavishta-homepage-hero.jpg'] -%}
+  {%- if homepage_image != blank -%}
+    {%- assign homepage_image_url = homepage_image | image_url: width: 1200, height: 630, crop: 'center' -%}
+    <meta property="og:image" content="https:{{ homepage_image_url | escape }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Makeup and skincare on a pink backdrop">
+    <meta name="twitter:image" content="https:{{ homepage_image_url | escape }}">
+    <meta name="twitter:image:alt" content="Makeup and skincare on a pink backdrop">
+  {%- endif -%}
 {%- endif -%}
 
 {%- if request.page_type == 'product' -%}
