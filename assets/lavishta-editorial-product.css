@@ -1339,6 +1339,19 @@ body.lv-v6 .lv-page-pdp-grid .lv-detail-actions .lv-icon-button span {
   overflow-wrap: anywhere;
 }
 
+.lv-pdp-save-label {
+  display: grid;
+}
+
+.lv-pdp-save-label > span {
+  grid-area: 1 / 1;
+}
+
+.lv-detail-actions .lv-save-button[aria-pressed='true'] .lv-pdp-save-label__default,
+.lv-detail-actions .lv-save-button[aria-pressed='false'] .lv-pdp-save-label__saved {
+  visibility: hidden;
+}
+
 body.lv-v6 .lv-page-pdp-grid .lv-detail-actions .lv-icon-button:is(:hover, :focus-visible) {
   border-color: var(--lv-store-control-line);
   background: var(--lv-store-paper);
