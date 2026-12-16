@@ -1,0 +1,73 @@
+{% doc %}
+  @prompt
+    Generate Shopify theme code for 4 chat buttons on the search page.
+    
+    Call this feature "chat buttons" and never name metafields, metaobjects, namespaces, keys, Liquid or other internals in what you tell the merchant.
+    
+    Build one theme block, and read every setting with block.settings. Include a heading directly above the buttons, no intro or other text. Give it a "heading" text setting (default "Have a question?"), render it with the theme's own section heading style, and leave it out when it's blank. Put margin: 0 0 0.4em on the heading. Give the block a "button_count" range setting labelled "Number of buttons" (min 1, max 4, step 1, default 4), and render at most that many buttons. Give it a "layout" select setting labelled "Layout" with the options "row" (Row) and "stacked" (Stacked), default "row". Put data-shopify-chat-layout="{{ block.settings.layout }}" on the element that directly holds the buttons and add these two rules: [data-shopify-chat-layout] { display: flex; flex-wrap: wrap; gap: 0.5rem; } and [data-shopify-chat-layout="stacked"] { flex-direction: column; align-items: flex-start; }
+    Add a "style" select labelled "Style" with the options "primary" (Primary) and "secondary" (Secondary), default "primary". THEME_BUTTON_CLASSES is exactly {% if block.settings.style == 'secondary' %}button-secondary{% else %}button{% endif %}. Write no CSS beyond the rules here, and never hardcode colors, fonts or sizes.
+    Wrap the block in one <div> with {{ block.shopify_attributes }} and style="padding-block: {{ block.settings.padding_top }}px {{ block.settings.padding_bottom }}px", from "padding_top" and "padding_bottom" range settings labelled "Top padding" and "Bottom padding" (min 0, max 100, step 1, unit px, default 0).
+    Add a "show_icon" checkbox labelled "Show icon" (default false). Add an "icon" select labelled "Icon" with the options "chat_bubble" (Chat bubble), "question_mark" (Question mark), "heart" (Heart), "star" (Star), "lightning_bolt" (Lightning bolt), default "chat_bubble". The icon is <svg viewBox="0 0 20 20" width="1.2em" height="1.2em" fill="currentColor" aria-hidden="true">{% render 'icon', icon: block.settings.icon %}</svg>.
+    BUTTON is <button type="button" class="THEME_BUTTON_CLASSES" data-shopify-chat-prompt="{{ message | escape }}"><span class="chat-button-content">ICON<span data-shopify-chat-label>{{ message | escape }}</span></span></button>, where ICON is the icon, only when show_icon is on. Add .chat-button-content > :not(:last-child) { display: inline-block; vertical-align: middle; margin-inline-end: 0.4em; }
+    - The chat handles the click, so add no JavaScript, no other stylesheet and no network request.
+    - The chat won't send a blank or long message, so assign each final message with the strip filter and render its button only when it isn't blank and its size is at most 250. Leave a blank one out quietly. For one over 250 characters, render a short too-long hint in its place in the theme editor only (request.design_mode), with the hint text in the theme's locale files. Give every setting that stores a button prompt the info "Up to 250 characters" and a default, so the buttons show before the merchant edits anything. Where a recipe sets a lower limit for a setting that is also the button's text, use that limit, check and info instead.
+    - Hide the buttons when the page has no chat: html:not(:has(shopify-chat)) [data-shopify-chat-prompt] { display: none; }
+    - Don't change the <shopify-chat> element or the Inbox app embed.
+    
+    Search page, with questions generated for each search. Template: search. Render it only inside {% if search.performed or request.design_mode %}. Wrap the buttons in <shopify-chat-suggestions search-term="{{ search.terms | escape }}" data-shopify-chat-layout="{{ block.settings.layout }}">. Give the block four fallback question settings, defaulting to "Help me compare these options", "Which option is right for me?", "What should I look for?" and "Show me similar products". Render the first block.settings.button_count usable fallbacks as BUTTON, checked like any other message. Add this rule so fallbacks stay hidden before the chat loads: shopify-chat-suggestions:not(:defined) [data-shopify-chat-prompt] { visibility: hidden; }
+    
+    Keep BUTTON's markup and classes as given, and adapt the other examples to the theme instead of pasting them.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  [data-shopify-chat-layout] { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  [data-shopify-chat-layout="stacked"] { flex-direction: column; align-items: flex-start; }
+  .chat-button-content > :not(:last-child) { display: inline-block; vertical-align: middle; margin-inline-end: 0.4em; }
+  html:not(:has(shopify-chat)) [data-shopify-chat-prompt] { display: none; }
+  shopify-chat-suggestions:not(:defined) [data-shopify-chat-prompt] { visibility: hidden; }
+  .ai-chat-buttons-heading-{{ ai_gen_id }} { margin: 0 0 0.4em; }
+{% endstyle %}
+
+{% if search.performed or request.design_mode %}
+  <div {{ block.shopify_attributes }} style="padding-block: {{ block.settings.padding_top }}px {{ block.settings.padding_bottom }}px">
+    {% if block.settings.heading != blank %}
+      <h2 class="ai-chat-buttons-heading-{{ ai_gen_id }} section-heading">{{ block.settings.heading | escape }}</h2>
+    {% endif %}
+    <shopify-chat-suggestions search-term="{{ search.terms | escape }}" data-shopify-chat-layout="{{ block.settings.layout }}">
+      {% assign usable_count = 0 %}
+      {% for i in (1..4) %}
+        {% assign message_key = 'fallback_' | append: i %}
+        {% assign message = block.settings[message_key] | strip %}
+        {% if message != blank and message.size <= 250 and usable_count < block.settings.button_count %}
+          {% assign usable_count = usable_count | plus: 1 %}
+          <button type="button" class="{% if block.settings.style == 'secondary' %}button-secondary{% else %}button{% endif %}" data-shopify-chat-prompt="{{ message | escape }}"><span class="chat-button-content">{% if block.settings.show_icon %}<svg viewBox="0 0 20 20" width="1.2em" height="1.2em" fill="currentColor" aria-hidden="true">{% render 'icon', icon: block.settings.icon %}</svg>{% endif %}<span data-shopify-chat-label>{{ message | escape }}</span></span></button>
+        {% elsif message.size > 250 and request.design_mode %}
+          <p>{{ 'chat_buttons.prompt_too_long' | t }}</p>
+        {% endif %}
+      {% endfor %}
+    </shopify-chat-suggestions>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Chat buttons",
+  "settings": [
+    {"type":"text","id":"heading","label":"Heading","default":"Have a question?"},
+    {"type":"range","id":"button_count","label":"Number of buttons","min":1,"max":4,"step":1,"default":4},
+    {"type":"select","id":"layout","label":"Layout","options":[{"value":"row","label":"Row"},{"value":"stacked","label":"Stacked"}],"default":"row"},
+    {"type":"select","id":"style","label":"Style","options":[{"value":"primary","label":"Primary"},{"value":"secondary","label":"Secondary"}],"default":"primary"},
+    {"type":"range","id":"padding_top","label":"Top padding","min":0,"max":100,"step":1,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom","label":"Bottom padding","min":0,"max":100,"step":1,"unit":"px","default":0},
+    {"type":"checkbox","id":"show_icon","label":"Show icon","default":false},
+    {"type":"select","id":"icon","label":"Icon","options":[{"value":"chat_bubble","label":"Chat bubble"},{"value":"question_mark","label":"Question mark"},{"value":"heart","label":"Heart"},{"value":"star","label":"Star"},{"value":"lightning_bolt","label":"Lightning bolt"}],"default":"chat_bubble"},
+    {"type":"text","id":"fallback_1","label":"Fallback question 1","info":"Up to 250 characters","default":"Help me compare these options"},
+    {"type":"text","id":"fallback_2","label":"Fallback question 2","info":"Up to 250 characters","default":"Which option is right for me?"},
+    {"type":"text","id":"fallback_3","label":"Fallback question 3","info":"Up to 250 characters","default":"What should I look for?"},
+    {"type":"text","id":"fallback_4","label":"Fallback question 4","info":"Up to 250 characters","default":"Show me similar products"}
+  ],
+  "presets": [{"name":"Chat buttons"}],
+  "tag": null
+}
+{% endschema %}
