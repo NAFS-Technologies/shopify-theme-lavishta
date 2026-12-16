@@ -187,7 +187,7 @@
         "type": "shopify://apps/inbox/blocks/chat/841fc607-4181-4ad1-842d-e24d7f8bad6b",
         "disabled": false,
         "settings": {
-          "greeting_message": "Hi! I’m Lavishta’s beauty advisor. Ask about shades, skincare, or orders. বাংলায় বা Banglish-এও লিখতে পারেন।\n\nPrefer a person? Ask me for the Messenger link.",
+          "greeting_message": "Hi! I’m Lavishta’s beauty advisor. Ask about shades, skincare, or orders. বাংলায় বা Banglish-এও লিখতে পারেন।\n\nPrefer a person? Ask me for the Messenger link.\n\nChat unavailable? Open chat history, then choose New chat.",
           "show_featured_products": true,
           "featured_products": [],
           "background_color": "#ffffff",
