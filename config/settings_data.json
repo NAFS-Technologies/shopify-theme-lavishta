@@ -194,7 +194,7 @@
           "font_color": "#000000",
           "agent_invert_activator_colors": true,
           "button_color": "#000000",
-          "launcher_style": "open_input",
+          "launcher_style": "button",
           "button_icon": "chat_bubble",
           "button_text": "chat_with_us",
           "button_horizontal_position": "bottom_right",
