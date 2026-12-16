@@ -331,7 +331,9 @@
       "@media (hover: hover) {button:has(cart-icon):hover {--cart-bubble-background: #c5004f; }}",
       "button:has(cart-icon):is(:active, [aria-expanded=\"true\"]),body:has(.cart-page) .action__cart {--cart-bubble-background: #a60042;}",
       ":is(button:has(cart-icon), .action__cart):focus-visible {outline: 2px solid #a60042 !important; outline-offset: 3px !important;}",
-      ".cart-bubble__text-count::selection {background: #fff; color: #a60042;}"
+      ".cart-bubble__text-count::selection {background: #fff; color: #a60042;}",
+      ".lv-purevea button.lv-scroll-top {left: 14px; right: auto;}",
+      "@media (min-width: 750px) {.lv-purevea button.lv-scroll-top {left: 38px; }}"
     ]
   }
 }
