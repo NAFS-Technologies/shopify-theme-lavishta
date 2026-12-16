@@ -9,6 +9,13 @@
  */
 {
   "sections": {
+    "lv_contact": {
+      "type": "lv-contact",
+      "settings": {
+        "submit_label": "Send message",
+        "support_phone": "+880 1601 212-340"
+      }
+    },
     "main": {
       "type": "main-page",
       "blocks": {
@@ -27,6 +34,7 @@
             "letter_spacing": "normal",
             "case": "none",
             "wrap": "pretty",
+            "text_color": "",
             "background": false,
             "background_color": "#00000026",
             "corner_radius": 0,
@@ -52,6 +60,7 @@
             "letter_spacing": "normal",
             "case": "none",
             "wrap": "pretty",
+            "text_color": "",
             "background": false,
             "background_color": "#00000026",
             "corner_radius": 0,
@@ -67,13 +76,14 @@
         "title",
         "content"
       ],
+      "disabled": true,
       "settings": {
         "content_direction": "column",
         "gap": 16,
+        "background_color": "",
         "padding-block-start": 24,
         "padding-block-end": 0
-      },
-      "disabled": true
+      }
     },
     "form": {
       "type": "section",
@@ -85,6 +95,13 @@
             "custom_width": 50,
             "width_mobile": "custom",
             "custom_width_mobile": 100,
+            "background_color": "",
+            "input_style": "default",
+            "input_background_color": "{{ settings.color_palette.background }}",
+            "input_text_color": "{{ settings.color_palette.foreground }}",
+            "input_border_color": "{{ settings.color_palette.foreground }}",
+            "border_width": 1,
+            "border_radius": 0,
             "padding-block-start": 0,
             "padding-block-end": 0,
             "padding-inline-start": 0,
@@ -97,6 +114,9 @@
               "settings": {
                 "label": "Submit",
                 "style_class": "button",
+                "custom_button_background": "{{ settings.color_palette.foreground }}",
+                "custom_button_text": "{{ settings.color_palette.background }}",
+                "custom_button_border": "{{ settings.color_palette.background }}",
                 "width": "fit-content",
                 "custom_width": 100,
                 "width_mobile": "fit-content",
@@ -111,6 +131,7 @@
       "block_order": [
         "contact_form_UwiCkQ"
       ],
+      "disabled": true,
       "name": "t:names.contact_form",
       "settings": {
         "content_direction": "column",
@@ -125,6 +146,7 @@
         "section_height": "",
         "section_height_custom": 50,
         "background_media": "none",
+        "background_color": "",
         "video_position": "cover",
         "background_image_position": "cover",
         "toggle_overlay": false,
@@ -134,28 +156,131 @@
         "border": "none",
         "border_width": 1,
         "border_opacity": 100,
+        "border_color": "",
         "border_radius": 0,
         "padding-block-start": 20,
         "padding-block-end": 40
-      },
-      "disabled": true
+      }
     },
     "lv_contact_links": {
       "type": "lv-support-links",
+      "disabled": true,
       "settings": {
         "heading": "Find help quickly",
-        "faq_page": "faq",
         "show_account": true,
         "show_policies": true,
-        "show_store": true
-      },
-      "disabled": true
+        "show_store": true,
+        "faq_page": "faq"
+      }
     },
-    "lv_contact": {
-      "type": "lv-contact",
+    "section_DtkLXY": {
+      "type": "section",
+      "blocks": {
+        "text_BBj7Jw": {
+          "type": "text",
+          "name": "t:names.heading",
+          "settings": {
+            "text": "<p>Prefer to talk to our team?</p>",
+            "width": "fit-content",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "rte",
+            "font": "var(--font-body--family)",
+            "font_size": "",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "text_KxtYxk": {
+          "type": "text",
+          "name": "t:names.text",
+          "settings": {
+            "text": "<p>Our team can help with product questions and orders.</p>",
+            "width": "fit-content",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "rte",
+            "font": "var(--font-body--family)",
+            "font_size": "",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "button_qBGaGT": {
+          "type": "button",
+          "name": "t:names.button",
+          "settings": {
+            "label": "Message us on Messenger",
+            "link": "https://m.me/160743568111742",
+            "open_in_new_tab": true,
+            "style_class": "button",
+            "custom_button_background": "{{ settings.color_palette.foreground }}",
+            "custom_button_text": "{{ settings.color_palette.background }}",
+            "custom_button_border": "{{ settings.color_palette.background }}",
+            "link_text_color": "",
+            "width": "fit-content",
+            "custom_width": 100,
+            "width_mobile": "fit-content",
+            "custom_width_mobile": 100
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "text_BBj7Jw",
+        "text_KxtYxk",
+        "button_qBGaGT"
+      ],
+      "name": "t:names.rich_text_section",
       "settings": {
-        "submit_label": "Send message",
-        "support_phone": "+880 1601 212-340"
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "center",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 25,
+        "section_width": "page-width",
+        "section_height": "small",
+        "section_height_custom": 50,
+        "background_media": "none",
+        "background_color": "",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "padding-block-start": 48,
+        "padding-block-end": 48
       }
     }
   },
@@ -163,6 +288,7 @@
     "lv_contact",
     "main",
     "form",
-    "lv_contact_links"
+    "lv_contact_links",
+    "section_DtkLXY"
   ]
 }
