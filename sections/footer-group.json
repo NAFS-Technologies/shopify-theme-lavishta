@@ -97,6 +97,7 @@
         "featured_cleanser",
         "offer_collection"
       ],
+      "disabled": true,
       "settings": {
         "heading": "Offers",
         "trigger": "Offers",
