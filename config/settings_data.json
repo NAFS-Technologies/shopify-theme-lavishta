@@ -205,6 +205,15 @@
           "agent_activator_font_size": 16,
           "agent_border_radius": 16
         }
+      },
+      "16053653756511055521": {
+        "type": "shopify://apps/casa-loyalty/blocks/casa_app_embed/da24958b-9ea9-44ae-b810-fe9dddbf4430",
+        "disabled": false,
+        "settings": {
+          "defer_loading": false,
+          "language_override": "",
+          "in_cart_theme_preview": false
+        }
       }
     },
     "color_palette": {
