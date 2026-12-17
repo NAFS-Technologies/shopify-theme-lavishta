@@ -11,7 +11,7 @@
       <h1 id="LvRewardsTitle-{{ section.id }}">{{ page.title | escape }}</h1>
       <p>{{ 'lavishta.rewards.intro' | t }}</p>
       <div class="lv-rewards__actions">
-        <a class="lv-merch-pill" href="{{ account_url | escape }}">
+        <a class="lv-merch-pill" href="{% if customer %}#lv-rewards-member{% else %}{{ routes.storefront_login_url | escape }}{% endif %}">
           {% if customer %}
             {{ 'lavishta.rewards.open_account' | t }}
           {% else %}
@@ -42,6 +42,11 @@
       </dl>
     </div>
   </header>
+
+  {% if customer %}
+    {% render 'lv-rewards-member', account_url: account_url %}
+    <script src="{{ 'lavishta-rewards.js' | asset_url }}" type="module"></script>
+  {% endif %}
 
   <section class="lv-rewards__steps" id="lv-rewards-how" aria-labelledby="LvRewardsHow-{{ section.id }}">
     <h2 id="LvRewardsHow-{{ section.id }}">{{ 'lavishta.rewards.how_it_works' | t }}</h2>
@@ -91,7 +96,7 @@
         </div>
       </dl>
       <p>{{ 'lavishta.rewards.referral_detail' | t: minimum: program.friend_minimum, days: program.referral_hold }}</p>
-      <a class="lv-text-link" href="{{ account_url | escape }}">
+      <a class="lv-text-link" href="{% if customer %}#lv-rewards-referral-link{% else %}{{ routes.storefront_login_url | escape }}{% endif %}">
         {{ 'lavishta.rewards.referral_account' | t }}{% render 'lv-icon', name: 'arrow' %}
       </a>
     </section>

@@ -9,6 +9,7 @@
 }
 
 .lv-rewards__hero,
+.lv-rewards__member,
 .lv-rewards__steps,
 .lv-rewards__benefits,
 .lv-rewards__faq {
@@ -58,7 +59,7 @@
   min-block-size: 44px;
 }
 
-.lv-rewards :is(a, summary):focus-visible {
+.lv-rewards :is(a, button, input, summary):focus-visible {
   outline: 2px solid var(--lv-store-accent, #d90063);
   outline-offset: 4px;
 }
@@ -134,6 +135,153 @@
   margin: 0;
   font: 620 clamp(1.35rem, 2.5vw, 2.1rem) / 1.18 var(--lv-rewards-display);
   letter-spacing: -.04em;
+}
+
+.lv-rewards__member {
+  margin-block-start: clamp(24px, 4vw, 46px);
+  scroll-margin-block-start: calc(var(--header-height, 72px) + 20px);
+}
+
+.lv-rewards__member-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1.15fr) minmax(0, 1fr);
+  margin-block-start: 16px;
+  border: 1px solid var(--lv-rewards-line);
+  border-radius: var(--lv-rewards-radius);
+}
+
+.lv-rewards__member-cell {
+  min-inline-size: 0;
+  padding: clamp(16px, 2.5vw, 32px);
+  scroll-margin-block-start: calc(var(--header-height, 72px) + 20px);
+}
+
+.lv-rewards__member-cell + .lv-rewards__member-cell {
+  border-inline-start: 1px solid var(--lv-rewards-line);
+}
+
+.lv-rewards__member h3 {
+  margin: 0;
+  font: 620 1.05rem / 1.3 var(--lv-rewards-display);
+}
+
+.lv-rewards__member p:not(.lv-rewards__balance),
+.lv-rewards__member [role="status"] {
+  margin: 6px 0 0;
+  color: var(--lv-rewards-muted);
+  font-size: .9rem;
+  line-height: 1.45;
+}
+
+.lv-rewards__member p:empty,
+.lv-rewards__member span:empty {
+  display: none;
+}
+
+.lv-rewards__balance {
+  margin: 8px 0 4px;
+  color: var(--lv-rewards-ink);
+  font: 650 clamp(2rem, 4vw, 3.25rem) / 1.04 var(--lv-rewards-display);
+  letter-spacing: -.045em;
+}
+
+.lv-rewards__member-list:not(:empty) {
+  display: grid;
+  gap: 14px;
+  margin-block-start: 12px;
+}
+
+.lv-rewards__member-item label,
+.lv-rewards__member-item strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.lv-rewards__member-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.lv-rewards__member-offer + .lv-rewards__member-offer {
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--lv-rewards-line);
+}
+
+[data-referral] .lv-rewards__member-item strong {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.lv-rewards__member-item input {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 44px;
+  margin-block: 6px 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--lv-rewards-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--lv-rewards-ink);
+  font: inherit;
+}
+
+.lv-rewards__member .lv-text-link:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+.lv-rewards__member .lv-rewards__member-button {
+  min-block-size: 44px;
+  margin-block-start: 8px;
+  border: 1px solid var(--lv-rewards-line);
+  background: #fff;
+  color: var(--lv-rewards-ink);
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 620;
+}
+
+.lv-rewards__member-button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.lv-rewards__member-offer .lv-rewards__member-button {
+  margin-block-start: 0;
+}
+
+.lv-rewards__member .lv-rewards__member-button--primary {
+  border-color: #301d28;
+  background: #301d28;
+  color: #fff9fc;
+}
+
+.lv-rewards__confirm {
+  inline-size: min(calc(100% - 32px), 420px);
+  max-block-size: calc(100% - 32px);
+  padding: 24px;
+  border: 1px solid var(--lv-rewards-line);
+  border-radius: var(--lv-rewards-radius);
+  background: #fff;
+  color: var(--lv-rewards-ink);
+}
+
+.lv-rewards__confirm::backdrop {
+  background: rgb(32 27 30 / 47%);
+}
+
+.lv-rewards__member-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 10px;
 }
 
 .lv-rewards__steps {
@@ -286,6 +434,7 @@
 
 @media (max-width: 749px) {
   .lv-rewards__hero,
+  .lv-rewards__member-grid,
   .lv-rewards__steps,
   .lv-rewards__faq {
     grid-template-columns: 1fr;
@@ -298,6 +447,11 @@
 
   .lv-rewards__intro h1 {
     max-inline-size: none;
+  }
+
+  .lv-rewards__member-cell + .lv-rewards__member-cell {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--lv-rewards-line);
   }
 
   .lv-rewards__steps ol {

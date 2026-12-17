@@ -1,0 +1,85 @@
+{%- liquid
+  assign proxy_path = routes.root_url | append: '/apps/casa-loyalty/' | replace: '//', '/'
+  assign prefix = 'lavishta.rewards.member.'
+  assign messages = 'loading,load_error,unavailable,earned_codes,points_cost,more_points,confirm_cost,redeem_error,offer_changed,redeemed,copied,copy_selected,referral_unavailable' | split: ','
+-%}
+
+<section
+  class="lv-rewards__member"
+  id="lv-rewards-member"
+  tabindex="-1"
+  aria-labelledby="LvRewardsMemberTitle"
+  data-rewards-member
+  data-customer="{{ customer.id }}"
+  data-proxy="{{ proxy_path | escape }}"
+  data-locale="{{ request.locale.iso_code | escape }}"
+  data-country="{{ localization.country.iso_code | escape }}"
+  data-currency="{{ localization.country.currency.iso_code | escape }}"
+  hidden
+>
+  <h2 id="LvRewardsMemberTitle">{{ 'lavishta.rewards.member.title' | t }}</h2>
+  <div class="lv-rewards__member-grid">
+    <div class="lv-rewards__member-cell">
+      <h3>{{ 'lavishta.rewards.member.balance' | t }}</h3>
+      <p class="lv-rewards__balance" data-balance aria-live="polite">—</p>
+      <a class="lv-text-link" href="{{ account_url | escape }}">{{ 'lavishta.rewards.member.activity' | t }}</a>
+    </div>
+    <div class="lv-rewards__member-cell">
+      <h3>{{ 'lavishta.rewards.member.rewards' | t }}</h3>
+      <p data-reward-status role="status">{{ 'lavishta.rewards.member.loading' | t }}</p>
+      <div class="lv-rewards__member-list" data-codes></div>
+      <div class="lv-rewards__member-list" data-offers></div>
+      <a class="lv-text-link" data-panel-link href="#casa-home" hidden>{{ 'lavishta.rewards.open_panel' | t }}</a>
+    </div>
+    <div class="lv-rewards__member-cell" id="lv-rewards-referral-link" tabindex="-1">
+      <h3>{{ 'lavishta.rewards.member.referral' | t }}</h3>
+      <p data-referral-status data-label="{{ 'lavishta.rewards.member.referral' | t | escape }}">{{ 'lavishta.rewards.member.loading' | t }}</p>
+      <div class="lv-rewards__member-list" data-referral></div>
+    </div>
+  </div>
+
+  <dialog class="lv-rewards__confirm" aria-labelledby="LvRewardsConfirmTitle" aria-describedby="LvRewardsConfirmCost">
+    <form method="dialog">
+      <h3 id="LvRewardsConfirmTitle">{{ 'lavishta.rewards.member.confirm_title' | t }}</h3>
+      <p id="LvRewardsConfirmCost" data-confirm-cost></p>
+      <div class="lv-rewards__member-actions">
+        <button class="lv-merch-pill lv-rewards__member-button" value="cancel" autofocus>{{ 'lavishta.rewards.member.cancel' | t }}</button>
+        <button class="lv-merch-pill lv-rewards__member-button lv-rewards__member-button--primary" value="redeem">{{ 'lavishta.rewards.member.confirm' | t }}</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template data-offer-template>
+    <div class="lv-rewards__member-item lv-rewards__member-offer">
+      <div>
+        <strong></strong>
+        <p data-offer-cost></p>
+      </div>
+      <button type="button" class="lv-merch-pill lv-rewards__member-button">{{ 'lavishta.rewards.member.redeem' | t }}</button>
+    </div>
+  </template>
+
+  <template data-copy-template>
+    <div class="lv-rewards__member-item">
+      <label>
+        <strong></strong>
+        <input type="text" readonly spellcheck="false" autocapitalize="off" dir="ltr">
+      </label>
+      <button type="button" class="lv-merch-pill lv-rewards__member-button"></button>
+      <span role="status"></span>
+    </div>
+  </template>
+
+  <script type="application/json" data-rewards-messages>
+    {
+      {%- for name in messages -%}
+        {{ name | json }}: {{ prefix | append: name | t: points: '[points]', reward: '[reward]' | json }},
+      {%- endfor -%}
+      "copy_link": {{ 'lavishta.rewards.member.copy_link' | t | json }},
+      "copy_code": {{ 'lavishta.rewards.member.copy_code' | t | json }}
+    }
+  </script>
+</section>
+<noscript>
+  <a class="lv-text-link" href="{{ account_url | escape }}">{{ 'lavishta.rewards.open_account' | t }}</a>
+</noscript>
