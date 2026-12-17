@@ -1,0 +1,176 @@
+<section class="lv-container lv-rewards" aria-labelledby="LvRewardsTitle-{{ section.id }}">
+  <div class="lv-rewards__hero">
+    <div class="lv-rewards__intro">
+      <h1 id="LvRewardsTitle-{{ section.id }}">{{ page.title | escape }}</h1>
+      <p>{{ section.settings.intro | escape }}</p>
+      <div class="lv-rewards__actions">
+        <a class="lv-merch-pill" href="#casa-landing-page">
+          {{ section.settings.rewards_label | escape }}
+          {% render 'lv-icon', name: 'arrow' %}
+        </a>
+        <a class="lv-merch-pill lv-merch-pill--secondary" href="{{ routes.all_products_collection_url }}">
+          {{ section.settings.shop_label | escape }}
+        </a>
+      </div>
+    </div>
+    <div class="lv-rewards__art">
+      {% if section.settings.image != blank %}
+        {{ section.settings.image | image_url: width: 1200 | image_tag: widths: '480, 720, 960, 1200', sizes: '(min-width: 1440px) 695px, (min-width: 750px) 52vw, calc(100vw - 32px)', loading: 'eager', fetchpriority: 'high', alt: '' }}
+      {% else %}
+        <img
+          src="{{ 'lv-rewards-hero.webp' | asset_url }}"
+          width="1200"
+          height="800"
+          alt=""
+          loading="eager"
+          fetchpriority="high"
+        >
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<div id="casa-landing-page" class="lv-rewards__program" tabindex="-1" data-lv-rewards-styles="{{ 'lavishta-rewards-casa.css' | asset_url }}">
+  {% if page.content != blank %}
+    <div class="lv-container lv-rewards__fallback rte">{{ page.content }}</div>
+  {% endif %}
+</div>
+
+{% javascript %}
+  const rewardsMount = document.querySelector('[data-lv-rewards-styles]');
+
+  if (rewardsMount) {
+    const styleCasa = () => {
+      const host = rewardsMount.querySelector('#shadow-host');
+      if (!host?.shadowRoot || host.shadowRoot.querySelector('[data-lv-casa-styles]')) return;
+
+      const styles = document.createElement('link');
+      styles.rel = 'stylesheet';
+      styles.href = rewardsMount.dataset.lvRewardsStyles;
+      styles.setAttribute('data-lv-casa-styles', '');
+      host.shadowRoot.append(styles);
+    };
+
+    new MutationObserver(styleCasa).observe(rewardsMount, { childList: true });
+    styleCasa();
+  }
+{% endjavascript %}
+
+{% stylesheet %}
+  .lv-rewards {
+    margin-block: clamp(18px, 3vw, 42px) clamp(26px, 4vw, 54px);
+  }
+
+  .lv-rewards__hero {
+    display: grid;
+    grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+    align-items: stretch;
+    min-block-size: clamp(310px, 30vw, 446px);
+    overflow: clip;
+    border-radius: var(--lv-purevea-radius, 12px);
+    background: var(--lv-purevea-wash, #fff3f7);
+  }
+
+  .lv-rewards__intro {
+    align-self: center;
+    padding: clamp(28px, 4vw, 64px);
+  }
+
+  .lv-rewards__intro h1 {
+    margin: 0;
+    color: var(--lv-store-ink, #201b1e);
+    font: 650 clamp(2.1rem, 4.4vw, 4.75rem) / 1.04 var(--font-heading--family, sans-serif);
+    letter-spacing: -.06em;
+    text-wrap: balance;
+  }
+
+  .lv-rewards__intro p {
+    max-inline-size: 35ch;
+    margin: clamp(12px, 2vw, 22px) 0 0;
+    color: var(--lv-store-muted, #5e565b);
+    font-size: clamp(.98rem, 1.3vw, 1.125rem);
+    line-height: 1.55;
+  }
+
+  .lv-rewards__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-start: clamp(18px, 2.3vw, 28px);
+  }
+
+  .lv-rewards__actions a {
+    min-block-size: 44px;
+  }
+
+  .lv-rewards__art {
+    position: relative;
+    min-inline-size: 0;
+    margin: 12px 12px 12px 0;
+    overflow: clip;
+    border-radius: calc(var(--lv-purevea-radius, 12px) - 2px);
+    background: var(--lv-purevea-blush, #f7d4d4);
+  }
+
+  .lv-rewards__art img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .lv-rewards__program {
+    scroll-margin-block-start: calc(var(--header-height, 72px) + 20px);
+  }
+
+  .lv-rewards__fallback {
+    padding-block: 16px 48px;
+  }
+
+  @media (max-width: 749px) {
+    .lv-rewards__hero {
+      grid-template-columns: 1fr;
+    }
+
+    .lv-rewards__intro {
+      padding: 28px 24px 20px;
+    }
+
+    .lv-rewards__art {
+      aspect-ratio: 16 / 9;
+      margin: 0 8px 8px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Lavishta rewards",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Introduction",
+      "default": "Earn points on the beauty you buy, redeem them for savings, and unlock VIP benefits."
+    },
+    {
+      "type": "text",
+      "id": "rewards_label",
+      "label": "Rewards button label",
+      "default": "Explore rewards"
+    },
+    {
+      "type": "text",
+      "id": "shop_label",
+      "label": "Shop button label",
+      "default": "Shop beauty"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Hero image"
+    }
+  ]
+}
+{% endschema %}
