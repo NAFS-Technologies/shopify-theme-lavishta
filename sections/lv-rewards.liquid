@@ -1,72 +1,150 @@
 {{ 'lavishta-rewards.css' | asset_url | stylesheet_tag }}
 
+{%- liquid
+  assign program = section.settings
+  assign account_url = program.account_page_url | default: routes.account_url
+-%}
+
 <section class="lv-container lv-rewards" aria-labelledby="LvRewardsTitle-{{ section.id }}">
-  <div class="lv-rewards__inner">
-    <header class="lv-rewards__header">
-      <div>
-        <h1 id="LvRewardsTitle-{{ section.id }}">{{ page.title | escape }}</h1>
-        <p>{{ section.settings.intro | escape }}</p>
+  <header class="lv-rewards__hero">
+    <div class="lv-rewards__intro">
+      <h1 id="LvRewardsTitle-{{ section.id }}">{{ page.title | escape }}</h1>
+      <p>{{ 'lavishta.rewards.intro' | t }}</p>
+      <div class="lv-rewards__actions">
+        <a class="lv-merch-pill" href="{{ account_url | escape }}">
+          {% if customer %}
+            {{ 'lavishta.rewards.open_account' | t }}
+          {% else %}
+            {{ 'lavishta.rewards.join' | t }}
+          {% endif %}
+          {% render 'lv-icon', name: 'arrow' %}
+        </a>
+        <a class="lv-text-link" href="#lv-rewards-how">
+          {{ 'lavishta.rewards.how_it_works' | t }}
+        </a>
       </div>
-      <a class="lv-text-link lv-rewards__shop" href="{{ routes.all_products_collection_url }}">
-        {{ section.settings.shop_label | escape }}{% render 'lv-icon', name: 'arrow' %}
+    </div>
+    <div class="lv-rewards__offer">
+      <p class="lv-rewards__offer-label">{{ 'lavishta.rewards.online_reward' | t }}</p>
+      <p class="lv-rewards__offer-value">
+        <strong>{{ program.reward_value | escape }}</strong>
+        <span>{{ 'lavishta.rewards.off' | t }}</span>
+      </p>
+      <dl class="lv-rewards__offer-terms">
+        <div>
+          <dt>{{ 'lavishta.rewards.points_needed' | t }}</dt>
+          <dd>{{ program.reward_points | escape }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'lavishta.rewards.minimum_order' | t }}</dt>
+          <dd>{{ program.minimum_order | escape }}</dd>
+        </div>
+      </dl>
+    </div>
+  </header>
+
+  <section class="lv-rewards__steps" id="lv-rewards-how" aria-labelledby="LvRewardsHow-{{ section.id }}">
+    <h2 id="LvRewardsHow-{{ section.id }}">{{ 'lavishta.rewards.how_it_works' | t }}</h2>
+    <ol role="list">
+      <li>
+        <h3>{{ 'lavishta.rewards.join_title' | t }}</h3>
+        <p>{{ 'lavishta.rewards.join_detail' | t: points: program.signup_points }}</p>
+      </li>
+      <li>
+        <h3>{{ 'lavishta.rewards.earn_title' | t }}</h3>
+        <p>{{ 'lavishta.rewards.earn_detail' | t: count: program.earn_points, spend: program.earn_spend }}</p>
+      </li>
+      <li>
+        <h3>{{ 'lavishta.rewards.redeem_title' | t }}</h3>
+        <p>{{ 'lavishta.rewards.redeem_detail' | t }}</p>
+      </li>
+    </ol>
+  </section>
+
+  <div class="lv-rewards__benefits">
+    {% if section.blocks.size > 0 %}
+      <section class="lv-rewards__tiers" aria-labelledby="LvRewardsTiers-{{ section.id }}">
+        <h2 id="LvRewardsTiers-{{ section.id }}">{{ 'lavishta.rewards.vip_title' | t }}</h2>
+        <p>{{ 'lavishta.rewards.vip_detail' | t }}</p>
+        <dl class="lv-rewards__tier-list">
+          {% for block in section.blocks %}
+            <div {{ block.shopify_attributes }}>
+              <dt>{{ block.settings.name | escape }}</dt>
+              <dd>{{ 'lavishta.rewards.tier_threshold' | t: points: block.settings.threshold }}</dd>
+              <dd class="lv-rewards__rate">{{ 'lavishta.rewards.tier_rate' | t: rate: block.settings.rate }}</dd>
+            </div>
+          {% endfor %}
+        </dl>
+      </section>
+    {% endif %}
+
+    <section class="lv-rewards__referral" aria-labelledby="LvRewardsReferral-{{ section.id }}">
+      <h2 id="LvRewardsReferral-{{ section.id }}">{{ 'lavishta.rewards.referral_title' | t }}</h2>
+      <dl class="lv-rewards__referral-values">
+        <div>
+          <dt>{{ 'lavishta.rewards.for_you' | t }}</dt>
+          <dd>{{ 'lavishta.rewards.points_value' | t: points: program.referrer_points }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'lavishta.rewards.for_friend' | t }}</dt>
+          <dd>{{ 'lavishta.rewards.discount_value' | t: amount: program.friend_reward }}</dd>
+        </div>
+      </dl>
+      <p>{{ 'lavishta.rewards.referral_detail' | t: minimum: program.friend_minimum, days: program.referral_hold }}</p>
+      <a class="lv-text-link" href="{{ account_url | escape }}">
+        {{ 'lavishta.rewards.referral_account' | t }}{% render 'lv-icon', name: 'arrow' %}
       </a>
-    </header>
-    <nav class="lv-rewards__nav" aria-label="{{ page.title | escape }}" data-lv-rewards-nav>
-      <a href="#casa-landing-page" data-rewards-section="earn">{{ section.settings.earn_label | escape }}</a>
-      <a href="#casa-landing-page" data-rewards-section="redeem">{{ section.settings.redeem_label | escape }}</a>
-      <a href="#casa-landing-page" data-rewards-section="referrals">{{ section.settings.referral_label | escape }}</a>
-      <a href="#casa-landing-page" data-rewards-section="vip">{{ section.settings.vip_label | escape }}</a>
-    </nav>
+    </section>
   </div>
+
+  <section class="lv-rewards__faq" aria-labelledby="LvRewardsFaq-{{ section.id }}">
+    <div>
+      <h2 id="LvRewardsFaq-{{ section.id }}">{{ 'lavishta.rewards.faq_title' | t }}</h2>
+      <a class="lv-text-link" href="#casa-home">{{ 'lavishta.rewards.open_panel' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
+    </div>
+    <div class="lv-rewards__answers">
+      <details>
+        <summary>{{ 'lavishta.rewards.balance_question' | t }}{% render 'lv-icon', name: 'chevron' %}</summary>
+        <p>{{ 'lavishta.rewards.balance_answer' | t }}</p>
+      </details>
+      <details>
+        <summary>{{ 'lavishta.rewards.discount_question' | t }}{% render 'lv-icon', name: 'chevron' %}</summary>
+        <p>{{ 'lavishta.rewards.discount_answer' | t: points: program.reward_points, amount: program.reward_value, minimum: program.minimum_order }}</p>
+      </details>
+      <details>
+        <summary>{{ 'lavishta.rewards.expiration_question' | t }}{% render 'lv-icon', name: 'chevron' %}</summary>
+        <p>{{ 'lavishta.rewards.expiration_answer' | t }}</p>
+      </details>
+    </div>
+  </section>
 </section>
-
-<div id="casa-landing-page" class="lv-rewards__program" tabindex="-1" data-lv-rewards-styles="{{ 'lavishta-rewards-casa.css' | asset_url }}">
-  {% if page.content != blank %}
-    <div class="lv-container lv-rewards__fallback rte">{{ page.content }}</div>
-  {% endif %}
-</div>
-
-<script src="{{ 'lavishta-rewards.js' | asset_url }}" defer="defer"></script>
 
 {% schema %}
 {
   "name": "Lavishta rewards",
   "settings": [
+    { "type": "url", "id": "account_page_url", "label": "Rewards account page link", "info": "Copy the published Shopify customer account rewards page URL without its query parameters." },
+    { "type": "paragraph", "content": "Match these displayed values to the active loyalty program. The app manages account balances, referrals, and redemption." },
+    { "type": "text", "id": "signup_points", "label": "Signup points", "default": "100" },
+    { "type": "number", "id": "earn_points", "label": "Points earned per spend amount", "default": 1 },
+    { "type": "text", "id": "earn_spend", "label": "Spend amount", "default": "৳1" },
+    { "type": "text", "id": "reward_value", "label": "Online reward amount", "default": "৳50" },
+    { "type": "text", "id": "reward_points", "label": "Points needed for the online reward", "default": "1,500" },
+    { "type": "text", "id": "minimum_order", "label": "Minimum online order", "default": "৳1,000" },
+    { "type": "text", "id": "referrer_points", "label": "Referrer points", "default": "500" },
+    { "type": "text", "id": "friend_reward", "label": "Referred friend discount", "default": "৳50" },
+    { "type": "text", "id": "friend_minimum", "label": "Minimum referred order", "default": "৳1,000" },
+    { "type": "number", "id": "referral_hold", "label": "Referral hold (days)", "default": 14 }
+  ],
+  "blocks": [
     {
-      "type": "textarea",
-      "id": "intro",
-      "label": "Introduction",
-      "default": "Earn points on orders and use them for savings on future purchases."
-    },
-    {
-      "type": "text",
-      "id": "earn_label",
-      "label": "Earn link",
-      "default": "Earn points"
-    },
-    {
-      "type": "text",
-      "id": "redeem_label",
-      "label": "Redeem link",
-      "default": "Redeem points"
-    },
-    {
-      "type": "text",
-      "id": "referral_label",
-      "label": "Referrals link",
-      "default": "Refer a friend"
-    },
-    {
-      "type": "text",
-      "id": "vip_label",
-      "label": "VIP link",
-      "default": "VIP tiers"
-    },
-    {
-      "type": "text",
-      "id": "shop_label",
-      "label": "Shop button label",
-      "default": "Shop beauty"
+      "type": "tier",
+      "name": "VIP tier",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Name" },
+        { "type": "text", "id": "threshold", "label": "Earned points threshold" },
+        { "type": "text", "id": "rate", "label": "Earn rate", "info": "For example, 1.25×." }
+      ]
     }
   ]
 }

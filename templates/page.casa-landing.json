@@ -1,7 +1,29 @@
 {
   "sections": {
     "rewards": {
-      "type": "lv-rewards"
+      "type": "lv-rewards",
+      "settings": {
+        "account_page_url": "https://shopify.com/85337505965/account/pages/019d8703-291f-7f2b-a234-b50a798c5a53"
+      },
+      "blocks": {
+        "silver": {
+          "type": "tier",
+          "settings": {
+            "name": "Silver",
+            "threshold": "5,000",
+            "rate": "1.25×"
+          }
+        },
+        "gold": {
+          "type": "tier",
+          "settings": {
+            "name": "Gold",
+            "threshold": "12,000",
+            "rate": "1.5×"
+          }
+        }
+      },
+      "block_order": ["silver", "gold"]
     }
   },
   "order": ["rewards"]

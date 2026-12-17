@@ -1,96 +1,327 @@
-.lv-rewards,
-.lv-rewards__program {
-  --lv-rewards-width: 1120px;
-}
-
 .lv-rewards {
-  margin-block: clamp(16px, 3.5vw, 52px) 22px;
+  --lv-rewards-ink: var(--lv-store-ink, #201b1e);
+  --lv-rewards-muted: var(--lv-store-muted, #5e565b);
+  --lv-rewards-line: var(--lv-store-line, #e9e3e6);
+  --lv-rewards-display: var(--lv-store-display, sans-serif);
+  --lv-rewards-radius: var(--lv-purevea-radius, 12px);
+  margin-block: clamp(16px, 2.8vw, 40px) clamp(42px, 6vw, 82px);
+  color: var(--lv-rewards-ink);
 }
 
-.lv-rewards__inner {
-  max-inline-size: var(--lv-rewards-width);
+.lv-rewards__hero,
+.lv-rewards__steps,
+.lv-rewards__benefits,
+.lv-rewards__faq {
+  max-inline-size: 1220px;
   margin-inline: auto;
 }
 
-.lv-rewards__header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px 32px;
-  padding-block-end: 20px;
+.lv-rewards__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  align-items: center;
+  gap: clamp(30px, 5.2vw, 74px);
+  padding: clamp(28px, 4.4vw, 62px);
+  border-radius: var(--lv-rewards-radius);
+  background: #faf2f5;
 }
 
-.lv-rewards__header h1 {
+.lv-rewards__intro h1 {
+  max-inline-size: 10ch;
   margin: 0;
-  color: var(--lv-store-ink, #201b1e);
-  font: 650 clamp(2rem, 3.8vw, 3.5rem) / 1.08 var(--font-heading--family, sans-serif);
-  letter-spacing: -.055em;
+  font: 650 clamp(2.6rem, 5.75vw, 5.25rem) / 1.02 var(--lv-rewards-display);
+  letter-spacing: -.065em;
 }
 
-.lv-rewards__header p {
-  margin: 9px 0 0;
-  color: var(--lv-store-muted, #5e565b);
-  line-height: 1.5;
+.lv-rewards__intro > p {
+  max-inline-size: 34ch;
+  margin: 18px 0 0;
+  color: var(--lv-rewards-muted);
+  font-size: clamp(1rem, 1.35vw, 1.18rem);
+  line-height: 1.55;
 }
 
-.lv-rewards__shop {
-  flex: none;
-  min-block-size: 44px;
-  align-content: center;
-}
-
-.lv-rewards__nav {
+.lv-rewards__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding-block: 12px;
-  border-block: 1px solid var(--lv-store-line, #e9e3e6);
+  align-items: center;
+  gap: 8px 20px;
+  margin-block-start: 22px;
 }
 
-.lv-rewards__nav a {
+.lv-rewards__actions a,
+.lv-rewards__referral a,
+.lv-rewards__faq a {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 7px;
   min-block-size: 44px;
-  padding-inline: 16px;
-  border: 1px solid var(--lv-store-line, #e9e3e6);
-  border-radius: 999px;
-  color: var(--lv-store-ink, #201b1e);
+}
+
+.lv-rewards :is(a, summary):focus-visible {
+  outline: 2px solid var(--lv-store-accent, #d90063);
+  outline-offset: 4px;
+}
+
+.lv-rewards__offer {
+  min-inline-size: 0;
+  padding: clamp(24px, 3.2vw, 44px);
+  border: 1px solid #543542;
+  border-radius: var(--lv-rewards-radius);
+  background: #301d28;
+  color: #fff9fc;
+}
+
+.lv-rewards__offer-label,
+.lv-rewards__offer-terms dt {
+  color: #f2c7d9;
   font-size: .875rem;
-  font-weight: 600;
-  text-decoration: none;
+  font-weight: 620;
+  letter-spacing: 0;
 }
 
-.lv-rewards__nav a:is(:hover, :focus-visible) {
-  border-color: var(--lv-store-accent, #d90063);
-  background: var(--lv-store-tint, #fff3f7);
+.lv-rewards__offer-label {
+  margin: 0;
 }
 
-.lv-rewards__program {
-  scroll-margin-block-start: calc(var(--header-height, 72px) + 20px);
+.lv-rewards__offer-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin: 18px 0 26px;
+  color: inherit;
+  font-family: var(--lv-rewards-display);
+  line-height: 1;
 }
 
-.lv-rewards__fallback {
-  max-inline-size: var(--lv-rewards-width);
-  padding-block: 12px 40px;
+.lv-rewards__offer-value strong {
+  font-size: clamp(3.7rem, 6.4vw, 6.35rem);
+  font-weight: 620;
+  letter-spacing: -.06em;
 }
 
-@media (max-width: 599px) {
-  .lv-rewards {
-    margin-block: 12px 16px;
+.lv-rewards__offer-value span {
+  font-size: clamp(1.35rem, 2.5vw, 2.15rem);
+  font-weight: 550;
+}
+
+.lv-rewards__offer-terms,
+.lv-rewards__referral-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.lv-rewards__offer-terms {
+  padding-block-start: 17px;
+  border-block-start: 1px solid #71515f;
+}
+
+.lv-rewards dl dd {
+  margin-inline-start: 0;
+}
+
+.lv-rewards__offer-terms dd {
+  margin-block-start: 5px;
+  font-size: 1.32rem;
+  font-weight: 620;
+  line-height: 1.2;
+}
+
+.lv-rewards h2 {
+  margin: 0;
+  font: 620 clamp(1.35rem, 2.5vw, 2.1rem) / 1.18 var(--lv-rewards-display);
+  letter-spacing: -.04em;
+}
+
+.lv-rewards__steps {
+  display: grid;
+  grid-template-columns: minmax(155px, .83fr) minmax(0, 3fr);
+  gap: 20px clamp(18px, 3.8vw, 48px);
+  align-items: start;
+  margin-block: clamp(32px, 4.5vw, 58px);
+  padding-block: 25px;
+  border-block: 1px solid var(--lv-rewards-line);
+  scroll-margin-block-start: calc(var(--header-height, 72px) + 24px);
+}
+
+.lv-rewards__steps ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lv-rewards__steps h3 {
+  margin: 0;
+  font: 620 1.05rem / 1.2 var(--lv-rewards-display);
+  letter-spacing: -.025em;
+}
+
+.lv-rewards__steps li p,
+.lv-rewards__tiers > p,
+.lv-rewards__referral > p,
+.lv-rewards__answers p {
+  margin: 7px 0 0;
+  color: var(--lv-rewards-muted);
+  line-height: 1.55;
+}
+
+.lv-rewards__benefits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 415px), 1fr));
+  align-items: start;
+  gap: 26px clamp(25px, 5vw, 70px);
+  margin-block-end: clamp(33px, 5.5vw, 68px);
+}
+
+.lv-rewards__tiers {
+  padding-block: clamp(8px, 2vw, 23px);
+}
+
+.lv-rewards__tier-list {
+  margin: 18px 0 0;
+}
+
+.lv-rewards__tier-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  min-block-size: 58px;
+  padding-block: 14px;
+  border-block-start: 1px solid var(--lv-rewards-line);
+}
+
+.lv-rewards__tier-list dt {
+  font-size: 1.03rem;
+  font-weight: 650;
+}
+
+.lv-rewards__tier-list dd {
+  color: var(--lv-rewards-muted);
+  font-size: .9rem;
+}
+
+.lv-rewards__tier-list .lv-rewards__rate {
+  color: var(--lv-rewards-ink);
+  font-weight: 650;
+  text-align: end;
+}
+
+.lv-rewards__referral {
+  padding: clamp(20px, 3vw, 34px);
+  border: 1px solid #f0dbe4;
+  border-radius: var(--lv-rewards-radius);
+  background: #fff7fa;
+}
+
+.lv-rewards__referral-values {
+  margin-block: 18px 12px;
+}
+
+.lv-rewards__referral-values dt {
+  color: var(--lv-rewards-muted);
+  font-size: .875rem;
+}
+
+.lv-rewards__referral-values dd {
+  margin-block-start: 4px;
+  font-size: clamp(1.14rem, 2.1vw, 1.48rem);
+  font-weight: 650;
+}
+
+.lv-rewards__referral a {
+  margin-block-start: 7px;
+}
+
+.lv-rewards__faq {
+  display: grid;
+  grid-template-columns: minmax(150px, .95fr) minmax(0, 2fr);
+  gap: 12px 35px;
+  align-items: start;
+  padding-block-start: 22px;
+  border-block-start: 1px solid var(--lv-rewards-line);
+}
+
+.lv-rewards__answers details {
+  border-block-end: 1px solid var(--lv-rewards-line);
+}
+
+.lv-rewards__answers summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 52px;
+  padding-block: 8px;
+  font-weight: 630;
+  list-style: none;
+  cursor: pointer;
+}
+
+.lv-rewards__answers summary::-webkit-details-marker {
+  display: none;
+}
+
+.lv-rewards__answers details[open] summary .lv-icon {
+  transform: rotate(180deg);
+}
+
+.lv-rewards__answers p {
+  max-inline-size: 65ch;
+  margin-block: 0 16px;
+}
+
+.lv-rewards__faq .lv-icon,
+.lv-rewards__referral .lv-icon {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+@media (max-width: 749px) {
+  .lv-rewards__hero,
+  .lv-rewards__steps,
+  .lv-rewards__faq {
+    grid-template-columns: 1fr;
   }
 
-  .lv-rewards__header {
-    display: block;
-    padding-block-end: 4px;
+  .lv-rewards__hero {
+    gap: 24px;
+    padding: 22px 16px 16px;
   }
 
-  .lv-rewards__shop {
-    margin-block-start: 4px;
+  .lv-rewards__intro h1 {
+    max-inline-size: none;
   }
 
-  .lv-rewards__nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .lv-rewards__steps ol {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .lv-rewards__steps {
+    gap: 14px;
+    padding-block: 19px;
+  }
+
+  .lv-rewards__steps li {
+    padding-block-end: 12px;
+    border-block-end: 1px solid var(--lv-rewards-line);
+  }
+
+  .lv-rewards__steps li:last-child {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+
+  .lv-rewards__tier-list > div {
+    grid-template-columns: minmax(0, .65fr) minmax(0, 1fr) auto;
+    gap: 6px;
   }
 }
