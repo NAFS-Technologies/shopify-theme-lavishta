@@ -25,7 +25,7 @@ class CartDrawerComponent extends Component {
       this.#updateStickyState();
     });
   });
-  #contentObserver = new MutationObserver(() => this.#observeSummary());
+  #contentObserver = new MutationObserver(() => this.#updateSummary());
 
   /** @type {import('@theme/theme-drawer').ThemeDrawer | null} */
   get #themeDrawer() {
@@ -47,7 +47,7 @@ class CartDrawerComponent extends Component {
     if (dialog) {
       this.#resizeObserver.observe(dialog);
       this.#contentObserver.observe(this, { childList: true, subtree: true });
-      this.#observeSummary();
+      this.#updateSummary();
     }
   }
 
@@ -61,6 +61,14 @@ class CartDrawerComponent extends Component {
     cancelAnimationFrame(this.#resizeFrame);
     this.#resizeFrame = 0;
     this.#summary = null;
+  }
+
+  #updateSummary() {
+    const mount = this.querySelector('[data-lv-cart-drawer-rewards]');
+    const redemption = this.querySelector('.cart__ctas > .casa-in-cart-redemption');
+    // Move the app's live element so its existing controls and listeners stay attached.
+    if (mount && redemption) mount.replaceChildren(redemption);
+    this.#observeSummary();
   }
 
   #observeSummary() {

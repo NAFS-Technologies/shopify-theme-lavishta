@@ -13,6 +13,12 @@
   assign options_group = 'lv-page-cart-options'
   if is_drawer
     assign options_group = 'lv-drawer-cart-options'
+    assign discounts_and_rewards = 'Discounts & rewards'
+    assign use_points = 'Use points'
+    if request.locale.iso_code == 'bn'
+      assign discounts_and_rewards = 'ছাড় ও রিওয়ার্ড'
+      assign use_points = 'পয়েন্ট ব্যবহার করুন'
+    endif
   endif
   assign merchandise_count = cart.item_count
   for item in cart.items
@@ -231,7 +237,11 @@
           >
             <summary class="cart-discount__summary">
               <span class="cart-discount__label cart-primary-typography">
-                {{ 'content.discount_code' | t }}
+                {% if is_drawer %}
+                  {{ discounts_and_rewards }}
+                {% else %}
+                  {{ 'content.discount_code' | t }}
+                {% endif %}
               </span>
 
               <span class="cart-totals__icon">
@@ -241,6 +251,12 @@
 
             <div class="details-content">
               {{ cart_discount_control }}
+              {% if is_drawer %}
+                <div class="lv-cart-drawer-rewards">
+                  <p class="lv-cart-drawer-rewards__label">{{ use_points }}</p>
+                  <div data-lv-cart-drawer-rewards data-skip-subtree-update></div>
+                </div>
+              {% endif %}
             </div>
           </details>
         {% endcapture %}

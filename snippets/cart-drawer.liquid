@@ -317,12 +317,55 @@
     align-items: center;
   }
 
+  #cart-drawer .cart__ctas > .lv-cart-drawer__view-cart {
+    grid-area: 1 / 1;
+  }
+
   #cart-drawer .cart__ctas .cart__checkout-button {
+    grid-area: 1 / 2;
     padding-inline: 12px;
   }
 
-  #cart-drawer .cart__ctas .additional-checkout-buttons {
+  #cart-drawer .cart__checkout-button .button-text {
+    white-space: nowrap;
+  }
+
+  #cart-drawer .cart__ctas > :is(.casa-in-cart-redemption, .additional-checkout-buttons) {
     grid-column: 1 / -1;
+  }
+
+  #cart-drawer .lv-cart-drawer-rewards:has([data-lv-cart-drawer-rewards]:empty) {
+    display: none;
+  }
+
+  #cart-drawer .lv-cart-drawer-rewards {
+    margin-block-start: 10px;
+    padding-block-start: 10px;
+    border-block-start: 1px solid var(--lv-store-line);
+  }
+
+  #cart-drawer .lv-cart-drawer-rewards__label {
+    margin: 0 0 2px;
+    color: var(--lv-store-ink);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  #cart-drawer [data-lv-cart-drawer-rewards] .casa-in-cart-redemption {
+    --casa-in-cart-text: var(--lv-store-ink) !important;
+    --casa-in-cart-link: var(--lv-store-ink) !important;
+    margin: 0;
+  }
+
+  #cart-drawer [data-lv-cart-drawer-rewards] .casa-in-cart-redemption__head {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  #cart-drawer [data-lv-cart-drawer-rewards] .casa-in-cart-redemption__icon {
+    display: none;
   }
 
   #cart-drawer .lv-cart-drawer__view-cart {
