@@ -214,6 +214,11 @@
           "language_override": "",
           "in_cart_theme_preview": false
         }
+      },
+      "5515788360651110344": {
+        "type": "shopify://apps/casa-loyalty/blocks/casa_landing_page/da24958b-9ea9-44ae-b810-fe9dddbf4430",
+        "disabled": false,
+        "settings": {}
       }
     },
     "color_palette": {
