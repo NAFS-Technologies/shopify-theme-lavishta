@@ -1,34 +1,22 @@
 {{ 'lavishta-rewards.css' | asset_url | stylesheet_tag }}
 
 <section class="lv-container lv-rewards" aria-labelledby="LvRewardsTitle-{{ section.id }}">
-  <div class="lv-rewards__hero">
-    <div class="lv-rewards__intro">
-      <h1 id="LvRewardsTitle-{{ section.id }}">{{ page.title | escape }}</h1>
-      <p>{{ section.settings.intro | escape }}</p>
-      <div class="lv-rewards__actions">
-        <a class="lv-merch-pill" href="#casa-landing-page">
-          {{ section.settings.rewards_label | escape }}
-          {% render 'lv-icon', name: 'arrow' %}
-        </a>
-        <a class="lv-merch-pill lv-merch-pill--secondary" href="{{ routes.all_products_collection_url }}">
-          {{ section.settings.shop_label | escape }}
-        </a>
+  <div class="lv-rewards__inner">
+    <header class="lv-rewards__header">
+      <div>
+        <h1 id="LvRewardsTitle-{{ section.id }}">{{ page.title | escape }}</h1>
+        <p>{{ section.settings.intro | escape }}</p>
       </div>
-    </div>
-    <div class="lv-rewards__art">
-      {% if section.settings.image != blank %}
-        {{ section.settings.image | image_url: width: 1200 | image_tag: widths: '480, 720, 960, 1200', sizes: '(min-width: 1440px) 695px, (min-width: 750px) 52vw, calc(100vw - 32px)', loading: 'eager', fetchpriority: 'high', alt: '' }}
-      {% else %}
-        <img
-          src="{{ 'lv-rewards-hero.webp' | asset_url }}"
-          width="1200"
-          height="800"
-          alt=""
-          loading="eager"
-          fetchpriority="high"
-        >
-      {% endif %}
-    </div>
+      <a class="lv-text-link lv-rewards__shop" href="{{ routes.all_products_collection_url }}">
+        {{ section.settings.shop_label | escape }}{% render 'lv-icon', name: 'arrow' %}
+      </a>
+    </header>
+    <nav class="lv-rewards__nav" aria-label="{{ page.title | escape }}" data-lv-rewards-nav>
+      <a href="#casa-landing-page" data-rewards-section="earn">{{ section.settings.earn_label | escape }}</a>
+      <a href="#casa-landing-page" data-rewards-section="redeem">{{ section.settings.redeem_label | escape }}</a>
+      <a href="#casa-landing-page" data-rewards-section="referrals">{{ section.settings.referral_label | escape }}</a>
+      <a href="#casa-landing-page" data-rewards-section="vip">{{ section.settings.vip_label | escape }}</a>
+    </nav>
   </div>
 </section>
 
@@ -48,24 +36,37 @@
       "type": "textarea",
       "id": "intro",
       "label": "Introduction",
-      "default": "Earn points on the beauty you buy, redeem them for savings, and unlock VIP benefits."
+      "default": "Earn points on orders and use them for savings on future purchases."
     },
     {
       "type": "text",
-      "id": "rewards_label",
-      "label": "Rewards button label",
-      "default": "Explore rewards"
+      "id": "earn_label",
+      "label": "Earn link",
+      "default": "Earn points"
+    },
+    {
+      "type": "text",
+      "id": "redeem_label",
+      "label": "Redeem link",
+      "default": "Redeem points"
+    },
+    {
+      "type": "text",
+      "id": "referral_label",
+      "label": "Referrals link",
+      "default": "Refer a friend"
+    },
+    {
+      "type": "text",
+      "id": "vip_label",
+      "label": "VIP link",
+      "default": "VIP tiers"
     },
     {
       "type": "text",
       "id": "shop_label",
       "label": "Shop button label",
       "default": "Shop beauty"
-    },
-    {
-      "type": "image_picker",
-      "id": "image",
-      "label": "Hero image"
     }
   ]
 }
