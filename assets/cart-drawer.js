@@ -68,33 +68,42 @@ class CartDrawerComponent extends Component {
     const redemption = this.querySelector('.cart__ctas > .casa-in-cart-redemption');
     // Move the app's live element so its existing controls and listeners stay attached.
     if (mount && redemption) mount.replaceChildren(redemption);
-    if (mount) this.#compactRewardsCopy(mount);
+    if (mount instanceof HTMLElement) this.#compactRewardsCopy(mount);
     this.#observeSummary();
   }
 
-  /** @param {Element} mount */
+  /** @param {HTMLElement} mount */
   #compactRewardsCopy(mount) {
     const head = mount.querySelector('.casa-in-cart-redemption__head');
-    if (!head) return;
+    const primary = head?.querySelector('.casa-in-cart-redemption__text')?.textContent.trim() ?? '';
+    const secondary = head?.querySelector('.casa-in-cart-redemption__subtext')?.textContent.trim() ?? '';
+    const action = head?.querySelector('[data-casa-open-redeem-popup], a.casa-in-cart-redemption__link');
+    const label = action?.textContent.trim() ?? '';
+    let shortLabel = label;
+    if (label === 'Rewards') shortLabel = mount.dataset.usePointsLabel ?? label;
+    if (label === 'Login') shortLabel = mount.dataset.signInLabel ?? label;
 
-    const lines = head.querySelectorAll('p.casa-in-cart-redemption__text, p.casa-in-cart-redemption__subtext');
-    for (const line of lines) {
-      const original = line.textContent.trim();
-      const compact = original
-        .replace(/^You have (.+ points?)$/, '$1')
-        .replace(/^This order earns (.+ points?)$/, 'Earn $1');
-      line.hidden = original === 'Have rewards?';
-      if (compact !== original) line.textContent = compact;
-    }
+    // Keep Casa's DOM intact. It can rebuild the widget when its own text is edited.
+    this.#setRewardsCopy(mount, 'primary', primary, primary
+      .replace(/^You have (.+ points?)$/, '$1')
+      .replace(/^This order earns (.+ points?)$/, 'Earn $1'));
+    this.#setRewardsCopy(mount, 'secondary', secondary, secondary.replace(/^This order earns (.+ points?)$/, 'Earn $1'));
+    this.#setRewardsCopy(mount, 'action', label, shortLabel);
+    mount.toggleAttribute('data-lv-hide-rewards-hint', secondary === 'Have rewards?');
+  }
 
-    // Relabel the original controls while keeping Casa's handlers and login URL.
-    const action = head.querySelector('[data-casa-open-redeem-popup], a.casa-in-cart-redemption__link');
-    if (!action || action.children.length) return;
-    const label = action.textContent.trim();
-    let replacement;
-    if (label === 'Rewards') replacement = mount.getAttribute('data-use-points-label');
-    if (label === 'Login') replacement = mount.getAttribute('data-sign-in-label');
-    if (replacement && replacement !== label) action.textContent = replacement;
+  /**
+   * @param {HTMLElement} mount
+   * @param {string} part
+   * @param {string} original
+   * @param {string} compact
+   */
+  #setRewardsCopy(mount, part, original, compact) {
+    const property = `--lv-rewards-${part}`;
+    const value = compact === original ? '' : JSON.stringify(compact);
+    if (mount.style.getPropertyValue(property) === value) return;
+    mount.style.setProperty(property, value);
+    mount.toggleAttribute(`data-lv-compact-${part}`, Boolean(value));
   }
 
   #observeSummary() {

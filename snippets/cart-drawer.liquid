@@ -359,7 +359,8 @@
     background: transparent;
   }
 
-  #cart-drawer [data-lv-cart-drawer-rewards] :is(.casa-in-cart-redemption__icon, p[hidden]) {
+  #cart-drawer [data-lv-cart-drawer-rewards] .casa-in-cart-redemption__icon,
+  #cart-drawer [data-lv-hide-rewards-hint] .casa-in-cart-redemption__subtext {
     display: none;
   }
 
@@ -403,6 +404,33 @@
     text-decoration: underline;
     text-underline-offset: 3px;
     white-space: nowrap;
+  }
+
+  #cart-drawer [data-lv-compact-primary] .casa-in-cart-redemption__text,
+  #cart-drawer [data-lv-compact-secondary] .casa-in-cart-redemption__subtext,
+  #cart-drawer [data-lv-compact-action] .casa-in-cart-redemption__head :is(
+    [data-casa-open-redeem-popup],
+    .casa-in-cart-redemption__link
+  ) {
+    font-size: 0;
+  }
+
+  #cart-drawer [data-lv-compact-primary] .casa-in-cart-redemption__text::before {
+    content: var(--lv-rewards-primary) / "";
+    font-size: 14px;
+  }
+
+  #cart-drawer [data-lv-compact-secondary] .casa-in-cart-redemption__subtext::before {
+    content: var(--lv-rewards-secondary) / "";
+    font-size: 12px;
+  }
+
+  #cart-drawer [data-lv-compact-action] .casa-in-cart-redemption__head :is(
+    [data-casa-open-redeem-popup],
+    .casa-in-cart-redemption__link
+  )::before {
+    content: var(--lv-rewards-action);
+    font-size: 13px;
   }
 
   #cart-drawer .lv-cart-drawer__view-cart {
