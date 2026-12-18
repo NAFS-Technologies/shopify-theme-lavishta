@@ -500,7 +500,10 @@ body.lv-purevea #header-component[data-lv-navigation] .header__row--top > .heade
 body.lv-purevea #header-component[data-lv-navigation] .header-logo{color:var(--lv-nav-ink);}
 body.lv-purevea .header-actions__action[aria-busy='true']{cursor:progress;}
 body.lv-purevea #header-component[data-lv-navigation] .header-logo .lv-wordmark{color:var(--lv-nav-ink);font:650 29px / 1 var(--lv-store-display, sans-serif);letter-spacing:-.055em;}
-body.lv-purevea #header-component[data-lv-navigation] .header-logo__image{width:132px;height:auto;max-height:64px;object-fit:contain;mix-blend-mode:multiply;}
+body.lv-purevea #header-component[data-lv-navigation] .header-logo__image{width:116px;height:auto;max-height:64px;object-fit:contain;mix-blend-mode:multiply;}
+@media (max-width: 989px){
+body.lv-purevea #header-component[data-lv-navigation] .header-logo__image{width:clamp(96px, 28vw, 108px);}
+}
 body.lv-purevea #header-component[data-lv-navigation] :is(.header-actions__action, .lv-mobile-menu-trigger .lv-icon-button){width:44px;min-width:44px;height:44px;min-height:44px;color:var(--lv-nav-ink);padding:0;border:0;background:transparent;box-shadow:none;}
 #header-component[data-lv-navigation] :is(.header-actions__action, .lv-mobile-menu-trigger .lv-icon-button, .search-action button){ border-radius: 50%; transition: background-color 140ms ease; &:is(:hover, :active) { background-color: color-mix(in srgb, currentColor 9%, transparent); } }
 body.lv-purevea #header-component[data-lv-navigation] :is(.header-actions__action, .lv-mobile-menu-trigger) :is(.lv-icon, .svg-wrapper){width:24px;height:24px;color:inherit;}

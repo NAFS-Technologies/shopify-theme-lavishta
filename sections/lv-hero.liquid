@@ -1,3 +1,6 @@
+{% if request.page_type == 'index' or request.design_mode %}
+  {{ 'lv-home-hero.css' | asset_url | stylesheet_tag }}
+{% endif %}
 <script src="{{ 'lavishta-home.js' | asset_url }}" type="module"></script>
 {% liquid
   assign visible_slides = section.settings.visible_slides | default: 3 | at_most: section.blocks.size

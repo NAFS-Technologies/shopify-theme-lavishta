@@ -49,6 +49,10 @@
 </script>
 
 <script>
+  {% if request.page_type == 'index' %}
+    // Use the final header grid on the first paint, including the wishlist slot.
+    document.documentElement.classList.add('lv-js');
+  {% endif %}
   {{- 'lv-panel-first-action.js' | inline_asset_content -}}
 </script>
 

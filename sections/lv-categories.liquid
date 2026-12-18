@@ -1,6 +1,10 @@
 {% liquid
   assign columns = section.blocks.size | at_least: 1 | at_most: 8
   assign mobile_columns = 4
+  assign image_loading = 'lazy'
+  if request.page_type == 'index' and section.index != nil and section.index <= 2
+    assign image_loading = 'eager'
+  endif
   assign image_sizes = '(min-width: 1440px) 162px, (min-width: 1024px) 12vw, 24vw'
   if columns == 6 or section.settings.use_collection_artwork
     assign mobile_columns = 3
@@ -30,9 +34,9 @@
           {% unless section.settings.use_collection_artwork and section.settings.image_style != 'icons' and category_image == blank %}
             <span class="lv-category__image lv-category__image--{{ block.settings.tone }}">
               {% if section.settings.image_style != 'icons' and category_image != blank %}
-                {{ category_image | image_url: width: 640 | image_tag: widths: '120, 180, 240, 360, 480, 640', sizes: image_sizes, loading: 'lazy', alt: '' }}
+                {{ category_image | image_url: width: 640 | image_tag: widths: '120, 180, 240, 360, 480, 640', sizes: image_sizes, loading: image_loading, alt: '' }}
               {% elsif section.settings.image_style != 'icons' %}
-                <img src="{{ category_art | asset_url }}" srcset="{{ category_art | replace: '.webp', '-w240.webp' | asset_url }} 240w, {{ category_art | asset_url }} 384w" sizes="auto, {{ image_sizes }}" width="384" height="384" loading="lazy" decoding="async" alt="">
+                <img src="{{ category_art | asset_url }}" srcset="{{ category_art | replace: '.webp', '-w240.webp' | asset_url }} 240w, {{ category_art | asset_url }} 384w" sizes="{% if image_loading == 'lazy' %}auto, {% endif %}{{ image_sizes }}" width="384" height="384" loading="{{ image_loading }}" decoding="async" alt="">
               {% else %}
                 <svg viewBox="0 0 80 80" fill="none" aria-hidden="true">
                   {% case block.settings.icon %}

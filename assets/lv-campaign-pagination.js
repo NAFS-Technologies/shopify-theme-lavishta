@@ -15,6 +15,8 @@ class CampaignPagination extends HTMLElement {
     const buttons = [...this.querySelectorAll('[data-lv-campaign-dot]')];
     const slides = [...track.children];
     let stops = [];
+    let previousWidth;
+    let previousMax;
     let active = 0;
     let playing = !motion.matches && !designMode;
     let hovering = false;
@@ -96,21 +98,28 @@ class CampaignPagination extends HTMLElement {
     }
 
     updatePause();
-    this.release = subscribeRail(track, ({ max, scrollLeft }) => {
-      const origin = slides[0].offsetLeft;
-      stops = slides.map(slide => Math.min(max, Math.abs(slide.offsetLeft - origin)))
-        .filter((stop, index, positions) => index === 0 || stop - positions[index - 1] > 2);
+    this.release = subscribeRail(track, ({ clientWidth, max, scrollLeft }) => {
+      if (!slides.length) return;
+      // Only the active dot changes during a swipe. Measure the cards on resize.
+      const resized = clientWidth !== previousWidth || max !== previousMax;
+      if (resized) {
+        previousWidth = clientWidth;
+        previousMax = max;
+        const origin = slides[0].offsetLeft;
+        stops = slides.map(slide => Math.min(max, Math.abs(slide.offsetLeft - origin)))
+          .filter((stop, index, positions) => index === 0 || stop - positions[index - 1] > 2);
+        this.hidden = stops.length < 2;
+        buttons.forEach((button, index) => { button.hidden = index >= stops.length; });
+      }
 
       const position = Math.abs(scrollLeft);
-      active = stops.reduce((nearest, stop, index) => (
+      const next = stops.reduce((nearest, stop, index) => (
         Math.abs(stop - position) < Math.abs(stops[nearest] - position) ? index : nearest
       ), 0);
-
-      this.hidden = stops.length < 2;
-      buttons.forEach((button, index) => {
-        button.hidden = index >= stops.length;
-        button.setAttribute('aria-current', String(index === active));
-      });
+      if (!resized && next === active) return;
+      buttons[active]?.removeAttribute('aria-current');
+      active = next;
+      buttons[active]?.setAttribute('aria-current', 'true');
       schedule();
     }, { children: true });
   }

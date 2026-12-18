@@ -1,43 +1,5 @@
 {% if section.blocks.size > 0 or request.design_mode %}
-  <section class="lv-container lv-vizup-reels{% if request.page_type == 'product' and request.design_mode == false %} lv-vizup-reels--product{% endif %}"{% if section.settings.heading != blank %} aria-labelledby="lv-reels-{{ section.id }}"{% endif %}>
-    {% if section.settings.heading != blank or section.settings.show_lookbook %}
-      <header class="lv-section-heading">
-        {% if section.settings.heading != blank %}
-          <h2 class="lv-heading" id="lv-reels-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
-        {% endif %}
-        {% if section.settings.show_lookbook %}{% render 'lv-lookbook-link', class: 'lv-text-link' %}{% endif %}
-      </header>
-    {% endif %}
-    {% content_for 'blocks' %}
-  </section>
-{% endif %}
-
-{% stylesheet %}
-  .lv-vizup-reels {
-    padding-block: clamp(32px, 4vw, 64px);
-  }
-
-  .lv-vizup-reels .lv-section-heading {
-    align-items: baseline;
-    margin-block-end: 20px;
-  }
-
-  /* Keep the app mounted while removing spacing for an empty product feed. */
-  .lv-vizup-reels--product:not(:has(.viz-video-thumbnail, .rt-card)) {
-    padding-block: 0;
-  }
-
-  .lv-vizup-reels--product:not(:has(.viz-video-thumbnail, .rt-card)) .lv-section-heading {
-    display: none;
-  }
-
-  .lv-vizup-reels--product:not(:has(.viz-video-thumbnail, .rt-card)) .vizup-app {
-    min-height: 0 !important;
-  }
-
-{% endstylesheet %}
-
-{% style %}
+  {% style %}
   {% if request.page_type == 'index' %}
     #shopify-section-{{ section.id }} .lv-vizup-reels {
       container-type: inline-size;
@@ -128,7 +90,44 @@
       font-size: 1.375rem;
     }
   }
-{% endstyle %}
+  {% endstyle %}
+  <section class="lv-container lv-vizup-reels{% if request.page_type == 'product' and request.design_mode == false %} lv-vizup-reels--product{% endif %}"{% if section.settings.heading != blank %} aria-labelledby="lv-reels-{{ section.id }}"{% endif %}>
+    {% if section.settings.heading != blank or section.settings.show_lookbook %}
+      <header class="lv-section-heading">
+        {% if section.settings.heading != blank %}
+          <h2 class="lv-heading" id="lv-reels-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+        {% endif %}
+        {% if section.settings.show_lookbook %}{% render 'lv-lookbook-link', class: 'lv-text-link' %}{% endif %}
+      </header>
+    {% endif %}
+    {% content_for 'blocks' %}
+  </section>
+{% endif %}
+
+{% stylesheet %}
+  .lv-vizup-reels {
+    padding-block: clamp(32px, 4vw, 64px);
+  }
+
+  .lv-vizup-reels .lv-section-heading {
+    align-items: baseline;
+    margin-block-end: 20px;
+  }
+
+  /* Keep the app mounted while removing spacing for an empty product feed. */
+  .lv-vizup-reels--product:not(:has(.viz-video-thumbnail, .rt-card)) {
+    padding-block: 0;
+  }
+
+  .lv-vizup-reels--product:not(:has(.viz-video-thumbnail, .rt-card)) .lv-section-heading {
+    display: none;
+  }
+
+  .lv-vizup-reels--product:not(:has(.viz-video-thumbnail, .rt-card)) .vizup-app {
+    min-height: 0 !important;
+  }
+
+{% endstylesheet %}
 
 {% schema %}
 {
