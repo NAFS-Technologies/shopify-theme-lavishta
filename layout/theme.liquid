@@ -25,6 +25,9 @@
     {%- endif -%}
 
     {%- render 'meta-tags' -%}
+    {%- if request.page_type == 'product' and request.design_mode == false -%}
+      {%- render 'lavishta-legacy-variant-link', product: product -%}
+    {%- endif -%}
     {%- render 'lv-critical-product-image' -%}
     {%- render 'view-transition-opt-in' -%}
     {%- if request.page_type == 'product' and product.gift_card? == false -%}

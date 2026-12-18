@@ -31,6 +31,9 @@
     render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
   endif
 %}
+{% unless request.design_mode %}
+  <script type="module" src="{{ 'lavishta-legacy-category.js' | asset_url }}"></script>
+{% endunless %}
 {% if settings.lv_breadcrumbs %}
   <nav class="lv-container lv-breadcrumbs" aria-label="{% if request.locale.iso_code == 'bn' %}অবস্থান{% else %}Breadcrumb{% endif %}">
     <ol role="list">
