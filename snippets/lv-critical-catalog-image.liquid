@@ -20,7 +20,10 @@
         assign lv_cart_handles = 'skincare,makeup,hair-and-body' | split: ','
         for lv_handle in lv_cart_handles
           assign lv_collection = collections[lv_handle]
-          assign lv_lcp_image = lv_collection.featured_image | default: lv_collection.products.first.featured_image
+          assign lv_lcp_image = lv_collection.featured_image
+          if lv_lcp_image == blank
+            assign lv_lcp_image = lv_collection.products.first.featured_image
+          endif
           if lv_collection != blank and lv_lcp_image != blank
             break
           endif

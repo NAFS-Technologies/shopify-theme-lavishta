@@ -16,7 +16,11 @@ class ProductRecommendations extends Component {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       observer.disconnect();
       this.#loadRecommendations();
-    }, { root: getIntersectionRoot(), rootMargin: '700px 0px' });
+    }, {
+      root: getIntersectionRoot(),
+      // An empty complementary shelf can briefly move related cards toward the viewport.
+      rootMargin: !scrollContainerMediaQuery.matches && this.dataset.intent === 'related' ? '440px 0px' : '700px 0px',
+    });
     this.#intersectionObserver.observe(this);
   };
 

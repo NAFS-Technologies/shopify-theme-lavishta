@@ -958,13 +958,13 @@ export class Slideshow extends Component {
    */
   #setSlideAccessible(slide, visible) {
     const hidden = !visible && !slide.contains(document.activeElement);
-    slide.setAttribute('aria-hidden', String(hidden));
+    if (slide.getAttribute('aria-hidden') !== String(hidden)) slide.setAttribute('aria-hidden', String(hidden));
 
     if (slide.getAttribute('on:click')?.startsWith('/select/')) {
       // Keep the slide surface clickable when a partial slide is visible at the edge.
       for (const child of slide.children) child.toggleAttribute('inert', hidden);
     } else {
-      slide.inert = hidden;
+      if (slide.inert !== hidden) slide.inert = hidden;
     }
   }
 

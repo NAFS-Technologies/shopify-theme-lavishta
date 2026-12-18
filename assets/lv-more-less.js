@@ -25,14 +25,11 @@ class MoreLess extends HTMLElement {
     this.#button.addEventListener('click', this.#toggle);
     this.#text.addEventListener('focusin', this.#revealFocusedLink);
     this.#observer = new ResizeObserver(() => {
-      const width = this.getBoundingClientRect().width;
-      if (this.#preview && width === this.#width) return;
-      this.#width = width;
+      if (this.#preview && this.getBoundingClientRect().width === this.#width) return;
       this.#measure();
     });
     this.#observer.observe(this.#preview ? this : this.#text);
     document.fonts?.addEventListener('loadingdone', this.#measure);
-    document.fonts?.ready.then(() => { if (this.isConnected) this.#measure(); });
     this.#measure();
   }
 
@@ -61,6 +58,7 @@ class MoreLess extends HTMLElement {
     const position = this.#button.style.position;
     this.#button.style.position = 'absolute';
     const height = this.#text.getBoundingClientRect().height;
+    this.#width = this.getBoundingClientRect().width;
     this.#button.style.position = position;
     if (!height) return;
     const limit = parseFloat(getComputedStyle(this.#text).lineHeight) * 2;

@@ -118,6 +118,7 @@
         </ul>
       </section>
     {% endif %}
+    {% capture drawer_panels %}
     <section id="lv-sm-shop" class="lv-sm-panel" data-lv-sm-panel aria-labelledby="lv-sm-shop-title" hidden>
       <h2 id="lv-sm-shop-title" class="visually-hidden" tabindex="-1">{{ more_label | escape }}</h2>
       {%- if settings.lv_drawer_images != false -%}
@@ -238,6 +239,12 @@
           <ul class="lv-sm-list" role="list">{% for term in terms %}{% assign query = term | url_encode %}{% assign target = routes.search_url | append: '?type=product&q=' | append: query %}{% render 'lv-side-menu-row', title: term, url: target %}{% endfor %}</ul>
         </section>
       {% endfor %}
+    {% endif %}
+    {% endcapture %}
+    {% if request.page_type == 'product' and request.design_mode != true %}
+      <template data-lv-sm-panels>{{ drawer_panels }}</template>
+    {% else %}
+      {{ drawer_panels }}
     {% endif %}
   </nav>
   <footer class="lv-sm-footer">

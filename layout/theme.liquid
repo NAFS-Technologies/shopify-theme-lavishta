@@ -24,10 +24,9 @@
       >
     {%- endif -%}
 
-    {%- render 'view-transition-opt-in' -%}
-
     {%- render 'meta-tags' -%}
     {%- render 'lv-critical-product-image' -%}
+    {%- render 'view-transition-opt-in' -%}
     {%- if request.page_type == 'product' and product.gift_card? == false -%}
       <link rel="preconnect" href="https://api.emails.judge.me" crossorigin>
       <noscript><style>
@@ -60,10 +59,7 @@
       {{ 'lavishta-editorial-filters.css' | asset_url | stylesheet_tag }}
     {% endif %}
     {% if request.page_type == 'product' or request.design_mode %}
-      {{ 'lavishta-editorial-product.css' | asset_url | stylesheet_tag }}
-      {{ 'lavishta-editorial-gallery.css' | asset_url | stylesheet_tag }}
-      {%- comment -%}Brand, reviews, questions, and recommendations share the product-page stylesheet.{%- endcomment -%}
-      {{ 'lavishta-pdp-community.css' | asset_url | stylesheet_tag }}
+      {{ 'lavishta-product.bundle.css' | asset_url | stylesheet_tag }}
     {% endif %}
     {% if request.page_type == 'search' or request.design_mode %}
       {{ 'lavishta-editorial-search.css' | asset_url | stylesheet_tag }}
@@ -71,9 +67,7 @@
     {% if template.suffix == 'lookbook' or request.design_mode %}
       {{ 'lavishta-editorial-lookbook.css' | asset_url | stylesheet_tag }}
     {% endif %}
-    {{ 'lavishta-purevea-motion.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-header-interactions.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-carousel-system.css' | asset_url | stylesheet_tag }}
+    {{ 'lavishta-interactions.bundle.css' | asset_url | stylesheet_tag }}
     {% if request.design_mode or settings.lv_custom_navigation == false %}
       {{ 'lavishta-native-menu.css' | asset_url | stylesheet_tag }}
     {% endif %}

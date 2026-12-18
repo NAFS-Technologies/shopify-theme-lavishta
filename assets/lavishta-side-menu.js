@@ -8,13 +8,10 @@ export class SideMenu {
   constructor(dialog) {
     this.dialog = dialog;
     this.scroll = dialog.querySelector('[data-lv-sm-scroll]');
-    this.panels = [...dialog.querySelectorAll('[data-lv-sm-panel]')];
-    this.rootPanel = dialog.querySelector('[data-lv-sm-root]') || this.panels[0];
+    this.readPanels();
     this.backButton = dialog.querySelector('[data-lv-sm-back]');
     this.closeButton = dialog.querySelector('[data-lv-sm-close]');
     this.currentLabel = dialog.querySelector('[data-lv-sm-current]');
-    this.brandSearch = dialog.querySelector('[data-lv-sm-brand-search]');
-    this.featuredBrands = dialog.querySelector('[data-lv-sm-featured-brands]');
     this.stack = [];
     this.active = this.rootPanel;
     this.brandLetter = 'all';
@@ -42,6 +39,13 @@ export class SideMenu {
     this.filterBrands();
   }
 
+  readPanels() {
+    this.panels = [...this.dialog.querySelectorAll('[data-lv-sm-panel]')];
+    this.rootPanel = this.dialog.querySelector('[data-lv-sm-root]') || this.panels[0];
+    this.brandSearch = this.dialog.querySelector('[data-lv-sm-brand-search]');
+    this.featuredBrands = this.dialog.querySelector('[data-lv-sm-featured-brands]');
+  }
+
   get motion() {
     return this.dialog.dataset.motion !== 'false' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
@@ -50,6 +54,12 @@ export class SideMenu {
 
   open(trigger) {
     if (this.dialog.open || this.closing) return;
+    // Keep closed drawer panels outside the document until the first open.
+    const panels = this.dialog.querySelector('template[data-lv-sm-panels]');
+    if (panels) {
+      panels.replaceWith(panels.content);
+      this.readPanels();
+    }
     this.trigger = trigger;
     delete this.dialog.dataset.searchHandoff;
     this.reset();
@@ -91,7 +101,10 @@ export class SideMenu {
     const panel = this.panels.find(item => item.id === id);
     if (!panel) return false;
     this.animation?.cancel();
-    this.panels.forEach(item => { item.hidden = item !== panel; });
+    this.panels.forEach(item => {
+      const hidden = item !== panel;
+      if (item.hidden !== hidden) item.hidden = hidden;
+    });
     this.active = panel;
     if (id === 'lv-sm-brands') {
       const template = panel.querySelector('[data-lv-sm-vendor-template]');

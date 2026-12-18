@@ -184,6 +184,17 @@
     <div class="lv-footer-payment-banner">
       <img
         src="{{ 'lv-sslcommerz-payments.png' | asset_url }}"
+        srcset="
+          {{ 'lv-sslcommerz-payments.png' | asset_img_url: '480x' }} 480w,
+          {{ 'lv-sslcommerz-payments.png' | asset_img_url: '832x' }} 832w,
+          {{ 'lv-sslcommerz-payments.png' | asset_img_url: '1200x' }} 1200w,
+          {{ 'lv-sslcommerz-payments.png' | asset_img_url: '1600x' }} 1600w,
+          {{ 'lv-sslcommerz-payments.png' | asset_img_url: '2560x' }} 2560w,
+          {{ 'lv-sslcommerz-payments.png' | asset_url }} 5235w
+        "
+        sizes="auto, 100vw"
+        decoding="async"
+        fetchpriority="low"
         alt="{{ 'lavishta.footer.payments' | t | escape }} — SSLCOMMERZ"
         width="5235"
         height="586"

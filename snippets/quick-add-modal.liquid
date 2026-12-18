@@ -8,6 +8,7 @@
 
 {% render 'dialog-styles' %}
 
+<link rel="stylesheet" href="{{ 'lv-quick-add-modal.css' | asset_url }}" fetchpriority="low">
 <quick-add-dialog
   id="quick-add-dialog"
   data-gift-recipient-module="{{ 'gift-card-recipient-form.js' | asset_url }}"
@@ -59,6 +60,5 @@
 </quick-add-dialog>
 
 {% render 'product-media-container-styles' %}
-{% render 'quick-add-modal-styles' %}
 {% render 'product-media-gallery-content-styles' %}
 {% render 'payment-terms-styles' %}

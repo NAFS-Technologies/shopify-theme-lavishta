@@ -18,7 +18,16 @@
       if menu_collection.handle == 'k-beauty'
         assign asset_art = 'lv-category-k-beauty-editorial-w240.webp'
       elsif menu_collection != blank
-        assign menu_art = art | default: menu_collection.metafields.custom.lavishta_collection_artwork.value.image.value | default: menu_collection.image | default: menu_collection.products.first.featured_image
+        assign menu_art = art
+        if menu_art == blank
+          assign menu_art = menu_collection.metafields.custom.lavishta_collection_artwork.value.image.value
+        endif
+        if menu_art == blank
+          assign menu_art = menu_collection.image
+        endif
+        if menu_art == blank
+          assign menu_art = menu_collection.products.first.featured_image
+        endif
       elsif url contains 'type=product&q='
         assign term = url | split: '&q=' | last | split: '&' | first | replace: '+', ' ' | url_decode
         case term

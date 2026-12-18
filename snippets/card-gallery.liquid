@@ -135,7 +135,7 @@
 
         assign featured_media_loading = 'lazy'
         assign featured_media_sizes = 'auto, ' | append: image_sizes
-        unless catalog_card
+        unless catalog_card or section.settings.recommendation_type != blank
           if section.index == null or section.index < 5
             assign featured_media_loading = 'eager'
             assign featured_media_sizes = image_sizes
