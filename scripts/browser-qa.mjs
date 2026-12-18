@@ -358,10 +358,15 @@ try{
   const snapshot=()=>page.evaluate(async()=>{
    await document.fonts.ready;
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-   const props=['display','position','fontFamily','fontSize','fontWeight','lineHeight','color','backgroundColor','borderRadius','padding','margin','opacity','visibility','transform'];
+   const props=['display','position','fontFamily','fontSize','fontWeight','lineHeight','color','backgroundColor','borderRadius','padding','opacity','visibility','transform'];
+   // Chromium 145 can resolve the same auto margin as 0px or 16px on identical
+   // offscreen shelves. Compare all four computed values and the actual rect.
+   const margins=['margin-top','margin-right','margin-bottom','margin-left'];
    return [...document.querySelectorAll('body, body *')].filter(el=>el.getClientRects().length&&!el.closest('[hidden]')).map(el=>{
     const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
-    return [el.tagName,...['x','y','width','height'].map(k=>Math.round(rect[k]*100)/100),...props.map(key=>style[key])];
+    const computed=el.computedStyleMap();
+    return [el.tagName,...['x','y','width','height'].map(k=>Math.round(rect[k]*100)/100),
+      ...props.map(key=>style[key]),...margins.map(key=>computed.get(key).toString())];
    });
   });
   for(const name of ['index','product-fixture','collection','cart','search','account-hub','faq','lookbook']){
