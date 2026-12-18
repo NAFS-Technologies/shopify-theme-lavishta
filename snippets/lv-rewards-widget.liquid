@@ -1,0 +1,128 @@
+{% doc %}
+  Styles the Member and referral views and makes Casa's referral controls keyboard accessible.
+{% enddoc %}
+
+<script type="module">
+  const widget = document.getElementById('casa-widget');
+  if (widget) {
+    const copySelector = '.casa_referral-logged-in .casa_share-link-holder .casa_csr-pntr';
+    const shareSelector = '.casa_referral-logged-in .casa_share-icon-item:has(img[alt="Whatsapp_share_icon"])';
+    const controls = `${copySelector}, ${shareSelector}`;
+    const isBangla = document.documentElement.lang.startsWith('bn');
+    const copyLabel = isBangla ? 'রেফারেল লিংক কপি করুন' : 'Copy referral link';
+    const shareLabel = isBangla ? 'WhatsApp-এ শেয়ার করুন' : 'Share referral on WhatsApp';
+
+    const labelControls = () => {
+      for (const control of widget.querySelectorAll(controls)) {
+        if (control.matches('button, a[href], [data-lv-referral-action]')) continue;
+        control.setAttribute('role', 'button');
+        control.setAttribute('tabindex', '0');
+        control.setAttribute('aria-label', control.matches(copySelector) ? copyLabel : shareLabel);
+        control.setAttribute('data-lv-referral-action', '');
+      }
+    };
+
+    const observer = new MutationObserver(labelControls);
+    observer.observe(widget, { childList: true, subtree: true });
+    labelControls();
+
+    widget.addEventListener('keydown', (event) => {
+      if (event.repeat || (event.key !== 'Enter' && event.key !== ' ')) return;
+      const control = event.target.closest('[data-lv-referral-action]');
+      if (!control) return;
+      event.preventDefault();
+      control.click();
+    });
+  }
+</script>
+
+{% stylesheet %}
+  #casa-widget .casa_tier-home .casa_inner-card,
+  #casa-widget .casa_referral-logged-in .casa_referral-code-box {
+    margin-block: 10px 12px;
+    padding: 10px;
+    border: 1px solid var(--lv-rewards-line, #efe2e8);
+    border-radius: 12px;
+    background: #fcf1f6;
+    box-shadow: none;
+  }
+
+  #casa-widget .casa_tier-home .casa_part-one {
+    min-block-size: 44px;
+    padding: 4px 6px;
+  }
+
+  #casa-widget .casa_tier-home .casa_hr {
+    margin: 6px;
+    border: 0;
+    border-block-start: 1px solid var(--lv-rewards-line, #efe2e8);
+  }
+
+  #casa-widget .casa_tier-home .casa_inner-card .casa_part-two {
+    padding: 0 6px 3px;
+  }
+
+  #casa-widget .casa_tier-home .casa_tier-card-wrapper {
+    gap: 6px;
+  }
+
+  #casa-widget :is(.casa_tier-home, .casa_referral-logged-in) .casa_card-wrapper {
+    min-block-size: 48px;
+    padding: 6px 8px;
+    background-color: #fff;
+    box-shadow: none;
+  }
+
+  #casa-widget .casa_referral-logged-in .casa_referral-safe-period-notice {
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    background-color: #fcf1f6;
+    color: var(--lv-rewards-ink, #30212a);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  #casa-widget .casa_referral-logged-in .casa_share-link-holder {
+    min-block-size: 46px;
+    padding: 0 0 0 8px;
+    border-color: var(--lv-rewards-line, #efe2e8);
+    background-color: #fff;
+  }
+
+  #casa-widget .casa_referral-logged-in .casa_share-link-holder input {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  #casa-widget .casa_referral-logged-in :is(.casa_share-link-holder .casa_csr-pntr, .casa_share-icon-item) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    border-radius: 8px;
+  }
+
+  #casa-widget .casa_referral-logged-in .casa_share-link-holder .casa_csr-pntr {
+    gap: 4px;
+    padding-inline: 8px;
+    color: var(--lv-rewards-accent, #9e2455);
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  #casa-widget .casa_referral-logged-in .casa_share-link-holder .casa_csr-pntr::after {
+    content: 'Copy link';
+  }
+
+  html[lang|='bn'] #casa-widget .casa_referral-logged-in .casa_share-link-holder .casa_csr-pntr::after {
+    content: 'লিংক কপি';
+  }
+
+  #casa-widget [data-lv-referral-action]:focus-visible {
+    outline: 2px solid var(--lv-rewards-accent, #9e2455);
+    outline-offset: 2px;
+  }
+{% endstylesheet %}

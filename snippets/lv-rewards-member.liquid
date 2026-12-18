@@ -19,22 +19,26 @@
 >
   <h2 id="LvRewardsMemberTitle">{{ 'lavishta.rewards.member.title' | t }}</h2>
   <div class="lv-rewards__member-grid">
-    <div class="lv-rewards__member-cell">
+    <div class="lv-rewards__member-cell lv-rewards__member-cell--balance">
       <h3>{{ 'lavishta.rewards.member.balance' | t }}</h3>
       <p class="lv-rewards__balance" data-balance aria-live="polite">—</p>
       <a class="lv-text-link" href="{{ account_url | escape }}">{{ 'lavishta.rewards.member.activity' | t }}</a>
     </div>
-    <div class="lv-rewards__member-cell">
+    <div class="lv-rewards__member-cell lv-rewards__member-cell--offers">
       <h3>{{ 'lavishta.rewards.member.rewards' | t }}</h3>
       <p data-reward-status role="status">{{ 'lavishta.rewards.member.loading' | t }}</p>
       <div class="lv-rewards__member-list" data-codes></div>
       <div class="lv-rewards__member-list" data-offers></div>
       <a class="lv-text-link" data-panel-link href="#casa-home" hidden>{{ 'lavishta.rewards.open_panel' | t }}</a>
     </div>
-    <div class="lv-rewards__member-cell" id="lv-rewards-referral-link" tabindex="-1">
-      <h3>{{ 'lavishta.rewards.member.referral' | t }}</h3>
+    <div class="lv-rewards__member-cell lv-rewards__member-cell--referral" id="lv-rewards-referral-link" tabindex="-1">
+      <h3>{{ 'lavishta.rewards.referral_title' | t }}</h3>
+      {{ referral_details }}
       <p data-referral-status data-label="{{ 'lavishta.rewards.member.referral' | t | escape }}">{{ 'lavishta.rewards.member.loading' | t }}</p>
       <div class="lv-rewards__member-list" data-referral></div>
+      <a class="lv-text-link lv-rewards__share-link" data-referral-share target="_blank" rel="noopener noreferrer" hidden>
+        {% if request.locale.iso_code == 'bn' %}WhatsApp-এ শেয়ার করুন{% else %}Share on WhatsApp{% endif %}
+      </a>
     </div>
   </div>
 
@@ -81,5 +85,7 @@
   </script>
 </section>
 <noscript>
+  <h2>{{ 'lavishta.rewards.referral_title' | t }}</h2>
+  {{ referral_details }}
   <a class="lv-text-link" href="{{ account_url | escape }}">{{ 'lavishta.rewards.open_account' | t }}</a>
 </noscript>

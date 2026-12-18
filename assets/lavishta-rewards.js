@@ -212,6 +212,13 @@ export function initRewards(root, request = fetch) {
     if (member.referral) {
       referralStatus.textContent = '';
       appendCopy(el('[data-referral]'), referralStatus.dataset.label, member.referral, messages.copy_link);
+      const share = el('[data-referral-share]');
+      if (share) {
+        const url = new URL('https://wa.me/');
+        url.searchParams.set('text', member.referral);
+        share.href = url.href;
+        share.hidden = false;
+      }
     } else {
       referralStatus.textContent = messages.referral_unavailable;
     }

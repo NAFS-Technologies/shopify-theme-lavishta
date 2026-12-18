@@ -98,6 +98,11 @@ test('shows live member data and issues one coupon after confirmation', async (t
 
   assert.equal(root.querySelector('[data-balance]').textContent, '2,000');
   assert.equal(root.querySelector('[data-referral] input').value, referral);
+  const share = root.querySelector('[data-referral-share]');
+  assert.equal(share.hidden, false);
+  const shareUrl = new URL(share.href);
+  assert.equal(shareUrl.origin, 'https://wa.me');
+  assert.equal(shareUrl.searchParams.get('text'), referral);
   root.querySelector('[data-offers] button').click();
   await close(root.querySelector('dialog'), 'cancel');
   assert.equal(request.mock.callCount(), 1);

@@ -1,7 +1,12 @@
 .lv-rewards {
-  --lv-rewards-ink: var(--lv-store-ink, #201b1e);
-  --lv-rewards-muted: var(--lv-store-muted, #5e565b);
-  --lv-rewards-line: var(--lv-store-line, #e9e3e6);
+  --lv-rewards-ink: #30212a;
+  --lv-rewards-muted: #66515e;
+  --lv-rewards-line: #efe2e8;
+  --lv-rewards-accent: #9e2455;
+  --lv-rewards-surface: #fffcfd;
+  --lv-rewards-tint: #fcf1f6;
+  --lv-rewards-light: #fff8fc;
+  --lv-rewards-hero: linear-gradient(112deg, #4d233a, #792e52);
   --lv-rewards-display: var(--lv-store-display, sans-serif);
   --lv-rewards-radius: var(--lv-purevea-radius, 12px);
   margin-block: clamp(16px, 2.8vw, 40px) clamp(42px, 6vw, 82px);
@@ -13,32 +18,33 @@
 .lv-rewards__steps,
 .lv-rewards__benefits,
 .lv-rewards__faq {
-  max-inline-size: 1220px;
+  max-inline-size: 1120px;
   margin-inline: auto;
 }
 
 .lv-rewards__hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr);
   align-items: center;
-  gap: clamp(30px, 5.2vw, 74px);
-  padding: clamp(28px, 4.4vw, 62px);
+  gap: clamp(20px, 4vw, 46px);
+  padding: clamp(22px, 4vw, 48px);
   border-radius: var(--lv-rewards-radius);
-  background: #faf2f5;
+  background: var(--lv-rewards-hero);
+  color: var(--lv-rewards-light);
 }
 
 .lv-rewards__intro h1 {
-  max-inline-size: 10ch;
   margin: 0;
-  font: 650 clamp(2.6rem, 5.75vw, 5.25rem) / 1.02 var(--lv-rewards-display);
-  letter-spacing: -.065em;
+  color: inherit;
+  font: 700 clamp(2rem, 4vw, 3.6rem) / 1.06 var(--lv-rewards-display);
+  letter-spacing: -.045em;
 }
 
 .lv-rewards__intro > p {
-  max-inline-size: 34ch;
-  margin: 18px 0 0;
-  color: var(--lv-rewards-muted);
-  font-size: clamp(1rem, 1.35vw, 1.18rem);
+  max-inline-size: 43ch;
+  margin: 12px 0 0;
+  color: #f7d5e5;
+  font-size: clamp(.95rem, 1.35vw, 1.08rem);
   line-height: 1.55;
 }
 
@@ -47,7 +53,25 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 20px;
-  margin-block-start: 22px;
+  margin-block-start: 16px;
+}
+
+.lv-rewards__hero .lv-merch-pill {
+  --lv-store-primary: var(--lv-rewards-light);
+  --lv-store-primary-text: var(--lv-rewards-ink);
+  --lv-store-primary-hover: #f7d5e5;
+  --lv-store-primary-hover-text: var(--lv-rewards-ink);
+  background: var(--lv-rewards-light);
+  color: var(--lv-rewards-ink);
+}
+
+.lv-rewards__hero .lv-merch-pill:is(:hover, :focus-visible) {
+  background: #f7d5e5;
+  color: var(--lv-rewards-ink);
+}
+
+.lv-rewards__hero .lv-text-link {
+  color: var(--lv-rewards-light);
 }
 
 .lv-rewards__actions a,
@@ -60,17 +84,21 @@
 }
 
 .lv-rewards :is(a, button, input, summary):focus-visible {
-  outline: 2px solid var(--lv-store-accent, #d90063);
-  outline-offset: 4px;
+  outline: 2px solid var(--lv-rewards-accent);
+  outline-offset: 3px;
+}
+
+.lv-rewards__hero a:focus-visible {
+  outline-color: var(--lv-rewards-light);
 }
 
 .lv-rewards__offer {
   min-inline-size: 0;
-  padding: clamp(24px, 3.2vw, 44px);
-  border: 1px solid #543542;
+  padding: clamp(14px, 2.3vw, 26px);
+  border: 1px solid rgb(255 248 252 / 24%);
   border-radius: var(--lv-rewards-radius);
-  background: #301d28;
-  color: #fff9fc;
+  background: rgb(255 248 252 / 10%);
+  color: inherit;
 }
 
 .lv-rewards__offer-label,
@@ -90,20 +118,20 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 12px;
-  margin: 18px 0 26px;
+  margin: 9px 0 12px;
   color: inherit;
   font-family: var(--lv-rewards-display);
   line-height: 1;
 }
 
 .lv-rewards__offer-value strong {
-  font-size: clamp(3.7rem, 6.4vw, 6.35rem);
-  font-weight: 620;
+  font-size: clamp(2.2rem, 4.25vw, 3.8rem);
+  font-weight: 680;
   letter-spacing: -.06em;
 }
 
 .lv-rewards__offer-value span {
-  font-size: clamp(1.35rem, 2.5vw, 2.15rem);
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
   font-weight: 550;
 }
 
@@ -116,8 +144,8 @@
 }
 
 .lv-rewards__offer-terms {
-  padding-block-start: 17px;
-  border-block-start: 1px solid #71515f;
+  padding-block-start: 10px;
+  border-block-start: 1px solid rgb(255 248 252 / 25%);
 }
 
 .lv-rewards dl dd {
@@ -125,8 +153,8 @@
 }
 
 .lv-rewards__offer-terms dd {
-  margin-block-start: 5px;
-  font-size: 1.32rem;
+  margin-block-start: 4px;
+  font-size: 1.08rem;
   font-weight: 620;
   line-height: 1.2;
 }
@@ -144,20 +172,32 @@
 
 .lv-rewards__member-grid {
   display: grid;
-  grid-template-columns: minmax(0, .75fr) minmax(0, 1.15fr) minmax(0, 1fr);
-  margin-block-start: 16px;
-  border: 1px solid var(--lv-rewards-line);
-  border-radius: var(--lv-rewards-radius);
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  grid-template-areas: 'balance offers' 'referral offers';
+  gap: 12px;
+  margin-block-start: 12px;
 }
 
 .lv-rewards__member-cell {
   min-inline-size: 0;
-  padding: clamp(16px, 2.5vw, 32px);
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid var(--lv-rewards-line);
+  border-radius: var(--lv-rewards-radius);
+  background: var(--lv-rewards-surface);
   scroll-margin-block-start: calc(var(--header-height, 72px) + 20px);
 }
 
-.lv-rewards__member-cell + .lv-rewards__member-cell {
-  border-inline-start: 1px solid var(--lv-rewards-line);
+.lv-rewards__member-cell--balance {
+  grid-area: balance;
+  background: var(--lv-rewards-tint);
+}
+
+.lv-rewards__member-cell--offers {
+  grid-area: offers;
+}
+
+.lv-rewards__member-cell--referral {
+  grid-area: referral;
 }
 
 .lv-rewards__member h3 {
@@ -180,15 +220,15 @@
 
 .lv-rewards__balance {
   margin: 8px 0 4px;
-  color: var(--lv-rewards-ink);
+  color: var(--lv-rewards-accent);
   font: 650 clamp(2rem, 4vw, 3.25rem) / 1.04 var(--lv-rewards-display);
   letter-spacing: -.045em;
 }
 
 .lv-rewards__member-list:not(:empty) {
   display: grid;
-  gap: 14px;
-  margin-block-start: 12px;
+  gap: 8px;
+  margin-block-start: 10px;
 }
 
 .lv-rewards__member-item label,
@@ -206,7 +246,7 @@
 }
 
 .lv-rewards__member-offer + .lv-rewards__member-offer {
-  padding-block-start: 12px;
+  padding-block-start: 8px;
   border-block-start: 1px solid var(--lv-rewards-line);
 }
 
@@ -218,6 +258,26 @@
   overflow: hidden;
 }
 
+[data-referral] .lv-rewards__member-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+[data-referral] .lv-rewards__member-item :is(input, .lv-rewards__member-button) {
+  margin-block: 0;
+}
+
+[data-referral] [role="status"] {
+  grid-column: 1 / -1;
+}
+
+.lv-rewards__share-link:not([hidden]) {
+  gap: 6px;
+  color: var(--lv-rewards-accent);
+}
+
 .lv-rewards__member-item input {
   display: block;
   inline-size: 100%;
@@ -227,7 +287,7 @@
   border: 1px solid var(--lv-rewards-line);
   border-radius: 6px;
   background: #fff;
-  color: var(--lv-rewards-ink);
+  color: var(--lv-rewards-accent);
   font: inherit;
 }
 
@@ -258,8 +318,8 @@
 }
 
 .lv-rewards__member .lv-rewards__member-button--primary {
-  border-color: #301d28;
-  background: #301d28;
+  border-color: var(--lv-rewards-accent);
+  background: var(--lv-rewards-accent);
   color: #fff9fc;
 }
 
@@ -289,8 +349,8 @@
   grid-template-columns: minmax(155px, .83fr) minmax(0, 3fr);
   gap: 20px clamp(18px, 3.8vw, 48px);
   align-items: start;
-  margin-block: clamp(32px, 4.5vw, 58px);
-  padding-block: 25px;
+  margin-block: clamp(24px, 3.5vw, 42px);
+  padding-block: 20px;
   border-block: 1px solid var(--lv-rewards-line);
   scroll-margin-block-start: calc(var(--header-height, 72px) + 24px);
 }
@@ -312,7 +372,7 @@
 
 .lv-rewards__steps li p,
 .lv-rewards__tiers > p,
-.lv-rewards__referral > p,
+.lv-rewards__referral-terms,
 .lv-rewards__answers p {
   margin: 7px 0 0;
   color: var(--lv-rewards-muted);
@@ -323,12 +383,19 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 415px), 1fr));
   align-items: start;
-  gap: 26px clamp(25px, 5vw, 70px);
-  margin-block-end: clamp(33px, 5.5vw, 68px);
+  gap: 14px;
+  margin-block-end: clamp(24px, 3.5vw, 42px);
+}
+
+.lv-rewards__benefits--member {
+  grid-template-columns: 1fr;
 }
 
 .lv-rewards__tiers {
-  padding-block: clamp(8px, 2vw, 23px);
+  padding: clamp(16px, 2.5vw, 26px);
+  border: 1px solid var(--lv-rewards-line);
+  border-radius: var(--lv-rewards-radius);
+  background: var(--lv-rewards-surface);
 }
 
 .lv-rewards__tier-list {
@@ -340,8 +407,8 @@
   grid-template-columns: minmax(0, .7fr) minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 10px;
-  min-block-size: 58px;
-  padding-block: 14px;
+  min-block-size: 48px;
+  padding-block: 10px;
   border-block-start: 1px solid var(--lv-rewards-line);
 }
 
@@ -356,20 +423,23 @@
 }
 
 .lv-rewards__tier-list .lv-rewards__rate {
-  color: var(--lv-rewards-ink);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--lv-rewards-tint);
+  color: var(--lv-rewards-accent);
   font-weight: 650;
   text-align: end;
 }
 
 .lv-rewards__referral {
-  padding: clamp(20px, 3vw, 34px);
-  border: 1px solid #f0dbe4;
+  padding: clamp(16px, 2.5vw, 26px);
+  border: 1px solid var(--lv-rewards-line);
   border-radius: var(--lv-rewards-radius);
-  background: #fff7fa;
+  background: var(--lv-rewards-tint);
 }
 
 .lv-rewards__referral-values {
-  margin-block: 18px 12px;
+  margin-block: 12px 8px;
 }
 
 .lv-rewards__referral-values dt {
@@ -441,17 +511,16 @@
   }
 
   .lv-rewards__hero {
-    gap: 24px;
-    padding: 22px 16px 16px;
+    gap: 16px;
+    padding: 20px 16px 16px;
   }
 
   .lv-rewards__intro h1 {
     max-inline-size: none;
   }
 
-  .lv-rewards__member-cell + .lv-rewards__member-cell {
-    border-inline-start: 0;
-    border-block-start: 1px solid var(--lv-rewards-line);
+  .lv-rewards__member-grid {
+    grid-template-areas: 'balance' 'offers' 'referral';
   }
 
   .lv-rewards__steps ol {

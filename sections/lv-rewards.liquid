@@ -5,6 +5,20 @@
   assign account_url = program.account_page_url | default: routes.account_url
 -%}
 
+{% capture referral_details %}
+  <dl class="lv-rewards__referral-values">
+    <div>
+      <dt>{{ 'lavishta.rewards.for_you' | t }}</dt>
+      <dd>{{ 'lavishta.rewards.points_value' | t: points: program.referrer_points }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'lavishta.rewards.for_friend' | t }}</dt>
+      <dd>{{ 'lavishta.rewards.discount_value' | t: amount: program.friend_reward }}</dd>
+    </div>
+  </dl>
+  <p class="lv-rewards__referral-terms">{{ 'lavishta.rewards.referral_detail' | t: minimum: program.friend_minimum, days: program.referral_hold }}</p>
+{% endcapture %}
+
 <section class="lv-container lv-rewards" aria-labelledby="LvRewardsTitle-{{ section.id }}">
   <header class="lv-rewards__hero">
     <div class="lv-rewards__intro">
@@ -24,8 +38,8 @@
         </a>
       </div>
     </div>
-    <div class="lv-rewards__offer">
-      <p class="lv-rewards__offer-label">{{ 'lavishta.rewards.online_reward' | t }}</p>
+    <aside class="lv-rewards__offer" aria-labelledby="LvRewardsOffer-{{ section.id }}">
+      <p class="lv-rewards__offer-label" id="LvRewardsOffer-{{ section.id }}">{{ 'lavishta.rewards.online_reward' | t }}</p>
       <p class="lv-rewards__offer-value">
         <strong>{{ program.reward_value | escape }}</strong>
         <span>{{ 'lavishta.rewards.off' | t }}</span>
@@ -40,11 +54,11 @@
           <dd>{{ program.minimum_order | escape }}</dd>
         </div>
       </dl>
-    </div>
+    </aside>
   </header>
 
   {% if customer %}
-    {% render 'lv-rewards-member', account_url: account_url %}
+    {% render 'lv-rewards-member', account_url: account_url, referral_details: referral_details %}
     <script src="{{ 'lavishta-rewards.js' | asset_url }}" type="module"></script>
   {% endif %}
 
@@ -66,7 +80,7 @@
     </ol>
   </section>
 
-  <div class="lv-rewards__benefits">
+  <div class="lv-rewards__benefits{% if customer %} lv-rewards__benefits--member{% endif %}">
     {% if section.blocks.size > 0 %}
       <section class="lv-rewards__tiers" aria-labelledby="LvRewardsTiers-{{ section.id }}">
         <h2 id="LvRewardsTiers-{{ section.id }}">{{ 'lavishta.rewards.vip_title' | t }}</h2>
@@ -83,23 +97,15 @@
       </section>
     {% endif %}
 
-    <section class="lv-rewards__referral" aria-labelledby="LvRewardsReferral-{{ section.id }}">
-      <h2 id="LvRewardsReferral-{{ section.id }}">{{ 'lavishta.rewards.referral_title' | t }}</h2>
-      <dl class="lv-rewards__referral-values">
-        <div>
-          <dt>{{ 'lavishta.rewards.for_you' | t }}</dt>
-          <dd>{{ 'lavishta.rewards.points_value' | t: points: program.referrer_points }}</dd>
-        </div>
-        <div>
-          <dt>{{ 'lavishta.rewards.for_friend' | t }}</dt>
-          <dd>{{ 'lavishta.rewards.discount_value' | t: amount: program.friend_reward }}</dd>
-        </div>
-      </dl>
-      <p>{{ 'lavishta.rewards.referral_detail' | t: minimum: program.friend_minimum, days: program.referral_hold }}</p>
-      <a class="lv-text-link" href="{% if customer %}#lv-rewards-referral-link{% else %}{{ routes.storefront_login_url | escape }}{% endif %}">
-        {{ 'lavishta.rewards.referral_account' | t }}{% render 'lv-icon', name: 'arrow' %}
-      </a>
-    </section>
+    {% unless customer %}
+      <section class="lv-rewards__referral" aria-labelledby="LvRewardsReferral-{{ section.id }}">
+        <h2 id="LvRewardsReferral-{{ section.id }}">{{ 'lavishta.rewards.referral_title' | t }}</h2>
+        {{ referral_details }}
+        <a class="lv-text-link" href="{{ routes.storefront_login_url | escape }}">
+          {{ 'lavishta.rewards.referral_account' | t }}{% render 'lv-icon', name: 'arrow' %}
+        </a>
+      </section>
+    {% endunless %}
   </div>
 
   <section class="lv-rewards__faq" aria-labelledby="LvRewardsFaq-{{ section.id }}">
