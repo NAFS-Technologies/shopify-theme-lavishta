@@ -339,33 +339,70 @@
   }
 
   #cart-drawer .lv-cart-drawer-rewards {
-    margin-block-start: 10px;
-    padding-block-start: 10px;
+    margin-block-start: 8px;
     border-block-start: 1px solid var(--lv-store-line);
-  }
-
-  #cart-drawer .lv-cart-drawer-rewards__label {
-    margin: 0 0 2px;
-    color: var(--lv-store-ink);
-    font-size: 14px;
-    font-weight: 700;
   }
 
   #cart-drawer [data-lv-cart-drawer-rewards] .casa-in-cart-redemption {
     --casa-in-cart-text: var(--lv-store-ink) !important;
     --casa-in-cart-link: var(--lv-store-ink) !important;
     margin: 0;
+    font-family: var(--cart-primary-font-family);
   }
 
   #cart-drawer [data-lv-cart-drawer-rewards] .casa-in-cart-redemption__head {
+    align-items: center;
+    gap: 8px;
     padding: 0;
     border: 0;
     border-radius: 0;
     background: transparent;
   }
 
-  #cart-drawer [data-lv-cart-drawer-rewards] .casa-in-cart-redemption__icon {
+  #cart-drawer [data-lv-cart-drawer-rewards] :is(.casa-in-cart-redemption__icon, p[hidden]) {
     display: none;
+  }
+
+  #cart-drawer [data-lv-cart-drawer-rewards] .casa-in-cart-redemption__copy {
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+  }
+
+  #cart-drawer [data-lv-cart-drawer-rewards] :is(.casa-in-cart-redemption__text, .casa-in-cart-redemption__subtext) {
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+  }
+
+  #cart-drawer [data-lv-cart-drawer-rewards] .casa-in-cart-redemption__text {
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  #cart-drawer [data-lv-cart-drawer-rewards] .casa-in-cart-redemption__subtext {
+    font-size: 12px;
+    font-weight: 450;
+  }
+
+  #cart-drawer [data-lv-cart-drawer-rewards] .casa-in-cart-redemption__head :is(
+    .casa-in-cart-redemption__button,
+    .casa-in-cart-redemption__link
+  ) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--minimum-touch-target);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--lv-store-ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
   }
 
   #cart-drawer .lv-cart-drawer__view-cart {

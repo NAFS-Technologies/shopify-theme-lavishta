@@ -253,8 +253,12 @@
               {{ cart_discount_control }}
               {% if is_drawer %}
                 <div class="lv-cart-drawer-rewards">
-                  <p class="lv-cart-drawer-rewards__label">{{ use_points }}</p>
-                  <div data-lv-cart-drawer-rewards data-skip-subtree-update></div>
+                  <div
+                    data-lv-cart-drawer-rewards
+                    data-use-points-label="{{ use_points | escape }}"
+                    data-sign-in-label="{{ 'actions.log_in' | t | escape }}"
+                    data-skip-subtree-update
+                  ></div>
                 </div>
               {% endif %}
             </div>
@@ -311,9 +315,11 @@
         {% endform %}
       </span>
     {% endif %}
-    <div class="cart-totals__item cart-totals__tax-note cart-primary-typography">
-      {% render 'tax-info', has_discounts_enabled: settings.show_add_discount_code %}
-    </div>
+    {% unless is_drawer %}
+      <div class="cart-totals__item cart-totals__tax-note cart-primary-typography">
+        {% render 'tax-info', has_discounts_enabled: settings.show_add_discount_code %}
+      </div>
+    {% endunless %}
   </div>
 </div>
 
