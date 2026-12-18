@@ -104,6 +104,8 @@ if (!customElements.get('add-to-cart-component')) {
 export class ProductFormComponent extends Component {
   requiredRefs = ['variantId', 'liveRegion'];
   #abortController = new AbortController();
+  #restockObserver;
+  #openedRestockButtons = new WeakSet();
 
   /** @type {CartAddFeedback | null} */
   #stickyFeedback = null;
@@ -145,12 +147,34 @@ export class ProductFormComponent extends Component {
 
     // Listen for cart updates to sync data-cart-quantity
     document.addEventListener(StandardEvents.cartLinesUpdate, this.#onCartUpdate, { signal });
+
+    const restockPurchase = this.closest('[data-lv-restock-purchase]');
+    if (restockPurchase && !window.Shopify?.designMode) {
+      this.#restockObserver = new MutationObserver(() => this.#syncRestockForm(restockPurchase));
+      this.#restockObserver.observe(this, { childList: true, subtree: true });
+      this.#syncRestockForm(restockPurchase);
+    }
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
 
     this.#abortController.abort();
+    this.#restockObserver?.disconnect();
+  }
+
+  #syncRestockForm(purchase) {
+    const widget = this.querySelector('[data-jme-bis-container]');
+    const trigger = widget?.querySelector(':scope > div > button');
+    if (trigger instanceof HTMLButtonElement && !this.#openedRestockButtons.has(trigger)) {
+      this.#openedRestockButtons.add(trigger);
+      trigger.click();
+    }
+
+    const email = widget?.querySelector('input[type="email"]');
+    if (email instanceof HTMLInputElement && purchase.dataset.lvRestockPlaceholder) {
+      email.placeholder = purchase.dataset.lvRestockPlaceholder;
+    }
   }
 
   #getVariantIdInput() {
@@ -253,6 +277,8 @@ export class ProductFormComponent extends Component {
 
   /** @param {Event} event */
   handleSubmit(event) {
+    // Judge.me mounts its own signup form inside the Shopify purchase form.
+    if (event.target instanceof Element && event.target.closest('[data-jme-bis-container]')) return;
     event.preventDefault();
     if (this.#addPending) return;
 

@@ -50,7 +50,7 @@ test('the catalog default uses the pilot purchase order and a single native prod
   const { sections, order } = parse(await readFile(new URL('templates/product.json', root), 'utf8'));
   const purchase = sections.main.blocks['product-details'];
   assert.deepEqual(purchase.block_order.slice(0, 6), [
-    'price_tVjtKg', 'variant_picker_R3rGDr', 'lv_category_facts', 'lv_product_inventory', 'buy_buttons_eYQEYi', 'lv_pdp_policies',
+    'price_tVjtKg', 'variant_picker_R3rGDr', 'lv_product_inventory', 'buy_buttons_eYQEYi', 'lv_pdp_policies', 'lv_category_facts',
   ]);
   assert.equal(Object.values(purchase.blocks).filter((item) => item.type === 'buy-buttons').length, 1);
   assert.equal(sections.beauty_details.settings.show_product_information, true);
@@ -247,7 +247,7 @@ test('product pages and both Quick View paths share shade search, real visuals a
       section: section({ enable_sticky_add_to_cart: true }),
     });
     const pickerViews = [
-      { html: native, selectedValue: 'data-variant-id' },
+      { html: native, selectedValue: 'data-variant-id', restockSelectable: true },
       {
         html: await render('snippets/variant-main-picker.liquid', { ...context, lv_quick_shop: true }),
         selectedValue: 'data-variant-id',
@@ -257,7 +257,7 @@ test('product pages and both Quick View paths share shade search, real visuals a
         selectedValue: 'value',
       },
     ];
-    for (const { html, selectedValue } of pickerViews) {
+    for (const { html, selectedValue, restockSelectable = false } of pickerViews) {
       const { document } = new JSDOM(html).window;
       const picker = document.querySelector('lv-quick-options');
       assert.equal(picker.querySelector('label').textContent.trim(), 'Color');
@@ -265,8 +265,10 @@ test('product pages and both Quick View paths share shade search, real visuals a
       assert.equal(picker.querySelector('[data-lv-picker-search]').hidden, count <= 8);
       assert.equal(picker.querySelectorAll('option').length, count);
       assert.equal(picker.querySelectorAll('option[data-lv-picker-image]').length, 1, picker.querySelector('select').outerHTML);
-      const black = picker.querySelector('option:disabled');
+      const black = picker.querySelector(`option[${selectedValue}="11"]`);
       assert.match(black.textContent.trim(), /^Black — sold_out$/);
+      assert.equal(black.disabled, !restockSelectable);
+      assert.equal(black.hasAttribute('data-lv-restock-option'), restockSelectable);
       assert.equal(black.dataset.lvPickerColor, 'rgb(0 0 0)');
       assert.equal(picker.querySelector('option:checked').getAttribute(selectedValue), '12');
     }

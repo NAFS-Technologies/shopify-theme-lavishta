@@ -23,6 +23,10 @@
     assign has_custom_variant_buttons = true
   endif
   assign fieldset_index = 0
+  assign lv_restock_picker = false
+  if lv_quick_shop != true and request.page_type == 'product' and product_resource.id == product.id and section.settings.enable_sticky_add_to_cart != nil and product_resource.gift_card? == false
+    assign lv_restock_picker = true
+  endif
   # Some catalog imports leave a backslash before commas in display names.
   assign escaped_comma = '%5C%2C' | url_decode
 %}
@@ -169,6 +173,10 @@
             </legend>
             {%- for product_option_value in product_option.values -%}
               {% assign option_value_label = product_option_value.name | default: product_option_value | replace: escaped_comma, ', ' %}
+              {% assign lv_restock_option = false %}
+              {% if lv_restock_picker and product_option_value.available == false and product_option_value.variant.id %}
+                {% assign lv_restock_option = true %}
+              {% endif %}
               {% if option_value_label.size > longest_value and option_id_attribute %}
                 {% assign longest_value = option_value_label.size %}
               {% endif %}
@@ -182,7 +190,9 @@
                   name="{{ product_option.name | escape }}-{{ block.id }}-{{ product_resource.id }}"
                   value="{{ product_option_value | escape }}"
                   aria-label="{{ option_value_label | escape }}{% if product_option_value.available == false %} - {{ 'products.product.sold_out' | t }}{% endif %}"
-                  {% if product_option_value.available == false %}
+                  {% if lv_restock_option %}
+                    data-lv-restock-option
+                  {% elsif product_option_value.available == false %}
                     aria-disabled="true"
                   {% endif %}
                   data-previous-checked="false"
@@ -238,7 +248,7 @@
                     {{- option_value_label | escape -}}
                   </span>
                 {% endif %}
-                {% unless lv_named_shades %}
+                {% unless lv_named_shades or lv_restock_option %}
                   {% render 'strikethrough-variant', product_option: product_option_value %}
                 {% endunless %}
               </label>
@@ -282,6 +292,10 @@
               >
                 {%- for product_option_value in product_option.values -%}
                   {% assign option_value_label = product_option_value.name | default: product_option_value | replace: escaped_comma, ', ' %}
+                  {% assign lv_restock_option = false %}
+                  {% if lv_restock_picker and product_option_value.available == false and product_option_value.variant.id %}
+                    {% assign lv_restock_option = true %}
+                  {% endif %}
                   <option
                     value="{{ product_option_value | escape }}"
                     data-input-id="{{ product_option.position }}-{{ forloop.index0 }}"
@@ -291,7 +305,11 @@
                     data-connected-product-url="{{ product_option_value.product_url }}"
                     {% if lv_enhanced_picker %}
                       data-option-available="{{ product_option_value.available }}"
-                      {% if product_option_value.available == false and lv_is_shade and product_resource.options.size == 1 %}disabled{% endif %}
+                      {% if lv_restock_option %}
+                        data-lv-restock-option
+                      {% elsif product_option_value.available == false and lv_is_shade and product_resource.options.size == 1 %}
+                        disabled
+                      {% endif %}
                       {% assign shade_photo = product_option_value.variant.featured_media.preview_image %}
                       {% if shade_photo == blank and product_option_value.product_url %}
                         {% assign shade_photo = product_option_value.variant.product.featured_media.preview_image %}

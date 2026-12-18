@@ -20,6 +20,10 @@
 
   assign can_add_to_cart = false
   assign add_to_cart_text = 'products.product.unavailable' | t
+  assign lv_restock_purchase = false
+  if lv_quick_shop != true and request.page_type == 'product' and product.id == closest.product.id and section.settings.enable_sticky_add_to_cart != nil and product.gift_card? == false
+    assign lv_restock_purchase = true
+  endif
 
   if variant
     if variant.quantity_rule.min > variant.inventory_quantity and inventory_managed and inventory_policy == 'deny'
@@ -48,8 +52,12 @@
 
 <span
   class="buy-buttons-block buy-buttons-block--{{ block.id }}"
+  {% if lv_restock_purchase %}
+    data-lv-restock-purchase
+    data-lv-restock-placeholder="{% if request.locale.iso_code == 'bn' %}স্টক ফিরলে জানাতে ইমেইল দিন{% else %}Email for a restock alert{% endif %}"
+  {% endif %}
   {% if block_settings.text_color != blank %}
-    style="--color: {{ block_settings.text_color }}; --color-rgb: {{ block_settings.text_color.rgb  }}"
+    style="--color: {{ block_settings.text_color }}; --color-rgb: {{ block_settings.text_color.rgb }}"
   {% endif %}
   {{ block.shopify_attributes }}
 >

@@ -3,6 +3,10 @@
   assign block_settings = block.settings
   assign inventory_product = closest.product
   assign variant = inventory_product.selected_or_first_available_variant
+  assign lv_restock_inventory = false
+  if request.page_type == 'product' and inventory_product.id == product.id and section.settings.enable_sticky_add_to_cart != nil and inventory_product.gift_card? == false
+    assign lv_restock_inventory = true
+  endif
   if variant.inventory_management == 'shopify'
     assign inventory_managed = true
   endif
@@ -54,6 +58,7 @@
   style="{% render 'spacing-style', settings: block_settings %}"
   {{ block.shopify_attributes }}
   data-product-id="{{ inventory_product.id }}"
+  {% if lv_restock_inventory %}data-lv-restock-inventory{% endif %}
 >
   <span
     class="product-inventory__status"
@@ -74,6 +79,9 @@
       {%- elsif status == 'available' -%}
         {% if request.locale.iso_code == 'bn' %}অর্ডার করা যাবে{% else %}Available to order{% endif %}
       {%- else -%}
+        {%- if lv_restock_inventory and status == 'out_of_stock' and variant.title != blank and inventory_product.has_only_default_variant == false -%}
+          {{ variant.title | escape }}{{ ' · ' }}
+        {%- endif -%}
         {{- translation_key | t -}}
       {%- endif -%}
     </span>

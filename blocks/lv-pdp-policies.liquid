@@ -27,14 +27,12 @@
 {% if show_shipping_threshold or shop.shipping_policy.url != blank or shop.refund_policy.url != blank %}
   {% if compact_delivery %}
     <div class="lv-pdp-pilot__delivery" {{ block.shopify_attributes }}>
-      {% render 'lv-icon', name: 'truck' %}
-      <div>
         {% if show_shipping_threshold %}
           <p>
             {% if request.locale.iso_code == 'bn' %}
               যোগ্য অর্ডারে <strong>{{ threshold | money_without_trailing_zeros }}</strong> থেকে ফ্রি ডেলিভারি।
             {% else %}
-              <strong>Free standard shipping</strong> on eligible orders of {{ threshold | money_without_trailing_zeros }} or more.
+              Free standard shipping on eligible orders from {{ threshold | money_without_trailing_zeros }}.
             {% endif %}
           </p>
         {% endif %}
@@ -44,7 +42,6 @@
             {% if shop.refund_policy.url != blank %}<a href="{{ shop.refund_policy.url }}">{{ returns_label | escape }}</a>{% endif %}
           </nav>
         {% endif %}
-      </div>
     </div>
   {% else %}
   <nav class="lv-pdp-policy-cards" aria-label="{{ cards_label | escape }}" {{ block.shopify_attributes }}>

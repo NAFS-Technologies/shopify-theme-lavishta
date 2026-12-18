@@ -58,7 +58,7 @@ function defineQuickOptions() {
           button.type = 'button';
           button.className = 'lv-quick-picker__choice';
           button.dataset.lvPickerChoice = String(option.index);
-          button.disabled = option.disabled || option.dataset.optionAvailable === 'false';
+          button.disabled = option.disabled || (option.dataset.optionAvailable === 'false' && !option.hasAttribute('data-lv-restock-option'));
           button.setAttribute('aria-pressed', String(option.selected));
           if (option.dataset.lvPickerImage) {
             const image = document.createElement('img');
