@@ -1,6 +1,27 @@
 let nextId = 0;
 
 class MoreLess extends HTMLElement {
+  // Grid descriptions are hidden until the shopper chooses list view.
+  // Read visible text sizes in a single batch before changing any card styles.
+  static #descriptions;
+  static #resizeDescriptions(entries) {
+    const updates = [];
+    for (const entry of entries) {
+      const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
+      if (!height || !entry.target.isConnected) continue;
+      const component = entry.target.closest('lv-more-less');
+      if (!component || component.#text !== entry.target) continue;
+      const style = getComputedStyle(component.#viewport);
+      const limit = parseFloat(style.lineHeight) * Number(style.getPropertyValue('--lv-more-less-lines'));
+      updates.push({component, height, collapsible: height > limit + 1});
+    }
+    for (const {component, height, collapsible} of updates) {
+      component.style.setProperty('--lv-more-less-height', `${height}px`);
+      component.toggleAttribute('data-collapsible', collapsible);
+      component.#button.hidden = !collapsible;
+    }
+  }
+
   #observer;
   #text;
   #viewport;
@@ -24,36 +45,28 @@ class MoreLess extends HTMLElement {
     }
     this.#button.addEventListener('click', this.#toggle);
     this.#text.addEventListener('focusin', this.#revealFocusedLink);
+    if (!this.#preview) {
+      MoreLess.#descriptions ??= new ResizeObserver(MoreLess.#resizeDescriptions);
+      MoreLess.#descriptions.observe(this.#text);
+      return;
+    }
     this.#observer = new ResizeObserver(() => {
-      if (this.#preview && this.getBoundingClientRect().width === this.#width) return;
-      this.#measure();
+      if (this.getBoundingClientRect().width !== this.#width) this.#measureInline();
     });
-    this.#observer.observe(this.#preview ? this : this.#text);
-    document.fonts?.addEventListener('loadingdone', this.#measure);
-    this.#measure();
+    this.#observer.observe(this);
+    document.fonts?.addEventListener('loadingdone', this.#measureInline);
+    this.#measureInline();
   }
 
   disconnectedCallback() {
     this.#observer?.disconnect();
+    if (this.#text && !this.#preview) MoreLess.#descriptions?.unobserve(this.#text);
     this.#button?.removeEventListener('click', this.#toggle);
     this.#text?.removeEventListener('focusin', this.#revealFocusedLink);
-    document.fonts?.removeEventListener('loadingdone', this.#measure);
+    document.fonts?.removeEventListener('loadingdone', this.#measureInline);
   }
 
-  #measure = () => {
-    if (this.#preview) return this.#measureInline();
-    const height = this.#text.getBoundingClientRect().height;
-    if (!height) return;
-
-    const style = getComputedStyle(this.#viewport);
-    const lines = Number(style.getPropertyValue('--lv-more-less-lines'));
-    const preview = parseFloat(style.lineHeight) * lines;
-    this.style.setProperty('--lv-more-less-height', `${height}px`);
-    this.toggleAttribute('data-collapsible', height > preview + 1);
-    this.#button.hidden = !this.hasAttribute('data-collapsible');
-  };
-
-  #measureInline() {
+  #measureInline = () => {
     this.#preview.data = this.#fullText;
     const position = this.#button.style.position;
     this.#button.style.position = 'absolute';
@@ -79,7 +92,7 @@ class MoreLess extends HTMLElement {
       else high = middle - 1;
     }
     this.#preview.data = words.slice(0, low).join(' ') + '… ';
-  }
+  };
 
   #setExpanded(expanded) {
     this.toggleAttribute('data-expanded', expanded);

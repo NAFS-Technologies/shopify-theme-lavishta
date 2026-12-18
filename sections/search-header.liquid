@@ -3,6 +3,16 @@
   if search.performed and search.terms != blank
     assign heading_key = 'content.search_results'
     assign search_summary = 'accessibility.search_results_count' | t: count: search.results_count, query: search.terms
+    assign reserve_suggestions = false
+    if search.results_count > 0
+      assign reserve_suggestions = true
+      for filter in search.filters
+        if filter.active_values.size > 0 or filter.min_value.value != nil or filter.max_value.value != nil
+          assign reserve_suggestions = false
+          break
+        endif
+      endfor
+    endif
   endif
   if section.settings.background_color != blank
     render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
@@ -42,6 +52,7 @@
           data-search-url="{{ routes.search_url }}"
           data-search-types="{{ search.types | join: ',' | escape }}"
           data-sort-by="{{ search.default_sort_by | escape }}"
+          {% if reserve_suggestions %}data-pending{% endif %}
           hidden
         >
           <ul role="list" aria-label="{{ 'content.search_results_resource_queries' | t }}"></ul>

@@ -276,6 +276,14 @@ body.lv-purevea .lv-facet-tools--search .lv-facet-count__value {
   }
 }
 
+/* The three query links arrive after the product grid. Reserve one row only
+   for populated, unfiltered searches while the suggestions request is in flight. */
+html.lv-js .lv-page-search-field:has(> .lv-search-refinements[data-pending][hidden])::after {
+  content: '';
+  display: block;
+  block-size: 52px;
+}
+
 .lv-page-search-field .lv-search-refinements:not([hidden]) {
   display: block;
   margin-block-start: 8px;

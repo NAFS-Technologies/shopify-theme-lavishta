@@ -9,7 +9,10 @@ class LavishtaSearchRefinements extends HTMLElement {
   async connectedCallback() {
     const list = this.querySelector('ul');
     const { query, suggestionsUrl, searchUrl, searchTypes } = this.dataset;
-    if (!list || !query || !suggestionsUrl || !searchUrl) return;
+    if (!list || !query || !suggestionsUrl || !searchUrl) {
+      this.removeAttribute('data-pending');
+      return;
+    }
 
     this.#request = new AbortController();
     const { signal } = this.#request;
@@ -65,6 +68,8 @@ class LavishtaSearchRefinements extends HTMLElement {
       this.#sync();
     } catch {
       if (!signal.aborted) this.hidden = true;
+    } finally {
+      if (!signal.aborted) this.removeAttribute('data-pending');
     }
   }
 

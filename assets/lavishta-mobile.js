@@ -86,6 +86,7 @@ export function initMobileExperience(doc = document, win = window) {
   viewport?.addEventListener('scroll', updateKeyboard, { passive: true });
   doc.addEventListener('focusin', updateKeyboard);
   doc.addEventListener('focusout', () => win.requestAnimationFrame(updateKeyboard));
+  win.addEventListener('resize', updateKeyboard, { passive: true });
   media.addEventListener?.('change', updateKeyboard);
   updateKeyboard();
 }

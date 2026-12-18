@@ -1,3 +1,4 @@
+import { insertedRoots } from './lavishta-frame.js';
 import { createSavedLists, LIST_LIMITS, STORAGE_PREFIX, validHandle } from './lavishta-commerce-model.js';
 import { lockScroll, unlockScroll } from '@theme/utilities';
 import { getIntersectionRoot, scrollContainerMediaQuery } from '@theme/scroll-container';
@@ -64,11 +65,15 @@ document.addEventListener('lv:cart-notice', ({ detail }) => {
 });
 
 function refreshControls(scope = document) {
+  const roots = scope instanceof Set ? scope : [scope];
   for (const [kind, attribute] of [['wishlist', 'data-lv-save'], ['compare', 'data-lv-compare']]) {
     const handles = saved.read(kind);
     const activeHandles = new Set(handles);
-    const controls = [...scope.querySelectorAll(`[${attribute}]`)];
-    if (scope.matches?.(`[${attribute}]`)) controls.unshift(scope);
+    const controls = [];
+    for (const root of roots) {
+      if (root.matches?.(`[${attribute}]`)) controls.push(root);
+      controls.push(...root.querySelectorAll(`[${attribute}]`));
+    }
     controls.forEach((button) => {
       const active = activeHandles.has(button.getAttribute(attribute));
       if (button.getAttribute('aria-pressed') !== String(active)) button.setAttribute('aria-pressed', String(active));
@@ -798,23 +803,15 @@ for (const name of ['shopify:collection:update', 'shopify:search:update', 'shopi
 }
 const mainContent = document.getElementById('MainContent');
 if (mainContent) {
-  let refreshQueued = false;
-  const inserted = new Set();
-  new MutationObserver((changes) => {
-    for (const change of changes) {
-      for (const node of change.addedNodes) {
-        if (node instanceof Element && (node.matches('lv-beauty-bundle') || node.querySelector('lv-beauty-bundle'))) loadBeautyBundle(node);
-        if (node instanceof Element && (node.matches('[data-lv-save], [data-lv-compare]') || node.querySelector('[data-lv-save], [data-lv-compare]'))) inserted.add(node);
-      }
+  const cardSelector = '[data-lv-save], [data-lv-compare]';
+  new MutationObserver(changes => {
+    const cards = new Set();
+    for (const node of insertedRoots(changes)) {
+      if (node.matches('lv-beauty-bundle') || node.querySelector('lv-beauty-bundle')) loadBeautyBundle(node);
+      if (node.matches(cardSelector) || node.querySelector(cardSelector)) cards.add(node);
     }
-    if (refreshQueued || !inserted.size) return;
-    refreshQueued = true;
-    queueMicrotask(() => {
-      refreshQueued = false;
-      const roots = [...inserted].filter(node => node.isConnected);
-      inserted.clear();
-      for (const node of roots) if (!roots.some(other => other !== node && other.contains(node))) refreshControls(node);
-    });
+    // Read each saved list and synchronize header counters once per batch.
+    if (cards.size) refreshControls(cards);
   }).observe(mainContent, { childList: true, subtree: true });
 }
 document.addEventListener('shopify:cart:lines-update', (event) => {

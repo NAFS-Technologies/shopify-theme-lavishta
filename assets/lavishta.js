@@ -2,8 +2,6 @@
 import { lockScroll, unlockScroll } from '@theme/utilities';
 import { campaignDeadline, campaignActive, campaignSeen, remainingUnits } from './lavishta-refinement-model.js';
 
-document.documentElement.classList.add('lv-js');
-
 const dialogTriggers = new WeakMap();
 const desktopMenuSelector = '.lv-nav-list--desktop > li > .lv-nav-disclosure';
 const hoverMenus = new WeakSet();

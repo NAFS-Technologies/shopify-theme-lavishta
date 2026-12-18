@@ -26,7 +26,7 @@ if(media&&typeof document!=='undefined'){
     const controller=new AbortController(),{signal}=controller;
     let frame=0,target=null,expected=null,last=0;
     const cancel=()=>{cancelAnimationFrame(frame);frame=0;target=expected=null;last=0};
-    const excluded='dialog,theme-drawer,input,select,textarea,[contenteditable],slideshow-slides,.rt-track,.lv-product-rail,.lv-video-rail,.lv-review-track,.lv-guide-rail,.lv-categories__rail,.lv-discovery-links__rail,.lv-catalog-directory,.lv-directory-marquee,.lv-featured-brands,.lv-routine-gallery__track,.lv-beauty-pairings__grid,.lv-product-ingredients__rail';
+    const excluded='dialog,theme-drawer,input,select,textarea,[contenteditable],slideshow-slides,.rt-track,.lv-product-rail,.lv-video-rail,.lv-review-track,.lv-guide-rail,.lv-categories__rail,.lv-discovery-links__rail,.lv-directory-marquee,.lv-featured-brands,.lv-routine-gallery__track,.lv-beauty-pairings__grid,.lv-product-ingredients__rail';
     const nested=event=>{
       for(const el of event.composedPath()){
         if(el===root)break;

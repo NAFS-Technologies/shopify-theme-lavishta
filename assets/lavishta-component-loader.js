@@ -1,15 +1,25 @@
+import { insertedRoots } from './lavishta-frame.js';
 /** Load only optional components present in server or dynamically inserted markup.
  * Keep native shopping controls eager; optional discovery/media formatting must
  * preserve their server-rendered fallback while the module loads.
  */
 export function createComponentLoader(rules, importer = url => import(url)) {
   const pending = new Map();
+  const ready = new Set();
   function prepare(root) {
     const requests = [];
     for (const { selector, url } of rules) {
+      // A registered custom element upgrades future instances automatically.
+      if (ready.has(url)) continue;
       if (!root?.matches?.(selector) && !root?.querySelector?.(selector)) continue;
       if (!pending.has(url)) {
-        const loading = Promise.resolve().then(() => importer(url)).catch(error => {
+        const loading = Promise.resolve().then(() => importer(url)).then(() => {
+          ready.add(url);
+          pending.delete(url);
+        }).catch(error => {
+          if (selector === 'lv-more-less') {
+            globalThis.document?.querySelectorAll(selector).forEach(node => node.setAttribute('data-lv-load-failed', ''));
+          }
           pending.delete(url);
           console.warn('[Lavishta] Optional component failed to load:', selector, error);
         });
@@ -33,18 +43,8 @@ if (typeof document !== 'undefined') {
   if (config) {
     const loader = { prepare: prepareOptionalComponents };
     loader.prepare(document);
-    const inserted = new Set();
-    let queued = false;
     new MutationObserver(records => {
-      for (const record of records) for (const node of record.addedNodes) if (node.nodeType === 1) inserted.add(node);
-      if (queued || !inserted.size) return;
-      queued = true;
-      queueMicrotask(() => {
-        queued = false;
-        const roots = [...inserted].filter(node => node.isConnected);
-        inserted.clear();
-        for (const root of roots) if (!roots.some(parent => parent !== root && parent.contains(root))) loader.prepare(root);
-      });
+      for (const root of insertedRoots(records)) loader.prepare(root);
     }).observe(document.body, { subtree: true, childList: true });
   }
 }

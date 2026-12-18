@@ -516,20 +516,6 @@
     }
   }
 
-  body.lv-purevea #cart-drawer > dialog.lv-page-bag-drawer {
-    --theme-drawer-width: min(400px, 100%);
-    --theme-drawer-padding: clamp(14px, 4vw, 20px);
-    --lv-cart-drawer-inset: 0px;
-    --lv-cart-surface: var(--lv-store-white, #fff);
-    --lv-cart-radius: var(--lv-purevea-radius, 12px);
-    border-radius: 0;
-    background: var(--lv-store-paper, #f4f1f3);
-  }
-
-  body.lv-purevea #cart-drawer > dialog.lv-page-bag-drawer::backdrop {
-    background: rgb(32 27 30 / .52);
-  }
-
   body.lv-purevea #cart-drawer .lv-page-bag-drawer .theme-drawer__header {
     min-block-size: 64px;
     padding: max(8px, env(safe-area-inset-top)) var(--theme-drawer-padding) 8px;
@@ -704,7 +690,4 @@
 
   #cart-drawer .lv-purevea-collection-rail--drawer .lv-mega-tile__arrow .lv-icon { inline-size: 16px; block-size: 16px; }
 
-  @media (max-width: 749px) {
-    body.lv-purevea #cart-drawer > dialog.lv-page-bag-drawer { --theme-drawer-width: 100%; }
-  }
 {% endstylesheet %}

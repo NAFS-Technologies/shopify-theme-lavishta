@@ -63,11 +63,10 @@ class PredictiveSearchComponent extends Component {
     dialog.addEventListener(DialogOpenEvent.eventName, () => {
       this.#hydrateIdleProducts();
       this.refs.searchInput.focus({ preventScroll: true });
-      this.#syncViewport();
+      this.#alignWithHeader();
       this.#loadRecentlyViewed();
     }, { signal });
     dialog.addEventListener(DialogCloseEvent.eventName, () => {
-      this.#syncViewport();
       this.#recentRequest?.abort();
       this.#recentRequest = undefined;
       this.#restoreIdle();
@@ -79,9 +78,7 @@ class PredictiveSearchComponent extends Component {
       event.target.closest('[aria-controls="search-modal-dialog"], [data-lv-search]')?.focus({ preventScroll: true });
     }, { signal, capture: true });
 
-    window.visualViewport?.addEventListener('resize', this.#syncViewport, { signal, passive: true });
-    window.visualViewport?.addEventListener('scroll', this.#syncViewport, { signal, passive: true });
-    window.addEventListener('resize', this.#syncViewport, { signal, passive: true });
+    window.addEventListener('resize', this.#alignWithHeader, { signal, passive: true });
   }
 
   #connectInline(signal) {
@@ -173,18 +170,9 @@ class PredictiveSearchComponent extends Component {
     super.disconnectedCallback();
   }
 
-  #syncViewport = () => {
+  #alignWithHeader = () => {
     const panel = this.closest('dialog');
-    const viewport = window.visualViewport;
-    if (!panel || !viewport) return;
-    if (!panel.open || viewport.scale !== 1) {
-      panel.style.removeProperty('--lv-search-viewport-height');
-      panel.style.removeProperty('--lv-search-viewport-top');
-      return;
-    }
-    panel.style.setProperty('--lv-search-viewport-height', viewport.height + 'px');
-    panel.style.setProperty('--lv-search-viewport-top', viewport.offsetTop + 'px');
-
+    if (!panel?.open) return;
     const header = document.querySelector('#header-component');
     if (header && INLINE_MEDIA.matches) {
       const headerBounds = header.getBoundingClientRect();

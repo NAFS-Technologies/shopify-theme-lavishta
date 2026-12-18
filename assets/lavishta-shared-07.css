@@ -1,7 +1,7 @@
-body.lv-purevea dialog.lv-utility-dialog{--lv-utility-inset: 16px;--lv-utility-padding: 24px;--lv-utility-slide-x: 0px;--lv-utility-slide-y: 18px;max-block-size:calc(100dvh - 2 * var(--lv-utility-inset));padding:0 var(--lv-utility-padding) var(--lv-utility-padding);border-radius:var(--lv-purevea-radius);background:var(--lv-store-white);color:var(--lv-store-ink);box-shadow:none;overscroll-behavior:contain;}
-body.lv-purevea dialog.lv-utility-dialog--saved{--lv-utility-slide-x: calc(100% + var(--lv-utility-inset));--lv-utility-slide-y: 0px;inset-block-start:var(--lv-utility-inset);inset-block-end:auto;inset-inline-start:auto;inset-inline-end:var(--lv-utility-inset);inline-size:min(428px, calc(100vw - 2 * var(--lv-utility-inset)));block-size:calc(100dvh - 2 * var(--lv-utility-inset));margin:0;}
-body.lv-purevea dialog.lv-utility-dialog--saved:dir(rtl){--lv-utility-slide-x: calc(-100% - var(--lv-utility-inset));}
-body.lv-purevea dialog.lv-utility-dialog--compare{inline-size:min(1120px, calc(100vw - 2 * var(--lv-utility-inset)));}
+body.lv-purevea dialog.lv-utility-dialog{--lv-utility-padding: 24px;--lv-utility-slide-x: 0px;--lv-utility-slide-y: 18px;max-block-size:calc(var(--lv-panel-height) - 2 * var(--lv-panel-inset));padding:0 var(--lv-utility-padding) var(--lv-utility-padding);border-radius:var(--lv-purevea-radius);background:var(--lv-store-white);color:var(--lv-store-ink);box-shadow:none;overscroll-behavior:contain;}
+body.lv-purevea dialog.lv-utility-dialog--saved{--lv-utility-slide-x: calc(100% + var(--lv-panel-inset));--lv-utility-slide-y: 0px;inset-block-start:calc(var(--lv-panel-top) + var(--lv-panel-inset));inset-block-end:auto;inset-inline-start:auto;inset-inline-end:var(--lv-panel-inset);inline-size:min(428px, calc(100vw - 2 * var(--lv-panel-inset)));block-size:calc(var(--lv-panel-height) - 2 * var(--lv-panel-inset));margin:0;}
+body.lv-purevea dialog.lv-utility-dialog--saved:dir(rtl){--lv-utility-slide-x: calc(-100% - var(--lv-panel-inset));}
+body.lv-purevea dialog.lv-utility-dialog--compare{inline-size:min(1120px, calc(100vw - 2 * var(--lv-panel-inset)));}
 body.lv-purevea dialog.lv-utility-dialog::backdrop{background:#0008;backdrop-filter:none;}
 body.lv-purevea dialog.lv-utility-dialog:not([open]){pointer-events:none;}
 body.lv-purevea .lv-utility-dialog .lv-commerce-dialog__top{position:sticky;z-index:10;inset-block-start:0;align-items:center;min-block-size:64px;margin:0 calc(-1 * var(--lv-utility-padding)) 12px;padding:8px var(--lv-utility-padding);border-bottom:1px solid var(--lv-store-line);background:var(--lv-store-white);}
@@ -14,7 +14,7 @@ body.lv-purevea .lv-utility-dialog .lv-saved-grid{grid-template-columns:repeat(2
 body.lv-purevea .lv-utility-dialog .lv-saved-empty{padding-block:34px;}
 body.lv-purevea .lv-commerce-notice{border-radius:var(--lv-purevea-radius);}
 @media (min-width: 750px){
-body.lv-purevea .lv-utility-dialog--compare .lv-comparison-table{--lv-compare-product-width: min(152px, calc((100dvw - 2 * var(--lv-utility-inset) - 2 * var(--lv-utility-padding) - 138px) / 4));}
+body.lv-purevea .lv-utility-dialog--compare .lv-comparison-table{--lv-compare-product-width: min(152px, calc((100dvw - 2 * var(--lv-panel-inset) - 2 * var(--lv-utility-padding) - 138px) / 4));}
 }
 @media (max-width: 749px){
 body.lv-purevea :is(.lv-retail-saved, .lv-utility-dialog) .lv-saved-grid{grid-template-columns:repeat(2, minmax(0, 1fr));}
@@ -25,10 +25,10 @@ body.lv-purevea :is(.lv-page-saved--compare, .lv-utility-dialog--compare) .lv-co
 body.lv-purevea :is(.lv-page-saved--compare, .lv-utility-dialog--compare) .lv-comparison-table :is(td, th){padding:10px 8px;}
 body.lv-purevea :is(.lv-page-saved--compare, .lv-utility-dialog--compare) .lv-comparison-product{font-size:.875rem;}
 body.lv-purevea dialog.lv-utility-dialog{--lv-utility-padding: 16px;}
-body.lv-purevea dialog.lv-utility-dialog--saved{--lv-utility-inset: 0px;inline-size:min(375px, 100vw);border-radius:0;}
+body.lv-purevea dialog.lv-utility-dialog--saved{inline-size:min(375px, 100vw);border-radius:0;}
 body.lv-purevea .lv-utility-dialog--compare .lv-comparison-scroll{--lv-compare-label-width: 96px;}
 body.lv-purevea .lv-utility-dialog--compare .lv-comparison-table{--lv-compare-product-width: calc((100dvw - 2 * var(--lv-utility-padding) - var(--lv-compare-label-width)) / 2);}
-body.lv-purevea dialog.lv-utility-dialog--compare{--lv-utility-inset: 0px;--lv-utility-slide-y: 36px;inset-block:0;inline-size:100%;block-size:100dvh;max-block-size:100dvh;max-inline-size:100%;margin:0;padding-block-end:max(var(--lv-utility-padding), env(safe-area-inset-bottom));border-radius:0;}
+body.lv-purevea dialog.lv-utility-dialog--compare{--lv-utility-slide-y: 36px;inset-block:var(--lv-panel-top) auto;inline-size:100%;block-size:var(--lv-panel-height);max-block-size:var(--lv-panel-height);max-inline-size:100%;margin:0;padding-block-end:max(var(--lv-utility-padding), env(safe-area-inset-bottom));border-radius:0;}
 }
 @media (prefers-reduced-motion: no-preference){
 body.lv-purevea .lv-page-account-layout a, body.lv-purevea :is(.lv-page-saved--compare, .lv-utility-dialog--compare) .lv-comparison-toggle{transition:background-color var(--lv-store-fast) ease, color var(--lv-store-fast) ease, border-color var(--lv-store-fast) ease;}

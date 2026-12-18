@@ -42,35 +42,7 @@
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
     {%- render 'lv-shared-styles' -%}
-    {% if request.page_type == 'page' or request.design_mode %}
-      {{ 'lavishta-purevea-discovery.css' | asset_url | stylesheet_tag }}
-    {% endif %}
-    {% if request.page_type == 'page' or request.design_mode %}
-      {{ 'lavishta-purevea-support.css' | asset_url | stylesheet_tag }}
-    {% endif %}
-    {% if request.page_type == 'page' or request.page_type == 'policy' or request.page_type == 'blog' or request.page_type == 'article' or request.page_type == 'list-collections' or request.page_type == '404' or request.design_mode %}
-      {{ 'lavishta-purevea-native.css' | asset_url | stylesheet_tag }}
-    {% endif %}
-    {% if request.page_type == 'index' or request.design_mode %}
-      {{ 'lavishta-editorial-home.css' | asset_url | stylesheet_tag }}
-    {% endif %}
-    {% if request.page_type == 'collection' or request.page_type == 'search' or request.design_mode %}
-      {{ 'lavishta-editorial-catalog.css' | asset_url | stylesheet_tag }}
-      {{ 'lavishta-editorial-filters.css' | asset_url | stylesheet_tag }}
-    {% endif %}
-    {% if request.page_type == 'product' or request.design_mode %}
-      {{ 'lavishta-product.bundle.css' | asset_url | stylesheet_tag }}
-    {% endif %}
-    {% if request.page_type == 'search' or request.design_mode %}
-      {{ 'lavishta-editorial-search.css' | asset_url | stylesheet_tag }}
-    {% endif %}
-    {% if template.suffix == 'lookbook' or request.design_mode %}
-      {{ 'lavishta-editorial-lookbook.css' | asset_url | stylesheet_tag }}
-    {% endif %}
-    {{ 'lavishta-interactions.bundle.css' | asset_url | stylesheet_tag }}
-    {% if request.design_mode or settings.lv_custom_navigation == false %}
-      {{ 'lavishta-native-menu.css' | asset_url | stylesheet_tag }}
-    {% endif %}
+    {%- render 'lv-route-styles' -%}
     {%- render 'scripts' -%}
     {% style %}:root { --lv-accent: {{ settings.lv_accent | default: '#D90063' }}; }{% endstyle %}
     <script src="{{ 'lavishta.js' | asset_url }}" type="module"></script>
@@ -99,9 +71,7 @@
     {% endif %}
 
     {{ content_for_header }}
-    {% if request.design_mode or request.page_type == 'collection' or request.page_type == 'search' %}
-      {{ 'lavishta-native-facets.css' | asset_url | stylesheet_tag }}
-    {% endif %}
+    {%- render 'lv-route-styles', after_header: true -%}
   </head>
 
   <body data-lv-rail-navigation="{{ settings.lv_rail_navigation }}" data-lv-motion="{{ settings.lv_section_motion }}" data-lv-motion-style="{{ settings.lv_section_motion_style | default: 'lift' }}" data-lv-spacing="{{ settings.lv_section_spacing | default: 'balanced' }}" data-lv-page="{{ request.page_type }}" class="lv-theme lv-retail lv-v6 lv-purevea{% if settings.lv_mobile_navigation %} lv-has-mobile-bar{% endif %} page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">

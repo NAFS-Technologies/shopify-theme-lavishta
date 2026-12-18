@@ -1,4 +1,10 @@
 body.lv-purevea {
+  /* One visual viewport for the menu, search, filters and shopping dialogs.
+     lavishta-mobile.js updates it when a keyboard reduces the visible area. */
+  --lv-panel-height: min(100dvh, var(--lv-visible-height, 100dvh));
+  --lv-panel-top: var(--lv-visible-top, 0px);
+  --lv-panel-bottom: max(0px, calc(100dvh - var(--lv-panel-height) - var(--lv-panel-top)));
+  --lv-panel-inset: 16px;
   --lv-purevea-content: 1340px;
   --lv-purevea-gutter: 16px;
   --lv-purevea-lime: #d4e5a9;
@@ -251,4 +257,8 @@ body.lv-purevea .lv-promo h2 {
   html:has(body.lv-purevea) {
     --view-transition-new-main-content: 220ms cubic-bezier(.25, .46, .45, .94) both fadeIn;
   }
+}
+
+@media (max-width: 749px) {
+  body.lv-purevea { --lv-panel-inset: 0px; }
 }

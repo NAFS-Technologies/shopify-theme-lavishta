@@ -118,11 +118,11 @@ body.lv-purevea .lv-quick-view-dialog[data-lv-quick-layout='drawer'] .quantity-s
     --lv-quick-shop-inset: 18px;
     --lv-quick-drawer-shift: calc(100% + 16px);
     --lv-quick-drawer-ease: var(--lv-store-ease, ease);
-    inset: 16px 16px auto;
+    inset: calc(var(--lv-panel-top) + 16px) 16px auto;
     inset-inline-start: auto;
     inline-size: min(446px, calc(100% - 32px));
     block-size: fit-content;
-    max-block-size: calc(100dvh - 32px);
+    max-block-size: calc(var(--lv-panel-height) - 32px);
     margin: 0;
     padding: 0;
     overflow: hidden;
