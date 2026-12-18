@@ -22,7 +22,7 @@
     "check:journeys": "node scripts/benchmark-journeys.mjs"
   },
   "devDependencies": {
-    "@shopify/cli": "5.1.0",
+    "@shopify/cli": "5.2.8",
     "@shopify/liquid-html-parser": "2.12.2",
     "jsdom": "31.0.1",
     "jsonc-parser": "3.3.1",
