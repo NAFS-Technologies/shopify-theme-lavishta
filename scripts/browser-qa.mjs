@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, webkit, devices } from 'playwright';
-import { commonStyles, commonBundle, compactCss } from './build-style-bundle.mjs';
+import { commonStyles, commonBundle, compactCss, styleGroups } from './build-style-bundle.mjs';
 const root=path.resolve(import.meta.dirname,'..'), output=path.join(root,'preview','browser-report');
 await fs.mkdir(output,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.woff2':'font/woff2'};
@@ -99,6 +99,17 @@ try{
  const page=await context.newPage();
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  const axePath=path.join(root,'node_modules','axe-core','axe.min.js');
+ // Wait for the slide-in and viewport resize before measuring the final rectangle.
+ async function settledBox(dialog){
+  await dialog.waitFor();
+  await dialog.evaluate(async el=>{
+   const paint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+   await paint();
+   await Promise.allSettled(el.getAnimations().filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished));
+   await paint();
+  });
+  return dialog.boundingBox();
+ }
  async function open(name,width,height=900){
   await page.setViewportSize({width,height});errors.length=0;
   await page.goto(origin+'/preview/'+name+'.html',{waitUntil:'load'});
@@ -325,18 +336,21 @@ try{
  // representative fixture layouts against the original unbundled CSS.
  await interaction('Common stylesheet preserves the original CSSOM cascade', async()=>{
   await open('index',390);
-  const rules = await page.evaluate(async ({commonStyles,commonBundle})=>{
-   const parse = async name => {
-    const response = await fetch('/assets/'+name);
-    if(!response.ok) throw new Error(name+' could not be loaded');
-    const sheet = new CSSStyleSheet();
-    sheet.replaceSync(await response.text());
-    return [...sheet.cssRules].map(rule=>rule.cssText);
-   };
-   return {original:(await Promise.all(commonStyles.map(parse))).flat(),bundle:await parse(commonBundle)};
-  },{commonStyles,commonBundle});
-  assert.equal(rules.bundle.length,rules.original.length,'CSS rule count');
-  for(let i=0;i<rules.original.length;i++) assert.equal(compactCss(rules.bundle[i]),compactCss(rules.original[i]),'CSSOM rule '+i);
+  const bundles = { [commonBundle]: commonStyles, ...styleGroups };
+  for(const [commonBundle,commonStyles] of Object.entries(bundles)){
+   const rules = await page.evaluate(async ({commonStyles,commonBundle})=>{
+    const parse = async name => {
+     const response = await fetch('/assets/'+name);
+     if(!response.ok) throw new Error(name+' could not be loaded');
+     const sheet = new CSSStyleSheet();
+     sheet.replaceSync(await response.text());
+     return [...sheet.cssRules].map(rule=>rule.cssText);
+    };
+    return {original:(await Promise.all(commonStyles.map(parse))).flat(),bundle:await parse(commonBundle)};
+   },{commonStyles,commonBundle});
+   assert.equal(rules.bundle.length,rules.original.length,'CSS rule count');
+   for(let i=0;i<rules.original.length;i++) assert.equal(compactCss(rules.bundle[i]),compactCss(rules.original[i]),commonBundle+' CSSOM rule '+i);
+  }
  });
  await interaction('Original and bundled CSS preserve mobile and desktop layout',async()=>{
   const bundleLink=/<link rel="stylesheet" href="\/assets\/lavishta-shared-\d+\.css">/g;
@@ -368,7 +382,12 @@ try{
     const bundled=await render(markup);
     await page.screenshot({path:path.join(output,'parity-'+name+'-'+width+'-bundle.png'),animations:'disabled'});
     let inserted=false;
-    const original=await render(markup.replace(bundleLink,()=>{if(inserted)return '';inserted=true;return originalLinks}));
+    let unbundled=markup.replace(bundleLink,()=>{if(inserted)return '';inserted=true;return originalLinks});
+    for(const [asset,sources] of Object.entries(styleGroups)){
+     const link=name=>'<link rel="stylesheet" href="/assets/'+name+'">';
+     unbundled=unbundled.replace(link(asset),sources.map(link).join(''));
+    }
+    const original=await render(unbundled);
     assert.deepEqual(original,bundled,name+' '+width+' computed visual parity');
     await page.screenshot({path:path.join(output,'parity-'+name+'-'+width+'-original.png'),animations:'disabled'});
    }
@@ -573,10 +592,18 @@ try{
    const expected=width>=990?4.25:width>=750?2.25:1.25;
    const rails=await page.locator('main .lv-product-rail:visible').evaluateAll((items,count)=>items.filter(e=>e.children.length>=Math.ceil(count)).map(e=>{
     const style=getComputedStyle(e),gap=parseFloat(style.columnGap),first=e.firstElementChild.getBoundingClientRect();
-    return {size:(e.clientWidth-parseFloat(style.paddingInlineStart)-parseFloat(style.paddingInlineEnd)-(Math.ceil(count)-1)*gap)/first.width,card:first.width};
+    const inner=e.clientWidth-parseFloat(style.paddingInlineStart)-parseFloat(style.paddingInlineEnd);
+    return {inner,gap,card:first.width,compact:e.hasAttribute('data-lv-compact-rail'),makeup:!!e.closest('#makeup-picks')};
    }),expected);
    assert.ok(rails.length>0,'Published fixture contains a populated content rail');
-   for(const rail of rails) assert.ok(Math.abs(rail.size-expected)<=.025, JSON.stringify({width,rail,expected}));
+   for(const rail of rails) {
+    // Stacked shelves show whole cards plus a 26px preview. Makeup has two full cards on phones.
+    const count=rail.compact ? (width>=1380?6:width>=1120?5:width>=900?4:width>=650?3:2)
+      : rail.makeup && width<750 ? 2 : expected;
+    const gaps=rail.compact ? count : Math.ceil(count)-1;
+    const size=(rail.inner-gaps*rail.gap-(rail.compact?26:0))/rail.card;
+    assert.ok(Math.abs(size-count)<=.025, JSON.stringify({width,rail,count,size}));
+   }
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
  });
@@ -787,6 +814,29 @@ try{
   await top.click();
   await page.waitForFunction(()=>!document.scrollingElement.scrollTop);
  });
+ await interaction('Campaign controls reserve space before their module loads',async()=>{
+  for(const width of [390,768,1440]){
+   await page.setViewportSize({width,height:900});
+   const release=Promise.withResolvers();
+   const gallery=page.locator('.lv-home-campaigns');
+   const controls=gallery.locator('lv-campaign-pagination');
+   await page.route('**/assets/lv-campaign-pagination.js',async route=>{
+    await release.promise;
+    await route.continue();
+   },{times:1});
+   let before;
+   try{
+    await page.goto(origin+'/preview/index.html',{waitUntil:'commit'});
+    await controls.waitFor({state:'attached'});
+    await page.waitForFunction(()=>[...document.querySelectorAll('link[rel="stylesheet"]')].every(link=>link.sheet));
+    await page.evaluate(()=>document.fonts.ready.then(()=>{}));
+    assert.equal(await controls.isVisible(),false);
+    before=(await gallery.boundingBox()).height;
+   }finally{release.resolve()}
+   await controls.waitFor({state:'visible'});
+   assert.equal((await gallery.boundingBox()).height,before,'Gallery changed height at '+width+'px');
+  }
+ });
  await interaction('Published campaign gallery, product shelf and compact product actions',async()=>{
   for(const width of [390,1440]){
    await open('index',width,width===390?844:900);
@@ -813,8 +863,16 @@ try{
    const firstCampaign=tiles.nth(2);
    assert.ok(await firstCampaign.locator('.lv-campaign-tile__photo--lead img').count());
    assert.ok(await firstCampaign.locator('.lv-campaign-tile__action').isVisible());
-   const firstShelf=page.locator('main lv-product-tabs').first();
-   assert.match(await firstShelf.getByRole('heading',{name:'New arrivals'}).textContent(),/New arrivals/);
+   const arrivals=page.locator('main .lv-home-collection-shelf').filter({has:page.getByRole('heading',{name:'New arrivals',exact:true})});
+   assert.ok(await arrivals.isVisible());
+   assert.ok(await arrivals.locator('[data-lv-compact-rail] .lv-home-preview-card').count()>0);
+   const dots=gallery.locator('[data-lv-campaign-dot]:visible');
+   assert.ok(await dots.count()>1);
+   const categories=page.locator('main .lv-categories').first();
+   const top=(await categories.boundingBox()).y;
+   await dots.nth(1).click();
+   await page.waitForFunction(()=>document.querySelectorAll('[data-lv-campaign-dot]')[1].getAttribute('aria-current')==='true');
+   assert.equal((await categories.boundingBox()).y,top);
    assert.ok(await page.locator('main .lv-category__image img').count()>0);
    const action=page.locator('main .lv-v6-price-row .lv-card__add').first();
    const hit=await action.boundingBox();
@@ -898,6 +956,7 @@ try{
   assert.equal(await page.locator('.lv-page-contact-fields textarea').getAttribute('name'),'contact[body]');
  });
  await interaction('Catalog keeps filters and the menu available as the navigation row folds',async()=>{
+  try {
   for(const name of ['collection-facets','search-facets']) {
    for(const width of [390,1440]) {
     await page.emulateMedia({reducedMotion:width === 390 ? 'no-preference' : 'reduce'});
@@ -939,10 +998,10 @@ try{
     const filterDrawer = page.locator('#filters-drawer-panel[open]');
     await filterDrawer.waitFor();
     if (width === 390) {
-     await page.waitForFunction(() => Math.abs(document.querySelector('#filters-drawer-panel').getBoundingClientRect().right - innerWidth) < 1);
-     const panel = await filterDrawer.boundingBox();
-     assert.ok(panel.x >= 23);
-     await page.mouse.click(12,panel.y+panel.height/2);
+     const panel = await settledBox(filterDrawer);
+     assert.equal(Math.round(panel.width),width);
+     assert.equal(Math.round(panel.x),0);
+     await filterDrawer.getByRole('button',{name:'Close',exact:true}).click();
     } else {
      await page.keyboard.press('Escape');
     }
@@ -950,7 +1009,7 @@ try{
     assert.ok((await snapshot()).visible);
    }
   }
-  await page.emulateMedia({reducedMotion:'reduce'});
+  } finally { await page.emulateMedia({reducedMotion:'reduce'}); }
  });
  await interaction('Collection and search drawers apply filters on submit',async()=>{
   async function choose(scope, value) {
@@ -965,8 +1024,8 @@ try{
   await page.waitForFunction(() => customElements.get('facets-form-component') && document.querySelector('results-list[initialized]'));
   await page.evaluate(() => { window.lvFacetSameDocument = true; });
   await results.locator('.lv-facet-trigger').click();
-  const drawer = await panel.boundingBox();
-  assert.ok(Math.abs(drawer.x + drawer.width - 1440) < 2);
+  const drawer = await settledBox(panel);
+  assert.ok(Math.abs(drawer.x + drawer.width - (1440-16)) < 2 && drawer.width===428);
   await choose(panel,'Cleansers');
   assert.equal(await cards.count(),8);
   await panel.getByRole('button',{name:'Show results'}).click();
@@ -990,6 +1049,60 @@ try{
   await panel.waitFor({state:'hidden'});
   assert.equal(await cards.count(),3);
   assert.equal(new URL(page.url()).searchParams.get('q'),'lip colour');
+ });
+ await interaction('Product summary reserves its two lines before enhancement and expands by keyboard',async()=>{
+  const hold=Promise.withResolvers();
+  const summary=page.locator('.lv-pdp-pilot__summary').first();
+  const longText='A long product summary with several sentences. '.repeat(15);
+  await page.setViewportSize({width:390,height:844});
+  await page.route('**/assets/lv-more-less.js',async route=>{await hold.promise;await route.continue()},{times:1});
+  let before;
+  try{
+   await page.goto(origin+'/preview/product-fixture.html',{waitUntil:'commit'});
+   const text=summary.locator('.lv-more-less__text');
+   await text.waitFor({state:'attached'});
+   await text.evaluate((el,value)=>el.textContent=value,longText);
+   await page.waitForFunction(()=>[...document.querySelectorAll('link[rel="stylesheet"]')].every(link=>link.sheet));
+   await page.evaluate(()=>document.fonts.ready.then(()=>{}));
+   before=(await summary.boundingBox()).height;
+   assert.ok(before>25 && before<60);
+  }finally{hold.resolve()}
+  const toggle=summary.getByRole('button');
+  await toggle.waitFor();
+  assert.ok(Math.abs((await summary.boundingBox()).height-before)<1);
+  await toggle.press('Enter');
+  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+  assert.ok((await summary.boundingBox()).height>before*2);
+  await toggle.press('Space');
+  assert.ok(Math.abs((await summary.boundingBox()).height-before)<1);
+ });
+ await interaction('Mobile menu, filters and quick view follow the visual viewport',async()=>{
+  for(const [name,opener,panel] of [
+   ['navigation','#header-component .lv-mobile-menu-trigger button','#lv-menu-dialog'],
+   ['collection-facets','.lv-facet-trigger','#filters-drawer-panel'],
+   ['index','.lv-card__add[data-lv-quick-view]:visible','#lv-quick-view-dialog'],
+  ]){
+   await open(name,390,844);
+   const trigger=page.locator(opener).first();
+   await trigger.click();
+   const dialog=page.locator(panel+'[open]');
+   await dialog.waitFor();
+   if(name==='index')await dialog.locator('.lv-quick-view-content').waitFor();
+   const before=await settledBox(dialog);
+   await page.evaluate(()=>{
+    Object.defineProperties(visualViewport,{height:{configurable:true,value:395},offsetTop:{configurable:true,value:12}});
+    visualViewport.dispatchEvent(new Event('resize'));
+   });
+   const visible=await settledBox(dialog);
+   assert.ok(visible.y>=11 && visible.y+visible.height<=408,JSON.stringify({panel,visible}));
+   await page.evaluate(()=>{
+    delete visualViewport.height;delete visualViewport.offsetTop;
+    visualViewport.dispatchEvent(new Event('resize'));
+   });
+   assert.deepEqual(await settledBox(dialog),before);
+   await page.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
+  }
  });
  await interaction('Search refinements follow filters and link to real Shopify suggestions',async()=>{
   const endpoint = '**/preview/related-searches.json?*';
@@ -1022,18 +1135,15 @@ try{
      page.getByTestId('products-count').boundingBox(),
     ]);
     assert.ok(field.y + field.height <= row.y && row.y < Math.min(filters.y, count.y));
-    if (width < 750) {
-     assert.ok(count.y + count.height <= filters.y);
-    } else {
-     assert.ok(Math.abs(filters.y + filters.height / 2 - count.y - count.height / 2) <= 2);
-    }
+    assert.ok(filters.x + filters.width <= count.x,'Search count clears the filter button');
+    assert.ok(Math.abs(filters.y + filters.height / 2 - count.y - count.height / 2) <= 2);
 
     const results = page.locator('results-list');
     const trigger = results.locator('.lv-facet-trigger');
     const panel = results.locator('#filters-drawer-panel');
     await trigger.click();
-    const drawer = await panel.boundingBox();
-    assert.ok(Math.abs(drawer.x + drawer.width - width) < 2);
+    const drawer = await settledBox(panel);
+    assert.ok(Math.abs(drawer.x + drawer.width - (width >= 750 ? width-16 : width)) < 2);
     const id = await panel.locator('input[type=checkbox][value="Serums"]').getAttribute('id');
     await panel.locator(`label[for="${id}"]`).click();
     await panel.getByRole('button',{name:'Apply filters'}).click();
@@ -1129,9 +1239,9 @@ try{
    await trigger.click();
    await panel.waitFor();
    assert.equal(await field.inputValue(),'');
-   const drawerBox=await panel.boundingBox();
-   assert.equal(Math.round(drawerBox.width),375);
-   assert.equal(Math.round(drawerBox.x),15);
+   const drawerBox=await settledBox(panel);
+   assert.equal(Math.round(drawerBox.width),390);
+   assert.equal(Math.round(drawerBox.x),0);
    await panel.getByRole('heading',{name:'Recently viewed'}).waitFor();
    const idleGroups=panel.locator('.lv-search-panel__workspace .predictive-search-results__title, .lv-search-panel__workspace .lv-search-shortcuts__title');
    assert.deepEqual(await idleGroups.allTextContents().then(groups=>groups.map(label=>label.trim())),['You might like','Popular searches','Trending','Recently viewed']);
@@ -1140,7 +1250,7 @@ try{
    await page.mouse.wheel(0,360);
    await page.waitForFunction(()=>document.querySelector('#search-modal-dialog .lv-search-panel__body').scrollTop>0);
    assert.equal(await page.evaluate(()=>window.scrollY),backgroundScroll);
-   await page.mouse.click(5,100);
+   await panel.locator('.lv-search-panel__close').click();
    await panel.waitFor({state:'hidden'});
    assert.equal(await trigger.evaluate(element=>document.activeElement===element),true);
    await trigger.click();
@@ -1305,6 +1415,8 @@ try{
   await skincare.press('ArrowDown');
   const mega=page.locator('.lv-department-nav details[open] .lv-mega-department');
   await mega.waitFor();
+  assert.equal(await mega.getByRole('link',{name:'All Skin Care',exact:true}).evaluate(el=>el===document.activeElement),true);
+  await page.keyboard.press('Tab');
   assert.equal(await mega.getByRole('link',{name:'Cleansers'}).evaluate(el=>el===document.activeElement),true);
   assert.equal(await mega.getByRole('link',{name:'Dark Spots',exact:true}).count(),0);
   assert.equal(await mega.getByRole('link',{name:'Niacinamide',exact:true}).count(),0);
@@ -1355,9 +1467,9 @@ try{
   await page.locator('.lv-department-nav summary').and(page.getByText('Brands',{exact:true})).press('ArrowDown');
   const brands=page.locator('.lv-department-nav details[open] .lv-mega-panel');
   assert.equal(new URL(await brands.getByRole('link',{name:'Purito',exact:true}).getAttribute('href'),origin).searchParams.get('q'),'Purito');
-  assert.equal(await brands.getByRole('link',{name:'MAC',exact:true}).getAttribute('href'),'/collections/brand-mac');
+  assert.equal(await brands.getByRole('link',{name:'MAC',exact:true}).getAttribute('href'),'/collections/vendors?q=Mac');
   assert.equal(await brands.locator('.lv-mega-features a').getAttribute('href'),'/collections/vendors?q=Cerave');
-  assert.ok(await brands.locator('a[href="/preview/brands.html"]').isVisible());
+  assert.ok(await brands.locator('.lv-mega-title[href="/preview/brands.html"]').isVisible());
   await page.keyboard.press('Escape');
   await open('navigation',390,844);
   await page.locator('#header-component .lv-mobile-menu-trigger [data-lv-dialog="lv-menu-dialog"]').click();
@@ -1604,9 +1716,9 @@ try{
   await dialog.locator('.lv-quick-view-content').waitFor();
   assert.equal(await dialog.evaluate(el=>el.open),true);
   assert.ok(await dialog.evaluate(el=>{
-   const {left, right} = el.getBoundingClientRect();
-   return left >= 10 && Math.abs(left - (innerWidth - right)) < 2;
-  }), 'Quick View is centered with space on both sides');
+   const {left,right,bottom,top} = el.getBoundingClientRect();
+   return Math.abs(left)<1 && Math.abs(right-innerWidth)<1 && top>0 && Math.abs(bottom-innerHeight)<1;
+  }), 'Mobile Quick View fits the viewport and opens against the bottom edge');
   const layout = await dialog.evaluate(el=>{
    const image = el.querySelector('.lv-quick-image').getBoundingClientRect();
    const title = el.querySelector('.lv-quick-view-details h3').getBoundingClientRect();
@@ -1682,16 +1794,17 @@ try{
   for(const width of [390,1440]){
    await page.setViewportSize({width,height:844});
    const release=Promise.withResolvers();
-   const image=page.locator('.lv-featured-brand__image').first();
-   const geometry=()=>page.locator('.lv-featured-brand__media').evaluateAll(media=>media.map(el=>{
+   const image=page.locator('.lv-featured-brand__logo img').first();
+   const geometry=()=>page.locator('.lv-featured-brand__logo').evaluateAll(media=>media.map(el=>{
     const {width,height}=el.getBoundingClientRect();
     return [width,height];
    }));
-   await page.route('**/preview/fixtures/product-0.svg',async route=>{await release.promise;await route.continue();},{times:1});
+   await page.route('**/assets/lv-brand-logo-arencia.webp',async route=>{await release.promise;await route.continue();},{times:1});
    let before;
    try{
     await page.goto(origin+'/preview/brands.html',{waitUntil:'commit'});
     await image.waitFor({state:'attached'});
+    await image.scrollIntoViewIfNeeded();
     await page.waitForFunction(()=>[...document.querySelectorAll('link[rel="stylesheet"]')].every(link=>link.sheet));
     await page.evaluate(()=>document.fonts.ready.then(()=>{}));
     assert.equal(await image.evaluate(el=>el.complete),false);
@@ -1738,7 +1851,7 @@ try{
   await open('index',1440); const card = page.locator('.lv-card:visible').first();
   assert.equal(await card.locator('.lv-card-compare').isVisible(),false);
   assert.equal(await card.locator('[data-lv-save]').isVisible(),true);
-  await page.evaluate(()=>{const b=document.createElement('button');b.dataset.lvCompareMode='';b.textContent='Compare';b.setAttribute('aria-pressed','false');document.querySelector('main lv-product-tabs').before(b)});
+  await page.evaluate(()=>{const b=document.createElement('button');b.dataset.lvCompareMode='';b.textContent='Compare';b.setAttribute('aria-pressed','false');document.querySelector('main .lv-home-collection-shelf').before(b)});
   const mode=page.locator('[data-lv-compare-mode]').first(); await mode.click();
   assert.equal(await mode.getAttribute('aria-pressed'),'true'); assert.equal(await card.locator('.lv-card-compare').isVisible(),true);
   await mode.click(); assert.equal(await card.locator('.lv-card-compare').isVisible(),false);

@@ -96,3 +96,28 @@ test('the desktop grid zoom waits for the gallery and its viewer', async (t) => 
   assert.deepEqual(open, ['grid-zoom']);
   assert.equal(gridZoom.getAttribute('aria-busy'), null);
 });
+
+test('early homepage menu and wishlist clicks replay once, in order of latest intent', async t => {
+  const { window } = new JSDOM(`<header id="header-component">
+    <button data-lv-dialog="lv-menu-dialog" aria-haspopup="dialog">Menu</button>
+    <button data-lv-open="wishlist" aria-haspopup="dialog">Wishlist</button>
+  </header>`, { runScripts: 'outside-only' });
+  t.after(() => window.close());
+  const { document } = window;
+  const [menu, wishlist] = document.querySelectorAll('button');
+  for (const trigger of [menu, wishlist]) trigger.getClientRects = () => [true];
+  window.eval(script);
+  menu.click();
+  wishlist.click();
+  wishlist.click();
+  assert.equal(menu.hasAttribute('aria-busy'), false);
+  assert.equal(wishlist.getAttribute('aria-busy'), 'true');
+  const opened = [];
+  document.addEventListener('click', e => opened.push(e.target));
+  await setImmediate();
+  assert.deepEqual(opened, [wishlist]);
+  assert.equal(document.activeElement, wishlist);
+  assert.equal(wishlist.hasAttribute('aria-busy'), false);
+  menu.click();
+  assert.deepEqual(opened, [wishlist, menu]);
+});

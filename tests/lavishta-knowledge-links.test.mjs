@@ -46,9 +46,8 @@ test('journal pages have a concise description and articles use their published 
  assert.equal(article.trim(),'Compare sizes and product formats.');
 });
 
-test('brand directory prefers published brand collections and retains vendor fallback', async () => {
+test('featured brands and directory entries link to Shopify vendor results', async () => {
  const source = await readFile(new URL('../sections/lv-brand-directory.liquid', root), 'utf8');
- assert.match(source,/assign brand_collection_handle = brand \| handleize \| prepend: 'brand-'/);
- assert.match(source,/assign brand_url = brand \| url_for_vendor/);
- assert.match(source,/if brand_collection.url != blank and brand_collection.all_products_count > 0\s+assign brand_url = brand_collection.url/);
+ assert.match(source,/href="{{ brand_name \| url_for_vendor \| escape }}"/);
+ assert.match(source,/href="{{ brand \| url_for_vendor \| escape }}"/);
 });

@@ -17,14 +17,16 @@ test('content rail system establishes exact partial-card sizing and excludes sta
 test('native rails share heading grid and recent rail keeps its original saved-product data hook', async () => {
   const [css, native, saved, layout, preview] = await Promise.all([
     'assets/lavishta-carousel-system.css', 'snippets/resource-list-carousel.liquid',
-    'sections/lv-saved-products.liquid', 'layout/theme.liquid', 'scripts/render-preview.mjs'
+    'sections/lv-saved-products.liquid', 'snippets/lv-route-styles.liquid', 'scripts/render-preview.mjs'
   ].map(read));
   assert.match(css, /\.section--page-width > \.resource-list\.resource-list__carousel\s*\{\s*grid-column: 2/);
   assert.match(css, /--full-page-grid-central-column-width: var\(--lv-pdp-stage-width\)/);
   assert.match(native, /assign slideshow_gutters = null/);
   assert.match(saved, /lv-saved-grid.*lv-recent-rail lv-product-rail/);
-  assert.match(layout, /lavishta-carousel-system\.css/);
-  assert.match(preview, /lavishta-carousel-system\.css/);
+  assert.match(layout, /lavishta-interactions\.bundle\.css/);
+  assert.match(preview, /renderFixture\('lv-route-styles'/);
+  const { styleGroups } = await import('../scripts/build-style-bundle.mjs');
+  assert.equal(styleGroups['lavishta-interactions.bundle.css'].at(-1), 'lavishta-carousel-system.css');
 });
 
 test('More/Less keeps all text and only loads behavior when the component is present', async () => {

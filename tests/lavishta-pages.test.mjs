@@ -7,7 +7,9 @@ const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
 test('dedicated page layout remains attached to Shopify native components',async()=>{
  const [pdp,cart,bag,collection,search,contact,layout]=await Promise.all(['snippets/product-information-content.liquid','sections/main-cart.liquid','snippets/lv-cart-page-layout.liquid','sections/main-collection.liquid','sections/search-results.liquid','sections/lv-contact.liquid','layout/theme.liquid'].map(read));
  assert.match(pdp,/lv-page-pdp-grid/);assert.match(pdp,/<product-component/);assert.match(pdp,/\{\{ product_details \}\}/);
- assert.match(cart,/render 'cart-items-component'/);assert.match(cart,/empty-cart-template/);assert.match(cart,/render 'lv-cart-page-layout'/);
+ assert.match(cart,/render 'cart-items-component'/);assert.match(cart,/render 'lv-cart-page-layout'.*cart_is_empty: cart.empty\?/);
+ for(const id of ['cart-page-items','cart-page-title','cart-page-summary']) assert.equal(cart.split(`id: '${id}'`).length,2,id);
+ assert.match(await read('assets/component-cart-items.js'),/morphSection\(this.sectionId, sectionHTML/);
  assert.match(bag,/cart-page__summary/);assert.match(bag,/unless cart_is_empty/);
  assert.match(collection,/render 'lv-catalog-shortcuts'/);assert.match(collection,/content_for 'block'/);
  assert.match(search,/<results-list/);

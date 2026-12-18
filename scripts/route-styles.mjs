@@ -9,12 +9,6 @@ const scopeRoots = {
   "lv-home-collection-tabs": "index",
   "lv-home-destinations": "index",
   "lv-home-faq": "index",
-  "lv-page-catalog-head": "collection",
-  "lv-page-catalog-intro": "collection",
-  "lv-page-catalog-copy": "collection",
-  "lv-page-catalog-art": "collection",
-  "lv-page-catalog-description": "collection",
-  "lv-catalog-masthead": "collection",
   "lv-page-search-head": "search",
   "lv-page-search-heading": "search",
   "lv-page-search-summary": "search",
@@ -26,7 +20,6 @@ const scopeRoots = {
   "lv-page-bag-summary": "cart",
   "lv-page-bag-items": "cart",
   "lv-purevea-cart__breadcrumb": "cart",
-  "lv-pdp-highlights": "product",
   "lv-product-photo-faq": "product",
   "lv-page-account-layout": "page",
   "lv-page-account-primary": "page",
@@ -36,7 +29,6 @@ const scopeRoots = {
   "lv-page-account": "page",
   "lv-lookbook": "page"
 };
-export function routeBundleName(route){return routeNames.includes(route)?'lavishta-route-'+route+'.bundle.css':'lavishta-common.bundle.css'}
 function scanTop(source,delimiter){let result=[],start=0,par=0,br=0,brace=0,q='';for(let i=0;i<source.length;i++){const c=source[i];if(c==='\\'){i++;continue}if(q){if(c===q)q='';continue}if(c==='"'||c==="'"){q=c;continue}if(c==='/'&&source[i+1]==='*'){const end=source.indexOf('*/',i+2);if(end<0)throw Error('Unclosed CSS comment');i=end+1;continue}if(c==='(')par++;else if(c===')')par--;else if(c==='[')br++;else if(c===']')br--;else if(c==='{'&&!par&&!br)brace++;else if(c==='}'&&!par&&!br)brace--;else if(c===delimiter&&!par&&!br&&!brace){result.push(source.slice(start,i));start=i+1}}result.push(source.slice(start));return result}
 function selectorTop(selector){let plain='',attrs='',q='',par=0,br=0;for(let i=0;i<selector.length;i++){const c=selector[i];if(c==='\\'){if(!par){attrs+=selector.slice(i,i+2);if(!br)plain+=selector.slice(i,i+2)}i++;continue}if(q){if(!par){attrs+=c;if(!br)plain+=c}if(c===q)q='';continue}if(c==='"'||c==="'"){q=c;if(!par){attrs+=c;if(!br)plain+=c}continue}if(c==='/'&&selector[i+1]==='*'){const end=selector.indexOf('*/',i+2);if(end<0)throw Error('Unclosed selector comment');i=end+1;continue}if(c==='('&&!br){par++;continue}if(c===')'&&!br){par--;continue}if(c==='['&&!par){br++;attrs+=c;continue}if(c===']'&&!par){br--;attrs+=c;continue}if(!par){attrs+=c;if(!br)plain+=c}}return{plain,attrs}}
 function selectorAllowed(selector,route){if(!route)return true;const {plain,attrs}=selectorTop(selector);

@@ -26,7 +26,7 @@ body.lv-purevea main[data-template] :is(
   .lv-product-rail, .lv-video-rail, .lv-guide-rail, .lv-discovery-links__rail,
   .lv-categories__rail, .lv-brands__rail:not(.lv-v6-brand-grid),
   .lv-beauty-pairings__grid, .lv-product-ingredients__rail, .lv-v6-edits,
-  .lv-catalog-directory ul, .lv-catalog-categories ul, .lv-directory-marquee ul,
+  .lv-directory-marquee ul,
   .lv-recent-rail
 ) {
   grid-auto-columns: var(--lv-carousel-size) !important;

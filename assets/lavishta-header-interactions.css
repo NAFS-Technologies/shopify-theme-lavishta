@@ -86,34 +86,8 @@
     border-inline-end: 1px solid var(--lv-line);
   }
 
-  #header-component[data-lv-navigation] .lv-mega-panel .lv-mega-start {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-block-size: 38px;
-    color: var(--lv-display-ink, #2c2228);
-    font: 650 1.05rem / 1.25 var(--lv-display-font, sans-serif);
-    letter-spacing: -0.02em;
-  }
-
   #header-component[data-lv-navigation] .lv-mega-panel :is(ul, li) {
     margin-block: 0;
-  }
-
-  #header-component[data-lv-navigation] .lv-mega-groups {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 106px), 1fr));
-    align-items: start;
-    gap: clamp(18px, 2.6vw, 40px);
-  }
-
-  #header-component[data-lv-navigation] .lv-mega-panel .lv-mega-discovery {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 clamp(14px, 2vw, 28px);
-    padding-block-start: 10px;
-    border-block-start: 1px solid var(--lv-line);
   }
 
   #header-component[data-lv-navigation] .lv-mega-panel .lv-mega-title {
@@ -816,15 +790,14 @@ body.lv-purevea .lv-search-panel .resource-card__content .compare-at-price { col
   background: var(--lv-store-tint, #fff3f7);
 }
 
-
 @media (max-width: 991px), (hover: none), (pointer: coarse) {
   .dialog-modal.lv-search-panel {
     --lv-search-gutter: max(clamp(14px, 4vw, 20px), env(safe-area-inset-left), env(safe-area-inset-right));
     inset: auto;
-    inset-block-start: var(--lv-search-viewport-top, 0px);
+    inset-block-start: var(--lv-panel-top);
     inset-inline-end: 0;
     inline-size: min(400px, 100%);
-    block-size: min(100dvh, var(--lv-search-viewport-height, 100dvh));
+    block-size: var(--lv-panel-height);
     max-block-size: none;
     container: lv-search-drawer / size;
     margin: 0;
@@ -957,7 +930,6 @@ body.lv-purevea .lv-search-panel .resource-card__content .compare-at-price { col
 @media (max-width: 749px) {
   .dialog-modal.lv-search-panel { inline-size: 100%; }
 }
-
 
 #search-modal-dialog[data-search-from-side-menu][open] {
   translate: none;
@@ -1490,3 +1462,229 @@ body.lv-purevea #lv-menu-dialog.lv-page-navigation .lv-page-nav-art.lv-page-nav-
     radial-gradient(ellipse at 85% 115%, #efd1dc 0 50%, #fff9f5 51%, transparent 53%),
     linear-gradient(145deg, #f2d9e7, #fae9df);
 }
+
+#header-component[data-lv-navigation] .lv-mega-shop .lv-more-explore {
+    grid-column: 1 / -1;
+    border-block-start: 1px solid var(--lv-store-line);
+    padding-block-start: 10px;
+  }
+
+  #header-component[data-lv-navigation] .lv-mega-shop .lv-more-explore .lv-mega-entry {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation] .header__row--top > .header__columns:has(.lv-department-nav) {
+    grid-template-rows: minmax(64px, auto) minmax(0, 44px);
+    transition: grid-template-rows 220ms cubic-bezier(.22,.68,.3,1), row-gap 220ms cubic-bezier(.22,.68,.3,1), min-height 220ms cubic-bezier(.22,.68,.3,1);
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation] .header__columns:has(.lv-department-nav) .header__column--left {
+    display: contents;
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation] .lv-desktop-navigation:has(.lv-department-nav) {
+    grid-area: departments;
+    display: flex !important;
+    justify-content: center;
+    min-width: 0;
+    width: 100%;
+    box-shadow: inset 0 1px var(--lv-store-line, #e8e4e6);
+    transition: opacity 160ms ease, visibility 160ms allow-discrete;
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav {
+    margin: 0;
+    padding: 0 16px;
+    gap: clamp(4px, 1.25vw - 8.4px, 10px);
+    white-space: nowrap;
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li > a {
+    min-height: 44px;
+    align-content: center;
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav .lv-mega-panel {
+    white-space: normal;
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav .lv-mega-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 3vw, 42px);
+  }
+
+  body.lv-purevea .header-section:has(> #header-component[data-lv-adaptive-header]) {
+    pointer-events: none;
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation][data-lv-adaptive-header] {
+    .header__row--top > .header__columns:has(.lv-department-nav) {
+      grid-template-rows: minmax(64px, auto)
+        minmax(0, calc(var(--lv-nav-expanded-height, 44px) * var(--lv-nav-reveal, 1)));
+      row-gap: calc(20px - 12px * var(--lv-header-density, 0));
+      min-block-size: 0;
+      transition: none;
+    }
+
+    .lv-desktop-navigation:has(.lv-department-nav) {
+      align-self: start;
+      transition: none;
+    }
+
+    .lv-desktop-navigation[data-lv-nav-folding] {
+      clip-path: inset(0 0 calc(100% * (1 - var(--lv-nav-reveal, 1))) 0);
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .header-logo__image {
+        scale: calc(1 - .08 * var(--lv-header-density, 0));
+      }
+    }
+  }
+
+  body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav .lv-mega-shell:is(.lv-mega-shop, .lv-mega-department) {
+    padding-block: clamp(20px, 2.5vw, 36px);
+  }
+
+  body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-page-navigation) [data-menu-collection] {
+    --lv-menu-card-start: #eee4f7;
+    --lv-menu-card-end: #fae8df;
+  }
+
+  body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-page-navigation) [data-menu-collection='makeup'] {
+    --lv-menu-card-start: #f7e3ed;
+    --lv-menu-card-end: #f7e5dc;
+  }
+
+  body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-page-navigation) [data-menu-collection='hair-and-body'] {
+    --lv-menu-card-start: #e7ecdf;
+    --lv-menu-card-end: #f7e8dd;
+  }
+
+  body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-page-navigation) [data-menu-collection] .lv-mega-tile__media {
+    aspect-ratio: 2 / 1;
+    max-block-size: 216px;
+    background: linear-gradient(110deg, var(--lv-menu-card-start), var(--lv-menu-card-end));
+  }
+
+  body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-page-navigation) [data-menu-collection] .lv-mega-tile__media:not(.lv-mega-tile__media--product) img {
+    object-fit: contain;
+    padding-block: 6px;
+  }
+
+  body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-page-navigation) .lv-mega-tile__media--pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 8px;
+    padding: clamp(12px, 2vw, 24px);
+  }
+
+  body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-page-navigation) .lv-mega-tile__media--pair img {
+    aspect-ratio: 1;
+    min-block-size: 0;
+    block-size: min(100%, 170px);
+    padding: 0;
+  }
+
+  #header-component[data-lv-navigation] .lv-more-service {
+    gap: 10px;
+  }
+
+  .lv-more-service__icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 32px;
+    block-size: 32px;
+    border-radius: 50%;
+    background: var(--lv-store-tint, #fff3f7);
+  }
+
+  .lv-more-service__icon .lv-icon {
+    inline-size: 17px;
+    block-size: 17px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body.lv-purevea #header-component[data-lv-navigation] :is(.header__row--top > .header__columns, .lv-desktop-navigation):has(.lv-department-nav) {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 992px) and (hover: hover) and (pointer: fine) {
+    body.lv-purevea #header-component[data-lv-navigation]:not([data-menu-style='drawer']) .header__column--left > .lv-mobile-menu-trigger {
+      display: flex;
+      grid-area: left;
+      justify-self: start;
+    }
+
+    body.lv-purevea #header-component[data-lv-navigation]:not([data-menu-style='drawer']) .lv-department-link--compact {
+      display: none;
+    }
+
+    body.lv-purevea #header-component[data-lv-navigation]:not([data-menu-style='drawer']) .header__row--top > .header__columns:has(.lv-department-nav) {
+      grid-template-areas: 'left center right' 'departments departments departments';
+    }
+  }
+
+  @media (max-width: 991px), (hover: none), (pointer: coarse) {
+    body.lv-purevea #header-component[data-lv-navigation] .header__row--top > .header__columns:has(.lv-department-nav) {
+      grid-template-areas: 'menu logo search actions' 'departments departments departments departments';
+      grid-template-rows: minmax(64px, auto) auto;
+      row-gap: 0;
+    }
+
+    body.lv-purevea #header-component[data-lv-navigation][data-lv-adaptive-header] .header__row--top > .header__columns:has(.lv-department-nav) {
+      row-gap: 0;
+    }
+
+    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav {
+      width: 100%;
+      padding: 0;
+      gap: clamp(12px, 3vw, 20px);
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      scrollbar-width: none;
+      scroll-padding-inline: 4px;
+    }
+
+    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav::-webkit-scrollbar { display: none; }
+
+    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li {
+      flex: 0 0 auto;
+    }
+
+    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li > a {
+      display: flex;
+      align-items: center;
+      min-block-size: 48px;
+      padding: 0 2px;
+      color: var(--lv-nav-ink, var(--lv-store-ink));
+      font: 550 1rem / 1.25 var(--lv-store-font, sans-serif);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li > a:is([aria-current='page'], .lv-department-active) {
+      font-weight: 650;
+      text-decoration: underline;
+      text-underline-offset: .38em;
+      text-decoration-thickness: 2px;
+      text-decoration-color: var(--lv-store-accent, #e6006e);
+    }
+
+    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li > a:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -2px;
+    }
+
+    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li > details,
+    body.lv-purevea #header-component[data-lv-navigation] .lv-department-nav > li:has(> details):not(:has(> .lv-department-link--compact)) {
+      display: none;
+    }
+  }

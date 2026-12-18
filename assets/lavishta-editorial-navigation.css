@@ -136,12 +136,19 @@ body.lv-purevea #header-component[data-lv-navigation] .header-logo .lv-wordmark 
   letter-spacing: -.055em;
 }
 
+/* Match the saved Shopify logo sizing before platform custom CSS arrives. */
 body.lv-purevea #header-component[data-lv-navigation] .header-logo__image {
-  width: 132px;
+  width: 116px;
   height: auto;
   max-height: 64px;
   object-fit: contain;
   mix-blend-mode: multiply;
+}
+
+@media (max-width: 989px) {
+  body.lv-purevea #header-component[data-lv-navigation] .header-logo__image {
+    width: clamp(96px, 28vw, 108px);
+  }
 }
 
 body.lv-purevea #header-component[data-lv-navigation] :is(.header-actions__action, .lv-mobile-menu-trigger .lv-icon-button) {
@@ -492,32 +499,8 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
     gap: 10px;
   }
 
-  body.lv-purevea #header-component[data-lv-navigation] .lv-mega-features--collections {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   body.lv-purevea #header-component[data-lv-navigation] .lv-mega-features:has(> :only-child) {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  body.lv-purevea #header-component[data-lv-navigation] .lv-mega-features--collections:not(:has(> :nth-child(3))):has(> :nth-child(2)) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  body.lv-purevea #header-component[data-lv-navigation] .lv-mega-brand-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    list-style: none;
-  }
-
-  body.lv-purevea #header-component[data-lv-navigation] .lv-mega-collections-all {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    margin-top: 8px;
-    color: var(--lv-store-ink);
-    text-underline-offset: .22em;
   }
 
   body.lv-purevea #header-component[data-lv-navigation]:not([data-menu-style='drawer'])::after {
@@ -558,8 +541,6 @@ body.lv-purevea[data-lv-page='list-collections'] #header-component[data-lv-navig
 
   .lv-mega-features:dir(rtl) { --lv-mega-reveal-x: -30px; }
   body[data-lv-motion-style='fade'] .lv-mega-features { --lv-mega-reveal-x: 0px; }
-  .lv-mega-features--collections > :nth-child(2) { --lv-mega-reveal-delay: 100ms; }
-  .lv-mega-features--collections > :nth-child(3) { --lv-mega-reveal-delay: 200ms; }
 }
 
 body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-page-navigation) .lv-mega-tile {
@@ -719,7 +700,7 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
 }
 
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation {
-  --lv-sm-gutter: 24px;
+  --lv-sm-gutter: clamp(14px, 4vw, 20px);
   --sm-motion: 220ms;
   --sm-ease: cubic-bezier(.22,.68,.3,1);
   --lv-ink: var(--lv-store-ink);
@@ -727,7 +708,9 @@ body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation {
   --lv-line: var(--lv-store-line);
   --lv-accent: var(--lv-store-accent);
   --lv-soft: var(--lv-store-tint, var(--lv-store-paper));
-  width: min(375px, 100%);
+  width: min(400px, 100%);
+  inset-block: var(--lv-panel-top) auto;
+  block-size: var(--lv-panel-height);
   background: var(--lv-store-paper);
   box-shadow: none;
   font-family: var(--lv-store-font, sans-serif);
@@ -914,29 +897,6 @@ body.lv-purevea #lv-menu-dialog.lv-page-navigation {
   }
 }
 
-body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-shortcuts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  margin: 0;
-  padding: 20px 0 0;
-  border: 0;
-}
-
-body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-shortcuts a {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  min-height: 44px;
-  padding: 0;
-  font: 600 16px / 1.5 var(--lv-store-display, sans-serif);
-  letter-spacing: -.02em;
-  background: none;
-  color: var(--lv-store-ink);
-  text-decoration: none;
-}
-
-body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-shortcuts a:is(:hover, :focus-visible),
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation .lv-sm-row__control:is(:hover, :focus-visible) {
   text-decoration: underline;
   text-underline-offset: .25em;

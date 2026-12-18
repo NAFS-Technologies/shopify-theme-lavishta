@@ -12,6 +12,7 @@ test('product summaries fit two lines with the toggle and restore full text acro
   window.ResizeObserver = class {
     constructor(callback) { observers.push(callback); }
     observe() {}
+    unobserve() {}
     disconnect() {}
   };
   window.getComputedStyle = () => ({ lineHeight: '20px', getPropertyValue: () => '2.7' });
@@ -55,4 +56,47 @@ test('product summaries fit two lines with the toggle and restore full text acro
   } finally {
     dom.window.close();
   }
+});
+
+test('catalog cards share an observer and do no synchronous layout work while hidden', async () => {
+  const dom = new JSDOM('', { runScripts:'outside-only' });
+  const {window} = dom;
+  try {
+    const observed = new Set();
+    const callbacks = [];
+    let reads = 0;
+    window.CSS = {supports:()=>true};
+    window.ResizeObserver = class {
+      constructor(callback) { callbacks.push(callback); }
+      observe(node) { observed.add(node); }
+      unobserve(node) { observed.delete(node); }
+    };
+    window.HTMLElement.prototype.getBoundingClientRect = () => assert.fail('forced layout');
+    window.getComputedStyle = () => {
+      reads++;
+      assert.equal(window.document.querySelector('[data-collapsible]'), null, 'finish reads before writes');
+      return {lineHeight:'20px',getPropertyValue:()=>'2.7'};
+    };
+    window.eval(await readFile(new URL('../assets/lv-more-less.js',import.meta.url),'utf8'));
+    window.document.body.innerHTML = '<lv-more-less><div class="lv-more-less__viewport"><div class="lv-more-less__text">Details</div></div><button hidden aria-expanded="false">More</button></lv-more-less>'.repeat(48);
+    assert.equal(callbacks.length,1);
+    assert.equal(observed.size,48);
+    const entries = [...observed].map(target=>({target,borderBoxSize:[{blockSize:0}]}));
+    callbacks[0](entries);
+    assert.equal(reads,0);
+    entries[0].borderBoxSize[0].blockSize = 100;
+    entries[1].borderBoxSize[0].blockSize = 40;
+    callbacks[0](entries);
+    assert.equal(reads,2);
+    const first = window.document.body.firstElementChild;
+    assert.equal(first.style.getPropertyValue('--lv-more-less-height'),'100px');
+    assert.equal(first.querySelector('button').hidden,false);
+    assert.equal(first.nextElementSibling.querySelector('button').hidden,true);
+    first.querySelector('button').click();
+    assert.ok(first.hasAttribute('data-expanded'));
+    first.remove();
+    assert.equal(observed.size,47);
+    window.document.body.replaceChildren();
+    assert.equal(observed.size,0);
+  } finally { dom.window.close(); }
 });

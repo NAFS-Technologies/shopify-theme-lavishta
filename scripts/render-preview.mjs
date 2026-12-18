@@ -58,7 +58,9 @@ engine.registerFilter('t', (key, ...args) => {
   for (const [name, replacement] of Object.entries(options)) text = text.replaceAll(`{{ ${name} }}`, String(replacement));
   return text;
 });
+engine.registerFilter('handleize', value => String(value ?? '').trim().toLowerCase().replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,''));
 engine.registerFilter('asset_url', (name) => `/assets/${name}`);
+engine.registerFilter('asset_img_url', (name) => `/assets/${name}`);
 engine.registerFilter('image_url', (image) => typeof image === 'string' ? image : image?.src ?? '');
 engine.registerFilter('image_tag', (url, ...args) => {
   const options = keywords(args);
@@ -386,35 +388,23 @@ async function savePage(filename, body, context, label) {
       shell += '<script type="module" src="/assets/lv-search-refinements.js"></script>';
     }
   }
-  const pageType = context.request.page_type || context.template.name;
-  const manifest = JSON.parse(await fs.readFile(path.join(root,'scripts/style-manifest.json'),'utf8'));
-  const {stylesForRoute} = await import('./shared-styles.mjs');
-  const sheetNames = stylesForRoute(manifest,pageType,context.request.design_mode);
-  if (context.template.name === 'page' || context.request.design_mode) sheetNames.push('lavishta-purevea-discovery.css');
-  if (context.template.name === 'page') sheetNames.push('lavishta-purevea-support.css');
-  if (['page', 'policy', 'blog', 'article', 'list-collections', '404'].includes(pageType)) sheetNames.push('lavishta-purevea-native.css');
-  if (context.template.name === 'index') sheetNames.push('lavishta-editorial-home.css');
-  if (['collection', 'search'].includes(context.template.name)) sheetNames.push('lavishta-editorial-catalog.css', 'lavishta-editorial-filters.css');
-  if (context.template.name === 'product') sheetNames.push('lavishta-editorial-product.css', 'lavishta-editorial-gallery.css', 'lavishta-pdp-community.css');
-  if (context.template.name === 'search') sheetNames.push('lavishta-editorial-search.css');
-  if (pageType === 'cart') sheetNames.push('lavishta-cart-page.css');
-  if (context.template.suffix === 'lookbook') sheetNames.push('lavishta-editorial-lookbook.css');
-  sheetNames.push('lavishta-purevea-motion.css', 'lavishta-header-interactions.css', 'lavishta-carousel-system.css');
-  if (context.request.design_mode || context.settings.lv_custom_navigation === false) sheetNames.push('lavishta-native-menu.css');
-  if (context.request.design_mode || ['collection','search'].includes(pageType)) sheetNames.push('lavishta-native-facets.css');
-  const styles = sheetNames.map((name) => `<link rel="stylesheet" href="/assets/${name}">`).join('');
-  const document = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lavishta QA — ${escape(label)}</title><link rel="stylesheet" href="/assets/base.css">${variables}<link rel="stylesheet" href="/preview/native-styles.css">${styles}${qaCSS}<script type="importmap">${JSON.stringify({imports})}</script></head><body class="lv-theme lv-retail lv-v6 lv-purevea${context.settings.lv_mobile_navigation ? ' lv-has-mobile-bar' : ''} page-width-normal" data-lv-page="${context.template.name}" data-lv-rail-navigation="true" data-lv-motion="${context.motionEnabled?'true':'false'}" data-lv-spacing="balanced"><div class="qa-banner">LOCAL QA FIXTURE · ${escape(label)} · sample products and prices, no live checkout<a href="/preview/index.html">Home</a><a href="/preview/empty.html">Empty</a><a href="/preview/product-fixture.html">Product</a><a href="/preview/brands.html">Brands</a></div><div class="page-wrapper">${html}</div>${shell}${['lavishta.js','lavishta-home.js','lavishta-commerce.js','lavishta-beauty.js','lavishta-refinement.js','lavishta-desktop-scroll.js',...(html.includes('data-lv-deadline')?['lv-campaign-countdown.js']:[]),'lavishta-experience.js',...(html.includes('<lv-scheduled-promotions')||html.includes('<lv-campaign-shortcut')?['lavishta-campaign-promotions.js']:[]),...(html.includes('<lv-routine-flow')||html.includes('<lv-discovery-finder')?['lavishta-discovery.js']:[]),'lavishta-premium.js','lavishta-retail.js','lavishta-rail-cloud.js','lavishta-pages.js','lavishta-support.js','lavishta-side-menu.js','lavishta-mobile.js','lavishta-catalog-return.js'].map((name) => `<script type="module" src="/assets/${name}"></script>`).join('')}<script>window.Shopify={routes:{root:'/'},designMode:false};document.querySelector('#header-component')?.setAttribute('data-menu-style',matchMedia('(pointer:coarse)').matches?'drawer':'menu');document.addEventListener('submit',e=>{if(e.target.matches('[data-qa-form]')){e.preventDefault();alert('Local QA fixture: no order or subscription was submitted.')}});</script></body></html>`;
+  if (html.includes('<lv-campaign-pagination')) shell += '<script type="module" src="/assets/lv-campaign-pagination.js"></script>';
+  const styles = (await renderFixture('lv-shared-styles', context))
+    + (await renderFixture('lv-route-styles', context))
+    + (await renderFixture('lv-route-styles', {...context, after_header: true}));
+  const document = `<!doctype html><html lang="en"><head><script>document.documentElement.classList.add('lv-js')</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lavishta QA — ${escape(label)}</title><link rel="stylesheet" href="/assets/base.css">${variables}<link rel="stylesheet" href="/preview/native-styles.css">${styles}${qaCSS}<script type="importmap">${JSON.stringify({imports})}</script></head><body class="lv-theme lv-retail lv-v6 lv-purevea${context.settings.lv_mobile_navigation ? ' lv-has-mobile-bar' : ''} page-width-normal" data-lv-page="${context.template.name}" data-lv-rail-navigation="true" data-lv-motion="${context.motionEnabled?'true':'false'}" data-lv-spacing="balanced"><div class="qa-banner">LOCAL QA FIXTURE · ${escape(label)} · sample products and prices, no live checkout<a href="/preview/index.html">Home</a><a href="/preview/empty.html">Empty</a><a href="/preview/product-fixture.html">Product</a><a href="/preview/brands.html">Brands</a></div><div class="page-wrapper">${html}</div>${shell}${['lavishta.js','lavishta-home.js','lavishta-commerce.js','lavishta-beauty.js','lavishta-refinement.js','lavishta-desktop-scroll.js',...(html.includes('data-lv-deadline')?['lv-campaign-countdown.js']:[]),'lavishta-experience.js',...(html.includes('<lv-scheduled-promotions')||html.includes('<lv-campaign-shortcut')?['lavishta-campaign-promotions.js']:[]),...(html.includes('<lv-routine-flow')||html.includes('<lv-discovery-finder')?['lavishta-discovery.js']:[]),'lavishta-premium.js','lavishta-retail.js','lavishta-rail-cloud.js','lavishta-pages.js','lavishta-support.js','lavishta-side-menu.js','lavishta-mobile.js','lavishta-catalog-return.js'].map((name) => `<script type="module" src="/assets/${name}"></script>`).join('')}<script>window.Shopify={routes:{root:'/'},designMode:false};document.querySelector('#header-component')?.setAttribute('data-menu-style',matchMedia('(pointer:coarse)').matches?'drawer':'menu');document.addEventListener('submit',e=>{if(e.target.matches('[data-qa-form]')){e.preventDefault();alert('Local QA fixture: no order or subscription was submitted.')}});</script></body></html>`;
   await fs.writeFile(path.join(output, filename), document);
 }
 
 const homeContext = { ...base, fixtureLinks: { 'shopify://products/lavishta-gift-card': '/preview/product-fixture.html', '/collections/all': '/preview/collection.html', 'shopify://pages/ingredients': '/preview/ingredients.html' } };
 await savePage('index.html', await renderTemplate('templates/index.json', homeContext), homeContext, 'V6 retail catalog layout');
 await savePage('index-motion.html', await renderTemplate('templates/index.json', homeContext), {...homeContext,motionEnabled:true}, 'Motion-enabled local performance fixture');
-// The default has three published campaigns. Keep the full optional carousel and bottom navigation regression fixtures.
+// Exercise the optional tabbed shelves, hero and mobile bar separately from the published homepage.
 const barContext={...base,settings:{...settings,lv_mobile_navigation:true}};
 await savePage('mobile-bar.html',await renderTemplate('templates/index.json',barContext),barContext,'Optional bottom navigation');
 const homeTemplate=await json('templates/index.json');
 const tabsData=structuredClone(homeTemplate.sections.discover);
+tabsData.settings.stacked_shelves=false;
 tabsData.settings.visible_tabs=3;
 await savePage('tabs-regression.html',await renderSection('qa-tabs',tabsData,base),base,'Optional multi-tab regression fixture');
 const carouselData=structuredClone(homeTemplate.sections.hero);
@@ -553,6 +543,7 @@ for (const name of ['brands', 'store', 'faq', 'ingredients', 'skin-concerns', 'a
   };
   const context = {
     ...base, ...(supportPage ? supportContext : {}), template: { name: 'page', suffix: name },
+    ...(name === 'brands' ? { shop: {...shop, vendors: [...shop.vendors, 'Arencia', 'Inglot', 'Color Wow']} } : {}),
     fixtureProducts,
     ...(['ingredients', 'ingredient-detail'].includes(name) ? { pages: ingredientPages } : {}),
     ...(name === 'campaign' || name in campaignEditTitles ? {
@@ -755,7 +746,6 @@ for (const [index, pathname] of facetPaths.entries()) {
   const sectionId = 'qa-facet-results';
   const section = await normalizeSection(sectionId, data, fixture);
   const block = section.blocks.find((item) => item.type === 'filters');
-  const toolbarStyles = await renderFixture('lv-catalog-toolbar-styles', fixture);
   const resultClass = isSearch ? 'lv-page-search-results' : 'lv-page-catalog-results--collection';
   function hrefFor(selected) {
     const url = new URL(baseURL);
@@ -787,7 +777,7 @@ for (const [index, pathname] of facetPaths.entries()) {
     const grid = await renderFixture('product-grid', {
       ...context, children, products: shown, paginate: { current_page: 1, pages: 1 }, enable_infinite_scroll: false,
     });
-    const markup = `<section id="shopify-section-${sectionId}" class="shopify-section">${toolbarStyles}<results-list class="section product-grid-container" section-id="${sectionId}" infinite-scroll="false"><div class="collection-wrapper lv-page-catalog-results ${resultClass} grid gap-style">${tools}${grid}</div></results-list></section>`;
+    const markup = `<section id="shopify-section-${sectionId}" class="shopify-section"><results-list class="section product-grid-container" section-id="${sectionId}" infinite-scroll="false"><div class="collection-wrapper lv-page-catalog-results ${resultClass} grid gap-style">${tools}${grid}</div></results-list></section>`;
     await fs.writeFile(path.join(output, 'fixtures', path.basename(pathname, '.html') + '-' + mask + '.html'), markup);
     if (!mask) {
       const heading = isSearch
@@ -877,7 +867,6 @@ const navigationContext = {
   collections: {
     ...searchOverlayContext.collections,
     'best-sellers': { handle: 'best-sellers', url: '/collections/best-sellers' },
-    'brand-mac': { handle: 'brand-mac', url: '/collections/brand-mac' },
     'haircare': {
       handle: 'haircare', title: 'Hair Care', url: '/collections/haircare', image: { src: '/assets/lv-category-hair-editorial.webp' },
     },
@@ -905,7 +894,7 @@ const navigationContext = {
     'shade-finder': { handle: 'shade-finder', title: 'Find Your Shade', url: '/pages/shade-finder' },
   },
   blogs: { 'beauty-journal': { url: '/blogs/beauty-journal', handle: 'beauty-journal' } },
-  shop: { ...searchOverlayContext.shop, vendors: [...searchOverlayContext.shop.vendors, 'Purito', 'Numbuzin', 'Round Lab', 'Cerave'] },
+  shop: { ...searchOverlayContext.shop, vendors: [...searchOverlayContext.shop.vendors, 'Purito', 'Numbuzin', 'Round Lab', 'Mac', 'Cerave'] },
   template: { name: 'index' },
   request: { ...searchOverlayContext.request, page_type: 'index' },
   settings: {

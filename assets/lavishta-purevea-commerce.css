@@ -818,33 +818,34 @@ body.lv-purevea .lv-page-bag .cart-items__empty-button {
   }
 }
 
-/* Floating cart drawer */
-body.lv-purevea #cart-drawer .lv-page-bag-drawer {
-  --theme-drawer-width: 428px;
-  --theme-drawer-padding: 24px;
-  --lv-cart-drawer-inset: 16px;
-  --lv-cart-drawer-slide: calc(100% + var(--lv-cart-drawer-inset));
-  inset-block-start: var(--lv-cart-drawer-inset);
-  height: calc(100dvh - 2 * var(--lv-cart-drawer-inset));
+/* The cart is flush to the edge at every size. */
+body.lv-purevea #cart-drawer > dialog.lv-page-bag-drawer {
+  --theme-drawer-width: min(400px, 100%);
+  --theme-drawer-padding: clamp(14px, 4vw, 20px);
+  --lv-cart-surface: var(--lv-store-white, #fff);
+  --lv-cart-radius: var(--lv-purevea-radius, 12px);
+  --lv-cart-drawer-slide: 100%;
+  inset-block-start: var(--lv-panel-top);
+  height: var(--lv-panel-height);
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 20px;
-  background: var(--color-background);
+  border-radius: 0;
+  background: var(--lv-store-paper, #f4f1f3);
   color: var(--color-foreground);
   box-shadow: none;
 }
 
-[dir='rtl'] body.lv-purevea #cart-drawer .lv-page-bag-drawer {
-  --lv-cart-drawer-slide: calc(-100% - var(--lv-cart-drawer-inset));
+[dir='rtl'] body.lv-purevea #cart-drawer > dialog.lv-page-bag-drawer {
+  --lv-cart-drawer-slide: -100%;
 }
 
 body.lv-purevea #cart-drawer .lv-page-bag-drawer[open] {
-  inset-inline-end: var(--lv-cart-drawer-inset);
+  inset-inline-end: 0;
 }
 
-body.lv-purevea #cart-drawer .lv-page-bag-drawer::backdrop {
-  background: rgb(0 0 0 / .7);
+body.lv-purevea #cart-drawer > dialog.lv-page-bag-drawer::backdrop {
+  background: rgb(32 27 30 / .52);
 }
 
 body.lv-purevea #cart-drawer .theme-drawer__dialog--opening {
@@ -1002,10 +1003,8 @@ body.lv-purevea #cart-drawer :is(.cart-totals__total-label, .cart-totals__total-
 }
 
 @media (max-width: 749px) {
-  body.lv-purevea #cart-drawer .lv-page-bag-drawer {
-    --theme-drawer-width: min(375px, 100%);
-    --theme-drawer-padding: 16px;
-    --lv-cart-drawer-inset: 0px;
+  body.lv-purevea #cart-drawer > dialog.lv-page-bag-drawer {
+    --theme-drawer-width: 100%;
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
     border-radius: 0;
@@ -1022,12 +1021,6 @@ body.lv-purevea #cart-drawer :is(.cart-totals__total-label, .cart-totals__total-
 
   body.lv-purevea #cart-drawer :is(.lv-purevea-cart-drawer__empty, .cart-drawer__summary) {
     padding-block-end: calc(24px + env(safe-area-inset-bottom));
-  }
-}
-
-@media (max-width: 479px) {
-  body.lv-purevea #cart-drawer .lv-page-bag-drawer {
-    --theme-drawer-width: 100%;
   }
 }
 

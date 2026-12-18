@@ -255,7 +255,8 @@ test('retail markup preserves native forms, accessible drawer controls and real 
  assert.match(layout,/content_for_layout/);
  assert.match(layout,/render 'cart-drawer'/);
  const preview=await read('scripts/render-preview.mjs');
- assert.match(preview,/style-manifest\.json/);
+ assert.match(preview,/renderFixture\('lv-shared-styles'/);
+ assert.match(preview,/renderFixture\('lv-route-styles'/);
 });
 
 test('V6 retail components use live Shopify media and preserve native navigation',async()=>{

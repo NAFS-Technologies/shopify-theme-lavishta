@@ -146,7 +146,7 @@ test('rail monitor shares one geometry read and one scroll subscription', async 
   offA();assert.equal(unsubscribed,0);offB();assert.equal(unsubscribed,1);
 });
 test('route CSS variants retain unrestricted rules and exclude only verified exclusive selectors', async () => {
-  const {optimizeStylesheet,routeNames,routeBundleName}=await import('../scripts/route-styles.mjs');
+  const {optimizeStylesheet,routeNames}=await import('../scripts/route-styles.mjs');
   const source=".x { color: red; } body[data-lv-page='index'] .hero { color: blue; } .lv-home-faq__answer { color: green; } .x:not(.lv-home-faq) { color: black; } .lv-page-bag-drawer { color: pink; } @media (min-width: 750px) { .lv-page-bag { display: grid; } .x { display: block; } }";
   const cart=optimizeStylesheet(source,'cart');
   assert.match(cart,/\.x\{color:red/);
@@ -247,7 +247,9 @@ test('native catalog rules are isolated to catalog routes and the PDP preloads a
   assert.doesNotMatch(filters,/{% stylesheet %}/);
   assert.doesNotMatch(list,/{% stylesheet %}/);
   assert.ok(asset.includes('.facets'));
-  assert.match(layout,/if request.design_mode or request.page_type == 'collection' or request.page_type == 'search' %}\s*{{ 'lavishta-native-facets.css'/);
+  const routeStyles = await readFile(new URL('../snippets/lv-route-styles.liquid', import.meta.url), 'utf8');
+  assert.ok(layout.indexOf("render 'lv-route-styles', after_header: true") > layout.indexOf('content_for_header'));
+  assert.match(routeStyles,/if request.design_mode or request.page_type == 'collection' or request.page_type == 'search' %}\s*{{ 'lavishta-native-facets.css'/);
   assert.ok(layout.indexOf("render 'lv-critical-product-image'") < layout.indexOf("render 'stylesheets'"));
   assert.match(preload,/media="\(max-width: 749px\)"[^>]+imagesizes=/);
   assert.match(preload,/selected_or_first_available_variant.featured_media/);
@@ -269,4 +271,38 @@ test('critical catalog preloads are bounded to the first page and the active emp
   assert.match(cart,/card_count == 0/);
   assert.match(cart,/loading: card_loading, fetchpriority: card_priority/);
   assert.match(home,/if third_image != blank\s+assign third_priority = 'high'/);
+});
+
+test('drawer artwork reads products only when the preferred images are missing', async () => {
+  const source = await readFile(new URL('../snippets/lv-side-menu-row.liquid', import.meta.url), 'utf8');
+  const artwork = source.match(/{% liquid[\s\S]*?%}/)[0] + '{{ menu_art }}';
+  const liquid = new Liquid();
+  let reads = 0;
+  const menu_collection = {
+    handle: 'makeup',
+    image: 'collection',
+    metafields: { custom: { lavishta_collection_artwork: { value: { image: { value: 'merchant' } } } } },
+    get products() { reads++; return [{ featured_image: 'product' }]; },
+  };
+  const render = art => liquid.parseAndRender(artwork, { with_art: true, settings: {}, menu_collection, art });
+  assert.equal(await render('override'), 'override');
+  assert.equal(await render(), 'merchant');
+  menu_collection.metafields = {};
+  assert.equal(await render(), 'collection');
+  assert.equal(reads, 0);
+  menu_collection.image = null;
+  assert.equal(await render(), 'product');
+  assert.ok(reads > 0);
+});
+
+test('related shelves use responsive lazy images even without a section index', async () => {
+  const source = await readFile(new URL('../snippets/card-gallery.liquid', import.meta.url), 'utf8');
+  const logic = source.match(/assign featured_media_loading = 'lazy'[\s\S]*?endunless/)[0];
+  const render = recommendation_type => new Liquid().parseAndRender(
+    '{% liquid\n' + logic + '\n%}{{ featured_media_loading }} {{ featured_media_sizes }}',
+    { section: { settings: { recommendation_type } }, image_sizes: '100vw' }
+  );
+  assert.equal(await render('related'), 'lazy auto, 100vw');
+  assert.equal(await render('complementary'), 'lazy auto, 100vw');
+  assert.equal(await render(''), 'eager 100vw');
 });

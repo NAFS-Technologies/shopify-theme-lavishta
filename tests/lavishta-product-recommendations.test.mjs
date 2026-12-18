@@ -84,3 +84,16 @@ test('loading placeholders follow carousel and hybrid grid settings', async () =
   assert.match(hybrid, /resource-list--grid hidden--mobile/);
   assert.match(hybrid, /force-full-width hidden--desktop/);
 });
+
+test('related products stay deferred beyond the mobile margin and rebind on desktop', (t) => {
+  const { observers, recommendations, requests } = mount(t);
+  assert.equal(observers[0].options.rootMargin, '440px 0px');
+  const { defaultView } = recommendations.ownerDocument;
+  defaultView.scrollContainerMediaQuery.matches = true;
+  defaultView.scrollContainerMediaQuery.dispatchEvent(new defaultView.Event('change'));
+  assert.equal(observers[1].options.rootMargin, '700px 0px');
+  observers[1].onIntersect([{ isIntersecting: false }], observers[1].instance);
+  assert.equal(requests.length, 0);
+  observers[1].onIntersect([{ isIntersecting: true }], observers[1].instance);
+  assert.equal(requests.length, 1);
+});

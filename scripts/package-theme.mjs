@@ -1,3 +1,4 @@
+import { sourceOnly } from './build-style-bundle.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -5,14 +6,15 @@ import { execFileSync } from 'node:child_process';
 const root = path.resolve(import.meta.dirname, '..');
 const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 const target = path.join(root, 'dist', `Lavishta-${version}.zip`);
-const sourceOnly = ["lavishta-common.bundle.css","lavishta.css","lavishta-page-experiences.css","lavishta-card-layouts.css","lavishta-editorial-navigation.css","lavishta-editorial-cards.css","lavishta-purevea-commerce.css","lavishta-purevea-merch.css","lavishta-purevea-utilities.css"];
 const themeDirs=['assets','blocks','config','layout','locales','sections','snippets','templates'];
 // Fail closed if a source stylesheet becomes referenced by deployed code.
 for (const dir of themeDirs) for (const entry of fs.readdirSync(path.join(root,dir),{recursive:true})) {
   const file=path.join(root,dir,entry);
   if(!fs.statSync(file).isFile()||!['.liquid','.json','.js','.css'].includes(path.extname(file)))continue;
   if(dir==='assets'&&sourceOnly.includes(path.basename(file)))continue;
-  const data=fs.readFileSync(file,'utf8');
+  const source=fs.readFileSync(file,'utf8');
+  // Bundle headers credit their inputs. Only deployed references require an asset.
+  const data=file.endsWith('.css') ? source.replace(/\/\*[\s\S]*?\*\//g,'') : source;
   for(const name of sourceOnly)if(data.includes(name))throw Error('Source-only stylesheet is referenced by '+file+': '+name);
 }
 fs.mkdirSync(path.dirname(target), { recursive: true });

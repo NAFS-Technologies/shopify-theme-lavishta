@@ -1,3 +1,4 @@
+import { Liquid } from 'liquidjs';
 
 /** Route-specific and complete shopping journey budgets; offline source/codec estimates. */
 import fs from 'node:fs';
@@ -12,8 +13,21 @@ const measured=new Map();
 const measure=name=>{if(!measured.has(name)){const data=fs.readFileSync(path.join(root,name));measured.set(name,{bytes:data.length,gzip:gzipSync(data).length,brotli:brotliCompressSync(data).length})}return measured.get(name)};
 const total=names=>[...new Set(names)].map(measure).reduce((sum,value)=>Object.fromEntries(Object.keys(value).map(k=>[k,sum[k]+value[k]])),{bytes:0,gzip:0,brotli:0});
 const motion='lavishta-purevea-motion.css';
-const extras={index:['lavishta-editorial-home.css'],collection:['lavishta-editorial-catalog.css','lavishta-editorial-filters.css'],product:['lavishta-editorial-product.css','lavishta-editorial-gallery.css','lavishta-pdp-community.css'],search:['lavishta-editorial-catalog.css','lavishta-editorial-filters.css','lavishta-editorial-search.css'],cart:['lavishta-cart-page.css'],page:['lavishta-purevea-discovery.css','lavishta-purevea-support.css','lavishta-purevea-native.css']};
-const names=route=>[...stylesForRoute(manifest,route),motion,...extras[route]];
+// Use the same Liquid as the layout and QA fixtures. Retain the original
+// authored CSS limits and report the complete common + route links separately.
+const engine = new Liquid();
+engine.registerFilter('asset_url', name => name);
+engine.registerFilter('stylesheet_tag', name => name + '\n');
+const policy = fs.readFileSync(path.join(root,'../snippets/lv-route-styles.liquid'),'utf8')
+  .replace(/{% doc %}[\s\S]*?{% enddoc %}/g,'');
+const parsed = engine.parse(policy);
+const routeAssets = route => [false,true].flatMap(after_header => engine.renderSync(parsed, {
+  after_header, request: {page_type:route, design_mode:false}, settings:{lv_custom_navigation:true}
+}).trim().split(/\s+/).filter(Boolean));
+const links = Object.fromEntries(routeNames.map(route=>[route,[...stylesForRoute(manifest,route),...routeAssets(route)]]));
+const headStyles = Object.fromEntries(routeNames.map(route=>[route,{...total(links[route]),assets:links[route]}]));
+const names = route => links[route].filter(name=>name!=='lavishta-native-facets.css')
+  .map(name=>name==='lavishta-interactions.bundle.css'?motion:name);
 const caps={index:402000,collection:423000,product:448000,search:430000,cart:380000,page:440000};
 const routes=Object.fromEntries(routeNames.map(route=>[route,{requests:names(route).length,...total(names(route)),cap:caps[route]}]));
 const journeys={homeProduct:['index','product'],homeCollectionProduct:['index','collection','product'],searchProduct:['search','product']};
@@ -26,7 +40,10 @@ const relocatedSectionCss={earlyHeader:measure('lavishta-header-interactions.css
 const compiledParts=['sections','snippets','blocks'].flatMap(dir=>fs.readdirSync(path.join(root,'..',dir)).filter(name=>name.endsWith('.liquid')).flatMap(name=>[...fs.readFileSync(path.join(root,'..',dir,name),'utf8').matchAll(/{%-?\s*stylesheet\s*-?%}([\s\S]*?){%-?\s*endstylesheet\s*-?%}/g)].map(match=>match[1])));
 const compiledSource=Buffer.from(compiledParts.join('\n'));
 const nativeStyles={bytes:compiledSource.length,gzip:gzipSync(compiledSource).length,cap:435000,facets:measure('lavishta-native-facets.css')};
-const report={nativeStyles,relocatedSectionCss,scope:'Offline source and codec estimates, not live transfer',roundTwo:{homeProductBytes:826112,homeBytes:394499,productBytes:438324},roundOne:{homeProductBytes:487942},source:total([...commonStyles,motion]),full,routes,cumulative,customJS:{...customJS,cap:116000}};
+const interactions=measure('lavishta-interactions.bundle.css');
+const originalInteractions=total([motion, 'lavishta-header-interactions.css', 'lavishta-carousel-system.css']);
+if(interactions.gzip >= originalInteractions.gzip)throw Error('Interaction CSS did not reduce compressed bytes');
+const report={headStyles,interactions,originalInteractions,nativeStyles,relocatedSectionCss,scope:'Offline source and codec estimates, not live transfer',roundTwo:{homeProductBytes:826112,homeBytes:394499,productBytes:438324},roundOne:{homeProductBytes:487942},source:total([...commonStyles,motion]),full,routes,cumulative,customJS:{...customJS,cap:116000}};
 console.log(JSON.stringify(report,null,2));
 if(nativeStyles.bytes>nativeStyles.cap)throw Error('Global native compiled CSS budget exceeded');
 if(full.bytes>380000)throw Error('Shared CSS absolute budget exceeded');

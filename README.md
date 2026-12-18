@@ -55,7 +55,9 @@ Use Node.js 24 (minimum 22.12), npm and Python 3 for ZIP packaging.
 
 ```sh
 npm ci
+npm run build:styles
 npm run check
+npm run check:browser
 npm run dev -- --store your-store.myshopify.com
 npm run package
 ```
@@ -97,10 +99,19 @@ Baseline: `c531fd5` (repository main before customization), Horizon 4.5.0. The o
 
 See [ASSETS.md](docs/ASSETS.md) for the bundled original decorative image and generation prompt. Product photography comes from the merchant's catalog.
 
-### Stylesheet performance
+### Styles and page loading
 
-The storefront loads `assets/lavishta-common.bundle.css` in place of the ten common source stylesheets. Route-specific CSS retains its original order, and the password and gift-card layouts retain their original assets. Edit the source stylesheets, run `npm run build:styles`, and commit the generated bundle. `npm run check` rejects a stale bundle. Browser QA compares the original and bundled CSSOM and representative mobile/desktop fixture layouts. No merchant setup changes are needed.
+Edit the source CSS listed in `scripts/build-style-bundle.mjs`. Run `npm run build:styles` to update the shared chunks, product and interaction bundles, style manifest, Liquid loader and build exclusions. The common bundle is a local comparison file. The password and gift card layouts still need their standalone styles.
 
-Round 2: `npm run build:styles` also regenerates the conservative route bundles, and `npm run check:performance` checks fixed route/source ceilings. See [performance notes](docs/PERFORMANCE.md) for the local/browser versus live-store verification boundary.
+`layout/theme.liquid` loads shared styles through `snippets/lv-shared-styles.liquid`. Add page styles to `snippets/lv-route-styles.liquid`, which also supplies the local preview and performance checks. Keep native facet overrides after Shopify's `content_for_header`. The editor loads every route for section previews.
 
-Round 3 builds ordered shared CSS chunks and validates cumulative shopping-journey budgets. `npm run check:journeys -- /path/to/rendered-baseline` compares local fixture timings and cache reuse (Playwright installed; see CI and [performance notes](docs/PERFORMANCE.md)).
+Mobile panels use the visible height and top offset from `assets/lavishta-mobile.js`. Use the shared panel properties in `assets/lavishta-editorial.css` so keyboards and viewport changes affect drawers consistently. Keep horizontal positioning and desktop anchors specific to the panel.
+
+When adding optional components, keep the Liquid fallback usable before upgrade. The loader and saved-product controls use `insertedRoots` from `assets/lavishta-frame.js` to process each inserted subtree once per mutation batch. Cart changes use Shopify's returned section markup for both filled and empty states.
+
+### Verification
+
+- `npm run check` checks generated styles, performance budgets, theme structure, unit tests and Shopify Theme Check. Static reference tests cover literal Liquid renders, asset links, relative module imports and unused custom snippets. Check computed paths separately.
+- `npm run check:browser` regenerates the fixtures and exercises different viewport sizes, keyboard and touch navigation, drawers and purchase controls. Use an environment with Playwright and its Chromium and WebKit browsers installed.
+- `npm run check:performance` reports full head styles and the historical source budgets. Use `npm run check:journeys -- /path/to/rendered-baseline` to compare fixture journeys. Measure the actual storefront separately with third-party integrations enabled.
+- `npm run package` creates the distributable ZIP. Test a duplicate of the current live theme first. Confirm the theme ID, compare rendered content and exercise filtering, navigation, search, product selection, cart removal and tracking before release.

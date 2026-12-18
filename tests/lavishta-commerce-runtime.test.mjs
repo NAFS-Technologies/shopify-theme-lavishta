@@ -29,10 +29,12 @@ async function mount(markup = '', options = {}) {
   dom.window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   dom.window.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new dom.window.Event('close')); };
   let source = await readFile(commercePath, 'utf8');
+  source = source.replace("'./lavishta-frame.js'", JSON.stringify(new URL('../assets/lavishta-frame.js', import.meta.url).href));
   source = source.replace("'./lavishta-commerce-model.js'", JSON.stringify(modelURL));
   source = source.replace("'./lavishta-premium-model.js'", JSON.stringify(new URL('../assets/lavishta-premium-model.js', import.meta.url).href));
   source = source.replace("'./lavishta-fragment-cache.js'", JSON.stringify(new URL('../assets/lavishta-fragment-cache.js', import.meta.url).href));
   source = source.replace("'./lavishta-quick-options.js'", JSON.stringify(new URL('../assets/lavishta-quick-options.js', import.meta.url).href));
+  source = source.replace("'./lavishta-compare-preview.js'", JSON.stringify(new URL('../assets/lavishta-compare-preview.js', import.meta.url).href));
   // Keep the actual runtime and model. Only Horizon's shared scroll owner dependency is isolated.
   const utilityURL = `data:text/javascript,${encodeURIComponent('export const lockScroll = owner => globalThis.__lvLocks.add(owner); export const unlockScroll = owner => globalThis.__lvLocks.delete(owner);')}`;
   source = source.replace("'@theme/utilities'", JSON.stringify(utilityURL));
@@ -263,7 +265,7 @@ test('removing saved or compared products keeps keyboard focus in the list', asy
 test('comparison preview stays closed when a delayed product resolves and clears only comparison', async () => {
   const delayed = Promise.withResolvers();
   const fragment = (handle) => `<div data-lv-product-fragment data-handle="${handle}"><template data-lv-comparison><a class="lv-comparison-product" href="/products/${handle}"><img src="/${handle}.jpg" alt=""><span>${handle}</span></a></template></div>`;
-  const controls = '<lv-compare-preview hidden><button data-lv-compare-preview-close>Close</button><button data-lv-compare-preview-toggle>Toggle</button><p data-lv-compare-preview-status></p><ul data-lv-compare-preview-products></ul><button data-lv-open="compare" disabled>Compare</button><button data-lv-compare-preview-clear disabled>Clear</button></lv-compare-preview>';
+  const controls = '<lv-compare-preview hidden><button data-lv-compare-preview-close>Close</button><button data-lv-compare-preview-toggle>Toggle</button><p data-lv-compare-preview-status></p><ul data-lv-compare-preview-products></ul><button class="lv-compare-preview__open" data-lv-open="compare" disabled>Compare</button><button data-lv-compare-preview-clear disabled>Clear</button></lv-compare-preview>';
   let pendingSignal;
   const page = await mount(controls, {
     storage: { 'lavishta:v1:compare': '["serum","cream"]', 'lavishta:v1:wishlist': '["cream"]' },
@@ -283,6 +285,8 @@ test('comparison preview stays closed when a delayed product resolves and clears
       page.document.dispatchEvent(new page.window.Event('lv:compare-mode-change'));
     };
     compareMode(true);
+    await page.window.customElements.whenDefined('lv-compare-preview');
+    await tick();
     assert.equal(preview.hidden, false);
     assert.equal(preview.querySelector('[data-lv-open]').disabled, false);
     compareMode(false);

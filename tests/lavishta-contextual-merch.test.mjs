@@ -29,8 +29,9 @@ test('drawer uses collection thumbnails and brand gallery retains accessible fal
   assert.match(drawer, /current: child.current, with_art: true/);
   assert.match(row, /menu_collection.products.first.featured_image/);
   assert.match(brands, /alt: block.settings.label/);
-  assert.match(brands, /repeat\(3, minmax\(0, 1fr\)\)/);
-  assert.match(brands, /background: transparent/);
+  const home = await read('assets/lavishta-editorial-home.css');
+  assert.match(home, /\.lv-v6-brand-grid\s*\{\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(home, /\.lv-v6-brand-mark\s*\{[^}]*background: transparent/);
   assert.match(reels, /justify-content: flex-start/);
   assert.match(reels, /flex: 0 0 var\(--lv-carousel-size/);
   assert.match(reels, /min-height: 44px/);
