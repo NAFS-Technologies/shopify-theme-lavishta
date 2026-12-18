@@ -75,3 +75,19 @@ export function subscribeRail(rail, callback, options) {
  railMonitor ||= createRailMonitor({ deferInitial: true });
  return railMonitor.subscribe(rail, callback, options);
 }
+
+/** Only visit the outermost connected insertion in each mutation batch. */
+export function insertedRoots(records) {
+  const roots = new Set();
+  for (const record of records) {
+    for (const node of record.addedNodes) {
+      if (node.nodeType === 1 && node.isConnected) roots.add(node);
+    }
+  }
+  for (const node of roots) {
+    let parent = node.parentElement;
+    while (parent && !roots.has(parent)) parent = parent.parentElement;
+    if (parent) roots.delete(node);
+  }
+  return roots;
+}

@@ -1,0 +1,43 @@
+{% doc %}
+  Storefront route styles in cascade order. Shared styles precede these links.
+  @param {boolean} [after_header] - Render the final facets layer after Shopify's content_for_header.
+{% enddoc %}
+{% if after_header %}
+  {% if request.design_mode or request.page_type == 'collection' or request.page_type == 'search' %}
+    {{ 'lavishta-native-facets.css' | asset_url | stylesheet_tag }}
+  {% endif %}
+{% else %}
+  {% if request.page_type == 'page' or request.design_mode %}
+    {{ 'lavishta-purevea-discovery.css' | asset_url | stylesheet_tag }}
+    {{ 'lavishta-purevea-support.css' | asset_url | stylesheet_tag }}
+  {% endif %}
+  {% if request.page_type == 'page' or request.page_type == 'policy' or request.page_type == 'blog' or request.page_type == 'article' or request.page_type == 'list-collections' or request.page_type == '404' or request.design_mode %}
+    {{ 'lavishta-purevea-native.css' | asset_url | stylesheet_tag }}
+  {% endif %}
+  {% if request.page_type == 'index' or request.design_mode %}
+    {{ 'lavishta-editorial-home.css' | asset_url | stylesheet_tag }}
+  {% endif %}
+  {% if request.page_type == 'collection' or request.page_type == 'search' or request.design_mode %}
+    {{ 'lavishta-editorial-catalog.css' | asset_url | stylesheet_tag }}
+    {{ 'lavishta-editorial-filters.css' | asset_url | stylesheet_tag }}
+  {% endif %}
+  {% if request.page_type == 'collection' or request.design_mode %}
+    {{ 'lv-collection-overview.css' | asset_url | stylesheet_tag }}
+  {% endif %}
+  {% if request.page_type == 'product' or request.design_mode %}
+    {{ 'lavishta-product.bundle.css' | asset_url | stylesheet_tag }}
+  {% endif %}
+  {% if request.page_type == 'search' or request.design_mode %}
+    {{ 'lavishta-editorial-search.css' | asset_url | stylesheet_tag }}
+  {% endif %}
+  {% if request.page_type == 'cart' or request.design_mode %}
+    {{ 'lavishta-cart-page.css' | asset_url | stylesheet_tag }}
+  {% endif %}
+  {% if template.suffix == 'lookbook' or request.design_mode %}
+    {{ 'lavishta-editorial-lookbook.css' | asset_url | stylesheet_tag }}
+  {% endif %}
+  {{ 'lavishta-interactions.bundle.css' | asset_url | stylesheet_tag }}
+  {% if request.design_mode or settings.lv_custom_navigation == false %}
+    {{ 'lavishta-native-menu.css' | asset_url | stylesheet_tag }}
+  {% endif %}
+{% endif %}
