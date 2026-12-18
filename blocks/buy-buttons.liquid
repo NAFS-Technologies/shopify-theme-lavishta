@@ -54,7 +54,6 @@
   class="buy-buttons-block buy-buttons-block--{{ block.id }}"
   {% if lv_restock_purchase %}
     data-lv-restock-purchase
-    data-lv-restock-placeholder="{% if request.locale.iso_code == 'bn' %}স্টক ফিরলে জানাতে ইমেইল দিন{% else %}Email for a restock alert{% endif %}"
   {% endif %}
   {% if block_settings.text_color != blank %}
     style="--color: {{ block_settings.text_color }}; --color-rgb: {{ block_settings.text_color.rgb }}"
@@ -67,6 +66,9 @@
       data-section-id="{{ section.id }}"
       data-product-id="{{ product.id }}"
       data-product-url="{{ product.url }}"
+      {% if lv_restock_purchase %}
+        data-lv-restock-state="{% if variant and variant.available == false %}sold-out{% else %}default{% endif %}"
+      {% endif %}
       on:submit="/handleSubmit"
       data-quantity-default="{% if product.selected_or_first_available_variant.quantity_rule.min %}{{ product.selected_or_first_available_variant.quantity_rule.min }}{% else %}1{% endif %}"
       data-quantity-error-max="{{ 'products.product.quantity_error_max' | t }}"
@@ -262,6 +264,19 @@
           </span>
         {%- endif -%}
       {%- endform -%}
+      {%- if lv_restock_purchase -%}
+        <div data-lv-restock-shell>
+          <input
+            type="email"
+            autocomplete="email"
+            aria-label="{{ 'blocks.email_signup.placeholder' | t | escape }}"
+            placeholder="{% if request.locale.iso_code == 'bn' %}স্টক ফিরলে জানাতে ইমেইল দিন{% else %}Email for a restock alert{% endif %}"
+          >
+          <button type="button" disabled>
+            {% if request.locale.iso_code == 'bn' %}জানিয়ে দিন{% else %}Notify me{% endif %}
+          </button>
+        </div>
+      {%- endif -%}
     </product-form-component>
   {%- else -%}
     <div class="product-form-buttons">

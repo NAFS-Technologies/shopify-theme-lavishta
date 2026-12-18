@@ -1425,6 +1425,10 @@ body.lv-purevea .lv-editorial-product .lv-pdp-pilot .product-form-buttons .add-t
 }
 
 /* Keep availability in the live region and reserve one row for the action. */
+.product-details [data-lv-restock-purchase] {
+  overflow-anchor: none;
+}
+
 .product-details [data-lv-restock-inventory]:has(.product-inventory__icon-out_of_stock) {
   position: absolute;
   inline-size: 1px;
@@ -1432,10 +1436,6 @@ body.lv-purevea .lv-editorial-product .lv-pdp-pilot .product-form-buttons .add-t
   clip-path: inset(50%);
   white-space: nowrap;
   overflow: hidden;
-}
-
-.product-details variant-picker:has([data-lv-restock-option]:checked) {
-  margin-block-end: -6px;
 }
 
 .product-details .variant-option__button-label:not(.variant-option__button-label--has-swatch):has([data-lv-restock-option]) {
@@ -1453,26 +1453,34 @@ body.lv-purevea .lv-editorial-product .lv-pdp-pilot .product-form-buttons .add-t
   text-decoration: none;
 }
 
-[data-lv-restock-purchase] .product-form-buttons:has([ref='addToCartButton']:disabled):has(~ [data-jme-bis-container] > div > :not([hidden])) {
+html:not(.shopify-design-mode) [data-lv-restock-purchase] [data-jme-bis-container] {
   display: none;
 }
 
-.product-details variant-picker:is([aria-busy='true'], :has([data-lv-variant-retry])) ~ [data-lv-restock-purchase] [data-jme-bis-container],
-[data-lv-restock-purchase]:has([ref='addToCartButton']:enabled) [data-jme-bis-container] {
-  visibility: hidden;
+html:not(.shopify-design-mode) [data-lv-restock-state='sold-out']:not([data-lv-restock-unavailable]) {
+  display: grid;
+  min-block-size: 48px;
+}
+
+[data-lv-restock-state='sold-out'] > :is(form, [data-lv-restock-shell]) {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+html:not(.shopify-design-mode) [data-lv-restock-state='sold-out']:not([data-lv-restock-unavailable]) .product-form-buttons {
+  display: none;
+}
+
+html:not(.shopify-design-mode) [data-lv-restock-state='sold-out']:not([data-lv-restock-ready], [data-lv-restock-unavailable]) > [data-lv-restock-shell] {
+  display: grid;
+}
+
+html:not(.shopify-design-mode) [data-lv-restock-purchase] [data-lv-restock-state='sold-out'][data-lv-restock-ready] [data-jme-bis-container] {
+  display: block;
 }
 
 [data-lv-restock-purchase] [data-jme-bis-container] > div {
   margin: 0;
-}
-
-[data-lv-restock-purchase]:has([ref='addToCartButton']:disabled) {
-  min-block-size: 48px;
-}
-
-[data-lv-restock-purchase] [data-jme-bis-container] > div > button {
-  inline-size: 100%;
-  min-block-size: 48px;
 }
 
 [data-lv-restock-purchase] [data-jme-bis-container] > div > div {
@@ -1496,28 +1504,54 @@ body.lv-purevea .lv-editorial-product .lv-pdp-pilot .product-form-buttons .add-t
 
 [data-lv-restock-purchase] [data-jme-bis-container] form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+[data-lv-restock-purchase] :is([data-lv-restock-shell], [data-jme-bis-container] form) {
+  grid-template-columns: minmax(0, 1fr) clamp(96px, 27%, 112px);
   align-items: start;
   gap: 4px 8px;
   margin: 0;
 }
 
+[data-lv-restock-purchase] [data-lv-restock-shell] { display: none; }
+
 [data-lv-restock-purchase] [data-jme-bis-container] form > :not(input, button) {
   grid-column: 1 / -1;
 }
 
-[data-lv-restock-purchase] [data-jme-bis-container] form > :is(input[type='email'], button) {
+[data-lv-restock-purchase] :is([data-lv-restock-shell], [data-jme-bis-container] form) > :is(input[type='email'], button) {
   box-sizing: border-box;
-  min-block-size: 48px;
+  block-size: 48px;
   min-inline-size: 0;
+  margin: 0;
+  border-radius: 6px;
+  font: 500 .875rem/1.35 var(--lv-pdp-font);
 }
 
-[data-lv-restock-purchase] [data-jme-bis-container] input[type='email']::placeholder {
+[data-lv-restock-purchase] :is([data-lv-restock-shell], [data-jme-bis-container] form) > input[type='email'] {
+  inline-size: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--lv-store-control-line);
+  background: var(--lv-store-white);
+  color: var(--lv-pdp-ink);
+  font-size: 1rem;
+}
+
+[data-lv-restock-purchase] :is([data-lv-restock-shell], [data-jme-bis-container] form) > button {
+  inline-size: 100%;
+  padding: 0 8px;
+  border: 1px solid var(--lv-store-primary);
+  background: var(--lv-store-primary);
+  color: var(--lv-store-primary-text);
+  font-weight: 600;
+}
+
+[data-lv-restock-purchase] input[type='email']::placeholder {
   color: var(--lv-pdp-muted);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-lv-restock-purchase] [data-jme-bis-container] > div > div > :is(form, h2) {
+  [data-lv-restock-purchase] [data-jme-bis-container] > div > div:not(:has(> form)) > h2 {
     animation: lv-restock-fade 160ms ease-out;
   }
 }

@@ -28,6 +28,13 @@
 
     {%- render 'meta-tags' -%}
     {%- render 'lv-critical-product-image' -%}
+    {%- if request.page_type == 'product' and product.gift_card? == false -%}
+      <link rel="preconnect" href="https://api.emails.judge.me" crossorigin>
+      <noscript><style>
+        [data-lv-restock-purchase] [data-lv-restock-shell] { display: none !important; }
+        [data-lv-restock-state='sold-out'] .product-form-buttons { display: grid !important; }
+      </style></noscript>
+    {%- endif -%}
     {%- render 'lv-critical-catalog-image' -%}
     {{ 'lv-instrument-sans.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
     {{ 'lv-epilogue.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}

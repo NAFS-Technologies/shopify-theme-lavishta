@@ -105,7 +105,10 @@ export class ProductFormComponent extends Component {
   requiredRefs = ['variantId', 'liveRegion'];
   #abortController = new AbortController();
   #restockObserver;
-  #openedRestockButtons = new WeakSet();
+  #restockShell;
+  #restockTrigger;
+  #restockVariantId;
+  #restockTimeout;
 
   /** @type {CartAddFeedback | null} */
   #stickyFeedback = null;
@@ -148,11 +151,21 @@ export class ProductFormComponent extends Component {
     // Listen for cart updates to sync data-cart-quantity
     document.addEventListener(StandardEvents.cartLinesUpdate, this.#onCartUpdate, { signal });
 
-    const restockPurchase = this.closest('[data-lv-restock-purchase]');
-    if (restockPurchase && !window.Shopify?.designMode) {
-      this.#restockObserver = new MutationObserver(() => this.#syncRestockForm(restockPurchase));
-      this.#restockObserver.observe(this, { childList: true, subtree: true });
-      this.#syncRestockForm(restockPurchase);
+    this.#restockShell = this.querySelector('[data-lv-restock-shell] input');
+    if (this.#restockShell && !window.Shopify?.designMode) {
+      if (!document.querySelector('[data-jme-widget="back-in-stock"]')) {
+        this.setAttribute('data-lv-restock-unavailable', '');
+      } else {
+        this.#restockObserver = new MutationObserver(this.#syncRestockForm);
+        this.#restockObserver.observe(this, { childList: true, subtree: true });
+        this.addEventListener('input', (event) => {
+          const email = event.target;
+          if (email instanceof HTMLInputElement && email.type === 'email' && email.closest('[data-jme-bis-container]')) {
+            this.#restockShell.value = email.value;
+          }
+        }, { signal });
+        this.#waitForRestockForm();
+      }
     }
   }
 
@@ -161,21 +174,49 @@ export class ProductFormComponent extends Component {
 
     this.#abortController.abort();
     this.#restockObserver?.disconnect();
+    clearTimeout(this.#restockTimeout);
   }
 
-  #syncRestockForm(purchase) {
+  #waitForRestockForm() {
+    if (!this.#restockObserver) return;
+    clearTimeout(this.#restockTimeout);
+    this.removeAttribute('data-lv-restock-unavailable');
+    if (this.dataset.lvRestockState !== 'sold-out') return;
+    this.#restockTimeout = setTimeout(() => this.setAttribute('data-lv-restock-unavailable', ''), 8000);
+    this.#syncRestockForm();
+  }
+
+  #syncRestockForm = () => {
+    if (this.#variantChangeInProgress || this.dataset.lvRestockState !== 'sold-out') return;
     const widget = this.querySelector('[data-jme-bis-container]');
     const trigger = widget?.querySelector(':scope > div > button');
-    if (trigger instanceof HTMLButtonElement && !this.#openedRestockButtons.has(trigger)) {
-      this.#openedRestockButtons.add(trigger);
+    const variantId = this.#getVariantIdInput();
+    // Judge.me remounts the trigger for each variant. The old form remains briefly while it does so.
+    if (trigger instanceof HTMLButtonElement && trigger !== this.#restockTrigger) {
+      this.#restockTrigger = trigger;
+      this.#restockVariantId = variantId;
       trigger.click();
     }
 
+    if (!variantId || variantId !== this.#restockVariantId) return;
     const email = widget?.querySelector('input[type="email"]');
-    if (email instanceof HTMLInputElement && purchase.dataset.lvRestockPlaceholder) {
-      email.placeholder = purchase.dataset.lvRestockPlaceholder;
+    const confirmation = widget?.querySelector(':scope > div > div:not(:has(> form)) > h2');
+    if (!email && !confirmation) {
+      this.removeAttribute('data-lv-restock-ready');
+      return;
     }
-  }
+
+    clearTimeout(this.#restockTimeout);
+    this.removeAttribute('data-lv-restock-unavailable');
+    if (this.hasAttribute('data-lv-restock-ready')) return;
+    const restoreFocus = document.activeElement === this.#restockShell;
+    if (email instanceof HTMLInputElement) {
+      email.placeholder = this.#restockShell.placeholder;
+      email.value = this.#restockShell.value;
+    }
+    this.setAttribute('data-lv-restock-ready', '');
+    if (restoreFocus && email instanceof HTMLInputElement) email.focus({ preventScroll: true });
+  };
 
   #getVariantIdInput() {
     return /** @type {HTMLInputElement | null} */ (this.querySelector('input[name="id"]'))?.value;
@@ -596,6 +637,7 @@ export class ProductFormComponent extends Component {
     // while a newer variant selection is still pending.
     const generation = ++this.#variantChangeGeneration;
     this.#variantChangeInProgress = true;
+    this.removeAttribute('data-lv-restock-ready');
     // Hold the in-flight section-fetch promise so the queue drain can await it before reading the
     // resolved variant id.
     this.#pendingVariantChange = event.promise;
@@ -615,6 +657,9 @@ export class ProductFormComponent extends Component {
 
       const { variantId } = this.refs;
       variantId.value = resource?.id ?? '';
+      if (this.#restockShell) {
+        this.dataset.lvRestockState = resource?.id && resource.available === false ? 'sold-out' : 'default';
+      }
 
       const { addToCartButtonContainer: currentAddToCartButtonContainer, acceleratedCheckoutButtonContainer } =
         this.refs;
@@ -743,6 +788,7 @@ export class ProductFormComponent extends Component {
       // Never submit the previous variant after a failed selection.
       if (generation === this.#variantChangeGeneration && error?.name !== 'AbortError') {
         if (this.refs.variantId) this.refs.variantId.value = '';
+        if (this.#restockShell) this.dataset.lvRestockState = 'default';
         this.refs.addToCartButtonContainer?.disable();
         this.refs.acceleratedCheckoutButtonContainer?.setAttribute('hidden','true');
         if (this.#addToCartQueue.length) {
@@ -754,6 +800,7 @@ export class ProductFormComponent extends Component {
       // Only clear the flag if no newer variant selection has started
       if (generation === this.#variantChangeGeneration) {
         this.#variantChangeInProgress = false;
+        this.#waitForRestockForm();
 
         // Drain any queued add-to-cart requests that accumulated during the variant change
         await this.#drainAddToCartQueue();
