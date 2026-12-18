@@ -79,7 +79,8 @@
                   {% render 'lv-cart-drawer-picks' %}
                 </div>
 
-                <div class="cart-drawer__summary">
+                {% # Casa uses the footer as its mount boundary, including the discount disclosure. %}
+                <div class="cart-drawer__summary cart-drawer__footer">
                   {% render 'cart-summary', section_id: 'cart-drawer-section', is_drawer: true %}
                 </div>
               </div>
@@ -332,6 +333,11 @@
 
   #cart-drawer .cart__ctas > :is(.casa-in-cart-redemption, .additional-checkout-buttons) {
     grid-column: 1 / -1;
+  }
+
+  #cart-drawer .cart-drawer__footer > [data-casa-in-cart-redemption] {
+    inline-size: 100%;
+    margin: 0;
   }
 
   #cart-drawer .lv-cart-drawer-rewards:has([data-lv-cart-drawer-rewards]:empty) {

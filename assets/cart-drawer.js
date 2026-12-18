@@ -65,7 +65,9 @@ class CartDrawerComponent extends Component {
 
   #updateSummary() {
     const mount = this.querySelector('[data-lv-cart-drawer-rewards]');
-    const redemption = this.querySelector('.cart__ctas > .casa-in-cart-redemption');
+    const redemption = this.querySelector(
+      '.cart-drawer__footer > [data-casa-in-cart-redemption], .cart__ctas > [data-casa-in-cart-redemption]'
+    );
     // Move the app's live element so its existing controls and listeners stay attached.
     if (mount && redemption) mount.replaceChildren(redemption);
     if (mount instanceof HTMLElement) this.#compactRewardsCopy(mount);
