@@ -120,4 +120,62 @@
   .theme-drawer__dialog.chat-drawer:has(shopify-chat:defined) {
     display: flex;
   }
+
+  /* Casa uses 2147483000 for its open widget. Raise the standalone dialog
+     itself because the Inbox host's z-index is scoped to that dialog. */
+  body:has(#casa-widget) #chat-drawer > .chat-drawer:has(shopify-chat[mode='standalone']) {
+    z-index: 2147483001;
+  }
+
+  body:has(#casa-widget .casa_page) #chat-drawer shopify-chat[mode='standalone'] {
+    --shopify-chat-activator-offset: calc(max(20px, env(safe-area-inset-bottom)) + 64px);
+  }
+
+  body:has(#chat-drawer shopify-chat:defined) #casa-widget {
+    --casa-desktop-bottom: 20px;
+    --casa-mobile-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+
+  @media screen and (min-width: 768px) {
+    body:has(#chat-drawer shopify-chat:defined) #casa-widget .casa_popup-open {
+      bottom: 149px;
+      max-block-size: min(600px, calc(100dvh - 165px));
+    }
+  }
+
+  #casa-widget :is(.casa_member-header, .casa_member-header-sticky-stats) .casa_member-stats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 12px;
+  }
+
+  #casa-widget :is(.casa_member-header, .casa_member-header-sticky-stats) .casa_member-stats .casa_header-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    min-inline-size: 0;
+    gap: 2px;
+  }
+
+  #casa-widget :is(.casa_member-header, .casa_member-header-sticky-stats) .casa_member-stats :is(.casa_title, .casa_subtitle) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+    text-overflow: clip;
+    line-height: 1.25;
+  }
+
+  #casa-widget :is(.casa_member-header, .casa_member-header-sticky-stats) .casa_member-stats .casa_title {
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  #casa-widget :is(.casa_member-header, .casa_member-header-sticky-stats) .casa_member-stats .casa_subtitle {
+    font-size: 16px;
+    font-weight: 650;
+  }
+
+  #casa-widget :is(.casa_member-header, .casa_member-header-sticky-stats) .casa_your-points .casa_subtitle {
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+  }
 {% endstylesheet %}
