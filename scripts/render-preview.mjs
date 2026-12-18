@@ -416,6 +416,7 @@ await savePage('mobile-bar.html',await renderTemplate('templates/index.json',bar
 const homeTemplate=await json('templates/index.json');
 const tabsData=structuredClone(homeTemplate.sections.discover);
 tabsData.settings.visible_tabs=3;
+tabsData.settings.stacked_shelves=false;
 await savePage('tabs-regression.html',await renderSection('qa-tabs',tabsData,base),base,'Optional multi-tab regression fixture');
 const carouselData=structuredClone(homeTemplate.sections.hero);
 carouselData.settings.visible_slides=carouselData.block_order.length;
