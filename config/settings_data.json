@@ -219,6 +219,11 @@
         "type": "shopify://apps/casa-loyalty/blocks/casa_landing_page/da24958b-9ea9-44ae-b810-fe9dddbf4430",
         "disabled": false,
         "settings": {}
+      },
+      "3989481766701913473": {
+        "type": "shopify://apps/judge-me-email/blocks/back_in_stock/019e220f-b1fc-7988-a054-0ecf65d83ac0",
+        "disabled": false,
+        "settings": {}
       }
     },
     "color_palette": {
