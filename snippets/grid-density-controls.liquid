@@ -7,8 +7,7 @@
   {% render 'grid-density-controls', viewport: 'desktop' %}
 {%- enddoc -%}
 
-{% assign list_label = 'List view' %}
-{% if request.locale.iso_code == 'bn' %}{% assign list_label = 'তালিকা' %}{% endif %}
+{% assign list_label = 'lavishta.catalog.list_view' | t %}
 
 <div class="column-options-wrapper" data-lv-density-viewport="{{ viewport }}">
   <fieldset class="column-options">
@@ -42,7 +41,7 @@
         name="{{ input_name }}"
         value="list"
         class="column-options__option-input"
-        aria-label="{{ list_label | escape }}"
+        aria-label="{{ list_label | escape_once }}"
         on:change="results-list/updateLayout"
         data-skip-node-update
       >

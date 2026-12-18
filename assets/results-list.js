@@ -1,5 +1,6 @@
 import { mediaQueryLarge, startViewTransition } from '@theme/utilities';
 import PaginatedList from '@theme/paginated-list';
+import { insertedRoots } from './lavishta-frame.js';
 
 const PRODUCT_CARD_IMAGE_SELECTOR = '.product-media__image';
 
@@ -14,7 +15,10 @@ export default class ResultsList extends PaginatedList {
   #layout;
   #layoutRevision = 0;
 
-  #gridObserver = new MutationObserver(() => this.#syncProductCardImageSizes());
+  // Filter responses can append dozens of cards. Update only new images.
+  #gridObserver = new MutationObserver(records => {
+    for (const root of insertedRoots(records)) this.#syncProductCardImageSizes(root);
+  });
 
   connectedCallback() {
     super.connectedCallback();
@@ -73,7 +77,10 @@ export default class ResultsList extends PaginatedList {
     const { grid } = this.refs;
     if (!grid) return;
     grid.setAttribute('product-grid-view', this.#layout);
-    this.#syncProductCardImageSizes();
+    this.#gridObserver.disconnect();
+    this.#syncProductCardImageSizes(grid);
+    // The default grid uses Liquid's native sizes without overrides.
+    if (this.#layout !== 'default') this.#gridObserver.observe(grid, { childList: true, subtree: true });
   }
 
   #observeGrid() {
@@ -83,26 +90,25 @@ export default class ResultsList extends PaginatedList {
     if (!grid) return;
 
     this.#setLayout(this.#layout ?? this.#storedLayout() ?? grid.getAttribute('product-grid-view') ?? 'default');
-    this.#gridObserver.observe(grid, { childList: true, subtree: true });
   }
 
-  #syncProductCardImageSizes = () => {
-    const { grid } = this.refs;
-    if (!grid) return;
-
-    const view = grid.getAttribute('product-grid-view');
+  /** @param {Element} root */
+  #syncProductCardImageSizes(root) {
+    const view = this.#layout;
     const displaySize = view === 'list'
       ? (mediaQueryLarge.matches ? '215px' : '150px')
       : (view === 'mobile-single' ? '100vw' : undefined);
-    const images = /** @type {NodeListOf<HTMLImageElement>} */ (grid.querySelectorAll(PRODUCT_CARD_IMAGE_SELECTOR));
+    const images = root.matches(PRODUCT_CARD_IMAGE_SELECTOR) ? [root] : root.querySelectorAll(PRODUCT_CARD_IMAGE_SELECTOR);
 
     for (const image of images) {
-      if (!this.#defaultImageSizes.has(image)) this.#defaultImageSizes.set(image, image.sizes);
+      if (!(image instanceof HTMLImageElement)) continue;
+      if (displaySize && !this.#defaultImageSizes.has(image)) this.#defaultImageSizes.set(image, image.sizes);
 
       const sizes = displaySize ?? this.#defaultImageSizes.get(image);
       if (sizes !== undefined && image.sizes !== sizes) image.sizes = sizes;
+      if (!displaySize) this.#defaultImageSizes.delete(image);
     }
-  };
+  }
 
   #storedLayout() {
     const viewport = mediaQueryLarge.matches ? 'desktop' : 'mobile';

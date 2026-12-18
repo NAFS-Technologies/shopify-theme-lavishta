@@ -63,7 +63,7 @@
   endfor
 %}
 {% if guide.url != blank or ingredient_links != blank %}
-  <nav class="lv-page-journal-tags" aria-label="{% if request.locale.iso_code == 'bn' %}পণ্য সম্পর্কে জানুন{% else %}Product learning resources{% endif %}">
+  <nav class="lv-page-journal-tags" aria-label="{{ 'lavishta.product.product_learning_resources' | t }}">
     {% if guide.url != blank and journal.url != blank %}<a href="{{ guide.url | escape }}">{{ guide.title | escape }}</a>{% endif %}
     {{ ingredient_links }}
   </nav>

@@ -13,13 +13,8 @@
   assign overview_label = 'lavishta.shopping.about' | t
   assign ingredients_label = 'lavishta.shopping.ingredients' | t
   if purchase_rail
-    if request.locale.iso_code == 'bn'
-      assign overview_label = 'সংক্ষিপ্ত বিবরণ'
-      assign ingredients_label = 'উপাদান'
-    else
-      assign overview_label = 'Overview'
-      assign ingredients_label = 'Ingredients'
-    endif
+    assign overview_label = 'lavishta.product.overview' | t
+    assign ingredients_label = 'lavishta.navigation.ingredients' | t
   endif
 %}
 {% if show_description and product.description != blank %}

@@ -13,9 +13,9 @@
 %}
 {% capture account_discovery_links %}
     {% if account_hub_url != blank %}<li><a href="{{ account_hub_url | escape }}">{{ 'lavishta.navigation.account_hub' | t }}</a></li>{% endif %}
-    {% if shop.customer_accounts_enabled and reorder_url != blank and reorder_url != account_url and reorder_url != '/account' %}<li><a href="{{ settings.lv_account_reorder_url | escape }}">{% if request.locale.iso_code == 'bn' %}আগের কেনাকাটা আবার করুন{% else %}Reorder previous purchases{% endif %}</a></li>{% endif %}
-    {% if settings.lv_rewards_url != blank %}<li><a href="{{ settings.lv_rewards_url | escape }}">{% if request.locale.iso_code == 'bn' %}রিওয়ার্ডস{% else %}Rewards{% endif %}</a></li>{% endif %}
-    {% if settings.lv_account_wishlist_url != blank %}<li><a href="{{ settings.lv_account_wishlist_url | escape }}">{% if request.locale.iso_code == 'bn' %}অ্যাকাউন্টের পছন্দের তালিকা{% else %}Account wishlist{% endif %}</a></li>{% endif %}
+    {% if shop.customer_accounts_enabled and reorder_url != blank and reorder_url != account_url and reorder_url != '/account' %}<li><a href="{{ settings.lv_account_reorder_url | escape }}">{{ 'lavishta.account.reorder_previous_purchases' | t }}</a></li>{% endif %}
+    {% if settings.lv_rewards_url != blank %}<li><a href="{{ settings.lv_rewards_url | escape }}">{{ 'lavishta.account.rewards' | t }}</a></li>{% endif %}
+    {% if settings.lv_account_wishlist_url != blank %}<li><a href="{{ settings.lv_account_wishlist_url | escape }}">{{ 'lavishta.account.account_wishlist' | t }}</a></li>{% endif %}
 {% endcapture %}
 {% assign account_discovery_links = account_discovery_links | strip %}
 {% if account_discovery_links != blank %}

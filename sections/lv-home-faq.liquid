@@ -10,7 +10,7 @@
     display: flex;
     flex-direction: column;
     gap: 28px;
-    inline-size: min(var(--lv-purevea-content, 1340px), calc(100% - 2 * var(--lv-purevea-gutter, 16px)));
+    inline-size: min(var(--lv-page-max-width, 1340px), calc(100% - 2 * var(--lv-page-gutter, 16px)));
     margin-inline: auto;
   }
 
@@ -72,7 +72,7 @@
     max-inline-size: 100%;
     padding: 9px 23px;
     border: 1px solid var(--lv-store-ink, #111);
-    border-radius: var(--lv-purevea-pill, 56px);
+    border-radius: var(--lv-store-pill-radius, 56px);
     background: var(--lv-store-ink, #111);
     color: var(--lv-store-white, #fff);
     font: 600 16px / 1.3 var(--lv-store-font, sans-serif);
@@ -104,7 +104,7 @@
   }
 
   .lv-home-faq__item {
-    border-radius: var(--lv-purevea-radius, 12px);
+    border-radius: var(--lv-store-radius, 12px);
     background: var(--lv-store-white, #fff);
   }
 
@@ -170,7 +170,7 @@
   .lv-home-faq__editor-note {
     padding: 12px 16px;
     border: 1px dashed var(--lv-store-line, #ddd);
-    border-radius: var(--lv-purevea-radius, 12px);
+    border-radius: var(--lv-store-radius, 12px);
   }
 
   @media (min-width: 990px) {

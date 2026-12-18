@@ -17,7 +17,8 @@
   {% if count > 0 or request.design_mode %}
   <section class="lv-container lv-section lv-more-brand" aria-labelledby="lv-more-brand-{{ section.id }}">
     <div class="lv-section-heading">
-      <h2 class="lv-heading" id="lv-more-brand-{{ section.id }}">{% if request.locale.iso_code == 'bn' %}{{ product.vendor | escape }} থেকে আরও{% else %}More from {{ product.vendor | escape }}{% endif %}</h2>
+      {% assign escaped_vendor = product.vendor | escape %}
+      <h2 class="lv-heading" id="lv-more-brand-{{ section.id }}">{{ 'lavishta.brands.more_from_brand' | t: vendor: escaped_vendor }}</h2>
       <div class="lv-more-brand__controls" data-lv-rail-controls>
         <a class="lv-merch-pill lv-merch-pill--secondary" href="{{ vendor_url }}">{{ 'actions.view_all' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
         {% if count > 1 %}{% render 'lv-rail-chrome', part: 'arrows' %}{% endif %}

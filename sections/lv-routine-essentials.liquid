@@ -28,10 +28,10 @@
       {% endfor %}
     </ol>
     <div class="lv-bundle-footer lv-routine-essentials__checkout">
-      <h3>{% if request.locale.iso_code == 'bn' %}আপনার পছন্দ{% else %}Your selection{% endif %}</h3>
+      <h3>{{ 'lavishta.routine.your_selection' | t }}</h3>
       <div class="lv-routine-essentials__subtotal" aria-live="polite">
         <p data-lv-bundle-subtotal hidden>
-          <span>{% if request.locale.iso_code == 'bn' %}সাবটোটাল{% else %}Subtotal{% endif %}</span>
+          <span>{{ 'lavishta.routine.subtotal' | t }}</span>
           <strong></strong>
         </p>
       </div>
@@ -90,7 +90,7 @@
     gap: 12px;
     margin: 0;
     border: 1px solid var(--lv-store-line);
-    background: var(--lv-purevea-wash);
+    background: var(--lv-store-gradient);
   }
   .lv-routine-essentials__checkout h3 {
     margin: 0;

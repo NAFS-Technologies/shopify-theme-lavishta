@@ -19,7 +19,6 @@
     if product.available and chosen_variant.available and product.variants_count == 1 and product.requires_selling_plan == false and product.gift_card? == false and product.selling_plan_groups.size == 0
       assign direct_add = true
     endif
-    assign card_form_id = 'lv-card-' | append: section.id | append: '-' | append: product.id | append: '-' | append: index
     assign card_image = card_image | default: product.featured_image
     assign card_image_alt = card_image.alt | default: product.title
     assign card_image_sizes = 'auto, (min-width: 1440px) 328px, (min-width: 750px) 23vw, 46vw'
@@ -75,44 +74,28 @@
       {% render 'lv-card-rating', product: product %}
       {% endunless %}
     </div>
-    {%- capture card_saving -%}
-      {%- if discounted and compact != true -%}{%- render 'lv-card-badge', product: product, kind: 'sale', class_name: 'lv-card__saving' -%}{%- endif -%}
+    {%- capture price_content -%}
+      <span>{% if product.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}{% render 'lv-money', amount: product.price %}</span>
+      {%- if discounted and compact != true -%}<s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: product.compare_at_price %}</s>{%- endif -%}
     {%- endcapture -%}
     <div class="lv-v6-price-row">
       <div class="lv-card__price">
-        {%- if card_saving != blank -%}<div class="lv-card__amounts">{%- endif -%}
-        <span>{% if product.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}{% render 'lv-money', amount: product.price %}</span>
-        {%- if discounted and compact != true -%}<s><span class="visually-hidden">{{ 'lavishta.shopping.regular_price' | t }} </span>{% render 'lv-money', amount: product.compare_at_price %}</s>{%- endif -%}
-        {%- if card_saving != blank -%}</div>{{ card_saving }}{%- endif -%}
+        {%- render 'lv-card-price-amounts', product: product, amounts: price_content, hide_saving: compact -%}
       </div>
       {%- if compact != true and chosen_variant.unit_price_measurement and product.price_varies == false -%}
-        <small class="lv-card__unit-price">{% render 'lv-money', amount: chosen_variant.unit_price %} / {% if chosen_variant.unit_price_measurement.reference_value != 1 %}{{ chosen_variant.unit_price_measurement.reference_value }}{% endif %}{{ chosen_variant.unit_price_measurement.reference_unit }}</small>
+        {%- capture unit_price -%}{%- render 'lv-money', amount: chosen_variant.unit_price -%}{%- endcapture -%}
+        {% render 'unit-price', price: unit_price, measurement: chosen_variant.unit_price_measurement, shelf: true %}
       {%- endif -%}
       {% unless compact %}{% render 'lv-product-promo-label', product: product %}{% endunless %}
       <div class="lv-retail-card-action">
-        {%- if product.available == false -%}
-          {% if compact %}
-            <span class="lv-home-preview-card__stock">{{ 'lavishta.shopping.sold_out' | t }}</span>
-          {% else %}
-            <button type="button" class="lv-card__add" disabled>{{ 'lavishta.shopping.sold_out' | t }}</button>
-          {% endif %}
-        {%- elsif direct_add -%}
-          {% form 'product', product, id: card_form_id, data-lv-product-form: '', class: 'lv-card__form' %}
-            <input type="hidden" name="id" value="{{ chosen_variant.id }}">
-            <input type="hidden" name="quantity" value="{{ chosen_variant.quantity_rule.min | default: 1 }}">
-            <button type="submit" name="add" class="lv-card__add" aria-label="{{ 'lavishta.shopping.add_to_bag' | t | escape }}: {{ product.title | escape }}">
-              <span class="svg-wrapper" aria-hidden="true">{{ 'icon-add-to-cart.svg' | inline_asset_content }}</span>
-              <span class="lv-card-action-label" aria-hidden="true">{{ 'lavishta.shopping.add_to_bag' | t }}</span>
-            </button>
-            <p data-lv-form-error class="lv-card__error" role="alert" hidden></p>
-          {% endform %}
-        {%- else -%}
-          {% assign action_label = 'lavishta.shopping.choose_options' | t %}
-          <a class="lv-card__add" href="{{ product.url }}" {% if settings.lv_quick_view %}data-lv-quick-view="{{ product.handle | escape }}" aria-haspopup="dialog"{% endif %} aria-label="{{ action_label | escape }}: {{ product.title | escape }}">
-            <span class="svg-wrapper" aria-hidden="true">{{ 'icon-add-to-cart.svg' | inline_asset_content }}</span>
-            <span class="lv-card-action-label" aria-hidden="true">{{ action_label | escape }}</span>
-          </a>
-        {%- endif -%}
+        {%- render 'lv-card-purchase',
+          product: product,
+          variant: chosen_variant,
+          direct_add: direct_add,
+          compact: compact,
+          section_id: section.id,
+          index: index
+        -%}
       </div>
     </div>
   </article>

@@ -23,7 +23,7 @@
         <div class="lv-product-rail lv-merch-rail lv-ranked-rail" style="--lv-rail-desktop: 5; --lv-rail-mobile: 2.25">
           {% for ranked_product in source.products limit: section.settings.limit %}
             {% assign card_index = block.id | append: '-' | append: forloop.index %}
-            <div class="lv-merch-item"><span class="lv-rank"><span class="visually-hidden">{% if request.locale.iso_code == 'bn' %}ক্রম{% else %}Position{% endif %} </span>{{ forloop.index }}</span>{% render 'lv-product-card', product: ranked_product, index: card_index %}</div>
+            <div class="lv-merch-item"><span class="lv-rank"><span class="visually-hidden">{{ 'lavishta.catalog.position' | t }} </span>{{ forloop.index }}</span>{% render 'lv-product-card', product: ranked_product, index: card_index %}</div>
           {% endfor %}
         </div>
         {% render 'lv-rail-chrome', part: 'meter' %}

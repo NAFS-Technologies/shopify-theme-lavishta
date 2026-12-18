@@ -9,12 +9,8 @@
 %}
 {% if search_panel %}
   {% liquid
-    assign popular_title = 'Popular searches'
-    assign trending_title = 'Trending'
-    if request.locale.iso_code == 'bn'
-      assign popular_title = 'জনপ্রিয় খোঁজ'
-      assign trending_title = 'এখন জনপ্রিয়'
-    endif
+    assign popular_title = 'lavishta.search.popular_searches' | t
+    assign trending_title = 'lavishta.search.trending' | t
   %}
   <lv-search-shortcuts class="lv-search-shortcuts lv-search-shortcuts--panel">
     <div class="lv-search-shortcuts__group">
@@ -46,7 +42,7 @@
   </lv-search-shortcuts>
 {% else %}
 <lv-search-shortcuts class="lv-search-shortcuts">
-  <h3 class="lv-search-shortcuts__title">{% if request.locale.iso_code == 'bn' %}ঘুরে দেখুন{% else %}Browse{% endif %}</h3>
+  <h3 class="lv-search-shortcuts__title">{{ 'lavishta.search.browse' | t }}</h3>
   <ul role="list">
     {% if shortcut_menu.links.size > 0 %}
       {% for link in shortcut_menu.links limit: 8 %}

@@ -16,7 +16,7 @@
   min-block-size: 66px;
   padding: 12px 16px;
   border: 1px solid var(--lv-store-line);
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
   background: var(--lv-store-paper);
   color: var(--lv-store-ink);
   font: 600 var(--lv-type-body) / 1.3 var(--lv-store-font);
@@ -24,7 +24,7 @@
 }
 
 .lv-shopping-services li a:is(:hover, :focus-visible) {
-  background: var(--lv-purevea-wash);
+  background: var(--lv-store-gradient);
   border-color: var(--lv-store-control-line);
   color: var(--lv-store-ink);
 }
@@ -76,16 +76,16 @@ body.lv-purevea .lv-page-footer {
 }
 
 .lv-purevea-footer__inner {
-  width: min(calc(100% - 2 * var(--lv-purevea-gutter, 50px)), var(--lv-purevea-content, 1340px));
+  width: min(calc(100% - 2 * var(--lv-page-gutter, 50px)), var(--lv-page-max-width, 1340px));
   margin-inline: auto;
 }
 
 body.lv-purevea .lv-page-footer .lv-newsletter {
   margin: 0;
   padding: clamp(16px, 2.7vw, 36px);
-  background: var(--lv-purevea-wash);
+  background: var(--lv-store-gradient);
   border: 1px solid var(--lv-footer-line);
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
 }
 
 body.lv-purevea .lv-page-footer .lv-newsletter-inner,
@@ -129,7 +129,7 @@ body.lv-purevea .lv-page-footer .lv-newsletter-row input {
   min-width: 0;
   padding: 10px 14px;
   border: 1px solid var(--lv-store-control-line);
-  border-radius: var(--lv-purevea-pill);
+  border-radius: var(--lv-store-pill-radius);
   background: var(--lv-store-white);
   color: inherit;
   font: inherit;
@@ -149,7 +149,7 @@ body.lv-purevea .lv-page-footer .lv-newsletter-row button {
   min-width: 0;
   padding: 8px clamp(12px, 2vw, 22px);
   border: 0;
-  border-radius: var(--lv-purevea-pill);
+  border-radius: var(--lv-store-pill-radius);
   background: var(--lv-store-primary, var(--lv-store-ink));
   color: var(--lv-store-primary-text, var(--lv-store-white));
   font: 600 var(--lv-type-body) / 1.25 var(--lv-store-font);
@@ -270,7 +270,7 @@ body.lv-purevea .lv-page-footer .lv-footer-contact p {
 .lv-purevea-footer__photos a {
   display: block;
   overflow: hidden;
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
   background: var(--lv-store-white);
   color: var(--lv-store-ink);
   text-decoration: none;
@@ -310,14 +310,14 @@ body.lv-purevea .lv-page-footer .lv-footer-contact p {
 }
 
 .lv-purevea-footer__instagram {
-  min-block-size: 44px;
+  min-block-size: var(--minimum-touch-target, 44px);
   margin-block-start: 8px;
 }
 
 .lv-purevea-footer__wordmark {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--minimum-touch-target, 44px);
   max-width: 100%;
   color: var(--lv-store-ink);
   font: 600 var(--lv-type-h2) / 1.2 var(--lv-store-display);
@@ -402,7 +402,7 @@ body.lv-purevea .lv-page-footer .lv-footer-policies a {
   }
 
   body.lv-purevea .lv-page-footer .lv-footer-group summary {
-    min-height: 44px;
+    min-height: var(--minimum-touch-target, 44px);
     margin: 0;
     color: var(--lv-store-ink);
   }
@@ -425,7 +425,7 @@ body.lv-purevea .lv-page-footer .lv-footer-policies a {
   body.lv-purevea .lv-page-footer .lv-footer-group a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--minimum-touch-target, 44px);
   }
 
   .lv-purevea-footer__photos {
@@ -598,7 +598,7 @@ body.lv-purevea .lv-page-bag .lv-page-bag-summary {
   height: auto;
   padding: clamp(var(--padding-lg), 3vw, var(--padding-2xl));
   border: 1px solid var(--lv-store-line);
-  border-radius: 12px;
+  border-radius: var(--lv-store-radius);
   background: var(--lv-store-white);
 }
 
@@ -623,11 +623,11 @@ body.lv-purevea :is(.lv-page-bag, .lv-page-bag-drawer) .cart-items__title {
 
 body.lv-purevea :is(.lv-page-bag, .lv-page-bag-drawer) .quantity-selector {
   border: 1px solid var(--lv-store-control-line);
-  border-radius: 56px;
+  border-radius: var(--lv-store-pill-radius);
 }
 
 body.lv-purevea :is(.lv-page-bag, .lv-page-bag-drawer) :is(.cart-items__empty-button, .cart__checkout-button) {
-  min-height: 44px;
+  min-height: var(--minimum-touch-target, 44px);
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -635,7 +635,7 @@ body.lv-purevea :is(.lv-page-bag, .lv-page-bag-drawer) :is(.cart-items__empty-bu
   padding-block: 0;
   padding-inline: 24px;
   border: 1px solid var(--lv-store-primary, var(--lv-store-ink));
-  border-radius: 56px;
+  border-radius: var(--lv-store-pill-radius);
   background: var(--lv-store-primary, var(--lv-store-ink));
   color: var(--lv-store-primary-text, var(--lv-store-white));
   box-shadow: none;
@@ -726,7 +726,7 @@ body.lv-purevea .lv-page-bag .cart-items__empty-button {
 .lv-purevea-collection-card__media {
   overflow: hidden;
   aspect-ratio: 1.3;
-  border-radius: 12px;
+  border-radius: var(--lv-store-radius);
   background: var(--lv-store-paper);
 }
 
@@ -823,7 +823,7 @@ body.lv-purevea #cart-drawer > dialog.lv-page-bag-drawer {
   --theme-drawer-width: min(400px, 100%);
   --theme-drawer-padding: clamp(14px, 4vw, 20px);
   --lv-cart-surface: var(--lv-store-white, #fff);
-  --lv-cart-radius: var(--lv-purevea-radius, 12px);
+  --lv-cart-radius: var(--lv-store-radius, 12px);
   --lv-cart-drawer-slide: 100%;
   inset-block-start: var(--lv-panel-top);
   height: var(--lv-panel-height);

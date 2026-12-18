@@ -1,7 +1,7 @@
 {% style %}
   body.lv-purevea .lv-home-videos {
-    --lv-home-videos-gutter: var(--lv-purevea-gutter, 16px);
-    --lv-home-videos-width: var(--lv-purevea-content, 1340px);
+    --lv-home-videos-gutter: var(--lv-page-gutter, 16px);
+    --lv-home-videos-width: var(--lv-page-max-width, 1340px);
     --lv-home-videos-inset: max(var(--lv-home-videos-gutter), calc((100% - var(--lv-home-videos-width)) / 2));
     display: grid;
     gap: 24px;
@@ -240,12 +240,8 @@
 {% endstyle %}
 {% liquid
   assign heading = section.settings.heading
-  assign transcript_label = 'Transcript'
-  assign playback_unavailable = 'This video couldn’t play.'
-  if request.locale.iso_code == 'bn'
-    assign transcript_label = 'ভিডিওর লিখিত বিবরণ'
-    assign playback_unavailable = 'ভিডিওটি চালানো যায়নি।'
-  endif
+  assign transcript_label = 'lavishta.video.transcript' | t
+  assign playback_unavailable = 'lavishta.video.this_video_couldn_t_play' | t
 %}
 
 {% capture video_cards %}

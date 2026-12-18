@@ -35,7 +35,7 @@
       {% elsif ingredient_directory.url != blank %}
         <a class="lv-text-link lv-ingredient-detail-back" href="{{ ingredient_directory.url | escape }}">
           {% render 'lv-icon', name: 'left' %}
-          {% if request.locale.iso_code == 'bn' %}সব উপাদান{% else %}All ingredients{% endif %}
+          {{ 'lavishta.discovery.all_ingredients' | t }}
         </a>
       {% endif %}
       <h1 class="lv-heading">{{ page.title | default: section.settings.heading | escape }}</h1>
@@ -43,7 +43,7 @@
       {% if ingredient_detail %}
         {% if ingredient_collection.url != blank %}
           <a class="lv-merch-pill lv-ingredient-detail-shop" href="{{ ingredient_collection.url | escape }}">
-            {% if request.locale.iso_code == 'bn' %}এই উপাদানের পণ্য দেখুন{% else %}Shop this ingredient{% endif %}
+            {{ 'lavishta.discovery.shop_this_ingredient' | t }}
             {% render 'lv-icon', name: 'arrow' %}
           </a>
         {% endif %}
@@ -55,7 +55,7 @@
         {% endif %}
       {% elsif template.suffix == 'beauty-sets' %}
         <div class="lv-shopping-intro__links">
-          <a class="lv-merch-pill" href="#build-beauty-set">{% if request.locale.iso_code == 'bn' %}পণ্য বেছে নিন{% else %}Choose your products{% endif %}{% render 'lv-icon', name: 'chevron' %}</a>
+          <a class="lv-merch-pill" href="#build-beauty-set">{{ 'lavishta.bundle.choose_your_products' | t }}{% render 'lv-icon', name: 'chevron' %}</a>
         </div>
       {% endif %}
     </div>
@@ -78,8 +78,8 @@
     padding: 0;
     gap: 0;
     overflow: hidden;
-    border-radius: var(--lv-purevea-radius);
-    background: var(--lv-purevea-wash);
+    border-radius: var(--lv-store-radius);
+    background: var(--lv-store-gradient);
   }
 
   body.lv-purevea .lv-discovery-masthead--shopping .lv-discovery-intro__content {

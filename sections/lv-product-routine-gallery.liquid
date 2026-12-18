@@ -2,7 +2,7 @@
   .lv-routine-gallery {
     display: block;
     color: var(--lv-store-ink, #121212);
-    background: var(--lv-purevea-wash, linear-gradient(112deg, #fbefef, #f5f2fc));
+    background: var(--lv-store-gradient, linear-gradient(112deg, #fbefef, #f5f2fc));
   }
 
   .lv-routine-gallery__inner {
@@ -42,7 +42,7 @@
     inset-block-start: 50%;
     inline-size: 29px;
     block-size: 29px;
-    background: var(--lv-purevea-lime, #d4e5a9);
+    background: var(--lv-store-lime, #d4e5a9);
     clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
     content: '';
     transform: translateY(-50%);
@@ -63,12 +63,12 @@
   .lv-routine-gallery__track {
     display: flex;
     gap: 8px;
-    margin-inline: calc(-1 * var(--lv-purevea-gutter, 16px));
-    padding-inline: var(--lv-purevea-gutter, 16px);
+    margin-inline: calc(-1 * var(--lv-page-gutter, 16px));
+    padding-inline: var(--lv-page-gutter, 16px);
     overflow-x: auto;
     overscroll-behavior-inline: contain;
     scroll-snap-type: inline mandatory;
-    scroll-padding-inline: var(--lv-purevea-gutter, 16px);
+    scroll-padding-inline: var(--lv-page-gutter, 16px);
     scrollbar-width: none;
   }
 
@@ -385,14 +385,10 @@
 {%- liquid
   assign routine_id = 'ProductRoutine-' | append: section.id
   assign title = section.settings.heading
-  assign accessible_title = title | default: 'Image gallery'
-  assign pause_title = 'Pause image gallery'
-  assign play_title = 'Play image gallery'
-  if request.locale.iso_code == 'bn'
-    assign accessible_title = title | default: 'ছবির গ্যালারি'
-    assign pause_title = 'গ্যালারি থামান'
-    assign play_title = 'গ্যালারি চালু করুন'
-  endif
+  assign fallback_title = 'lavishta.product.image_gallery' | t
+  assign accessible_title = title | default: fallback_title
+  assign pause_title = 'lavishta.product.pause_image_gallery' | t
+  assign play_title = 'lavishta.product.play_image_gallery' | t
   assign panel_count = 0
   assign minimum_panels = 1
   assign applies_to_product = true
@@ -504,7 +500,7 @@
           </div>
           {%- if panel_count > 1 and section.settings.auto_advance -%}
             <button type="button" class="lv-routine-gallery__autoplay button-unstyled" hidden
-              aria-label="{{ pause_title | escape }}" data-pause-label="{{ pause_title | escape }}" data-play-label="{{ play_title | escape }}">
+              aria-label="{{ pause_title | escape_once }}" data-pause-label="{{ pause_title | escape_once }}" data-play-label="{{ play_title | escape_once }}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path class="lv-routine-gallery__pause-icon" d="M8 5h3v14H8zm5 0h3v14h-3z"/>
                 <path class="lv-routine-gallery__play-icon" d="M9 5v14l11-7z"/>

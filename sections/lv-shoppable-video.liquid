@@ -1,9 +1,6 @@
 {% liquid
   assign configured_count = 0
-  assign playback_unavailable = 'This video couldn’t play.'
-  if request.locale.iso_code == 'bn'
-    assign playback_unavailable = 'ভিডিওটি চালানো যায়নি।'
-  endif
+  assign playback_unavailable = 'lavishta.video.this_video_couldn_t_play' | t
 %}
 {% for block in section.blocks %}
   {% if block.settings.video != blank and block.settings.product != blank %}{% assign configured_count = configured_count | plus: 1 %}{% endif %}
@@ -25,7 +22,7 @@
             <p class="lv-video-transcript" role="status" data-lv-video-status hidden>{{ playback_unavailable }}</p>
           {% else %}<p class="lv-editor-note">Select a Shopify-hosted video.</p>{% endif %}
           {% if block.settings.title != blank %}<h3>{{ block.settings.title | escape }}</h3>{% endif %}
-          {% if block.settings.transcript != blank %}<details class="lv-video-transcript"><summary>{% if request.locale.iso_code == 'bn' %}ভিডিওর লিখিত বিবরণ{% else %}Transcript{% endif %}</summary><p>{{ block.settings.transcript | escape | newline_to_br }}</p></details>{% endif %}
+          {% if block.settings.transcript != blank %}<details class="lv-video-transcript"><summary>{{ 'lavishta.video.transcript' | t }}</summary><p>{{ block.settings.transcript | escape | newline_to_br }}</p></details>{% endif %}
           {% if featured_product != blank %}
             {% if template.suffix == 'lookbook' %}<div class="lv-video-product-row">{% endif %}
             <a class="lv-video-product" href="{{ featured_product.url }}">

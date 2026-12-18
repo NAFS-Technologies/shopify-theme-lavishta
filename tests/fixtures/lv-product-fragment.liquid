@@ -1,4 +1,4 @@
-{%- comment -%}Internal section-rendering endpoint. No preset; not a merchant-facing page section.{%- endcomment -%}
+{%- comment -%}Baseline only. Compare the three response sizes against the former combined section.{%- endcomment -%}
 {%- if product != blank -%}
   <div data-lv-product-fragment data-handle="{{ product.handle | escape }}">
     <div data-lv-product-card>{% render 'lv-product-card', product: product %}</div>
@@ -6,6 +6,3 @@
     {% render 'lv-comparison-fragment' %}
   </div>
 {%- endif -%}
-{% schema %}
-{"name":"Lavishta product fragment","settings":[]}
-{% endschema %}

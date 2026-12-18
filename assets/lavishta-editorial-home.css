@@ -1,7 +1,7 @@
 body.lv-purevea main[data-template='index'] {
   --lv-home-gap: 80px;
-  --lv-home-inset: var(--lv-purevea-gutter, 50px);
-  --lv-home-width: var(--lv-purevea-content, 1340px);
+  --lv-home-inset: var(--lv-page-gutter, 50px);
+  --lv-home-width: var(--lv-page-max-width, 1340px);
   --lv-home-rail-gap: 10px;
   background: var(--lv-store-white);
 }

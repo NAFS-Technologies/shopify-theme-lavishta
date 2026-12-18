@@ -7,7 +7,7 @@ body.lv-purevea :is(
 }
 
 body.lv-purevea .lv-discovery-masthead {
-  background: var(--lv-purevea-wash);
+  background: var(--lv-store-gradient);
 }
 
 body.lv-purevea .lv-discovery-masthead__inner {
@@ -55,15 +55,15 @@ body.lv-purevea .lv-discovery-masthead--image .lv-discovery-intro__content {
   align-content: center;
   height: 100%;
   padding: clamp(24px, 5vw, 72px);
-  background: var(--lv-purevea-wash);
-  border-radius: var(--lv-purevea-radius);
+  background: var(--lv-store-gradient);
+  border-radius: var(--lv-store-radius);
 }
 
 body.lv-purevea .lv-discovery-masthead__media {
   aspect-ratio: 7 / 5;
   overflow: hidden;
   background: var(--lv-store-paper);
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
 }
 
 body.lv-purevea .lv-discovery-masthead__media img {
@@ -124,7 +124,7 @@ body.lv-purevea :is(
 body.lv-purevea :is(.lv-page-finder, .lv-page-routine, .lv-page-bundle, .lv-page-edits, .lv-rankings) .lv-button,
 body.lv-purevea main[data-template='page.campaign'] .lv-offer-terms .lv-button {
   min-height: 48px;
-  border-radius: var(--lv-purevea-pill);
+  border-radius: var(--lv-store-pill-radius);
   padding-inline: 24px;
   background: var(--lv-store-ink);
   border-color: var(--lv-store-ink);
@@ -176,7 +176,7 @@ body.lv-purevea .lv-page-finder-main {
   gap: 16px;
   padding: clamp(20px, 3.4vw, 48px);
   background: #f6f6f6;
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
 }
 
 /* Keep the collection context and following sections in place while filters load. */
@@ -205,7 +205,7 @@ body.lv-purevea .lv-page-finder .lv-finder-field :is(select, input) {
   min-height: 48px;
   padding-inline: 16px;
   border: 1px solid var(--lv-store-line);
-  border-radius: var(--lv-purevea-pill);
+  border-radius: var(--lv-store-pill-radius);
   color: var(--lv-store-ink);
   background-color: white;
   font: 500 16px / 1.35 var(--lv-store-font);
@@ -230,7 +230,7 @@ body.lv-purevea .lv-page-finder .lv-finder__budgets button {
   min-height: 44px;
   padding-inline: 16px;
   border-color: var(--lv-store-line);
-  border-radius: var(--lv-purevea-pill);
+  border-radius: var(--lv-store-pill-radius);
   color: var(--lv-store-ink);
   font: 600 14px / 1.35 var(--lv-store-font);
 }
@@ -263,7 +263,7 @@ body.lv-purevea .lv-page-finder .lv-finder__loading:not([hidden]) {
 body.lv-purevea .lv-page-finder .lv-finder__loading > [aria-hidden='true'] {
   display: block;
   height: 48px;
-  border-radius: var(--lv-purevea-pill);
+  border-radius: var(--lv-store-pill-radius);
   background: #e8e8e8;
 }
 
@@ -278,7 +278,7 @@ body.lv-purevea .lv-page-edits .lv-curated-edit {
   color: var(--lv-store-ink);
   background: white;
   border: 1px solid var(--lv-store-line);
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
   text-decoration: none;
 }
 
@@ -363,7 +363,7 @@ body.lv-purevea .lv-page-routine .lv-routine__label {
   display: inline-flex;
   padding: 8px 14px;
   background: var(--lv-store-paper);
-  border-radius: var(--lv-purevea-pill);
+  border-radius: var(--lv-store-pill-radius);
 }
 
 body.lv-purevea .lv-page-routine-layout {
@@ -378,7 +378,7 @@ body.lv-purevea .lv-page-routine-layout:has(.lv-page-routine-overview) {
 body.lv-purevea .lv-page-routine-overview {
   padding: 8px;
   background: #f6f6f6;
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
 }
 
 body.lv-purevea .lv-page-routine-overview ol {
@@ -396,7 +396,7 @@ body.lv-purevea .lv-page-routine-overview li a {
   min-height: 44px;
   padding: 8px 12px;
   color: var(--lv-store-ink);
-  border-radius: var(--lv-purevea-pill);
+  border-radius: var(--lv-store-pill-radius);
   text-decoration: none;
   font: 600 14px / 1.4 var(--lv-store-font);
 }
@@ -423,7 +423,7 @@ body.lv-purevea .lv-page-routine-overview a:focus-visible {
 body.lv-purevea .lv-page-routine .lv-routine__step {
   padding: clamp(18px, 3vw, 36px);
   border: 1px solid var(--lv-store-line);
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
   scroll-margin-top: calc(var(--header-height, 88px) + 12px);
 }
 
@@ -457,7 +457,7 @@ body.lv-purevea :is(.lv-page-bundle-layout, .lv-page-routine-main) .lv-bundle-it
   padding: 12px;
   background: white;
   border: 1px solid var(--lv-store-line);
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
 }
 
 body.lv-purevea :is(.lv-page-bundle-layout, .lv-page-routine-main) .lv-bundle-item.is-selected {
@@ -511,18 +511,18 @@ body.lv-purevea :is(.lv-page-bundle-layout, .lv-page-routine-main) .lv-bundle-it
 body.lv-purevea :is(.lv-page-bundle-layout, .lv-page-routine-main) .lv-bundle-item :is(select, input[type='number']) {
   min-height: 44px;
   border-color: var(--lv-store-line);
-  border-radius: var(--lv-purevea-pill);
+  border-radius: var(--lv-store-pill-radius);
   font-family: var(--lv-store-font);
 }
 
 body.lv-purevea :is(.lv-page-bundle-layout, .lv-page-routine-main) .lv-bundle-footer {
   padding: clamp(16px, 2.5vw, 32px);
   background: #f6f6f6;
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
 }
 
 body.lv-purevea .lv-rankings :is(.lv-rank, .lv-rankings__nav a) {
-  border-radius: var(--lv-purevea-pill);
+  border-radius: var(--lv-store-pill-radius);
 }
 
 body.lv-purevea .lv-rankings .lv-rankings__nav a {
@@ -547,7 +547,7 @@ body.lv-purevea main[data-template='page.campaign'] .lv-promo-tile {
   min-height: 0;
   padding: 8px;
   background: #f6f6f6;
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
 }
 
 body.lv-purevea main[data-template='page.campaign'] .lv-promo-tile[hidden] {
@@ -580,14 +580,14 @@ body.lv-purevea main[data-template='page.campaign'] .lv-promo-tile__copy h3 {
 body.lv-purevea main[data-template='page.campaign'] .lv-promo-tile .lv-text-link {
   background: white;
   color: var(--lv-store-ink);
-  border-radius: var(--lv-purevea-pill);
+  border-radius: var(--lv-store-pill-radius);
   padding-inline: 15px;
 }
 
 body.lv-purevea main[data-template='page.campaign'] .lv-offer-terms {
   padding: clamp(20px, 4vw, 50px);
-  background: var(--lv-purevea-wash);
-  border-radius: var(--lv-purevea-radius);
+  background: var(--lv-store-gradient);
+  border-radius: var(--lv-store-radius);
 }
 
 @media (min-width: 990px) {

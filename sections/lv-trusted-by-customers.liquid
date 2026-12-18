@@ -1,14 +1,9 @@
 {%- liquid
   assign count = 0
   assign video_count = 0
-  assign label = 'Customer stories'
-  assign transcript_label = 'Transcript'
-  assign playback_unavailable = 'This video couldn’t play.'
-  if request.locale.iso_code == 'bn'
-    assign label = 'ক্রেতাদের অভিজ্ঞতা'
-    assign transcript_label = 'ভিডিওর লিখিত বিবরণ'
-    assign playback_unavailable = 'ভিডিওটি চালানো যায়নি।'
-  endif
+  assign label = 'lavishta.video.customer_stories' | t
+  assign transcript_label = 'lavishta.video.transcript' | t
+  assign playback_unavailable = 'lavishta.video.this_video_couldn_t_play' | t
   assign heading = section.settings.heading | default: label
 -%}
 {%- capture stories -%}

@@ -5,8 +5,8 @@ body.lv-purevea .lv-page-about .lv-page-about-hero {
   gap: 0;
   align-items: stretch;
   overflow: hidden;
-  background: var(--lv-purevea-wash);
-  border-radius: var(--lv-purevea-radius);
+  background: var(--lv-store-gradient);
+  border-radius: var(--lv-store-radius);
 }
 
 body.lv-purevea .lv-page-about .lv-page-about-hero .lv-support-masthead {
@@ -70,7 +70,7 @@ body.lv-purevea .lv-page-about .lv-about__path {
   margin: 0;
   padding: clamp(20px, 3.4vw, 44px);
   border: 1px solid var(--lv-store-line);
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
   background: var(--lv-store-white, #fff);
 }
 
@@ -93,7 +93,7 @@ body.lv-purevea .lv-page-about .lv-page-about-commitment {
   gap: 16px 24px;
   padding: clamp(20px, 3.4vw, 40px);
   border: 1px solid var(--lv-store-line);
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
 }
 
 body.lv-purevea .lv-page-about .lv-page-about-commitment .rte {
@@ -102,7 +102,7 @@ body.lv-purevea .lv-page-about .lv-page-about-commitment .rte {
 
 body.lv-purevea .lv-page-about .lv-page-about-visit {
   padding: clamp(18px, 3.4vw, 40px);
-  background: var(--lv-purevea-wash);
+  background: var(--lv-store-gradient);
 }
 {% endstyle %}
 <section class="lv-section lv-about lv-page-about" aria-labelledby="AboutTitle-{{ section.id }}">
@@ -155,7 +155,7 @@ body.lv-purevea .lv-page-about .lv-page-about-visit {
         {% render 'lv-icon', name: 'pin' %}
         <div>
           <h2>{{ 'lavishta.navigation.visit' | t }}</h2>
-          <p>{% if request.locale.iso_code == 'bn' %}এক্সপেরিয়েন্স জোন সম্পর্কে জানুন।{% else %}Explore our Experience Zone.{% endif %}</p>
+          <p>{{ 'lavishta.about.explore_our_experience_zone' | t }}</p>
         </div>
         {% render 'lv-icon', name: 'arrow' %}
       </a>

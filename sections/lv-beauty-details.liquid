@@ -51,7 +51,8 @@
             {% render 'lv-icon', name: 'bag' %}
           {% endif %}
         </span>
-        <span class="lv-pdp-brand-card__name">{% if request.locale.iso_code == 'bn' %}{{ product.vendor | escape }} দেখুন{% else %}Shop {{ product.vendor | escape }}{% endif %}</span>
+        {% assign escaped_vendor = product.vendor | escape %}
+        <span class="lv-pdp-brand-card__name">{{ 'lavishta.product.shop_brand' | t: vendor: escaped_vendor }}</span>
         {% render 'lv-icon', name: 'arrow' %}
       </a>
     {% endif %}

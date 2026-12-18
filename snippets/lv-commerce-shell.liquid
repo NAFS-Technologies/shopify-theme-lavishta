@@ -32,7 +32,7 @@
       <button type="button" class="lv-icon-button" data-lv-close autofocus aria-label="{{ 'lavishta.actions.close' | t | escape }}">{{ 'icon-close.svg' | inline_asset_content }}</button>
     </div>
     <p class="lv-commerce-dialog__intro">{{ 'lavishta.shopping.wishlist_intro' | t }}</p>
-    {% if settings.lv_account_wishlist_url != blank %}<a class="lv-text-link" href="{{ settings.lv_account_wishlist_url | escape }}">{% if request.locale.iso_code == 'bn' %}অ্যাকাউন্টের পছন্দের তালিকা দেখুন{% else %}Open your account wishlist{% endif %}</a>{% endif %}
+    {% if settings.lv_account_wishlist_url != blank %}<a class="lv-text-link" href="{{ settings.lv_account_wishlist_url | escape }}">{{ 'lavishta.shopping.open_your_account_wishlist' | t }}</a>{% endif %}
     <lv-saved-products data-mode="wishlist">
       <p data-lv-list-status role="status"></p>
       <div data-lv-list-content class="lv-saved-grid"></div>
@@ -60,8 +60,8 @@
       <p data-lv-list-status role="status"></p>
       <div data-lv-list-content class="lv-comparison-scroll" tabindex="0" role="region" aria-label="{{ 'lavishta.shopping.comparison' | t | escape }}"></div>
       <div class="lv-comparison-browse" data-lv-compare-single hidden>
-        <p>{% if request.locale.iso_code == 'bn' %}তুলনা করতে আরও একটি পণ্য বেছে নিন।{% else %}Choose one more product to compare.{% endif %}</p>
-        <a class="lv-button" href="{{ routes.all_products_collection_url }}?compare=1" data-lv-compare-browse>{% if request.locale.iso_code == 'bn' %}আরও একটি পণ্য বেছে নিন{% else %}Add another product{% endif %}</a>
+        <p>{{ 'lavishta.shopping.choose_one_more_product_to_compare' | t }}</p>
+        <a class="lv-button" href="{{ routes.all_products_collection_url }}?compare=1" data-lv-compare-browse>{{ 'lavishta.shopping.add_another_product' | t }}</a>
       </div>
       <div data-lv-list-empty class="lv-saved-empty" hidden>
         <h3>{{ 'lavishta.shopping.compare_empty' | t }}</h3>

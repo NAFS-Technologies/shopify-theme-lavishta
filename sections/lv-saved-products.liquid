@@ -19,7 +19,7 @@
         <div class="lv-container">
           <h1 class="lv-heading">{{ section.settings.heading | escape }}</h1>
           {% if section.settings.mode == 'wishlist' and feature_available %}
-            <p>{% if request.locale.iso_code == 'bn' %}আপনার পছন্দের পণ্য এই ব্রাউজারে সংরক্ষিত থাকবে।{% else %}Your saved favourites stay on this browser.{% endif %}</p>
+            <p>{{ 'lavishta.shopping.wishlist_browser_notice' | t }}</p>
           {% endif %}
         </div>
       </header>
@@ -38,7 +38,7 @@
       {% if feature_available and section.settings.empty_text != blank %}<p>{{ section.settings.empty_text | escape }}</p>{% endif %}
       <a class="lv-button" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.shopping.explore' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
     </div>
-    {% if feature_available %}<noscript><p>{% if request.locale.iso_code == 'bn' %}এই ব্রাউজারের সংরক্ষিত পণ্য দেখতে JavaScript চালু করুন।{% else %}Enable JavaScript to see products saved on this browser.{% endif %}</p><a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.shopping.explore' | t }}</a></noscript>{% endif %}
+    {% if feature_available %}<noscript><p>{{ 'lavishta.shopping.saved_products_noscript' | t }}</p><a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.shopping.explore' | t }}</a></noscript>{% endif %}
     {% if is_page %}
       <div class="lv-utility-content__footer">
         <a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}{% render 'lv-icon', name: 'arrow' %}</a>

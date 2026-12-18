@@ -1,0 +1,46 @@
+{%- doc -%}
+  Renders the purchase action for a product card using the placement's native form or quick view.
+  @param {product} product - Card product.
+  @param {string} section_id - Section owning the product card.
+  @param {boolean} [catalog] - Use Horizon's swatch-aware quick add.
+  @param {block} [block] - Block owning the native product card.
+  @param {variant} [variant] - Variant used by the shelf form.
+  @param {boolean} [direct_add] - The shelf can add its single available variant directly.
+  @param {boolean} [compact] - Use the compact shelf stock label.
+  @param {number} [index] - Card position for a unique shelf form ID.
+{%- enddoc -%}
+{%- if product.available == false -%}
+  {%- assign sold_out = 'lavishta.shopping.sold_out' | t -%}
+  {%- if compact -%}
+    <span class="lv-home-preview-card__stock">{{ sold_out }}</span>
+  {%- else -%}
+    <button type="button" class="lv-card__add{% if catalog %} lv-v6-native-action{% endif %}" disabled>{{ sold_out }}</button>
+  {%- endif -%}
+{%- elsif catalog and settings.quick_add -%}
+  <div class="lv-card-native-cta lv-v6-native-action" data-mobile-enabled="{{ settings.mobile_quick_add }}">
+    {%- render 'quick-add', product: product, section_id: section_id, block: block, lv_card: true -%}
+  </div>
+{%- elsif direct_add -%}
+  {%- assign form_id = 'lv-card-' | append: section_id | append: '-' | append: product.id | append: '-' | append: index -%}
+  {%- assign action_label = 'lavishta.shopping.add_to_bag' | t -%}
+  {% form 'product', product, id: form_id, data-lv-product-form: '', class: 'lv-card__form' %}
+    <input type="hidden" name="id" value="{{ variant.id }}">
+    <input type="hidden" name="quantity" value="{{ variant.quantity_rule.min | default: 1 }}">
+    <button type="submit" name="add" class="lv-card__add" aria-label="{{ action_label | escape }}: {{ product.title | escape }}">
+      <span class="svg-wrapper" aria-hidden="true">{{ 'icon-add-to-cart.svg' | inline_asset_content }}</span>
+      <span class="lv-card-action-label" aria-hidden="true">{{ action_label }}</span>
+    </button>
+    <p data-lv-form-error class="lv-card__error" role="alert" hidden></p>
+  {% endform %}
+{%- elsif catalog != true or settings.lv_quick_view -%}
+  {%- assign action_label = 'lavishta.shopping.choose_options' | t -%}
+  <a
+    class="lv-card__add{% if catalog %} lv-native-preview lv-v6-native-action{% endif %}"
+    href="{{ product.url }}"
+    {% if settings.lv_quick_view %}data-lv-quick-view="{{ product.handle | escape }}" aria-haspopup="dialog"{% endif %}
+    aria-label="{{ action_label | escape }}: {{ product.title | escape }}"
+  >
+    <span class="svg-wrapper" aria-hidden="true">{{ 'icon-add-to-cart.svg' | inline_asset_content }}</span>
+    <span class="lv-card-action-label" aria-hidden="true">{{ action_label | escape }}</span>
+  </a>
+{%- endif -%}

@@ -21,7 +21,7 @@
   .lv-social-gallery__heading a { display: inline-flex; align-items: center; gap: 12px; min-block-size: 44px; }
   .lv-social-gallery__heading svg { inline-size: 18px; }
   .lv-social-gallery__grid {
-    inline-size: min(var(--lv-purevea-content, 1340px), calc(100% - 2 * var(--lv-purevea-gutter, 16px)));
+    inline-size: min(var(--lv-page-max-width, 1340px), calc(100% - 2 * var(--lv-page-gutter, 16px)));
     margin: 0 auto;
     padding: 0;
     list-style: none;
@@ -33,7 +33,7 @@
   .lv-social-gallery__item {
     min-inline-size: 0;
     overflow: clip;
-    border-radius: var(--lv-purevea-radius, 12px);
+    border-radius: var(--lv-store-radius, 12px);
     background: var(--lv-store-paper, #f4f1f2);
     aspect-ratio: 4 / 5;
   }
@@ -53,13 +53,13 @@
   @media (max-width: 749px) {
     .lv-social-gallery__grid {
       inline-size: 100%;
-      padding-inline: var(--lv-purevea-gutter, 16px);
+      padding-inline: var(--lv-page-gutter, 16px);
       grid-template-columns: none;
       grid-auto-flow: column;
       grid-auto-columns: min(61vw, 295px);
       justify-content: start;
       overflow-x: auto;
-      scroll-padding-inline: var(--lv-purevea-gutter, 16px);
+      scroll-padding-inline: var(--lv-page-gutter, 16px);
       scroll-snap-type: inline proximity;
     }
     .lv-social-gallery__item { scroll-snap-align: start; }

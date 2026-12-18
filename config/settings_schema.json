@@ -2828,5 +2828,81 @@
         "default": true
       }
     ]
+  },
+  {
+    "name": "Lavishta menu artwork",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Change thumbnails on side menu search shortcuts. For regular collection links, set the artwork on the collection."
+      },
+      {
+        "type": "image_picker",
+        "id": "lv_drawer_k_beauty_image",
+        "label": "K-beauty collection image",
+        "info": "Uses the theme artwork when no image is selected."
+      },
+      {
+        "type": "product",
+        "id": "lv_drawer_hair_body_product",
+        "label": "Hair and body thumbnail product",
+        "info": "Uses this product’s featured image when the Hair and Body collection does not have an image."
+      },
+      {
+        "type": "image_picker",
+        "id": "lv_drawer_search_title_cleansing_oil",
+        "label": "Cleansing oil"
+      },
+      {
+        "type": "image_picker",
+        "id": "lv_drawer_search_title_setting_powder",
+        "label": "Setting powder"
+      },
+      {
+        "type": "image_picker",
+        "id": "lv_drawer_search_mascara",
+        "label": "Mascara"
+      },
+      {
+        "type": "image_picker",
+        "id": "lv_drawer_search_shampoo",
+        "label": "Shampoo"
+      },
+      {
+        "type": "image_picker",
+        "id": "lv_drawer_search_conditioner",
+        "label": "Conditioner"
+      },
+      {
+        "type": "image_picker",
+        "id": "lv_drawer_search_title_hair_mask",
+        "label": "Hair mask"
+      },
+      {
+        "type": "image_picker",
+        "id": "lv_drawer_search_body_wash",
+        "label": "Body wash"
+      },
+      {
+        "type": "image_picker",
+        "id": "lv_drawer_search_body_lotion",
+        "label": "Body lotion"
+      },
+      {
+        "type": "image_picker",
+        "id": "lv_drawer_search_title_eau_de_parfum",
+        "label": "Eau de parfum"
+      },
+      {
+        "type": "image_picker",
+        "id": "lv_drawer_search_fragrance_gift_set",
+        "label": "Fragrance gift set"
+      },
+      {
+        "type": "image_picker",
+        "id": "lv_drawer_search_title_brush_set",
+        "label": "Brush set"
+      }
+    ]
   }
 ]

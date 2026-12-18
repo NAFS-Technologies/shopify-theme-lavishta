@@ -44,6 +44,8 @@ for (const dir of ['snippets', 'sections', 'blocks']) {
   }
 }
 
+// Keep the historical aggregate payload in the benchmark only.
+await fs.copyFile(path.join(root,'tests/fixtures/lv-product-fragment.liquid'), path.join(liquidRoot,'sections/lv-product-fragment.liquid'));
 const engine = new Liquid({
   root: ['snippets', 'sections', 'blocks'].map((dir) => path.join(liquidRoot, dir)),
   extname: '.liquid', strictFilters: false, strictVariables: false,

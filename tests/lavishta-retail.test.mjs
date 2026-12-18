@@ -192,7 +192,8 @@ test('search breadcrumbs escape the translated summary once',async()=>{
 });
 test('account navigation hides aliases of the account link and keeps real reorder destinations',async()=>{
  const engine=new Liquid();
- engine.registerFilter('t',key=>key);
+ const locale=await json('locales/en.default.json');
+ engine.registerFilter('t',key=>key.split('.').reduce((obj,part)=>obj?.[part],locale) ?? key);
  const source=(await read('snippets/lv-account-discovery.liquid')).replace(/{% doc %}[\s\S]*?{% enddoc %}/,'');
  const origin='https://example.test';
  const context={
@@ -241,9 +242,11 @@ test('footer falls back to published help pages and keeps Instagram reachable wi
 test('retail markup preserves native forms, accessible drawer controls and real product URLs',async()=>{
  const card=await read('snippets/lv-product-card.liquid');
  assert.match(card,/lv-retail-card-action/);
- assert.match(card,/{% form 'product', product/);
- assert.match(card,/chosen_variant\.quantity_rule\.min/);
- assert.match(card,/data-lv-quick-view/);
+ assert.match(card,/render 'lv-card-purchase'/);
+ const purchase=await read('snippets/lv-card-purchase.liquid');
+ assert.match(purchase,/{% form 'product', product/);
+ assert.match(purchase,/variant\.quantity_rule\.min/);
+ assert.match(purchase,/data-lv-quick-view/);
  const shell=await read('snippets/lv-side-menu.liquid');
  assert.match(shell,/id="lv-sm-home"/);
  assert.match(shell,/render 'lv-side-menu-row', title: more_label, panel: 'lv-sm-shop'/);
@@ -268,11 +271,13 @@ test('V6 retail components use live Shopify media and preserve native navigation
  assert.match(hero,/<source media="\(max-width: {% if immersive_layout %}767{% else %}749{% endif %}px\)"/);
  const card=await read('snippets/lv-product-card.liquid');
  assert.match(card,/lv-v6-price-row/);
- assert.match(card,/icon-add-to-cart\.svg/);
  assert.match(card,/name: 'eye'/);
  assert.match(card,/aria-label=/);
  const native=await read('snippets/product-card.liquid');
- assert.match(native,/render 'quick-add'/);
+ assert.match(native,/render 'lv-card-purchase'/);
+ const purchase=await read('snippets/lv-card-purchase.liquid');
+ assert.match(purchase,/icon-add-to-cart\.svg/);
+ assert.match(purchase,/render 'quick-add'/);
  const config=await json('config/settings_data.json');
  assert.equal(config.current.lv_mobile_navigation,false);
  assert.equal(config.current.lv_section_motion,true);

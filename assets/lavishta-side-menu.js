@@ -1,4 +1,4 @@
-import { lockScroll, unlockScroll } from '@theme/utilities';
+import { backdropClick, plainClick, releasePanel, showPanel } from './lavishta-dialog.js';
 import { brandMatches, edgeGesture } from './lavishta-side-menu-model.js';
 
 const instances = new WeakMap();
@@ -60,19 +60,17 @@ export class SideMenu {
       panels.replaceWith(panels.content);
       this.readPanels();
     }
-    this.trigger = trigger;
     delete this.dialog.dataset.searchHandoff;
     this.reset();
-    try {
-      this.dialog.showModal();
-      lockScroll(this.dialog);
-    } catch { return; }
+    if (!showPanel(this.dialog, trigger)) return false;
+    this.trigger = trigger;
     this.scroll.scrollTop = 0;
     document.querySelectorAll('.lv-nav-list--desktop details[open]').forEach(item => { item.open = false; });
     this.dialog.dataset.state = 'open';
     this.syncTriggers(true);
     focus(this.closeButton);
     this.dialog.querySelector('[data-lv-menu-recent]')?.render?.();
+    return true;
   }
 
   syncTriggers(expanded) {
@@ -173,7 +171,7 @@ export class SideMenu {
     this.closing = false;
     delete this.dialog.dataset.state;
     if (this.dialog.dataset.searchHandoff === 'modal') delete this.dialog.dataset.searchHandoff;
-    unlockScroll(this.dialog);
+    releasePanel(this.dialog);
     this.syncTriggers(false);
     if (this.trigger?.isConnected) focus(this.trigger);
     this.trigger = null;
@@ -184,13 +182,12 @@ export class SideMenu {
     if (this.closing || (this.swipeUntil || 0) > performance.now()) { event.preventDefault(); event.stopPropagation(); return; }
     const target = event.target;
     if (target === this.dialog) {
-      const rect = this.dialog.getBoundingClientRect();
-      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) this.close();
+      if (backdropClick(event, this.dialog)) this.close();
       return;
     }
     if (target.closest('[data-lv-sm-close]')) { this.close(); return; }
     if (target.closest('[data-lv-sm-back]')) { this.back(); return; }
-    if (target.closest('[data-lv-sm-search]') && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    if (target.closest('[data-lv-sm-search]') && plainClick(event)) {
       const inline = document.querySelector('#header-component predictive-search-component[data-search-inline]');
       const field = inline?.querySelector('[ref="searchInput"]')?.getBoundingClientRect();
       if (typeof inline?.focusSearch === 'function' && field?.width > 0 && field.top >= 0 && field.bottom <= window.innerHeight) {
@@ -302,12 +299,13 @@ if (typeof document !== 'undefined') {
   });
   document.addEventListener('click', (event) => {
     const trigger = event.target.closest?.('[data-lv-dialog="lv-menu-dialog"]');
-    if (!trigger || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!trigger || !plainClick(event)) return;
     const dialog = document.getElementById('lv-menu-dialog');
     const menu = instances.get(dialog);
     if (!menu || typeof dialog.showModal !== 'function') return;
-    event.preventDefault();
+    // Preserve a link's fallback if the native dialog cannot open.
+    const opened = menu.open(trigger);
     event.stopImmediatePropagation();
-    menu.open(trigger);
+    if (opened !== false) event.preventDefault();
   }, true);
 }

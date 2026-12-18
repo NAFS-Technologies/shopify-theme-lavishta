@@ -7,10 +7,10 @@
   @param {boolean} [cart_is_empty] - Empty cart state
 {% enddoc %}
 {%- capture summary_heading -%}
-  {%- if request.locale.iso_code == 'bn' -%}অর্ডারের সারাংশ{%- else -%}Order summary{%- endif -%}
+  {{- 'lavishta.cart.order_summary' | t -}}
 {%- endcapture -%}
 <div class="cart-page lv-retail-cart lv-page-bag{% if cart_is_empty %} cart-page--empty{% endif %}">
-  <nav class="lv-purevea-cart__breadcrumb" aria-label="{% if request.locale.iso_code == 'bn' %}অবস্থান{% else %}Breadcrumb{% endif %}">
+  <nav class="lv-purevea-cart__breadcrumb" aria-label="{{ 'lavishta.navigation.breadcrumb' | t }}">
     <a href="{{ routes.root_url }}">{{ 'lavishta.navigation.home' | t }}</a>
     {% render 'lv-icon', name: 'chevron' %}
     <span aria-current="page">{{ 'content.your_cart' | t }}</span>

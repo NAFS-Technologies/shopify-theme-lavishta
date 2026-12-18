@@ -6,8 +6,8 @@
   <div class="lv-page-contact-layout">
     {% assign form_id = 'LvContact-' | append: section.id %}
     <section class="lv-page-contact-form" aria-labelledby="{{ form_id }}-title">
-      <h2 id="{{ form_id }}-title">{% if request.locale.iso_code == 'bn' %}বার্তা পাঠান{% else %}Send us a message{% endif %}</h2>
-      <p class="lv-page-contact-note">{% if request.locale.iso_code == 'bn' %}অর্ডার সম্পর্কে জানতে চাইলে বার্তায় অর্ডার নম্বরটি লিখুন।{% else %}If you’re writing about an order, include the order number in your message.{% endif %}</p>
+      <h2 id="{{ form_id }}-title">{{ 'lavishta.contact.send_us_a_message' | t }}</h2>
+      <p class="lv-page-contact-note">{{ 'lavishta.contact.if_you_re_writing_about_an_order' | t }}</p>
       {% form 'contact', id: form_id, class: 'lv-page-contact-fields' %}
         {% if form.posted_successfully? %}<p role="status" class="lv-page-contact-success">{{ 'blocks.contact_form.post_success' | t }}</p>{% endif %}
         {% if form.errors %}<div id="{{ form_id }}-errors" role="alert" class="lv-page-contact-error">{{ form.errors | default_errors }}</div>{% endif %}
@@ -40,12 +40,12 @@
       {% if support_phone_href != blank %}
         <a href="tel:{{ support_phone_href | escape }}">
           {% render 'lv-icon', name: 'phone' %}
-          <span class="lv-page-contact-phone">{% if request.locale.iso_code == 'bn' %}ফোন করুন{% else %}Call us{% endif %}<bdi dir="ltr">{{ support_phone | escape }}</bdi></span>
+          <span class="lv-page-contact-phone">{{ 'lavishta.contact.call_us' | t }}<bdi dir="ltr">{{ support_phone | escape }}</bdi></span>
           {% render 'lv-icon', name: 'arrow' %}
         </a>
       {% endif %}
-      {% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">{% render 'lv-icon', name: 'account' %}<span>{% if request.locale.iso_code == 'bn' %}অর্ডার ও অ্যাকাউন্ট{% else %}Orders and account{% endif %}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
-      {% if faq_page.url != blank %}<a href="{{ faq_page.url }}">{% render 'lv-icon', name: 'search' %}<span>{% if request.locale.iso_code == 'bn' %}সাধারণ প্রশ্ন{% else %}FAQs{% endif %}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
+      {% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">{% render 'lv-icon', name: 'account' %}<span>{{ 'lavishta.contact.orders_and_account' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
+      {% if faq_page.url != blank %}<a href="{{ faq_page.url }}">{% render 'lv-icon', name: 'search' %}<span>{{ 'lavishta.contact.faqs' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
       {% if delivery_url != blank %}<a href="{{ delivery_url | escape }}">{% render 'lv-icon', name: 'truck' %}<span>{{ 'lavishta.footer.delivery' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
       {% if shop.refund_policy.url != blank %}<a href="{{ shop.refund_policy.url }}">{% render 'lv-icon', name: 'check' %}<span>{{ 'lavishta.footer.returns' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
       {% if store_page.url != blank %}<a href="{{ store_page.url }}">{% render 'lv-icon', name: 'pin' %}<span>{{ 'lavishta.navigation.visit' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a>{% endif %}
@@ -53,7 +53,7 @@
     {% assign support_links = support_links | strip %}
     {% if support_links != blank %}
       <nav class="lv-page-contact-help" aria-labelledby="{{ form_id }}-help">
-        <h2 id="{{ form_id }}-help">{% if request.locale.iso_code == 'bn' %}দ্রুত সহায়তা{% else %}Quick help{% endif %}</h2>
+        <h2 id="{{ form_id }}-help">{{ 'lavishta.contact.quick_help' | t }}</h2>
         {{ support_links }}
       </nav>
     {% endif %}

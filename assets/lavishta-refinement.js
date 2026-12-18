@@ -1,5 +1,7 @@
 import { getIntersectionRoot, scrollContainerMediaQuery } from '@theme/scroll-container';
 
+import { frameTask, insertedRoots, outermostElements } from './lavishta-frame.js';
+
 // Only one user-started video plays.
 document.addEventListener('play', (event) => {
   if (!(event.target instanceof HTMLVideoElement) || !event.target.matches('.lv-video-tile__video')) return;
@@ -47,7 +49,6 @@ function observeStorefrontReveals() {
   let initialEntries = new WeakSet();
   const active = new Map();
   let intersections;
-  let frame;
 
   const clear = (element) => {
     active.get(element)?.abort();
@@ -99,11 +100,17 @@ function observeStorefrontReveals() {
     root.querySelectorAll(revealTargets).forEach(register);
   }
 
+  const collectChanges = frameTask(() => {
+    const roots = outermostElements(pending);
+    pending.clear();
+    if (motionEnabled()) for (const root of roots) collect(root);
+  });
+
   const changes = new MutationObserver((records) => {
     for (const record of records) {
       if (record.type === 'attributes' && !record.target.hidden) pending.add(record.target);
-      for (const node of record.addedNodes) if (node instanceof HTMLElement) pending.add(node);
     }
+    for (const root of insertedRoots(records)) pending.add(root);
     if (records.some((record) => record.removedNodes.length)) {
       for (const element of observed) {
         if (element.isConnected) continue;
@@ -112,18 +119,12 @@ function observeStorefrontReveals() {
       }
       for (const element of active.keys()) if (!element.isConnected) clear(element);
     }
-    if (!pending.size || frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = undefined;
-      const roots = [...pending].filter(element => element.isConnected);
-      pending.clear();
-      if (motionEnabled()) for (const element of roots) {
-        if (!roots.some(parent => parent !== element && parent.contains(element))) collect(element);
-      }
-    });
+    if (pending.size) collectChanges();
   });
 
   function sync() {
+    collectChanges.cancel();
+    pending.clear();
     intersections?.disconnect();
     observed.clear();
     initialEntries = new WeakSet();

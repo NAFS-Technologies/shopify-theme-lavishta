@@ -6,12 +6,8 @@
   assign cover = section.settings.image | default: section.settings.mobile_image
   assign heading = section.settings.heading | default: page.title
   assign scene_prefix = 'Lookbook-' | append: section.id | append: '-'
-  assign chapter_label = 'Browse the lookbook'
-  assign shop_label = 'Shop the look'
-  if request.locale.iso_code == 'bn'
-    assign chapter_label = 'লুকবুক দেখুন'
-    assign shop_label = 'এই লুকটি কিনুন'
-  endif
+  assign chapter_label = 'lavishta.lookbook.browse_the_lookbook' | t
+  assign shop_label = 'lavishta.lookbook.shop_the_look' | t
 
   assign spotlight = section.settings.spotlight_product
   if spotlight == blank

@@ -38,7 +38,7 @@ See [BEAUTY-DATA.md](docs/BEAUTY-DATA.md) for the exact metafield keys/types. Em
 
 ## Installation
 
-1. Connect `main` to an **unpublished** Shopify theme or upload the ZIP produced by `npm run package`.
+1. For a new store, connect a development branch to an **unpublished** Shopify theme or upload the ZIP produced by `npm run package`.
 2. In **Lavishta storefront** settings, add the final logo, choose navigation and select real offers/brands/store resources.
 3. Choose collections for product tabs, categories, campaigns and cart suggestions; choose products for routines and curated sets. Default sections are already placed.
 4. Create optional Shopify pages and assign the supplied templates. Templates cannot create Admin resources themselves.
@@ -49,6 +49,14 @@ Optional templates: `page.brands`, `page.routine`, `page.ingredients`, `page.sto
 
 No store domain, credentials or live theme ID are embedded. Repository implementation alone does **not** establish that a Shopify theme is connected, uploaded or published.
 
+## Releasing Lavishta
+
+Treat `main` as production. Shopify syncs that branch to the existing live theme. Work on a short-lived branch and check for Shopify editor changes before merging. Keep merchant settings, app blocks and templates in sync with live. Commit the source styles, manifest and generated assets together. Packaging checks that the compiled CSS is current.
+
+Run the checks below, then test the complete release on an unpublished duplicate of live. Check mobile and desktop navigation, search, filters, product options, the cart, rewards and analytics. Save a rollback copy, recheck the remote branch, then fast-forward `main`. Confirm the live theme ID and repeat the storefront checks. A ZIP is a distribution artifact and omits development sources.
+
+Edit the drawer search artwork and hair/body feature product through the theme settings. Keep shared price formatting and purchase actions in `lv-card-price-amounts` and `lv-card-purchase`. Use the shared dialog and rail helpers for focus, scroll locking and section lifecycle.
+
 ## Development
 
 Use Node.js 24 (minimum 22.12), npm and Python 3 for ZIP packaging.
@@ -57,6 +65,8 @@ Use Node.js 24 (minimum 22.12), npm and Python 3 for ZIP packaging.
 npm ci
 npm run build:styles
 npm run check
+npm install --no-save --package-lock=false playwright@1.58.2 axe-core@4.10.3
+npx playwright install chromium webkit
 npm run check:browser
 npm run dev -- --store your-store.myshopify.com
 npm run package
@@ -83,7 +93,7 @@ Horizon owns native product forms, filters, galleries, predictive search and the
 
 ### Localization
 
-Horizon’s existing native translations are retained. New Lavishta navigation, footer and campaign labels are available in English and Bengali, with English fallback labels in other runtime locales. Merchant section copy remains editable in the theme editor. Broader custom feature copy is currently English and requires further localization.
+Horizon’s existing native translations are retained. New Lavishta navigation, footer and campaign labels are available in English and Bengali, with English fallback labels in other runtime locales. Merchant section copy remains editable in the theme editor. Storefront labels live in the lavishta locale namespace. Preserve interpolation names and plural forms. Brands and rewards also have localized copy across the other storefront locales. Review translations in each market before enabling a new language.
 
 ## Platform and app boundaries
 
@@ -112,6 +122,8 @@ When adding optional components, keep the Liquid fallback usable before upgrade.
 ### Verification
 
 - `npm run check` checks generated styles, performance budgets, theme structure, unit tests and Shopify Theme Check. Static reference tests cover literal Liquid renders, asset links, relative module imports and unused custom snippets. Check computed paths separately.
-- `npm run check:browser` regenerates the fixtures and exercises different viewport sizes, keyboard and touch navigation, drawers and purchase controls. Use an environment with Playwright and its Chromium and WebKit browsers installed.
+- `npm install --no-save --package-lock=false playwright@1.58.2 axe-core@4.10.3
+npx playwright install chromium webkit
+npm run check:browser` regenerates the fixtures and exercises different viewport sizes, keyboard and touch navigation, drawers and purchase controls. Use an environment with Playwright and its Chromium and WebKit browsers installed.
 - `npm run check:performance` reports full head styles and the historical source budgets. Use `npm run check:journeys -- /path/to/rendered-baseline` to compare fixture journeys. Measure the actual storefront separately with third-party integrations enabled.
 - `npm run package` creates the distributable ZIP. Test a duplicate of the current live theme first. Confirm the theme ID, compare rendered content and exercise filtering, navigation, search, product selection, cart removal and tracking before release.

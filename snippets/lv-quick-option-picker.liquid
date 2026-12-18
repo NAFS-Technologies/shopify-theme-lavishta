@@ -10,10 +10,10 @@
 
 {%- liquid
   assign search_label = 'content.search' | t
-  if shades and request.locale.iso_code == 'en'
-    assign search_label = 'Search by shade or code'
-  elsif shades and request.locale.iso_code == 'bn'
-    assign search_label = 'শেড বা কোড দিয়ে খুঁজুন'
+  if shades
+    if request.locale.iso_code == 'en' or request.locale.iso_code == 'bn'
+      assign search_label = 'lavishta.product.search_by_shade_or_code' | t
+    endif
   endif
 -%}
 
@@ -41,8 +41,8 @@
       <input
         type="search"
         data-lv-picker-search
-        aria-label="{{ search_label | escape }}"
-        placeholder="{{ search_label | escape }}"
+        aria-label="{{ search_label | escape_once }}"
+        placeholder="{{ search_label | escape_once }}"
         autocomplete="off"
         spellcheck="false"
         {% unless searchable %}hidden{% endunless %}

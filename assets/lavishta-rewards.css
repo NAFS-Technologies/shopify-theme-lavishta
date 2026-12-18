@@ -8,7 +8,7 @@
   --lv-rewards-light: #fff8fc;
   --lv-rewards-hero: linear-gradient(112deg, #4d233a, #792e52);
   --lv-rewards-display: var(--lv-store-display, sans-serif);
-  --lv-rewards-radius: var(--lv-purevea-radius, 12px);
+  --lv-rewards-radius: var(--lv-store-radius, 12px);
   margin-block: clamp(16px, 2.8vw, 40px) clamp(42px, 6vw, 82px);
   color: var(--lv-rewards-ink);
 }

@@ -37,7 +37,7 @@
       <p data-referral-status data-label="{{ 'lavishta.rewards.member.referral' | t | escape }}">{{ 'lavishta.rewards.member.loading' | t }}</p>
       <div class="lv-rewards__member-list" data-referral></div>
       <a class="lv-text-link lv-rewards__share-link" data-referral-share target="_blank" rel="noopener noreferrer" hidden>
-        {% if request.locale.iso_code == 'bn' %}WhatsApp-এ শেয়ার করুন{% else %}Share on WhatsApp{% endif %}
+        {{ 'lavishta.rewards.share_on_whatsapp' | t }}
       </a>
     </div>
   </div>

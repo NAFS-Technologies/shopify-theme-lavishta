@@ -3,10 +3,7 @@
 {% enddoc %}
 {% liquid
   assign merchant_menu = settings.lv_department_menu | default: settings.lv_drawer_menu | default: settings.lv_menu
-  assign more_label = 'More'
-  if request.locale.iso_code == 'bn'
-    assign more_label = 'আরও'
-  endif
+  assign more_label = 'lavishta.navigation.more' | t
   assign primary_handles = 'skincare,makeup,hair-and-body,fragrance' | split: ','
   assign departments = merchant_menu.links | where: 'type', 'collection_link'
   assign brands_url = settings.lv_brands_page.url
@@ -42,13 +39,11 @@
     {%- capture collection_links -%}{%- render 'lv-skincare-menu-links', group: group -%}{%- endcapture -%}
     {% if collection_links != blank %}
       {% if group == 'concerns' %}
-        {% assign discovery_label = 'Shop by Concern' %}
+        {% assign discovery_label = 'lavishta.navigation.shop_by_concern' | t %}
         {% assign discovery_collection = collections['dry-skin-skincare'] %}
-        {% if request.locale.iso_code == 'bn' %}{% assign discovery_label = 'ত্বকের সমস্যা অনুযায়ী' %}{% endif %}
       {% else %}
-        {% assign discovery_label = 'Ingredients' %}
+        {% assign discovery_label = 'lavishta.navigation.ingredients' | t %}
         {% assign discovery_collection = collections['niacinamide-skincare'] %}
-        {% if request.locale.iso_code == 'bn' %}{% assign discovery_label = 'উপাদান' %}{% endif %}
       {% endif %}
       {%- capture discovery_feature -%}
         {%- if discovery_collection != blank -%}
@@ -60,11 +55,11 @@
       {%- endif -%}
       <li>
         <details class="lv-nav-disclosure">
-          <summary>{{ discovery_label | escape }} {% render 'lv-icon', name: 'chevron' %}</summary>
+          <summary>{{ discovery_label | escape_once }} {% render 'lv-icon', name: 'chevron' %}</summary>
           <div class="lv-mega-panel">
             <div class="lv-mega-shell lv-mega-department{% if discovery_feature != blank %} lv-mega-department--featured{% endif %}"{% if discovery_feature != blank %} data-lv-featured-edit="{{ group | escape }}"{% endif %}>
               <div class="lv-mega-department__links">
-                <h2 class="lv-mega-title">{{ discovery_label | escape }}</h2>
+                <h2 class="lv-mega-title">{{ discovery_label | escape_once }}</h2>
                 <ul class="lv-mega-department__categories" role="list">{{ collection_links }}</ul>
               </div>
               {% if discovery_feature != blank %}
@@ -128,7 +123,7 @@
                 <a class="lv-mega-title" href="{{ brands_url | escape }}"{% if brand_directory_current %} aria-current="page"{% endif %}>{{ 'lavishta.navigation.all_brands_heading' | t }}</a>
                 <ul class="lv-mega-department__categories" role="list">{{ brand_links }}</ul>
                 {% unless brand_directory_card %}
-                  <a class="lv-text-link" href="{{ brands_url | escape }}"{% if brand_directory_current %} aria-current="page"{% endif %}>{{ brand_directory_title | escape }} {% render 'lv-icon', name: 'arrow' %}</a>
+                  <a class="lv-text-link" href="{{ brands_url | escape }}"{% if brand_directory_current %} aria-current="page"{% endif %}>{{ brand_directory_title | escape_once }} {% render 'lv-icon', name: 'arrow' %}</a>
                 {% endunless %}
               </div>
               {% if brand_feature != blank %}

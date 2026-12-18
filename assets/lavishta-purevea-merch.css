@@ -3,7 +3,7 @@ body.lv-purevea :is(.lv-page-brand-directory, .lv-page-ingredient-directory) {
 }
 
 body.lv-purevea :is(.lv-page-brand-directory > .lv-container, .lv-page-ingredient-directory > .lv-container, .lv-merch-masthead > .lv-container, .lv-page-brand-spotlight, .lv-collection-campaign, .lv-more-brand, main[data-template='page.ingredient-detail'] .lv-retail-merch) {
-  width: min(var(--lv-purevea-content), calc(100% - var(--lv-purevea-gutter) * 2));
+  width: min(var(--lv-page-max-width), calc(100% - var(--lv-page-gutter) * 2));
   padding-inline: 0;
 }
 
@@ -11,7 +11,7 @@ body.lv-purevea :is(.lv-page-brand-directory, .lv-page-ingredient-directory) .lv
   margin: 0;
   padding: clamp(48px, 6vw, 88px) 0;
   border-radius: 0;
-  background: var(--lv-purevea-wash);
+  background: var(--lv-store-gradient);
   text-align: center;
 }
 
@@ -41,7 +41,7 @@ body.lv-purevea .lv-merch-pill {
   color: white;
   background: var(--lv-store-ink);
   border: 0;
-  border-radius: var(--lv-purevea-pill);
+  border-radius: var(--lv-store-pill-radius);
   font: 600 14px / 1.25 var(--lv-store-font);
   text-decoration: none;
   text-align: center;
@@ -93,7 +93,7 @@ body.lv-purevea .lv-page-brand-featured .lv-featured-brand {
   padding: 8px;
   overflow: hidden;
   background: #f7f7f7;
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
   transition: background var(--lv-store-fast) var(--lv-store-ease);
 }
 
@@ -144,7 +144,7 @@ body.lv-purevea .lv-page-brand-filters .lv-brand-search input {
   font: 500 16px / 1.2 var(--lv-store-font);
   background: var(--lv-store-paper);
   border: 0;
-  border-radius: var(--lv-purevea-pill);
+  border-radius: var(--lv-store-pill-radius);
 }
 
 body.lv-purevea .lv-page-brand-filters .lv-brand-alphabet {
@@ -158,7 +158,7 @@ body.lv-purevea .lv-page-brand-filters .lv-brand-alphabet {
 body.lv-purevea .lv-page-brand-filters .lv-brand-alphabet button {
   min-width: 40px;
   min-height: 44px;
-  border-radius: var(--lv-purevea-pill);
+  border-radius: var(--lv-store-pill-radius);
   font: 600 14px / 1 var(--lv-store-font);
   transition: color var(--lv-store-fast) var(--lv-store-ease), background var(--lv-store-fast) var(--lv-store-ease);
 }
@@ -171,7 +171,7 @@ body.lv-purevea .lv-page-brand-directory .lv-brand-list:has(li:not([hidden])) { 
 body.lv-purevea .lv-page-brand-directory .lv-brand-list:not(:has(li:not([hidden]))) { border: 0; }
 body.lv-purevea .lv-page-brand-directory .lv-brand-list a { min-height: 52px; font: 600 15px / 1.35 var(--lv-store-font); }
 body.lv-purevea .lv-page-brand-directory .lv-brand-list a:is(:hover, :focus-visible) { color: var(--lv-store-ink); text-underline-offset: 3px; }
-body.lv-purevea .lv-page-brand-directory .lv-brand-empty { background: var(--lv-store-paper); border: 0; border-radius: var(--lv-purevea-radius); padding: 36px 16px; }
+body.lv-purevea .lv-page-brand-directory .lv-brand-empty { background: var(--lv-store-paper); border: 0; border-radius: var(--lv-store-radius); padding: 36px 16px; }
 body.lv-purevea .lv-brand-empty .lv-merch-pill { align-self: auto; }
 
 body.lv-purevea .lv-page-brand-spotlight,
@@ -188,7 +188,7 @@ body.lv-purevea .lv-collection-campaign .lv-promo-tile:not([hidden]) {
 body.lv-purevea .lv-collection-campaign:not([hidden]) { display: block; }
 body.lv-purevea :is(.lv-page-brand-spotlight, .lv-collection-campaign) { margin-block: var(--lv-store-section-space); }
 body.lv-purevea :is(.lv-page-brand-spotlight, .lv-collection-campaign .lv-promo-tile):not(:has(.lv-merch-split__media)) { grid-template-columns: minmax(0, 1fr); }
-body.lv-purevea .lv-merch-split__media { overflow: hidden; border-radius: var(--lv-purevea-radius); background: var(--lv-store-paper); }
+body.lv-purevea .lv-merch-split__media { overflow: hidden; border-radius: var(--lv-store-radius); background: var(--lv-store-paper); }
 body.lv-purevea .lv-merch-split__media img { display: block; width: 100%; height: 100%; min-block-size: 100%; aspect-ratio: 1.4; object-fit: cover; border-radius: 0; }
 body.lv-purevea .lv-merch-split__copy {
   display: flex;
@@ -198,8 +198,8 @@ body.lv-purevea .lv-merch-split__copy {
   gap: 16px;
   min-height: 218px;
   padding: clamp(22px, 4vw, 56px);
-  border-radius: var(--lv-purevea-radius);
-  background: var(--lv-purevea-wash);
+  border-radius: var(--lv-store-radius);
+  background: var(--lv-store-gradient);
   text-align: center;
 }
 

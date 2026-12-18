@@ -162,7 +162,10 @@ test('route CSS variants retain unrestricted rules and exclude only verified exc
   assert.deepEqual(manifest,plan.chunks.map(({asset,routes})=>({asset,routes})));
   assert.equal(await readFile(new URL('../snippets/lv-shared-styles.liquid',import.meta.url),'utf8'),renderStyleLoader(manifest));
   for(const chunk of plan.chunks) assert.equal(await readFile(new URL('../assets/'+chunk.asset,import.meta.url),'utf8'),chunk.css);
-  assert.ok(plan.duplicateRules>0);
+  assert.equal(plan.duplicateRules, 0, 'Authored styles should not contain duplicate rules');
+  const sample = planSharedStyles('.x{color:red}.x{color:blue}.x{color:red}@media (hover:hover){.x{color:red}}');
+  assert.equal(sample.duplicateRules, 1);
+  assert.equal(sample.chunks.map(item=>item.css).join('').replace(/\s+/g,''), '.x{color:blue}.x{color:red}@media(hover:hover){.x{color:red}}');
   assert.ok(plan.chunks.length<=7);
   assert.deepEqual(stylesForRoute(manifest,'unknown'),manifest.map(chunk=>chunk.asset));
   const home=stylesForRoute(manifest,'index'), product=stylesForRoute(manifest,'product');

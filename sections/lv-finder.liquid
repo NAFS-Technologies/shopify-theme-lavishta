@@ -36,7 +36,7 @@
         <label class="lv-finder-field">
           <span>{{ filter.label | escape }}</span>
           <select name="{{ filter.param_name | escape }}">
-            <option value="">{% if request.locale.iso_code == 'bn' %}সব{% else %}Any{% endif %}</option>
+            <option value="">{{ 'lavishta.finder.any' | t }}</option>
             {% for value in filter.values %}
               {% if value.count > 0 or value.active %}<option value="{{ value.value | escape }}"{% if value.active %} selected{% endif %}>{{ value.label | escape }} ({{ value.count }})</option>{% endif %}
             {% endfor %}
@@ -69,7 +69,7 @@
       {% endif %}
       {% if load_filters and template.name == 'page' %}
         <div class="lv-finder__loading" data-lv-finder-loading role="status" hidden>
-          <span class="visually-hidden">{% if request.locale.iso_code == 'bn' %}ফিল্টার লোড হচ্ছে{% else %}Loading filters{% endif %}</span>
+          <span class="visually-hidden">{{ 'lavishta.finder.loading_filters' | t }}</span>
           <span aria-hidden="true"></span>
           <span aria-hidden="true"></span>
         </div>
@@ -80,8 +80,8 @@
             {{ finder_filters }}
             {% if show_price %}
               <label class="lv-finder-field">
-                <span>{% if request.locale.iso_code == 'bn' %}সর্বোচ্চ বাজেট{% else %}Maximum budget{% endif %} ({{ currency | escape }})</span>
-                <input type="number" name="{{ price_filter.max_value.param_name | escape }}" data-lv-budget-input min="0" max="{{ price_filter.range_max | divided_by: 100.0 }}" step="any" inputmode="decimal" placeholder="{% if request.locale.iso_code == 'bn' %}যেকোনো মূল্য{% else %}Any price{% endif %}">
+                <span>{{ 'lavishta.finder.maximum_budget' | t }} ({{ currency | escape }})</span>
+                <input type="number" name="{{ price_filter.max_value.param_name | escape }}" data-lv-budget-input min="0" max="{{ price_filter.range_max | divided_by: 100.0 }}" step="any" inputmode="decimal" placeholder="{{ 'lavishta.finder.any_price' | t }}">
               </label>
             {% endif %}
           </div>
@@ -89,23 +89,23 @@
             {% if show_price or load_filters %}
               {% assign budget_values = section.settings.budget_values | split: ',' %}
               {% assign range_max = price_filter.range_max | divided_by: 100.0 %}
-              <div class="lv-finder__budgets" role="group" aria-label="{% if request.locale.iso_code == 'bn' %}বাজেট বাছাই করুন{% else %}Budget shortcuts{% endif %}" hidden>
+              <div class="lv-finder__budgets" role="group" aria-label="{{ 'lavishta.finder.budget_shortcuts' | t }}" hidden>
                 {% for raw_budget in budget_values limit: 8 %}
                   {% assign budget = raw_budget | strip | plus: 0 %}
                   {% if budget > 0 %}
-                    {% if load_filters or budget <= range_max %}<button type="button" data-lv-budget="{{ budget }}" aria-pressed="false">{% if request.locale.iso_code == 'bn' %}পর্যন্ত{% else %}Under{% endif %} {{ budget | times: 100 | money }}</button>{% endif %}
+                    {% if load_filters or budget <= range_max %}<button type="button" data-lv-budget="{{ budget }}" aria-pressed="false">{{ 'lavishta.finder.under' | t }} {{ budget | times: 100 | money }}</button>{% endif %}
                   {% endif %}
                 {% endfor %}
               </div>
             {% endif %}
           {% endif %}
-          <div class="lv-steps-nav" data-lv-steps-nav hidden><p class="lv-steps-progress" data-lv-steps-progress role="status"></p><div class="lv-steps-buttons"><button type="button" class="lv-button lv-button--secondary" data-lv-step-back>{% if request.locale.iso_code == 'bn' %}আগের ধাপ{% else %}Back{% endif %}</button><button type="button" class="lv-button" data-lv-step-next>{% if request.locale.iso_code == 'bn' %}পরের ধাপ{% else %}Next{% endif %}</button><button type="button" class="lv-text-button" data-lv-step-all aria-pressed="false">{% if request.locale.iso_code == 'bn' %}সব ধাপ দেখুন{% else %}View all steps{% endif %}</button></div></div>
-          <div class="lv-finder__actions"><button class="lv-button" type="submit">{% if request.locale.iso_code == 'bn' %}পণ্য দেখুন{% else %}Find products{% endif %}</button><button class="lv-text-button" type="reset">{{ 'actions.reset' | t }}</button></div>
-          {% if mode == 'shade' %}<p class="lv-finder__note">{% if request.locale.iso_code == 'bn' %}এই সংগ্রহের আসল শেড অপশন দেখুন। এটি স্কিন-টোন ম্যাচিং সেবা নয়।{% else %}Browse actual shade options in this collection. Colors may vary by screen; this is not a skin-tone matching service.{% endif %}</p>{% else %}<p class="lv-finder__note">{% if request.locale.iso_code == 'bn' %}ফিল্টারগুলি পণ্যের তথ্যের উপর নির্ভরশীল। কেনার আগে পণ্যের বিস্তারিত পড়ুন।{% else %}Results use the store’s product filters, not a skin diagnosis. Check product details before purchasing.{% endif %}</p>{% endif %}
+          <div class="lv-steps-nav" data-lv-steps-nav hidden><p class="lv-steps-progress" data-lv-steps-progress role="status"></p><div class="lv-steps-buttons"><button type="button" class="lv-button lv-button--secondary" data-lv-step-back>{{ 'lavishta.finder.back' | t }}</button><button type="button" class="lv-button" data-lv-step-next>{{ 'lavishta.finder.next' | t }}</button><button type="button" class="lv-text-button" data-lv-step-all aria-pressed="false">{{ 'lavishta.finder.view_all_steps' | t }}</button></div></div>
+          <div class="lv-finder__actions"><button class="lv-button" type="submit">{{ 'lavishta.finder.find_products' | t }}</button><button class="lv-text-button" type="reset">{{ 'actions.reset' | t }}</button></div>
+          {% if mode == 'shade' %}<p class="lv-finder__note">{{ 'lavishta.finder.browse_actual_shade_options_in_this_collection' | t }}</p>{% else %}<p class="lv-finder__note">{{ 'lavishta.finder.results_use_the_store_s_product_filters' | t }}</p>{% endif %}
         </form>
       {% endif %}
       {% unless has_controls %}
-        <a class="lv-button" data-lv-finder-fallback href="{{ source.url }}">{% if request.locale.iso_code == 'bn' %}সংগ্রহ দেখুন{% else %}Browse collection{% endif %}</a>
+        <a class="lv-button" data-lv-finder-fallback href="{{ source.url }}">{{ 'lavishta.finder.browse_collection' | t }}</a>
         {% if request.design_mode and load_filters == false %}<p class="lv-editor-note">No supported filters are available on this collection. Enable Search &amp; Discovery filters and populate the corresponding metafields. Shopify limits filters on large collections.</p>{% endif %}
       {% endunless %}
       {% if template.name == 'page' %}

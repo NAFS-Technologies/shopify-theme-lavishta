@@ -20,7 +20,7 @@ body.lv-purevea .lv-lookbook {
   --lv-lookbook-muted: var(--lv-store-muted);
   --lv-lookbook-surface: var(--lv-store-paper);
   --lv-lookbook-gap: 10px;
-  --lv-lookbook-gutter: var(--lv-purevea-gutter, 16px);
+  --lv-lookbook-gutter: var(--lv-page-gutter, 16px);
   padding-block-end: clamp(40px, 5vw, 80px);
   background: var(--lv-store-white);
   color: var(--lv-lookbook-ink);
@@ -32,7 +32,7 @@ body.lv-purevea .shopify-section:has(+ .shopify-section > .lv-lookbook-looks) > 
 }
 
 body.lv-purevea .lv-lookbook__width {
-  width: min(calc(100% - 2 * var(--lv-lookbook-gutter)), var(--lv-purevea-content, 1340px));
+  width: min(calc(100% - 2 * var(--lv-lookbook-gutter)), var(--lv-page-max-width, 1340px));
   margin-inline: auto;
 }
 

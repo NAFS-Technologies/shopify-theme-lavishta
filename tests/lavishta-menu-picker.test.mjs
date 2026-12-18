@@ -107,6 +107,9 @@ test('product drawer mounts its submenus once on first open and preserves the ne
   const dialog = window.document.querySelector('#lv-menu-dialog');
   dialog.showModal = () => { dialog.open = true; };
   window.lockScroll = () => {};
+  window.unlockScroll = () => {};
+  const dialogHelper = (await read('assets/lavishta-dialog.js')).replace(/^import .*;$/gm, '').replace(/export function /g, 'function ');
+  window.eval(dialogHelper);
   window.matchMedia = () => ({matches: true});
   const script = (await read('assets/lavishta-side-menu.js')).replace(/^import .*;$/gm, '').replace('export class', 'class');
   const menu = window.eval(script + '\nnew SideMenu(document.querySelector("dialog"))');

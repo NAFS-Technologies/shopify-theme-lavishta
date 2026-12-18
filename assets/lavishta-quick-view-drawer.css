@@ -84,7 +84,7 @@ body.lv-purevea .lv-quick-view-dialog[data-lv-quick-layout='drawer'] .quantity-s
 body.lv-purevea .lv-quick-view-dialog[data-lv-quick-layout='drawer'] .quantity-selector button {
   inline-size: 40px;
   min-inline-size: 0;
-  min-block-size: 44px;
+  min-block-size: var(--minimum-touch-target, 44px);
   border-radius: 999px;
 }
 
@@ -93,7 +93,7 @@ body.lv-purevea .lv-quick-view-dialog[data-lv-quick-layout='drawer'] .quantity-s
   padding: 0;
   inline-size: 0;
   min-inline-size: 3ch;
-  min-block-size: 44px;
+  min-block-size: var(--minimum-touch-target, 44px);
 }
 
 @media (max-width: 749px) {

@@ -10,6 +10,6 @@
 -%}
 {%- if lookbook_url != blank -%}
   <a href="{{ lookbook_url | escape }}"{% if class != blank %} class="{{ class | escape }}"{% endif %}{% if template.suffix == 'lookbook' %} aria-current="page"{% endif %}>
-    {%- if request.locale.iso_code == 'bn' %}লুকবুক{% else %}Lookbook{% endif -%}
+    {{- 'lavishta.navigation.lookbook' | t -}}
   </a>
 {%- endif -%}

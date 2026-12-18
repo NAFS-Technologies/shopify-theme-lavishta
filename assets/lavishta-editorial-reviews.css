@@ -1,7 +1,7 @@
 .lv-editorial-reviews {
-  --lv-review-gutter: var(--lv-purevea-gutter, 16px);
-  --lv-review-content: var(--lv-purevea-content, 1340px);
-  --lv-review-radius: var(--lv-purevea-radius, 12px);
+  --lv-review-gutter: var(--lv-page-gutter, 16px);
+  --lv-review-content: var(--lv-page-max-width, 1340px);
+  --lv-review-radius: var(--lv-store-radius, 12px);
   --lv-review-paper: var(--lv-store-paper, #f4f1f3);
   --lv-review-tint: var(--lv-store-tint, #fff3f7);
   --lv-review-ink: var(--lv-store-ink, #201b1e);

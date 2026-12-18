@@ -1,10 +1,7 @@
 {%- liquid
   assign count = 0
   assign heading_id = 'PressQuotes-' | append: section.id
-  assign fallback_title = 'In the press'
-  if request.locale.iso_code == 'bn'
-    assign fallback_title = 'সংবাদমাধ্যমে'
-  endif
+  assign fallback_title = 'lavishta.testimonials.in_the_press' | t
 -%}
 {%- capture slides -%}
   {%- for block in section.blocks -%}

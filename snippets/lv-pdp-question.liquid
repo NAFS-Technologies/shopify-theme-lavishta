@@ -11,27 +11,24 @@
   assign dialog_id = dialog_id | prepend: 'ProductQuestion-'
   assign form_id = dialog_id | append: '-form'
   assign fallback_url = contact_page.url | default: pages.contact.url
-  assign title = 'Ask a question'
+  assign title = 'lavishta.product.ask_a_question' | t
   assign label_message = 'blogs.comment_form.message' | t
-  if request.locale.iso_code == 'bn'
-    assign title = 'প্রশ্ন করুন'
-  endif
 %}
 
 <dialog-component class="lv-pdp-question">
   <button type="button" class="lv-pdp-question__trigger button-unstyled lv-js-only" on:click="/showDialog"
-    aria-haspopup="dialog" aria-controls="{{ dialog_id }}" aria-expanded="false">{{ title | escape }}</button>
+    aria-haspopup="dialog" aria-controls="{{ dialog_id }}" aria-expanded="false">{{ title | escape_once }}</button>
   <noscript>
-    <a class="lv-pdp-question__trigger" href="{{ fallback_url | default: '' }}{% if fallback_url == blank %}#{{ dialog_id }}{% endif %}">{{ title | escape }}</a>
+    <a class="lv-pdp-question__trigger" href="{{ fallback_url | default: '' }}{% if fallback_url == blank %}#{{ dialog_id }}{% endif %}">{{ title | escape_once }}</a>
   </noscript>
   <dialog id="{{ dialog_id }}" class="lv-pdp-question__dialog dialog-modal" ref="dialog" aria-labelledby="{{ dialog_id }}-title">
     <button type="button" class="lv-pdp-question__close button-unstyled" on:click="/closeDialog" aria-label="{{ 'actions.close' | t }}" autofocus>
       {% render 'lv-icon', name: 'close' %}
     </button>
-    <h2 id="{{ dialog_id }}-title">{{ title | escape }}</h2>
+    <h2 id="{{ dialog_id }}-title">{{ title | escape_once }}</h2>
     {% form 'contact', id: form_id, class: 'lv-pdp-question__form' %}
       <input type="hidden" name="contact[id]" value="{{ form_id }}">
-      <input type="hidden" name="contact[product]" value="{{ product.title | escape }}">
+      <input type="hidden" name="contact[product]" value="{{ product.title | escape_once }}">
       <input type="hidden" name="contact[product_url]" value="{{ request.origin }}{{ product.url }}">
       {% if form.id == form_id or form.id == blank %}
         {% if form.posted_successfully? %}

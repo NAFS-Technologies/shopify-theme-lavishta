@@ -270,10 +270,10 @@
             type="email"
             autocomplete="email"
             aria-label="{{ 'blocks.email_signup.placeholder' | t | escape }}"
-            placeholder="{% if request.locale.iso_code == 'bn' %}স্টক ফিরলে জানাতে ইমেইল দিন{% else %}Email for a restock alert{% endif %}"
+            placeholder="{{ 'lavishta.product.email_for_a_restock_alert' | t }}"
           >
           <button type="button" disabled>
-            {% if request.locale.iso_code == 'bn' %}জানিয়ে দিন{% else %}Notify me{% endif %}
+            {{ 'lavishta.product.notify_me' | t }}
           </button>
         </div>
       {%- endif -%}

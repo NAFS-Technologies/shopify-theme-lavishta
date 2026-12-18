@@ -3,12 +3,8 @@
   assign native_details_id = section.id | append: '-' | append: block.id
   assign shipping_policy = shop.shipping_policy.url
   assign refund_policy = shop.refund_policy.url
-  assign faq_label = 'Shipping & returns'
-  assign pairings_label = 'Pair it with'
-  if request.locale.iso_code == 'bn'
-    assign faq_label = 'ডেলিভারি ও রিটার্ন'
-    assign pairings_label = 'এর সাথে ব্যবহার করুন'
-  endif
+  assign faq_label = 'lavishta.product.shipping_returns' | t
+  assign pairings_label = 'lavishta.product.pair_it_with' | t
 %}
 
 {% if product != blank %}
@@ -25,7 +21,7 @@
       {% if block.settings.show_policies %}
         {% if shipping_policy != blank or refund_policy != blank %}
           <details class="lv-detail">
-            <summary>{{ faq_label | escape }}<span aria-hidden="true">+</span></summary>
+            <summary>{{ faq_label | escape_once }}<span aria-hidden="true">+</span></summary>
             <div class="lv-detail__content lv-pdp-details__policies">
               {% if shipping_policy != blank %}
                 <a href="{{ shipping_policy }}">{% render 'lv-icon', name: 'truck' %}{{ 'lavishta.footer.delivery' | t }}</a>
@@ -47,7 +43,7 @@
       {% assign related_products = product.metafields.lavishta.related_products.value | reject: 'id', product.id %}
       {% if related_products.size > 0 %}
         <section class="lv-pdp-pairings" aria-labelledby="Pairings-{{ native_details_id }}">
-          <h2 id="Pairings-{{ native_details_id }}">{{ pairings_label | escape }}</h2>
+          <h2 id="Pairings-{{ native_details_id }}">{{ pairings_label | escape_once }}</h2>
           <ul class="lv-pdp-pairings__list list-unstyled">
             {% for pairing in related_products limit: 4 %}
               <li class="lv-pdp-pairings__row">

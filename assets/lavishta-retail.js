@@ -3,24 +3,12 @@
  * Mouse dragging activates only after horizontal intent, then suppresses the
  * resulting accidental click. No interception of form buttons or touch scroll.
  */
-import { subscribeRail } from './lavishta-frame.js';
+import { registerRailEnhancement, subscribeRail } from './lavishta-frame.js';
 const selector = '.lv-product-rail,.lv-categories__rail,.lv-v6-edits,.lv-discovery-links__rail,.lv-beauty-pairings__grid,.lv-home-campaigns__track';
-const rails = new Map();
 const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : {matches:true};
 export function railProgress(scrollLeft, scrollWidth, clientWidth) {
   const range = Math.max(0, scrollWidth - clientWidth);
   return range > 1 ? Math.min(1, Math.max(0, Math.abs(scrollLeft) / range)) : 0;
-}
-function dispose(rail) {
-  const state = rails.get(rail);
-  if (!state) return;
-  state.controller.abort();
-  state.release?.();
-  if (state.meter) {
-    if (state.reserved) state.meter.setAttribute('data-lv-rail-idle', '');
-    else state.meter.remove();
-  }
-  rails.delete(rail);
 }
 function mountMeter(rail) {
   const reserved = rail.nextElementSibling?.matches('.lv-v6-rail-meter[data-lv-rail-idle]');
@@ -45,11 +33,9 @@ function mountMeter(rail) {
   return {meter, reserved, release};
 }
 function mount(rail) {
-  if (rails.has(rail) || rail.closest('[data-lv-tab-panel][hidden]')) return;
   const controller = new AbortController();
   const {signal} = controller;
-  const state = rail.matches('[data-lv-home-rail],.lv-home-campaigns__track') ? {release: null} : mountMeter(rail);
-  rails.set(rail, {controller, ...state});
+  const meter = rail.matches('[data-lv-home-rail],.lv-home-campaigns__track') ? null : mountMeter(rail);
   if (!rail.hasAttribute('tabindex')) rail.tabIndex=0;
   let pointer=null, suppress=false;
   rail.addEventListener('pointerdown',e=>{
@@ -93,14 +79,21 @@ function mount(rail) {
     if(e.key==='Home'||e.key==='End')rail.scrollTo({left:e.key==='Home'?0:range*(rtl?-1:1),behavior});
     else rail.scrollBy({left:(e.key==='ArrowRight'?1:-1)*rail.clientWidth*.8,behavior});
   },{signal});
+  const dispose = () => {
+    controller.abort();
+    if (pointer?.drag) {
+      rail.classList.remove('lv-v6-rail-dragging');
+      if (rail.hasPointerCapture(pointer.id)) rail.releasePointerCapture(pointer.id);
+    }
+    if (meter) {
+      meter.release();
+      if (meter.reserved) meter.meter.setAttribute('data-lv-rail-idle', '');
+      else meter.meter.remove();
+    }
+  };
+  dispose.refresh = meter?.release.refresh;
+  return dispose;
 }
-function refresh(root=document){
-  for(const rail of rails.keys())if(!rail.isConnected||rail.closest('[data-lv-tab-panel][hidden]'))dispose(rail);
-  root.querySelectorAll(selector).forEach(mount);
-}
-if(typeof document!=='undefined'&&document.body?.classList.contains('lv-v6')){
-  refresh();
-  document.addEventListener('shopify:section:load',e=>refresh(e.target));
-  document.addEventListener('shopify:section:unload',e=>e.target.querySelectorAll(selector).forEach(dispose));
-  document.addEventListener('lv:tab-change',event=>refresh(event.target));
+if (typeof document !== 'undefined' && document.body?.classList.contains('lv-v6')) {
+  registerRailEnhancement({ selector, mount });
 }

@@ -1,14 +1,9 @@
 {% liquid
   assign pairing_product = closest.product
   assign pairing_id = 'LavishtaPairings-' | append: section.id | append: '-' | append: block.id | append: '-' | append: pairing_product.id
-  assign heading = 'Pair it with'
-  assign setup_note = 'Assign complementary products in Shopify Search & Discovery.'
-  assign excluded_note = 'Preview a product selected in this block to see its complementary products.'
-  if request.locale.iso_code == 'bn'
-    assign heading = 'এর সাথে ব্যবহার করুন'
-    assign setup_note = 'Shopify Search & Discovery-তে এই পণ্যের সঙ্গে ব্যবহারের জন্য পণ্য নির্বাচন করুন।'
-    assign excluded_note = 'এই ব্লকে নির্বাচিত কোনো পণ্যের প্রিভিউ খুলে তার সঙ্গে ব্যবহারের পণ্য দেখুন।'
-  endif
+  assign heading = 'lavishta.product.pair_it_with' | t
+  assign setup_note = 'lavishta.product.assign_complementary_products_in_shopify_search_discovery' | t
+  assign excluded_note = 'lavishta.product.preview_a_product_selected_in_this_block' | t
 
   assign permitted_ids = block.settings.only_products | map: 'id'
   assign show_pairings = false
@@ -35,9 +30,9 @@
     {{ block.shopify_attributes }}
   >
     <section class="lv-pdp-pairings lv-pdp-pairings--native" aria-labelledby="{{ pairing_id }}-title"{% unless request.design_mode %} hidden{% endunless %}>
-      <h2 id="{{ pairing_id }}-title">{{ block.settings.heading | default: heading | escape }}</h2>
+      <h2 id="{{ pairing_id }}-title">{{ block.settings.heading | default: heading | escape_once }}</h2>
       {% if request.design_mode %}
-        <p class="lv-editor-note" data-lv-pairings-editor-note>{% if show_pairings %}{{ setup_note | escape }}{% else %}{{ excluded_note | escape }}{% endif %}</p>
+        <p class="lv-editor-note" data-lv-pairings-editor-note>{% if show_pairings %}{{ setup_note | escape_once }}{% else %}{{ excluded_note | escape_once }}{% endif %}</p>
       {% endif %}
     </section>
   </lv-pdp-pairings>

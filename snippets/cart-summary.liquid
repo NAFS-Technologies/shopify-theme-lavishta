@@ -13,12 +13,8 @@
   assign options_group = 'lv-page-cart-options'
   if is_drawer
     assign options_group = 'lv-drawer-cart-options'
-    assign discounts_and_rewards = 'Discounts & rewards'
-    assign use_points = 'Use points'
-    if request.locale.iso_code == 'bn'
-      assign discounts_and_rewards = 'ছাড় ও রিওয়ার্ড'
-      assign use_points = 'পয়েন্ট ব্যবহার করুন'
-    endif
+    assign discounts_and_rewards = 'lavishta.cart.discounts_rewards' | t
+    assign use_points = 'lavishta.cart.use_points' | t
   endif
   assign merchandise_count = cart.item_count
   for item in cart.items
@@ -31,7 +27,7 @@
 <div class="cart-totals">
   {% render 'lv-cart-gift-wrap', merchandise_count: merchandise_count, section_id: section_id %}
   {% if settings.lv_cart_savings and cart.total_discount > 0 %}
-    <div class="lv-cart-savings"><span>{% if request.locale.iso_code == 'bn' %}মোট প্রযোজ্য ছাড়{% else %}Discount savings{% endif %}</span><strong>{% render 'lv-money', amount: cart.total_discount %}</strong></div>
+    <div class="lv-cart-savings"><span>{{ 'lavishta.cart.discount_savings' | t }}</span><strong>{% render 'lv-money', amount: cart.total_discount %}</strong></div>
   {% endif %}
   {% # We need to keep this node in place to allow morphing to work properly # %}
   <div class="cart-totals__original-container cart-primary-typography">
@@ -255,7 +251,7 @@
                 <div class="lv-cart-drawer-rewards">
                   <div
                     data-lv-cart-drawer-rewards
-                    data-use-points-label="{{ use_points | escape }}"
+                    data-use-points-label="{{ use_points | escape_once }}"
                     data-sign-in-label="{{ 'actions.log_in' | t | escape }}"
                     data-skip-node-update
                     data-skip-subtree-update

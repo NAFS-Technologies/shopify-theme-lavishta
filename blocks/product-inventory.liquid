@@ -77,7 +77,7 @@
       {%- if show_quantity -%}
         {{ 'content.inventory_low_stock_show_count' | t: count: inventory_quantity }}
       {%- elsif status == 'available' -%}
-        {% if request.locale.iso_code == 'bn' %}অর্ডার করা যাবে{% else %}Available to order{% endif %}
+        {{ 'lavishta.product.available_to_order' | t }}
       {%- else -%}
         {%- if lv_restock_inventory and status == 'out_of_stock' and variant.title != blank and inventory_product.has_only_default_variant == false -%}
           {{ variant.title | escape }}{{ ' · ' }}

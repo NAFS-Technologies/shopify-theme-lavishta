@@ -2,7 +2,7 @@
   A real Shopify navigation link, optionally opening a dedicated child panel.
   @param {object} [link] - Shopify link object
   @param {string} title
-  @param {string} url
+  @param {string} [url] - Link destination when the row does not open a panel
   @param {string} [panel]
   @param {boolean} [current]
   @param {boolean} [with_art] - Render collection artwork in the primary drawer
@@ -16,7 +16,10 @@
         assign menu_collection = link.object
       endif
       if menu_collection.handle == 'k-beauty'
-        assign asset_art = 'lv-category-k-beauty-editorial-w240.webp'
+        assign menu_art = settings.lv_drawer_k_beauty_image
+        if menu_art == blank
+          assign asset_art = 'lv-category-' | append: menu_collection.handle | append: '-editorial-w240.webp'
+        endif
       elsif menu_collection != blank
         assign menu_art = art
         if menu_art == blank
@@ -30,38 +33,16 @@
         endif
       elsif url contains 'type=product&q='
         assign term = url | split: '&q=' | last | split: '&' | first | replace: '+', ' ' | url_decode
-        case term
-          when 'title:"cleansing oil"'
-            assign packshot_file = '71wm9sSGeLL._SL1500.jpg'
-          when 'title:"setting powder"'
-            assign packshot_file = 'Translucent-Loose-Setting-Powder-Mini-Translucent-Honey.png'
-          when 'mascara'
-            assign packshot_file = 's-l1200_6.webp'
-          when 'shampoo'
-            assign packshot_file = 'No-Orange-Shampoo-1000ml.jpg'
-          when 'conditioner'
-            assign packshot_file = 'Color-Security-Conditioner-For-Normal-To-Thick-Hair-250ml-250ml.jpg'
-          when 'title:"hair mask"'
-            assign packshot_file = 'Daily-Solution-Hair-Mask-150ml-150ml.webp'
-          when 'body wash'
-            assign packshot_file = 'Amber-Embrace-Body-Shower-Gel-400ml-400ml.jpg'
-          when 'body lotion'
-            assign packshot_file = 'Marshmallow-Pumpkin-Latte-Body-Lotion-236ml-236ml.jpg'
-          when 'title:"eau de parfum"'
-            assign packshot_file = 'Bombshell-Eau-de-Parfum-100ml50ml.jpg'
-          when 'fragrance gift set'
-            assign packshot_file = 'Rare-Eau-de-Parfum-Fragrance-Gift-Set.jpg'
-          when 'title:"brush set"'
-            assign packshot_file = 'Glam-101-Face-Essentials-Brush-Set-With-Bag-Dusty-Pink-Dusty-Pink.jpg'
-        endcase
-        assign menu_art = images[packshot_file]
+        assign artwork_key = term | handleize | replace: '-', '_' | prepend: 'lv_drawer_search_'
+        assign menu_art = settings[artwork_key]
+        assign packshot = true
       endif
     endif
   %}
   {% if asset_art != blank %}
     <span class="lv-page-nav-art"><img src="{{ asset_art | asset_url }}" width="44" height="44" loading="lazy" class="lv-sm-thumb" alt=""></span>
   {% elsif menu_art != blank %}
-    <span class="lv-page-nav-art{% if packshot_file != blank %} lv-page-nav-art--packshot{% endif %}">{{ menu_art | image_url: width: 132 | image_tag: widths: '44, 88, 132', sizes: '44px', loading: 'lazy', class: 'lv-sm-thumb', alt: '' }}</span>
+    <span class="lv-page-nav-art{% if packshot %} lv-page-nav-art--packshot{% endif %}">{{ menu_art | image_url: width: 132 | image_tag: widths: '44, 88, 132', sizes: '44px', loading: 'lazy', class: 'lv-sm-thumb', alt: '' }}</span>
   {% endif %}
   <span class="lv-page-nav-label">{{ title | escape }}</span>
   {% if panel != blank %}{% render 'lv-icon', name: 'chevron' %}{% endif %}

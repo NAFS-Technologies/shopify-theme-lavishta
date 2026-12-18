@@ -269,7 +269,7 @@ body.lv-v6.lv-purevea {
     margin-inline-start: auto;
     padding: 2px 7px;
     border-radius: 999px;
-    background: var(--lv-store-sale, var(--lv-purevea-lime));
+    background: var(--lv-store-sale, var(--lv-store-lime));
     color: var(--lv-store-ink);
     font: 650 .75rem / 1.35 var(--lv-store-font);
     font-variant-numeric: tabular-nums;
@@ -309,8 +309,8 @@ body.lv-v6.lv-purevea .lv-retail-native-card .lv-v6-native-action button.quick-a
   gap: 6px;
   box-sizing: border-box;
   inline-size: 100%;
-  min-inline-size: 44px;
-  min-block-size: 44px;
+  min-inline-size: var(--minimum-touch-target, 44px);
+  min-block-size: var(--minimum-touch-target, 44px);
   block-size: auto;
   padding: 5px 10px;
   border: 1px solid var(--lv-store-muted);
@@ -400,7 +400,7 @@ body.lv-v6.lv-purevea :is(.lv-card__badge, .lv-retail-native-card .product-badge
   padding: 4px 12px;
   border: 0;
   border-radius: 24px;
-  background: var(--lv-store-sale, var(--lv-purevea-lime));
+  background: var(--lv-store-sale, var(--lv-store-lime));
   color: var(--lv-store-ink);
   font-family: var(--lv-store-font);
   font-size: .875rem;
@@ -586,7 +586,7 @@ body.lv-v6.lv-purevea [product-grid-view='list'] {
     z-index: 5;
     display: grid;
     place-items: center;
-    min-block-size: 44px;
+    min-block-size: var(--minimum-touch-target, 44px);
     padding: 5px 10px;
     border-radius: 999px;
     background: var(--lv-store-paper);
@@ -738,7 +738,7 @@ body.lv-purevea :is(.quick-add-modal, .lv-quick-view-dialog) {
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
   background: var(--lv-store-white);
   color: var(--lv-store-ink);
   box-shadow: none;
@@ -835,7 +835,7 @@ body.lv-purevea .lv-quick-view-dialog .lv-quick-view-details > .lv-text-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 44px;
+  min-block-size: var(--minimum-touch-target, 44px);
   color: var(--lv-store-ink);
   gap: 8px;
   font-size: .875rem;
@@ -969,7 +969,7 @@ body.lv-purevea .lv-quick-shop__badge {
   justify-self: start;
   padding: 5px 12px;
   border-radius: 999px;
-  background: var(--lv-store-sale, var(--lv-purevea-lime));
+  background: var(--lv-store-sale, var(--lv-store-lime));
   color: var(--lv-store-ink);
   font-size: .875rem;
   font-weight: 650;
@@ -1004,8 +1004,8 @@ body.lv-purevea .quick-add-modal__content .variant-option__button-label:has(.lv-
   flex: 0 0 44px;
   inline-size: 44px;
   block-size: 44px;
-  min-block-size: 44px;
-  min-inline-size: 44px;
+  min-block-size: var(--minimum-touch-target, 44px);
+  min-inline-size: var(--minimum-touch-target, 44px);
   padding: 2px;
   border: 1px solid var(--lv-store-line);
   border-radius: 8px;
@@ -1154,7 +1154,7 @@ body.lv-purevea .lv-quick-view-dialog .lv-quick-form__quantity { display: grid; 
     inline-size: 100%;
     max-block-size: calc(var(--lv-panel-height) - max(24px, env(safe-area-inset-top)));
     margin: 0;
-    border-radius: var(--lv-purevea-radius) var(--lv-purevea-radius) 0 0;
+    border-radius: var(--lv-store-radius) var(--lv-store-radius) 0 0;
   }
 
   body.lv-purevea :is(.quick-add-modal, .lv-quick-view-dialog):not([data-lv-quick-layout='drawer']) {
@@ -1162,7 +1162,7 @@ body.lv-purevea .lv-quick-view-dialog .lv-quick-form__quantity { display: grid; 
     inline-size: calc(100% - 24px);
     max-block-size: calc(var(--lv-panel-height) - max(32px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
     margin: auto;
-    border-radius: var(--lv-purevea-radius);
+    border-radius: var(--lv-store-radius);
   }
 
   body.lv-purevea :is(.lv-quick-shop__panel, .lv-quick-view-dialog [data-lv-quick-body]) {

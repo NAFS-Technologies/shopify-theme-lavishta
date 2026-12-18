@@ -6,7 +6,7 @@
 {% liquid
   assign heading = collection.title
   assign cover = collection.metafields.custom.lavishta_collection_artwork.value.image.value | default: collection.image
-  assign brands_label = 'All brands'
+  assign brands_label = 'lavishta.brands.all_brands' | t
   assign menu = settings.lv_department_menu | default: settings.lv_drawer_menu | default: settings.lv_menu
   assign brands_page = settings.lv_brands_page
 
@@ -17,10 +17,6 @@
     endif
   endfor
 
-  if request.locale.iso_code == 'bn'
-    assign brands_label = 'সব ব্র্যান্ড'
-  endif
-
   if section.settings.layout == 'image_cards'
     assign heading = section.settings.editorial_heading | default: heading
   endif
@@ -28,10 +24,7 @@
   assign curated_skincare = false
   if collection.handle == 'skincare' and template.suffix == blank
     assign curated_skincare = true
-    assign heading = 'Skincare'
-    if request.locale.iso_code == 'bn'
-      assign heading = 'স্কিনকেয়ার'
-    endif
+    assign heading = 'lavishta.catalog.skincare' | t
   endif
 %}
 {% capture shortcuts %}
@@ -101,7 +94,7 @@
         {{ cover | image_url: width: 192 | image_tag: widths: '48, 64, 96, 128, 192', sizes: '(max-width: 749px) 48px, 64px', alt: '', class: 'lv-collection-overview__cover' }}
       {% endif %}
     {% endif %}
-    <h1 class="lv-collection-overview__title">{{ heading | escape }}</h1>
+    <h1 class="lv-collection-overview__title">{{ heading | escape_once }}</h1>
     {% if template.suffix == 'brand' and brands_page != blank %}
       <a class="lv-text-link lv-collection-overview__brands" href="{{ brands_page.url | escape }}">{{ brands_label }}</a>
     {% endif %}

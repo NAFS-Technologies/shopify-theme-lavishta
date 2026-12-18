@@ -72,38 +72,35 @@
     assign use_currency = true
   endif
 
-  # Format all prices
-  if use_currency
-    assign price = price | money_with_currency
-    assign compare_at_price = compare_at_price | money_with_currency
-    assign price_min = price_min | money_with_currency
-    assign price_max = price_max | money_with_currency
-  else
-    capture price
-      render 'lv-money', amount: price
-    endcapture
+  assign hide_saving = true
+  if show_card_saving and show_compare_price and has_volume_pricing != true
+    if is_product_card or show_selected_variant_price
+      assign hide_saving = false
+    endif
+  endif
+
+  if show_compare_price
     capture compare_at_price
-      render 'lv-money', amount: compare_at_price
+      render 'lv-money', amount: compare_at_price, with_currency: use_currency
     endcapture
+  endif
+  if show_from_price or has_volume_pricing
     capture price_min
-      render 'lv-money', amount: price_min
+      render 'lv-money', amount: price_min, with_currency: use_currency
     endcapture
+  endif
+  if has_volume_pricing
     capture price_max
-      render 'lv-money', amount: price_max
+      render 'lv-money', amount: price_max, with_currency: use_currency
+    endcapture
+  elsif show_from_price == false
+    capture price
+      render 'lv-money', amount: price, with_currency: use_currency
     endcapture
   endif
 -%}
 
-{%- capture card_saving -%}
-  {%- if show_card_saving and show_compare_price and has_volume_pricing != true -%}
-    {%- if is_product_card or show_selected_variant_price -%}
-      {%- render 'lv-card-badge', product: product_resource, kind: 'sale', class_name: 'lv-card__saving' -%}
-    {%- endif -%}
-  {%- endif -%}
-{%- endcapture -%}
-
-<div ref="priceContainer">
-  {%- if card_saving != blank -%}<div class="lv-card__amounts">{%- endif -%}
+{%- capture price_content -%}
   {% if has_volume_pricing %}
     {% comment %} Volume pricing display {% endcomment %}
     {% if show_compare_price %}
@@ -146,17 +143,13 @@
       >
     {% endif %}
   {% endif %}
-  {%- if card_saving != blank -%}</div>{{ card_saving }}{%- endif -%}
-  {%- if selected_variant.unit_price and show_unit_price and show_from_price == false %}
-    {%- liquid
-      if use_currency
-        assign unit_price = selected_variant.unit_price | money_with_currency
-      else
-        capture unit_price
-          render 'lv-money', amount: selected_variant.unit_price
-        endcapture
-      endif
-    -%}
+{%- endcapture -%}
+<div ref="priceContainer">
+  {%- render 'lv-card-price-amounts', product: product_resource, amounts: price_content, hide_saving: hide_saving -%}
+  {%- if selected_variant.unit_price and show_unit_price and show_from_price == false -%}
+    {%- capture unit_price -%}
+      {%- render 'lv-money', amount: selected_variant.unit_price, with_currency: use_currency -%}
+    {%- endcapture -%}
     {% render 'unit-price', price: unit_price, measurement: selected_variant.unit_price_measurement %}
   {%- endif -%}
 </div>

@@ -1,6 +1,6 @@
 body.lv-purevea :is(main[data-template^='collection'], results-list:has(.lv-page-catalog-results)) {
-  --lv-catalog-content: var(--lv-purevea-content, 1340px);
-  --lv-catalog-gutter: var(--lv-purevea-gutter, 16px);
+  --lv-catalog-content: var(--lv-page-max-width, 1340px);
+  --lv-catalog-gutter: var(--lv-page-gutter, 16px);
 }
 
 body.lv-purevea main[data-template^='collection'] > .lv-breadcrumbs {
@@ -158,7 +158,7 @@ body.lv-purevea .lv-page-catalog-results #ResultsList .pagination { margin-block
 
 @media (min-width: 750px) {
   body.lv-purevea :is(main[data-template^='collection'], results-list:has(.lv-page-catalog-results)) {
-    --lv-catalog-gutter: var(--lv-purevea-gutter, 50px);
+    --lv-catalog-gutter: var(--lv-page-gutter, 50px);
   }
 
   body.lv-purevea main[data-template^='collection'] > .lv-breadcrumbs {

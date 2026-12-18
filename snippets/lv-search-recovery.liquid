@@ -4,11 +4,7 @@
 
 <div class="lv-search-recovery">
   <p>
-    {% if request.locale.iso_code == 'bn' %}
-      বানান চেক করুন বা কোনো ব্র্যান্ড, উপাদান অথবা পণ্যের ধরন দিয়ে খুঁজুন।
-    {% else %}
-      Check the spelling or try a brand, ingredient, or product type.
-    {% endif %}
+    {{ 'lavishta.search.no_matches_hint' | t }}
   </p>
   <ul class="list-unstyled" role="list">
     {% if settings.lv_search_shortcuts.links.size > 0 %}
@@ -20,10 +16,10 @@
         <li><a class="lv-text-link" href="{{ settings.lv_brands_page.url }}">{{ 'lavishta.navigation.brands' | t }}</a></li>
       {% endif %}
       {% if pages['ingredients'].url != blank %}
-        <li><a class="lv-text-link" href="{{ pages['ingredients'].url | escape }}">{% if request.locale.iso_code == 'bn' %}উপাদান{% else %}Ingredients{% endif %}</a></li>
+        <li><a class="lv-text-link" href="{{ pages['ingredients'].url | escape }}">{{ 'lavishta.navigation.ingredients' | t }}</a></li>
       {% endif %}
       {% if pages['skin-concerns'].url != blank %}
-        <li><a class="lv-text-link" href="{{ pages['skin-concerns'].url | escape }}">{% if request.locale.iso_code == 'bn' %}ত্বকের সমস্যা{% else %}Skin concerns{% endif %}</a></li>
+        <li><a class="lv-text-link" href="{{ pages['skin-concerns'].url | escape }}">{{ 'lavishta.specs.concerns' | t }}</a></li>
       {% endif %}
     {% endif %}
     <li><a class="lv-text-link" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.navigation.shop_all' | t }}</a></li>

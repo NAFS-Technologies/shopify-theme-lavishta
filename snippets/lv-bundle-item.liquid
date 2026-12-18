@@ -30,7 +30,7 @@
     </a>
     <label class="lv-bundle-item__select" for="{{ item_id }}-include">
       <input type="{% if group_name != blank %}radio{% else %}checkbox{% endif %}"{% if group_name != blank %} name="{{ group_name }}"{% endif %} id="{{ item_id }}-include" data-lv-include{% unless purchasable %} disabled{% endunless %}>
-      <span class="visually-hidden">{% if request.locale.iso_code == 'bn' %}নির্বাচন করুন{% else %}Select{% endif %} {{ product.title | escape }}</span>
+      <span class="visually-hidden">{{ 'lavishta.bundle.select' | t }} {{ product.title | escape }}</span>
     </label>
   </div>
   {% if routine_step %}
@@ -54,7 +54,7 @@
         {% if sample %}{% if variant.quantity_rule.min > 1 or variant.quantity_rule.increment > 1 %}{% assign variant_available = false %}{% endif %}{% endif %}
         {% assign price_label = variant.price | money | strip_html %}
         <option value="{{ variant.id }}"{% if variant.id == chosen_variant.id %} selected{% endif %}{% unless variant_available %} disabled{% endunless %} data-price="{{ variant.price }}"{% if template.name == 'page' %} data-price-label="{{ price_label | escape }}"{% endif %} data-min="{{ variant.quantity_rule.min | default: 1 }}" data-increment="{{ variant.quantity_rule.increment | default: 1 }}" data-max="{% if sample %}1{% else %}{{ variant.quantity_rule.max }}{% endif %}">
-          {% if product.has_only_default_variant %}{% assign standard = 'lavishta.shopping.standard' | t %}{{ product.metafields.lavishta.volume.value | default: standard | escape }}{% else %}{{ variant.title | replace: escaped_comma, ', ' | escape }}{% endif %} · {{ price_label | escape }}{% unless variant_available %} · {{ 'lavishta.shopping.sold_out' | t }}{% endunless %}
+          {% if product.has_only_default_variant %}{% assign standard = 'lavishta.shopping.standard' | t %}{{ product.metafields.lavishta.volume.value | default: standard | escape_once }}{% else %}{{ variant.title | replace: escaped_comma, ', ' | escape }}{% endif %} · {{ price_label | escape }}{% unless variant_available %} · {{ 'lavishta.shopping.sold_out' | t }}{% endunless %}
         </option>
       {%- endfor -%}
     </select>

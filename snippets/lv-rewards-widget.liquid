@@ -2,22 +2,32 @@
   Styles the Member and referral views and makes Casa's referral controls keyboard accessible.
 {% enddoc %}
 
+{% style %}
+  #casa-widget {
+    --lv-copy-caption: {{ 'lavishta.rewards.copy_referral_caption' | t | json }};
+  }
+{% endstyle %}
+
+<template
+  id="lv-referral-labels"
+  data-copy="{{ 'lavishta.rewards.copy_referral_link' | t | escape }}"
+  data-share="{{ 'lavishta.rewards.share_referral_whatsapp' | t | escape }}"
+></template>
+
 <script type="module">
-  const widget = document.getElementById('casa-widget');
-  if (widget) {
+  function enhanceReferral(widget) {
     const copySelector = '.casa_referral-logged-in .casa_share-link-holder .casa_csr-pntr';
     const shareSelector = '.casa_referral-logged-in .casa_share-icon-item:has(img[alt="Whatsapp_share_icon"])';
     const controls = `${copySelector}, ${shareSelector}`;
-    const isBangla = document.documentElement.lang.startsWith('bn');
-    const copyLabel = isBangla ? 'রেফারেল লিংক কপি করুন' : 'Copy referral link';
-    const shareLabel = isBangla ? 'WhatsApp-এ শেয়ার করুন' : 'Share referral on WhatsApp';
+    const labels = document.getElementById('lv-referral-labels').dataset;
 
     const labelControls = () => {
       for (const control of widget.querySelectorAll(controls)) {
+        const isCopyControl = control.matches(copySelector);
         if (control.matches('button, a[href], [data-lv-referral-action]')) continue;
         control.setAttribute('role', 'button');
         control.setAttribute('tabindex', '0');
-        control.setAttribute('aria-label', control.matches(copySelector) ? copyLabel : shareLabel);
+        control.setAttribute('aria-label', isCopyControl ? labels.copy : labels.share);
         control.setAttribute('data-lv-referral-action', '');
       }
     };
@@ -33,6 +43,20 @@
       event.preventDefault();
       control.click();
     });
+  }
+
+  const widget = document.getElementById('casa-widget');
+  if (widget) {
+    enhanceReferral(widget);
+  } else {
+    const mount = new MutationObserver(() => {
+      const root = document.getElementById('casa-widget');
+      if (!root) return;
+      mount.disconnect();
+      enhanceReferral(root);
+    });
+    mount.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => mount.disconnect(), 30000);
   }
 </script>
 
@@ -114,11 +138,7 @@
   }
 
   #casa-widget .casa_referral-logged-in .casa_share-link-holder .casa_csr-pntr::after {
-    content: 'Copy link';
-  }
-
-  html[lang|='bn'] #casa-widget .casa_referral-logged-in .casa_share-link-holder .casa_csr-pntr::after {
-    content: 'লিংক কপি';
+    content: var(--lv-copy-caption);
   }
 
   #casa-widget [data-lv-referral-action]:focus-visible {

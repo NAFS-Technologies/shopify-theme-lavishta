@@ -7,10 +7,7 @@
 {% assign products = settings.empty_state_collection.products %}
 {% if products.size > 0 %}
   {% liquid
-    assign title = 'You might like'
-    if request.locale.iso_code == 'bn'
-      assign title = 'আপনার পছন্দ হতে পারে'
-    endif
+    assign title = 'lavishta.search.you_might_like' | t
   %}
   {% render 'predictive-search-products-list',
     products_test_id: products_test_id,

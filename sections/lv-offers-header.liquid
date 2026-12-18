@@ -48,7 +48,7 @@
               <li>
                 <a class="lv-merch-pill lv-merch-pill--secondary" href="{{ sale_url | escape }}&amp;filter.v.price.lte={{ ceiling }}&amp;sort_by=price-ascending">
                   {{ amount | money_without_trailing_zeros }}
-                  {% if request.locale.iso_code == 'bn' %}বা কম{% else %}or less{% endif %}
+                  {{ 'lavishta.offers.or_less' | t }}
                   {% render 'lv-icon', name: 'arrow' %}
                 </a>
               </li>

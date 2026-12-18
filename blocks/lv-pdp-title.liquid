@@ -11,7 +11,7 @@
     <span class="lv-pdp-discount" data-lv-pdp-discount{% if discount <= 0 %} hidden{% endif %}>
       {% if discount > 0 %}
         <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.3 0 1 7h4l-.4 5L11 4.4H7.1z"/></svg>
-        {{ discount }}{% if request.locale.iso_code == 'bn' %}% ছাড়{% else %}% Off{% endif %}
+        {{ discount }}{{ 'lavishta.product.percent_off_suffix' | t }}
       {% endif %}
     </span>
     <h1 class="lv-pdp-title">{% render 'lv-display-title', product: title_product %}</h1>

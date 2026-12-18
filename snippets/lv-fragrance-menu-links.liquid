@@ -9,18 +9,12 @@
   if collection.handle == body_mists.handle
     assign mists_current = true
   endif
-  assign new_label = 'New Fragrances'
-  assign bestsellers_label = 'Fragrance Bestsellers'
+  assign new_label = 'lavishta.navigation.new_fragrances' | t
+  assign bestsellers_label = 'lavishta.navigation.fragrance_bestsellers' | t
   assign new_url = fragrance_collection.url | append: '?sort_by=created-descending'
   assign bestsellers_url = fragrance_collection.url | append: '?sort_by=best-selling'
-  assign perfume_label = 'Eau de Parfum'
-  assign gift_label = 'Fragrance Gift Sets'
-  if request.locale.iso_code == 'bn'
-    assign perfume_label = 'ও দ্য পারফাম'
-    assign gift_label = 'সুগন্ধির গিফট সেট'
-    assign new_label = 'নতুন সুগন্ধি'
-    assign bestsellers_label = 'সর্বাধিক বিক্রীত সুগন্ধি'
-  endif
+  assign perfume_label = 'lavishta.navigation.eau_de_parfum' | t
+  assign gift_label = 'lavishta.navigation.fragrance_gift_sets' | t
   assign perfume_query = 'title:"eau de parfum"' | url_encode
   assign gift_query = 'fragrance gift set' | url_encode
   assign perfume_url = routes.search_url | append: '?type=product&q=' | append: perfume_query
@@ -36,8 +30,8 @@
   {% if body_mists.url != blank %}
     <li><a href="{{ body_mists.url | escape }}"{% if mists_current %} aria-current="page"{% endif %}>{{ body_mists.title | escape }}</a></li>
   {% endif %}
-  <li><a href="{{ perfume_url | escape }}">{{ perfume_label | escape }}</a></li>
-  <li><a href="{{ gift_url | escape }}">{{ gift_label | escape }}</a></li>
-  <li><a href="{{ new_url | escape }}">{{ new_label | escape }}</a></li>
-  <li><a href="{{ bestsellers_url | escape }}">{{ bestsellers_label | escape }}</a></li>
+  <li><a href="{{ perfume_url | escape }}">{{ perfume_label | escape_once }}</a></li>
+  <li><a href="{{ gift_url | escape }}">{{ gift_label | escape_once }}</a></li>
+  <li><a href="{{ new_url | escape }}">{{ new_label | escape_once }}</a></li>
+  <li><a href="{{ bestsellers_url | escape }}">{{ bestsellers_label | escape_once }}</a></li>
 {% endif %}

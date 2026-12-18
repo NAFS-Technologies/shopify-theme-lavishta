@@ -33,7 +33,7 @@ const routes=Object.fromEntries(routeNames.map(route=>[route,{requests:names(rou
 const journeys={homeProduct:['index','product'],homeCollectionProduct:['index','collection','product'],searchProduct:['search','product']};
 const cumulative=Object.fromEntries(Object.entries(journeys).map(([name,pages])=>{const assets=[...new Set(pages.flatMap(names))];return [name,{requests:assets.length,...total(assets),assets}]}));
 const full=total([...manifest.map(c=>c.asset),motion]);
-const jsNames=['lavishta.js','lavishta-commerce.js','lavishta-mobile.js','lavishta-refinement.js','lavishta-experience.js','lavishta-premium.js','lavishta-retail.js','lavishta-pages.js','lavishta-side-menu.js','lavishta-component-loader.js','lavishta-fragment-cache.js','lavishta-frame.js'];
+const jsNames=['lavishta.js','lavishta-dialog.js','lavishta-commerce.js','lavishta-mobile.js','lavishta-refinement.js','lavishta-experience.js','lavishta-premium.js','lavishta-retail.js','lavishta-pages.js','lavishta-side-menu.js','lavishta-component-loader.js','lavishta-fragment-cache.js','lavishta-frame.js'];
 const customJS=total(jsNames);
 // These files were previously included in Shopify’s compiled stylesheet, outside the authored route CSS caps.
 const relocatedSectionCss={earlyHeader:measure('lavishta-header-interactions.css'),carouselSystem:measure('lavishta-carousel-system.css'),cloudJS:measure('lavishta-rail-cloud.js'),desktopMotionJS:measure('lavishta-desktop-scroll.js'),nativeMenu:measure('lavishta-native-menu.css'),campaignPromotions:measure('lavishta-campaign-promotions.js'),optionalSections:total(['quick-order-list.css','product-hotspots.css','layered-slideshow.css'])};

@@ -33,9 +33,9 @@
       {% if article_topic != blank %}<div class="lv-native-article-topic">{{ article_topic | link_to_tag: article_topic }}</div>{% endif %}
       {% content_for 'blocks' %}
       {% if blog.handle == 'beauty-journal' and pages['editorial-standards'].url != blank %}
-        <p class="lv-native-article-topic">{{ article.author | escape }} · <a class="lv-text-link" href="{{ pages['editorial-standards'].url }}">{% if request.locale.iso_code == 'bn' %}সম্পাদনা নীতি{% else %}Editorial standards{% endif %}</a></p>
+        <p class="lv-native-article-topic">{{ article.author | escape }} · <a class="lv-text-link" href="{{ pages['editorial-standards'].url }}">{{ 'lavishta.journal.editorial_standards' | t }}</a></p>
       {% endif %}
-      {% if article.tags.size > 0 %}<nav class="lv-page-journal-tags" aria-label="{% if request.locale.iso_code == 'bn' %}বিষয়{% else %}Topics{% endif %}">{% for tag in article.tags %}{{ tag | link_to_tag: tag }}{% endfor %}</nav>{% endif %}
+      {% if article.tags.size > 0 %}<nav class="lv-page-journal-tags" aria-label="{{ 'lavishta.journal.topics' | t }}">{% for tag in article.tags %}{{ tag | link_to_tag: tag }}{% endfor %}</nav>{% endif %}
     {% endcapture %}
     {% if use_split_layout %}
       <div class="lv-native-article-story">{{ article_story }}</div>
@@ -64,7 +64,7 @@
     {% endcapture %}
     {% if related_posts != blank %}
       <section class="lv-native-article-related" aria-labelledby="LvRelatedPosts-{{ section.id }}">
-        <h2 id="LvRelatedPosts-{{ section.id }}">{% if request.locale.iso_code == 'bn' %}আরও পড়ুন{% else %}Related posts{% endif %}</h2>
+        <h2 id="LvRelatedPosts-{{ section.id }}">{{ 'lavishta.journal.related_posts' | t }}</h2>
         <ul role="list">{{ related_posts }}</ul>
       </section>
     {% endif %}

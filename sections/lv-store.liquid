@@ -21,11 +21,11 @@
                 <h2>{{ block.settings.name | escape }}</h2>
               </header>
               {% capture details %}
-                {% if block.settings.address != blank %}<div><h3>{% if request.locale.iso_code == 'bn' %}ঠিকানা{% else %}Address{% endif %}</h3><address class="rte">{{ block.settings.address }}</address></div>{% endif %}
-                {% if block.settings.hours != blank %}<div><h3>{% if request.locale.iso_code == 'bn' %}খোলার সময়{% else %}Opening hours{% endif %}</h3><div class="rte">{{ block.settings.hours }}</div></div>{% endif %}
+                {% if block.settings.address != blank %}<div><h3>{{ 'lavishta.store.address' | t }}</h3><address class="rte">{{ block.settings.address }}</address></div>{% endif %}
+                {% if block.settings.hours != blank %}<div><h3>{{ 'lavishta.store.opening_hours' | t }}</h3><div class="rte">{{ block.settings.hours }}</div></div>{% endif %}
                 {% if block.settings.phone != blank or block.settings.email != blank %}
                   <div>
-                    <h3>{% if request.locale.iso_code == 'bn' %}স্টোরে যোগাযোগ{% else %}Contact the store{% endif %}</h3>
+                    <h3>{{ 'lavishta.store.contact_the_store' | t }}</h3>
                     {% if block.settings.phone != blank %}<p><a href="tel:{{ block.settings.phone | remove: ' ' | remove: '(' | remove: ')' | escape }}">{{ block.settings.phone | escape }}</a></p>{% endif %}
                     {% if block.settings.email != blank %}<p><a href="mailto:{{ block.settings.email | strip | escape }}">{{ block.settings.email | escape }}</a></p>{% endif %}
                   </div>
@@ -35,8 +35,8 @@
               {% if details != blank %}<div class="lv-store-location__details">{{ details }}</div>{% endif %}
               {% if block.settings.map_url != blank or block.settings.contact_url != blank %}
                 <div class="lv-store-location__actions">
-                  {% if block.settings.map_url != blank %}<a class="lv-button" href="{{ block.settings.map_url | escape }}" target="_blank" rel="noopener noreferrer">{% render 'lv-icon', name: 'pin' %}{% if request.locale.iso_code == 'bn' %}যাওয়ার পথ দেখুন{% else %}Get directions{% endif %}<span class="visually-hidden">{% if request.locale.iso_code == 'bn' %} (নতুন ট্যাবে খুলবে){% else %} (opens in a new tab){% endif %}</span></a>{% endif %}
-                  {% if block.settings.contact_url != blank %}<a class="lv-text-link" href="{{ block.settings.contact_url | escape }}">{% if request.locale.iso_code == 'bn' %}ভিজিট সম্পর্কে জানতে যোগাযোগ করুন{% else %}Ask about your visit{% endif %}</a>{% endif %}
+                  {% if block.settings.map_url != blank %}<a class="lv-button" href="{{ block.settings.map_url | escape }}" target="_blank" rel="noopener noreferrer">{% render 'lv-icon', name: 'pin' %}{{ 'lavishta.store.get_directions' | t }}<span class="visually-hidden"> {{ 'lavishta.store.opens_in_a_new_tab' | t }}</span></a>{% endif %}
+                  {% if block.settings.contact_url != blank %}<a class="lv-text-link" href="{{ block.settings.contact_url | escape }}">{{ 'lavishta.store.ask_about_your_visit' | t }}</a>{% endif %}
                 </div>
               {% endif %}
               {% if block.settings.note != blank %}<p class="lv-store-location__note">{{ block.settings.note | escape }}</p>{% endif %}

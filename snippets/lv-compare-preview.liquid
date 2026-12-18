@@ -12,7 +12,7 @@
   hidden
 >
   <div class="lv-compare-preview__header">
-    <p class="lv-compare-preview__instruction">{% if request.locale.iso_code == 'bn' %}তুলনা করতে ২–৪টি পণ্য বেছে নিন{% else %}Select 2–4 items{% endif %}</p>
+    <p class="lv-compare-preview__instruction">{{ 'lavishta.shopping.select_two_to_four' | t }}</p>
     {% render 'lv-compare-shortcut', class: 'lv-compare-preview__shortcut' %}
     <button
       class="lv-compare-preview__close"
@@ -24,7 +24,7 @@
       class="lv-compare-preview__toggle"
       type="button"
       data-lv-compare-preview-toggle
-      aria-label="{% if request.locale.iso_code == 'bn' %}তুলনার তালিকা{% else %}Toggle compare list{% endif %}"
+      aria-label="{{ 'lavishta.shopping.toggle_compare_list' | t }}"
       aria-expanded="true"
       aria-controls="LvComparePreviewBody-{{ section_id }}"
       data-skip-node-update
@@ -37,7 +37,7 @@
     </ul>
     <div class="lv-compare-preview__actions">
       <button class="lv-compare-preview__open" type="button" data-lv-open="compare" aria-haspopup="dialog" disabled>
-        {% if request.locale.iso_code == 'bn' %}তুলনা করুন{% else %}Compare{% endif %}
+        {{ 'lavishta.shopping.compare_action' | t }}
       </button>
       <button class="lv-compare-preview__clear" type="button" data-lv-compare-preview-clear disabled>{{ 'actions.clear_all' | t }}</button>
     </div>

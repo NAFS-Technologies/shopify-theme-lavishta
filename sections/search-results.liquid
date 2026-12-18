@@ -73,11 +73,7 @@
         <div class="lv-page-search-empty">
           <h2>
             {% if active_filters %}
-              {% if request.locale.iso_code == 'bn' %}
-                এই ফিল্টারগুলোর সঙ্গে কোনো পণ্য মেলেনি
-              {% else %}
-                No products match these filters
-              {% endif %}
+              {{ 'lavishta.search.no_products_match_these_filters' | t }}
             {% elsif search.terms != blank %}
               {{ 'accessibility.search_results_no_results' | t: query: escaped_query }}
             {% else %}
@@ -86,14 +82,10 @@
           </h2>
           {% if active_filters %}
             <p>
-              {% if request.locale.iso_code == 'bn' %}
-                আরও ফলাফল দেখতে কম ফিল্টার ব্যবহার করুন।
-              {% else %}
-                Try fewer filters to see more results for your search.
-              {% endif %}
+              {{ 'lavishta.search.reduce_filters_hint' | t }}
             </p>
             <a class="lv-text-link" href="{{ reset_url | escape }}">
-              {% if request.locale.iso_code == 'bn' %}ফিল্টার সরান{% else %}Clear filters{% endif %}
+              {{ 'lavishta.search.clear_filters' | t }}
             </a>
           {% else %}
             {% render 'lv-search-recovery' %}

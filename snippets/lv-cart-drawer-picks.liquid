@@ -19,8 +19,8 @@
   {% endcapture %}
   {% if shown > 0 %}
     <details class="lv-cart-drawer-picks">
-      <summary>{% if request.locale.iso_code == 'bn' %}আরও পণ্য দেখুন{% else %}Complete your routine{% endif %}{% render 'lv-icon', name: 'chevron' %}</summary>
-      <p>{% if request.locale.iso_code == 'bn' %}এই পণ্যগুলো আপনার ব্যাগে যোগ করা হয়নি।{% else %}Optional products — not in your bag.{% endif %}</p>
+      <summary>{{ 'lavishta.cart.complete_your_routine' | t }}{% render 'lv-icon', name: 'chevron' %}</summary>
+      <p>{{ 'lavishta.cart.optional_product_notice' | t }}</p>
       <ul role="list">{{ picks }}</ul>
     </details>
   {% endif %}

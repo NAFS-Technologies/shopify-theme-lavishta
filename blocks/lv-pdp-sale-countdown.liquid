@@ -3,10 +3,8 @@
   assign campaign = offer_product.metafields.lavishta
   assign starts_at = campaign.flash_sale_starts_at.value
   assign ends_at = campaign.flash_sale_ends_at.value
-  assign heading = campaign.flash_sale_label.value | default: 'Offer ends in'
-  if request.locale.iso_code == 'bn' and campaign.flash_sale_label.value == blank
-    assign heading = 'অফার শেষ হতে বাকি'
-  endif
+  assign fallback_heading = 'lavishta.product.offer_ends_in' | t
+  assign heading = campaign.flash_sale_label.value | default: fallback_heading
   if block.settings.product.id == offer_product.id and block.settings.ends_at != blank
     assign starts_at = block.settings.starts_at
     assign ends_at = block.settings.ends_at

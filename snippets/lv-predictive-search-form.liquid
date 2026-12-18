@@ -13,15 +13,9 @@
     assign input_id = 'cmdk-input'
     assign products_test_id = 'products-list-default--modal'
   endif
-  if request.locale.iso_code == 'bn'
-    assign pending_label = 'খোঁজা হচ্ছে…'
-    assign unavailable_label = 'এই মুহূর্তে সাজেশন দেখানো যাচ্ছে না। সব ফলাফল দেখতে সার্চ করুন।'
-    assign submit_label = 'সব ফলাফল দেখুন'
-  else
-    assign pending_label = 'Searching…'
-    assign unavailable_label = 'Suggestions are unavailable. Search to see all results.'
-    assign submit_label = 'See all results'
-  endif
+  assign pending_label = 'lavishta.search.searching' | t
+  assign unavailable_label = 'lavishta.search.suggestions_unavailable_hint' | t
+  assign submit_label = 'lavishta.search.see_all_results' | t
 %}
 
 <predictive-search-component

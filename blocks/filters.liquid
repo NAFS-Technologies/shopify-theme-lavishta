@@ -111,12 +111,9 @@
   assign collection_facets = false
   if request.page_type == 'collection'
     assign collection_facets = true
-    if request.locale.iso_code == 'en'
-      assign drawer_label = 'Filter & sort'
-      assign apply_label = 'Show results'
-    elsif request.locale.iso_code == 'bn'
-      assign drawer_label = 'ফিল্টার ও সাজান'
-      assign apply_label = 'ফলাফল দেখুন'
+    if request.locale.iso_code == 'en' or request.locale.iso_code == 'bn'
+      assign drawer_label = 'lavishta.catalog.filter_sort' | t
+      assign apply_label = 'lavishta.catalog.show_results' | t
     endif
   endif
   assign has_custom_color = false
@@ -174,7 +171,7 @@
                 aria-haspopup="dialog"
               >
                 <span class="svg-wrapper" aria-hidden="true">{{ 'icon-filter.svg' | inline_asset_content }}</span>
-                <span>{{ drawer_label | escape }}</span>
+                <span>{{ drawer_label | escape_once }}</span>
                 {% if total_active_values > 0 %}
                   <span class="lv-facet-badge" aria-hidden="true">{{ total_active_values }}</span>
                   <span class="visually-hidden">{{ 'accessibility.filter_count' | t: count: total_active_values }}</span>
@@ -316,7 +313,7 @@
           <div class="facets__drawer-actions lv-filter-drawer__actions">
             <button class="button-secondary lv-filter-drawer__clear" type="button" on:click="/clearDrawerFilters">{{ 'actions.clear_all' | t }}</button>
             <button class="button lv-filter-drawer__apply" type="submit">
-              {{- apply_label | escape -}}
+              {{- apply_label | escape_once -}}
               <span class="svg-wrapper" aria-hidden="true">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
             </button>
           </div>

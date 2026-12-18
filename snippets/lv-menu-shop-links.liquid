@@ -42,18 +42,11 @@
   endif
 
   assign shop_label = 'lavishta.navigation.shop' | t
-  assign gifts_label = 'Gifts'
-  assign explore_label = 'Explore'
-  assign best_sellers_label = 'Best Sellers'
-  assign journal_label = 'Beauty Journal'
-  assign campaigns_label = 'Beauty Edits'
-  if request.locale.iso_code == 'bn'
-    assign gifts_label = 'উপহার'
-    assign explore_label = 'ঘুরে দেখুন'
-    assign best_sellers_label = 'সর্বাধিক বিক্রিত'
-    assign journal_label = 'বিউটি জার্নাল'
-    assign campaigns_label = 'বিউটি এডিটস'
-  endif
+  assign gifts_label = 'lavishta.navigation.gifts' | t
+  assign explore_label = 'lavishta.navigation.explore_menu' | t
+  assign best_sellers_label = 'lavishta.navigation.best_sellers' | t
+  assign journal_label = 'lavishta.navigation.beauty_journal' | t
+  assign campaigns_label = 'lavishta.navigation.beauty_edits' | t
   assign groups = 'shop,gifts,explore' | split: ','
   assign list_class = 'lv-mega-entry'
   if drawer

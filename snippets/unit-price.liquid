@@ -3,6 +3,7 @@
 
   @param {object} price - The unit price (money or string).
   @param {object} measurement - The unit_price_measurement object.
+  @param {boolean} [shelf] - Use the merchandising shelf presentation.
 
   @example
   {% render 'unit-price', price: variant.unit_price, measurement: variant.unit_price_measurement %}
@@ -10,9 +11,12 @@
   {% render 'unit-price', price: line_item.unit_price | money_with_currency, measurement: line_item.unit_price_measurement }
 {%- enddoc -%}
 
-{% render 'price-styles' %}
-
-<small class="unit-price">
-  <span class="visually-hidden">{{ 'accessibility.unit_price' | t }}</span>
-  <bdi>{{ price | unit_price_with_measurement: measurement }}</bdi>
-</small>
+{%- if shelf -%}
+  <small class="lv-card__unit-price">{{ price }} / {% if measurement.reference_value != 1 %}{{ measurement.reference_value }}{% endif %}{{ measurement.reference_unit }}</small>
+{%- else -%}
+  {% render 'price-styles' %}
+  <small class="unit-price">
+    <span class="visually-hidden">{{ 'accessibility.unit_price' | t }}</span>
+    <bdi>{{ price | unit_price_with_measurement: measurement }}</bdi>
+  </small>
+{%- endif -%}

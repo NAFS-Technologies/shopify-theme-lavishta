@@ -157,22 +157,18 @@
   if top_summary == blank
     assign top_summary = product.description | split: '<h3>' | first | split: '</p>' | first | strip_html | strip
   endif
-  assign language = 0
-  if request.locale.iso_code == 'bn'
-    assign language = 1
-  endif
-  assign usage_label = 'How to use|কীভাবে ব্যবহার করবেন'
-  assign care_label = 'Good to know|জেনে রাখুন'
-  assign benefits_label = 'Benefits & suitability|উপকারিতা ও উপযোগিতা'
+  assign usage_label = 'lavishta.product.how_to_use' | t
+  assign care_label = 'lavishta.product.good_to_know' | t
+  assign benefits_label = 'lavishta.product.benefits_suitability' | t
   case category
     when 'makeup'
       assign order = 'shade,benefits,use,ingredients,specs,care,scent,extra'
-      assign usage_label = 'How to apply|কীভাবে লাগাবেন'
+      assign usage_label = 'lavishta.product.how_to_apply' | t
     when 'fragrance'
       assign order = 'scent,benefits,use,ingredients,specs,care,shade,extra'
     when 'tools'
       assign order = 'specs,use,care,benefits,ingredients,shade,scent,extra'
-      assign care_label = 'Care and safety|যত্ন ও নিরাপত্তা'
+      assign care_label = 'lavishta.product.care_and_safety' | t
     else
       assign order = 'benefits,use,ingredients,specs,care,shade,scent,extra'
   endcase
@@ -186,34 +182,33 @@
     case key
       when 'shade'
         assign content = shade
-        assign names = 'Shade & finish|শেড ও ফিনিশ'
+        assign label = 'lavishta.product.shade_finish' | t
       when 'benefits'
         assign content = benefits
-        assign names = benefits_label
+        assign label = benefits_label
       when 'scent'
         assign content = scent
-        assign names = 'Scent notes|সুগন্ধের নোট'
+        assign label = 'lavishta.product.scent_notes' | t
       when 'specs'
         assign content = specs
-        assign names = 'Specifications|স্পেসিফিকেশন'
+        assign label = 'lavishta.product.specifications' | t
       when 'use'
         assign content = use
-        assign names = usage_label
+        assign label = usage_label
       when 'ingredients'
         assign content = ingredients
-        assign names = 'Ingredients|উপাদান'
+        assign label = 'lavishta.navigation.ingredients' | t
       when 'care'
         assign content = care
-        assign names = care_label
+        assign label = care_label
       else
         assign content = extra
-        assign names = 'More information|আরও তথ্য'
+        assign label = 'lavishta.product.more_information' | t
     endcase
-    assign labels = names | split: '|'
   %}
   {% if content != blank %}
     <details class="lv-detail" data-lv-detail="{{ key }}"{% if category == 'tools' and key == 'specs' %} open{% endif %}>
-      <summary>{{ labels[language] | escape }}<span aria-hidden="true"></span></summary>
+      <summary>{{ label | escape_once }}<span aria-hidden="true"></span></summary>
       <div class="lv-detail__content rte">
         {{ content }}
         {% if key == 'ingredients' and ingredient_note != blank %}<p class="lv-beauty-details__note">{{ ingredient_note | escape }}</p>{% endif %}

@@ -2,8 +2,8 @@
 body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-hero {
   margin-block-start: clamp(20px, 4.2vw, 60px);
   padding: clamp(24px, 5.3vw, 76px);
-  border-radius: var(--lv-purevea-radius);
-  background: var(--lv-purevea-wash);
+  border-radius: var(--lv-store-radius);
+  background: var(--lv-store-gradient);
 }
 
 body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index { margin-block-start: 4px; }
@@ -23,7 +23,7 @@ body.lv-purevea .lv-page-ingredient-directory .lv-ingredient-index a {
   min-block-size: 44px;
   padding: 6px 14px;
   border: 1px solid var(--lv-store-line);
-  border-radius: var(--lv-purevea-pill);
+  border-radius: var(--lv-store-pill-radius);
   background: var(--lv-store-white, #fff);
   color: var(--lv-store-ink);
   font: 600 14px / 1.3 var(--lv-store-font);
@@ -57,7 +57,7 @@ body.lv-purevea .lv-page-ingredient-directory .lv-page-ingredient-grid .lv-retai
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--lv-store-line);
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
   background: var(--lv-store-white, #fff);
   scroll-margin-block-start: calc(var(--header-height, 88px) + 16px);
 }
@@ -132,27 +132,16 @@ body.lv-purevea .lv-page-ingredient-directory .lv-ingredients__extra { max-width
 }
 {% endstyle %}
 {% liquid
-  assign catalog_title = 'Shop by ingredient'
-  assign jump_label = 'Jump to an ingredient'
+  assign catalog_title = 'lavishta.discovery.shop_by_ingredient' | t
+  assign jump_label = 'lavishta.discovery.jump_to_an_ingredient' | t
   assign desktop_art_width = '(min-width: 1440px) 440px, (min-width: 990px) 32vw'
   if template.suffix == 'skin-concerns'
-    assign catalog_title = 'Shop by concern'
-    assign jump_label = 'Jump to a skin concern'
+    assign catalog_title = 'lavishta.discovery.shop_by_concern' | t
+    assign jump_label = 'lavishta.discovery.jump_to_a_skin_concern' | t
     assign desktop_art_width = '(min-width: 1440px) 330px, (min-width: 990px) 24vw'
-    if request.locale.iso_code == 'bn'
-      assign catalog_title = 'ত্বকের সমস্যা অনুযায়ী কেনাকাটা'
-      assign jump_label = 'ত্বকের সমস্যা বেছে নিন'
-    endif
   elsif template.suffix == 'shade-finder'
-    assign catalog_title = 'Browse by product type'
-    assign jump_label = 'Jump to a product type'
-    if request.locale.iso_code == 'bn'
-      assign catalog_title = 'পণ্যের ধরন অনুযায়ী দেখুন'
-      assign jump_label = 'পণ্যের ধরন বেছে নিন'
-    endif
-  elsif request.locale.iso_code == 'bn'
-    assign catalog_title = 'উপাদান অনুযায়ী কেনাকাটা'
-    assign jump_label = 'উপাদানে যান'
+    assign catalog_title = 'lavishta.discovery.browse_by_product_type' | t
+    assign jump_label = 'lavishta.discovery.jump_to_a_product_type' | t
   endif
   assign artwork_sizes = 'auto, ' | append: desktop_art_width | append: ', 48vw'
 %}
@@ -171,7 +160,7 @@ body.lv-purevea .lv-page-ingredient-directory .lv-ingredients__extra { max-width
         {% endcapture %}
         {% assign ingredient_index = ingredient_index | strip %}
         {% if ingredient_index != blank %}
-          <nav class="lv-ingredient-index" aria-label="{{ jump_label | escape }}">
+          <nav class="lv-ingredient-index" aria-label="{{ jump_label | escape_once }}">
             <ul role="list">{{ ingredient_index }}</ul>
           </nav>
         {% endif %}
@@ -179,7 +168,7 @@ body.lv-purevea .lv-page-ingredient-directory .lv-ingredients__extra { max-width
     </header>
     {% if section.blocks.size > 0 %}
       <section class="lv-ingredient-catalog" aria-labelledby="IngredientCatalogTitle-{{ section.id }}">
-        <h2 class="lv-heading" id="IngredientCatalogTitle-{{ section.id }}">{{ catalog_title | escape }}</h2>
+        <h2 class="lv-heading" id="IngredientCatalogTitle-{{ section.id }}">{{ catalog_title | escape_once }}</h2>
         <div class="lv-ingredient-grid lv-retail-ingredient-list lv-page-ingredient-grid{% if template.suffix == 'skin-concerns' %} lv-page-ingredient-grid--concerns{% endif %}">
           {% for block in section.blocks %}
             {% if block.settings.name == blank and request.design_mode == false %}{% continue %}{% endif %}
@@ -208,7 +197,7 @@ body.lv-purevea .lv-page-ingredient-directory .lv-ingredients__extra { max-width
                 <div class="lv-ingredient__info">
                   {% if block.settings.eyebrow != blank %}<p class="lv-eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
                   {% if block.settings.description != blank %}<p>{{ block.settings.description | escape }}</p>{% endif %}
-                  {% if block.settings.detail_page.url != blank %}<a class="lv-text-link lv-ingredient__guide" href="{{ block.settings.detail_page.url | escape }}">{% if request.locale.iso_code == 'bn' %}উপাদান সম্পর্কে জানুন{% else %}Ingredient guide{% endif %}<span class="visually-hidden"> — {{ block.settings.name | escape }}</span></a>{% endif %}
+                  {% if block.settings.detail_page.url != blank %}<a class="lv-text-link lv-ingredient__guide" href="{{ block.settings.detail_page.url | escape }}">{{ 'lavishta.discovery.ingredient_guide' | t }}<span class="visually-hidden"> — {{ block.settings.name | escape }}</span></a>{% endif %}
                 </div>
               {% endif %}
             </article>

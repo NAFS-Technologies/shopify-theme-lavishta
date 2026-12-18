@@ -80,10 +80,7 @@
     assign heading = section.settings.heading | default: heading
   endif
   if heading == blank
-    assign heading = 'Consumer study results'
-    if request.locale.iso_code == 'bn'
-      assign heading = 'ভোক্তা গবেষণার ফলাফল'
-    endif
+    assign heading = 'lavishta.product.consumer_study_results' | t
   endif
   assign source = study.source.value
   assign source_url = study.source_url.value
@@ -130,7 +127,7 @@
       </div>
     {% endif %}
     <div class="lv-product-study__report">
-      <h2 id="ProductStudy-{{ section.id }}">{{ heading | escape }}</h2>
+      <h2 id="ProductStudy-{{ section.id }}">{{ heading | escape_once }}</h2>
       <ul class="lv-product-study__results list-unstyled" role="list">{{ entries }}</ul>
       <p class="lv-product-study__source">
         {% if source_url != blank %}<a href="{{ source_url | escape }}">{{ source | escape }}</a>{% else %}{{ source | escape }}{% endif %}

@@ -26,10 +26,7 @@
       if template.suffix == 'lookbook' and page.handle == 'campaigns'
         assign parent_title = page.title
         assign parent_path = page.url
-        assign current_title = 'Lookbook'
-        if request.locale.iso_code == 'bn'
-          assign current_title = 'লুকবুক'
-        endif
+        assign current_title = 'lavishta.navigation.lookbook' | t
         assign current_url = request.origin | append: page.url | append: '?view=lookbook'
       endif
     when 'blog'
@@ -48,15 +45,15 @@
 -%}
 {% if current_title != blank %}
   {% unless template.suffix == 'lookbook' and page.handle == 'lookbook' %}
-  <nav class="lv-container lv-breadcrumbs" aria-label="{% if request.locale.iso_code == 'bn' %}অবস্থান{% else %}Breadcrumb{% endif %}">
+  <nav class="lv-container lv-breadcrumbs" aria-label="{{ 'lavishta.navigation.breadcrumb' | t }}">
     <ol role="list">
-      <li><a href="{{ routes.root_url }}">{{ root_title | escape }}</a></li>
+      <li><a href="{{ routes.root_url }}">{{ root_title | escape_once }}</a></li>
       {% if request.page_type != 'search' and parent_title != blank and parent_path != blank %}<li><a href="{{ parent_path }}">{{ parent_title | escape }}</a></li>{% endif %}
       <li aria-current="page">
         {% if request.page_type == 'search' and search_summary != blank %}
           <span data-lv-search-summary-text role="status">{{ search_summary | escape_once }}</span>
         {% else %}
-          <span>{{ current_title | escape }}</span>
+          <span>{{ current_title | escape_once }}</span>
         {% endif %}
       </li>
     </ol>

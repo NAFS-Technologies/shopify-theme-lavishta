@@ -39,7 +39,7 @@
     data-scroll-continuously="{{ section.settings.scroll_continuously }}"
     data-autoplay="{{ section.settings.autoplay }}"
     data-interval="{{ section.settings.interval | times: 1000 }}"
-    aria-label="{% if request.locale.iso_code == 'bn' %}ঘোষণা{% else %}Store announcements{% endif %}"
+    aria-label="{{ 'lavishta.navigation.store_announcements' | t }}"
     role="region"
   >
     <button type="button" data-lv-bar-prev hidden aria-label="{{ 'accessibility.slideshow_previous' | t }}">{% render 'lv-icon', name: 'chevron' %}</button>

@@ -13,6 +13,7 @@
     "check:theme": "shopify theme check --path . --fail-level error",
     "check": "npm run check:styles && npm run check:performance && npm run validate && npm test && npm run check:theme",
     "dev": "shopify theme dev",
+    "prepackage": "npm run check:styles",
     "package": "node scripts/package-theme.mjs",
     "preview:fixtures": "node scripts/render-preview.mjs",
     "check:browser": "npm run preview:fixtures && node scripts/browser-qa.mjs",

@@ -6,7 +6,7 @@
     <li><a href="{{ pages.compare.url }}">{% render 'lv-icon', name: 'compare' %}<span>{{ 'lavishta.shopping.comparison' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a></li>
   {% endif %}
   {% if pages.contact != blank %}
-    <li><a href="{{ pages.contact.url }}">{% render 'lv-icon', name: 'mail' %}<span>{% if request.locale.iso_code == 'bn' %}সহায়তা{% else %}Contact support{% endif %}</span>{% render 'lv-icon', name: 'arrow' %}</a></li>
+    <li><a href="{{ pages.contact.url }}">{% render 'lv-icon', name: 'mail' %}<span>{{ 'lavishta.account.contact_support' | t }}</span>{% render 'lv-icon', name: 'arrow' %}</a></li>
   {% endif %}
 {% endcapture %}
 {% assign account_links = account_links | strip %}
@@ -23,9 +23,9 @@
         <a class="lv-page-account-primary" href="{{ routes.account_url }}">
           <span class="lv-page-account-primary__icon">{% render 'lv-icon', name: 'account' %}</span>
           <div>
-            <h2>{% if request.locale.iso_code == 'bn' %}অর্ডার ও প্রোফাইল{% else %}Orders and profile{% endif %}</h2>
+            <h2>{{ 'lavishta.account.orders_and_profile' | t }}</h2>
             {% unless customer %}
-              <p>{% if request.locale.iso_code == 'bn' %}আপনার লাভিশতা অ্যাকাউন্টে সাইন ইন করুন।{% else %}Sign in to your Lavishta account.{% endif %}</p>
+              <p>{{ 'lavishta.account.sign_in_to_your_lavishta_account' | t }}</p>
             {% endunless %}
           </div>
           <span class="lv-page-account-arrow">{% render 'lv-icon', name: 'arrow' %}</span>

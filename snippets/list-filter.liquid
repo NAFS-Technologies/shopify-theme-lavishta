@@ -166,7 +166,7 @@
         %}
 
         {% if settings.lv_filter_search and filter.values.size > 12 and is_swatch == false and is_image == false %}
-          <lv-facet-search hidden class="lv-facet-search" data-count-pattern="{% if request.locale.iso_code == 'bn' %}__COUNT__টি অপশন{% else %}__COUNT__ options{% endif %}">
+          <lv-facet-search hidden class="lv-facet-search" data-count-pattern="{{ 'lavishta.catalog.facet_count_pattern' | t: option_count: '__COUNT__' }}">
             <label class="visually-hidden" for="LvFacetSearch-{{ facet_id }}">{{ 'content.search' | t }} {{ filter.label | escape }}</label>
             <input id="LvFacetSearch-{{ facet_id }}" type="search" autocomplete="off" placeholder="{{ 'content.search' | t }} {{ filter.label | escape }}">
             <span data-lv-facet-count class="visually-hidden" role="status" aria-live="polite"></span>

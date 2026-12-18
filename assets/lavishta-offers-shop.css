@@ -20,7 +20,7 @@ body.lv-purevea .lv-offers-shop .lv-page-offers-copy .lv-merch-pill { max-inline
 
 body.lv-purevea .lv-offers-shop .lv-page-offers-art {
   margin: clamp(9px, 1.8vw, 24px) clamp(10px, 2vw, 28px) clamp(9px, 1.8vw, 24px) 0;
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
 }
 
 body.lv-purevea main[data-template='page.offers'] .lv-offers-shop .lv-page-offers-art img {

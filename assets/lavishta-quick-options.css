@@ -57,7 +57,7 @@ body.lv-purevea .lv-quick-picker__panel {
   margin: 0;
   padding: 8px;
   border: 1px solid var(--lv-store-line);
-  border-radius: var(--lv-purevea-radius);
+  border-radius: var(--lv-store-radius);
   background: var(--lv-store-white);
   color: var(--lv-store-ink);
   box-shadow: 0 10px 28px rgb(0 0 0 / 14%);

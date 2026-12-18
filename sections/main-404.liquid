@@ -32,7 +32,7 @@
   endif
 %}
 {% if settings.lv_breadcrumbs %}
-  <nav class="lv-container lv-breadcrumbs" aria-label="{% if request.locale.iso_code == 'bn' %}অবস্থান{% else %}Breadcrumb{% endif %}">
+  <nav class="lv-container lv-breadcrumbs" aria-label="{{ 'lavishta.navigation.breadcrumb' | t }}">
     <ol role="list">
       <li><a href="{{ routes.root_url }}">{{ 'lavishta.navigation.home' | t }}</a></li>
       <li aria-current="page"><span>404</span></li>

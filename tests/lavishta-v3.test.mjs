@@ -31,12 +31,17 @@ test('PDP prioritizes purchase and retains merchant metadata, reviews and native
  const [details, facts, categoryDetails]=await Promise.all(['sections/lv-beauty-details.liquid','snippets/lv-pdp-decision-specs.liquid','snippets/lv-pdp-category-details.liquid'].map(read));
  assert.match(details,/render 'lv-pdp-category-details'/);
  assert.match(facts,/assign fact = beauty\[key\]/);
- for(const key of ['skin_types','concerns'])assert.ok(facts.includes(key+'|'));
+ const fields=facts.match(/assign fields = '([^']+)'/)[1].split(',');
+ for(const locale of ['en.default','bn']){
+   const {lavishta:{specs}}=await json('locales/'+locale+'.json');
+   assert.ok(fields.includes('skin_types')&&fields.includes('concerns'));
+   for(const field of fields)assert.equal(typeof specs[field.replace('-','_')],'string',field);
+ }
  for(const key of ['key_ingredients','ingredients','how_to_use'])assert.ok(categoryDetails.includes('beauty.'+key+'.value'));
 });
 test('native catalog remains authoritative and compact BDT formatting is currency-scoped',async()=>{
- const [card,price,money,listing,search]=await Promise.all(['snippets/lv-product-card.liquid','snippets/price.liquid','snippets/lv-money.liquid','templates/collection.json','templates/search.json'].map(read));
- assert.match(card,/chosen_variant.available and product.variants_count == 1/);assert.match(card,/product.gift_card\? == false/);assert.match(card,/chosen_variant.quantity_rule.min/);
- assert.match(money,/currency == 'BDT'/);assert.match(money,/money_without_trailing_zeros/);assert.match(money,/amount \| money -/);assert.match(price,/money_with_currency/);
+ const [card,price,money,listing,search,purchase]=await Promise.all(['snippets/lv-product-card.liquid','snippets/price.liquid','snippets/lv-money.liquid','templates/collection.json','templates/search.json','snippets/lv-card-purchase.liquid'].map(read));
+ assert.match(card,/chosen_variant.available and product.variants_count == 1/);assert.match(card,/product.gift_card\? == false/);assert.match(purchase,/variant\.quantity_rule\.min/);
+ assert.match(money,/currency == 'BDT'/);assert.match(money,/money_without_trailing_zeros/);assert.match(money,/amount \| money -/);assert.match(price,/with_currency: use_currency/);assert.match(money,/amount \| money_with_currency/);
  for(const raw of [listing,search]){const t=parse(raw);assert.equal(t.sections.main.blocks.filters.settings.filter_style,'horizontal');assert.equal(t.sections.main.settings.mobile_product_card_size,'small');}
 });

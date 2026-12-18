@@ -37,7 +37,10 @@ async function mount(markup = '', options = {}) {
   source = source.replace("'./lavishta-compare-preview.js'", JSON.stringify(new URL('../assets/lavishta-compare-preview.js', import.meta.url).href));
   // Keep the actual runtime and model. Only Horizon's shared scroll owner dependency is isolated.
   const utilityURL = `data:text/javascript,${encodeURIComponent('export const lockScroll = owner => globalThis.__lvLocks.add(owner); export const unlockScroll = owner => globalThis.__lvLocks.delete(owner);')}`;
-  source = source.replace("'@theme/utilities'", JSON.stringify(utilityURL));
+  const helper = (await readFile(new URL('../assets/lavishta-dialog.js', import.meta.url), 'utf8'))
+    .replace("'@theme/utilities'", JSON.stringify(utilityURL));
+  const helperURL = `data:text/javascript;base64,${Buffer.from(helper).toString('base64')}`;
+  source = source.replace("'./lavishta-dialog.js'", JSON.stringify(helperURL));
   const containerURL = `data:text/javascript,${encodeURIComponent('export const scrollContainerMediaQuery = new window.EventTarget(); export const getIntersectionRoot = () => document.querySelector(".page-wrapper"); // mount ' + caseNumber)}`;
   source = source.replace("'@theme/scroll-container'", JSON.stringify(containerURL));
   source = source.replace("'./lavishta-bundle.js'", JSON.stringify(new URL('../assets/lavishta-bundle.js', import.meta.url).href));

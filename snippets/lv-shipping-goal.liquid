@@ -24,17 +24,17 @@
     <p role="status">
       {%- if remaining > 0 -%}
         {%- capture remaining_money -%}{% render 'lv-money', amount: remaining %}{%- endcapture -%}
-        {% if request.locale.iso_code == 'bn' %}ফ্রি ডেলিভারির ন্যূনতম মূল্য পূরণ করতে আরও <strong>{{ remaining_money }}</strong> যোগ করুন।{% else %}Add <strong>{{ remaining_money }}</strong> more to reach the free shipping threshold.{% endif %}
+        {{ 'lavishta.cart.shipping_threshold_remaining_html' | t: amount: remaining_money }}
       {%- else -%}
-        <strong>{% if request.locale.iso_code == 'bn' %}ফ্রি ডেলিভারির ন্যূনতম মূল্য পূরণ হয়েছে।{% else %}Free shipping threshold met.{% endif %}</strong>
+        <strong>{{ 'lavishta.cart.free_shipping_threshold_met' | t }}</strong>
       {%- endif -%}
     </p>
     {% if compact != true or remaining > 0 %}
-      <progress class="visually-hidden" value="{{ progress }}" max="100" aria-label="{% if request.locale.iso_code == 'bn' %}ফ্রি ডেলিভারির অগ্রগতি{% else %}Progress toward free shipping{% endif %}">{{ progress | round }}%</progress>
+      <progress class="visually-hidden" value="{{ progress }}" max="100" aria-label="{{ 'lavishta.cart.progress_toward_free_shipping' | t }}">{{ progress | round }}%</progress>
       <div class="lv-shipping-goal__track" aria-hidden="true">
         <span class="lv-shipping-goal__fill"></span>
       </div>
     {% endif %}
-    <small>{% if request.locale.iso_code == 'bn' %}শুধু প্রযোজ্য গন্তব্যের জন্য।{% else %}Eligible destinations only.{% endif %}</small>
+    <small>{{ 'lavishta.cart.eligible_destinations_only' | t }}</small>
   </div>
 {%- endif -%}

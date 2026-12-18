@@ -19,12 +19,10 @@
   {%- if collection.handle == destination.handle -%}
     {%- assign current = true -%}
   {%- endif -%}
-  {%- if request.locale.iso_code == 'bn' -%}
-    {%- case parts.last -%}
-      {%- when 'hyaluronic-acid-skincare' -%}{%- assign title = 'হায়ালুরোনিক অ্যাসিড' -%}
-      {%- when 'retinol-skincare' -%}{%- assign title = 'রেটিনল' -%}
-    {%- endcase -%}
-  {%- endif -%}
+  {%- case parts.last -%}
+    {%- when 'hyaluronic-acid-skincare' -%}{%- assign title = 'lavishta.navigation.hyaluronic_acid' | t -%}
+    {%- when 'retinol-skincare' -%}{%- assign title = 'lavishta.navigation.retinol' | t -%}
+  {%- endcase -%}
   {%- if destination.url != blank -%}
     {%- if feature -%}
       {%- assign feature_title = 'lavishta.navigation.explore' | t | append: ' ' | append: title -%}
@@ -38,7 +36,7 @@
     {%- elsif drawer -%}
       {% render 'lv-side-menu-row', title: title, url: destination.url, current: current, with_art: true, menu_collection: destination %}
     {%- else -%}
-      <li><a href="{{ destination.url | escape }}"{% if current %} aria-current="page"{% endif %}>{{ title | escape }}</a></li>
+      <li><a href="{{ destination.url | escape }}"{% if current %} aria-current="page"{% endif %}>{{ title | escape_once }}</a></li>
     {%- endif -%}
   {%- endif -%}
 {%- endfor -%}

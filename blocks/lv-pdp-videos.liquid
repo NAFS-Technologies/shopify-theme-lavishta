@@ -1,10 +1,7 @@
 {% liquid
   assign product = closest.product
   assign featured_product = block.settings.featured_product
-  assign heading = 'See it in use'
-  if request.locale.iso_code == 'bn'
-    assign heading = 'ব্যবহার দেখুন'
-  endif
+  assign heading = 'lavishta.product.see_it_in_use' | t
   if featured_product == blank or featured_product.id == product.id
     assign heading = block.settings.heading | default: heading
   endif
@@ -39,7 +36,7 @@
 
 {% if videos != blank %}
   <section class="lv-pdp-videos" aria-labelledby="ProductVideos-{{ block.id }}" {{ block.shopify_attributes }}>
-    <h2 id="ProductVideos-{{ block.id }}">{{ heading | escape }}</h2>
+    <h2 id="ProductVideos-{{ block.id }}">{{ heading | escape_once }}</h2>
     <ul class="lv-pdp-videos__rail" role="list" tabindex="0" aria-labelledby="ProductVideos-{{ block.id }}">{{ videos }}</ul>
   </section>
 {% elsif request.design_mode %}

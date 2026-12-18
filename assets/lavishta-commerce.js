@@ -1,6 +1,6 @@
 import { insertedRoots } from './lavishta-frame.js';
 import { createSavedLists, LIST_LIMITS, STORAGE_PREFIX, validHandle } from './lavishta-commerce-model.js';
-import { lockScroll, unlockScroll } from '@theme/utilities';
+import { backdropClick, plainClick, releasePanel, showPanel } from './lavishta-dialog.js';
 import { getIntersectionRoot, scrollContainerMediaQuery } from '@theme/scroll-container';
 import { createFragmentCache } from './lavishta-fragment-cache.js';
 import { hasComparisonDifference } from './lavishta-premium-model.js';
@@ -15,7 +15,6 @@ try { storage = window.localStorage; } catch { /* Private browsing can disable s
 const saved = createSavedLists(storage);
 const cardCache = createFragmentCache({ aliases: fragment => [fragment.dataset.handle] });
 const compareCache = createFragmentCache({ aliases: fragment => [fragment.dataset.handle], maxEntries: 16 });
-const previousFocus = new WeakMap();
 const quickViewSearch = new WeakMap();
 let noticeTimer;
 let noticeSource;
@@ -548,7 +547,6 @@ async function openQuickView(trigger, dialog) {
   quickController?.abort();
   quickController = new AbortController();
   const returnFocus = trigger.dataset.lvQuickReturn && document.getElementById(trigger.dataset.lvQuickReturn);
-  previousFocus.set(dialog, returnFocus || trigger);
   const search = !returnFocus && trigger.closest('[data-search-inline]');
   if (search) quickViewSearch.set(dialog, search);
   else quickViewSearch.delete(dialog);
@@ -556,9 +554,10 @@ async function openQuickView(trigger, dialog) {
   const body = dialog.querySelector('[data-lv-quick-body]');
   body.replaceChildren();
   status.textContent = (config.copyLoadPreview || 'Loading product…');
-  if (!dialog.open) {
-    try { dialog.showModal(); lockScroll(dialog); }
-    catch { unlockScroll(dialog); location.assign(trigger.href); return; }
+  if (!showPanel(dialog, returnFocus || trigger)) {
+    quickViewSearch.delete(dialog);
+    location.assign(trigger.href);
+    return;
   }
   search?.closeInline?.();
   dialog.querySelector('[data-lv-close]')?.focus();
@@ -657,7 +656,7 @@ document.addEventListener('change', (event) => {
 document.addEventListener('click', (event) => {
   const trigger = event.target instanceof Element ? event.target.closest('[data-lv-quick-view]') : null;
   const dialog = document.getElementById('lv-quick-view-dialog');
-  if (!trigger || !dialog || typeof dialog.showModal !== 'function' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (!trigger || !dialog || typeof dialog.showModal !== 'function' || !plainClick(event)) return;
   event.preventDefault();
   event.stopPropagation();
   openQuickView(trigger, dialog);
@@ -697,16 +696,11 @@ document.addEventListener('click', (event) => {
   if (opener) {
     const kind = opener.dataset.lvOpen;
     const dialog = document.getElementById(`lv-${kind}-dialog`);
-    if (!dialog || typeof dialog.showModal !== 'function') return;
-    event.preventDefault();
+    if (opener.matches('a') && !plainClick(event)) return;
     const notice = opener.closest('[data-lv-notice]');
     const menu = opener.closest('details.lv-nav-disclosure');
-    previousFocus.set(dialog, notice ? noticeSource : menu?.querySelector('summary') || opener);
-    if (!dialog.open) {
-      lockScroll(dialog);
-      try { dialog.showModal(); }
-      catch { unlockScroll(dialog); return; }
-    }
+    if (!showPanel(dialog, notice ? noticeSource : menu?.querySelector('summary') || opener)) return;
+    event.preventDefault();
     if (menu) menu.open = false;
     if (notice) {
       clearTimeout(noticeTimer);
@@ -715,10 +709,7 @@ document.addEventListener('click', (event) => {
     dialog.querySelector('lv-saved-products')?.render();
   }
   if (target?.closest('[data-lv-close]')) target.closest('dialog')?.close();
-  if (target?.matches('dialog.lv-commerce-dialog')) {
-    const rect = target.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) target.close();
-  }
+  if (target?.matches('dialog.lv-commerce-dialog[open]') && backdropClick(event, target)) target.close();
 });
 
 document.addEventListener('submit', async (event) => {
@@ -764,8 +755,7 @@ document.querySelectorAll('dialog.lv-commerce-dialog').forEach((dialog) => {
     // An unrelated drawer can keep its own scroll lock after this owner closes.
     if (dialog.open) return;
     if (dialog.id === 'lv-quick-view-dialog') { quickRevision++; quickController?.abort(); }
-    unlockScroll(dialog);
-    const trigger = previousFocus.get(dialog);
+    const trigger = releasePanel(dialog);
     const search = quickViewSearch.get(dialog);
     quickViewSearch.delete(dialog);
     if (search && !document.querySelector('dialog[open]')) {

@@ -40,6 +40,11 @@ export function createRailMonitor({ Resize = globalThis.ResizeObserver, frame = 
   users?.delete(state);
   if (!users?.size) { observer?.unobserve(target); targets.delete(target); }
  }
+ function syncChildren(state) {
+  const children = [...state.callbacks.values()].some(Boolean) ? new Set(state.rail.children) : new Set();
+  for (const target of state.targets) if (target !== state.rail && !children.has(target)) unobserve(state, target);
+  for (const child of children) observe(state, child);
+ }
  function subscribe(rail, callback, { children = false } = {}) {
   let state = states.get(rail);
   if (!state) {
@@ -50,7 +55,7 @@ export function createRailMonitor({ Resize = globalThis.ResizeObserver, frame = 
    observe(state, rail);
   }
   state.callbacks.set(callback, children);
-  if (children) for (const child of rail.children) observe(state, child);
+  if (children) syncChildren(state);
   if (deferInitial) state.schedule();
   else callback(geometry(rail));
   const release = () => {
@@ -61,11 +66,13 @@ export function createRailMonitor({ Resize = globalThis.ResizeObserver, frame = 
     if (!dirty.size) drain.cancel();
     for (const target of state.targets) unobserve(state, target);
     states.delete(rail);
-   } else if (![...state.callbacks.values()].some(Boolean)) {
-    for (const target of state.targets) if (target !== rail) unobserve(state, target);
-   }
+   } else if (children) syncChildren(state);
   };
-  release.refresh = () => { if (state.callbacks.has(callback)) state.schedule(); };
+  release.refresh = () => {
+   if (!state.callbacks.has(callback)) return;
+   if (children) syncChildren(state);
+   state.schedule();
+  };
   return release;
  }
  return { subscribe };
@@ -84,10 +91,117 @@ export function insertedRoots(records) {
       if (node.nodeType === 1 && node.isConnected) roots.add(node);
     }
   }
-  for (const node of roots) {
-    let parent = node.parentElement;
-    while (parent && !roots.has(parent)) parent = parent.parentElement;
-    if (parent) roots.delete(node);
+  return outermostElements(roots);
+}
+
+export function outermostElements(elements) {
+ const roots = new Set(elements);
+ for (const node of roots) {
+  if (!node.isConnected) {
+   roots.delete(node);
+   continue;
   }
-  return roots;
+  let parent = node.parentElement;
+  while (parent && !roots.has(parent)) parent = parent.parentElement;
+  if (parent) roots.delete(node);
+ }
+ return roots;
+}
+
+
+/** Discover rail enhancements together, including section responses and editor updates. */
+export function createRailLifecycle(doc, frame = frameTask) {
+ const features = [];
+ const rails = new Map();
+ const unloaded = new WeakSet();
+ const roots = new Set();
+ const changed = new Set();
+ let selector = '';
+
+ function dispose(rail, mounted) {
+  for (const release of mounted.values()) release();
+  rails.delete(rail);
+ }
+
+ function reconcile(rail) {
+  if (!rail.isConnected || rail.ownerDocument !== doc) return;
+  for (let parent = rail; parent; parent = parent.parentElement) {
+   if (unloaded.has(parent)) return;
+  }
+  const mounted = rails.get(rail) || new Map();
+  const hidden = rail.closest('[data-lv-tab-panel][hidden]');
+  for (const feature of features) {
+   const release = mounted.get(feature);
+   const enabled = rail.matches(feature.selector) && feature.enabled?.(rail) !== false &&
+    (!hidden || feature.includeHidden);
+   if (enabled && !release) mounted.set(feature, feature.mount(rail));
+   else if (enabled) release.refresh?.();
+   else if (release) {
+    release();
+    mounted.delete(feature);
+   }
+  }
+  if (mounted.size) rails.set(rail, mounted);
+  else rails.delete(rail);
+ }
+
+ const drain = frame(() => {
+  for (const [rail, mounted] of rails) {
+   if (!rail.isConnected || rail.ownerDocument !== doc) dispose(rail, mounted);
+  }
+  const candidates = new Set(changed);
+  for (const root of roots.has(doc) ? [doc] : outermostElements(roots)) {
+   if (root.matches?.(selector)) candidates.add(root);
+   for (const rail of root.querySelectorAll(selector)) candidates.add(rail);
+  }
+  roots.clear();
+  changed.clear();
+  for (const rail of candidates) reconcile(rail);
+ });
+
+ function scan(root) {
+  roots.add(root);
+  drain();
+ }
+
+ const observer = new doc.defaultView.MutationObserver(records => {
+  let needsCleanup = false;
+  for (const { target, removedNodes } of records) {
+   for (let rail = target.closest?.(selector); rail; rail = rail.parentElement?.closest(selector)) {
+    if (rails.has(rail)) changed.add(rail);
+   }
+   if (!needsCleanup) needsCleanup = [...removedNodes].some(node => node.nodeType === 1);
+  }
+  for (const root of insertedRoots(records)) {
+   if (root.matches(selector) || root.querySelector(selector)) roots.add(root);
+  }
+  if (roots.size || changed.size || needsCleanup) drain();
+ });
+ observer.observe(doc.body, { childList: true, subtree: true });
+
+ doc.addEventListener('shopify:section:load', ({ target }) => {
+  unloaded.delete(target);
+  scan(target);
+ });
+ doc.addEventListener('shopify:section:unload', ({ target }) => {
+  unloaded.add(target);
+  for (const [rail, mounted] of rails) {
+   if (target.contains(rail)) dispose(rail, mounted);
+  }
+ });
+ doc.addEventListener('lv:tab-change', ({ target }) => scan(target));
+
+ return function register(feature) {
+  features.push(feature);
+  selector = features.map(feature => feature.selector).join(',');
+  for (const media of feature.media || []) media.addEventListener('change', () => scan(doc));
+  scan(doc);
+ };
+}
+
+let registerRail;
+export function registerRailEnhancement(feature) {
+ if (typeof document === 'undefined' || !document.body) return;
+ registerRail ||= createRailLifecycle(document);
+ registerRail(feature);
 }

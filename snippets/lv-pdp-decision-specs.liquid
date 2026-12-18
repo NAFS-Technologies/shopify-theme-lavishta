@@ -22,7 +22,7 @@
       assign priority = ''
   endcase
   assign priority = priority | split: ','
-  assign fields = 'finish|Finish|ফিনিশ,coverage|Coverage|কভারেজ,undertone|Undertone|আন্ডারটোন,skin_types|Skin type|ত্বকের ধরন,concerns|Skin concerns|ত্বকের সমস্যা,texture|Texture|টেক্সচার,spf|SPF|এসপিএফ,volume|Size|আকার,scent_family|Scent family|সুগন্ধের ধরন,scent_notes|Scent notes|সুগন্ধের নোট,concentration|Concentration|ঘনত্ব,hair_types|Hair type|চুলের ধরন,compatibility|Compatibility|সামঞ্জস্য,included_parts|In the box|বক্সে যা আছে,wattage|Wattage|ওয়াটেজ,voltage|Voltage|ভোল্টেজ,plug_type|Plug type|প্লাগের ধরন,material|Material|উপাদান,routine_step|Routine step|রুটিনের ধাপ,origin|Origin|উৎপত্তি,product-form|Format|ধরন' | split: ','
+  assign fields = 'finish,coverage,undertone,skin_types,concerns,texture,spf,volume,scent_family,scent_notes,concentration,hair_types,compatibility,included_parts,wattage,voltage,plug_type,material,routine_step,origin,product-form' | split: ','
   assign option_names = product.options | join: '|' | downcase | prepend: '|' | append: '|'
   assign title = product.title | downcase | remove: ' '
   assign volume = beauty.volume.value | downcase | remove: ' '
@@ -31,9 +31,7 @@
     assign volume_in_title = true
   endif
 %}
-{%- for field in fields -%}
-  {%- assign spec = field | split: '|' -%}
-  {%- assign key = spec[0] -%}
+{%- for key in fields -%}
   {%- if category == 'gift' -%}{% break %}{%- endif -%}
   {%- if purchase -%}
     {%- unless priority contains key -%}{% continue %}{%- endunless -%}
@@ -70,6 +68,7 @@
     {%- endif -%}
   {%- endcapture -%}
   {%- if value != blank -%}
-    <div><dt>{% if request.locale.iso_code == 'bn' %}{{ spec[2] }}{% else %}{{ spec[1] }}{% endif %}</dt><dd>{{ value }}</dd></div>
+    {%- assign label_key = key | replace: '-', '_' | prepend: 'lavishta.specs.' -%}
+    <div><dt>{{ label_key | t }}</dt><dd>{{ value }}</dd></div>
   {%- endif -%}
 {%- endfor -%}

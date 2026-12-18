@@ -5,23 +5,19 @@
 {% enddoc %}
 
 {% liquid
-  assign title = 'Detail zoom'
-  assign instructions = 'Use arrow keys to pan and Escape to close the detail zoom.'
-  if request.locale.iso_code == 'bn'
-    assign title = 'বিস্তারিত জুম'
-    assign instructions = 'ছবি সরাতে তীর কী এবং জুম বন্ধ করতে Escape চাপুন।'
-  endif
+  assign title = 'lavishta.product.detail_zoom' | t
+  assign instructions = 'lavishta.product.use_arrow_keys_to_pan_and_escape' | t
 %}
 <lv-inline-zoom data-image-url="{{ media.preview_image | image_url: width: 1600 }}">
   <button
     type="button"
     class="lv-inline-zoom__button button button-unstyled"
-    aria-label="{{ title | escape }} · {{ index }}"
-    aria-description="{{ instructions | escape }}"
+    aria-label="{{ title | escape_once }} · {{ index }}"
+    aria-description="{{ instructions | escape_once }}"
     aria-pressed="false"
   >
     {% render 'lv-icon', name: 'plus' %}
-    {{ title | escape }}
+    {{ title | escape_once }}
   </button>
 </lv-inline-zoom>
 
