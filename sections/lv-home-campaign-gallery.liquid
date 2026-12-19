@@ -1,4 +1,9 @@
-{% assign photo_sizes = '(min-width: 1100px) 265px, (min-width: 750px) 28vw, 46vw' %}
+{% liquid
+  assign eager_photo_sizes = '(min-width: 1100px) 265px, (min-width: 750px) 28vw, 46vw'
+  assign lazy_photo_sizes = eager_photo_sizes | prepend: 'auto, '
+  assign photo_widths = '96, 144, 180, 224, 280, 360, 420, 480, 560'
+  assign lead_widths = photo_widths | append: ', 640'
+%}
 <section class="lv-home-campaigns" data-slides="{{ section.blocks.size }}" aria-label="Featured campaigns">
   <h1 class="visually-hidden">Shop beauty at {{ settings.lv_wordmark | default: shop.name | escape }}</h1>
   <ul id="lv-campaigns-{{ section.id }}" class="lv-home-campaigns__track" role="list">
@@ -65,7 +70,9 @@
         assign preload_partner = false
         assign preload_third = false
         assign preload_lead = false
+        assign photo_sizes = lazy_photo_sizes
         if forloop.first
+          assign photo_sizes = eager_photo_sizes
           assign partner_priority = 'auto'
           assign third_priority = 'auto'
           assign lead_priority = 'auto'
@@ -101,17 +108,17 @@
               {% else %}
                 {% if partner_image != blank %}
                   <span class="lv-campaign-tile__photo lv-campaign-tile__photo--partner" data-art="{{ partner.handle | escape }}" data-art-shot="{{ block.settings.partner_image }}">
-                    {{ partner_image | image_url: width: 560 | image_tag: widths: '180, 260, 360, 480, 560', sizes: photo_sizes, alt: '', loading: loading, fetchpriority: partner_priority, preload: preload_partner }}
+                    {{ partner_image | image_url: width: 560 | image_tag: widths: photo_widths, sizes: photo_sizes, alt: '', loading: loading, fetchpriority: partner_priority, preload: preload_partner }}
                   </span>
                 {% endif %}
                 {% if third_image != blank %}
                   <span class="lv-campaign-tile__photo lv-campaign-tile__photo--third" data-art="{{ third.handle | escape }}" data-art-shot="{{ block.settings.third_image }}">
-                    {{ third_image | image_url: width: 560 | image_tag: widths: '180, 260, 360, 480, 560', sizes: photo_sizes, alt: '', loading: loading, fetchpriority: third_priority, preload: preload_third }}
+                    {{ third_image | image_url: width: 560 | image_tag: widths: photo_widths, sizes: photo_sizes, alt: '', loading: loading, fetchpriority: third_priority, preload: preload_third }}
                   </span>
                 {% endif %}
                 {% if lead_image != blank %}
                   <span class="lv-campaign-tile__photo lv-campaign-tile__photo--lead" data-art="{{ lead.handle | escape }}" data-art-shot="{{ block.settings.lead_image }}">
-                    {{ lead_image | image_url: width: 640 | image_tag: widths: '180, 260, 360, 480, 560, 640', sizes: photo_sizes, alt: '', loading: loading, fetchpriority: lead_priority, preload: preload_lead }}
+                    {{ lead_image | image_url: width: 640 | image_tag: widths: lead_widths, sizes: photo_sizes, alt: '', loading: loading, fetchpriority: lead_priority, preload: preload_lead }}
                   </span>
                 {% endif %}
               {% endif %}

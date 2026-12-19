@@ -7,20 +7,29 @@ test('product summaries fit two lines with the toggle and restore full text acro
   const dom = new JSDOM('', { runScripts: 'outside-only' });
   const { window } = dom;
   let columns = 60;
+  let inlineReads = 0;
+  let fontScale = 1;
   const observers = [];
+  const targets = [];
   window.CSS = { supports: () => true };
+  window.document.fonts = new window.EventTarget();
   window.ResizeObserver = class {
     constructor(callback) { observers.push(callback); }
-    observe() {}
+    observe(node) { targets.push(node); }
     unobserve() {}
     disconnect() {}
   };
   window.getComputedStyle = () => ({ lineHeight: '20px', getPropertyValue: () => '2.7' });
+  function contentHeight(target) {
+    const button = target.querySelector('button');
+    const label = button && !button.hidden ? (button.getAttribute('aria-expanded') === 'true' ? 'Show less' : 'Show more') : '';
+    const text = [...target.childNodes].filter(node => node.nodeType === 3).map(node => node.textContent).join('');
+    return Math.ceil((text.length + label.length) * fontScale / columns) * 20;
+  }
   window.HTMLElement.prototype.getBoundingClientRect = function () {
-    const button = this.querySelector('button');
-    const label = button && !button.hidden && button.style.position !== 'absolute' ? (button.getAttribute('aria-expanded') === 'true' ? 'Show less' : 'Show more') : '';
-    const text = [...this.childNodes].filter(node => node.nodeType === 3).map(node => node.textContent).join('');
-    return { width: columns * 8, height: Math.ceil((text.length + label.length) / columns) * 20 };
+    assert.equal(this.parentElement?.style.contain, 'strict', 'measure only inside the contained copy');
+    inlineReads++;
+    return { height: contentHeight(this) };
   };
   try {
     window.eval(await readFile(new URL('../assets/lv-more-less.js', import.meta.url), 'utf8'));
@@ -29,23 +38,38 @@ test('product summaries fit two lines with the toggle and restore full text acro
     const component = window.document.querySelector('lv-more-less');
     const text = component.querySelector('.lv-more-less__text');
     const button = component.querySelector('button');
+    const resize = () => observers[0]([{ contentRect: { width: columns * 8, height: contentHeight(text) } }]);
+    assert.equal(targets[0].style.blockSize, '0px');
+    assert.equal(targets[0].getAttribute('aria-hidden'), 'true');
+    assert.equal(inlineReads, 0);
+    assert.ok(component.hasAttribute('data-lv-measuring'));
+    resize();
+    assert.ok(!component.hasAttribute('data-lv-measuring'));
     assert.equal(button.parentElement, text);
     assert.equal(button.hidden, false);
-    assert.ok(text.getBoundingClientRect().height <= 40);
+    assert.ok(contentHeight(text) <= 40);
     assert.ok(text.firstChild.textContent.endsWith('… '));
     const initial = text.firstChild.textContent;
+    const initialReads = inlineReads;
+    resize();
+    assert.equal(inlineReads, initialReads);
+    fontScale = 1.2;
+    window.document.fonts.dispatchEvent(new window.Event('loadingdone'));
+    assert.ok(text.firstChild.textContent.length < initial.length);
+    const fontReads = inlineReads;
     button.focus();
     button.click();
     assert.equal(text.firstChild.textContent.trim(), full);
     assert.equal(button.getAttribute('aria-expanded'), 'true');
     assert.equal(window.document.activeElement, button);
     button.click();
+    assert.equal(inlineReads, fontReads, 'cached text makes both toggle states layout independent');
     columns = 35;
-    observers.forEach(callback => callback());
+    resize();
     assert.ok(text.firstChild.textContent.length < initial.length);
-    assert.ok(text.getBoundingClientRect().height <= 40);
+    assert.ok(contentHeight(text) <= 40);
     columns = 1000;
-    observers.forEach(callback => callback());
+    resize();
     assert.equal(button.hidden, true);
     assert.equal(text.firstChild.textContent.trim(), full);
     const collection = window.document.createElement('lv-more-less');

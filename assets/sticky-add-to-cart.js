@@ -45,6 +45,7 @@ class StickyAddToCartComponent extends Component {
   /** @type {ResizeObserver | null} */
   #barResizeObserver = null;
 
+  #barHeight = 0;
   #purchaseButtonOutsideViewport = false;
   #scrollFrame = 0;
   #mobile = window.matchMedia('(max-width: 749px)');
@@ -70,15 +71,14 @@ class StickyAddToCartComponent extends Component {
     super.connectedCallback();
 
     this.#abortController = new AbortController();
+    // A moved section may reconnect with a previously visible purchase bar.
+    if (this.refs.stickyBar.dataset.stuck === 'true') this.#updateBarVisibility();
     this.#setupIntersectionObserver();
     this.#barResizeObserver = new ResizeObserver(([entry]) => {
       const height = entry?.borderBoxSize?.[0]?.blockSize ?? entry?.target.getBoundingClientRect().height;
       if (!height) return;
-      const size = `${height}px`;
-      const style = document.documentElement.style;
-      if (style.getPropertyValue('--lv-sticky-purchase-height') !== size) {
-        style.setProperty('--lv-sticky-purchase-height', size);
-      }
+      this.#barHeight = height;
+      if (this.refs.stickyBar.dataset.stuck === 'true') this.#publishBarHeight();
     });
     this.#barResizeObserver.observe(this.refs.stickyBar, { box: 'border-box' });
 
@@ -117,13 +117,20 @@ class StickyAddToCartComponent extends Component {
     cancelAnimationFrame(this.#scrollFrame);
     this.#scrollFrame = 0;
     this.#targetAddToCartButton = null;
+    this.#barHeight = 0;
+    this.#purchaseButtonOutsideViewport = false;
+    this.#footerInViewport = false;
+    this.#footerVisible = false;
   }
 
   /**
    * Sets up visibility observers for the primary purchase button and footer.
    */
   #setupIntersectionObserver() {
-    this.#buyButtonsIntersectionObserver = new IntersectionObserver(this.#schedulePurchasePosition);
+    this.#buyButtonsIntersectionObserver = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (entry?.target === this.#targetAddToCartButton) this.#checkPurchasePosition(entry.boundingClientRect);
+    });
     this.#observePurchaseButton();
 
     this.#footer = document.querySelector('footer') ?? document.querySelector('[class*="footer-group"]');
@@ -132,8 +139,10 @@ class StickyAddToCartComponent extends Component {
       (entries) => {
         const [entry] = entries;
         if (!entry) return;
-        this.#footerInViewport = entry.isIntersecting || entry.boundingClientRect.bottom <= 0;
-        this.#schedulePurchasePosition();
+        const inViewport = entry.isIntersecting || entry.boundingClientRect.bottom <= 0;
+        if (inViewport === this.#footerInViewport) return;
+        this.#footerInViewport = inViewport;
+        if (this.#purchaseButtonOutsideViewport) this.#schedulePurchasePosition();
       },
       { rootMargin: '0px 0px 32px 0px' }
     );
@@ -143,16 +152,20 @@ class StickyAddToCartComponent extends Component {
   #observePurchaseButton() {
     const button = this.#getProductForm()?.querySelector('[ref="addToCartButton"]');
     const nextButton = button instanceof HTMLButtonElement ? button : null;
-    if (nextButton === this.#targetAddToCartButton) return;
+    if (nextButton === this.#targetAddToCartButton) {
+      // A variant can change the layout around the same button without a new intersection.
+      if (nextButton) this.#schedulePurchasePosition();
+      return;
+    }
 
     this.#buyButtonsIntersectionObserver?.disconnect();
     this.#targetAddToCartButton = nextButton;
     if (nextButton) this.#buyButtonsIntersectionObserver?.observe(nextButton);
-    this.#schedulePurchasePosition();
+    else this.#checkPurchasePosition();
   }
 
   #schedulePurchasePosition = () => {
-    if (this.#scrollFrame) return;
+    if (this.#scrollFrame || this.dataset.variantAvailable !== 'true') return;
     this.#scrollFrame = requestAnimationFrame(() => {
       this.#scrollFrame = 0;
       this.#checkPurchasePosition();
@@ -164,9 +177,11 @@ class StickyAddToCartComponent extends Component {
     if (event.target === getScrollEventTarget()) this.#schedulePurchasePosition();
   };
 
-  #checkPurchasePosition = () => {
+  /** @param {DOMRectReadOnly} [observedRect] */
+  #checkPurchasePosition(observedRect) {
+    if (this.dataset.variantAvailable !== 'true' || this.#isChatActive()) return;
     const button = this.#targetAddToCartButton;
-    const rect = button?.isConnected ? button.getBoundingClientRect() : null;
+    const rect = button?.isConnected ? observedRect ?? button.getBoundingClientRect() : null;
     let outside = false;
     let footerVisible = false;
     if (rect?.height) {
@@ -189,7 +204,7 @@ class StickyAddToCartComponent extends Component {
     this.#purchaseButtonOutsideViewport = outside;
     this.#footerVisible = footerVisible;
     this.#updateBarVisibility();
-  };
+  }
 
   // Public action handlers
   /**
@@ -346,13 +361,27 @@ class StickyAddToCartComponent extends Component {
 
   #updateBarVisibility() {
     const { stickyBar } = this.refs;
-    const visible = this.#purchaseButtonOutsideViewport && this.dataset.variantAvailable === 'true' && !this.#footerVisible && !this.#isChatActive();
+    const available = this.dataset.variantAvailable === 'true';
+    if (!available) this.#purchaseButtonOutsideViewport = false;
+    const visible = available && this.#purchaseButtonOutsideViewport && !this.#footerVisible && !this.#isChatActive();
+    if (visible) this.#publishBarHeight();
     const stuck = String(visible);
     if (stickyBar.dataset.stuck !== stuck) stickyBar.dataset.stuck = stuck;
     // The product page owns a single sticky purchase bar. Avoid a full-document
     // descendant lookup for every scroll-padding or floating control update.
-    document.body.toggleAttribute('data-lv-sticky-purchase', visible);
+    if (document.body.hasAttribute('data-lv-sticky-purchase') !== visible) {
+      document.body.toggleAttribute('data-lv-sticky-purchase', visible);
+    }
     if (stickyBar.inert !== !visible) stickyBar.inert = !visible;
+  }
+
+  #publishBarHeight() {
+    if (!this.#barHeight) return;
+    const size = `${this.#barHeight}px`;
+    const style = document.documentElement.style;
+    if (style.getPropertyValue('--lv-sticky-purchase-height') !== size) {
+      style.setProperty('--lv-sticky-purchase-height', size);
+    }
   }
 
   // Helper methods

@@ -176,7 +176,7 @@ body.lv-purevea .price-facet:has(.lv-price-slider:not([hidden])) :is(.price-face
 body.lv-purevea .price-facet:has(.lv-price-slider:not([hidden])) .price-facet__field{display:flex;align-items:center;gap:0;min-inline-size:0}
 body.lv-purevea .price-facet:has(.lv-price-slider:not([hidden])) .price-facet__field:last-child{justify-content:flex-end}
 body.lv-purevea .price-facet:has(.lv-price-slider:not([hidden])) .price-facet__input{field-sizing:content;flex:0 1 auto;inline-size:auto;min-inline-size:2ch;max-inline-size:100%;min-block-size:26px;padding:0;border:0;box-shadow:none;color:var(--lv-store-ink);background:transparent;font:500 1rem/1.2 var(--lv-store-font, sans-serif);font-variant-numeric:tabular-nums;text-align:start}
-body.lv-purevea .price-facet:has(.lv-price-slider:not([hidden])) .price-facet__input::placeholder{color:var(--lv-store-ink)}
+body.lv-purevea .price-facet > .lv-price-slider:not([hidden]) + .facets__inputs-wrapper .price-facet__input::placeholder{color:var(--lv-store-ink)}
 body.lv-purevea .price-facet:has(.lv-price-slider:not([hidden])) .price-facet__label{position:static;order:-1;flex:0 0 auto;padding:0;color:var(--lv-store-ink);font:500 1rem/1.2 var(--lv-store-font, sans-serif);transform:none}
 body.lv-purevea #filters-drawer .price-facet:has(.lv-price-slider:not([hidden])) .price-facet__inputs-wrapper{padding-block:1px 0}
 body.lv-purevea #filters-drawer .price-facet:has(.lv-price-slider:not([hidden])) .price-facet__field{padding-inline:10px;border:1px solid var(--lv-filter-line);border-radius:8px;background:var(--lv-store-paper)}
@@ -219,7 +219,7 @@ html:not(.lv-js) body.lv-purevea .lv-facet-toolbar:has(noscript > button) .lv-fa
 html:not(.lv-js) body.lv-purevea .lv-facet-toolbar:has(noscript > button) .lv-facet-toolbar-sort{display:block}
 html:not(.lv-js) body.lv-purevea .lv-facet-toolbar:has(noscript > button) .lv-facet-tools .lv-facet-inline.facets__filters-wrapper{display:grid;gap:0}
 html:not(.lv-js) body.lv-purevea .lv-facet-toolbar:has(noscript > button) .lv-facet-inline > .facets__item{display:block}
-html:not(.lv-js) body.lv-purevea .lv-facet-toolbar:has(noscript > button) .lv-facet-inline .facets__panel[open]::details-content,html:not(.lv-js) body.lv-purevea .lv-facet-toolbar:has(noscript > button) .lv-facet-inline .facets__panel[open] > .facets__panel-content{display:block;position:static;block-size:auto;overflow:visible;opacity:1;transition:none}
+html:not(.lv-js) body.lv-purevea .lv-facet-toolbar .lv-facet-inline .facets__panel[open]::details-content,html:not(.lv-js) body.lv-purevea .lv-facet-toolbar:has(noscript > button) .lv-facet-inline .facets__panel[open] > .facets__panel-content{display:block;position:static;block-size:auto;overflow:visible;opacity:1;transition:none}
 html:not(.lv-js) body.lv-purevea .lv-facet-form__apply{display:inline-flex;min-block-size:var(--minimum-touch-target, 44px);margin-block-start:10px}
 @media (prefers-reduced-motion: reduce){body.lv-purevea .lv-facet-toolbar :is(.lv-facet-trigger, .facets__summary, .lv-facet-sort__trigger, .icon-caret){transition:none}
 body.lv-purevea #filters-drawer :is(.theme-drawer__dialog--opening, .theme-drawer__dialog--closing){animation:none}

@@ -1,13 +1,25 @@
-export function frameTask(callback, { request = globalThis.requestAnimationFrame?.bind(globalThis), cancel = globalThis.cancelAnimationFrame?.bind(globalThis) } = {}) {
+export function frameTask(callback, {
+ request = globalThis.requestAnimationFrame?.bind(globalThis),
+ cancel = globalThis.cancelAnimationFrame?.bind(globalThis),
+ postRender = false,
+} = {}) {
  let frame = null;
+ let timer = null;
  const schedule = () => {
-  if (frame !== null) return;
+  if (frame !== null || timer !== null) return;
   if (!request) return callback();
-  frame = request(() => { frame = null; callback(); });
+  frame = request(() => {
+   frame = null;
+   if (postRender) {
+    timer = setTimeout(() => { timer = null; callback(); }, 0);
+   } else callback();
+  });
  };
  schedule.cancel = () => {
   if (frame !== null) cancel?.(frame);
+  if (timer !== null) clearTimeout(timer);
   frame = null;
+  timer = null;
  };
  return schedule;
 }
@@ -82,10 +94,13 @@ export function createRailMonitor({ Resize = globalThis.ResizeObserver, frame = 
     states.delete(rail);
    } else if (children) syncChildren(state);
   };
-  release.refresh = () => {
+  release.refresh = ({ descendantsOnly = false } = {}) => {
    if (!state.callbacks.has(callback)) return;
-   if (children) syncChildren(state);
-   state.refresh = true;
+   // Descendant edits can change overflow but not the set of direct children.
+   if (!descendantsOnly) {
+    if (children) syncChildren(state);
+    state.refresh = true;
+   }
    state.schedule();
   };
   return release;
@@ -94,7 +109,11 @@ export function createRailMonitor({ Resize = globalThis.ResizeObserver, frame = 
 }
 let railMonitor;
 export function subscribeRail(rail, callback, options) {
- railMonitor ||= createRailMonitor({ deferInitial: true });
+ // Measure after frame writers finish.
+ railMonitor ||= createRailMonitor({
+  deferInitial: true,
+  frame: callback => frameTask(callback, { postRender: true }),
+ });
  return railMonitor.subscribe(rail, callback, options);
 }
 
@@ -130,7 +149,7 @@ export function createRailLifecycle(doc, frame = frameTask) {
  const rails = new Map();
  const unloaded = new WeakSet();
  const roots = new Set();
- const changed = new Set();
+ const changed = new Map();
  let selector = '';
  let needsCleanup = false;
 
@@ -139,7 +158,7 @@ export function createRailLifecycle(doc, frame = frameTask) {
   rails.delete(rail);
  }
 
- function reconcile(rail) {
+ function reconcile(rail, descendantsOnly) {
   if (!rail.isConnected || rail.ownerDocument !== doc) return;
   for (let parent = rail; parent; parent = parent.parentElement) {
    if (unloaded.has(parent)) return;
@@ -151,7 +170,7 @@ export function createRailLifecycle(doc, frame = frameTask) {
    const enabled = rail.matches(feature.selector) && feature.enabled?.(rail) !== false &&
     (!hidden || feature.includeHidden);
    if (enabled && !release) mounted.set(feature, feature.mount(rail));
-   else if (enabled) release.refresh?.();
+   else if (enabled) release.refresh?.({ descendantsOnly });
    else if (release) {
     release();
     mounted.delete(feature);
@@ -168,14 +187,14 @@ export function createRailLifecycle(doc, frame = frameTask) {
     if (!rail.isConnected || rail.ownerDocument !== doc) dispose(rail, mounted);
    }
   }
-  const candidates = new Set(changed);
+  const candidates = new Map(changed);
   for (const root of roots.has(doc) ? [doc] : outermostElements(roots)) {
-   if (root.matches?.(selector)) candidates.add(root);
-   if (root.firstElementChild) for (const rail of root.querySelectorAll(selector)) candidates.add(rail);
+   if (root.matches?.(selector)) candidates.set(root, false);
+   if (root.firstElementChild) for (const rail of root.querySelectorAll(selector)) candidates.set(rail, false);
   }
   roots.clear();
   changed.clear();
-  for (const rail of candidates) reconcile(rail);
+  for (const [rail, descendantsOnly] of candidates) reconcile(rail, descendantsOnly);
  });
 
  function scan(root) {
@@ -197,12 +216,12 @@ export function createRailLifecycle(doc, frame = frameTask) {
     elementsChanged = true;
     if ((!node.isConnected || node.ownerDocument !== doc) && (node.firstElementChild || rails.has(node))) needsCleanup = true;
    }
-   // Text updates away from a rail cannot insert or remove an enhancement.
-   // ResizeObserver handles text-driven size changes inside existing cards.
-   if (!elementsChanged && !rails.has(target) && doc.defaultView.ResizeObserver) continue;
-   for (let rail = target; rail && !visited.has(rail); rail = rail.parentElement) {
+   // ResizeObserver covers text-only changes within cards.
+   if (rails.has(target)) changed.set(target, false);
+   else if (!elementsChanged && doc.defaultView.ResizeObserver) continue;
+   for (let rail = target.parentElement; rail && !visited.has(rail); rail = rail.parentElement) {
     visited.add(rail);
-    if (rails.has(rail)) changed.add(rail);
+    if (rails.has(rail) && !changed.has(rail)) changed.set(rail, true);
    }
   }
   if (roots.size || changed.size || needsCleanup) drain();

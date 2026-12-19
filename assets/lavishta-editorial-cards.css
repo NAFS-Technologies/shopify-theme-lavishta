@@ -19,7 +19,7 @@ body.lv-v6.lv-purevea .lv-retail-card {
 }
 
 body.lv-v6.lv-purevea .lv-retail-native-card .product-card__content,
-body.lv-v6.lv-purevea .lv-retail-native-card .product-card__content:has(> .lv-v6-native-action) {
+body.lv-v6.lv-purevea .lv-retail-native-card .product-card__content.lv-card-with-action {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
@@ -1252,9 +1252,10 @@ body.lv-purevea .lv-quick-view-dialog .lv-quick-form__quantity { display: grid; 
     display: contents;
   }
 
-  body.lv-purevea .quick-add-modal__content:has(> .lv-quick-shop__media:not([hidden]))
-    .product-details > .group-block > .group-block-content > :where(:not(.lv-quick-shop__summary)),
-  body.lv-purevea .lv-quick-view-content:has(> .lv-quick-view-media) > .lv-quick-view-details > :where(:not(header)) {
+  body.lv-purevea .quick-add-modal__content > .lv-quick-shop__media:not([hidden]) + .product-details
+    > .group-block > .group-block-content > :where(:not(.lv-quick-shop__summary)),
+  body.lv-purevea .lv-quick-view-content > .lv-quick-view-media + .lv-quick-view-details
+    > :where(:not(header)) {
     grid-column: 1 / -1;
   }
 

@@ -56,6 +56,12 @@
     assign onboarding = true
   endif
 
+  if product != blank
+    capture card_purchase
+      render 'lv-card-purchase', product: product, block: block, section_id: section.id, catalog: true
+    endcapture
+  endif
+
   assign catalog_list_card = false
   if product_view_context == 'collection' or product_view_context == 'search'
     assign catalog_list_card = true
@@ -101,7 +107,7 @@
   ></a>
   <div
     class="
-      product-card__content
+      product-card__content{% if card_purchase != blank %} lv-card-with-action{% endif %}
       layout-panel-flex
       layout-panel-flex--column
       product-grid__card
@@ -139,7 +145,7 @@
           {% endif %}
         {% endif %}
       {% endif %}
-      {% render 'lv-card-purchase', product: product, block: block, section_id: section.id, catalog: true %}
+      {{ card_purchase }}
       {% if catalog_list_card and product.available %}
         {% assign view_product_label = 'lavishta.shopping.view_product' | t %}
         <a

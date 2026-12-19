@@ -110,7 +110,7 @@ export class Slideshow extends Component {
     // the slideshow[initial-slide] and slideshow-slide[hidden] attributes.
     // We need to re-select() the slide after the morph is complete, but not before
     // slideshow-slide elements have their [hidden] attribute updated.
-    if (name === 'initial-slide' && oldValue !== newValue) {
+    if (name === 'initial-slide' && oldValue !== newValue && this.#scroll) {
       queueMicrotask(() => {
         // Only select if the component is connected and initialized
         if (!this.isConnected || !this.#scroll || !this.refs.slides) return;
@@ -970,26 +970,21 @@ export class Slideshow extends Component {
 
   #updateVisibleSlides() {
     const { slides } = this;
-    if (!slides || !slides.length) return 0;
+    if (!slides?.length) return 0;
 
-    const visibleSlides = this.visibleSlides;
+    const visibleCount = this.visibleSlides.length;
+    if (visibleCount) scheduler.schedule(this.#applySlideAccessibility);
 
-    // If the IntersectionObserver reports zero visible slides, then the slideshow has intersected, but no slides meet the visibility threshold.
-    // Probably that the slideshow's host is mid-animation or zero-layout, like in an animating modal.
-    // Don't stamp aria-hidden="true" on every slide. Set the current slide to the first visible slide.
-    if (visibleSlides.length === 0) return 0;
-
-    // Batch writes to the DOM
-    scheduler.schedule(() => {
-      // Update aria-hidden based on visibility
-      slides.forEach((slide) => {
-        const isVisible = visibleSlides.includes(slide);
-        this.#setSlideAccessible(slide, isVisible);
-      });
-    });
-
-    return visibleSlides.length;
+    return visibleCount;
   }
+
+  // The scheduler coalesces updates from intersection, resize and focus events.
+  #applySlideAccessibility = () => {
+    const { slides, visibleSlides } = this;
+    // A zero-layout host, such as an animating modal, can have no visible slides.
+    if (!this.isConnected || !slides || !visibleSlides.some((slide) => slides.includes(slide))) return;
+    slides.forEach((slide) => this.#setSlideAccessible(slide, visibleSlides.includes(slide)));
+  };
 }
 
 if (!customElements.get('slideshow-component')) {

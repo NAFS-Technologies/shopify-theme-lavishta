@@ -186,10 +186,10 @@ body.lv-purevea .lv-quick-view-dialog[data-lv-quick-layout='drawer'] .quantity-s
     display: contents;
   }
 
-  body.lv-purevea [data-lv-quick-layout='drawer'] .quick-add-modal__content:has(> .lv-quick-shop__media:not([hidden]))
-    .product-details > .group-block > .group-block-content > :where(:not(.lv-quick-shop__summary)),
-  body.lv-purevea [data-lv-quick-layout='drawer'] .lv-quick-view-content:has(> .lv-quick-view-media)
-    > .lv-quick-view-details > :where(:not(header)) {
+  body.lv-purevea [data-lv-quick-layout='drawer'] .quick-add-modal__content > .lv-quick-shop__media:not([hidden]) + .product-details
+    > .group-block > .group-block-content > :where(:not(.lv-quick-shop__summary)),
+  body.lv-purevea [data-lv-quick-layout='drawer'] .lv-quick-view-content > .lv-quick-view-media + .lv-quick-view-details
+    > :where(:not(header)) {
     grid-column: 1 / -1;
   }
 

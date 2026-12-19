@@ -1,7 +1,4 @@
-/** Mobile-only enhancements of the existing Liquid navigation and native Shopify cart.
- * No replacement navigation tree, cart API mutations, or third-party dependencies.
- */
-const textInput = 'input:not([type]),input[type="text"],input[type="search"],input[type="email"],input[type="tel"],input[type="number"],input[type="password"],input[type="url"],textarea,[contenteditable="true"]';
+const textInput = 'input:is(:not([type]),[type=text],[type=search],[type=email],[type=tel],[type=number],[type=password],[type=url]),textarea,[contenteditable=true]';
 
 export function cartCountFromUpdate(update) {
   const count = update?.cart?.totalQuantity ?? update?.detail?.itemCount;
@@ -10,8 +7,7 @@ export function cartCountFromUpdate(update) {
 
 export function initMobileExperience(doc = document, win = window) {
   const media = win.matchMedia('(max-width: 749px)');
-  const bar = doc.querySelector('.lv-mobile-bar');
-  const count = bar?.querySelector('[data-lv-cart-count]');
+  const count = doc.querySelector('.lv-mobile-bar [data-lv-cart-count]');
   const cartLink = count?.closest('a');
   let revision = 0;
   let pending = null;
@@ -29,8 +25,7 @@ export function initMobileExperience(doc = document, win = window) {
     }
   }
   if (count) {
-    const initial = Number(count.dataset.lvCartCount);
-    if (Number.isSafeInteger(initial)) renderCartCount(initial);
+    renderCartCount(Number(count.dataset.lvCartCount));
     doc.addEventListener('shopify:cart:lines-update', (event) => {
       if (!event.promise) return;
       const ticket = ++revision;
@@ -41,8 +36,7 @@ export function initMobileExperience(doc = document, win = window) {
         if (value !== null) renderCartCount(value);
       }).catch(() => { if (ticket === revision) reconcile(); });
     });
-    // Native back/forward cache can restore stale Liquid markup. Reconcile only
-    // on history restoration, never poll or duplicate the normal cart mutation.
+    // History restoration can revive stale Liquid counts.
     async function reconcile() {
       if (!media.matches || !cartLink) return;
       pending?.abort();
@@ -65,37 +59,41 @@ export function initMobileExperience(doc = document, win = window) {
     if (win.performance?.getEntriesByType?.('navigation')?.[0]?.type === 'back_forward') reconcile();
   }
 
-  // Keyboard state is scoped to text entry and the actual visual viewport, not
-  // all viewport resizes (browser address bars and device rotation also resize).
-  const viewport = win.visualViewport;
-  let visibleHeight = '';
-  let visibleTop = '';
-  const updateKeyboard = () => {
-    const viewportHeight = viewport?.scale === 1 ? viewport.height : null;
-    const viewportGap = viewportHeight === null ? 0 : win.innerHeight - viewportHeight;
-    const editing = media.matches && viewportGap > 120 && doc.activeElement?.matches(textInput);
-    const height = viewportGap > 1 ? viewportHeight + 'px' : '';
-    const top = viewportGap > 1 ? viewport.offsetTop + 'px' : '';
-
-    doc.body.toggleAttribute('data-lv-keyboard-open', Boolean(editing));
-    if (height !== visibleHeight) {
-      visibleHeight = height;
-      doc.body.style.setProperty('--lv-visible-height', height);
+  const view = win.visualViewport;
+  if (!view) return;
+  let queued = false, resize = true, gap = 0;
+  function setDimension(key, value) {
+    const { style } = doc.body;
+    if (style.getPropertyValue(key) !== value) style.setProperty(key, value);
+  }
+  function sample() {
+    queued = false;
+    const { body } = doc;
+    if (resize) {
+      resize = false;
+      const height = view.scale === 1 ? view.height : 0;
+      gap = height ? win.innerHeight - height : 0;
+      setDimension('--lv-visible-height', gap > 1 ? height + 'px' : '');
     }
-    if (top !== visibleTop) {
-      visibleTop = top;
-      doc.body.style.setProperty('--lv-visible-top', top);
-    }
-  };
-  viewport?.addEventListener('resize', updateKeyboard, { passive: true });
-  viewport?.addEventListener('scroll', updateKeyboard, { passive: true });
-  doc.addEventListener('focusin', updateKeyboard);
-  doc.addEventListener('focusout', () => win.requestAnimationFrame(updateKeyboard));
-  win.addEventListener('resize', updateKeyboard, { passive: true });
-  media.addEventListener?.('change', updateKeyboard);
-  // The CSS viewport defaults cover the initial paint. Sample after that
-  // frame so the module does not synchronously lay out the whole document.
-  if (viewport) win.requestAnimationFrame(() => win.setTimeout(updateKeyboard, 0));
+    setDimension('--lv-visible-top', gap > 1 ? view.offsetTop + 'px' : '');
+    body.toggleAttribute('data-lv-keyboard-open', !!(media.matches && gap > 120 && doc.activeElement?.matches(textInput)));
+  }
+  function queue(event) {
+    if (event.type === 'resize' || event.type === 'change') resize = true;
+    if (queued || (event.type === 'scroll' && gap <= 1)) return;
+    queued = true;
+    win.requestAnimationFrame(sample);
+  }
+  view.addEventListener('resize', queue);
+  view.addEventListener('scroll', queue, { passive: true });
+  doc.addEventListener('focusin', queue);
+  doc.addEventListener('focusout', queue);
+  win.addEventListener('resize', queue);
+  media.addEventListener?.('change', queue);
+  // CSS covers initial paint. Real keyboard events have priority.
+  win.requestAnimationFrame(() => win.setTimeout(() => {
+    if (resize && !queued) sample();
+  }, 0));
 }
 
 if (typeof document !== 'undefined') initMobileExperience();

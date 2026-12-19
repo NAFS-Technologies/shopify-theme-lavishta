@@ -1686,10 +1686,10 @@ body.lv-purevea main[data-template^='product'] :is(.lv-detail, #lv-pdp-pilot-rev
     scroll-behavior: smooth;
   }
 }
-/* Match the two-line preview while the disclosure module downloads.
+/* Match the two-line preview through the first width measurement.
    Leave the full text available without scripting and on module failure. */
 @supports (height: 1lh) {
-  html.lv-js .lv-pdp-pilot__summary:not(:defined):not([data-lv-load-failed]) .lv-more-less__viewport {
+  html.lv-js .lv-pdp-pilot__summary:is(:not(:defined), [data-lv-measuring]):not([data-lv-load-failed]) .lv-more-less__viewport {
     max-block-size: 2lh;
     overflow: hidden;
   }

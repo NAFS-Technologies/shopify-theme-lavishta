@@ -263,11 +263,11 @@ body.lv-v6 [data-lv-card-layout]:where(:not([product-grid-view='list'] *, [produ
     width: 100%;
   }
 
-  &[data-lv-card-layout='action'] .product-card__content:has(> .lv-v6-native-action) {
+  &[data-lv-card-layout='action'] .product-card__content.lv-card-with-action {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  &[data-lv-card-layout='action'].lv-retail-native-card .product-card__content:has(> .lv-v6-native-action) > :is(product-price, .lv-v6-native-action) {
+  &[data-lv-card-layout='action'].lv-retail-native-card .product-card__content.lv-card-with-action > :is(product-price, .lv-v6-native-action) {
     grid-area: auto / 1 / auto / -1;
   }
 

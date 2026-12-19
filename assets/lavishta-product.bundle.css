@@ -304,7 +304,7 @@ html:has(> body.lv-purevea[data-lv-page='product'] #PBarNextFrameWrapper){scroll
 }
 @media (prefers-reduced-motion: no-preference){html:has(> body.lv-purevea[data-lv-page='product'][data-lv-motion='true']),body.lv-purevea[data-lv-page='product'][data-lv-motion='true'] .page-wrapper{scroll-behavior:smooth}
 }
-@supports (height: 1lh){html.lv-js .lv-pdp-pilot__summary:not(:defined):not([data-lv-load-failed]) .lv-more-less__viewport{max-block-size:2lh;overflow:hidden}
+@supports (height: 1lh){html.lv-js .lv-pdp-pilot__summary:is(:not(:defined), [data-lv-measuring]):not([data-lv-load-failed]) .lv-more-less__viewport{max-block-size:2lh;overflow:hidden}
 }
 .lv-pdp-pilot__heading .lv-pdp-pilot__summary.lv-more-less[data-collapsible] .lv-more-less__viewport{max-block-size:none;overflow:visible;mask-image:none}
 .lv-pdp-pilot__summary .lv-more-less__button:not([hidden]){display:inline-block;position:relative;min-block-size:0;white-space:nowrap;vertical-align:baseline}

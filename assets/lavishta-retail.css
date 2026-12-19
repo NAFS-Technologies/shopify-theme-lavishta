@@ -603,17 +603,17 @@ body.lv-v6 main[data-template='index'] .lv-retail-card .lv-card__details { gap: 
     object-position: center 10%;
   }
 }
-body.lv-v6 .lv-retail-native-card .product-card__content:has(.lv-v6-native-action){display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;align-content:start}
-body.lv-v6 .lv-retail-native-card .product-card__content:has(.lv-v6-native-action)>*{grid-column:1/-1;min-width:0}
-body.lv-v6 .lv-retail-native-card .product-card__content:has(.lv-v6-native-action)>product-price{align-self:center}
-body.lv-v6 .lv-retail-native-card .product-card__content:has(.lv-v6-native-action)>.lv-v6-native-action{grid-column:2;justify-self:end}
-body.lv-v6 .lv-retail-native-card .product-card__content:has(.lv-v6-native-action)>product-price:has(+.lv-v6-native-action){grid-column:1;grid-row:auto}
+body.lv-v6 .lv-retail-native-card .product-card__content.lv-card-with-action{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;align-content:start}
+body.lv-v6 .lv-retail-native-card .product-card__content.lv-card-with-action>*{grid-column:1/-1;min-width:0}
+body.lv-v6 .lv-retail-native-card .product-card__content.lv-card-with-action>product-price{align-self:center}
+body.lv-v6 .lv-retail-native-card .product-card__content.lv-card-with-action>.lv-v6-native-action{grid-column:2;justify-self:end}
+body.lv-v6 .lv-retail-native-card .product-card__content.lv-card-with-action>product-price:has(+.lv-v6-native-action){grid-column:1;grid-row:auto}
 body.lv-v6 .lv-retail-native-card .lv-v6-native-action button.quick-add__button--choose{font-size:0}
 body.lv-v6 .lv-retail-native-card .lv-v6-native-action button.quick-add__button--choose .add-to-cart-icon{display:grid}
 body.lv-v6 .lv-product-tabs .lv-product-tabs__footer{align-items:center}
 body.lv-v6 .lv-v6-rail-meter[hidden]{display:none}
 @media(max-width:749px){
- body.lv-v6 .lv-retail-native-card .product-card__content:has(.lv-v6-native-action){grid-template-columns:minmax(0,1fr) 44px}
+ body.lv-v6 .lv-retail-native-card .product-card__content.lv-card-with-action{grid-template-columns:minmax(0,1fr) 44px}
 }
 
 /* Keep recommendation shelves contained at every viewport, including section grids. */

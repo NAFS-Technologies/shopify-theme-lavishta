@@ -60,6 +60,7 @@ class HeaderComponent extends Component {
    */
   #lastScrollTop = 0;
   #lvScrollState = null;
+  #lvScrollTop = null;
   #lvNav = null;
   #lvMeasuredHeaderHeight = null;
   #lvMeasuredNavHeight = null;
@@ -140,7 +141,8 @@ class HeaderComponent extends Component {
 
     // The overlay is absolutely positioned, so its intersection does not mark its sticky boundary.
     if (alwaysSticky && this.#hasTransparentNavigation) {
-      this.#syncTransparentStickyState(getScrollTop());
+      this.#lvScrollTop = getScrollTop();
+      this.#syncTransparentStickyState(this.#lvScrollTop);
       return;
     }
 
@@ -202,6 +204,7 @@ class HeaderComponent extends Component {
     const stickyMode = this.getAttribute('sticky');
     if (!stickyMode) return;
     this.#lvScrollState = null;
+    this.#lvScrollTop = null;
     this.dataset.scrollDirection = 'none';
     this.parentElement?.style.removeProperty('--lv-expanded-header-height');
     if (this.#lvNav) this.#measureAdaptiveHeader();
@@ -219,7 +222,9 @@ class HeaderComponent extends Component {
     this.#observeStickyPosition(stickyMode === 'always');
   };
 
-  #handleWindowScroll = () => {
+  #handleWindowScroll = (event) => {
+    // Focus, resize and animation updates can reuse the most recent offset.
+    if (event?.type === 'scroll') this.#lvScrollTop = null;
     if (this.#scrollRafId !== null) return;
 
     this.#scrollRafId = requestAnimationFrame((time) => {
@@ -232,7 +237,7 @@ class HeaderComponent extends Component {
     const stickyMode = this.getAttribute('sticky');
     if (!this.#offscreen && stickyMode !== 'always') return;
 
-    const scrollTop = getScrollTop();
+    const scrollTop = this.#lvNav ? (this.#lvScrollTop ??= getScrollTop()) : getScrollTop();
     if (stickyMode === 'always') {
       if (this.#hasTransparentNavigation) this.#syncTransparentStickyState(scrollTop);
 
@@ -306,6 +311,7 @@ class HeaderComponent extends Component {
       : (headerHeight ?? this.offsetHeight) +
         (this.#lvCompactMenu.matches ? 0 : 12) * this.#lvDensity +
         navHeight * (1 - this.#lvReveal);
+    this.#lvScrollTop ??= getScrollTop();
     const navSize = `${navHeight}px`;
     if (this.style.getPropertyValue('--lv-nav-expanded-height') !== navSize) {
       this.style.setProperty('--lv-nav-expanded-height', navSize);
@@ -403,6 +409,7 @@ class HeaderComponent extends Component {
       this.#lvNav = null;
     }
     this.#lvScrollState = null;
+    this.#lvScrollTop = null;
     this.#lvDensity = 0;
     this.#lvReveal = 1;
     this.removeAttribute('data-lv-adaptive-header');

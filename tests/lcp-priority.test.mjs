@@ -11,7 +11,9 @@ liquid.registerFilter('preload_tag', (url, ...args) =>
   `<link ${args.map(([key, value]) => `${key}="${value}"`).join(' ')} href="${url}" rel="preload">`
 );
 liquid.registerFilter('image_url', image => image.url);
-liquid.registerFilter('image_tag', url => `<img src="${url}">`);
+liquid.registerFilter('image_tag', (url, ...args) =>
+  `<img src="${url}" ${args.map(([key, value]) => `${key}="${value}"`).join(' ')}>`
+);
 liquid.registerTag('render', { render: () => '' });
 
 test('head discovers responsive images and the critical font before the transition script', async () => {
@@ -65,4 +67,41 @@ test('campaign links expose their complete visible copy as the accessible name',
   assert.ok(surface);
   assert.match(surface, /Makeup edit[\s\S]+Shop makeup/);
   assert.doesNotMatch(surface, /aria-label(?:ledby)?=/);
+});
+
+test('lazy campaign photos use layout widths and a reordered lead campaign keeps its responsive preload', async () => {
+  const source = (await read('sections/lv-home-campaign-gallery.liquid')).split('{% schema %}')[0];
+  const product = handle => ({ handle, featured_image: { url: `/${handle}.jpg` } });
+  const campaign = {
+    type: 'campaign',
+    settings: { lead: product('lead'), partner: product('partner'), third: product('third') },
+  };
+  const html = await liquid.parseAndRender(source, { section: { blocks: [campaign, campaign] } });
+  const photos = html.match(/<img [^>]+>/g);
+  assert.equal(photos.length, 6);
+  const [partner, third, lead, ...lazyPhotos] = photos;
+  for (const photo of [partner, third, lead]) {
+    assert.match(photo, /sizes="\(min-width: 1100px\)/);
+    assert.match(photo, /loading="eager"/);
+  }
+  assert.match(third, /fetchpriority="high" preload="true"/);
+  assert.equal(photos.filter(photo => photo.includes('preload="true"')).length, 1);
+  for (const photo of lazyPhotos) {
+    assert.match(photo, /widths="96, 144, 180, 224, 280,/);
+    assert.match(photo, /sizes="auto, \(min-width: 1100px\)/);
+    assert.match(photo, /alt="" loading="lazy" fetchpriority="low"/);
+  }
+});
+
+test('skin discovery artwork lets the lazy image use its grid width', async () => {
+  const source = (await read('sections/lv-home-skin-discovery.liquid')).split('{% stylesheet %}')[0];
+  const collection = { image: { url: '/art.jpg' }, url: '/collections/skincare' };
+  const html = await liquid.parseAndRender(source, {
+    section: { blocks: ['concern', 'ingredient'].map(type => ({ type, settings: { collection } })) },
+  });
+  const photos = html.match(/<img [^>]+>/g);
+  assert.equal(photos.length, 2);
+  assert.match(photos[0], /sizes="auto, \(min-width: 1200px\) min\(12.5vw, 174px\)/);
+  assert.match(photos[1], /sizes="auto, \(min-width: 1200px\) min\(16.67vw, 234px\)/);
+  for (const photo of photos) assert.match(photo, /loading="lazy" alt=""/);
 });

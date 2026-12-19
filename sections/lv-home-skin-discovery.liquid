@@ -7,7 +7,7 @@
     {% if group == 'ingredient' %}
       {% assign desktop_art_width = 'min(16.67vw, 234px)' %}
     {% endif %}
-    {% assign art_sizes = '(min-width: 1200px) ' | append: desktop_art_width | append: ', (max-width: 749px) 56px, 72px' %}
+    {% assign art_sizes = 'auto, (min-width: 1200px) ' | append: desktop_art_width | append: ', (max-width: 749px) 56px, 72px' %}
     {% capture tiles %}
       {% for block in blocks %}
         {% liquid

@@ -761,7 +761,7 @@ body.lv-purevea .price-facet:has(.lv-price-slider:not([hidden])) .price-facet__i
   text-align: start;
 }
 
-body.lv-purevea .price-facet:has(.lv-price-slider:not([hidden])) .price-facet__input::placeholder { color: var(--lv-store-ink); }
+body.lv-purevea .price-facet > .lv-price-slider:not([hidden]) + .facets__inputs-wrapper .price-facet__input::placeholder { color: var(--lv-store-ink); }
 
 body.lv-purevea .price-facet:has(.lv-price-slider:not([hidden])) .price-facet__label {
   position: static;
@@ -860,7 +860,7 @@ html:not(.lv-js) body.lv-purevea .lv-facet-toolbar:has(noscript > button) .lv-fa
   gap: 0;
 }
 html:not(.lv-js) body.lv-purevea .lv-facet-toolbar:has(noscript > button) .lv-facet-inline > .facets__item { display: block; }
-html:not(.lv-js) body.lv-purevea .lv-facet-toolbar:has(noscript > button) .lv-facet-inline .facets__panel[open]::details-content,
+html:not(.lv-js) body.lv-purevea .lv-facet-toolbar .lv-facet-inline .facets__panel[open]::details-content,
 html:not(.lv-js) body.lv-purevea .lv-facet-toolbar:has(noscript > button) .lv-facet-inline .facets__panel[open] > .facets__panel-content {
   display: block;
   position: static;

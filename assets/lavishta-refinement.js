@@ -43,6 +43,7 @@ const motionEnabled = () => (
 const hiddenTarget = '[hidden], [inert], [aria-hidden="true"]';
 const excludedTarget = `${hiddenTarget}, .lv-home-hero--immersive`;
 
+
 function observeStorefrontReveals() {
   const roots = document.querySelectorAll('.page-wrapper > :is(main, footer)');
   const revealed = new WeakSet();
@@ -61,15 +62,14 @@ function observeStorefrontReveals() {
   };
 
   function reveal(entries, observer) {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
     const enabled = motionEnabled();
     const groups = new Map();
-    for (const { target, isIntersecting, boundingClientRect: rect } of entries) {
+    for (const { target, isIntersecting, boundingClientRect: rect, rootBounds } of entries) {
       const firstEntry = initialEntries.delete(target);
       if (!isIntersecting) continue;
-      const initiallyVisible = firstEntry && rect.width && rect.height &&
-        rect.top < height && rect.bottom > 0 && rect.left < width && rect.right > 0;
+      // The only margin is the 10% lead below the viewport.
+      const bottom = rootBounds ? rootBounds.top + rootBounds.height / 1.1 : window.innerHeight;
+      const initiallyVisible = firstEntry && rect.width && rect.height && rect.top < bottom;
       observer.unobserve(target);
       observed.delete(target);
       if (!target.isConnected || !enabled || target.closest(hiddenTarget)) continue;

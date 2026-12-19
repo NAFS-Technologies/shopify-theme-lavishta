@@ -213,6 +213,23 @@ test('shared card prices keep shelf and native pricing and purchase semantics', 
   assert.match(await action({ item: { ...item, available: false }, compact: true }), /lv-home-preview-card__stock/);
   assert.match(await action({ item: { ...item, available: false }, catalog: true }), /lv-v6-native-action" disabled/);
 
+  // The grid modifier must reflect the actual controls, including unavailable
+  // products, without requiring a relational selector on every child.
+  const cardSource = source(root + 'product-card.liquid');
+  const actionCapture = cardSource.slice(cardSource.indexOf('  if product != blank\n    capture card_purchase'), cardSource.indexOf('  assign catalog_list_card'));
+  const contentClass = cardSource.match(/product-card__content[^\n]*/)[0];
+  for (const [product, settings, expected] of [
+    [item, {}, false],
+    [item, { quick_add: true }, true],
+    [item, { lv_quick_view: true }, true],
+    [{ ...item, available: false }, {}, true],
+    [null, { quick_add: true }, false],
+  ]) {
+    const output = await render(`{% liquid\n${actionCapture}\n%}${contentClass}{{ card_purchase }}`, { product, settings });
+    assert.equal(output.includes('lv-card-with-action'), expected);
+    assert.equal(output.includes('lv-v6-native-action'), expected);
+  }
+
   engine.registerFilter('image_url', image => image.src);
   engine.registerFilter('image_tag', url => `<img src="${url}">`);
   const image = (id, src) => ({ id, src, width: 480, height: 480 });

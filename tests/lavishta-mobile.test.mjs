@@ -46,28 +46,72 @@ test('mobile layout keeps native server links, real cart count and desktop-only 
   assert.match(css,/data-lv-keyboard-open/);assert.ok(css.includes('.lv-product-rail:where(:not(.lv-merch-rail))'));assert.match(css,/prefers-reduced-motion:reduce/);
 });
 
-test('keyboard state reacts only to mobile text entry and a shrunken visual viewport',()=>{
+test('keyboard state samples viewport updates together before the next paint',()=>{
   const {dom,doc,win,media}=fixture('<input type="search"><button type="button">Close</button>');
   try {
-    let listener;
-    const viewport={height:win.innerHeight,scale:1,offsetTop:0,addEventListener(type,callback){if(type==='resize')listener=callback;}};
+    let viewportHeight = win.innerHeight;
+    let heightReads = 0;
+    let offsetReads = 0;
+    const frames = [];
+    const timers = [];
+    win.requestAnimationFrame = callback => frames.push(callback);
+    win.setTimeout = callback => timers.push(callback);
+    const flush = () => {
+      for (const callback of frames.splice(0)) callback();
+      for (const callback of timers.splice(0)) callback();
+    };
+    const viewport = new win.EventTarget();
+    viewport.scale = 1;
+    let viewportTop = 0;
+    Object.defineProperties(viewport, {
+      height: { get() { heightReads++; return viewportHeight; } },
+      offsetTop: { get() { offsetReads++; return viewportTop; } },
+    });
+    const emit = (target, type) => target.dispatchEvent(new win.Event(type));
     Object.defineProperty(win,'visualViewport',{value:viewport});
     initMobileExperience(doc,win);
+    assert.equal(heightReads, 0);
+    flush();
+    assert.equal(heightReads, 1);
+    emit(viewport, 'scroll');
+    flush();
+    assert.equal(heightReads, 1);
+    assert.equal(offsetReads, 0);
+
     doc.querySelector('input').focus();
     assert.equal(doc.body.hasAttribute('data-lv-keyboard-open'),false);
-    viewport.height=win.innerHeight-220;
-    viewport.offsetTop=12;
-    listener();
+    viewportHeight = win.innerHeight - 220;
+    viewportTop = 12;
+    emit(viewport, 'resize');
+    emit(viewport, 'scroll');
+    emit(win, 'resize');
+    assert.equal(heightReads, 1);
+    assert.equal(frames.length, 1);
+    frames.shift()();
+    assert.equal(timers.length, 0);
+    assert.equal(heightReads, 2);
     assert.equal(doc.body.hasAttribute('data-lv-keyboard-open'),true);
-    assert.equal(doc.body.style.getPropertyValue('--lv-visible-height'),viewport.height+'px');
+    assert.equal(doc.body.style.getPropertyValue('--lv-visible-height'),viewportHeight+'px');
     assert.equal(doc.body.style.getPropertyValue('--lv-visible-top'),'12px');
+    viewportTop = 18;
+    emit(viewport, 'scroll');
+    flush();
+    assert.equal(heightReads, 2);
+    assert.equal(doc.body.style.getPropertyValue('--lv-visible-top'),'18px');
+
     doc.querySelector('button').focus();
+    flush();
     assert.equal(doc.body.hasAttribute('data-lv-keyboard-open'),false);
-    assert.equal(doc.body.style.getPropertyValue('--lv-visible-height'),viewport.height+'px');
-    viewport.scale=1.5;listener();
+    assert.equal(doc.body.style.getPropertyValue('--lv-visible-height'),viewportHeight+'px');
+    viewport.scale=1.5;
+    emit(viewport, 'resize');
+    flush();
     assert.equal(doc.body.style.getPropertyValue('--lv-visible-height'),'');
     viewport.scale=1;
-    media.matches=false;doc.querySelector('input').focus();listener();
+    media.matches=false;
+    doc.querySelector('input').focus();
+    emit(viewport, 'resize');
+    flush();
     assert.equal(doc.body.hasAttribute('data-lv-keyboard-open'),false);
   }finally{dom.window.close();}
 });

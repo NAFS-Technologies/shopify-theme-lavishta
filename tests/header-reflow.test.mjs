@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { compactHeaderState } from '../assets/lavishta-premium-model.js';
 
-function fixture(markup) {
+function fixture(markup, { getScrollTop = () => 0 } = {}) {
   const dom = new JSDOM('<!doctype html><body>' + markup, { pretendToBeVisual: true });
   const { window } = dom;
   const { document, HTMLElement, HTMLButtonElement, customElements } = window;
@@ -55,6 +56,7 @@ function fixture(markup) {
     },
     cancelAnimationFrame: (id) => frames.delete(id),
     setTimeout,
+    getScrollTop, compactHeaderState, changeMetaThemeColor() {},
     getScrollEventTarget: () => document,
     getIntersectionRoot: () => null,
     scrollContainerMediaQuery: new window.EventTarget(),
@@ -141,8 +143,45 @@ test('adaptive header uses reported sizes and keeps the top row fractional', asy
   }
 });
 
-test('sticky cart coalesces initial position checks and reads the mobile footer only when the bar could show', async () => {
-  const { dom, document, load, frames, advanceFrame, intersections } = fixture(`
+test('adaptive header reuses the sampled scroll offset until a page scroll', async () => {
+  let scrollTop = 0;
+  let reads = 0;
+  const { dom, document, load, resizes, advanceFrame } = fixture(`
+    <div>
+      <header-component sticky="always" transparent="not-sticky" data-lv-navigation data-lv-compact-enabled="true">
+        <div class="header__row--top" ref="headerRowTop">
+          <nav class="lv-desktop-navigation"><ul class="lv-department-nav"></ul></nav>
+        </div>
+      </header-component>
+    </div>
+  `, { getScrollTop: () => { reads++; return scrollTop; } });
+  try {
+    await load('header.js');
+    const header = document.querySelector('header-component');
+    const nav = header.querySelector('nav');
+    assert.equal(reads, 1);
+    resizes[0].callback([borderBox(header, 106), borderBox(nav, 48)]);
+    advanceFrame();
+    assert.equal(reads, 1);
+    assert.equal(header.dataset.stickyState, 'inactive');
+
+    scrollTop = 200;
+    document.dispatchEvent(new dom.window.Event('scroll'));
+    advanceFrame();
+    assert.equal(reads, 2);
+    assert.equal(header.dataset.stickyState, 'active');
+    assert.equal(header.dataset.scrollDirection, 'down');
+
+    document.dispatchEvent(new dom.window.Event('focusout'));
+    advanceFrame();
+    assert.equal(reads, 2);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('sticky cart uses observed initial bounds and publishes bar height only when visible', async () => {
+  const { dom, document, load, frames, advanceFrame, intersections, resizes } = fixture(`
     <div id="shopify-section-pdp" class="shopify-section">
       <product-form-component data-product-id="1"><button ref="addToCartButton">Buy</button></product-form-component>
       <sticky-add-to-cart data-product-id="1" data-variant-available="true">
@@ -160,28 +199,37 @@ test('sticky cart coalesces initial position checks and reads the mobile footer 
     let footerReads = 0;
     let buttonTop = 200;
     let footerTop = 800;
-    document.querySelector('product-form-component button').getBoundingClientRect = () => {
+    const button = document.querySelector('product-form-component button');
+    const footer = document.querySelector('footer');
+    const rect = () => ({ top: buttonTop, bottom: buttonTop + 48, height: 48 });
+    button.getBoundingClientRect = () => {
       purchaseReads++;
-      return { top: buttonTop, bottom: buttonTop + 48, height: 48 };
+      return rect();
     };
-    document.querySelector('footer').getBoundingClientRect = () => {
+    footer.getBoundingClientRect = () => {
       footerReads++;
       return { top: footerTop };
     };
 
     await load('sticky-add-to-cart.js');
     assert.equal(purchaseReads, 0);
-    intersections[0].callback([]);
-    assert.equal(frames.size, 1);
-    advanceFrame();
-    assert.equal(purchaseReads, 1);
+    const height = '--lv-sticky-purchase-height';
+    const rootStyle = document.documentElement.style;
+    resizes[0].callback([borderBox(stickyBar, 72)]);
+    assert.equal(rootStyle.getPropertyValue(height), '');
+    intersections[0].callback([{ target: button, boundingClientRect: rect() }]);
+    intersections[1].callback([{ target: footer, isIntersecting: false, boundingClientRect: { top: 800, bottom: 1000 } }]);
+    assert.equal(frames.size, 0);
+    assert.equal(purchaseReads, 0);
     assert.equal(footerReads, 0);
     assert.equal(stickyBar.dataset.stuck, 'false');
 
     buttonTop = -50;
     document.dispatchEvent(new window.Event('scroll'));
     advanceFrame();
+    assert.equal(purchaseReads, 1);
     assert.equal(footerReads, 1);
+    assert.equal(rootStyle.getPropertyValue(height), '72px');
     assert.equal(stickyBar.dataset.stuck, 'true');
     assert.equal(stickyBar.inert, false);
     assert.ok(document.body.hasAttribute('data-lv-sticky-purchase'));
@@ -197,7 +245,16 @@ test('sticky cart coalesces initial position checks and reads the mobile footer 
     document.dispatchEvent(new window.Event('scroll'));
     advanceFrame();
     assert.ok(document.body.hasAttribute('data-lv-sticky-purchase'));
-    stickyBar.closest('sticky-add-to-cart').remove();
+    const component = stickyBar.closest('sticky-add-to-cart');
+    component.remove();
+    assert.ok(!document.body.hasAttribute('data-lv-sticky-purchase'));
+    assert.equal(rootStyle.getPropertyValue(height), '');
+
+    buttonTop = 200;
+    document.querySelector('.shopify-section').append(component);
+    intersections[2].callback([{ target: button, boundingClientRect: rect() }]);
+    assert.equal(stickyBar.dataset.stuck, 'false');
+    assert.equal(stickyBar.inert, true);
     assert.ok(!document.body.hasAttribute('data-lv-sticky-purchase'));
   } finally {
     dom.window.close();

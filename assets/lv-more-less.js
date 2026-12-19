@@ -28,7 +28,9 @@ class MoreLess extends HTMLElement {
   #button;
   #fullText;
   #preview;
-  #width;
+  #collapsedText;
+  #widthProbe;
+  #width = 0;
 
   connectedCallback() {
     this.#text = this.querySelector('.lv-more-less__text');
@@ -39,6 +41,7 @@ class MoreLess extends HTMLElement {
     this.#viewport.id ||= `lv-more-less-${++nextId}`;
     this.#button.setAttribute('aria-controls', this.#viewport.id);
     if (this.classList.contains('lv-pdp-pilot__summary') && !this.#preview) {
+      this.setAttribute('data-lv-measuring', '');
       this.#fullText = this.#text.textContent.trim();
       this.#preview = document.createTextNode(this.#fullText);
       this.#text.replaceChildren(this.#preview, this.#button);
@@ -50,12 +53,22 @@ class MoreLess extends HTMLElement {
       MoreLess.#descriptions.observe(this.#text);
       return;
     }
-    this.#observer = new ResizeObserver(() => {
-      if (this.getBoundingClientRect().width !== this.#width) this.#measureInline();
+    // The preview changes the text height during fitting. Observe only the
+    // available width so this write cannot resize its own observation target.
+    if (!this.#widthProbe) {
+      this.#widthProbe = document.createElement('div');
+      this.#widthProbe.setAttribute('aria-hidden', 'true');
+      this.#widthProbe.style.blockSize = '0';
+      this.#viewport.append(this.#widthProbe);
+    }
+    this.#observer = new ResizeObserver(([entry]) => {
+      const { width } = entry.contentRect;
+      if (width === this.#width) return;
+      this.#width = width;
+      if (width) this.#measureInline();
     });
-    this.#observer.observe(this);
-    document.fonts?.addEventListener('loadingdone', this.#measureInline);
-    this.#measureInline();
+    this.#observer.observe(this.#widthProbe);
+    document.fonts?.addEventListener('loadingdone', this.#refreshInline);
   }
 
   disconnectedCallback() {
@@ -63,41 +76,79 @@ class MoreLess extends HTMLElement {
     if (this.#text && !this.#preview) MoreLess.#descriptions?.unobserve(this.#text);
     this.#button?.removeEventListener('click', this.#toggle);
     this.#text?.removeEventListener('focusin', this.#revealFocusedLink);
-    document.fonts?.removeEventListener('loadingdone', this.#measureInline);
+    document.fonts?.removeEventListener('loadingdone', this.#refreshInline);
+    this.#width = 0;
   }
 
-  #measureInline = () => {
-    this.#preview.data = this.#fullText;
-    const position = this.#button.style.position;
-    this.#button.style.position = 'absolute';
-    const height = this.#text.getBoundingClientRect().height;
-    this.#width = this.getBoundingClientRect().width;
-    this.#button.style.position = position;
-    if (!height) return;
-    const limit = parseFloat(getComputedStyle(this.#text).lineHeight) * 2;
-    const collapsible = height > limit + 1;
+  #refreshInline = () => {
+    if (this.#width) this.#measureInline();
+  };
+
+  #measureInline() {
+    const limit = parseFloat(getComputedStyle(this.#text).lineHeight) * 2 + 1;
+
+    // Fit the actual translated button and text in a contained copy. Probing
+    // candidate line breaks inside the visible text would reflow the page.
+    const measure = document.createElement('div');
+    Object.assign(measure.style, {
+      position: 'absolute',
+      inset: '0 auto auto 0',
+      inlineSize: `${this.#width}px`,
+      blockSize: '0',
+      contain: 'strict',
+      visibility: 'hidden',
+    });
+    measure.inert = true;
+    measure.setAttribute('aria-hidden', 'true');
+    const text = this.#text.cloneNode(false);
+    const sample = document.createTextNode(this.#fullText);
+    const button = this.#button.cloneNode(true);
+    button.removeAttribute('aria-controls');
+    button.setAttribute('aria-expanded', 'false');
+    button.hidden = true;
+    text.append(sample, button);
+    measure.append(text);
+    this.#text.append(measure);
+
+    let collapsedText = this.#fullText;
+    if (text.getBoundingClientRect().height > limit) {
+      button.hidden = false;
+      const words = this.#fullText.split(/\s+/);
+      let low = 0;
+      let high = words.length;
+      while (low < high) {
+        const middle = Math.ceil((low + high) / 2);
+        sample.data = words.slice(0, middle).join(' ') + '… ';
+        if (text.getBoundingClientRect().height <= limit) low = middle;
+        else high = middle - 1;
+      }
+      collapsedText = words.slice(0, low).join(' ') + '… ';
+    }
+    measure.remove();
+    this.#applyInlinePreview(collapsedText);
+  }
+
+  #applyInlinePreview(collapsedText) {
+    this.#collapsedText = collapsedText;
+    const collapsible = collapsedText !== this.#fullText;
     this.toggleAttribute('data-collapsible', collapsible);
     this.#button.hidden = !collapsible;
-    if (!collapsible) return;
-    this.#preview.data += ' ';
-    if (this.hasAttribute('data-expanded')) return;
+    this.#renderInline();
+    this.removeAttribute('data-lv-measuring');
+  }
 
-    const words = this.#fullText.split(/\s+/);
-    let low = 0;
-    let high = words.length;
-    while (low < high) {
-      const middle = Math.ceil((low + high) / 2);
-      this.#preview.data = words.slice(0, middle).join(' ') + '… ';
-      if (this.#text.getBoundingClientRect().height <= limit + 1) low = middle;
-      else high = middle - 1;
+  #renderInline() {
+    let text = this.#fullText;
+    if (!this.#button.hidden) {
+      text = this.hasAttribute('data-expanded') ? `${text} ` : this.#collapsedText;
     }
-    this.#preview.data = words.slice(0, low).join(' ') + '… ';
-  };
+    if (this.#preview.data !== text) this.#preview.data = text;
+  }
 
   #setExpanded(expanded) {
     this.toggleAttribute('data-expanded', expanded);
     this.#button.setAttribute('aria-expanded', String(expanded));
-    if (this.#preview) this.#measureInline();
+    if (this.#preview) this.#renderInline();
   }
 
   #toggle = () => this.#setExpanded(!this.hasAttribute('data-expanded'));
