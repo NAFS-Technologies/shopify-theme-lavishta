@@ -258,8 +258,27 @@ test('route styles load once, preserve the final facets layer and cover the edit
     assert.equal(styles.includes('lavishta-editorial-search.css'),page === 'search');
     assert.equal(styles.includes('lavishta-product.bundle.css'),page === 'product');
     assert.equal(styles.includes('lavishta-cart-page.css'),page === 'cart');
+    assert.equal(styles.includes('lavishta-cart-controls.css'),page === 'cart');
     assert.equal(styles.includes('lavishta-catalog.bundle.css'),['collection','search'].includes(page));
     assert.equal(styles.includes('lavishta-page.bundle.css'),page === 'page');
+  }
+});
+
+test('cart controls load with the initial drawer and survive cart section refreshes', () => {
+  const engine = new Liquid();
+  engine.registerFilter('asset_url', name => name);
+  const source = liquid('snippets/cart-drawer.liquid');
+  const head = engine.parse(source.slice(0,source.indexOf('<script')) + '{% endif %}');
+  function links(cart_type, name, render_wrapper = true, design_mode = false) {
+    return engine.renderSync(head, {render_wrapper, settings:{cart_type}, template:{name}, request:{design_mode}});
+  }
+  assert.match(links('drawer','product'), /rel="stylesheet" href="lavishta-cart-controls.css" fetchpriority="low"/);
+  for (const html of [links('page','product'), links('drawer','cart'), links('drawer','index',false), links('drawer','index',true,true)]) {
+    assert.doesNotMatch(html, /lavishta-cart-controls/);
+  }
+  const css = read('assets/lavishta-cart-controls.css');
+  for (const selector of ['.cart-disclosure-tooltip', '.cart-drawer__inner', '.cart-items-component', '.cart-items__table-row', '.cart-totals']) {
+    assert.ok(css.includes(selector), selector);
   }
 });
 

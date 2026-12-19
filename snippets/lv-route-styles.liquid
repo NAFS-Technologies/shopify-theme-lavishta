@@ -3,6 +3,9 @@
   @param {boolean} [after_header] - Render the final facets layer after Shopify's content_for_header.
 {% enddoc %}
 {% if after_header %}
+  {% if request.design_mode or request.page_type == 'cart' %}
+    {{ 'lavishta-cart-controls.css' | asset_url | stylesheet_tag }}
+  {% endif %}
   {% if request.design_mode or request.page_type == 'collection' or request.page_type == 'search' %}
     {{ 'lavishta-native-facets.css' | asset_url | stylesheet_tag }}
   {% endif %}

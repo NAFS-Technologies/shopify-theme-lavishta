@@ -1,4 +1,5 @@
 import { Liquid } from 'liquidjs';
+import { parse } from 'jsonc-parser';
 
 /** Route-specific and complete shopping journey budgets; offline source/codec estimates. */
 import fs from 'node:fs';
@@ -29,7 +30,8 @@ const baseStyle = engine.parse(fs.readFileSync(path.join(root,'../snippets/style
 const baseLinks = engine.renderSync(baseStyle, {request:{}, settings:{lv_custom_navigation:true}}).trim().split(/\s+/);
 const headLinks = Object.fromEntries(routeNames.map(route=>[route,[...baseLinks,...links[route]]]));
 const headStyles = Object.fromEntries(routeNames.map(route=>[route,{...total(headLinks[route]),assets:headLinks[route]}]));
-const names = route => links[route].filter(name=>name!=='lavishta-native-facets.css')
+const cartControls = 'lavishta-cart-controls.css';
+const names = route => links[route].filter(name=>name!=='lavishta-native-facets.css' && name!==cartControls)
   .map(name=>name==='lavishta-interactions.bundle.css'?motion:name);
 const caps={index:402000,collection:423000,product:448000,search:430000,cart:380000,page:440000};
 const routes=Object.fromEntries(Object.entries(caps).map(([route,cap])=>[route,{requests:names(route).length,...total(names(route)),cap}]));
@@ -48,25 +50,55 @@ const full=total([...manifest.map(c=>c.asset),motion]);
 const jsNames=['lavishta.js','lavishta-dialog.js','lavishta-commerce.js','lavishta-mobile.js','lavishta-refinement.js','lavishta-experience.js','lavishta-premium.js','lavishta-retail.js','lavishta-pages.js','lavishta-side-menu.js','lavishta-component-loader.js','lavishta-fragment-cache.js','lavishta-frame.js'];
 const customJS=total(jsNames);
 // These files were previously included in Shopify’s compiled stylesheet, outside the authored route CSS caps.
-const relocatedSectionCss={earlyHeader:measure('lavishta-header-interactions.css'),carouselSystem:measure('lavishta-carousel-system.css'),cloudJS:measure('lavishta-rail-cloud.js'),desktopMotionJS:measure('lavishta-desktop-scroll.js'),nativeMenu:measure('lavishta-native-menu.css'),campaignPromotions:measure('lavishta-campaign-promotions.js'),optionalSections:total(['quick-order-list.css','product-hotspots.css','layered-slideshow.css'])};
+const optionalAssets = {
+  'hero':'hero.css', 'media-with-content':'media-with-content.css', 'slideshow':'slideshow-section.css',
+  'collection-links':'collection-links.css', 'lv-promo-grid':'lv-promo-grid.css'
+};
+const optionalLayouts = total(Object.values(optionalAssets));
+const optionalLinks = file => {
+  const location = path.join(root, '..', file);
+  if (!fs.existsSync(location)) return [];
+  const { sections } = parse(fs.readFileSync(location,'utf8'));
+  return Object.values(sections ?? {}).filter(section => !section.disabled)
+    .map(section => optionalAssets[section.type]).filter(Boolean);
+};
+// Count the drawer sheet once across navigations even when it is outside the head.
+const groups = ['header-group','footer-group'].flatMap(name => optionalLinks('sections/'+name+'.json'));
+const storefront = pages => {
+  const assets = [...new Set([cartControls,...groups,...pages.flatMap(route =>
+    [...headLinks[route],...optionalLinks('templates/'+route+'.json')])])];
+  return {requests:assets.length,...total(assets),assets};
+};
+const storefrontRoutes = Object.fromEntries(routeNames.map(route => [route,storefront([route])]));
+const storefrontJourneys = Object.fromEntries(Object.entries(journeys).map(([key,pages]) => [key,storefront(pages)]));
+const relocatedSectionCss={optionalLayouts,cartControls:measure(cartControls),earlyHeader:measure('lavishta-header-interactions.css'),carouselSystem:measure('lavishta-carousel-system.css'),cloudJS:measure('lavishta-rail-cloud.js'),desktopMotionJS:measure('lavishta-desktop-scroll.js'),nativeMenu:measure('lavishta-native-menu.css'),campaignPromotions:measure('lavishta-campaign-promotions.js'),optionalSections:total(['quick-order-list.css','product-hotspots.css','layered-slideshow.css'])};
 const compiledParts=['sections','snippets','blocks'].flatMap(dir=>fs.readdirSync(path.join(root,'..',dir)).filter(name=>name.endsWith('.liquid')).flatMap(name=>[...fs.readFileSync(path.join(root,'..',dir,name),'utf8').matchAll(/{%-?\s*stylesheet\s*-?%}([\s\S]*?){%-?\s*endstylesheet\s*-?%}/g)].map(match=>match[1])));
 const compiledSource=Buffer.from(compiledParts.join('\n'));
 const nativeStyles={bytes:compiledSource.length,gzip:gzipSync(compiledSource).length,cap:435000,facets:measure('lavishta-native-facets.css')};
 const interactions=measure('lavishta-interactions.bundle.css');
 const originalInteractions=total([motion, 'lavishta-header-interactions.css', 'lavishta-carousel-system.css']);
 if(interactions.gzip >= originalInteractions.gzip)throw Error('Interaction CSS did not reduce compressed bytes');
-const report={headStyles,headJourneys,interactions,originalInteractions,nativeStyles,relocatedSectionCss,scope:'Offline source and codec estimates for linked stylesheets and compiled source',roundTwo:{homeProductBytes:826112,homeBytes:394499,productBytes:438324},roundOne:{homeProductBytes:487942},source:total([...commonStyles,motion]),full,routes,cumulative,customJS:{...customJS,cap:116000}};
+const report={headStyles,headJourneys,storefrontRoutes,storefrontJourneys,interactions,originalInteractions,nativeStyles,relocatedSectionCss,scope:'Offline source and codec estimates for linked stylesheets and compiled source',roundTwo:{homeProductBytes:826112,homeBytes:394499,productBytes:438324},roundOne:{homeProductBytes:487942},source:total([...commonStyles,motion]),full,routes,cumulative,customJS:{...customJS,cap:116000}};
 console.log(JSON.stringify(report,null,2));
-if(nativeStyles.bytes>nativeStyles.cap)throw Error('Global native compiled CSS budget exceeded');
+if(nativeStyles.bytes>360000)throw Error('Shared section CSS budget exceeded');
+if(relocatedSectionCss.cartControls.brotli>7400)throw Error('Cart controls compressed CSS budget exceeded');
+if(nativeStyles.bytes+relocatedSectionCss.cartControls.bytes+optionalLayouts.bytes>nativeStyles.cap)throw Error('Global native compiled CSS budget exceeded');
 if(full.bytes>380000)throw Error('Shared CSS absolute budget exceeded');
 for(const [route,budget] of Object.entries(routes))if(budget.bytes>budget.cap)throw Error(route+' CSS budget exceeded');
 for(const [route,measurement] of Object.entries(headStyles)){
   const [requests,brotli] = headCaps[route] ?? [7, 68000];
-  if(measurement.assets.length>requests||measurement.brotli>brotli)throw Error(route+' linked stylesheet budget exceeded');
+  // The full totals above include cart controls. They stay charged against the
+  // native budget they came from, including when the drawer link is in the body.
+  const linked = total(measurement.assets.filter(name => name !== cartControls));
+  if(measurement.assets.length>requests||linked.brotli>brotli)throw Error(route+' linked stylesheet budget exceeded');
 }
 for(const [journey,measurement] of Object.entries(headJourneys)){
   const [requests,brotli] = journeyCaps[journey];
   if(measurement.requests>requests||measurement.brotli>brotli)throw Error(journey+' linked stylesheet budget exceeded');
+}
+for (const [key,measurement] of Object.entries({...storefrontRoutes,...storefrontJourneys})) {
+  const [requests,brotli] = journeyCaps[key] ?? headCaps[key] ?? [7,68000];
+  if(measurement.requests>requests+1 || measurement.brotli>brotli+7400)throw Error(key+' linked CSS including drawer exceeds budget');
 }
 if(cumulative.homeProduct.bytes>=487942)throw Error('Cross-page cache regression relative to Round 1');
 if(relocatedSectionCss.carouselSystem.gzip>2500)throw Error('Carousel system compressed CSS budget exceeded');

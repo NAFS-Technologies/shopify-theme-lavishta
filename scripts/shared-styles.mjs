@@ -3,6 +3,16 @@ import { optimizeStylesheet, routeNames } from './route-styles.mjs';
 function topRules(source){let result=[],start=0,depth=0,q='',par=0,br=0;for(let i=0;i<source.length;i++){const c=source[i];if(c==='\\'){i++;continue}if(q){if(c===q)q='';continue}if(c==='"'||c==="'"){q=c;continue}if(c==='/'&&source[i+1]==='*'){const end=source.indexOf('*/',i+2);if(end<0)throw Error('Unclosed CSS comment');if(!depth&&!source.slice(start,i).trim())start=end+2;i=end+1;continue}if(c==='(')par++;else if(c===')')par--;else if(c==='[')br++;else if(c===']')br--;else if(!par&&!br&&c==='{')depth++;else if(!par&&!br&&c==='}'&&--depth===0){result.push(source.slice(start,i+1).trim());start=i+1}}if(source.slice(start).trim()||depth!==0||q)throw Error('Unrecognized CSS rule tail');return result}
 function flatten(source,context=[]){return topRules(source).flatMap(rule=>{const brace=rule.indexOf('{'),header=rule.slice(0,brace).trim();return /^@(media|supports|container)\b/.test(header)?flatten(rule.slice(brace+1,-1),[...context,header]):[{rule,context}]})}
 function serialize(atoms){let out='',context=[];for(const atom of atoms){let i=0;while(i<context.length&&i<atom.context.length&&context[i]===atom.context[i])i++;out+='}\n'.repeat(context.length-i);for(const header of atom.context.slice(i))out+=header+'{\n';context=atom.context;out+=atom.rule+'\n'}return out+'}\n'.repeat(context.length)}
+function allowsRoute(rule, route) {
+  // The static filters block is instantiated by main-collection and
+  // search-results. It has no preset for adding it to other sections.
+  const selector = rule.slice(0, rule.indexOf('{'));
+  if (/^body\.lv-v6 #filters-drawer \.(?:facets-drawer__filters|facets__drawer-actions|facets__filters-wrapper)$/.test(selector)) {
+    return route === 'collection' || route === 'search';
+  }
+  return Boolean(optimizeStylesheet(rule, route).trim());
+}
+
 export function planSharedStyles(source){
   const atoms=flatten(source),last=new Map();
   // Exact same selector, declaration block and conditional context: the later
@@ -14,7 +24,7 @@ export function planSharedStyles(source){
   const unique=atoms.filter((atom,i)=>!eligible(atom)||last.get(key(atom))===i);
   const all=(1<<routeNames.length)-1,runs=[];
   for(const atom of unique){
-    const mask=routeNames.reduce((m,route,i)=>m|(optimizeStylesheet(atom.rule,route).trim()?1<<i:0),0);
+    const mask=routeNames.reduce((m,route,i)=>m|(allowsRoute(atom.rule,route)?1<<i:0),0);
     const previous=runs.at(-1);
     if (previous?.mask === mask || (previous && mask !== all && (previous.mask | mask) !== all)) {
       previous.mask |= mask;

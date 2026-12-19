@@ -16,15 +16,23 @@ test('catalog head styles leave out the route-locked run on other pages', () => 
     return plan.filter(({asset}) => assets.includes(asset)).map(({css}) => css).join('');
   };
   for (const route of ['collection', 'search']) {
-    assert.match(storefrontCss(route), /\.lv-page-catalog-results \.facets-controls-wrapper\{/);
+    const css = storefrontCss(route);
+    assert.match(css, /\.lv-page-catalog-results \.facets-controls-wrapper\{/);
+    assert.match(css, /#filters-drawer \.facets-drawer__filters\{/);
+    assert.match(css, /\.lv-page-search-head\{max-width:/);
+    assert.ok(css.indexOf('.lv-page-search-head{max-width:') < css.indexOf('.lv-page-search-result{'));
   }
-  for (const route of ['index', 'product', 'cart', 'page', 'blog', 'article', '404']) {
+  for (const route of ['index', 'product', 'cart', 'page', 'blog', 'article', 'list-collections', 'policy', '404']) {
     const css = storefrontCss(route);
     assert.doesNotMatch(css, /\.lv-page-catalog-results \.facets-controls-wrapper\{/);
+    assert.doesNotMatch(css, /#filters-drawer \.facets-drawer__filters\{/);
+    assert.doesNotMatch(css, /\.lv-page-search-head\{max-width:/);
     assert.match(css, /\.lv-page-search-result \.resource-card__title\{/);
   }
   for (const css of [storefrontCss('index', true), storefrontCss('other')]) {
     assert.match(css, /\.lv-page-catalog-results \.facets-controls-wrapper\{/);
+    assert.match(css, /#filters-drawer \.facets-drawer__filters\{/);
+    assert.match(css, /\.lv-page-search-head\{max-width:/);
     assert.match(css, /\.lv-page-pdp-grid/);
   }
 });
