@@ -90,10 +90,9 @@ export function initMobileExperience(doc = document, win = window) {
   doc.addEventListener('focusout', queue);
   win.addEventListener('resize', queue);
   media.addEventListener?.('change', queue);
-  // CSS covers initial paint. Real keyboard events have priority.
-  win.requestAnimationFrame(() => win.setTimeout(() => {
-    if (resize && !queued) sample();
-  }, 0));
+  // The panels use 100dvh until the keyboard or viewport actually changes.
+  // Cover autofocus and restored inputs that predate these listeners.
+  if (doc.activeElement?.matches(textInput)) queue({ type: 'focusin' });
 }
 
 if (typeof document !== 'undefined') initMobileExperience();

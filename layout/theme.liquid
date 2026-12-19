@@ -143,20 +143,19 @@
           measureHeaderHeights();
         }
 
-        /**
-         * Sets `--top-row-height`, consumed by the header underlays and submenus. Deferred to a
-         * rAF so the height read doesn't force layout mid-parse, and scoped to the
-         * header, where all consumers live, so the write only invalidates the header subtree.
-         * Mimics the `--top-row-height` write in updateHeaderHeights() in utilities.js
-         */
+        // Paint the header underlay before header.js takes over. Use the browser's
+        // first layout result instead of forcing layout during a frame callback.
         (function setTopRowHeight() {
           const header = document.querySelector('#header-component');
-          const headerTopRow = header?.querySelector('.header__row--top');
-          if (!headerTopRow) return;
+          const row = header?.querySelector('.header__row--top');
+          if (!row || !window.ResizeObserver) return;
 
-          window.requestAnimationFrame(function () {
-            header.style.setProperty('--top-row-height', `${headerTopRow.getBoundingClientRect().height}px`);
+          const initialRow = new ResizeObserver(([entry], observer) => {
+            observer.disconnect();
+            const height = entry.borderBoxSize?.[0]?.blockSize;
+            if (height != null) header.style.setProperty('--top-row-height', `${height}px`);
           });
+          initialRow.observe(row, { box: 'border-box' });
         })();
 
         /**

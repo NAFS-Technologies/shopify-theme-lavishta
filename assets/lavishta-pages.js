@@ -19,25 +19,37 @@ if(typeof document!=='undefined'){
       frame = undefined;
       const scroller = getScrollContainer();
       const offset = Math.max(0, scroller.scrollTop);
+      if (offset <= 200) {
+        backToTop.removeAttribute('data-visible');
+        backToTop.style.removeProperty('--lv-scroll-progress');
+        return;
+      }
       const range = scroller.scrollHeight - scroller.clientHeight;
       const progress = range > 0 ? Math.min(1, offset / range) : 0;
-      backToTop.toggleAttribute('data-visible', offset > 200);
+      backToTop.toggleAttribute('data-visible', true);
       backToTop.style.setProperty('--lv-scroll-progress', `${progress * 360}deg`);
     };
     const scheduleUpdate = () => {
       frame ??= requestAnimationFrame(updatePosition);
     };
-    const bindScroll = () => {
+    const bindScroll = (change) => {
       scrollTarget?.removeEventListener('scroll', scheduleUpdate);
       scrollTarget = getScrollEventTarget();
       scrollTarget.addEventListener('scroll', scheduleUpdate, { passive: true });
-      scheduleUpdate();
+      if (change) scheduleUpdate();
     };
     backToTop.hidden = false;
     bindScroll();
     scrollContainerMediaQuery.addEventListener('change', bindScroll);
     window.addEventListener('resize', scheduleUpdate);
-    window.addEventListener('pageshow', scheduleUpdate);
+    // Handle scroll restoration and scrolling before the module loaded without
+    // measuring the whole document immediately after revealing the button.
+    const initialPosition = new ResizeObserver((_, observer) => {
+      observer.disconnect();
+      if (frame === undefined) updatePosition();
+    });
+    initialPosition.observe(backToTop);
+    window.addEventListener('pageshow', event => { if (event.persisted) scheduleUpdate(); });
     backToTop.addEventListener('click', () => {
       document.getElementById('MainContent')?.focus({ preventScroll: true });
       getScrollContainer().scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });

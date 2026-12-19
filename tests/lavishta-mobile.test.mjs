@@ -72,10 +72,10 @@ test('keyboard state samples viewport updates together before the next paint',()
     initMobileExperience(doc,win);
     assert.equal(heightReads, 0);
     flush();
-    assert.equal(heightReads, 1);
+    assert.equal(heightReads, 0);
     emit(viewport, 'scroll');
     flush();
-    assert.equal(heightReads, 1);
+    assert.equal(heightReads, 0);
     assert.equal(offsetReads, 0);
 
     doc.querySelector('input').focus();
@@ -85,18 +85,18 @@ test('keyboard state samples viewport updates together before the next paint',()
     emit(viewport, 'resize');
     emit(viewport, 'scroll');
     emit(win, 'resize');
-    assert.equal(heightReads, 1);
+    assert.equal(heightReads, 0);
     assert.equal(frames.length, 1);
     frames.shift()();
     assert.equal(timers.length, 0);
-    assert.equal(heightReads, 2);
+    assert.equal(heightReads, 1);
     assert.equal(doc.body.hasAttribute('data-lv-keyboard-open'),true);
     assert.equal(doc.body.style.getPropertyValue('--lv-visible-height'),viewportHeight+'px');
     assert.equal(doc.body.style.getPropertyValue('--lv-visible-top'),'12px');
     viewportTop = 18;
     emit(viewport, 'scroll');
     flush();
-    assert.equal(heightReads, 2);
+    assert.equal(heightReads, 1);
     assert.equal(doc.body.style.getPropertyValue('--lv-visible-top'),'18px');
 
     doc.querySelector('button').focus();
@@ -114,4 +114,21 @@ test('keyboard state samples viewport updates together before the next paint',()
     flush();
     assert.equal(doc.body.hasAttribute('data-lv-keyboard-open'),false);
   }finally{dom.window.close();}
+});
+
+test('an input focused before startup still gets the initial keyboard height', () => {
+  const {dom,doc,win}=fixture('<input type="search">');
+  try {
+    const view = Object.assign(new win.EventTarget(), {scale:1, height:win.innerHeight-220, offsetTop:3});
+    Object.defineProperty(win,'visualViewport',{value:view});
+    const frames=[];
+    win.requestAnimationFrame = callback => frames.push(callback);
+    doc.querySelector('input').focus();
+    initMobileExperience(doc,win);
+    assert.equal(frames.length,1);
+    frames.shift()();
+    assert.equal(doc.body.hasAttribute('data-lv-keyboard-open'),true);
+    assert.equal(doc.body.style.getPropertyValue('--lv-visible-height'),view.height+'px');
+    assert.equal(doc.body.style.getPropertyValue('--lv-visible-top'),'3px');
+  } finally { dom.window.close(); }
 });

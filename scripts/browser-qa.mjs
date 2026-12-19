@@ -357,8 +357,9 @@ try{
   const originalLinks=commonStyles.map(name=>'<link rel="stylesheet" href="/assets/'+name+'">').join('');
   const snapshot=()=>page.evaluate(async()=>{
    // Offscreen shelf titles can request their face only on first layout. Load
-   // both local fonts before comparing widths across two fresh documents.
+   // both local fonts and lay out skipped subtrees before comparing two documents.
    await Promise.all(['Epilogue', 'Instrument Sans'].map(face => document.fonts.load('600 32px "' + face + '"')));
+   for (const node of document.querySelectorAll('body *')) node.getClientRects();
    await document.fonts.ready;
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    const props=['display','position','fontFamily','fontSize','fontWeight','lineHeight','color','backgroundColor','borderRadius','padding','opacity','visibility','transform'];
