@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Liquid } from 'liquidjs';
 import { parse } from 'jsonc-parser';
 import { JSDOM } from 'jsdom';
+import { brandMatches } from '../assets/lavishta-side-menu-model.js';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
@@ -119,7 +120,7 @@ test('product drawer mounts its submenus once on first open and preserves the ne
   const shop = dialog.querySelector('#lv-sm-shop');
   assert.ok(shop.hidden);
   assert.ok(menu.panels.includes(shop));
-  assert.ok(menu.brandSearch);
+  assert.equal(dialog.querySelector('[data-lv-sm-brand-search]'), null);
   assert.ok(dialog.querySelector('[data-lv-sm-vendor-template]'));
   assert.equal(menu.show('lv-sm-shop', 'none'), true);
   assert.equal(shop.hidden, false);
@@ -128,4 +129,58 @@ test('product drawer mounts its submenus once on first open and preserves the ne
   assert.equal(dialog.querySelector('#lv-sm-shop'), shop);
   assert.ok(shop.hidden);
   assert.equal(dialog.querySelector('template[data-lv-sm-panels]'), null);
+});
+
+test('home drawer keeps every server-rendered destination while deferring artwork and brand filters', async t => {
+  const source = clean(await read('snippets/lv-side-menu.liquid')).replace(/{%\s*form\b[^%]*%}/g, '<form>').replace(/{%\s*endform\s*%}/g, '</form>');
+  const fixture = {...context, request: {...context.request, page_type: 'index'}, routes: {...context.routes, search_url: '/search'}, shop: {vendors: ['Lavishta']}, localization: {available_languages: []}};
+  const eager = new JSDOM(await liquid.parseAndRender(source, {...fixture, request: {...fixture.request, design_mode: true}}));
+  const live = new JSDOM(await liquid.parseAndRender(source, fixture), {runScripts: 'outside-only'});
+  t.after(() => { eager.window.close(); live.window.close(); });
+
+  const {window} = live;
+  const {document} = window;
+  const links = root => Array.from(root.querySelectorAll('dialog a[href]'), a => a.getAttribute('href'));
+  assert.deepEqual(links(document), links(eager.window.document));
+  const dialog = document.querySelector('#lv-menu-dialog');
+  assert.ok(eager.window.document.querySelectorAll('dialog *').length - dialog.querySelectorAll('*').length >= 25);
+  const brandTrigger = dialog.querySelector('[data-lv-sm-push="lv-sm-brands"]');
+  assert.equal(brandTrigger.querySelector('svg'), null);
+  assert.ok(brandTrigger.querySelector('template[data-lv-sm-decoration]'));
+  assert.equal(dialog.querySelector('[data-lv-sm-brand-search]'), null);
+
+  const trigger = document.createElement('button');
+  trigger.dataset.lvDialog = dialog.id;
+  document.body.prepend(trigger);
+  dialog.showModal = () => { dialog.open = true; };
+  dialog.close = () => { dialog.open = false; };
+  window.lockScroll = () => {};
+  window.unlockScroll = () => {};
+  window.matchMedia = () => ({matches: true});
+  window.brandMatches = brandMatches;
+  window.eval((await read('assets/lavishta-dialog.js')).replace(/^import .*;$/gm, '').replace(/export function /g, 'function '));
+  window.eval((await read('assets/lavishta-side-menu.js')).replace(/^import .*;$/gm, '').replace('export class', 'class'));
+
+  trigger.focus();
+  trigger.click();
+  assert.equal(dialog.open, true);
+  assert.equal(document.activeElement, dialog.querySelector('[data-lv-sm-close]'));
+  assert.ok(brandTrigger.querySelector('svg'));
+  brandTrigger.click();
+  const brands = dialog.querySelector('#lv-sm-brands');
+  const input = brands.querySelector('[data-lv-sm-brand-search]');
+  const vendor = brands.querySelector('[data-lv-sm-brand]');
+  assert.equal(document.activeElement, brands.querySelector('h2'));
+  assert.equal(vendor.dataset.lvSmBrand, 'Lavishta');
+  input.value = 'missing brand';
+  input.dispatchEvent(new window.Event('input', {bubbles: true}));
+  assert.ok(vendor.hidden);
+
+  document.activeElement.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+  assert.equal(document.activeElement, brandTrigger);
+  dialog.querySelector('[data-lv-sm-close]').click();
+  assert.equal(document.activeElement, trigger);
+  trigger.click();
+  assert.equal(input.value, '');
+  assert.equal(vendor.hidden, false);
 });

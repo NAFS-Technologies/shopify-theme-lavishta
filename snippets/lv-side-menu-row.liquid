@@ -9,48 +9,57 @@
   @param {collection} [menu_collection] - Collection artwork when a link object is unavailable
   @param {image} [art] - Preferred thumbnail
 {% enddoc %}
-{% capture row_content %}
-  {% liquid
-    if with_art and settings.lv_drawer_images != false
-      if link.type == 'collection_link'
-        assign menu_collection = link.object
-      endif
-      if menu_collection.handle == 'k-beauty'
-        assign menu_art = settings.lv_drawer_k_beauty_image
-        if menu_art == blank
-          assign asset_art = 'lv-category-' | append: menu_collection.handle | append: '-editorial-w240.webp'
-        endif
-      elsif menu_collection != blank
-        assign menu_art = art
-        if menu_art == blank
-          assign menu_art = menu_collection.metafields.custom.lavishta_collection_artwork.value.image.value
-        endif
-        if menu_art == blank
-          assign menu_art = menu_collection.image
-        endif
-        if menu_art == blank
-          assign menu_art = menu_collection.products.first.featured_image
-        endif
-      elsif url contains 'type=product&q='
-        assign term = url | split: '&q=' | last | split: '&' | first | replace: '+', ' ' | url_decode
-        assign artwork_key = term | handleize | replace: '-', '_' | prepend: 'lv_drawer_search_'
-        assign menu_art = settings[artwork_key]
-        assign packshot = true
-      endif
+{% liquid
+  if with_art and settings.lv_drawer_images != false
+    if link.type == 'collection_link'
+      assign menu_collection = link.object
     endif
-  %}
-  {% if asset_art != blank %}
-    <span class="lv-page-nav-art"><img src="{{ asset_art | asset_url }}" width="44" height="44" loading="lazy" class="lv-sm-thumb" alt=""></span>
-  {% elsif menu_art != blank %}
-    <span class="lv-page-nav-art{% if packshot %} lv-page-nav-art--packshot{% endif %}">{{ menu_art | image_url: width: 132 | image_tag: widths: '44, 88, 132', sizes: '44px', loading: 'lazy', class: 'lv-sm-thumb', alt: '' }}</span>
-  {% endif %}
-  <span class="lv-page-nav-label">{{ title | escape }}</span>
-  {% if panel != blank %}{% render 'lv-icon', name: 'chevron' %}{% endif %}
-{% endcapture %}
+    if menu_collection.handle == 'k-beauty'
+      assign menu_art = settings.lv_drawer_k_beauty_image
+      if menu_art == blank
+        assign asset_art = 'lv-category-k-beauty-editorial-w240.webp'
+      endif
+    elsif menu_collection != blank
+      assign menu_art = art
+      if menu_art == blank
+        assign menu_art = menu_collection.metafields.custom.lavishta_collection_artwork.value.image.value
+      endif
+      if menu_art == blank
+        assign menu_art = menu_collection.image
+      endif
+      if menu_art == blank
+        assign menu_art = menu_collection.products.first.featured_image
+      endif
+    elsif url contains 'type=product&q='
+      assign term = url | split: '&q=' | last | split: '&' | first | replace: '+', ' ' | url_decode
+      assign artwork_key = term | handleize | replace: '-', '_' | prepend: 'lv_drawer_search_'
+      assign menu_art = settings[artwork_key]
+      assign packshot = true
+    endif
+  endif
+%}
 <li class="lv-sm-row">
   {% if panel != blank %}
-    <button type="button" class="lv-sm-row__control" data-lv-sm-push="{{ panel | escape }}" aria-controls="{{ panel | escape }}" aria-expanded="false">{{ row_content }}</button>
+    <button type="button" class="lv-sm-row__control" data-lv-sm-push="{{ panel | escape }}" aria-controls="{{ panel | escape }}" aria-expanded="false">
+  {%- else %}
+    <a class="lv-sm-row__control" href="{{ url | escape }}"{% if current %} aria-current="page"{% endif %}>
+  {%- endif %}
+  {% if asset_art != blank or menu_art != blank %}
+    {% unless request.design_mode %}<template data-lv-sm-decoration>{% endunless %}
+    {% if asset_art != blank %}
+      <span class="lv-page-nav-art"><img src="{{ asset_art | asset_url }}" width="44" height="44" loading="lazy" class="lv-sm-thumb" alt=""></span>
+    {% else %}
+      <span class="lv-page-nav-art{% if packshot %} lv-page-nav-art--packshot{% endif %}">{{ menu_art | image_url: width: 132 | image_tag: widths: '44, 88, 132', sizes: '44px', loading: 'lazy', class: 'lv-sm-thumb', alt: '' }}</span>
+    {% endif %}
+    {% unless request.design_mode %}</template>{% endunless %}
+  {% endif %}
+  <span class="lv-page-nav-label">{{ title | escape }}</span>
+  {% if panel != blank %}
+    {% unless request.design_mode %}<template data-lv-sm-decoration>{% endunless %}
+    {% render 'lv-icon', name: 'chevron' %}
+    {% unless request.design_mode %}</template>{% endunless %}
+    </button>
   {% else %}
-    <a class="lv-sm-row__control" href="{{ url | escape }}"{% if current %} aria-current="page"{% endif %}>{{ row_content }}</a>
+    </a>
   {% endif %}
 </li>

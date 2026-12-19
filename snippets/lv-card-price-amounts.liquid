@@ -2,14 +2,10 @@
   Adds the same exact sale badge and amounts wrapper to catalog and merchandising prices.
   @param {product} product - Product used for an exact sale badge.
   @param {string} amounts - Rendered price markup for this placement.
-  @param {boolean} [hide_saving] - Omit the saving for compact, variant-specific, or non-card prices.
 {%- enddoc -%}
-{%- unless hide_saving -%}
-  {%- capture saving -%}
-    {%- render 'lv-card-badge', product: product, kind: 'sale', class_name: 'lv-card__saving' -%}
-  {%- endcapture -%}
-  {%- assign saving = saving | strip -%}
-{%- endunless -%}
+{%- capture saving -%}
+  {%- render 'lv-card-badge', product: product, kind: 'sale', class_name: 'lv-card__saving' -%}
+{%- endcapture -%}
 {%- if saving != blank -%}
   <div class="lv-card__amounts">{{ amounts }}</div>{{ saving }}
 {%- else -%}

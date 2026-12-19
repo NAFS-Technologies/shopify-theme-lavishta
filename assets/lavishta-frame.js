@@ -117,6 +117,7 @@ export function createRailLifecycle(doc, frame = frameTask) {
  const roots = new Set();
  const changed = new Set();
  let selector = '';
+ let needsCleanup = false;
 
  function dispose(rail, mounted) {
   for (const release of mounted.values()) release();
@@ -146,8 +147,11 @@ export function createRailLifecycle(doc, frame = frameTask) {
  }
 
  const drain = frame(() => {
-  for (const [rail, mounted] of rails) {
-   if (!rail.isConnected || rail.ownerDocument !== doc) dispose(rail, mounted);
+  if (needsCleanup) {
+   needsCleanup = false;
+   for (const [rail, mounted] of rails) {
+    if (!rail.isConnected || rail.ownerDocument !== doc) dispose(rail, mounted);
+   }
   }
   const candidates = new Set(changed);
   for (const root of roots.has(doc) ? [doc] : outermostElements(roots)) {
@@ -165,15 +169,18 @@ export function createRailLifecycle(doc, frame = frameTask) {
  }
 
  const observer = new doc.defaultView.MutationObserver(records => {
-  let needsCleanup = false;
-  for (const { target, removedNodes } of records) {
-   for (let rail = target.closest?.(selector); rail; rail = rail.parentElement?.closest(selector)) {
+  const visited = new Set();
+  for (const { target, addedNodes, removedNodes } of records) {
+   for (let rail = target; rail && !visited.has(rail); rail = rail.parentElement) {
+    visited.add(rail);
     if (rails.has(rail)) changed.add(rail);
    }
-   if (!needsCleanup) needsCleanup = [...removedNodes].some(node => node.nodeType === 1);
-  }
-  for (const root of insertedRoots(records)) {
-   if (root.matches(selector) || root.querySelector(selector)) roots.add(root);
+   for (const node of addedNodes) {
+    if (node.nodeType === 1 && node.isConnected) roots.add(node);
+   }
+   if (!needsCleanup) {
+    for (const node of removedNodes) if (node.nodeType === 1) needsCleanup = true;
+   }
   }
   if (roots.size || changed.size || needsCleanup) drain();
  });

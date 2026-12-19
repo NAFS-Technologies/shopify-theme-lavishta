@@ -6,7 +6,15 @@ import { insertedRoots } from './lavishta-frame.js';
 export function createComponentLoader(rules, importer = url => import(url)) {
   const pending = new Map();
   const ready = new Set();
+  // Most app and section insertions contain no optional components. Reject
+  // those subtrees once, and drop upgraded elements from future queries.
+  let unresolved;
+  function relevant(root) {
+    unresolved ??= rules.filter(rule => !ready.has(rule.url)).map(rule => rule.selector).join(',');
+    return unresolved && (root.matches(unresolved) || (root.firstElementChild && root.querySelector(unresolved)));
+  }
   function prepare(root) {
+    if (root?.nodeType === 1 && !relevant(root)) return Promise.resolve([]);
     const requests = [];
     for (const { selector, url } of rules) {
       // A registered custom element upgrades future instances automatically.
@@ -15,6 +23,7 @@ export function createComponentLoader(rules, importer = url => import(url)) {
       if (!pending.has(url)) {
         const loading = Promise.resolve().then(() => importer(url)).then(() => {
           ready.add(url);
+          unresolved = undefined;
           pending.delete(url);
         }).catch(error => {
           if (selector === 'lv-more-less') {

@@ -52,7 +52,9 @@
         endif
         assign candidate = products | slice: forloop.index0, 1
         if shelf_settings.available_first and product.available == false
-          assign unavailable_products = unavailable_products | concat: candidate
+          if unavailable_products.size < shelf_settings.product_limit
+            assign unavailable_products = unavailable_products | concat: candidate
+          endif
           continue
         endif
         capture category
@@ -60,9 +62,14 @@
         endcapture
         assign category = category | strip
         if featured_categories contains category
-          assign remaining_products = remaining_products | concat: candidate
+          if remaining_products.size < shelf_settings.product_limit
+            assign remaining_products = remaining_products | concat: candidate
+          endif
         else
           assign featured_products = featured_products | concat: candidate
+          if featured_products.size >= shelf_settings.product_limit
+            break
+          endif
           assign category_entry = category | split: ','
           assign featured_categories = featured_categories | concat: category_entry
         endif

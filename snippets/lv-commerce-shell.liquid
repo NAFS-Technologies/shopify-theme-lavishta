@@ -27,6 +27,7 @@
 ></div>
 {%- if settings.lv_wishlist -%}
   <dialog id="lv-wishlist-dialog" class="lv-commerce-dialog lv-utility-dialog lv-utility-dialog--saved" aria-labelledby="lv-wishlist-title">
+    {% unless request.design_mode %}<template data-lv-commerce-dialog-content>{% endunless %}
     <div class="lv-commerce-dialog__top">
       <h2 id="lv-wishlist-title">{{ 'lavishta.shopping.wishlist' | t }}</h2>
       <button type="button" class="lv-icon-button" data-lv-close autofocus aria-label="{{ 'lavishta.actions.close' | t | escape }}">{{ 'icon-close.svg' | inline_asset_content }}</button>
@@ -42,6 +43,7 @@
         <a class="lv-button" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.shopping.explore' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
       </div>
     </lv-saved-products>
+    {% unless request.design_mode %}</template>{% endunless %}
   </dialog>
 {%- endif -%}
 {%- if settings.lv_compare -%}
@@ -51,6 +53,7 @@
     </div>
   {% endif %}
   <dialog id="lv-compare-dialog" class="lv-commerce-dialog lv-commerce-dialog--compare lv-utility-dialog lv-utility-dialog--compare" aria-labelledby="lv-compare-title">
+    {% unless request.design_mode %}<template data-lv-commerce-dialog-content>{% endunless %}
     <div class="lv-commerce-dialog__top">
       <h2 id="lv-compare-title">{{ 'lavishta.shopping.compare_title' | t }}</h2>
       <button type="button" class="lv-icon-button" data-lv-close autofocus aria-label="{{ 'lavishta.actions.close' | t | escape }}">{{ 'icon-close.svg' | inline_asset_content }}</button>
@@ -69,6 +72,7 @@
         <a class="lv-button" href="{{ routes.all_products_collection_url }}">{{ 'lavishta.shopping.explore' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
       </div>
     </lv-saved-products>
+    {% unless request.design_mode %}</template>{% endunless %}
   </dialog>
 {%- endif -%}
 {% if settings.lv_quick_view_layout == 'drawer' %}
@@ -81,6 +85,7 @@
     {% if settings.lv_quick_view_layout == 'drawer' %}data-lv-quick-layout="drawer"{% endif %}
     aria-labelledby="lv-quick-view-title"
   >
+    {% unless request.design_mode %}<template data-lv-commerce-dialog-content>{% endunless %}
     <div class="lv-commerce-dialog__top">
       <h2 id="lv-quick-view-title">{{ 'lavishta.shopping.quick_view' | t }}</h2>
       <button class="lv-icon-button" type="button" data-lv-close aria-label="{{ 'lavishta.actions.close' | t }}">
@@ -89,6 +94,7 @@
     </div>
     <p data-lv-quick-status role="status"></p>
     <div data-lv-quick-body></div>
+    {% unless request.design_mode %}</template>{% endunless %}
   </dialog>
 {% endif %}
 <div class="lv-commerce-notice" data-lv-notice>

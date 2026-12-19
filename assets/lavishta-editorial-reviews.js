@@ -23,6 +23,7 @@ class EditorialCarousel extends HTMLElement {
     let hovering = false;
     let focused = false;
     let active = 0;
+    let shown;
     let canMove = false;
     let atEnd = false;
 
@@ -66,10 +67,6 @@ class EditorialCarousel extends HTMLElement {
       const position = Math.abs(scrollLeft);
       canMove = max > 3;
       atEnd = max - position < 3;
-      controls.hidden = !canMove;
-      prev.setAttribute('aria-disabled', String(position < 3));
-      next.setAttribute('aria-disabled', String(atEnd));
-      if (pause) pause.hidden = motion.matches;
       const offset = slideOffset();
       let closest = Infinity;
       slides.forEach((slide, index) => {
@@ -79,10 +76,22 @@ class EditorialCarousel extends HTMLElement {
           active = index;
         }
       });
-      dots.forEach((dot, index) => {
-        if (index === active) dot.setAttribute('aria-current', 'true');
-        else dot.removeAttribute('aria-current');
-      });
+      if (controls.hidden === canMove) controls.hidden = !canMove;
+      const previousDisabled = String(position < 3);
+      const nextDisabled = String(atEnd);
+      if (prev.getAttribute('aria-disabled') !== previousDisabled) prev.setAttribute('aria-disabled', previousDisabled);
+      if (next.getAttribute('aria-disabled') !== nextDisabled) next.setAttribute('aria-disabled', nextDisabled);
+      if (pause && pause.hidden !== motion.matches) pause.hidden = motion.matches;
+      if (shown === undefined) {
+        dots.forEach((dot, index) => {
+          if (index === active) dot.setAttribute('aria-current', 'true');
+          else dot.removeAttribute('aria-current');
+        });
+      } else if (shown !== active) {
+        dots[shown]?.removeAttribute('aria-current');
+        dots[active]?.setAttribute('aria-current', 'true');
+      }
+      shown = active;
     };
 
     prev.addEventListener('click', () => {

@@ -279,6 +279,28 @@ test('hero disconnect releases timers, observers and document listeners; reconne
   } finally { env.close(); }
 });
 
+test('hero scrolling reuses slide positions and leaves unchanged slide attributes alone', (t) => {
+  const env = environment(heroMarkup({ autoplay: false }));
+  try {
+    const slides = [...env.track.children];
+    const bounds = slides.map(slide => t.mock.method(slide, 'getBoundingClientRect'));
+    const attributes = slides.map(slide => t.mock.method(slide, 'setAttribute'));
+    const scroll = (position) => {
+      env.track.scrollLeft = position;
+      env.track.dispatchEvent(new env.window.Event('scroll'));
+      env.flushFrames();
+    };
+    scroll(100);
+    assert.deepEqual(bounds.map(probe => probe.mock.callCount()), [0, 0, 0, 0]);
+    assert.deepEqual(attributes.map(probe => probe.mock.callCount()), [0, 0, 0, 0]);
+    scroll(700);
+    assert.equal(env.hero.index, 1);
+    assert.deepEqual(attributes.map(probe => probe.mock.callCount()), [1, 1, 0, 0]);
+  } finally {
+    env.close();
+  }
+});
+
 test('single-slide and theme-editor carousels never rotate automatically', () => {
   for (const options of [{ count: 1 }, { count: 4, designMode: true }]) {
     const env = environment(heroMarkup({ count: options.count }), { designMode: options.designMode });

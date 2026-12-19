@@ -1,6 +1,9 @@
 {% doc %}
   @param {product} product - The product to present.
 {% enddoc %}
-{% if settings.lv_product_promo_label and product.metafields.lavishta.promo_label.value != blank %}
-  <p class="lv-product-promo-label">{{ product.metafields.lavishta.promo_label.value | escape }}</p>
+{% if settings.lv_product_promo_label %}
+  {% assign promo_label = product.metafields.lavishta.promo_label.value %}
+  {% if promo_label != blank %}
+    <p class="lv-product-promo-label">{{ promo_label | escape }}</p>
+  {% endif %}
 {% endif %}

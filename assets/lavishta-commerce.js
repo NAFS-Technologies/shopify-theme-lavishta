@@ -652,11 +652,20 @@ document.addEventListener('change', (event) => {
   }
 });
 
+function prepareCommerceDialog(kind) {
+  const dialog = document.getElementById(`lv-${kind}-dialog`);
+  if (typeof dialog?.showModal !== 'function') return;
+  const content = dialog.querySelector('template[data-lv-commerce-dialog-content]');
+  if (content) content.replaceWith(content.content);
+  return dialog;
+}
+
 // Capture before Horizon card navigation and product view-transition listeners.
 document.addEventListener('click', (event) => {
   const trigger = event.target instanceof Element ? event.target.closest('[data-lv-quick-view]') : null;
-  const dialog = document.getElementById('lv-quick-view-dialog');
-  if (!trigger || !dialog || typeof dialog.showModal !== 'function' || !plainClick(event)) return;
+  if (!trigger || !plainClick(event)) return;
+  const dialog = prepareCommerceDialog('quick-view');
+  if (!dialog) return;
   event.preventDefault();
   event.stopPropagation();
   openQuickView(trigger, dialog);
@@ -694,9 +703,8 @@ document.addEventListener('click', (event) => {
   }
   const opener = target?.closest('[data-lv-open]');
   if (opener) {
-    const kind = opener.dataset.lvOpen;
-    const dialog = document.getElementById(`lv-${kind}-dialog`);
     if (opener.matches('a') && !plainClick(event)) return;
+    const dialog = prepareCommerceDialog(opener.dataset.lvOpen);
     const notice = opener.closest('[data-lv-notice]');
     const menu = opener.closest('details.lv-nav-disclosure');
     if (!showPanel(dialog, notice ? noticeSource : menu?.querySelector('summary') || opener)) return;

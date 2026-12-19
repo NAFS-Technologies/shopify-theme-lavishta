@@ -14,11 +14,12 @@ if (typeof document !== 'undefined' && document.body) {
     includeHidden: true,
     media: [compactHeader],
     mount(rail) {
+      const department = rail.matches('.lv-department-nav');
       const release = subscribeRail(rail, geometry => {
-        const next = rail.matches('.lv-department-nav') && !compactHeader.matches ? '' : cloudEdges(geometry);
-        if (next) {
-          if (rail.dataset.lvCloud !== next) rail.dataset.lvCloud = next;
-        } else delete rail.dataset.lvCloud;
+        const next = department && !compactHeader.matches ? '' : cloudEdges(geometry);
+        const current = rail.dataset.lvCloud;
+        if (next && current !== next) rail.dataset.lvCloud = next;
+        else if (!next && current !== undefined) delete rail.dataset.lvCloud;
       }, { children: rail.matches(headerSelector) });
       const dispose = () => {
         release();

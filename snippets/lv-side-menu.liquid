@@ -139,6 +139,7 @@
     </section>
     <section id="lv-sm-brands" class="lv-sm-panel" data-lv-sm-panel aria-labelledby="lv-sm-brands-title" hidden>
       <h2 id="lv-sm-brands-title" class="visually-hidden" tabindex="-1">{{ 'lavishta.navigation.brands' | t }}</h2>
+      {% unless request.design_mode %}<template data-lv-sm-brand-controls>{% endunless %}
       <div class="lv-sm-brand-controls">
         <label class="visually-hidden" for="lv-sm-brand-search">{{ brand_search_label }}</label>
         <div class="lv-sm-brand-input">{% render 'lv-icon', name: 'search' %}<input type="search" id="lv-sm-brand-search" data-lv-sm-brand-search placeholder="{{ brand_search_label | escape_once }}" autocomplete="off" aria-controls="lv-sm-vendor-list"></div>
@@ -147,6 +148,7 @@
           {% for letter in alphabet %}<button type="button" data-lv-sm-letter="{{ letter }}" aria-pressed="false">{{ letter }}</button>{% endfor %}
         </div>
       </div>
+      {% unless request.design_mode %}</template>{% endunless %}
       {%- capture directory_card -%}
         {%- if brands_url != blank and settings.lv_drawer_images != false and settings.lv_drawer_campaign_image != blank -%}
           {%- assign directory_title = 'lavishta.navigation.all_brands' | t -%}

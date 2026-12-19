@@ -185,16 +185,20 @@
   type="module"
   fetchpriority="low"
 ></script>
+{% if request.design_mode %}
 <script
   src="{{ 'accordion-custom.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
+{% endif %}
+{% if request.design_mode %}
 <script
   src="{{ 'media.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
+{% endif %}
 <script
   src="{{ 'product-price.js' | asset_url }}"
   type="module"
@@ -229,11 +233,13 @@
 {% if request.design_mode %}
   <script src="{{ 'layered-slideshow.js' | asset_url }}" type="module" fetchpriority="low"></script>
 {% endif %}
+{% if request.design_mode %}
 <script
   src="{{ 'anchored-popover.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
+{% endif %}
 {% if request.design_mode or template.name == 'collection' or template.name == 'search' %}
   <script
     src="{{ 'floating-panel.js' | asset_url }}"
@@ -276,7 +282,10 @@
 {% endif %}
 
 <script type="application/json" id="lv-component-modules">
-  [{"selector":"video-background-component","url":{{ 'video-background.js' | asset_url | json }}},
+  [{"selector":"deferred-media,product-model","url":{{ 'media.js' | asset_url | json }}},
+   {"selector":"anchored-popover-component","url":{{ 'anchored-popover.js' | asset_url | json }}},
+   {"selector":"accordion-custom","url":{{ 'accordion-custom.js' | asset_url | json }}},
+   {"selector":"video-background-component","url":{{ 'video-background.js' | asset_url | json }}},
    {"selector":"lv-campaign-pagination","url":{{ 'lv-campaign-pagination.js' | asset_url | json }}},
    {"selector":"rte-formatter","url":{{ 'rte-formatter.js' | asset_url | json }}},
    {"selector":"lv-more-less","url":{{ 'lv-more-less.js' | asset_url | json }}},

@@ -236,11 +236,13 @@ test('route styles load once, preserve the final facets layer and cover the edit
   const engine = new Liquid();
   engine.registerFilter('asset_url', name => name);
   engine.registerFilter('stylesheet_tag', name => name + '\n');
+  engine.registerFilter('preload_tag', () => '');
+  const base = engine.parse(liquid('snippets/stylesheets.liquid'));
   const shared = engine.parse(liquid('snippets/lv-shared-styles.liquid'));
   const route = engine.parse(liquid('snippets/lv-route-styles.liquid'));
   function links(page_type, design_mode = false) {
     const data = {request:{page_type,design_mode},settings:{lv_custom_navigation:true}};
-    const result = [engine.renderSync(shared,data),engine.renderSync(route,data),
+    const result = [engine.renderSync(base,data),engine.renderSync(shared,data),engine.renderSync(route,data),
       engine.renderSync(route,{...data,after_header:true})].join(' ').trim().split(/\s+/);
     assert.deepEqual(result,[...new Set(result)]);
     return result;
@@ -249,12 +251,15 @@ test('route styles load once, preserve the final facets layer and cover the edit
   const routes = ['index','collection','search','product','cart','page','404'];
   for (const page of routes) {
     const styles = links(page);
+    assert.equal(styles[0], 'lavishta-base.bundle.css');
     for (const style of styles) assert.ok(editor.includes(style),style);
     assert.equal(styles.at(-1) === 'lavishta-native-facets.css',['collection','search'].includes(page));
     assert.equal(styles.includes('lv-collection-overview.css'),page === 'collection');
     assert.equal(styles.includes('lavishta-editorial-search.css'),page === 'search');
     assert.equal(styles.includes('lavishta-product.bundle.css'),page === 'product');
     assert.equal(styles.includes('lavishta-cart-page.css'),page === 'cart');
+    assert.equal(styles.includes('lavishta-catalog.bundle.css'),['collection','search'].includes(page));
+    assert.equal(styles.includes('lavishta-page.bundle.css'),page === 'page');
   }
 });
 

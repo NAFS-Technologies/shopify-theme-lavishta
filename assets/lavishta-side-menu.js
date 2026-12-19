@@ -36,14 +36,11 @@ export class SideMenu {
     dialog.addEventListener('touchstart', (event) => this.touchStart(event), { passive: true });
     dialog.addEventListener('touchend', (event) => this.touchEnd(event), { passive: true });
     dialog.addEventListener('touchcancel', () => { this.touch = null; });
-    this.filterBrands();
   }
 
   readPanels() {
     this.panels = [...this.dialog.querySelectorAll('[data-lv-sm-panel]')];
     this.rootPanel = this.dialog.querySelector('[data-lv-sm-root]') || this.panels[0];
-    this.brandSearch = this.dialog.querySelector('[data-lv-sm-brand-search]');
-    this.featuredBrands = this.dialog.querySelector('[data-lv-sm-featured-brands]');
   }
 
   get motion() {
@@ -98,6 +95,9 @@ export class SideMenu {
   show(id, direction, top = 0) {
     const panel = this.panels.find(item => item.id === id);
     if (!panel) return false;
+    panel.querySelectorAll('template[data-lv-sm-decoration]').forEach(template => {
+      template.replaceWith(template.content);
+    });
     this.animation?.cancel();
     this.panels.forEach(item => {
       const hidden = item !== panel;
@@ -105,11 +105,12 @@ export class SideMenu {
     });
     this.active = panel;
     if (id === 'lv-sm-brands') {
-      const template = panel.querySelector('[data-lv-sm-vendor-template]');
-      if (template) {
+      panel.querySelectorAll('template[data-lv-sm-brand-controls], template[data-lv-sm-vendor-template]').forEach(template => {
         template.replaceWith(template.content);
-        this.filterBrands();
-      }
+      });
+      this.brandSearch = panel.querySelector('[data-lv-sm-brand-search]');
+      this.featuredBrands = panel.querySelector('[data-lv-sm-featured-brands]');
+      this.filterBrands();
     }
     if (this.currentLabel) {
       this.currentLabel.textContent = this.stack.at(-1)?.trigger.textContent.trim() ?? '';
@@ -239,18 +240,18 @@ export class SideMenu {
   }
 
   filterBrands() {
-    // Keep the full vendor list inert until the Brands panel is first opened.
-    if (this.dialog.querySelector('[data-lv-sm-vendor-template]')) return;
-    const query = this.brandSearch?.value.trim() || '';
+    if (!this.brandSearch) return;
+    const panel = this.brandSearch.closest('[data-lv-sm-panel]');
+    const query = this.brandSearch.value.trim();
     this.featuredBrands?.toggleAttribute('hidden', Boolean(query) || this.brandLetter !== 'all');
     let count = 0;
-    this.dialog.querySelectorAll('[data-lv-sm-brand]').forEach(item => {
+    panel.querySelectorAll('[data-lv-sm-brand]').forEach(item => {
       const hidden = !brandMatches(item.dataset.lvSmBrand, query, this.brandLetter);
       if (item.hidden !== hidden) item.hidden = hidden;
       if (!hidden) count++;
     });
-    this.dialog.querySelectorAll('[data-lv-sm-letter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lvSmLetter === this.brandLetter)));
-    const empty = this.dialog.querySelector('[data-lv-sm-no-brands]');
+    panel.querySelectorAll('[data-lv-sm-letter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lvSmLetter === this.brandLetter)));
+    const empty = panel.querySelector('[data-lv-sm-no-brands]');
     if (empty) empty.hidden = count > 0;
   }
 

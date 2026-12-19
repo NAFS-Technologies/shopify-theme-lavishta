@@ -40,11 +40,8 @@
   assign product_card_id = 'product-card-link-' | append: block.id | append: '-' | append: product.id
   assign product_card_gap_value = product_card_gap | default: block_settings.product_card_gap
 
-  # variant_to_link drives the featured image used by the main-product view transition.
-  assign variant_to_link = product.selected_or_first_available_variant
-
   if settings.transition_to_main_product
-    assign featured_image = variant_to_link.featured_image
+    assign featured_image = product.selected_or_first_available_variant.featured_image
     if featured_image == blank
       assign featured_image = product.featured_media.preview_image
     endif
@@ -129,21 +126,27 @@
   >
     {{ children }}
     {% if product != blank %}
-      {% unless children contains 'lv-card__rating' or children contains 'rating-count' or children contains 'rating-wrapper' %}{% render 'lv-card-rating', product: product %}{% endunless %}
-      {% render 'lv-product-promo-label', product: product %}
-      {% if catalog_list_card and product.description != blank %}
-        {% assign description_excerpt = product.description | replace: '</p>', '</p> ' | replace: '</li>', '</li> ' | strip_html | strip %}
-        {% if description_excerpt != blank %}
-          {% render 'lv-more-less', text: description_excerpt, class: 'lv-native-list-description' %}
+      {% if settings.lv_card_rating %}
+        {% render 'lv-card-rating', product: product, card_children: children %}
+      {% endif %}
+      {% if settings.lv_product_promo_label %}{% render 'lv-product-promo-label', product: product %}{% endif %}
+      {% if catalog_list_card %}
+        {% assign description = product.description %}
+        {% if description != blank %}
+          {% assign description_excerpt = description | replace: '</p>', '</p> ' | replace: '</li>', '</li> ' | strip_html | strip %}
+          {% if description_excerpt != blank %}
+            {% render 'lv-more-less', text: description_excerpt, class: 'lv-native-list-description' %}
+          {% endif %}
         {% endif %}
       {% endif %}
       {% render 'lv-card-purchase', product: product, block: block, section_id: section.id, catalog: true %}
       {% if catalog_list_card and product.available %}
+        {% assign view_product_label = 'lavishta.shopping.view_product' | t %}
         <a
           class="lv-native-list-detail"
           href="{{ product.url }}"
-          aria-label="{{ 'lavishta.shopping.view_product' | t | escape }}: {{ product.title | escape }}"
-        >{{ 'lavishta.shopping.view_product' | t }}</a>
+          aria-label="{{ view_product_label | escape }}: {{ product.title | escape }}"
+        >{{ view_product_label }}</a>
       {% endif %}
     {% endif %}
   </div>

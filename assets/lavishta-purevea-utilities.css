@@ -565,14 +565,14 @@ body.lv-purevea .lv-compare-dock__button:is(:hover, :focus-visible) {
   background: var(--lv-store-primary-hover);
   color: var(--lv-store-primary-hover-text);
 }
-html:has(.lv-compare-dock:not([hidden])) {
+html:has(> :where(body) > .lv-compare-dock:not([hidden])) {
   scroll-padding-block-end: calc(var(--lv-mobile-bar-offset, 0px) + 56px + env(safe-area-inset-bottom, 0px));
 }
-body.lv-purevea:has(.lv-compare-dock:not([hidden])) > .page-wrapper {
+body.lv-purevea:has(> .lv-compare-dock:not([hidden])) > .page-wrapper {
   padding-block-end: 56px;
   scroll-padding-block-end: 56px;
 }
-body.lv-purevea:has(.lv-compare-dock:not([hidden])) .lv-commerce-notice {
+body.lv-purevea:has(> .lv-compare-dock:not([hidden])) .lv-commerce-notice {
   bottom: calc(64px + max(var(--lv-mobile-bar-offset, 0px), env(safe-area-inset-bottom, 0px)));
 }
 body.lv-purevea .lv-commerce-notice__action {

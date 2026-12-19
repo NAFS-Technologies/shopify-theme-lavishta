@@ -131,13 +131,13 @@
     --shopify-chat-activator-offset: calc(max(20px, env(safe-area-inset-bottom)) + 64px);
   }
 
-  body:has(#chat-drawer shopify-chat:defined) #casa-widget {
+  body:has(> #chat-drawer > :where(dialog) > shopify-chat:defined) #casa-widget {
     --casa-desktop-bottom: 20px;
     --casa-mobile-bottom: max(20px, env(safe-area-inset-bottom));
   }
 
   @media screen and (min-width: 768px) {
-    body:has(#chat-drawer shopify-chat:defined) #casa-widget .casa_popup-open {
+    body:has(> #chat-drawer > :where(dialog) > shopify-chat:defined) #casa-widget .casa_popup-open {
       bottom: 149px;
       max-block-size: min(600px, calc(100dvh - 165px));
     }

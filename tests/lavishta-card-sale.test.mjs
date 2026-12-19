@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';import { readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { Liquid } from 'liquidjs';
 
@@ -45,15 +46,28 @@ test('card sale ribbon renders only approved, active labels on available product
   }
 });
 
+test('cards without flash sale labels skip schedule processing', async () => {
+  const engine = new Liquid({ jsTruthy: false });
+  let dateCalls = 0;
+  engine.registerFilter('date', () => ++dateCalls);
+  const product = { available: true, metafields: { lavishta: { flash_sale_label: { value: ' ' } } } };
+  assert.equal(await engine.parseAndRender(markup, {
+    product, settings: { lv_card_sale_ribbon: true },
+  }), '');
+  assert.equal(dateCalls, 0);
+});
+
 test('product cards show an exact saving or a sold-out badge in their respective slots', async () => {
   const badge = (await readFile(new URL('../snippets/lv-card-badge.liquid', import.meta.url), 'utf8'))
     .replace(/{%-?\s*doc\s*-?%}[\s\S]*?{%-?\s*enddoc\s*-?%}/, '');
   liquid.registerFilter('t', key => key);
   const product = { available: true, price: 215000, compare_at_price: 242000, price_varies: false, compare_at_price_varies: false };
-  const render = (kind, changes = {}) => liquid.parseAndRender(badge, {
-    kind, product: { ...product, ...changes }, settings: { lv_card_sale_percent: true },
+  const render = (kind, changes = {}, showPercent = true) => liquid.parseAndRender(badge, {
+    kind, product: { ...product, ...changes }, settings: { lv_card_sale_percent: showPercent },
   });
   assert.match(await render('sale'), /−11%/);
+  assert.match(await render('sale', {}, false), /lavishta\.shopping\.sale/);
+  assert.match(await render('sale', { price: 241950 }), /lavishta\.shopping\.sale/);
   assert.equal((await render('sold_out')).trim(), '');
   for (const state of [{ available: false }, { price_varies: true }, { compare_at_price_varies: true }, { price: 242000 }]) {
     assert.equal((await render('sale', state)).trim(), '');
@@ -61,11 +75,51 @@ test('product cards show an exact saving or a sold-out badge in their respective
   assert.match(await render('sold_out', { available: false }), /lavishta\.shopping\.sold_out/);
 });
 
+test('native rating fallbacks honor review settings and existing card block markup', async () => {
+  const rating = (await readFile(new URL('../snippets/lv-card-rating.liquid', import.meta.url), 'utf8'))
+    .replace(/{%-?\s*doc\s*-?%}[\s\S]*?{%-?\s*enddoc\s*-?%}/, '');
+  const render = (reviews, { enabled = true, children } = {}) => liquid.parseAndRender(rating, {
+    card_children: children,
+    product: { metafields: { reviews } },
+    settings: { lv_card_rating: enabled },
+  });
+  const reviews = { rating_count: { value: 27 }, rating: { value: { rating: 4.63, scale_max: 5 } } };
+  assert.match(await render(reviews), /4\.6 \/ 5 <span>\(27\)/);
+  assert.equal((await render(reviews, { enabled: false })).trim(), '');
+  assert.equal((await render({ ...reviews, rating_count: { value: 0 } })).trim(), '');
+  for (const className of ['lv-card__rating', 'rating-count', 'rating-wrapper']) {
+    assert.equal((await render(reviews, { children: `<p class="${className}">` })).trim(), '');
+  }
+});
+
+test('card details prioritize shades and keep merchant volume fallback', async () => {
+  const shade = (await readFile(new URL('../snippets/lv-card-shade.liquid', import.meta.url), 'utf8'))
+    .replace(/{%-?\s*doc\s*-?%}[\s\S]*?{%-?\s*enddoc\s*-?%}/, '');
+  const engine = new Liquid({ jsTruthy: false });
+  engine.registerFilter('t', key => key);
+  const option = (name, ...values) => ({ name, values: values.map(name => ({ name })) });
+  let typeReads = 0;
+  const product = {
+    get type() { typeReads++; return 'Matte Lipstick'; },
+    metafields: { lavishta: { display_title: { value: 'Matte' }, volume: { value: '10 ml & 5 ml' } } },
+  };
+  const render = async options => {
+    product.options_with_values = options;
+    return engine.parseAndRender(shade, { product });
+  };
+  assert.equal(await render([option('Title', 'Default Title')]), '10 ml &amp; 5 ml');
+  assert.equal(await render([option('Size', '10 ml'), option('Colour', 'Plum & red')]), 'Plum &amp; red');
+  assert.equal(typeReads, 0);
+  assert.equal(await render([option('Size', '10 ml', '20 ml')]), 'lavishta.shopping.option_count');
+  assert.equal(typeReads, 1);
+});
+
 test('shared card prices keep shelf and native pricing and purchase semantics', async () => {
   const root = new URL('../snippets/', import.meta.url).pathname;
   const engine = new Liquid({ root, extname: '.liquid', jsTruthy: false });
   const fixtureSnippets = {
     'price-styles.liquid': '',
+    'lv-card-motion-styles.liquid': '',
     'quick-add.liquid': '<quick-add-component data-product-id="{{ product.id }}"></quick-add-component>',
   };
   const source = file => (fixtureSnippets[file.split('/').at(-1)] ?? readFileSync(file, 'utf8'))
@@ -99,6 +153,17 @@ test('shared card prices keep shelf and native pricing and purchase semantics', 
   assert.match(sale, /class="lv-card__amounts"[\s\S]+৳80[\s\S]+৳100[\s\S]+lv-card__saving">−20%/);
   assert.match(sale, /class="unit-price"[\s\S]+৳4\/ml/);
   assert.match(await native(item, {}, { currency_code_enabled_product_cards: true }), /৳80 BDT/);
+  let priceRangeReads = 0;
+  const standard = await native({
+    ...item,
+    compare_at_price: 8000,
+    selected_or_first_available_variant: { ...variant, compare_at_price: 8000 },
+    get price_min() { return ++priceRangeReads; },
+    get price_max() { return ++priceRangeReads; },
+  });
+  assert.match(standard, /৳80/);
+  assert.doesNotMatch(standard, /lv-card__amounts|lv-card__saving/);
+  assert.equal(priceRangeReads, 0);
   const variable = { ...item, price_varies: true };
   const from = await native(variable);
   assert.match(from, /lavishta.shopping.from[\s\S]+৳80/);
@@ -110,12 +175,11 @@ test('shared card prices keep shelf and native pricing and purchase semantics', 
   assert.doesNotMatch(volume, /lv-card__saving/);
 
   const shelf = flags => render(
-    "{% render 'lv-card-price-amounts', product: item, amounts: amounts, hide_saving: compact %}{% render 'unit-price', price: '৳4', measurement: measurement, shelf: true %}",
+    "{% render 'lv-card-price-amounts', product: item, amounts: amounts %}{% render 'unit-price', price: '৳4', measurement: measurement, shelf: true %}",
     { ...ctx, amounts: '<span>৳80</span>', measurement: variant.unit_price_measurement, ...flags },
   );
   assert.match(await shelf({ item }), /class="lv-card__amounts"><span>৳80<\/span><\/div><span class="lv-card__saving">−20%/);
   assert.match(await shelf({ item }), /class="lv-card__unit-price">৳4 \/ ml/);
-  assert.doesNotMatch(await shelf({ item, compact: true }), /lv-card__saving|lv-card__amounts/);
 
   const action = (flags, settings = {}) => render(
     "{% render 'lv-card-purchase', product: item, section_id: 'main', index: 2, catalog: catalog, compact: compact, direct_add: direct_add, variant: variant %}",
@@ -148,4 +212,26 @@ test('shared card prices keep shelf and native pricing and purchase semantics', 
   assert.match(direct, /<form>[\s\S]+name="id" value="88"[\s\S]+name="quantity" value="3"[\s\S]+type="submit"/);
   assert.match(await action({ item: { ...item, available: false }, compact: true }), /lv-home-preview-card__stock/);
   assert.match(await action({ item: { ...item, available: false }, catalog: true }), /lv-v6-native-action" disabled/);
+
+  engine.registerFilter('image_url', image => image.src);
+  engine.registerFilter('image_tag', url => `<img src="${url}">`);
+  const image = (id, src) => ({ id, src, width: 480, height: 480 });
+  const featured = image(1, '/featured.jpg');
+  const rollover = image(2, '/rollover.jpg');
+  let laterImageReads = 0;
+  const later = { ...image(3, '/later.jpg'), get id() { return ++laterImageReads + 2; } };
+  const merchandise = compact => render(
+    "{% render 'lv-product-card', product: item, compact: compact %}",
+    {
+      ...ctx,
+      compact,
+      item: { ...item, featured_image: featured, images: [featured, rollover, later] },
+      settings: { ...ctx.settings, show_second_image_on_hover: true },
+    },
+  );
+  const standardCard = await merchandise(false);
+  assert.match(standardCard, /data-srcset="\/rollover\.jpg 180w/);
+  assert.match(standardCard, /lv-card__saving">−20%/);
+  assert.equal(laterImageReads, 0);
+  assert.doesNotMatch(await merchandise(true), /lv-retail-card__rollover|lv-card__saving|lv-card__amounts|regular_price/);
 });

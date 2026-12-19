@@ -21,26 +21,33 @@
     assign selected_url = collection.url
   endif
 %}
-{% assign in_stock = selected_products | where: 'available', true %}
-{% assign out_of_stock = selected_products | where: 'available', false %}
-{% assign selected_products = in_stock | concat: out_of_stock %}
+{% comment %}Stop once the rail is full. Scan for sold-out items only when they can fill a gap.{% endcomment %}
 {% assign shown = 0 %}
 {% capture cards %}
-  {% for product in selected_products %}
-    {% if section.settings.discounted_only %}
-      {% unless product.available and product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price %}{% continue %}{% endunless %}
-    {% endif %}
-    {% assign shown = shown | plus: 1 %}
-    <div class="lv-merch-item">
-      {% if section.settings.ranked %}<span class="lv-rank"><span class="visually-hidden">Position </span>{{ shown }}</span>{% endif %}
-      {% liquid
-        assign card_asset = ''
-        if shelf_packshots contains product.handle
-          assign card_asset = product.handle | prepend: 'lv-shelf-' | append: '.webp'
-        endif
-        render 'lv-product-card', product: product, index: shown, card_asset: card_asset
-      %}
-    </div>
+  {% for pass in (1..2) %}
+    {% if pass == 2 and section.settings.discounted_only %}{% break %}{% endif %}
+    {% for product in selected_products %}
+      {% if pass == 1 %}
+        {% unless product.available %}{% continue %}{% endunless %}
+      {% elsif product.available %}
+        {% continue %}
+      {% endif %}
+      {% if section.settings.discounted_only %}
+        {% unless product.price_varies == false and product.compare_at_price_varies == false and product.compare_at_price > product.price %}{% continue %}{% endunless %}
+      {% endif %}
+      {% assign shown = shown | plus: 1 %}
+      <div class="lv-merch-item">
+        {% if section.settings.ranked %}<span class="lv-rank"><span class="visually-hidden">Position </span>{{ shown }}</span>{% endif %}
+        {% liquid
+          assign card_asset = ''
+          if shelf_packshots contains product.handle
+            assign card_asset = product.handle | prepend: 'lv-shelf-' | append: '.webp'
+          endif
+          render 'lv-product-card', product: product, index: shown, card_asset: card_asset
+        %}
+      </div>
+      {% if shown >= section.settings.product_limit %}{% break %}{% endif %}
+    {% endfor %}
     {% if shown >= section.settings.product_limit %}{% break %}{% endif %}
   {% endfor %}
 {% endcapture %}

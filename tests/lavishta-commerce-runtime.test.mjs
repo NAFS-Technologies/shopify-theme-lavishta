@@ -149,21 +149,27 @@ test('newly morphed product cards receive saved state without another click', as
   } finally { await page.dispose(); }
 });
 
-test('wishlist dialogs balance scroll ownership and restore trigger focus', async () => {
-  const page = await mount('<button data-lv-open="wishlist">Wishlist</button><dialog id="lv-wishlist-dialog" class="lv-commerce-dialog"><button data-lv-close>Close</button></dialog>');
+test('wishlist mounts on the first action, balances scroll ownership and restores trigger focus', async () => {
+  const page = await mount('<button data-lv-open="wishlist">Wishlist</button><dialog id="lv-wishlist-dialog" class="lv-commerce-dialog"><template data-lv-commerce-dialog-content><button data-lv-close>Close</button></template></dialog>');
   try {
     const opener = page.document.querySelector('[data-lv-open]');
     const dialog = page.document.querySelector('dialog');
     const unrelated = page.document.createElement('div');
     globalThis.__lvLocks.add(unrelated);
+    assert.equal(dialog.querySelector('button'), null);
     opener.click();
     assert.equal(dialog.open, true);
+    assert.equal(dialog.querySelector('template'), null);
     assert.equal(globalThis.__lvLocks.has(dialog), true);
     dialog.querySelector('button').click();
     assert.equal(dialog.open, false);
     assert.equal(globalThis.__lvLocks.has(dialog), false);
     assert.equal(globalThis.__lvLocks.has(unrelated), true);
     assert.equal(page.document.activeElement, opener);
+    const close = dialog.querySelector('button');
+    opener.click();
+    assert.equal(dialog.querySelector('button'), close);
+    close.click();
   } finally { await page.dispose(); }
 });
 
@@ -331,7 +337,7 @@ test('localized product redirects keep saved products and canonical button state
   } finally { await page.dispose(); }
 });
 
-const quickMarkup = '<article><a href="/bn/products/serum" data-lv-quick-view="serum">Quick view</a></article><dialog id="lv-quick-view-dialog" class="lv-commerce-dialog"><button data-lv-close>Close</button><p data-lv-quick-status role="status"></p><div data-lv-quick-body></div></dialog>';
+const quickMarkup = '<article><a href="/bn/products/serum" data-lv-quick-view="serum">Quick view</a></article><dialog id="lv-quick-view-dialog" class="lv-commerce-dialog"><template data-lv-commerce-dialog-content><button data-lv-close>Close</button><p data-lv-quick-status role="status"></p><div data-lv-quick-body></div></template></dialog>';
 const quickFragment = '<div data-lv-product-fragment data-handle="serum"><template data-lv-quick-content><div><p data-lv-quick-price>100</p><form data-lv-product-form id="quick-form"><label for="variant">Option</label><select id="variant" name="id" data-lv-quick-variant><option value="42" data-price="100" data-min="1" data-step="1">Small</option><option value="43" data-price="250" data-min="2" data-step="2" data-max="6">Large</option><option value="44" disabled>Unavailable</option></select><input name="quantity" type="number" value="1"><button type="submit">Add</button><p data-lv-form-error hidden></p></form></div></template></div>';
 test('quick view fetches fresh localized product data, updates variant quantity rules and adds once', async () => {
   const requests = [], adds = [];

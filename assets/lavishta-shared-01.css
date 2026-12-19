@@ -107,7 +107,7 @@
 .lv-theme .header__column--right{gap:0;}
 .lv-theme .header-logo__image{max-width:130px;}
 .lv-desktop-navigation{display:none;}
-html:has(body.lv-has-mobile-bar){--lv-mobile-bar-offset: calc(60px + env(safe-area-inset-bottom, 0px));scroll-padding-block-end:calc(var(--lv-mobile-bar-offset) + 6px);}
+html:has(> body.lv-has-mobile-bar){--lv-mobile-bar-offset: calc(60px + env(safe-area-inset-bottom, 0px));scroll-padding-block-end:calc(var(--lv-mobile-bar-offset) + 6px);}
 .lv-theme.lv-has-mobile-bar{padding-bottom:var(--lv-mobile-bar-offset);}
 .lv-mobile-bar{display:flex;justify-content:space-around;align-items:center;position:fixed;bottom:0;inset-inline:0;min-height:60px;padding:4px 8px calc(4px + env(safe-area-inset-bottom, 0px));background:#fff;border-top:1px solid var(--lv-line);z-index:30;backdrop-filter:none;}
 .lv-mobile-bar a, .lv-mobile-bar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:48px;min-height:48px;padding:0;border:0;background:transparent;color:var(--lv-muted);text-decoration:none;font-size:.7rem;line-height:1.4;cursor:pointer;}

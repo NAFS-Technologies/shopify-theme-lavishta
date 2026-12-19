@@ -13,8 +13,10 @@ for (const dir of themeDirs) for (const entry of fs.readdirSync(path.join(root,d
   if(!fs.statSync(file).isFile()||!['.liquid','.json','.js','.css'].includes(path.extname(file)))continue;
   if(dir==='assets'&&sourceOnly.includes(path.basename(file)))continue;
   const source=fs.readFileSync(file,'utf8');
-  // Bundle headers credit their inputs. Only deployed references require an asset.
-  const data=file.endsWith('.css') ? source.replace(/\/\*[\s\S]*?\*\//g,'') : source;
+  // Bundle headers and component styles can mention their authored sources.
+  const stripCssComments = css => css.replace(/\/\*[\s\S]*?\*\//g,'');
+  const data=file.endsWith('.css') ? stripCssComments(source) :
+    source.replace(/{%-?\s*stylesheet\s*-?%}[\s\S]*?{%-?\s*endstylesheet\s*-?%}/g, stripCssComments);
   for(const name of sourceOnly)if(data.includes(name))throw Error('Source-only stylesheet is referenced by '+file+': '+name);
 }
 fs.mkdirSync(path.dirname(target), { recursive: true });

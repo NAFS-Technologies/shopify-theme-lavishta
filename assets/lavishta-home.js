@@ -8,9 +8,14 @@ class LavishtaHero extends HTMLElement {
     this.slides = [...this.querySelectorAll('[data-lv-hero-slide]')];
     if (!this.track || !this.slides.length) return;
     this.pendingSlide = null;
+    this.shownIndex = undefined;
+    this.stops = null;
+    this.resizeObserver = null;
     this.fade = this.dataset.lvHeroEffect === 'fade' && this.closest('body')?.classList.contains('lv-purevea');
     if (this.fade) {
       this.setAttribute('data-lv-fade', '');
+      this.captions = [...this.querySelectorAll('.lv-v6-hero-copy')];
+      this.clearance = undefined;
       this.observeHeroImages(signal);
     }
     this.dots = [...this.querySelectorAll('[data-lv-hero-go]')];
@@ -48,10 +53,15 @@ class LavishtaHero extends HTMLElement {
         this.move((event.key === 'ArrowRight' ? 1 : -1) * direction);
       }
     }, { signal });
-    this.track.addEventListener('scroll', () => {
-      cancelAnimationFrame(this.frame);
-      this.frame = requestAnimationFrame(() => this.syncIndex());
-    }, { passive: true, signal });
+    if (!this.fade) {
+      this.track.addEventListener('scroll', () => {
+        if (this.frame) return;
+        this.frame = requestAnimationFrame(() => {
+          this.frame = 0;
+          this.syncIndex();
+        });
+      }, { passive: true, signal });
+    }
     this.track.addEventListener('pointerdown', (event) => {
       this.pointerDown = true;
       if (this.fade && event.pointerType !== 'mouse' && !event.target.closest('a,button,input')) {
@@ -100,6 +110,7 @@ class LavishtaHero extends HTMLElement {
           this.positionControls();
           return;
         }
+        this.stops = null;
         const slide = this.slides[this.index];
         if (!slide) return;
         const offset = slide.getBoundingClientRect().left - this.track.getBoundingClientRect().left;
@@ -107,7 +118,7 @@ class LavishtaHero extends HTMLElement {
       });
       this.resizeObserver.observe(this.track);
       if (this.fade) {
-        for (const caption of this.querySelectorAll('.lv-v6-hero-copy')) this.resizeObserver.observe(caption);
+        for (const caption of this.captions) this.resizeObserver.observe(caption);
       }
     }
     if (this.fade) {
@@ -126,6 +137,7 @@ class LavishtaHero extends HTMLElement {
     this.resizeObserver?.disconnect();
     clearTimeout(this.timer);
     cancelAnimationFrame(this.frame);
+    this.frame = 0;
   }
 
   observeHeroImages(signal) {
@@ -184,12 +196,17 @@ class LavishtaHero extends HTMLElement {
   }
 
   syncIndex() {
-    if (this.fade) return;
-    const trackRect = this.track.getBoundingClientRect();
+    const position = this.track.scrollLeft;
+    let stops = this.stops;
+    if (!stops) {
+      const origin = this.track.getBoundingClientRect().left - position;
+      stops = this.slides.map((slide) => slide.getBoundingClientRect().left - origin);
+      if (this.resizeObserver) this.stops = stops;
+    }
     let nearest = 0;
     let distance = Infinity;
-    this.slides.forEach((slide, index) => {
-      const nextDistance = Math.abs(slide.getBoundingClientRect().left - trackRect.left);
+    stops.forEach((stop, index) => {
+      const nextDistance = Math.abs(stop - position);
       if (nextDistance < distance) { nearest = index; distance = nextDistance; }
     });
     this.showSlide(nearest);
@@ -198,13 +215,19 @@ class LavishtaHero extends HTMLElement {
   showSlide(nearest) {
     const changed = this.index !== nearest;
     this.index = nearest;
-    this.slides.forEach((slide, index) => {
+    const update = (slide, index) => {
       const active = index === nearest;
       slide.inert = !active;
       slide.setAttribute('aria-hidden', String(!active));
       slide.classList.toggle('is-active', active);
-    });
-    this.dots.forEach((dot, index) => dot.setAttribute('aria-pressed', String(index === nearest)));
+      this.dots[index]?.setAttribute('aria-pressed', String(active));
+    };
+    if (this.shownIndex === undefined) this.slides.forEach(update);
+    else if (this.shownIndex !== nearest) {
+      update(this.slides[this.shownIndex], this.shownIndex);
+      update(this.slides[nearest], nearest);
+    }
+    this.shownIndex = nearest;
     if (this.pendingFocus === nearest) {
       this.slides[nearest].querySelector('a,button,[tabindex="0"]')?.focus({ preventScroll: true });
       this.pendingFocus = null;
@@ -216,8 +239,11 @@ class LavishtaHero extends HTMLElement {
   }
 
   positionControls() {
-    const heights = [...this.querySelectorAll('.lv-v6-hero-copy')].map((caption) => caption.offsetHeight);
-    if (heights.length) this.style.setProperty('--lv-home-controls-clearance', `${Math.max(...heights) + 32}px`);
+    if (!this.captions.length) return;
+    const clearance = Math.max(...this.captions.map((caption) => caption.offsetHeight)) + 32;
+    if (this.clearance === clearance) return;
+    this.clearance = clearance;
+    this.style.setProperty('--lv-home-controls-clearance', `${clearance}px`);
   }
 
   updatePauseButton() {

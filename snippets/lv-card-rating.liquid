@@ -1,10 +1,17 @@
 {% doc %}
   @param {product} product - The product to present.
+  @param {string} [card_children] - Rendered card blocks that may already contain a rating.
 {% enddoc %}
-{% assign rating_count = product.metafields.reviews.rating_count.value | default: 0 | plus: 0 %}
-{% assign rating = product.metafields.reviews.rating.value %}
-{% if settings.lv_card_rating and rating != blank and rating_count > 0 %}
-  <p class="lv-card__rating">
-    <span aria-hidden="true">★</span> {{ rating.rating | round: 1 }} / {{ rating.scale_max }} <span>({{ rating_count }})</span>
-  </p>
+{% if settings.lv_card_rating %}
+  {% assign rating_count = product.metafields.reviews.rating_count.value | default: 0 | plus: 0 %}
+  {% if rating_count > 0 %}
+    {% assign rating = product.metafields.reviews.rating.value %}
+    {% if rating != blank %}
+      {% unless card_children contains 'lv-card__rating' or card_children contains 'rating-count' or card_children contains 'rating-wrapper' %}
+        <p class="lv-card__rating">
+          <span aria-hidden="true">★</span> {{ rating.rating | round: 1 }} / {{ rating.scale_max }} <span>({{ rating_count }})</span>
+        </p>
+      {% endunless %}
+    {% endif %}
+  {% endif %}
 {% endif %}

@@ -1,4 +1,4 @@
 {% if request.design_mode or settings.lv_custom_navigation == false %}
   {{ 'overflow-list.css' | asset_url | preload_tag: as: 'style' }}
 {% endif %}
-{{ 'base.css' | asset_url | stylesheet_tag: preload: true }}
+{{ 'lavishta-base.bundle.css' | asset_url | stylesheet_tag: preload: true }}

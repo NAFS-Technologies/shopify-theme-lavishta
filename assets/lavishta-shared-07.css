@@ -55,9 +55,9 @@ body.lv-purevea .lv-compare-dock:dir(rtl){transform:translateX(50%);}
 body.lv-purevea .lv-compare-dock[hidden], body.lv-purevea[data-lv-keyboard-open] .lv-compare-dock{display:none;}
 body.lv-purevea .lv-compare-dock__button{padding-inline:18px;border:1px solid var(--lv-store-primary);border-radius:var(--lv-store-pill-radius);background:var(--lv-store-primary);color:var(--lv-store-primary-text);font-weight:600;box-shadow:0 3px 12px #0002;}
 body.lv-purevea .lv-compare-dock__button:is(:hover, :focus-visible){background:var(--lv-store-primary-hover);color:var(--lv-store-primary-hover-text);}
-html:has(.lv-compare-dock:not([hidden])){scroll-padding-block-end:calc(var(--lv-mobile-bar-offset, 0px) + 56px + env(safe-area-inset-bottom, 0px));}
-body.lv-purevea:has(.lv-compare-dock:not([hidden])) > .page-wrapper{padding-block-end:56px;scroll-padding-block-end:56px;}
-body.lv-purevea:has(.lv-compare-dock:not([hidden])) .lv-commerce-notice{bottom:calc(64px + max(var(--lv-mobile-bar-offset, 0px), env(safe-area-inset-bottom, 0px)));}
+html:has(> :where(body) > .lv-compare-dock:not([hidden])){scroll-padding-block-end:calc(var(--lv-mobile-bar-offset, 0px) + 56px + env(safe-area-inset-bottom, 0px));}
+body.lv-purevea:has(> .lv-compare-dock:not([hidden])) > .page-wrapper{padding-block-end:56px;scroll-padding-block-end:56px;}
+body.lv-purevea:has(> .lv-compare-dock:not([hidden])) .lv-commerce-notice{bottom:calc(64px + max(var(--lv-mobile-bar-offset, 0px), env(safe-area-inset-bottom, 0px)));}
 body.lv-purevea .lv-commerce-notice__action{min-block-size:var(--minimum-touch-target, 44px);margin-inline-start:8px;padding:0 6px;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;pointer-events:auto;cursor:pointer;}
 body.lv-purevea .lv-commerce-notice__action:focus-visible{outline:2px solid currentColor;outline-offset:-2px;}
 body.lv-purevea .lv-compare-preview .lv-compare-preview__shortcut{display:none;border:0;background:transparent;padding:0;font-weight:600;}

@@ -18,6 +18,8 @@ test('common CSS is reproducible, retains every source in order, and is loaded o
   assert.ok(!layout.includes(commonBundle));
   for (const name of commonStyles) assert.ok(!layout.includes("'" + name + "'"), name);
   assert.equal(compactCss('.x  { content: "a   b"; }'), '.x { content: "a   b"; }');
+  assert.equal(compactCss('.\\31  a  { content: "a /* b"; }'), '.\\31  a { content: "a /* b"; }');
+  assert.equal(compactCss('/* detail */ .x/**/a { background: url(data:a;/*b*/c); }'), '.x/**/a { background: url(data:a;/*b*/c); }');
 });
 test('relative Lavishta module imports resolve to current Shopify asset versions', async () => {
   const assets = new URL('../assets/', import.meta.url);
@@ -156,6 +158,8 @@ test('route CSS variants retain unrestricted rules and exclude only verified exc
   assert.match(cart,/\.lv-page-bag-drawer/);
   assert.match(cart,/\.lv-page-bag\{display:grid/);
   assert.doesNotMatch(optimizeStylesheet(source,'index'),/\.lv-page-bag\{display:grid/);
+  const uncertain = `.x[data-example="body[data-lv-page='index']"] { color: red; } .domain[data-template='index'] { color: blue; } main[data-template^='pro'] { color: green; }`;
+  assert.equal(optimizeStylesheet(uncertain, 'cart'), optimizeStylesheet(uncertain));
   const {planSharedStyles,stylesForRoute,renderStyleLoader}=await import('../scripts/shared-styles.mjs');
   const plan=planSharedStyles(await readFile(new URL('../assets/'+commonBundle,import.meta.url),'utf8'));
   const manifest=JSON.parse(await readFile(new URL('../scripts/style-manifest.json',import.meta.url),'utf8'));
@@ -168,6 +172,9 @@ test('route CSS variants retain unrestricted rules and exclude only verified exc
   assert.equal(sample.chunks.map(item=>item.css).join('').replace(/\s+/g,''), '.x{color:blue}.x{color:red}@media(hover:hover){.x{color:red}}');
   assert.ok(plan.chunks.length<=7);
   assert.deepEqual(stylesForRoute(manifest,'unknown'),manifest.map(chunk=>chunk.asset));
+  for (const route of ['blog','article','404','list-collections','policy']) {
+    assert.deepEqual(stylesForRoute(manifest,route),manifest.filter(chunk => !chunk.routes).map(chunk=>chunk.asset));
+  }
   const home=stylesForRoute(manifest,'index'), product=stylesForRoute(manifest,'product');
   assert.ok(home.some(asset=>product.includes(asset)));
   assert.ok(new Set([...home,...product]).size<home.length+product.length);

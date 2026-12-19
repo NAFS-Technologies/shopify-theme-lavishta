@@ -25,13 +25,25 @@ const routeAssets = route => [false,true].flatMap(after_header => engine.renderS
   after_header, request: {page_type:route, design_mode:false}, settings:{lv_custom_navigation:true}
 }).trim().split(/\s+/).filter(Boolean));
 const links = Object.fromEntries(routeNames.map(route=>[route,[...stylesForRoute(manifest,route),...routeAssets(route)]]));
-const headStyles = Object.fromEntries(routeNames.map(route=>[route,{...total(links[route]),assets:links[route]}]));
+const baseStyle = engine.parse(fs.readFileSync(path.join(root,'../snippets/stylesheets.liquid'),'utf8'));
+const baseLinks = engine.renderSync(baseStyle, {request:{}, settings:{lv_custom_navigation:true}}).trim().split(/\s+/);
+const headLinks = Object.fromEntries(routeNames.map(route=>[route,[...baseLinks,...links[route]]]));
+const headStyles = Object.fromEntries(routeNames.map(route=>[route,{...total(headLinks[route]),assets:headLinks[route]}]));
 const names = route => links[route].filter(name=>name!=='lavishta-native-facets.css')
   .map(name=>name==='lavishta-interactions.bundle.css'?motion:name);
 const caps={index:402000,collection:423000,product:448000,search:430000,cart:380000,page:440000};
-const routes=Object.fromEntries(routeNames.map(route=>[route,{requests:names(route).length,...total(names(route)),cap:caps[route]}]));
+const routes=Object.fromEntries(Object.entries(caps).map(([route,cap])=>[route,{requests:names(route).length,...total(names(route)),cap}]));
 const journeys={homeProduct:['index','product'],homeCollectionProduct:['index','collection','product'],searchProduct:['search','product']};
 const cumulative=Object.fromEntries(Object.entries(journeys).map(([name,pages])=>{const assets=[...new Set(pages.flatMap(names))];return [name,{requests:assets.length,...total(assets),assets}]}));
+const headJourneys=Object.fromEntries(Object.entries(journeys).map(([name,pages])=>{
+  const assets=[...new Set(pages.flatMap(route=>headLinks[route]))];
+  return [name,{requests:assets.length,...total(assets),assets}];
+}));
+const headCaps = {
+  index: [8, 70200], collection: [9, 76700], product: [7, 73500],
+  search: [9, 76400], cart: [8, 66000], page: [9, 73600]
+};
+const journeyCaps = {homeProduct:[9,79000],homeCollectionProduct:[12,92000],searchProduct:[10,85500]};
 const full=total([...manifest.map(c=>c.asset),motion]);
 const jsNames=['lavishta.js','lavishta-dialog.js','lavishta-commerce.js','lavishta-mobile.js','lavishta-refinement.js','lavishta-experience.js','lavishta-premium.js','lavishta-retail.js','lavishta-pages.js','lavishta-side-menu.js','lavishta-component-loader.js','lavishta-fragment-cache.js','lavishta-frame.js'];
 const customJS=total(jsNames);
@@ -43,11 +55,19 @@ const nativeStyles={bytes:compiledSource.length,gzip:gzipSync(compiledSource).le
 const interactions=measure('lavishta-interactions.bundle.css');
 const originalInteractions=total([motion, 'lavishta-header-interactions.css', 'lavishta-carousel-system.css']);
 if(interactions.gzip >= originalInteractions.gzip)throw Error('Interaction CSS did not reduce compressed bytes');
-const report={headStyles,interactions,originalInteractions,nativeStyles,relocatedSectionCss,scope:'Offline source and codec estimates, not live transfer',roundTwo:{homeProductBytes:826112,homeBytes:394499,productBytes:438324},roundOne:{homeProductBytes:487942},source:total([...commonStyles,motion]),full,routes,cumulative,customJS:{...customJS,cap:116000}};
+const report={headStyles,headJourneys,interactions,originalInteractions,nativeStyles,relocatedSectionCss,scope:'Offline source and codec estimates for linked stylesheets and compiled source',roundTwo:{homeProductBytes:826112,homeBytes:394499,productBytes:438324},roundOne:{homeProductBytes:487942},source:total([...commonStyles,motion]),full,routes,cumulative,customJS:{...customJS,cap:116000}};
 console.log(JSON.stringify(report,null,2));
 if(nativeStyles.bytes>nativeStyles.cap)throw Error('Global native compiled CSS budget exceeded');
 if(full.bytes>380000)throw Error('Shared CSS absolute budget exceeded');
 for(const [route,budget] of Object.entries(routes))if(budget.bytes>budget.cap)throw Error(route+' CSS budget exceeded');
+for(const [route,measurement] of Object.entries(headStyles)){
+  const [requests,brotli] = headCaps[route] ?? [7, 68000];
+  if(measurement.assets.length>requests||measurement.brotli>brotli)throw Error(route+' linked stylesheet budget exceeded');
+}
+for(const [journey,measurement] of Object.entries(headJourneys)){
+  const [requests,brotli] = journeyCaps[journey];
+  if(measurement.requests>requests||measurement.brotli>brotli)throw Error(journey+' linked stylesheet budget exceeded');
+}
 if(cumulative.homeProduct.bytes>=487942)throw Error('Cross-page cache regression relative to Round 1');
 if(relocatedSectionCss.carouselSystem.gzip>2500)throw Error('Carousel system compressed CSS budget exceeded');
 if(relocatedSectionCss.cloudJS.gzip>1200)throw Error('Cloud edge compressed JS budget exceeded');

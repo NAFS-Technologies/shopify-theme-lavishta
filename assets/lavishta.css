@@ -116,7 +116,7 @@
   .lv-theme .header__column--right { gap: 0; }
   .lv-theme .header-logo__image { max-width: 130px; }
   .lv-desktop-navigation { display: none; }
-  html:has(body.lv-has-mobile-bar) {
+  html:has(> body.lv-has-mobile-bar) {
     --lv-mobile-bar-offset: calc(60px + env(safe-area-inset-bottom, 0px));
     scroll-padding-block-end: calc(var(--lv-mobile-bar-offset) + 6px);
   }

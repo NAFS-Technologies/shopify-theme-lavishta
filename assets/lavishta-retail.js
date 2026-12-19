@@ -20,14 +20,19 @@ function mountMeter(rail) {
     rail.after(meter);
   }
   const indicator = meter.firstElementChild;
+  let previousVisible;
+  let previousOffset;
   const update = ({ max: range, clientWidth, scrollWidth, scrollLeft }) => {
     const inactive = range < 4 || clientWidth === 0;
     if (reserved) meter.toggleAttribute('data-lv-rail-idle', inactive);
-    else meter.hidden = inactive;
+    else if (meter.hidden !== inactive) meter.hidden = inactive;
     const visible = scrollWidth ? Math.min(1,clientWidth / scrollWidth) : 1;
     const progress = railProgress(scrollLeft,scrollWidth,clientWidth);
-    indicator.style.width = (visible * 100) + '%';
-    indicator.style.transform = 'translateX(' + ((1-visible) * progress / Math.max(visible,.01) * 100) + '%)';
+    const offset = (1 - visible) * progress / Math.max(visible, .01) * 100;
+    if (visible !== previousVisible) indicator.style.width = `${visible * 100}%`;
+    if (offset !== previousOffset) indicator.style.transform = `translateX(${offset}%)`;
+    previousVisible = visible;
+    previousOffset = offset;
   };
   const release = subscribeRail(rail, update, {children:true});
   return {meter, reserved, release};

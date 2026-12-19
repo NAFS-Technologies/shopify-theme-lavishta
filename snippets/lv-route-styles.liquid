@@ -8,8 +8,7 @@
   {% endif %}
 {% else %}
   {% if request.page_type == 'page' or request.design_mode %}
-    {{ 'lavishta-purevea-discovery.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-purevea-support.css' | asset_url | stylesheet_tag }}
+    {{ 'lavishta-page.bundle.css' | asset_url | stylesheet_tag }}
   {% endif %}
   {% if request.page_type == 'page' or request.page_type == 'policy' or request.page_type == 'blog' or request.page_type == 'article' or request.page_type == 'list-collections' or request.page_type == '404' or request.design_mode %}
     {{ 'lavishta-purevea-native.css' | asset_url | stylesheet_tag }}
@@ -18,8 +17,7 @@
     {{ 'lavishta-editorial-home.css' | asset_url | stylesheet_tag }}
   {% endif %}
   {% if request.page_type == 'collection' or request.page_type == 'search' or request.design_mode %}
-    {{ 'lavishta-editorial-catalog.css' | asset_url | stylesheet_tag }}
-    {{ 'lavishta-editorial-filters.css' | asset_url | stylesheet_tag }}
+    {{ 'lavishta-catalog.bundle.css' | asset_url | stylesheet_tag }}
   {% endif %}
   {% if request.page_type == 'collection' or request.design_mode %}
     {{ 'lv-collection-overview.css' | asset_url | stylesheet_tag }}

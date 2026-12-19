@@ -3,23 +3,24 @@
   @param {product} product - Product to present.
 {% enddoc %}
 {%- liquid
-  assign escaped_comma = '%5C%2C' | url_decode
-  assign product_type = product.type | downcase
   for option in product.options_with_values
     assign option_name = option.name | strip | downcase
     if option_name == 'shade' or option_name == 'color' or option_name == 'colour'
-      if option.values.size > 1
-        assign detail = 'lavishta.shopping.shade_count' | t: count: option.values.size
+      assign value_count = option.values.size
+      if value_count > 1
+        assign detail = 'lavishta.shopping.shade_count' | t: count: value_count
       else
         assign detail = option.values.first.name
       endif
       break
     elsif option_name == 'size'
-      if option.values.size > 1
+      assign value_count = option.values.size
+      if value_count > 1
+        assign product_type = product.type | downcase
         if product_type contains 'lipstick'
-          assign size_detail = 'lavishta.shopping.option_count' | t: count: option.values.size
+          assign size_detail = 'lavishta.shopping.option_count' | t: count: value_count
         else
-          assign size_detail = 'lavishta.shopping.size_count' | t: count: option.values.size
+          assign size_detail = 'lavishta.shopping.size_count' | t: count: value_count
         endif
       else
         assign size_detail = option.values.first.name
@@ -33,4 +34,7 @@
     assign detail = product.metafields.lavishta.volume.value
   endif
 -%}
-{{- detail | replace: escaped_comma, ', ' | escape -}}
+{%- if detail != blank -%}
+  {%- assign escaped_comma = '%5C%2C' | url_decode -%}
+  {{- detail | replace: escaped_comma, ', ' | escape -}}
+{%- endif -%}

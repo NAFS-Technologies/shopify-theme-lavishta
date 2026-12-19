@@ -40,9 +40,11 @@
   endif
 
   if is_product_card
-    assign price_min = product_resource.price_min
-    assign price_max = product_resource.price_max
     assign has_volume_pricing = product_resource.quantity_price_breaks_configured? | default: false
+    if has_volume_pricing
+      assign price_min = product_resource.price_min
+      assign price_max = product_resource.price_max
+    endif
   else
     # Product page: only use selected variant's pricing
     if selected_variant.quantity_price_breaks.size > 0
@@ -56,6 +58,7 @@
   if is_product_card and product_resource.price_varies and product_resource.selected_variant == blank and has_volume_pricing == false and show_selected_variant_price != true
     assign show_from_price = true
     assign show_compare_price = false
+    assign price_min = product_resource.price_min
   endif
 
   if is_product_card and show_selected_variant_price != true and product_resource.selected_variant == blank and product_resource.compare_at_price_varies
@@ -145,7 +148,11 @@
   {% endif %}
 {%- endcapture -%}
 <div ref="priceContainer">
-  {%- render 'lv-card-price-amounts', product: product_resource, amounts: price_content, hide_saving: hide_saving -%}
+  {%- if hide_saving or product_resource.available != true -%}
+    {{- price_content -}}
+  {%- else -%}
+    {%- render 'lv-card-price-amounts', product: product_resource, amounts: price_content -%}
+  {%- endif -%}
   {%- if selected_variant.unit_price and show_unit_price and show_from_price == false -%}
     {%- capture unit_price -%}
       {%- render 'lv-money', amount: selected_variant.unit_price, with_currency: use_currency -%}
