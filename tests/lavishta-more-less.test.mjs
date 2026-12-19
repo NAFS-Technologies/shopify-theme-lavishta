@@ -29,7 +29,13 @@ test('product summaries fit two lines with the toggle and restore full text acro
   window.HTMLElement.prototype.getBoundingClientRect = function () {
     assert.equal(this.parentElement?.style.contain, 'strict', 'measure only inside the contained copy');
     inlineReads++;
-    return { height: contentHeight(this) };
+    if (this.tagName === 'SPAN') return { width: 11 * fontScale * 8 };
+    return { height: contentHeight(this), top: 0, left: 0, right: columns * 8 };
+  };
+  window.Range.prototype.getBoundingClientRect = function () {
+    const end = this.endOffset * fontScale;
+    const top = Math.floor((end - 0.01) / columns) * 20;
+    return { top, bottom: top + 20, right: (end - top / 20 * columns) * 8 };
   };
   try {
     window.eval(await readFile(new URL('../assets/lv-more-less.js', import.meta.url), 'utf8'));
@@ -42,10 +48,14 @@ test('product summaries fit two lines with the toggle and restore full text acro
     assert.equal(targets[0].style.blockSize, '0px');
     assert.equal(targets[0].getAttribute('aria-hidden'), 'true');
     assert.equal(inlineReads, 0);
+    const probe = targets[0];
+    const changes = new window.MutationObserver(() => {});
+    changes.observe(probe, {subtree: true, childList: true, characterData: true});
     assert.ok(component.hasAttribute('data-lv-measuring'));
     resize();
     assert.ok(!component.hasAttribute('data-lv-measuring'));
     assert.equal(button.parentElement, text);
+    assert.equal(changes.takeRecords().length, 0, 'the measuring copy stays immutable through fitting');
     assert.equal(button.hidden, false);
     assert.ok(contentHeight(text) <= 40);
     assert.ok(text.firstChild.textContent.endsWith('… '));
@@ -77,6 +87,8 @@ test('product summaries fit two lines with the toggle and restore full text acro
     resize();
     assert.equal(button.hidden, true);
     assert.equal(text.firstChild.textContent.trim(), full);
+    assert.equal(changes.takeRecords().length, 0, 'no measurement writes on resize or font load');
+    changes.disconnect();
     const collection = window.document.createElement('lv-more-less');
     collection.innerHTML = `<div class="lv-more-less__viewport"><div class="lv-more-less__text">${full}</div></div><button aria-expanded="false" hidden><span>Show more</span><span>Show less</span></button>`;
     window.document.body.append(collection);

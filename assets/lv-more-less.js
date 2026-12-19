@@ -59,7 +59,21 @@ class MoreLess extends HTMLElement {
     if (!this.#widthProbe) {
       this.#widthProbe = document.createElement('div');
       this.#widthProbe.setAttribute('aria-hidden', 'true');
-      this.#widthProbe.style.blockSize = '0';
+      this.#widthProbe.inert = true;
+      Object.assign(this.#widthProbe.style, {
+        blockSize: '0', contain: 'strict', overflow: 'clip', visibility: 'hidden',
+      });
+      const sample = this.#text.cloneNode(false);
+      sample.textContent = this.#fullText;
+      const suffix = document.createElement('span');
+      suffix.style.whiteSpace = 'nowrap';
+      suffix.style.display = 'inline-block';
+      const button = this.#button.cloneNode(true);
+      button.removeAttribute('aria-controls');
+      button.setAttribute('aria-expanded', 'false');
+      button.hidden = false;
+      suffix.append('… ', button);
+      this.#widthProbe.append(sample, suffix);
       this.#viewport.append(this.#widthProbe);
     }
     this.#observer = new ResizeObserver(([entry]) => {
@@ -89,48 +103,37 @@ class MoreLess extends HTMLElement {
 
   #measureInline() {
     const style = getComputedStyle(this.#text);
-    const limit = parseFloat(style.lineHeight) * 2 + 1;
+    const lineHeight = parseFloat(style.lineHeight);
     this.#families = (style.fontFamily + ',' + getComputedStyle(this.#button).fontFamily).toLowerCase().replace(/['"]/g, '');
 
-    // Fit the actual translated button and text in a contained copy. Probing
-    // candidate line breaks inside the visible text would reflow the page.
-    const measure = document.createElement('div');
-    Object.assign(measure.style, {
-      position: 'absolute',
-      inset: '0 auto auto 0',
-      inlineSize: `${this.#width}px`,
-      blockSize: '0',
-      contain: 'strict',
-      visibility: 'hidden',
-    });
-    measure.inert = true;
-    measure.setAttribute('aria-hidden', 'true');
-    const text = this.#text.cloneNode(false);
-    const sample = document.createTextNode(this.#fullText);
-    const button = this.#button.cloneNode(true);
-    button.removeAttribute('aria-controls');
-    button.setAttribute('aria-expanded', 'false');
-    button.hidden = true;
-    text.append(sample, button);
-    measure.append(text);
-    this.#text.append(measure);
-
-    let collapsedText = this.#fullText;
-    if (text.getBoundingClientRect().height > limit) {
-      button.hidden = false;
-      const words = this.#fullText.split(/\s+/);
-      let low = 0;
-      let high = words.length;
-      while (low < high) {
-        const middle = Math.ceil((low + high) / 2);
-        sample.data = words.slice(0, middle).join(' ') + '… ';
-        if (text.getBoundingClientRect().height <= limit) low = middle;
-        else high = middle - 1;
-      }
-      collapsedText = words.slice(0, low).join(' ') + '… ';
+    // ResizeObserver runs after layout. Read word positions from the same
+    // laid-out text instead of changing the sample and forcing layout per word.
+    const sample = this.#widthProbe.firstElementChild;
+    const box = sample.getBoundingClientRect();
+    if (box.height <= lineHeight * 2 + 1) {
+      this.#applyInlinePreview(this.#fullText);
+      return;
     }
-    measure.remove();
-    this.#applyInlinePreview(collapsedText);
+
+    const suffix = this.#widthProbe.lastElementChild.getBoundingClientRect().width;
+    const rtl = style.direction === 'rtl';
+    const range = document.createRange();
+    const node = sample.firstChild;
+    const ends = Array.from(this.#fullText.matchAll(/\S+/g), word => word.index + word[0].length);
+    let low = 0;
+    let high = ends.length;
+    while (low < high) {
+      const middle = Math.ceil((low + high) / 2);
+      const end = ends[middle - 1];
+      range.setStart(node, end - 1);
+      range.setEnd(node, end);
+      const rect = range.getBoundingClientRect();
+      const line = Math.floor(((rect.top + rect.bottom) / 2 - box.top) / lineHeight);
+      const remaining = rtl ? rect.left - box.left : box.right - rect.right;
+      if (line === 0 || (line === 1 && remaining >= suffix)) low = middle;
+      else high = middle - 1;
+    }
+    this.#applyInlinePreview(this.#fullText.slice(0, ends[low - 1] ?? 0) + '… ');
   }
 
   #applyInlinePreview(collapsedText) {
