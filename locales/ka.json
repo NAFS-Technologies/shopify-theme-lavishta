@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "აღმოაჩინეთ კანის, თმისა და სხეულის მოვლის საშუალებები, მაკიაჟი და სუნამოები Lavishta Bangladesh-ში.",
+      "collection_meta_description": "დაათვალიერეთ კოლექცია „{{ title }}“ და შეადარეთ ფასები Lavishta Bangladesh-ში."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "Lavishta Bangladesh에서 스킨케어, 메이크업, 헤어 및 바디 케어 제품과 향수를 만나보세요.",
+      "collection_meta_description": "Lavishta Bangladesh에서 {{ title }} 컬렉션을 둘러보고 가격을 비교해 보세요."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

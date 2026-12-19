@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "లవిష్టా బంగ్లాదేశ్‌లో చర్మం, జుట్టు, శరీర సంరక్షణ ఉత్పత్తులు, మేకప్ మరియు సుగంధ ద్రవ్యాలను కనుగొనండి.",
+      "collection_meta_description": "లవిష్టా బంగ్లాదేశ్‌లో {{ title }} కలెక్షన్‌ను చూసి ధరలను పోల్చండి."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

@@ -1,25 +1,27 @@
 import { insertedRoots } from './lavishta-frame.js';
-/** Load only optional components present in server or dynamically inserted markup.
- * Keep native shopping controls eager; optional discovery/media formatting must
- * preserve their server-rendered fallback while the module loads.
- */
+// Enhance server-rendered and dynamically inserted optional components.
 export function createComponentLoader(rules, importer = url => import(url)) {
   const pending = new Map();
   const ready = new Set();
-  // Most app and section insertions contain no optional components. Reject
-  // those subtrees once, and drop upgraded elements from future queries.
+  // Find candidates in one pass and drop upgraded modules from future queries.
   let unresolved;
-  function relevant(root) {
-    unresolved ??= rules.filter(rule => !ready.has(rule.url)).map(rule => rule.selector).join(',');
-    return unresolved && (root.matches(unresolved) || (root.firstElementChild && root.querySelector(unresolved)));
-  }
   function prepare(root) {
-    if (root?.nodeType === 1 && !relevant(root)) return Promise.resolve([]);
+    unresolved ??= rules.filter(rule => !ready.has(rule.url)).map(rule => rule.selector).join(',');
+    if (!unresolved) return Promise.resolve([]);
+    const candidates = [];
+    if (root?.matches?.(unresolved)) candidates.push(root);
+    if (root?.querySelectorAll && root.firstElementChild) {
+      for (const element of root.querySelectorAll(unresolved)) candidates.push(element);
+    }
+    const present = root?.querySelectorAll
+      ? selector => candidates.some(element => element.matches(selector))
+      : selector => root?.matches?.(selector) || root?.querySelector?.(selector);
+    if (root?.querySelectorAll && !candidates.length) return Promise.resolve([]);
     const requests = [];
     for (const { selector, url } of rules) {
       // A registered custom element upgrades future instances automatically.
       if (ready.has(url)) continue;
-      if (!root?.matches?.(selector) && !root?.querySelector?.(selector)) continue;
+      if (!present(selector)) continue;
       if (!pending.has(url)) {
         const loading = Promise.resolve().then(() => importer(url)).then(() => {
           ready.add(url);
@@ -40,20 +42,14 @@ export function createComponentLoader(rules, importer = url => import(url)) {
   }
   return { prepare };
 }
-let storefrontLoader;
+const config = globalThis.document?.getElementById('lv-component-modules');
+const loader = config && createComponentLoader(JSON.parse(config.textContent));
 export function prepareOptionalComponents(root) {
-  const config = typeof document !== 'undefined' && document.getElementById('lv-component-modules');
-  if (!config) return Promise.resolve([]);
-  storefrontLoader ||= createComponentLoader(JSON.parse(config.textContent));
-  return storefrontLoader.prepare(root);
+  return loader ? loader.prepare(root) : Promise.resolve([]);
 }
-if (typeof document !== 'undefined') {
-  const config = document.getElementById('lv-component-modules');
-  if (config) {
-    const loader = { prepare: prepareOptionalComponents };
-    loader.prepare(document);
-    new MutationObserver(records => {
-      for (const root of insertedRoots(records)) loader.prepare(root);
-    }).observe(document.body, { subtree: true, childList: true });
-  }
+if (loader) {
+  loader.prepare(document);
+  new MutationObserver(records => {
+    for (const root of insertedRoots(records)) loader.prepare(root);
+  }).observe(document.body, { subtree: true, childList: true });
 }

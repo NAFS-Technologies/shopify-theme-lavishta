@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "Upptäck hudvård, smink, hårvård, kroppsvård och dofter hos Lavishta Bangladesh.",
+      "collection_meta_description": "Utforska kollektionen {{ title }} och jämför priser hos Lavishta Bangladesh."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

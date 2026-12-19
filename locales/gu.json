@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "લવિશ્તા બાંગ્લાદેશમાં ત્વચાની સંભાળ, મેકઅપ, વાળ અને શરીરની સંભાળનાં ઉત્પાદનો તથા સુગંધ શોધો.",
+      "collection_meta_description": "લવિશ્તા બાંગ્લાદેશમાં {{ title }} જુઓ અને કિંમતોની સરખામણી કરો."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

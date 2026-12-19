@@ -8,7 +8,6 @@
         if block.settings.link != blank
           assign card_tag = 'a'
         endif
-        assign action_id = 'lv-campaign-action-' | append: section.id | append: '-' | append: block.id
         assign action_label = block.settings.cta | default: block.settings.heading
         assign loading = 'lazy'
         if forloop.first
@@ -18,7 +17,7 @@
       {% capture campaign_footer %}
         {% if card_tag == 'a' and action_label != blank %}
           <div class="lv-campaign-tile__footer">
-            <span class="lv-campaign-tile__action" id="{{ action_id }}">
+            <span class="lv-campaign-tile__action">
               {{ action_label | escape }}
               {% render 'lv-icon', name: 'arrow' %}
             </span>
@@ -38,10 +37,11 @@
             {% if block.settings.image != blank %}
               {{ block.settings.image | image_url: width: 1280 | image_tag: widths: '320, 480, 640, 900, 1280', sizes: '(min-width: 1100px) 424px, (min-width: 600px) 46vw, 86vw', alt: hero_alt, loading: loading, fetchpriority: priority }}
             {% else %}
+              {% assign message_url = 'lv-authenticity-message.svg' | asset_url %}
               {% if forloop.first and section.index == 1 %}
-                {{ 'lv-authenticity-message.svg' | asset_url | preload_tag: as: 'image' }}
+                {{ message_url | preload_tag: as: 'image' | replace_first: '<link ', '<link fetchpriority="high" ' }}
               {% endif %}
-              <img class="lv-campaign-tile__message" src="{{ 'lv-authenticity-message.svg' | asset_url }}" alt="{{ hero_alt | escape }}" width="712" height="344" loading="{{ loading }}" fetchpriority="{{ priority }}">
+              <img class="lv-campaign-tile__message" src="{{ message_url }}" alt="{{ hero_alt | escape }}" width="712" height="344" loading="{{ loading }}" fetchpriority="{{ priority }}">
             {% endif %}
             {{ campaign_footer }}
           </{{ card_tag }}>
@@ -82,7 +82,7 @@
         endif
       %}
       <li class="lv-campaign-tile lv-campaign-tile--{{ block.settings.palette }}{% if gift_campaign %} lv-campaign-tile--gift{% endif %}{% if third_image != blank %} lv-campaign-tile--three{% endif %}" {{ block.shopify_attributes }}>
-        <{{ card_tag }} class="lv-campaign-tile__surface"{% if card_tag == 'a' %} href="{{ block.settings.link | escape }}" aria-labelledby="{{ action_id }}"{% endif %}>
+        <{{ card_tag }} class="lv-campaign-tile__surface"{% if card_tag == 'a' %} href="{{ block.settings.link | escape }}"{% endif %}>
           <div class="lv-campaign-tile__copy">
             {% if block.settings.label != blank %}<p class="lv-campaign-tile__label">{{ block.settings.label | escape }}</p>{% endif %}
             <h2>{{ block.settings.heading | escape }}</h2>

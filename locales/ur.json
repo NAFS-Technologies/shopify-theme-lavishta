@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "لاویشتا بنگلہ دیش پر جلد، بالوں اور جسم کی دیکھ بھال کی مصنوعات، میک اپ اور خوشبوئیں دریافت کریں۔",
+      "collection_meta_description": "لاویشتا بنگلہ دیش پر {{ title }} کی کلیکشن دیکھیں اور قیمتوں کا موازنہ کریں۔"
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

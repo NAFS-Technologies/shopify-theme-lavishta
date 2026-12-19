@@ -1,6 +1,6 @@
 import { getIntersectionRoot, scrollContainerMediaQuery } from '@theme/scroll-container';
 
-import { frameTask, insertedRoots, outermostElements } from './lavishta-frame.js';
+import { frameTask, outermostElements } from './lavishta-frame.js';
 
 // Only one user-started video plays.
 document.addEventListener('play', (event) => {
@@ -40,6 +40,8 @@ const motionEnabled = () => (
   !motionPreference?.matches &&
   !window.Shopify?.designMode
 );
+const hiddenTarget = '[hidden], [inert], [aria-hidden="true"]';
+const excludedTarget = `${hiddenTarget}, .lv-home-hero--immersive`;
 
 function observeStorefrontReveals() {
   const roots = document.querySelectorAll('.page-wrapper > :is(main, footer)');
@@ -49,6 +51,7 @@ function observeStorefrontReveals() {
   let initialEntries = new WeakSet();
   const active = new Map();
   let intersections;
+  let needsCleanup = false;
 
   const clear = (element) => {
     active.get(element)?.abort();
@@ -58,15 +61,18 @@ function observeStorefrontReveals() {
   };
 
   function reveal(entries, observer) {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const enabled = motionEnabled();
     const groups = new Map();
     for (const { target, isIntersecting, boundingClientRect: rect } of entries) {
       const firstEntry = initialEntries.delete(target);
       if (!isIntersecting) continue;
       const initiallyVisible = firstEntry && rect.width && rect.height &&
-        rect.top < window.innerHeight && rect.bottom > 0 && rect.left < window.innerWidth && rect.right > 0;
+        rect.top < height && rect.bottom > 0 && rect.left < width && rect.right > 0;
       observer.unobserve(target);
       observed.delete(target);
-      if (!target.isConnected || !motionEnabled() || target.closest('[hidden], [inert], [aria-hidden="true"]')) continue;
+      if (!target.isConnected || !enabled || target.closest(hiddenTarget)) continue;
       revealed.add(target);
       if (initiallyVisible || target.matches(':focus-within') || target.hasAttribute('data-lv-entering')) continue;
 
@@ -88,7 +94,7 @@ function observeStorefrontReveals() {
 
   function register(element) {
     if (revealed.has(element) || observed.has(element) ||
-        element.closest('[hidden], [inert], [aria-hidden="true"], .lv-home-hero--immersive') ||
+        element.closest(excludedTarget) ||
         element.parentElement?.closest('[data-lv-reveal]')) return;
     observed.add(element);
     initialEntries.add(element);
@@ -96,22 +102,14 @@ function observeStorefrontReveals() {
   }
 
   function collect(root) {
+    if (root.closest(excludedTarget) || root.parentElement?.closest('[data-lv-reveal]')) return;
     if (root.matches(revealTargets)) register(root);
-    root.querySelectorAll(revealTargets).forEach(register);
+    if (root.firstElementChild && !root.hasAttribute('data-lv-reveal')) root.querySelectorAll(revealTargets).forEach(register);
   }
 
   const collectChanges = frameTask(() => {
-    const roots = outermostElements(pending);
-    pending.clear();
-    if (motionEnabled()) for (const root of roots) collect(root);
-  });
-
-  const changes = new MutationObserver((records) => {
-    for (const record of records) {
-      if (record.type === 'attributes' && !record.target.hidden) pending.add(record.target);
-    }
-    for (const root of insertedRoots(records)) pending.add(root);
-    if (records.some((record) => record.removedNodes.length)) {
+    if (needsCleanup) {
+      needsCleanup = false;
       for (const element of observed) {
         if (element.isConnected) continue;
         intersections.unobserve(element);
@@ -119,12 +117,35 @@ function observeStorefrontReveals() {
       }
       for (const element of active.keys()) if (!element.isConnected) clear(element);
     }
-    if (pending.size) collectChanges();
+    const roots = outermostElements(pending);
+    pending.clear();
+    if (motionEnabled()) for (const root of roots) collect(root);
+  });
+
+  const changes = new MutationObserver((records) => {
+    for (const record of records) {
+      if (record.type === 'attributes') {
+        if (record.oldValue !== null && !record.target.hidden) pending.add(record.target);
+        continue;
+      }
+      for (const node of record.addedNodes) {
+        if (node.nodeType === 1 && node.isConnected) pending.add(node);
+      }
+      if (!needsCleanup) {
+        for (const node of record.removedNodes) {
+          if (node.nodeType !== 1 || node.isConnected) continue;
+          needsCleanup = true;
+          break;
+        }
+      }
+    }
+    if (pending.size || needsCleanup) collectChanges();
   });
 
   function sync() {
     collectChanges.cancel();
     pending.clear();
+    needsCleanup = false;
     intersections?.disconnect();
     observed.clear();
     initialEntries = new WeakSet();
@@ -138,7 +159,13 @@ function observeStorefrontReveals() {
     });
     for (const root of roots) {
       collect(root);
-      changes.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+      changes.observe(root, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['hidden'],
+        attributeOldValue: true,
+      });
     }
   }
 

@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "लविश्ता बांगलादेश येथे त्वचा, केस आणि शरीराची काळजी घेणारी उत्पादने, मेकअप आणि सुगंध शोधा.",
+      "collection_meta_description": "लविश्ता बांगलादेश येथे {{ title }} संग्रह पाहा आणि किमतींची तुलना करा."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

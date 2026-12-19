@@ -236,7 +236,7 @@ body.lv-v6.lv-purevea {
 
   .lv-retail-card:not(.lv-card--sold-out) .lv-card__price .lv-card__amounts > span:first-child,
   .lv-retail-native-card:not(.lv-card--sold-out) product-price [ref='priceContainer'] .lv-card__amounts > .price {
-    color: var(--lv-accent-deep, var(--lv-store-accent));
+    color: color-mix(in srgb, var(--lv-store-accent) 84%, var(--color-foreground, var(--lv-store-ink)));
   }
 
   :is(.lv-card__price, .lv-retail-native-card product-price [ref='priceContainer'], .lv-page-search-result [ref='priceContainer']) {

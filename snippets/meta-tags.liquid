@@ -29,6 +29,15 @@
       assign journal_topic = current_tags | join: ', '
       assign seo_description = 'Explore Lavishta Beauty Journal guides on ' | append: journal_topic | append: ' for beauty shoppers in Bangladesh.' | truncate: 160
     endif
+  elsif request.page_type == 'collection' and seo_description == blank
+    assign seo_description = collection.description | strip_html | strip | truncate: 160
+    if seo_description == blank
+      if collection.handle == 'all'
+        assign seo_description = 'lavishta.catalog.all_products_meta_description' | t
+      elsif collection.title != blank
+        assign seo_description = 'lavishta.catalog.collection_meta_description' | t: title: collection.title | truncate: 160
+      endif
+    endif
   elsif request.page_type == 'article' and blog.handle == 'beauty-journal' and article.excerpt != blank
     assign seo_description = article.excerpt | strip_html | strip | truncate: 160
   elsif request.page_type == 'page'
@@ -72,7 +81,7 @@
 >
 <meta
   property="og:description"
-  content="{{ og_description | escape }}"
+  content="{{ og_description | escape_once }}"
 >
 
 {%- if page_image -%}
@@ -121,7 +130,7 @@
 >
 <meta
   name="twitter:description"
-  content="{{ og_description | escape }}"
+  content="{{ og_description | escape_once }}"
 >
 
 <title>
@@ -147,6 +156,6 @@
 {% if seo_description != blank %}
   <meta
     name="description"
-    content="{{ seo_description | escape }}"
+    content="{{ seo_description | escape_once }}"
   >
 {% endif %}

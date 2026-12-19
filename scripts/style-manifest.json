@@ -6,31 +6,12 @@
   {
     "asset": "lavishta-shared-02.css",
     "routes": [
-      "index"
+      "collection",
+      "search"
     ]
   },
   {
     "asset": "lavishta-shared-03.css",
-    "routes": null
-  },
-  {
-    "asset": "lavishta-shared-04.css",
-    "routes": [
-      "cart"
-    ]
-  },
-  {
-    "asset": "lavishta-shared-05.css",
-    "routes": null
-  },
-  {
-    "asset": "lavishta-shared-06.css",
-    "routes": [
-      "page"
-    ]
-  },
-  {
-    "asset": "lavishta-shared-07.css",
     "routes": null
   }
 ]

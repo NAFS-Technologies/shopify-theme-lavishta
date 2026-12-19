@@ -17,11 +17,16 @@ export function initMobileExperience(doc = document, win = window) {
   let pending = null;
   function renderCartCount(value) {
     if (!count || !cartLink || !Number.isSafeInteger(value) || value < 0) return;
-    count.dataset.lvCartCount = String(value);
-    count.textContent = value > 99 ? '99+' : String(value);
-    count.hidden = value === 0;
-    const label = cartLink.dataset.lvCartLabel || '';
-    if (label) cartLink.setAttribute('aria-label', value ? label + ' (' + value + ')' : label);
+    const quantity = String(value);
+    const badge = value > 99 ? '99+' : quantity;
+    if (count.dataset.lvCartCount !== quantity) count.dataset.lvCartCount = quantity;
+    if (count.textContent !== badge) count.textContent = badge;
+    if (count.hidden !== (value === 0)) count.hidden = value === 0;
+    const label = cartLink.dataset.lvCartLabel;
+    if (label) {
+      const accessibleLabel = value ? label + ' (' + value + ')' : label;
+      if (cartLink.getAttribute('aria-label') !== accessibleLabel) cartLink.setAttribute('aria-label', accessibleLabel);
+    }
   }
   if (count) {
     const initial = Number(count.dataset.lvCartCount);
@@ -63,23 +68,23 @@ export function initMobileExperience(doc = document, win = window) {
   // Keyboard state is scoped to text entry and the actual visual viewport, not
   // all viewport resizes (browser address bars and device rotation also resize).
   const viewport = win.visualViewport;
-  let previousViewport = '';
+  let visibleHeight = '';
+  let visibleTop = '';
   const updateKeyboard = () => {
-    const editing = doc.activeElement?.matches(textInput);
-    const viewportGap = viewport?.scale === 1 ? win.innerHeight - viewport.height : 0;
-    const obscured = viewportGap > 120;
-    const keyboardOpen = Boolean(media.matches && editing && obscured);
-    const visible = Boolean(viewport && viewportGap > 1);
-    const signature = [keyboardOpen, visible ? viewport.height : '', visible ? viewport.offsetTop : ''].join(':');
-    if (signature === previousViewport) return;
-    previousViewport = signature;
-    doc.body.toggleAttribute('data-lv-keyboard-open', keyboardOpen);
-    if (visible) {
-      doc.body.style.setProperty('--lv-visible-height', viewport.height + 'px');
-      doc.body.style.setProperty('--lv-visible-top', viewport.offsetTop + 'px');
-    } else {
-      doc.body.style.removeProperty('--lv-visible-height');
-      doc.body.style.removeProperty('--lv-visible-top');
+    const viewportHeight = viewport?.scale === 1 ? viewport.height : null;
+    const viewportGap = viewportHeight === null ? 0 : win.innerHeight - viewportHeight;
+    const editing = media.matches && viewportGap > 120 && doc.activeElement?.matches(textInput);
+    const height = viewportGap > 1 ? viewportHeight + 'px' : '';
+    const top = viewportGap > 1 ? viewport.offsetTop + 'px' : '';
+
+    doc.body.toggleAttribute('data-lv-keyboard-open', Boolean(editing));
+    if (height !== visibleHeight) {
+      visibleHeight = height;
+      doc.body.style.setProperty('--lv-visible-height', height);
+    }
+    if (top !== visibleTop) {
+      visibleTop = top;
+      doc.body.style.setProperty('--lv-visible-top', top);
     }
   };
   viewport?.addEventListener('resize', updateKeyboard, { passive: true });
@@ -88,7 +93,9 @@ export function initMobileExperience(doc = document, win = window) {
   doc.addEventListener('focusout', () => win.requestAnimationFrame(updateKeyboard));
   win.addEventListener('resize', updateKeyboard, { passive: true });
   media.addEventListener?.('change', updateKeyboard);
-  updateKeyboard();
+  // The CSS viewport defaults cover the initial paint. Sample after that
+  // frame so the module does not synchronously lay out the whole document.
+  if (viewport) win.requestAnimationFrame(() => win.setTimeout(updateKeyboard, 0));
 }
 
 if (typeof document !== 'undefined') initMobileExperience();

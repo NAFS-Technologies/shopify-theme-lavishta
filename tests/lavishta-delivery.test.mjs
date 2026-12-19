@@ -15,9 +15,11 @@ test('optional upgrades skip unrelated app mutations and upgrade later inserted 
       {selector:'accordion-custom',url:'accordion-custom.js'},
       {selector:'anchored-popover-component',url:'anchored-popover.js'},
     ], async name => calls.push(name));
-    const query = root.querySelector.bind(root);
     let scans = 0;
-    root.querySelector = selector => { scans++; return query(selector); };
+    for (const method of ['querySelector', 'querySelectorAll']) {
+      const query = root[method].bind(root);
+      root[method] = selector => { scans++; return query(selector); };
+    }
     await loader.prepare(root);
     assert.equal(scans, 1);
     assert.deepEqual(calls, []);

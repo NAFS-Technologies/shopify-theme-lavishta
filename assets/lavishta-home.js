@@ -15,6 +15,7 @@ class LavishtaHero extends HTMLElement {
     if (this.fade) {
       this.setAttribute('data-lv-fade', '');
       this.captions = [...this.querySelectorAll('.lv-v6-hero-copy')];
+      this.captionHeights = new Map();
       this.clearance = undefined;
       this.observeHeroImages(signal);
     }
@@ -105,9 +106,13 @@ class LavishtaHero extends HTMLElement {
       this.observer.observe(this);
     }
     if ('ResizeObserver' in window) {
-      this.resizeObserver = new ResizeObserver(() => {
+      this.resizeObserver = new ResizeObserver((entries) => {
         if (this.fade) {
-          this.positionControls();
+          for (const { target, borderBoxSize } of entries) {
+            const box = borderBoxSize?.[0] ?? borderBoxSize;
+            this.captionHeights.set(target, box ? Math.round(box.blockSize) : target.offsetHeight);
+          }
+          this.positionControls(this.captionHeights.values());
           return;
         }
         this.stops = null;
@@ -116,13 +121,12 @@ class LavishtaHero extends HTMLElement {
         const offset = slide.getBoundingClientRect().left - this.track.getBoundingClientRect().left;
         if (Math.abs(offset) > 1) this.track.scrollTo({ left: this.track.scrollLeft + offset, behavior: 'instant' });
       });
-      this.resizeObserver.observe(this.track);
       if (this.fade) {
-        for (const caption of this.captions) this.resizeObserver.observe(caption);
-      }
+        for (const caption of this.captions) this.resizeObserver.observe(caption, { box: 'border-box' });
+      } else this.resizeObserver.observe(this.track);
     }
     if (this.fade) {
-      this.positionControls();
+      if (!this.resizeObserver) this.positionControls(this.captions.map(caption => caption.offsetHeight));
       this.showSlide(0);
     }
     else this.syncIndex();
@@ -238,9 +242,10 @@ class LavishtaHero extends HTMLElement {
     }
   }
 
-  positionControls() {
-    if (!this.captions.length) return;
-    const clearance = Math.max(...this.captions.map((caption) => caption.offsetHeight)) + 32;
+  positionControls(heights) {
+    const maxHeight = Math.max(...heights);
+    if (!Number.isFinite(maxHeight)) return;
+    const clearance = maxHeight + 32;
     if (this.clearance === clearance) return;
     this.clearance = clearance;
     this.style.setProperty('--lv-home-controls-clearance', `${clearance}px`);

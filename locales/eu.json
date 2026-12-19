@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "Ezagutu larruazala, ilea eta gorputza zaintzeko produktuak, makillajea eta lurrinak Lavishta Bangladesh-en.",
+      "collection_meta_description": "Arakatu {{ title }} bilduma eta alderatu prezioak Lavishta Bangladesh-en."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "லவிஷ்டா பங்களாதேஷில் சருமம், முடி மற்றும் உடல் பராமரிப்புப் பொருட்கள், ஒப்பனைப் பொருட்கள், நறுமணப் பொருட்கள் ஆகியவற்றைக் கண்டறியுங்கள்.",
+      "collection_meta_description": "லவிஷ்டா பங்களாதேஷில் {{ title }} தொகுப்பைப் பார்த்து விலைகளை ஒப்பிடுங்கள்."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

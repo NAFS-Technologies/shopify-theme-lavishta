@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "Browse skincare, makeup, hair care, bath and body products, and fragrances at Lavishta Bangladesh. Compare prices and filter by brand or category.",
+      "collection_meta_description": "Explore {{ title }} at Lavishta Bangladesh. Browse products and compare prices."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

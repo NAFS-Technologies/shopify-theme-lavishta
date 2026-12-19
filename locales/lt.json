@@ -691,7 +691,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "Atraskite odos, plaukų ir kūno priežiūros priemones, makiažą ir kvapus „Lavishta Bangladesh“ parduotuvėje.",
+      "collection_meta_description": "Peržiūrėkite kolekciją „{{ title }}“ ir palyginkite kainas „Lavishta Bangladesh“ parduotuvėje."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

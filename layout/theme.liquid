@@ -26,6 +26,8 @@
 
     {%- render 'meta-tags' -%}
     {%- render 'lv-critical-product-image' -%}
+    {%- render 'lv-critical-catalog-image' -%}
+    {%- render 'lv-critical-fonts' -%}
     {%- render 'view-transition-opt-in' -%}
     {%- if request.page_type == 'product' and product.gift_card? == false -%}
       <link rel="preconnect" href="https://api.emails.judge.me" crossorigin>
@@ -34,9 +36,6 @@
         [data-lv-restock-state='sold-out'] .product-form-buttons { display: grid !important; }
       </style></noscript>
     {%- endif -%}
-    {%- render 'lv-critical-catalog-image' -%}
-    {{ 'lv-instrument-sans.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
-    {{ 'lv-epilogue.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
     {%- render 'stylesheets' -%}
     {%- render 'card-hover-effect-styles' -%}
     {%- render 'theme-styles-variables' -%}

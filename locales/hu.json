@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "Fedezd fel a bőr-, haj- és testápolási termékeket, sminkeket és illatokat a Lavishta Bangladesh kínálatában.",
+      "collection_meta_description": "Böngészd a(z) {{ title }} kollekciót, és hasonlítsd össze az árakat a Lavishta Bangladesh kínálatában."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

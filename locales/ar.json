@@ -705,7 +705,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "اكتشف منتجات العناية بالبشرة والمكياج والعناية بالشعر والجسم والعطور لدى لافيشتا بنغلاديش.",
+      "collection_meta_description": "تصفح {{ title }} وقارن الأسعار لدى لافيشتا بنغلاديش."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

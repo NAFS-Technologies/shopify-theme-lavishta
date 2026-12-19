@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "在 Lavishta Bangladesh 探索护肤、彩妆、头发护理、身体护理和香氛产品。",
+      "collection_meta_description": "在 Lavishta Bangladesh 浏览 {{ title }} 系列并比较价格。"
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

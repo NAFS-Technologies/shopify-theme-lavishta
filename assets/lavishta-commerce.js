@@ -23,7 +23,9 @@ let suggestionsController;
 let cloneSequence = 0;
 let quickController;
 let quickRevision = 0;
+let bundleLoad;
 const enabled = (kind) => config[kind] !== 'false';
+const cardSelector = '[data-lv-save], [data-lv-compare]';
 
 function announce(message, { cart = false, kind, source } = {}) {
   const notice = document.querySelector('[data-lv-notice]');
@@ -63,18 +65,28 @@ document.addEventListener('lv:cart-notice', ({ detail }) => {
   announce(message, { cart: detail.cart });
 });
 
+function collectControls(root, controls) {
+  if (root.matches?.(cardSelector)) controls.push(root);
+  if (root.firstElementChild) {
+    for (const control of root.querySelectorAll(cardSelector)) controls.push(control);
+  }
+}
+
 function refreshControls(scope = document) {
-  const roots = scope instanceof Set ? scope : [scope];
+  const controls = [];
+  collectControls(scope, controls);
+  syncControlStates(controls);
+}
+
+function syncControlStates(controls) {
+  const counters = document.querySelectorAll('[data-lv-count]');
   for (const [kind, attribute] of [['wishlist', 'data-lv-save'], ['compare', 'data-lv-compare']]) {
     const handles = saved.read(kind);
     const activeHandles = new Set(handles);
-    const controls = [];
-    for (const root of roots) {
-      if (root.matches?.(`[${attribute}]`)) controls.push(root);
-      controls.push(...root.querySelectorAll(`[${attribute}]`));
-    }
     controls.forEach((button) => {
-      const active = activeHandles.has(button.getAttribute(attribute));
+      const handle = button.getAttribute(attribute);
+      if (handle === null) return;
+      const active = activeHandles.has(handle);
       if (button.getAttribute('aria-pressed') !== String(active)) button.setAttribute('aria-pressed', String(active));
       if (button.classList.contains('is-saved') !== active) button.classList.toggle('is-saved', active);
       if (!button.dataset.lvOriginalLabel) button.dataset.lvOriginalLabel = button.getAttribute('aria-label') || '';
@@ -87,7 +99,8 @@ function refreshControls(scope = document) {
         if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
       }
     });
-    document.querySelectorAll(`[data-lv-count="${kind}"]`).forEach((counter) => {
+    counters.forEach((counter) => {
+      if (counter.dataset.lvCount !== kind) return;
       const count = counter.dataset.lvCountFormat === 'parentheses'
         ? ` (${compareNumber.format(handles.length)})`
         : String(handles.length);
@@ -801,15 +814,14 @@ for (const name of ['shopify:collection:update', 'shopify:search:update', 'shopi
 }
 const mainContent = document.getElementById('MainContent');
 if (mainContent) {
-  const cardSelector = '[data-lv-save], [data-lv-compare]';
   new MutationObserver(changes => {
-    const cards = new Set();
+    const cards = [];
     for (const node of insertedRoots(changes)) {
-      if (node.matches('lv-beauty-bundle') || node.querySelector('lv-beauty-bundle')) loadBeautyBundle(node);
-      if (node.matches(cardSelector) || node.querySelector(cardSelector)) cards.add(node);
+      if (!bundleLoad && !customElements.get('lv-beauty-bundle')) loadBeautyBundle(node);
+      collectControls(node, cards);
     }
     // Read each saved list and synchronize header counters once per batch.
-    if (cards.size) refreshControls(cards);
+    if (cards.length) syncControlStates(cards);
   }).observe(mainContent, { childList: true, subtree: true });
 }
 document.addEventListener('shopify:cart:lines-update', (event) => {
@@ -856,11 +868,11 @@ document.addEventListener('shopify:cart:lines-update', (event) => {
 
 if (enabled('recent') && validHandle(config.product)) saved.record(config.product);
 if (!customElements.get('lv-saved-products')) customElements.define('lv-saved-products', SavedProducts);
-let bundleLoad;
 function loadBeautyBundle(scope = document) {
   if (customElements.get('lv-beauty-bundle')) return Promise.resolve();
-  if (!scope.matches?.('lv-beauty-bundle') && !scope.querySelector('lv-beauty-bundle')) return Promise.resolve();
-  return bundleLoad ||= import(config.bundleModule || './lavishta-bundle.js').then(module => {
+  if (bundleLoad) return bundleLoad;
+  if (!scope.matches?.('lv-beauty-bundle') && !(scope.firstElementChild && scope.querySelector('lv-beauty-bundle'))) return Promise.resolve();
+  return bundleLoad = import(config.bundleModule || './lavishta-bundle.js').then(module => {
     module.registerBeautyBundle({ config, copy, root, addItems });
   }).catch(error => { bundleLoad = undefined; console.warn('[Lavishta] Bundle initialization failed', error); });
 }

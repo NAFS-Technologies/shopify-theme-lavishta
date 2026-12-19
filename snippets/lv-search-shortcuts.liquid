@@ -42,7 +42,7 @@
   </lv-search-shortcuts>
 {% else %}
 <lv-search-shortcuts class="lv-search-shortcuts">
-  <h3 class="lv-search-shortcuts__title">{{ 'lavishta.search.browse' | t }}</h3>
+  <h2 class="lv-search-shortcuts__title h3">{{ 'lavishta.search.browse' | t }}</h2>
   <ul role="list">
     {% if shortcut_menu.links.size > 0 %}
       {% for link in shortcut_menu.links limit: 8 %}

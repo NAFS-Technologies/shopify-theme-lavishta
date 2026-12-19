@@ -684,7 +684,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "Atklājiet ādas, matu un ķermeņa kopšanas līdzekļus, dekoratīvo kosmētiku un smaržas veikalā Lavishta Bangladesh.",
+      "collection_meta_description": "Pārlūkojiet kolekciju “{{ title }}” un salīdziniet cenas veikalā Lavishta Bangladesh."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

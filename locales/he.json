@@ -691,7 +691,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "גלו מוצרי טיפוח לעור, איפור, טיפוח לשיער ולגוף ובשמים ב־Lavishta Bangladesh.",
+      "collection_meta_description": "עיינו בקולקציית {{ title }} והשוו מחירים ב־Lavishta Bangladesh."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

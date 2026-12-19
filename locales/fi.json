@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "Tutustu ihonhoitoon, meikkeihin, hiusten- ja vartalonhoitoon sekä tuoksuihin Lavishta Bangladeshissa.",
+      "collection_meta_description": "Selaa kokoelmaa {{ title }} ja vertaile hintoja Lavishta Bangladeshissa."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

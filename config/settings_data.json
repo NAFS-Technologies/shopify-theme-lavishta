@@ -222,7 +222,7 @@
         "type": "shopify://apps/casa-loyalty/blocks/casa_app_embed/da24958b-9ea9-44ae-b810-fe9dddbf4430",
         "disabled": false,
         "settings": {
-          "defer_loading": false,
+          "defer_loading": true,
           "language_override": "",
           "in_cart_theme_preview": false
         }

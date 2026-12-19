@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "ค้นพบผลิตภัณฑ์ดูแลผิว เครื่องสำอาง ผลิตภัณฑ์ดูแลเส้นผมและผิวกาย และน้ำหอมที่ Lavishta Bangladesh",
+      "collection_meta_description": "เลือกดูคอลเลกชัน {{ title }} และเปรียบเทียบราคาที่ Lavishta Bangladesh"
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

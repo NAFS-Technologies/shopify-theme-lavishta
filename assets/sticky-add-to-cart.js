@@ -73,9 +73,14 @@ class StickyAddToCartComponent extends Component {
     this.#setupIntersectionObserver();
     this.#barResizeObserver = new ResizeObserver(([entry]) => {
       const height = entry?.borderBoxSize?.[0]?.blockSize ?? entry?.target.getBoundingClientRect().height;
-      if (height) document.documentElement.style.setProperty('--lv-sticky-purchase-height', `${height}px`);
+      if (!height) return;
+      const size = `${height}px`;
+      const style = document.documentElement.style;
+      if (style.getPropertyValue('--lv-sticky-purchase-height') !== size) {
+        style.setProperty('--lv-sticky-purchase-height', size);
+      }
     });
-    this.#barResizeObserver.observe(this.refs.stickyBar);
+    this.#barResizeObserver.observe(this.refs.stickyBar, { box: 'border-box' });
 
     const { signal } = this.#abortController;
     const target = this.closest('.shopify-section');
@@ -103,6 +108,7 @@ class StickyAddToCartComponent extends Component {
     this.#buyButtonsIntersectionObserver?.disconnect();
     this.#mainBottomObserver?.disconnect();
     this.#barResizeObserver?.disconnect();
+    document.body?.removeAttribute('data-lv-sticky-purchase');
     document.documentElement.style.removeProperty('--lv-sticky-purchase-height');
     this.#abortController.abort();
     this.#variantRevision++;
@@ -117,7 +123,7 @@ class StickyAddToCartComponent extends Component {
    * Sets up visibility observers for the primary purchase button and footer.
    */
   #setupIntersectionObserver() {
-    this.#buyButtonsIntersectionObserver = new IntersectionObserver(this.#checkPurchasePosition);
+    this.#buyButtonsIntersectionObserver = new IntersectionObserver(this.#schedulePurchasePosition);
     this.#observePurchaseButton();
 
     this.#footer = document.querySelector('footer') ?? document.querySelector('[class*="footer-group"]');
@@ -142,7 +148,7 @@ class StickyAddToCartComponent extends Component {
     this.#buyButtonsIntersectionObserver?.disconnect();
     this.#targetAddToCartButton = nextButton;
     if (nextButton) this.#buyButtonsIntersectionObserver?.observe(nextButton);
-    this.#checkPurchasePosition();
+    this.#schedulePurchasePosition();
   }
 
   #schedulePurchasePosition = () => {
@@ -161,20 +167,24 @@ class StickyAddToCartComponent extends Component {
   #checkPurchasePosition = () => {
     const button = this.#targetAddToCartButton;
     const rect = button?.isConnected ? button.getBoundingClientRect() : null;
-    const visualViewport = window.visualViewport;
-    const top = visualViewport?.offsetTop ?? 0;
-    const bottom = top + (visualViewport?.height ?? window.innerHeight);
-    const header = document.querySelector('#header-component[data-sticky-state="active"]');
-    const headerBottom = Math.max(top, header?.getBoundingClientRect().bottom ?? top);
-    const mobile = this.#mobile.matches;
-    const showBeforePurchase = !mobile && !this.hasAttribute('data-after-primary-button');
-    const outside = Boolean(rect && rect.height > 0 && (
-      rect.bottom <= headerBottom || (showBeforePurchase && rect.top >= bottom)
-    ));
-    // On short mobile pages the footer can enter below the product controls while they are still visible.
-    const footerVisible = mobile && this.#footer
-      ? this.#footer.getBoundingClientRect().top <= Math.max(headerBottom, top + (bottom - top) / 3)
-      : this.#footerInViewport;
+    let outside = false;
+    let footerVisible = false;
+    if (rect?.height) {
+      const visualViewport = window.visualViewport;
+      const top = visualViewport?.offsetTop ?? 0;
+      const bottom = top + (visualViewport?.height ?? window.innerHeight);
+      const header = document.querySelector('#header-component[data-sticky-state="active"]');
+      const headerBottom = Math.max(top, header?.getBoundingClientRect().bottom ?? top);
+      const mobile = this.#mobile.matches;
+      const showBeforePurchase = !mobile && !this.hasAttribute('data-after-primary-button');
+      outside = rect.bottom <= headerBottom || (showBeforePurchase && rect.top >= bottom);
+      if (outside) {
+        // On short mobile pages the footer can enter while the product controls are still visible.
+        footerVisible = mobile && this.#footer
+          ? this.#footer.getBoundingClientRect().top <= Math.max(headerBottom, top + (bottom - top) / 3)
+          : this.#footerInViewport;
+      }
+    }
     if (this.#purchaseButtonOutsideViewport === outside && this.#footerVisible === footerVisible) return;
     this.#purchaseButtonOutsideViewport = outside;
     this.#footerVisible = footerVisible;
@@ -337,8 +347,12 @@ class StickyAddToCartComponent extends Component {
   #updateBarVisibility() {
     const { stickyBar } = this.refs;
     const visible = this.#purchaseButtonOutsideViewport && this.dataset.variantAvailable === 'true' && !this.#footerVisible && !this.#isChatActive();
-    stickyBar.dataset.stuck = String(visible);
-    stickyBar.inert = !visible;
+    const stuck = String(visible);
+    if (stickyBar.dataset.stuck !== stuck) stickyBar.dataset.stuck = stuck;
+    // The product page owns a single sticky purchase bar. Avoid a full-document
+    // descendant lookup for every scroll-padding or floating control update.
+    document.body.toggleAttribute('data-lv-sticky-purchase', visible);
+    if (stickyBar.inert !== !visible) stickyBar.inert = !visible;
   }
 
   // Helper methods
@@ -402,14 +416,12 @@ class StickyAddToCartComponent extends Component {
     }
 
     // Update the quantity number
-    quantityNumber.textContent = this.#currentQuantity.toString();
+    const quantity = this.#currentQuantity.toString();
+    if (quantityNumber.textContent !== quantity) quantityNumber.textContent = quantity;
 
     // Show/hide the quantity display based on availability and quantity
-    if (available && this.#currentQuantity > 1) {
-      quantityDisplay.style.display = 'inline';
-    } else {
-      quantityDisplay.style.display = 'none';
-    }
+    const display = available && this.#currentQuantity > 1 ? 'inline' : 'none';
+    if (quantityDisplay.style.display !== display) quantityDisplay.style.display = display;
   }
 }
 

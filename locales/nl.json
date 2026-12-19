@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "Ontdek huidverzorging, make-up, haarverzorging, lichaamsverzorging en geuren bij Lavishta Bangladesh.",
+      "collection_meta_description": "Bekijk de collectie {{ title }} en vergelijk prijzen bij Lavishta Bangladesh."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

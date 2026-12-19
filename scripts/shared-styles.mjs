@@ -16,11 +16,23 @@ export function planSharedStyles(source){
   for(const atom of unique){
     const mask=routeNames.reduce((m,route,i)=>m|(optimizeStylesheet(atom.rule,route).trim()?1<<i:0),0);
     const previous=runs.at(-1);
-    if(previous?.mask===mask)previous.atoms.push(atom);else runs.push({mask,atoms:[atom]});
+    if (previous?.mask === mask || (previous && mask !== all && (previous.mask | mask) !== all)) {
+      previous.mask |= mask;
+      previous.atoms.push(atom);
+    } else runs.push({mask,atoms:[atom]});
   }
-  // Limit the extra requests: isolate at most three substantial exclusive
-  // runs. Smaller runs remain in shared chunks. Never reorder any rule.
-  const exclusive=new Set(runs.map((run,i)=>({i,mask:run.mask,bytes:serialize(run.atoms).length})).filter(r=>r.mask!==all&&r.mask!==0&&r.bytes>=1200).sort((a,b)=>b.bytes-a.bytes||a.i-b.i).slice(0,3).map(r=>r.i));
+  // Isolate the largest weighted run. Keeping one route-specific shared
+  // asset preserves reuse when a shopper moves from search to a product.
+  const candidates = runs.map(({mask, atoms}, index) => {
+    const bytes = Buffer.byteLength(serialize(atoms));
+    const pagesSkipped = routeNames.filter((_, bit) => !(mask & (1 << bit))).length;
+    return { index, bytes, score: bytes * pagesSkipped, mask };
+  });
+  const exclusive = new Set(candidates
+    .filter(({bytes, mask}) => bytes >= 1200 && mask !== all && mask !== 0)
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .slice(0, 1)
+    .map(({index}) => index));
   const chunks=[];
   for(let i=0;i<runs.length;i++){
     const run=runs[i],mask=exclusive.has(i)?run.mask:all,previous=chunks.at(-1);

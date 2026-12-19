@@ -34,7 +34,11 @@
   {% if template.suffix == 'lookbook' or request.design_mode %}
     {{ 'lavishta-editorial-lookbook.css' | asset_url | stylesheet_tag }}
   {% endif %}
-  {{ 'lavishta-interactions.bundle.css' | asset_url | stylesheet_tag }}
+  {% if settings.lv_custom_navigation == false and request.design_mode == false %}
+    {{ 'lavishta-native-interactions.bundle.css' | asset_url | stylesheet_tag }}
+  {% else %}
+    {{ 'lavishta-interactions.bundle.css' | asset_url | stylesheet_tag }}
+  {% endif %}
   {% if request.design_mode or settings.lv_custom_navigation == false %}
     {{ 'lavishta-native-menu.css' | asset_url | stylesheet_tag }}
   {% endif %}

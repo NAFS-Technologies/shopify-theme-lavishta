@@ -16,8 +16,9 @@
 
 <script type="module">
   function enhanceReferral(widget) {
-    const copySelector = '.casa_referral-logged-in .casa_share-link-holder .casa_csr-pntr';
-    const shareSelector = '.casa_referral-logged-in .casa_share-icon-item:has(img[alt="Whatsapp_share_icon"])';
+    const referralSelector = '.casa_referral-logged-in';
+    const copySelector = `${referralSelector} .casa_share-link-holder .casa_csr-pntr`;
+    const shareSelector = `${referralSelector} .casa_share-icon-item:has(img[alt="Whatsapp_share_icon"])`;
     const controls = `${copySelector}, ${shareSelector}`;
     const labels = document.getElementById('lv-referral-labels').dataset;
 
@@ -32,7 +33,15 @@
       }
     };
 
-    const observer = new MutationObserver(labelControls);
+    const observer = new MutationObserver((records) => {
+      // Casa rebuilds the referral view dynamically. Ignore updates to other views.
+      const referralChanged = records.some(({ target, addedNodes }) =>
+        target.closest(referralSelector) || Array.from(addedNodes).some((node) =>
+          node instanceof Element && (node.matches(referralSelector) || node.querySelector(referralSelector))
+        )
+      );
+      if (referralChanged) labelControls();
+    });
     observer.observe(widget, { childList: true, subtree: true });
     labelControls();
 
@@ -53,10 +62,11 @@
       const root = document.getElementById('casa-widget');
       if (!root) return;
       mount.disconnect();
+      clearTimeout(mountTimeout);
       enhanceReferral(root);
     });
     mount.observe(document.body, { childList: true, subtree: true });
-    setTimeout(() => mount.disconnect(), 30000);
+    const mountTimeout = setTimeout(() => mount.disconnect(), 30000);
   }
 </script>
 

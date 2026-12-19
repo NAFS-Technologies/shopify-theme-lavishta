@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "Открийте грижа за кожата, грим, грижа за косата и тялото и аромати в Lavishta Bangladesh.",
+      "collection_meta_description": "Разгледайте {{ title }} и сравнете цените в Lavishta Bangladesh."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

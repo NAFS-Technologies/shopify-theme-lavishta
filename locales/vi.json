@@ -677,7 +677,9 @@
       "position": "Position",
       "list_view": "List view",
       "facet_count_pattern": "{{ option_count }} options",
-      "skincare": "Skincare"
+      "skincare": "Skincare",
+      "all_products_meta_description": "Khám phá mỹ phẩm chăm sóc da, trang điểm, chăm sóc tóc và cơ thể cùng nước hoa tại Lavishta Bangladesh.",
+      "collection_meta_description": "Xem bộ sưu tập {{ title }} và so sánh giá tại Lavishta Bangladesh."
     },
     "about": {
       "explore_our_experience_zone": "Explore our Experience Zone.",

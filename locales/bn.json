@@ -677,7 +677,9 @@
       "position": "ক্রম",
       "list_view": "তালিকা",
       "facet_count_pattern": "{{ option_count }}টি অপশন",
-      "skincare": "স্কিনকেয়ার"
+      "skincare": "স্কিনকেয়ার",
+      "all_products_meta_description": "লাভিশতা বাংলাদেশে স্কিনকেয়ার, মেকআপ, চুল ও শরীরের যত্নের পণ্য এবং সুগন্ধি দেখুন। দাম তুলনা করুন ও ব্র্যান্ড বা ক্যাটাগরি অনুযায়ী পণ্য খুঁজুন।",
+      "collection_meta_description": "লাভিশতা বাংলাদেশে {{ title }} দেখুন। পণ্য দেখুন ও দাম তুলনা করুন।"
     },
     "about": {
       "explore_our_experience_zone": "এক্সপেরিয়েন্স জোন সম্পর্কে জানুন।",

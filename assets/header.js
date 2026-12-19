@@ -1,6 +1,6 @@
 import { Component } from '@theme/component';
 import { compactHeaderState } from './lavishta-premium-model.js';
-import { onDocumentLoaded, changeMetaThemeColor, setHeaderMenuStyle, calculateHeaderGroupHeight } from '@theme/utilities';
+import { onDocumentLoaded, changeMetaThemeColor, setHeaderMenuStyle } from '@theme/utilities';
 import {
   getScrollTop,
   getScrollEventTarget,
@@ -18,6 +18,11 @@ import {
 /**
  * @typedef {CustomEvent<{ minimumReached: boolean }>} OverflowMinimumEvent
  */
+
+/** @param {ResizeObserverEntry} entry */
+function roundedBorderHeight(entry) {
+  return Math.round(entry.borderBoxSize?.[0]?.blockSize ?? /** @type {HTMLElement} */ (entry.target).offsetHeight);
+}
 
 /**
  * A custom element that manages the site header.
@@ -56,7 +61,9 @@ class HeaderComponent extends Component {
   #lastScrollTop = 0;
   #lvScrollState = null;
   #lvNav = null;
-  #lvNavObserver = null;
+  #lvMeasuredHeaderHeight = null;
+  #lvMeasuredNavHeight = null;
+  #lvNeedsExpandedHeight = false;
   #lvHeaderListeners = null;
   #lvHeaderLead = 0;
   #lvDensity = 0;
@@ -81,14 +88,29 @@ class HeaderComponent extends Component {
    * Keeps the global `--header-height` custom property up to date,
    * which other theme components can then consume
    */
-  #resizeObserver = new ResizeObserver(([entry]) => {
-    if (!entry || !entry.borderBoxSize[0]) return;
+  #resizeObserver = new ResizeObserver((entries) => {
+    const headerEntry = entries.find(({ target }) => target === this);
+    const navEntry = entries.find(({ target }) => target === this.#lvNav);
+    const topRow = entries.find(({ target }) => target === this.refs.headerRowTop);
+    // Read the fractional size before updating the adaptive grid or the header.
+    const topRowHeight = topRow?.borderBoxSize?.[0]?.blockSize ?? topRow?.target.getBoundingClientRect().height;
 
-    // The initial height is calculated using the .offsetHeight property, which returns an integer.
-    // We round to the nearest integer to avoid unnecessaary reflows.
-    const roundedHeaderHeight = Math.round(entry.borderBoxSize[0].blockSize);
-    const height = `${roundedHeaderHeight}px`;
-    if (document.body.style.getPropertyValue('--header-height') !== height) document.body.style.setProperty('--header-height', height);
+    if (headerEntry) this.#lvMeasuredHeaderHeight = roundedBorderHeight(headerEntry);
+    if (navEntry) this.#lvMeasuredNavHeight = roundedBorderHeight(navEntry);
+    if (this.#lvNav && (navEntry || (headerEntry && this.#lvNeedsExpandedHeight))) {
+      this.#measureAdaptiveHeader(this.#lvMeasuredNavHeight ?? undefined, this.#lvMeasuredHeaderHeight);
+    }
+    if (topRowHeight !== undefined) {
+      const size = `${topRowHeight}px`;
+      if (this.style.getPropertyValue('--top-row-height') !== size) this.style.setProperty('--top-row-height', size);
+    }
+    if (!headerEntry) return;
+
+    // Match the integer offsetHeight used by the first-paint measurement.
+    const height = `${this.#lvMeasuredHeaderHeight}px`;
+    if (document.body.style.getPropertyValue('--header-height') !== height) {
+      document.body.style.setProperty('--header-height', height);
+    }
 
     // Check if the menu drawer should be hidden in favor of the header menu
     if (this.#menuDrawerHiddenWidth && window.innerWidth > this.#menuDrawerHiddenWidth) {
@@ -266,20 +288,32 @@ class HeaderComponent extends Component {
     this.#lastScrollTop = scrollTop;
   };
 
-  #measureAdaptiveHeader() {
+  /**
+   * @param {number | undefined} [navHeight]
+   * @param {number | null} [headerHeight]
+   */
+  #measureAdaptiveHeader(navHeight = this.#lvNav?.offsetHeight, headerHeight = null) {
     const section = this.parentElement;
-    if (!section || !this.#lvNav) return;
+    if (!section || navHeight === undefined) return;
+    this.#lvNeedsExpandedHeight = false;
     this.#lvHeaderLead = 0;
     for (let preceding = section.previousElementSibling; preceding; preceding = preceding.previousElementSibling) {
       this.#lvHeaderLead += preceding.offsetHeight;
     }
     // Read measurements together, before updating either custom property.
-    const navHeight = this.#lvNav.offsetHeight;
-    const expandedHeight = this.hasAttribute('transparent') ? null :
-      this.offsetHeight + (this.#lvCompactMenu.matches ? 0 : 12) * this.#lvDensity + navHeight * (1 - this.#lvReveal);
+    const expandedHeight = this.hasAttribute('transparent')
+      ? null
+      : (headerHeight ?? this.offsetHeight) +
+        (this.#lvCompactMenu.matches ? 0 : 12) * this.#lvDensity +
+        navHeight * (1 - this.#lvReveal);
     const navSize = `${navHeight}px`;
-    if (this.style.getPropertyValue('--lv-nav-expanded-height') !== navSize)
+    if (this.style.getPropertyValue('--lv-nav-expanded-height') !== navSize) {
       this.style.setProperty('--lv-nav-expanded-height', navSize);
+      // The next header entry reflects the grid row sized from this nav height.
+      this.#lvNeedsExpandedHeight = expandedHeight !== null;
+    }
+    // Keep the natural row height until the folding grid has its exact measurement.
+    this.toggleAttribute('data-lv-adaptive-header', true);
     if (expandedHeight !== null) {
       const expandedSize = `${Math.ceil(expandedHeight)}px`;
       if (section.style.getPropertyValue('--lv-expanded-header-height') !== expandedSize)
@@ -301,7 +335,7 @@ class HeaderComponent extends Component {
       next.reveal = browsing ? 1 : this.#lvReveal;
     }
     this.#lvScrollState = next;
-    this.dataset.scrollDirection = next.direction;
+    if (this.dataset.scrollDirection !== next.direction) this.dataset.scrollDirection = next.direction;
 
     const elapsed = this.#lvMotionTime ? Math.min(50, time - this.#lvMotionTime) : 16;
     const blend = 1 - Math.exp(-elapsed / 40);
@@ -313,8 +347,11 @@ class HeaderComponent extends Component {
     const density = this.#lvDensity.toFixed(4), reveal = this.#lvReveal.toFixed(4);
     if (this.style.getPropertyValue('--lv-header-density') !== density) this.style.setProperty('--lv-header-density', density);
     if (this.style.getPropertyValue('--lv-nav-reveal') !== reveal) this.style.setProperty('--lv-nav-reveal', reveal);
-    this.#lvNav.inert = this.#lvReveal < 1;
-    this.#lvNav.toggleAttribute('data-lv-nav-folding', this.#lvNav.inert);
+    const folding = this.#lvReveal < 1;
+    if (this.#lvNav.inert !== folding) {
+      this.#lvNav.inert = folding;
+      this.#lvNav.toggleAttribute('data-lv-nav-folding', folding);
+    }
 
     const moving = this.#lvDensity !== next.density || this.#lvReveal !== next.reveal;
     this.#lvMotionTime = moving ? time : 0;
@@ -325,21 +362,20 @@ class HeaderComponent extends Component {
     if (!this.matches('[data-lv-navigation][data-lv-compact-enabled="true"][sticky="always"]') || window.Shopify?.designMode) return;
     this.#lvNav = this.querySelector('.header__row--top .lv-desktop-navigation:has(.lv-department-nav)');
     if (!this.#lvNav) return;
-    this.toggleAttribute('data-lv-adaptive-header', true);
-    this.#lvNavObserver = new ResizeObserver(() => this.#measureAdaptiveHeader());
-    this.#lvNavObserver.observe(this.#lvNav);
+    this.#lvNeedsExpandedHeight = true;
+    this.#resizeObserver.observe(this.#lvNav, { box: 'border-box' });
     this.#lvHeaderListeners = new AbortController();
     const { signal } = this.#lvHeaderListeners;
     for (const type of ['focusin', 'focusout', 'toggle', 'close']) {
       document.addEventListener(type, this.#handleWindowScroll, { capture: true, signal });
     }
-    this.#measureAdaptiveHeader();
   }
 
   connectedCallback() {
     super.connectedCallback();
     this.#connectAdaptiveHeader();
-    this.#resizeObserver.observe(this);
+    this.#resizeObserver.observe(this, { box: 'border-box' });
+    if (this.refs.headerRowTop) this.#resizeObserver.observe(this.refs.headerRowTop, { box: 'border-box' });
     this.addEventListener('overflowMinimum', this.#handleOverflowMinimum);
 
     const stickyMode = this.getAttribute('sticky');
@@ -358,7 +394,9 @@ class HeaderComponent extends Component {
   disconnectedCallback() {
     super.disconnectedCallback();
     this.#lvHeaderListeners?.abort();
-    this.#lvNavObserver?.disconnect();
+    this.#lvMeasuredHeaderHeight = null;
+    this.#lvMeasuredNavHeight = null;
+    this.#lvNeedsExpandedHeight = false;
     if (this.#lvNav) {
       this.#lvNav.inert = false;
       this.#lvNav.removeAttribute('data-lv-nav-folding');
@@ -374,6 +412,7 @@ class HeaderComponent extends Component {
     this.parentElement?.style.removeProperty('--lv-expanded-header-height');
     this.#resizeObserver.disconnect();
     this.#intersectionObserver?.disconnect();
+    this.#intersectionObserver = null;
     this.removeEventListener('overflowMinimum', this.#handleOverflowMinimum);
     scrollContainerMediaQuery.removeEventListener('change', this.#handleBreakpointChange);
     this.#scrollContainer?.removeEventListener('scroll', this.#handleWindowScroll);
@@ -422,33 +461,65 @@ onDocumentLoaded(() => {
       sessionStorage.setItem(historyKey, String(rail.scrollLeft));
     } catch { /* storage may be disabled */ }
   });
-
-
-  // Note: Initial header heights are set via inline script in theme.liquid
-  // This ResizeObserver handles dynamic updates after page load
-
-  // Update header group height on resize of any child
-  if (headerGroup) {
-    const updateGroupHeight = () => {
-      // ResizeObserver only reports changed targets. Remeasure the full group to retain the other sections.
-      const currentHeader = headerGroup.querySelector('header-component');
-      const height = `${calculateHeaderGroupHeight(currentHeader, headerGroup)}px`;
-      if (document.body.style.getPropertyValue('--header-group-height') !== height) {
-        document.body.style.setProperty('--header-group-height', height);
-      }
-    };
-    const resizeObserver = new ResizeObserver(updateGroupHeight);
-    const observeGroup = () => {
-      resizeObserver.disconnect();
-      const currentHeader = headerGroup.querySelector('header-component');
-      if (currentHeader) resizeObserver.observe(currentHeader, { box: 'border-box' });
-      for (const element of headerGroup.children) {
-        resizeObserver.observe(element, { box: 'border-box' });
-      }
-      updateGroupHeight();
-    };
-    observeGroup();
-    const mutationObserver = new MutationObserver(observeGroup);
-    mutationObserver.observe(headerGroup, { childList: true });
-  }
 });
+
+// First-paint consumers are measured in theme.liquid. Keep the group in sync
+// with subsequent changes using the border boxes the browser already computed.
+const headerGroup = document.querySelector('#header-group');
+if (headerGroup) {
+  /** @type {Map<HTMLElement, number>} */
+  const heights = new Map();
+  /** @type {HTMLElement[]} */
+  let sections = [];
+  /** @type {HTMLElement | null} */
+  let overlay = null;
+  let groupFrame = 0;
+
+  const updateGroupHeight = () => {
+    let total = overlay ? (heights.get(overlay) ?? 0) : 0;
+    for (const section of sections) total += heights.get(section) ?? 0;
+    const height = `${total}px`;
+    if (document.body.style.getPropertyValue('--header-group-height') !== height) {
+      document.body.style.setProperty('--header-group-height', height);
+    }
+  };
+  const resizeObserver = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.target instanceof HTMLElement && heights.has(entry.target)) {
+        heights.set(entry.target, roundedBorderHeight(entry));
+      }
+    }
+    updateGroupHeight();
+  });
+  const observeGroup = () => {
+    sections = Array.from(headerGroup.children).filter((element) => element instanceof HTMLElement);
+    const header = headerGroup.querySelector('header-component[transparent]');
+    // An absolutely positioned header adds height only when another section follows it.
+    overlay = header instanceof HTMLElement && header.parentElement?.nextElementSibling ? header : null;
+    const targets = new Set(overlay ? [...sections, overlay] : sections);
+
+    for (const target of heights.keys()) {
+      if (targets.has(target)) continue;
+      heights.delete(target);
+      resizeObserver.unobserve(target);
+    }
+    for (const target of targets) {
+      if (heights.has(target)) continue;
+      heights.set(target, 0);
+      resizeObserver.observe(target, { box: 'border-box' });
+    }
+  };
+
+  observeGroup();
+  const mutationObserver = new MutationObserver(() => {
+    observeGroup();
+    // Removing or reordering sections may change the sum without resizing a target.
+    if (groupFrame) return;
+    groupFrame = requestAnimationFrame(() => {
+      groupFrame = 0;
+      // If a target was added, let its initial border-box entry arrive first.
+      setTimeout(updateGroupHeight, 0);
+    });
+  });
+  mutationObserver.observe(headerGroup, { childList: true });
+}

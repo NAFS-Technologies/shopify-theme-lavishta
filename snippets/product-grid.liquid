@@ -163,8 +163,10 @@
         <span ref="viewMorePrevious"></span>
       {% endif %}
 
-      {% if title %}
-        <h4 class="main-collection-grid__title">{{ title }}</h4>
+      {% if title != blank %}
+        <h2 class="main-collection-grid__title h4">{{ title }}</h2>
+      {% else %}
+        <h2 class="visually-hidden">{{ 'content.search_results_resource_products' | t }}</h2>
       {% endif %}
       <ul
         class="product-grid product-grid--{{ section.id }} product-grid--{{ section.settings.layout_type }} {% if section.settings.mobile_product_card_size == 'large' %} product-grid-mobile--large{% endif %}"
