@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
+import { parse as parseJsonc } from 'jsonc-parser';
 import { Liquid } from 'liquidjs';
 
 const snippet = readFileSync(new URL('../snippets/meta-tags.liquid', import.meta.url), 'utf8');
+const locale = parseJsonc(readFileSync(new URL('../locales/en.default.json', import.meta.url), 'utf8'));
 const template = snippet.match(/<title>[\s\S]*?<\/title>/)[0];
 const stripDocs = (source) => source.replace(/{%-?\s*doc\s*-?%}[\s\S]*?{%-?\s*enddoc\s*-?%}/g, '');
 const fs = new Liquid().options.fs;
@@ -18,18 +20,23 @@ const liquid = new Liquid({
     async readFile(path) { return stripDocs(await fs.readFile(path)); },
   },
 });
+liquid.registerFilter('t', (key) => key.split('.').reduce((value, part) => value?.[part], locale));
 const renderTitle = async (page_title, overrides = {}) => (await liquid.parseAndRender(template, { page_title, current_page: 1, ...overrides })).replace(/<\/?title>/g, '').trim();
 
-async function renderMetadata(pageType, pageTitle, product) {
+async function renderMetadataDocument(pageType, pageTitle, overrides = {}) {
   const html = await liquid.parseAndRender(stripDocs(snippet), {
     request: { page_type: pageType },
     settings: { lv_card_vendor: true },
     shop: { name: 'Lavishta' },
     current_page: 1,
     page_title: pageTitle,
-    product,
+    ...overrides,
   });
-  const { document } = new JSDOM(html).window;
+  return new JSDOM(html).window.document;
+}
+
+async function renderMetadata(pageType, pageTitle, product) {
+  const document = await renderMetadataDocument(pageType, pageTitle, { product });
   return {
     seo: document.title,
     openGraph: document.querySelector('meta[property="og:title"]').content,
@@ -75,4 +82,40 @@ test('uses the storefront display title and escapes it once for previews', async
 test('retains the page title in previews for non-product pages', async () => {
   const title = 'Makeup & Skincare | Lavishta';
   assert.deepEqual(await renderMetadata('collection', title), { seo: title, openGraph: title, twitter: title });
+});
+
+test('uses store-specific page descriptions as fallbacks for missing merchant descriptions', async () => {
+  const page = { handle: 'store' };
+  const fallback = await renderMetadataDocument('page', 'Visit Lavishta', { page });
+  const configured = await renderMetadataDocument('page', 'Visit Lavishta', {
+    page,
+    page_description: 'Plan your visit & get directions.',
+  });
+  assert.match(fallback.querySelector('meta[name="description"]').content, /Experience Zone in Gulshan, Dhaka/);
+  assert.equal(configured.querySelector('meta[name="description"]').content, 'Plan your visit & get directions.');
+});
+
+test('publishes the selected variant price in major currency units without a thousands separator', async () => {
+  const document = await renderMetadataDocument('product', 'Lip Tint', {
+    product: { title: 'Lip Tint', price: 99900, selected_or_first_available_variant: { price: 125050 } },
+    cart: { currency: { iso_code: 'BDT' } },
+  });
+  assert.equal(document.querySelector('meta[property="og:price:amount"]').content, '1250.5');
+  assert.equal(document.querySelector('meta[property="og:price:currency"]').content, 'BDT');
+});
+
+test('keeps catalog pages indexable while leaving storefront utilities out of search', async () => {
+  for (const suffix of ['wishlist', 'compare']) {
+    const utility = await renderMetadataDocument('page', 'Saved products', { template: { suffix } });
+    const product = await renderMetadataDocument('product', 'Lip Tint', {
+      template: { suffix },
+      product: { title: 'Lip Tint' },
+    });
+    assert.equal(utility.querySelector('meta[name="robots"]').content, 'noindex');
+    assert.equal(product.querySelector('meta[name="robots"]'), null);
+  }
+  for (const pageType of ['search', 'cart']) {
+    const utility = await renderMetadataDocument(pageType, 'Shop');
+    assert.equal(utility.querySelector('meta[name="robots"]').content, 'noindex');
+  }
 });

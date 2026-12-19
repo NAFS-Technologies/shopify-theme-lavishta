@@ -1,7 +1,5 @@
 {% doc %}
   Renders all meta tags for the page including Open Graph, Twitter Cards, and SEO tags.
-
-  @param {object} [product] - The product object, available on product pages for social title and price meta tags.
 {% enddoc %}
 
 <meta charset="utf-8">
@@ -22,7 +20,18 @@
   assign og_title = page_title | default: shop.name | escape
   assign og_url = canonical_url | default: request.origin
   assign og_type = 'website'
-  assign seo_description = page_description
+  assign seo_description = page_description | strip_html | strip
+  assign share_image = page_image
+  assign twitter_card = 'summary_large_image'
+  assign noindex = false
+  if request.host == 'shop.lavishta.com' or request.page_type == 'search' or request.page_type == 'cart'
+    assign noindex = true
+  elsif request.page_type == 'page'
+    if template.suffix == 'wishlist' or template.suffix == 'compare'
+      assign noindex = true
+    endif
+  endif
+
   if request.page_type == 'blog' and blog.handle == 'beauty-journal'
     assign seo_description = 'Explore the Lavishta Beauty Journal for practical skincare, makeup, hair care and fragrance shopping guides in Bangladesh.'
     if current_tags != blank
@@ -40,18 +49,36 @@
     endif
   elsif request.page_type == 'article' and blog.handle == 'beauty-journal' and article.excerpt != blank
     assign seo_description = article.excerpt | strip_html | strip | truncate: 160
-  elsif request.page_type == 'page'
+  elsif request.page_type == 'product' and seo_description == blank
+    assign seo_description = product.description | strip_html | strip | truncate: 160
+  elsif request.page_type == 'page' and seo_description == blank
     case page.handle
+      when 'about'
+        assign seo_description = 'lavishta.seo.about' | t
+      when 'store'
+        assign seo_description = 'lavishta.seo.store' | t
+      when 'contact'
+        assign seo_description = 'lavishta.seo.contact' | t
+      when 'brands'
+        assign seo_description = 'lavishta.seo.brands' | t
+      when 'faq'
+        assign seo_description = 'lavishta.seo.faq' | t
       when 'editorial-standards'
         assign seo_description = 'Learn how Lavishta describes beauty products, creates shopping guides, handles corrections and distinguishes product facts from customer reviews.'
       when 'product-authenticity'
         assign seo_description = 'Learn how to check beauty product identity, selected variants, packaging and label details before shopping at Lavishta Bangladesh.'
+      else
+        assign seo_description = page.content | strip_html | strip | truncate: 160
     endcase
+  elsif request.page_type == 'index' and seo_description == blank
+    assign seo_description = 'lavishta.seo.business' | t
   endif
   assign og_description = seo_description | default: shop.description | default: shop.name
 
   if request.page_type == 'product'
     assign og_type = 'product'
+    assign share_variant = product.selected_or_first_available_variant
+    assign share_image = share_variant.featured_image | default: share_image
     capture product_share_title
       render 'lv-display-title', product: product
     endcapture
@@ -60,16 +87,31 @@
     assign og_type = 'article'
   elsif request.page_type == 'password'
     assign og_url = request.origin
+  elsif request.page_type == 'index' and share_image == blank
+    assign share_image = shop.brand.cover_image
+    if share_image == blank
+      assign share_image = shop.brand.square_logo | default: settings.logo
+      assign twitter_card = 'summary'
+    endif
+  endif
+
+  if share_image != blank
+    assign share_image_width = share_image.width | at_most: 1200
+    assign share_image_url = share_image | image_url: width: share_image_width
+    assign image_url_prefix = share_image_url | slice: 0, 2
+    if image_url_prefix == '//'
+      assign share_image_url = share_image_url | prepend: 'https:'
+    endif
   endif
 %}
 
 <meta
   property="og:site_name"
-  content="{{ shop.name }}"
+  content="{{ shop.name | escape }}"
 >
 <meta
   property="og:url"
-  content="{{ og_url }}"
+  content="{{ og_url | escape }}"
 >
 <meta
   property="og:title"
@@ -84,29 +126,21 @@
   content="{{ og_description | escape_once }}"
 >
 
-{%- if page_image -%}
+{%- if share_image_url != blank -%}
   <meta
     property="og:image"
-    content="http:{{ page_image | image_url }}"
+    content="{{ share_image_url | escape }}"
   >
   <meta
     property="og:image:secure_url"
-    content="https:{{ page_image | image_url }}"
-  >
-  <meta
-    property="og:image:width"
-    content="{{ page_image.width }}"
-  >
-  <meta
-    property="og:image:height"
-    content="{{ page_image.height }}"
+    content="{{ share_image_url | escape }}"
   >
 {%- endif -%}
 
-{%- if request.page_type == 'product' -%}
+{%- if share_variant != blank and cart.currency.iso_code != blank -%}
   <meta
     property="og:price:amount"
-    content="{{ product.price | money_without_currency | strip_html }}"
+    content="{{ share_variant.price | divided_by: 100.0 }}"
   >
   <meta
     property="og:price:currency"
@@ -122,7 +156,7 @@
 {%- endif -%}
 <meta
   name="twitter:card"
-  content="summary_large_image"
+  content="{{ twitter_card }}"
 >
 <meta
   name="twitter:title"
@@ -132,6 +166,9 @@
   name="twitter:description"
   content="{{ og_description | escape_once }}"
 >
+{%- if share_image_url != blank -%}
+  <meta name="twitter:image" content="{{ share_image_url | escape }}">
+{%- endif -%}
 
 <title>
   {{ page_title | escape }}
@@ -146,10 +183,10 @@
 
 <link
   rel="canonical"
-  href="{{ canonical_url }}"
+  href="{{ canonical_url | escape }}"
 >
 
-{% if request.host == 'shop.lavishta.com' %}
+{% if noindex %}
   <meta name="robots" content="noindex">
 {% endif %}
 

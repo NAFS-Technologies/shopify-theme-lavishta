@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { Liquid } from 'liquidjs';
 
 const markup = (await readFile(new URL('../snippets/lv-card-sale-ribbon.liquid', import.meta.url), 'utf8'))
@@ -115,7 +116,7 @@ test('card details prioritize shades and keep merchant volume fallback', async (
 });
 
 test('shared card prices keep shelf and native pricing and purchase semantics', async () => {
-  const root = new URL('../snippets/', import.meta.url).pathname;
+  const root = fileURLToPath(new URL('../snippets/', import.meta.url));
   const engine = new Liquid({ root, extname: '.liquid', jsTruthy: false });
   const fixtureSnippets = {
     'price-styles.liquid': '',
