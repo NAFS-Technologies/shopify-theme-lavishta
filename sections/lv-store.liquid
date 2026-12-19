@@ -14,7 +14,8 @@
           {%- if location_image == blank and section.blocks.size == 1 -%}
             {%- assign location_image = section.settings.image -%}
           {%- endif -%}
-          <article class="lv-store-location" {{ block.shopify_attributes }}>
+          {%- assign location_id = 'lv-store-' | append: block.id -%}
+          <article id="{{ location_id }}" class="lv-store-location" {{ block.shopify_attributes }}>
             <div class="lv-store-location__content">
               <header class="lv-store-location__identity">
                 {% if block.settings.area != blank %}<p class="lv-support-overline">{% render 'lv-icon', name: 'pin' %}{{ block.settings.area | escape }}</p>{% endif %}
@@ -46,6 +47,35 @@
               <div class="lv-store-location__image">{{ location_image | image_url: width: 1400 | image_tag: widths: '480, 720, 960, 1200, 1400', sizes: '(min-width: 1440px) 645px, (min-width: 750px) 50vw, 100vw', loading: 'lazy' }}</div>
             {% endif %}
           </article>
+          {% if request.page_type == 'page' and template.suffix == 'store' and block.settings.name != blank and block.settings.address != blank %}
+            {%- liquid
+              assign location_url = canonical_url | append: '#' | append: location_id
+              assign business_id = shop.domain | prepend: 'https://' | append: '/#organization'
+              assign location_name = shop.name | append: ' ' | append: block.settings.name
+              assign address = block.settings.address | replace: '</p><p>', ', ' | replace: '<br>', ', ' | replace: '<br />', ', ' | strip_html | strip
+              assign phone = block.settings.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-'
+            -%}
+            <script type="application/ld+json">
+              {
+                "@context": "https://schema.org",
+                "@type": "Store",
+                "@id": {{ location_url | json | replace: '</', '<\/' }},
+                "url": {{ location_url | json | replace: '</', '<\/' }},
+                "name": {{ location_name | json | replace: '</', '<\/' }},
+                "parentOrganization": { "@id": {{ business_id | json | replace: '</', '<\/' }} },
+                {% if phone != blank %}
+                  "telephone": {{ phone | json | replace: '</', '<\/' }},
+                {% endif %}
+                {% if block.settings.map_url != blank %}
+                  "hasMap": {{ block.settings.map_url | json | replace: '</', '<\/' }},
+                {% endif %}
+                "address": {
+                  "@type": "PostalAddress",
+                  "streetAddress": {{ address | json | replace: '</', '<\/' }}
+                }
+              }
+            </script>
+          {% endif %}
         {% endfor %}
         </div>
       </div>

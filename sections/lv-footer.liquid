@@ -2,6 +2,7 @@
   assign footer_brand_name = settings.lv_wordmark | default: shop.name
   assign form_id = 'lv-newsletter-' | append: section.id
   assign store_url = settings.lv_store_page.url | remove_first: request.origin
+  assign about_page = pages.about
   assign account_url = routes.account_url | remove_first: request.origin
   assign search_url = routes.search_url | remove_first: request.origin
   assign contact_page = pages['contact']
@@ -113,8 +114,11 @@
         <details class="lv-footer-group" open>
           <summary>{{ 'lavishta.footer.discover' | t }}{% render 'lv-icon', name: 'plus' %}</summary>
           <ul role="list">
+            {% assign has_about_link = false %}
             {% if section.settings.shop_menu.links.size > 0 %}
               {% for link in section.settings.shop_menu.links %}
+                {% assign destination = link.url | remove_first: request.origin %}
+                {% if destination == about_page.url %}{% assign has_about_link = true %}{% endif %}
                 <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
               {% endfor %}
             {% else %}
@@ -124,6 +128,9 @@
               {% if settings.lv_brands_page != blank %}
                 <li><a href="{{ settings.lv_brands_page.url }}">{{ 'lavishta.navigation.brands' | t }}</a></li>
               {% endif %}
+            {% endif %}
+            {% if about_page.published_at != blank and has_about_link == false %}
+              <li><a href="{{ about_page.url | escape }}">{{ about_page.title | escape }}</a></li>
             {% endif %}
           </ul>
         </details>

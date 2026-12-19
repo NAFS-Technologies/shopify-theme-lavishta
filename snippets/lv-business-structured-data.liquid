@@ -1,0 +1,51 @@
+{% doc %}
+  Identifies the storefront and its publisher on the homepage.
+{% enddoc %}
+
+{%- liquid
+  assign origin = shop.domain | prepend: 'https://'
+  assign home_url = origin | append: '/'
+  assign business_id = home_url | append: '#organization'
+  assign website_id = home_url | append: '#website'
+  assign logo = settings.logo | default: shop.brand.logo
+  if logo != blank
+    assign logo_url = logo | image_url: width: 500
+    assign logo_url_prefix = logo_url | slice: 0, 2
+    if logo_url_prefix == '//'
+      assign logo_url = logo_url | prepend: 'https:'
+    endif
+  endif
+  assign contact_page = pages.contact
+-%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": {{ website_id | json | replace: '</', '<\/' }},
+        "url": {{ home_url | json | replace: '</', '<\/' }},
+        "name": {{ shop.name | json | replace: '</', '<\/' }},
+        "publisher": { "@id": {{ business_id | json | replace: '</', '<\/' }} }
+      },
+      {
+        "@type": "OnlineStore",
+        "@id": {{ business_id | json | replace: '</', '<\/' }},
+        "url": {{ home_url | json | replace: '</', '<\/' }},
+        "name": {{ shop.name | json | replace: '</', '<\/' }},
+        "description": {{ 'lavishta.seo.business' | t | json | replace: '</', '<\/' }},
+        {% if logo_url != blank %}
+          "logo": {{ logo_url | json | replace: '</', '<\/' }},
+        {% endif %}
+        {% if contact_page.published_at != blank %}
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer service",
+            "url": {{ contact_page.url | prepend: origin | json | replace: '</', '<\/' }}
+          },
+        {% endif %}
+        "sameAs": ["https://github.com/Lavishta"]
+      }
+    ]
+  }
+</script>

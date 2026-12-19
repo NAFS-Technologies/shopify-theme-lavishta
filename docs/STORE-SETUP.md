@@ -12,6 +12,14 @@ Connect `NAFS-Technologies/shopify-theme-lavishta` in Online Store → Themes �
 
 The repository workflow validates code only. Shopify's GitHub integration is a separate connection; merging code does not establish that a storefront has been published.
 
+## Search and AI discovery
+
+- Keep Shopify’s generated [sitemap](https://lavishta.com/sitemap.xml), [crawl rules](https://lavishta.com/robots.txt), and [agent discovery file](https://lavishta.com/agents.md) in place. Shopify also serves the compatibility URLs `/llms.txt` and `/llms-full.txt` and advertises UCP discovery.
+- Keep the primary domain, Shopify brand images, About and Contact pages, and the store location blocks current. Homepage structured data identifies Lavishta as the store and site publisher. Location markup uses the public address, phone, and directions entered in the Store template. Shopify’s native product and article markup uses catalog and blog data.
+- In Google Search Console, verify the domain, submit `/sitemap.xml`, and check reported crawl status and indexed canonicals for the homepage, a collection page, and representative in-stock, sold-out, and multi-variant products. Look for recurring 429s in the crawl report if automated requests are rate-limited.
+- In Shopify’s Google & YouTube channel and Google Merchant Center, check eligible markets, product feed and free-listing status, GTINs, and shipping and return settings. Review eligibility separately for the channels under Shopify’s agentic storefront settings. Public discovery URLs do not establish feed approval or channel eligibility.
+- Internal search results, the cart, Wishlist, and Compare send `noindex`. Setting the page metafield `seo.hidden` to `1` on the Wishlist and Compare pages also removes them from the sitemap and Shopify’s storefront search.
+
 ## Catalog and metafields
 
 Import products, variants, media, vendors and inventory through the approved migration process. Verify prices, compare-at prices, currency, variant SKU/barcode values and stock policies. Collection-wide ordering should use actual collection sorting/merchandising, not JavaScript that reorders only the current page.

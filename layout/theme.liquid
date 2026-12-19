@@ -25,6 +25,9 @@
     {%- endif -%}
 
     {%- render 'meta-tags' -%}
+    {%- if request.page_type == 'index' -%}
+      {%- render 'lv-business-structured-data' -%}
+    {%- endif -%}
     {%- render 'lv-critical-product-image' -%}
     {%- render 'lv-critical-catalog-image' -%}
     {%- render 'lv-critical-fonts' -%}
