@@ -18,8 +18,9 @@ class ProductRecommendations extends Component {
       this.#loadRecommendations();
     }, {
       root: getIntersectionRoot(),
-      // An empty complementary shelf can briefly move related cards toward the viewport.
-      rootMargin: !scrollContainerMediaQuery.matches && this.dataset.intent === 'related' ? '440px 0px' : '700px 0px',
+      // Give the first shelf a head start without fetching both during mobile startup.
+      rootMargin: scrollContainerMediaQuery.matches ? '700px 0px'
+        : this.dataset.intent === 'complementary' ? '560px 0px' : '440px 0px',
     });
     this.#intersectionObserver.observe(this);
   };

@@ -39,6 +39,7 @@ export class ZoomDialog extends Component {
   #returnFocus;
   #swipeStart;
   #initialized = false;
+  #dragReady;
 
   connectedCallback() {
     if (this.querySelector(':scope > template[data-lv-viewer-template]')) return;
@@ -76,6 +77,13 @@ export class ZoomDialog extends Component {
   #ensureViewer() {
     const template = this.querySelector(':scope > template[data-lv-viewer-template]');
     if (template) template.replaceWith(template.content);
+    const module = this.dataset.lvDragModule;
+    if (module && !customElements.get('drag-zoom-wrapper') && !this.#dragReady) {
+      this.#dragReady = import(module).catch(error => {
+        this.#dragReady = undefined;
+        console.warn('[Lavishta] Could not load image zoom', error);
+      });
+    }
     this.#initialize();
   }
 
@@ -209,8 +217,11 @@ export class ZoomDialog extends Component {
     if(zoomed&&this.refs.viewerStage)this.loadHighResolutionImage(this.refs.media[this.#viewerIndex]);
   };
 
-  toggleZoom() {
-    this.#currentZoom?.toggleZoom();
+  async toggleZoom() {
+    const target = this.#currentZoom;
+    if (!target) return;
+    if (!target.toggleZoom) await this.#dragReady;
+    if (this.isConnected && this.refs.dialog.open && target === this.#currentZoom) target.toggleZoom?.();
   }
 
   /** @param {HTMLElement} item */

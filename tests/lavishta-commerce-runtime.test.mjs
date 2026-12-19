@@ -9,7 +9,7 @@ let caseNumber = 0;
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
 async function mount(markup = '', options = {}) {
-  const dom = new JSDOM(`<!doctype html><html><body><div data-lv-commerce-config data-root="/bn/" data-cart="/bn/cart" data-add="/bn/cart/add.js" data-wishlist="true" data-compare="true" data-recent="true"></div><main id="MainContent">${markup}</main><div data-lv-notice><span role="status"></span><a data-lv-notice-cart href="/bn/cart" hidden>View cart</a></div></body></html>`, { url: 'https://lavishta.test/bn/' });
+  const dom = new JSDOM(`<!doctype html><html><body><div data-lv-commerce-config data-root="/bn/" data-cart="/bn/cart" data-add="${options.addRoute ?? '/bn/cart/add'}" data-wishlist="true" data-compare="true" data-recent="true"></div><main id="MainContent">${markup}</main><div data-lv-notice><span role="status"></span><a data-lv-notice-cart href="/bn/cart" hidden>View cart</a></div></body></html>`, { url: 'https://lavishta.test/bn/' });
   const originals = new Map();
   const install = (key, value) => {
     originals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
@@ -23,7 +23,7 @@ async function mount(markup = '', options = {}) {
   const timers = [];
   const nativeTimeout = globalThis.setTimeout;
   install('setTimeout', (...args) => { const id = nativeTimeout(...args); timers.push(id); return id; });
-  dom.window.Shopify = { actions: options.actions || { updateCart: async () => ({ cart: {} }), openCart: async () => {} } };
+  dom.window.Shopify = { actions: options.actions || {} };
   if (options.intersectionObserver) dom.window.IntersectionObserver = options.intersectionObserver;
   if (options.storage) for (const [key, value] of Object.entries(options.storage)) dom.window.localStorage.setItem(key, value);
   dom.window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
@@ -43,6 +43,25 @@ async function mount(markup = '', options = {}) {
   source = source.replace("'./lavishta-dialog.js'", JSON.stringify(helperURL));
   const containerURL = `data:text/javascript,${encodeURIComponent('export const scrollContainerMediaQuery = new window.EventTarget(); export const getIntersectionRoot = () => document.querySelector(".page-wrapper"); // mount ' + caseNumber)}`;
   source = source.replace("'@theme/scroll-container'", JSON.stringify(containerURL));
+  const eventsURL = `data:text/javascript,${encodeURIComponent(`
+    export class CartLinesUpdateEvent extends CustomEvent {
+      static createPromise() { return Promise.withResolvers(); }
+      static createCartFromAjaxResponse(cart) { return { totalQuantity: cart.item_count }; }
+      constructor({ action, context, lines, promise, detail }) {
+        super('shopify:cart:lines-update', { detail, bubbles: true });
+        Object.assign(this, { action, context, lines, promise });
+      }
+    }
+    export class CartErrorEvent extends CustomEvent {
+      constructor({ error, code, detail }) {
+        super('shopify:cart:error', { detail, bubbles: true });
+        Object.assign(this, { error, code });
+      }
+    }
+    // Event constructors are bound to the current JSDOM window (${caseNumber}).
+  `)}`;
+  await import(eventsURL);
+  source = source.replace("'@shopify/events'", JSON.stringify(eventsURL));
   source = source.replace("'./lavishta-bundle.js'", JSON.stringify(new URL('../assets/lavishta-bundle.js', import.meta.url).href));
   const runtime = await import(`data:text/javascript;base64,${Buffer.from(`${source}\n// runtime case ${++caseNumber}`).toString('base64')}`);
   await runtime.initialBundleReady;
@@ -64,26 +83,54 @@ async function mount(markup = '', options = {}) {
 }
 
 const productForm = '<form data-lv-product-form><input name="id" value="42"><input name="quantity" value="2"><button type="submit">Add to bag</button><p data-lv-form-error hidden></p></form>';
+const jsonResponse = (data, ok = true) => ({ ok, json: async () => data });
+const addPath = '/bn/cart/add.js';
+const cartPath = '/bn/cart.js';
 
 test('a double submit produces exactly one native cart addition and offers the cart without forcing it open', async () => {
-  const calls = [];
+  const requests = [];
   let resolveAdd;
-  let opens = 0;
-  const page = await mount(productForm, { actions: {
-    updateCart: (payload, options) => { calls.push({ payload, options }); return new Promise((resolve) => { resolveAdd = resolve; }); },
-    openCart: async () => { opens++; },
-  } });
+  let actionCalls = 0;
+  const formMarkup = productForm.replace('<button', '<input name="selling_plan" value="123"><input name="properties[Note]" value="Gift"><button');
+  const item = { id: '42', quantity: 2, selling_plan: '123', properties: { Note: 'Gift' } };
+  const page = await mount(`${formMarkup}<cart-items-component data-section-id="cart-drawer"></cart-items-component>`, {
+    actions: { updateCart: async () => { actionCalls++; }, openCart: async () => { actionCalls++; } },
+    fetch: (url, options) => {
+      requests.push({ url, options });
+      if (url === addPath) return new Promise((resolve) => { resolveAdd = resolve; });
+      assert.equal(url, cartPath);
+      return Promise.resolve(jsonResponse({ items: [item], item_count: 2 }));
+    },
+  });
   try {
     const form = page.document.querySelector('form');
+    const events = [];
+    const nativeSubmissions = [];
+    page.document.addEventListener('shopify:cart:lines-update', (event) => events.push(event));
+    form.addEventListener('submit', (event) => nativeSubmissions.push(event.defaultPrevented));
     form.dispatchEvent(new page.window.Event('submit', { bubbles: true, cancelable: true }));
     form.dispatchEvent(new page.window.Event('submit', { bubbles: true, cancelable: true }));
-    assert.equal(calls.length, 1);
-    assert.deepEqual(calls[0].payload.lines, [{ merchandiseId: '42', quantity: 2 }]);
-    assert.equal(calls[0].options.event.context, 'product');
+    assert.deepEqual(nativeSubmissions, [true, true]);
     assert.equal(form.querySelector('button').disabled, true);
-    resolveAdd({ cart: {} });
     await tick();
-    assert.equal(opens, 0);
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].url, addPath);
+    assert.equal(requests[0].options.method, 'POST');
+    assert.equal(requests[0].options.credentials, 'same-origin');
+    assert.deepEqual(JSON.parse(requests[0].options.body), { items: [item], sections: 'cart-drawer', sections_url: '/bn/' });
+    assert.equal(events.length, 1);
+    assert.equal(events[0].target, form);
+    assert.equal(events[0].context, 'product');
+    assert.equal(events[0].action, 'add');
+    const sections = { 'cart-drawer': '<div>Cart drawer</div>' };
+    resolveAdd(jsonResponse({ items: [item], sections }));
+    assert.deepEqual(await events[0].promise, {
+      cart: { totalQuantity: 2 },
+      detail: { items: [item], sections, source: 'lavishta-commerce', didError: false, cartFeedbackShown: true },
+    });
+    await tick();
+    assert.deepEqual(requests.map(({ url }) => url), [addPath, cartPath]);
+    assert.equal(actionCalls, 0);
     assert.equal(page.document.querySelector('[data-lv-notice-cart]').hidden, false);
     assert.equal(form.hasAttribute('aria-busy'), false);
     assert.equal(form.querySelector('button').disabled, false);
@@ -91,18 +138,20 @@ test('a double submit produces exactly one native cart addition and offers the c
 });
 
 test('rejected additions display the server error, recover controls and never retry automatically', async () => {
-  let calls = 0;
-  let opens = 0;
-  const page = await mount(productForm, { actions: {
-    updateCart: async () => { calls++; return { userErrors: [{ message: 'Only one is available.' }] }; },
-    openCart: async () => { opens++; },
+  const requests = [];
+  const page = await mount(productForm, { addRoute: addPath, fetch: async (url) => {
+    requests.push(url);
+    return jsonResponse({ status: 422, description: 'Only one is available.' }, false);
   } });
   try {
     const form = page.document.querySelector('form');
+    const events = [];
+    page.document.addEventListener('shopify:cart:error', (event) => events.push(event));
     form.dispatchEvent(new page.window.Event('submit', { bubbles: true, cancelable: true }));
     await tick();
-    assert.equal(calls, 1);
-    assert.equal(opens, 0);
+    assert.deepEqual(requests, [addPath]);
+    assert.equal(events.length, 1);
+    assert.equal(events[0].error, 'Only one is available.');
     assert.equal(form.querySelector('[data-lv-form-error]').textContent, 'Only one is available.');
     assert.equal(form.querySelector('[data-lv-form-error]').hidden, false);
     assert.equal(form.querySelector('button').disabled, false);
@@ -116,8 +165,14 @@ test('a bundle validates the existing bag before issuing a single combined addit
   const markup = `<lv-beauty-bundle><fieldset data-lv-bundle-row data-product-title="Serum"><input type="checkbox" data-lv-include checked><select data-lv-variant><option value="42" data-min="2" data-increment="2" data-max="4">Serum</option></select><input data-lv-quantity value="2"></fieldset><button data-lv-bundle-add hidden>Add</button><p data-lv-bundle-error hidden tabindex="-1"></p></lv-beauty-bundle>`;
   let existingQuantity = 4;
   const page = await mount(markup, {
-    actions: { updateCart: async (payload) => { calls.push(payload); return { cart: {} }; }, openCart: async () => {} },
-    fetch: async (url) => { fetches.push(url); return { ok: true, json: async () => ({ items: [{ variant_id: 42, quantity: existingQuantity }] }) }; },
+    fetch: async (url, options) => {
+      fetches.push(url);
+      if (url === addPath) {
+        calls.push(JSON.parse(options.body));
+        return jsonResponse({ items: calls.at(-1).items });
+      }
+      return jsonResponse({ items: [{ variant_id: 42, quantity: existingQuantity }] });
+    },
   });
   try {
     const bundle = page.document.querySelector('lv-beauty-bundle');
@@ -132,8 +187,8 @@ test('a bundle validates the existing bag before issuing a single combined addit
     button.click();
     await tick();
     assert.equal(calls.length, 1);
-    assert.deepEqual(calls[0].lines, [{ merchandiseId: '42', quantity: 2 }]);
-    assert.deepEqual(fetches, ['/bn/cart.js', '/bn/cart.js']);
+    assert.deepEqual(calls[0].items, [{ id: '42', quantity: 2 }]);
+    assert.deepEqual(fetches, [cartPath, cartPath, addPath, cartPath]);
   } finally { await page.dispose(); }
 });
 
@@ -343,8 +398,16 @@ test('quick view fetches fresh localized product data, updates variant quantity 
   const requests = [], adds = [];
   let opens = 0, navigations = 0;
   const page = await mount(quickMarkup, {
-    fetch: async (url) => { requests.push(String(url)); return { ok: true, text: async () => quickFragment }; },
-    actions: { updateCart: async (payload) => { adds.push(payload); return {}; }, openCart: async () => { opens++; } },
+    fetch: async (url, options) => {
+      if (url === addPath) {
+        adds.push(JSON.parse(options.body));
+        return jsonResponse({ items: adds.at(-1).items });
+      }
+      if (url === cartPath) return jsonResponse({ items: adds.at(-1).items, item_count: 2 });
+      requests.push(String(url));
+      return { ok: true, text: async () => quickFragment };
+    },
+    actions: { openCart: async () => { opens++; } },
   });
   try {
     const opener = page.document.querySelector('[data-lv-quick-view]');
@@ -368,7 +431,7 @@ test('quick view fetches fresh localized product data, updates variant quantity 
     assert.equal(quantity.max, '6');
     dialog.querySelector('form').dispatchEvent(new page.window.Event('submit', { bubbles: true, cancelable: true }));
     await tick();
-    assert.deepEqual(adds[0].lines, [{ merchandiseId: '43', quantity: 2 }]);
+    assert.deepEqual(adds[0].items, [{ id: '43', quantity: 2 }]);
     assert.equal(adds.length, 1);
     assert.equal(opens, 0);
     assert.equal(page.document.querySelector('[data-lv-notice-cart]').hidden, false);
@@ -386,13 +449,12 @@ test('quick view preserves valid quantities and locks the chosen variant while a
   const adds = [];
   let finishAdd;
   const page = await mount(quickMarkup, {
-    fetch: async () => ({ ok: true, text: async () => fragment }),
-    actions: {
-      updateCart: payload => {
-        adds.push(payload);
+    fetch: async (url, options) => {
+      if (url === addPath) {
+        adds.push(JSON.parse(options.body));
         return new Promise(resolve => { finishAdd = resolve; });
-      },
-      openCart: async () => {},
+      }
+      return { ok: true, text: async () => fragment };
     },
   });
   try {
@@ -412,9 +474,10 @@ test('quick view preserves valid quantities and locks the chosen variant while a
     assert.ok(add.disabled && shade.disabled && select.disabled && quantity.disabled);
     shade.click();
     form.dispatchEvent(new page.window.Event('submit', { bubbles: true, cancelable: true }));
+    await tick();
     assert.equal(adds.length, 1);
-    assert.deepEqual(adds[0].lines, [{ merchandiseId: '43', quantity: 4 }]);
-    finishAdd({ userErrors: [{ message: 'Only one left' }] });
+    assert.deepEqual(adds[0].items, [{ id: '43', quantity: 4 }]);
+    finishAdd(jsonResponse({ status: 422, description: 'Only one left' }, false));
     await tick();
     assert.ok(!add.disabled && !shade.disabled && !select.disabled && !quantity.disabled);
     assert.equal(error.hidden, false);
@@ -520,13 +583,19 @@ test('quick view updates actual compare price and selected detail link',async()=
 test('mix and match validates minimum picks and shows selected subtotal before discounts',async()=>{
  const row=(id,price)=>`<fieldset data-lv-bundle-row data-product-title="Product"><input type="checkbox" data-lv-include><select data-lv-variant><option value="${id}" data-price="${price}" data-min="1">Option</option></select><input type="number" data-lv-quantity value="1" min="1"></fieldset>`;
  const markup='<lv-beauty-bundle data-min-picks="2" data-max-picks="2" data-currency="BDT">'+row(42,10000)+row(43,20000)+'<div data-lv-bundle-subtotal hidden><strong></strong></div><p data-lv-bundle-hint></p><button data-lv-bundle-add hidden>Add</button><p data-lv-bundle-error hidden></p></lv-beauty-bundle>';
- const calls=[];const page=await mount(markup,{fetch:async()=>({ok:true,json:async()=>({items:[]})}),actions:{updateCart:async payload=>{calls.push(payload);return{}},openCart:async()=>{}}});
- try{const button=page.document.querySelector('[data-lv-bundle-add]');const choices=page.document.querySelectorAll('[data-lv-include]');assert.equal(button.disabled,true);choices[0].click();assert.equal(button.disabled,true);choices[1].click();assert.equal(button.disabled,false);assert.equal(page.document.querySelector('[data-lv-bundle-subtotal]').hidden,false);assert.match(page.document.querySelector('[data-lv-bundle-subtotal] strong').textContent,/300/);button.click();await tick();assert.equal(calls.length,1);assert.equal(calls[0].lines.length,2);}finally{await page.dispose()}
+ const calls=[];const page=await mount(markup,{fetch:async(url,options)=>{
+   if(url===addPath) calls.push(JSON.parse(options.body));
+   return jsonResponse({items:[]});
+ }});
+ try{const button=page.document.querySelector('[data-lv-bundle-add]');const choices=page.document.querySelectorAll('[data-lv-include]');assert.equal(button.disabled,true);choices[0].click();assert.equal(button.disabled,true);choices[1].click();assert.equal(button.disabled,false);assert.equal(page.document.querySelector('[data-lv-bundle-subtotal]').hidden,false);assert.match(page.document.querySelector('[data-lv-bundle-subtotal] strong').textContent,/300/);button.click();await tick();assert.equal(calls.length,1);assert.deepEqual(calls[0].items,[{id:'42',quantity:1},{id:'43',quantity:1}]);}finally{await page.dispose()}
 });
 test('sample picker does not add another sample already in the current cart',async()=>{
  const markup='<lv-beauty-bundle data-min-picks="1" data-max-picks="1" data-lv-sample-products="10,11"><fieldset data-lv-bundle-row data-product-title="Sample"><input type="checkbox" data-lv-include checked><select data-lv-variant><option value="42" data-min="1">Sample</option></select><input type="number" data-lv-quantity value="1"></fieldset><button data-lv-bundle-add hidden>Add</button><p data-lv-bundle-error hidden tabindex="-1"></p></lv-beauty-bundle>';
- let calls=0;const page=await mount(markup,{fetch:async()=>({ok:true,json:async()=>({items:[{product_id:11,variant_id:99,quantity:1}]})}),actions:{updateCart:async()=>{calls++;return{}},openCart:async()=>{}}});
- try{page.document.querySelector('[data-lv-bundle-add]').click();await tick();assert.equal(calls,0);assert.match(page.document.querySelector('[data-lv-bundle-error]').textContent,/already in your bag/);}finally{await page.dispose()}
+ const requests=[];const page=await mount(markup,{fetch:async url=>{
+   requests.push(url);
+   return jsonResponse({items:[{product_id:11,variant_id:99,quantity:1}]});
+ }});
+ try{page.document.querySelector('[data-lv-bundle-add]').click();await tick();assert.deepEqual(requests,[cartPath]);assert.match(page.document.querySelector('[data-lv-bundle-error]').textContent,/already in your bag/);}finally{await page.dispose()}
 });
 
 

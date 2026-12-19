@@ -355,6 +355,7 @@ async function savePage(filename, body, context, label) {
   html = html.replace(/<script[\s\S]*?<\/script>/g, '');
   let shell = await renderFixture('lv-scroll-top', context) + await renderFixture('lv-navigation-shell', context) + await renderFixture('lv-commerce-shell', context);
   const imports = {
+    '@shopify/events': '/preview/standard-events-stub.js',
     '@theme/utilities': '/preview/utilities-stub.js',
     '@theme/scroll-container': '/assets/scroll-container.js',
   };
@@ -371,7 +372,6 @@ async function savePage(filename, body, context, label) {
     for (const name of ['component', 'dialog', 'morph', 'recently-viewed-products', 'scroll-container', 'section-renderer', 'utilities']) {
       imports['@theme/' + name] = '/assets/' + name + '.js';
     }
-    imports['@shopify/events'] = '/preview/search-events-stub.js';
     shell += '<script>window.Theme={routes:{search_url:"/search",predictive_search_url:"/search/suggest"}}</script>';
     shell += await renderFixture('search-modal', context);
   }
@@ -383,7 +383,6 @@ async function savePage(filename, body, context, label) {
     for (const name of ['component', 'focus', 'morph', 'section-renderer', 'utilities', 'money-formatting', 'paginated-list', 'paginated-list-aspect-ratio']) {
       imports['@theme/' + name] = '/assets/' + name + '.js';
     }
-    imports['@shopify/events'] = '/preview/search-events-stub.js';
     for (const name of ['theme-drawer', 'accordion-custom', 'results-list', 'facets']) {
       shell += `<script type="module" src="/assets/${name}.js"></script>`;
     }
@@ -800,7 +799,7 @@ const searchOverlayContext = {
     lv_search_shortcuts: { links: [{ title: 'Shop skincare', url: '/preview/collection.html' }] },
   },
 };
-await fs.writeFile(path.join(output, 'search-events-stub.js'), `// Shopify analytics adapter for local browser QA only.
+await fs.writeFile(path.join(output, 'standard-events-stub.js'), `// Shopify event adapter for local browser QA only.
 export const StandardEvents = {searchUpdate:'shopify:search:update', collectionUpdate:'shopify:collection:update'};
 class UpdateEvent extends CustomEvent {
   static createPromise() { return Promise.withResolvers(); }
@@ -812,6 +811,19 @@ export class SearchUpdateEvent extends UpdateEvent {
 }
 export class CollectionUpdateEvent extends UpdateEvent {
   constructor(detail) { super(StandardEvents.collectionUpdate, { detail, bubbles: true }); }
+}
+export class CartLinesUpdateEvent extends UpdateEvent {
+  static createCartFromAjaxResponse(cart) { return { totalQuantity: cart.item_count }; }
+  constructor({ action, context, lines, promise, detail }) {
+    super('shopify:cart:lines-update', { detail, bubbles: true });
+    Object.assign(this, { action, context, lines, promise });
+  }
+}
+export class CartErrorEvent extends CustomEvent {
+  constructor({ error, code, detail }) {
+    super('shopify:cart:error', { detail, bubbles: true });
+    Object.assign(this, { error, code });
+  }
 }
 `);
 const searchMatches = {

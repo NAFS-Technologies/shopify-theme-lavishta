@@ -1702,20 +1702,34 @@ try{
   await page.waitForFunction(()=>Math.abs(document.querySelector('[data-product-id="9001"]').getBoundingClientRect().top-history.state.lvCatalogAnchor.offset)<8);
   await context.unroute('**/products/qa-history-product');
  });
- await interaction('confirmed plain cart removal can be undone once through the native action',async()=>{
+ await interaction('confirmed plain cart removal can be undone once through the Ajax Cart API',async()=>{
+  const mutations=[];
+  await page.route('**/cart/add.js',async route=>{
+   mutations.push({method:route.request().method(),body:route.request().postDataJSON()});
+   await route.fulfill({json:{items:[{id:900100,quantity:2,product_title:'QA product',url:'/products/qa-product'}]}});
+  });
+  await page.route('**/preview/cart.js',route=>route.fulfill({json:{item_count:2,items:[{id:900100,quantity:2}]}}));
+  try {
   await open('cart',390,844);
   await page.evaluate(()=>{
     const host=document.createElement('cart-items-component');host.dataset.sectionId='qa-cart-undo';document.querySelector('main').append(host);
-    window.__qaUndoCalls=[];
-    window.Shopify.actions={updateCart:async args=>{window.__qaUndoCalls.push(args);return {userErrors:[]}},openCart:async()=>{}};
+    document.addEventListener('shopify:cart:lines-update',event=>{
+      window.__qaUndoCart=event.promise.then(({cart})=>cart.totalQuantity);
+    },{once:true});
     document.dispatchEvent(new CustomEvent('lv:cart-removed',{detail:{id:'900100',quantity:2,sectionId:'qa-cart-undo'}}));
   });
   const button=page.locator('.lv-cart-undo button').first();
   await button.click();
-  await page.waitForFunction(()=>window.__qaUndoCalls.length===1);
-  const calls=await page.evaluate(()=>window.__qaUndoCalls);
-  assert.equal(calls[0].lines[0].merchandiseId,'900100');assert.equal(calls[0].lines[0].quantity,2);
+  await page.waitForFunction(()=>window.__qaUndoCart);
+  assert.equal(await page.evaluate(()=>window.__qaUndoCart),2);
+  assert.equal(mutations.length,1);
+  assert.equal(mutations[0].method,'POST');
+  assert.deepEqual(mutations[0].body.items,[{id:'900100',quantity:2}]);
   await page.waitForFunction(()=>!document.querySelector('.lv-cart-undo'));
+  } finally {
+   await page.unroute('**/cart/add.js');
+   await page.unroute('**/preview/cart.js');
+  }
  });
  await interaction('mobile quick view is reachable and closes back to the shopping rail',async()=>{
   await open('index',390,844);

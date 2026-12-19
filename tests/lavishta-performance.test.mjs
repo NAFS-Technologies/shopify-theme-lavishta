@@ -121,7 +121,10 @@ test('inactive tab panels and the fullscreen product viewer are inert until acti
   }
   assert.match(home,/deferred\.replaceWith\(deferred\.content\)/);
   assert.match(gallery,/template data-lv-viewer-template/);
-  assert.match(viewer,/#ensureViewer\(\)/);
+  assert.match(gallery, /data-lv-drag-module="{{ lv_drag_module }}"/);
+  assert.match(viewer, /#ensureViewer\(\) \{[^}]+import\(module\)/);
+  assert.match(viewer, /await this\.#dragReady/);
+  assert.match(viewer, /this\.refs\.dialog\.open && target === this\.#currentZoom/);
 });
 
 test('optional component loading is presence-based and deduplicated', async () => {

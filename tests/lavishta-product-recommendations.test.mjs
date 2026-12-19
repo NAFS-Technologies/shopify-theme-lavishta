@@ -7,11 +7,11 @@ import { Liquid } from 'liquidjs';
 const source = (await readFile(new URL('../assets/product-recommendations.js', import.meta.url), 'utf8'))
   .replace(/^import .*;$/gm, '');
 
-function mount(t, loadEarly = false) {
+function mount(t, loadEarly = false, intent = 'related') {
   const { window } = new JSDOM(`
     <main>
       <product-recommendations data-url="/en/recommendations/products?limit=4"
-        data-product-id="101" data-section-id="results" data-intent="related" ${loadEarly ? 'data-lv-load-early' : ''}>
+        data-product-id="101" data-section-id="results" data-intent="${intent}" ${loadEarly ? 'data-lv-load-early' : ''}>
       </product-recommendations>
     </main>
   `, { runScripts: 'outside-only' });
@@ -40,7 +40,7 @@ function mount(t, loadEarly = false) {
   return { requests, observers, rendered, main, recommendations: main.querySelector('product-recommendations') };
 }
 
-test('product shelves start early without raising the purchase media request priority', (t) => {
+test('inline product blocks start early without raising the purchase media request priority', (t) => {
   const { requests, observers, recommendations } = mount(t, true);
   assert.equal(observers.length, 0);
   assert.equal(requests.length, 1);
@@ -83,6 +83,21 @@ test('loading placeholders follow carousel and hybrid grid settings', async () =
   const hybrid = await render({ layout_type: 'grid', carousel_on_mobile: true });
   assert.match(hybrid, /resource-list--grid hidden--mobile/);
   assert.match(hybrid, /force-full-width hidden--desktop/);
+});
+
+test('below-fold complementary sections wait for proximity and fetch once', async (t) => {
+  const section = await readFile(new URL('../sections/product-recommendations.liquid', import.meta.url), 'utf8');
+  assert.doesNotMatch(section, /data-lv-load-early/);
+  const { observers, requests } = mount(t, false, 'complementary');
+  const { onIntersect, instance, options } = observers[0];
+  assert.equal(options.rootMargin, '560px 0px');
+  onIntersect([{ isIntersecting: false }], instance);
+  assert.equal(requests.length, 0);
+  onIntersect([{ isIntersecting: true }], instance);
+  onIntersect([{ isIntersecting: true }], instance);
+  assert.equal(requests.length, 1);
+  assert.match(requests[0].url, /intent=complementary/);
+  assert.equal(requests[0].options.priority, 'low');
 });
 
 test('related products stay deferred beyond the mobile margin and rebind on desktop', (t) => {

@@ -301,10 +301,11 @@
   endif
 -%}
 {%- if has_image_drop and lv_gallery_zoom -%}
-  <script
-    src="{{ 'drag-zoom-wrapper.js' | asset_url }}"
-    type="module"
-  ></script>
+  {%- if full_product_page and request.design_mode == false -%}
+    {%- assign lv_drag_module = 'drag-zoom-wrapper.js' | asset_url -%}
+  {%- else -%}
+    <script src="{{ 'drag-zoom-wrapper.js' | asset_url }}" type="module"></script>
+  {%- endif -%}
 {%- endif -%}
 
 {%- if block_settings.constrain_to_viewport -%}
@@ -676,6 +677,7 @@
       {% endif %}
       <zoom-dialog
         ref="zoomDialogComponent"
+        {% if lv_drag_module %}data-lv-drag-module="{{ lv_drag_module }}"{% endif %}
         id="zoom-dialog-{{ block_id }}"
       >
         {% if full_product_page and request.design_mode == false %}<template data-lv-viewer-template>{% endif %}

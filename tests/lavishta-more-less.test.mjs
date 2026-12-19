@@ -19,7 +19,7 @@ test('product summaries fit two lines with the toggle and restore full text acro
     unobserve() {}
     disconnect() {}
   };
-  window.getComputedStyle = () => ({ lineHeight: '20px', getPropertyValue: () => '2.7' });
+  window.getComputedStyle = () => ({ fontFamily: '"Instrument Sans", Arial', lineHeight: '20px', getPropertyValue: () => '2.7' });
   function contentHeight(target) {
     const button = target.querySelector('button');
     const label = button && !button.hidden ? (button.getAttribute('aria-expanded') === 'true' ? 'Show less' : 'Show more') : '';
@@ -53,8 +53,13 @@ test('product summaries fit two lines with the toggle and restore full text acro
     const initialReads = inlineReads;
     resize();
     assert.equal(inlineReads, initialReads);
+    const loaded = family => window.document.fonts.dispatchEvent(
+      Object.assign(new window.Event('loadingdone'), { fontfaces: [{ family }] })
+    );
+    loaded('Reviews Icons');
+    assert.equal(inlineReads, initialReads, 'unrelated app fonts do not refit product text');
     fontScale = 1.2;
-    window.document.fonts.dispatchEvent(new window.Event('loadingdone'));
+    loaded('Instrument Sans');
     assert.ok(text.firstChild.textContent.length < initial.length);
     const fontReads = inlineReads;
     button.focus();

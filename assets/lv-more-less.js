@@ -31,6 +31,7 @@ class MoreLess extends HTMLElement {
   #collapsedText;
   #widthProbe;
   #width = 0;
+  #families = '';
 
   connectedCallback() {
     this.#text = this.querySelector('.lv-more-less__text');
@@ -80,12 +81,16 @@ class MoreLess extends HTMLElement {
     this.#width = 0;
   }
 
-  #refreshInline = () => {
-    if (this.#width) this.#measureInline();
+  #refreshInline = ({ fontfaces }) => {
+    if (!this.#width) return;
+    if (fontfaces?.length && !fontfaces.some(face => this.#families.includes(face.family.toLowerCase().replace(/['"]/g, '')))) return;
+    this.#measureInline();
   };
 
   #measureInline() {
-    const limit = parseFloat(getComputedStyle(this.#text).lineHeight) * 2 + 1;
+    const style = getComputedStyle(this.#text);
+    const limit = parseFloat(style.lineHeight) * 2 + 1;
+    this.#families = (style.fontFamily + ',' + getComputedStyle(this.#button).fontFamily).toLowerCase().replace(/['"]/g, '');
 
     // Fit the actual translated button and text in a contained copy. Probing
     // candidate line breaks inside the visible text would reflow the page.

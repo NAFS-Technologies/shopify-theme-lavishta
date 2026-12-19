@@ -468,54 +468,44 @@ function closeCommerceDialogs() {
 
 /** One mutation only. A failed response is never retried automatically. */
 async function addItems(items, source) {
-  const confirm = () => {
-    closeCommerceDialogs();
-    announce(config.copyAdded || 'Added to cart.', { cart: true });
-  };
-
-  if (window.Shopify?.actions?.updateCart) {
-    const result = await window.Shopify.actions.updateCart({
-      lines: items.map((item) => ({
-        merchandiseId: String(item.id), quantity: item.quantity,
-        ...(item.properties ? { attributes: Object.entries(item.properties).map(([key, value]) => ({ key, value: String(value) })) } : {}),
-        ...(item.selling_plan ? { sellingPlanId: String(item.selling_plan) } : {}),
-      })),
-    }, { event: { context: 'product', detail: { source: 'lavishta-commerce' } } });
-    if (result.userErrors?.length) throw new Error(result.userErrors.map((error) => error.message).join(' '));
-    confirm();
-  } else {
-    // Use the same standard events and section response contract as Horizon's product form.
-    const { CartLinesUpdateEvent, CartErrorEvent } = await import('@shopify/events');
-    const deferred = CartLinesUpdateEvent.createPromise();
-    deferred.promise.catch(() => {});
-    const sectionIds = [...new Set([...document.querySelectorAll('cart-items-component[data-section-id]')].map((node) => node.dataset.sectionId))].slice(0, 5);
-    source.dispatchEvent(new CartLinesUpdateEvent({
-      action: 'add', context: 'product', lines: items.map((item) => ({ merchandiseId: String(item.id), quantity: item.quantity })), promise: deferred.promise,
-    }));
-    let result;
-    try {
-      const response = await fetch(config.add || `${root}cart/add.js`, {
-        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ items, sections: sectionIds, sections_url: location.pathname }),
-      });
-      result = await response.json();
-      if (!response.ok || result.status) throw new Error(result.description || result.message || copy("This item could not be added to your bag.","পণ্যটি ব্যাগে যোগ করা যায়নি।"));
-    } catch (error) {
-      deferred.reject(error);
-      source.dispatchEvent(new CartErrorEvent({ error: error.message || copy("Could not update your bag.","ব্যাগ আপডেট করা যায়নি।"), code: 'INVALID' }));
-      throw error;
-    }
-
-    confirm();
-    const cart = await fetch(`${root}cart.js`, { credentials: 'same-origin', cache: 'no-store' })
-      .then((response) => response.ok ? response.json() : null)
-      .catch(() => null);
-
-    deferred.resolve({
-      cart: cart ? CartLinesUpdateEvent.createCartFromAjaxResponse(cart) : null,
-      detail: { items: cart?.items, sections: result.sections, source: 'lavishta-commerce', didError: false, cartFeedbackShown: true },
+  // The Ajax add response includes the product title and URL Shopify passes to cart pixels.
+  const { CartLinesUpdateEvent, CartErrorEvent } = await import('@shopify/events');
+  const deferred = CartLinesUpdateEvent.createPromise();
+  deferred.promise.catch(() => {});
+  const sectionIds = [...new Set([...document.querySelectorAll('cart-items-component[data-section-id]')].map((node) => node.dataset.sectionId))].slice(0, 5);
+  const target = source.isConnected ? source : document;
+  target.dispatchEvent(new CartLinesUpdateEvent({
+    action: 'add',
+    context: 'product',
+    lines: items.map((item) => ({ merchandiseId: String(item.id), quantity: item.quantity })),
+    promise: deferred.promise,
+    detail: { source: 'lavishta-commerce' },
+  }));
+  let result;
+  try {
+    const route = config.add || `${root}cart/add`;
+    const response = await fetch(route.endsWith('.js') ? route : `${route}.js`, {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ items, sections: sectionIds.join(','), sections_url: location.pathname }),
     });
+    result = await response.json();
+    if (!response.ok || result.status) throw new Error(result.description || result.message || copy("This item could not be added to your bag.","পণ্যটি ব্যাগে যোগ করা যায়নি।"));
+  } catch (error) {
+    deferred.reject(error);
+    (target.isConnected ? target : document).dispatchEvent(new CartErrorEvent({ error: error.message || copy("Could not update your bag.","ব্যাগ আপডেট করা যায়নি।"), code: 'INVALID' }));
+    throw error;
   }
+
+  closeCommerceDialogs();
+  announce(config.copyAdded || 'Added to cart.', { cart: true });
+  const cart = await fetch(`${root}cart.js`, { credentials: 'same-origin', cache: 'no-store' })
+    .then((response) => response.ok ? response.json() : null)
+    .catch(() => null);
+
+  deferred.resolve({
+    cart: cart ? CartLinesUpdateEvent.createCartFromAjaxResponse(cart) : null,
+    detail: { items: cart?.items, sections: result.sections, source: 'lavishta-commerce', didError: false, cartFeedbackShown: true },
+  });
 }
 
 // Restore only eligible, server-confirmed removals. No timer or automatic
@@ -539,7 +529,7 @@ document.addEventListener('lv:cart-removed',event=>{
   undo.addEventListener('click',async()=>{
     if (undo.disabled) return;
     undo.disabled=true;
-    try { await addItems([{id:String(id),quantity}],host); clearUndo(); }
+    try { await addItems([{id:String(id),quantity}],undo); clearUndo(); }
     catch (error) {
       clearUndo();
       const message=element('div','lv-cart-undo');
@@ -733,6 +723,7 @@ document.addEventListener('click', (event) => {
   if (target?.matches('dialog.lv-commerce-dialog[open]') && backdropClick(event, target)) target.close();
 });
 
+// Cancel handled submissions before Shopify's form listener so the Ajax response supplies the pixel event.
 document.addEventListener('submit', async (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement) || !form.matches('[data-lv-product-form]') || form.closest('product-form-component')) return;
@@ -769,7 +760,7 @@ document.addEventListener('submit', async (event) => {
     quickControls.forEach(control => { control.disabled = false; });
     if (button) { button.disabled = false; button.replaceChildren(...content); }
   }
-});
+}, { capture: true });
 
 document.querySelectorAll('dialog.lv-commerce-dialog').forEach((dialog) => {
   dialog.addEventListener('close', () => {

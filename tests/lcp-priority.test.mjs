@@ -26,19 +26,23 @@ test('head discovers responsive images and the critical font before the transiti
   }
 });
 
-test('catalog and product font hints use the configured WOFF2 URL and skip system fonts', async () => {
+test('catalog font hints use the configured WOFF2 URL and skip system fonts', async () => {
   const source = await read('snippets/lv-critical-fonts.liquid');
   const fontURL = '/cdn/fonts/subheading.woff2';
   const render = (page_type, systemFont) => liquid.parseAndRender(source, {
     request: { page_type },
     settings: { type_subheading_font: { url: fontURL, 'system?': systemFont } },
   });
-  for (const route of ['product', 'collection', 'search']) {
+  for (const route of ['collection', 'search']) {
     const html = await render(route, false);
     assert.equal(html.split(fontURL).length, 2, route);
     assert.match(html, /as="font" type="font\/woff2" crossorigin="anonymous" href="\/cdn\/fonts\/subheading\.woff2"/);
   }
   assert.doesNotMatch(await render('collection', true), /subheading\.woff2/);
+  const product = await render('product', false);
+  assert.doesNotMatch(product, /subheading\.woff2/);
+  assert.match(product, /lv-instrument-sans\.woff2/);
+  assert.match(product, /lv-epilogue\.woff2/);
   assert.doesNotMatch(await render('index', false), /subheading\.woff2/);
 });
 

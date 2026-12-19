@@ -1,4 +1,4 @@
-{%- if request.page_type == 'product' or request.page_type == 'collection' or request.page_type == 'search' -%}
+{%- if request.page_type == 'collection' or request.page_type == 'search' -%}
   {%- assign subheading_font = settings.type_subheading_font -%}
   {%- if subheading_font != blank and subheading_font.system? == false -%}
     {{ subheading_font | font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
