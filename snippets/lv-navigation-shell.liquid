@@ -2,11 +2,48 @@
   {% render 'lv-side-menu' %}
 {% endif %}
 {% if settings.lv_mobile_navigation %}
+  {% assign rewards_url = settings.lv_rewards_url | default: pages['lavishta-rewards'].url %}
+  <dialog id="lv-profile" data-lv-native-dialog aria-labelledby="lv-profile-title">
+    <div class="lv-profile-links">
+      <header>
+        <h2 id="lv-profile-title">{{ 'lavishta.navigation.profile' | t }}</h2>
+        <button type="button" data-lv-dialog-close class="lv-icon-button" aria-label="{{ 'lavishta.actions.close' | t }}">{% render 'lv-icon', name: 'close' %}</button>
+      </header>
+      {% if rewards_url != blank %}
+        <a class="lv-profile-rewards" href="{{ rewards_url | escape }}">{% render 'lv-icon', name: 'gift' %}Lavishta {{ 'lavishta.account.rewards' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
+      {% endif %}
+      {% if shop.customer_accounts_enabled %}
+        <a href="{{ routes.account_url }}">{% render 'lv-icon', name: 'account' %}{{ 'lavishta.account.orders_and_profile' | t }}</a>
+        <a href="{{ routes.account_addresses_url }}">{% render 'lv-icon', name: 'pin' %}{{ 'lavishta.navigation.addresses' | t }}</a>
+      {% endif %}
+      {% if settings.lv_wishlist %}
+        <button type="button" data-lv-open="wishlist" aria-haspopup="dialog">{% render 'lv-icon', name: 'heart' %}{{ 'lavishta.navigation.saved' | t }} <span data-lv-count="wishlist" hidden></span></button>
+      {% endif %}
+      {% if settings.lv_recently_viewed %}
+        <details>
+          <summary>{% render 'lv-icon', name: 'eye' %}{{ 'content.recently_viewed_products' | t }}{% render 'lv-icon', name: 'chevron' %}</summary>
+          <lv-saved-products data-mode="recent" data-limit="6" data-lv-menu-recent data-lv-defer-recent>
+            <span data-lv-list-status role="status"></span>
+            <div data-lv-list-content></div>
+            <p data-lv-list-empty hidden>{{ 'lavishta.navigation.no_recent' | t }}</p>
+          </lv-saved-products>
+        </details>
+      {% endif %}
+      {% if settings.lv_compare %}
+        <button type="button" data-lv-open="compare" aria-haspopup="dialog">{% render 'lv-icon', name: 'compare' %}{{ 'lavishta.navigation.compare' | t }}</button>
+      {% endif %}
+      {% if settings.lv_store_page.url != blank %}
+        <a href="{{ settings.lv_store_page.url }}">{% render 'lv-icon', name: 'pin' %}{{ 'lavishta.navigation.visit_us' | t }}</a>
+      {% endif %}
+      {% if pages.contact != blank %}
+        <a href="{{ pages.contact.url }}">{% render 'lv-icon', name: 'mail' %}{{ 'lavishta.account.contact_support' | t }}</a>
+      {% endif %}
+    </div>
+  </dialog>
   <nav class="lv-mobile-bar" aria-label="{{ 'lavishta.navigation.quick' | t }}">
     <a href="{{ routes.root_url }}" {% if template.name == 'index' %}aria-current="page"{% endif %}>{% render 'lv-icon', name: 'home' %}<span>{{ 'lavishta.navigation.home' | t }}</span></a>
-    <a href="{{ routes.all_products_collection_url }}" {% if template.name == 'collection' or template.name == 'list-collections' or template.name == 'product' %}aria-current="true"{% endif %} {% if settings.lv_custom_navigation %}data-lv-dialog="lv-menu-dialog" aria-haspopup="dialog" aria-controls="lv-menu-dialog"{% endif %}>{% render 'lv-icon', name: 'menu' %}<span>{{ 'lavishta.navigation.shop' | t }}</span></a>
-    {% if settings.lv_wishlist %}<button type="button" data-lv-open="wishlist" class="lv-js-only" aria-haspopup="dialog" aria-controls="lv-wishlist-dialog"{% if template.suffix == 'wishlist' %} aria-current="true"{% endif %}>{% render 'lv-icon', name: 'heart' %}<span>{{ 'lavishta.navigation.saved' | t }} <span data-lv-count="wishlist">0</span></span></button>{% endif %}
-    {% assign lv_mobile_cart_count = cart.item_count | default: 0 %}
-    <a href="{{ routes.cart_url }}" data-lv-cart data-lv-cart-label="{{ 'lavishta.navigation.bag' | t | escape }}"{% if template.name == 'cart' %} aria-current="page"{% endif %}><span class="lv-mobile-cart-icon">{% render 'lv-icon', name: 'bag' %}<span class="lv-mobile-cart-count" data-lv-cart-count="{{ lv_mobile_cart_count }}"{% if lv_mobile_cart_count == 0 %} hidden{% endif %}>{% if lv_mobile_cart_count > 99 %}99+{% else %}{{ lv_mobile_cart_count }}{% endif %}</span></span><span>{{ 'lavishta.navigation.bag' | t }}</span></a>
+    <a href="{{ routes.all_products_collection_url }}" {% if template.name == 'collection' or template.name == 'list-collections' or template.name == 'product' %}aria-current="true"{% endif %} {% if settings.lv_custom_navigation %}data-lv-dialog="lv-menu-dialog" aria-haspopup="dialog" aria-controls="lv-menu-dialog" aria-expanded="false"{% endif %}>{% render 'lv-icon', name: 'grid' %}{% render 'lv-icon', name: 'close' %}<span>{{ 'lavishta.navigation.shop' | t }}</span></a>
+    <a href="https://m.me/160743568111742" data-lv-chat>{% render 'lv-icon', name: 'sparkle' %}<span>{{ 'lavishta.navigation.ai_chat' | t }}</span></a>
+    <a href="{{ routes.account_url }}" data-lv-dialog="lv-profile" aria-haspopup="dialog" aria-controls="lv-profile" aria-expanded="false">{% render 'lv-icon', name: 'account' %}<span>{{ 'lavishta.navigation.profile' | t }}</span></a>
   </nav>
 {% endif %}

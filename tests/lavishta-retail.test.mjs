@@ -279,7 +279,7 @@ test('V6 retail components use live Shopify media and preserve native navigation
  assert.match(purchase,/icon-add-to-cart\.svg/);
  assert.match(purchase,/render 'quick-add'/);
  const config=await json('config/settings_data.json');
- assert.equal(config.current.lv_mobile_navigation,false);
+ assert.equal(config.current.lv_mobile_navigation,true);
  assert.equal(config.current.lv_section_motion,true);
  const css=await read('assets/lavishta-retail.css');
  for(const selector of ['lv-v6-campaign-grid','lv-retail-native-card','lv-pdp-title','lv-retail-cart','lv-retail-footer','lv-retail-ingredient','lv-v6-mobile-search'])assert.ok(css.includes(selector));

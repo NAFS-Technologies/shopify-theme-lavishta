@@ -233,10 +233,6 @@ body.lv-purevea .lv-promo h2 {
     color: var(--lv-store-ink);
   }
 
-  body.lv-purevea .lv-mobile-cart-count {
-    background: var(--lv-store-ink);
-  }
-
   .lv-purevea.lv-has-mobile-bar .lv-scroll-top,
   .lv-purevea:has(sticky-add-to-cart[data-variant-available='true'] .sticky-add-to-cart__bar[data-stuck='true']) .lv-scroll-top {
     --lv-scroll-top-offset: 104px;

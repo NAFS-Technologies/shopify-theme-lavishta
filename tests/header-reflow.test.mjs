@@ -64,7 +64,7 @@ function fixture(markup, { getScrollTop = () => 0 } = {}) {
     StandardEvents: { productSelect: 'shopify:product:select' },
     ThemeEvents: { quantitySelectorUpdate: 'quantity:update' },
   };
-  window.matchMedia = () => ({ matches: true });
+  window.matchMedia = () => Object.assign(new window.EventTarget(), { matches: true });
 
   async function load(name) {
     const source = await readFile(new URL('../assets/' + name, import.meta.url), 'utf8');
@@ -211,6 +211,9 @@ test('sticky cart uses observed initial bounds and publishes bar height only whe
       return { top: footerTop };
     };
 
+    document.body.classList.add('lv-has-mobile-bar');
+    window.customElements.define('shopify-chat', class extends window.HTMLElement {});
+    document.body.append(document.createElement('shopify-chat'));
     await load('sticky-add-to-cart.js');
     assert.equal(purchaseReads, 0);
     const height = '--lv-sticky-purchase-height';

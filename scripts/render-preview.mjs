@@ -403,7 +403,11 @@ const homeContext = { ...base, fixtureLinks: { 'shopify://products/lavishta-gift
 await savePage('index.html', await renderTemplate('templates/index.json', homeContext), homeContext, 'V6 retail catalog layout');
 await savePage('index-motion.html', await renderTemplate('templates/index.json', homeContext), {...homeContext,motionEnabled:true}, 'Motion-enabled local performance fixture');
 // Exercise the optional tabbed shelves, hero and mobile bar separately from the published homepage.
-const barContext={...base,settings:{...settings,lv_mobile_navigation:true}};
+const barContext={
+  ...base, settings:{...settings,lv_mobile_navigation:true}, shop:{...shop,customer_accounts_enabled:true},
+  routes:{...routes,account_addresses_url:'/account/addresses'},
+  pages:{'lavishta-rewards':{url:'/pages/lavishta-rewards'},contact:{url:'/pages/contact'}},
+};
 await savePage('mobile-bar.html',await renderTemplate('templates/index.json',barContext),barContext,'Optional bottom navigation');
 const homeTemplate=await json('templates/index.json');
 const tabsData=structuredClone(homeTemplate.sections.discover);
@@ -462,7 +466,10 @@ for (const id of ['lv_product_information_tabs', 'lv_product_highlights', 'lv_pr
   // Keep the fixture on its sample metafields instead of mapping a live product override to the QA product.
   pdpEditorial += await renderSection(id, { ...section, settings: { ...section.settings, product: null } }, productContext);
 }
-await savePage('product-fixture.html', productBody + pdpEditorial, productContext, 'Product details and curated set');
+const stickySource = (await fs.readFile(path.join(root,'sections/product-information.liquid'),'utf8'))
+  .match(/<sticky-add-to-cart[\s\S]*?<\/sticky-add-to-cart>/)[0];
+const stickyFixture = await engine.parseAndRender(stickySource,{...productContext,current_variant:fixtureProduct.selected_or_first_available_variant,initial_quantity:1});
+await savePage('product-fixture.html', productBody + pdpEditorial + stickyFixture, productContext, 'Product details and curated set');
 const legacyProductBody=productShell + await renderSection('beauty-details-legacy', { type: 'lv-beauty-details', settings: { split_description: false, show_product_information: true } }, productContext);
 await savePage('product-details-legacy.html', legacyProductBody, productContext, 'Optional original detail jump links');
 const compareImagesData = {

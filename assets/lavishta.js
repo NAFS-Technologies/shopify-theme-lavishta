@@ -110,7 +110,9 @@ document.addEventListener('focusout', (event) => {
   const menu = event.target instanceof Element ? event.target.closest(desktopMenuSelector) : null;
   if (!menu) return;
   if (!desktopMenuMedia.matches && !event.relatedTarget) {
-    menu.closest('#header-component')?.querySelector('.lv-mobile-menu-trigger button')?.focus({ preventScroll: true });
+    const mobile = window.matchMedia('(max-width: 749px)').matches;
+    const tab = mobile && document.querySelector('.lv-mobile-bar [data-lv-dialog="lv-menu-dialog"]');
+    (tab || menu.closest('#header-component')?.querySelector('.lv-mobile-menu-trigger button'))?.focus({ preventScroll: true });
   } else if (menu.open && event.relatedTarget instanceof Element && !menu.contains(event.relatedTarget)) {
     menu.open = false;
   }

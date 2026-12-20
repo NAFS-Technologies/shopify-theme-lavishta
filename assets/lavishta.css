@@ -927,14 +927,11 @@ html:not(.shopify-design-mode) .lv-theme product-recommendations:has([data-has-r
   .lv-theme .lv-mobile-bar > :is(a,button) { flex:1 1 0; min-width:44px; max-width:100%; position:relative; }
   .lv-theme .lv-mobile-bar > :is(a,button) > span:last-child { max-width:100%; overflow-wrap:anywhere; text-align:center; }
   .lv-theme .lv-mobile-bar [aria-current="true"] {color:var(--lv-accent);}
-  .lv-theme .lv-mobile-bar .lv-mobile-cart-icon { position:relative; display:grid; place-items:center; }
-  .lv-theme .lv-mobile-cart-count { position:absolute; inset-block-start:-5px; inset-inline-end:-10px; min-width:17px; min-height:17px; padding:1px 3px; background:var(--lv-accent); color:#fff; border-radius:20px; font-size:10px; font-weight:650; line-height:15px; text-align:center; }
-  .lv-theme .lv-mobile-cart-count[hidden] { display:none; }
-  .lv-theme.lv-has-mobile-bar:has(dialog[open]) .lv-mobile-bar, .lv-theme.lv-has-mobile-bar:has(theme-drawer[open]) .lv-mobile-bar, .lv-theme.lv-has-mobile-bar[data-lv-keyboard-open] .lv-mobile-bar, .lv-theme.lv-has-mobile-bar:has(sticky-add-to-cart[data-variant-available="true"] .sticky-add-to-cart__bar[data-stuck="true"]) .lv-mobile-bar {
-    opacity:0; visibility:hidden; transform:translateY(100%); pointer-events:none;
+  .lv-theme.lv-has-mobile-bar:has(dialog[open]:not(#lv-menu-dialog, #lv-profile), theme-drawer[open], shopify-chat[open]) .lv-mobile-bar,
+  .lv-theme.lv-has-mobile-bar[data-lv-keyboard-open] .lv-mobile-bar {
+    visibility: hidden;
+    pointer-events: none;
   }
-  /* Keep document padding stable when the product dock temporarily replaces navigation. */
-  .lv-theme.lv-has-mobile-bar main[data-template^="product"] sticky-add-to-cart[data-variant-available="true"] .sticky-add-to-cart__bar[data-stuck="true"] { bottom:0; }
   .lv-theme[data-lv-keyboard-open] .sticky-add-to-cart__bar { visibility:hidden; }
   /* Keep the native CTA understandable instead of an unlabeled icon-only purchase action. */
   .lv-theme .sticky-add-to-cart__bar {gap:8px;}
@@ -943,7 +940,7 @@ html:not(.shopify-design-mode) .lv-theme product-recommendations:has([data-has-r
   .lv-theme .sticky-add-to-cart__bar .add-to-cart-text > .svg-wrapper {display:none;}
   .lv-theme .sticky-add-to-cart__bar .sticky-add-to-cart__variant {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
   .lv-theme .lv-commerce-notice { bottom:calc(var(--lv-mobile-bar-offset,0px) + 12px); }
-  .lv-theme:has(sticky-add-to-cart[data-variant-available="true"] .sticky-add-to-cart__bar[data-stuck="true"]) .lv-commerce-notice { bottom:calc(max(68px,var(--lv-mobile-bar-offset,0px)) + 16px); }
+  .lv-theme:has(sticky-add-to-cart[data-variant-available="true"] .sticky-add-to-cart__bar[data-stuck="true"]) .lv-commerce-notice { bottom:calc(var(--lv-sticky-purchase-height, 80px) + var(--lv-mobile-bar-offset, 0px) + 12px); }
 
   /* Search and quick actions retain actual Shopify dialog/form behavior. */
   .lv-theme .search-modal__content {max-height:100dvh;overscroll-behavior:contain;}

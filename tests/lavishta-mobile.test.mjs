@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { readFile } from 'node:fs/promises';
-import { initMobileExperience, cartCountFromUpdate } from '../assets/lavishta-mobile.js';
+import { initMobileExperience } from '../assets/lavishta-mobile.js';
 
 function fixture(markup) {
   const dom = new JSDOM('<!doctype html><html><body>'+markup+'</body></html>', {url:'https://lavishta.test/bn/',pretendToBeVisual:true});
@@ -10,38 +10,16 @@ function fixture(markup) {
   dom.window.matchMedia = () => media;
   return {dom, doc:dom.window.document, win:dom.window, media};
 }
-test('mobile bag uses the confirmed absolute cart quantity, not optimistic deltas',async()=>{
-  const {dom,doc,win}=fixture('<nav class="lv-mobile-bar"><a href="/bn/cart" data-lv-cart-label="Bag"><span data-lv-cart-count="0" hidden>0</span></a></nav>');
-  try {
-    initMobileExperience(doc,win);
-    const badge=doc.querySelector('[data-lv-cart-count]');
-    let complete;
-    const first=new win.Event('shopify:cart:lines-update');first.promise=new Promise(resolve=>{complete=resolve});
-    doc.dispatchEvent(first);
-    const second=new win.Event('shopify:cart:lines-update');second.promise=Promise.resolve({cart:{totalQuantity:5}});
-    doc.dispatchEvent(second);await second.promise;await Promise.resolve();
-    assert.equal(badge.textContent,'5');assert.equal(badge.hidden,false);
-    complete({cart:{totalQuantity:2}});await first.promise;await Promise.resolve();
-    assert.equal(badge.textContent,'5');
-    const invalid=new win.Event('shopify:cart:lines-update');invalid.promise=Promise.resolve({cart:{}});
-    doc.dispatchEvent(invalid);await invalid.promise;await Promise.resolve();assert.equal(badge.textContent,'5');
-    const zero=new win.Event('shopify:cart:lines-update');zero.promise=Promise.resolve({detail:{itemCount:0}});
-    doc.dispatchEvent(zero);await zero.promise;await Promise.resolve();assert.equal(badge.hidden,true);
-  }finally{dom.window.close();}
-});
-test('cart quantity validation rejects missing and malformed data',()=>{
-  assert.equal(cartCountFromUpdate({cart:{totalQuantity:0}}),0);
-  assert.equal(cartCountFromUpdate({detail:{itemCount:101}}),101);
-  assert.equal(cartCountFromUpdate({cart:{totalQuantity:-1}}),null);
-  assert.equal(cartCountFromUpdate({cart:{totalQuantity:'2'}}),null);
-  assert.equal(cartCountFromUpdate({}),null);
-});
-test('mobile layout keeps native server links, real cart count and desktop-only secondary product imagery',async()=>{
+test('mobile layout keeps native server links, a single header bag and desktop-only secondary product imagery',async()=>{
   const shell=await readFile(new URL('../snippets/lv-navigation-shell.liquid',import.meta.url),'utf8');
   const card=await readFile(new URL('../snippets/lv-product-card.liquid',import.meta.url),'utf8');
   const css=await readFile(new URL('../assets/lavishta.css',import.meta.url),'utf8');
-  assert.match(shell,/data-lv-cart-count/);assert.match(shell,/cart\.item_count/);
-  assert.match(shell,/render 'lv-side-menu'/);assert.match(shell,/routes\.cart_url/);
+  assert.doesNotMatch(shell,/data-lv-cart-count|routes\.cart_url/);
+  assert.match(shell,/render 'lv-side-menu'/);
+  assert.match(shell,/routes\.all_products_collection_url/);
+  assert.match(shell,/routes\.account_url/);
+  assert.match(shell,/data-lv-chat/);
+  assert.match(shell,/pages\['lavishta-rewards'\]/);
   assert.match(card,/media="\(hover: hover\) and \(pointer: fine\)"/);
   assert.match(css,/data-lv-keyboard-open/);assert.ok(css.includes('.lv-product-rail:where(:not(.lv-merch-rail))'));assert.match(css,/prefers-reduced-motion:reduce/);
 });

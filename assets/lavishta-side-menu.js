@@ -148,7 +148,7 @@ export class SideMenu {
 
   close(immediate = false) {
     if (!this.dialog.open || this.closing) return;
-    if (immediate || !this.motion) { this.dialog.close(); this.finish(); return; }
+    if (immediate || this.trigger?.closest('.lv-mobile-bar') || !this.motion) { this.dialog.close(); this.finish(); return; }
     this.closing = true;
     this.dialog.dataset.state = 'closing';
     // The timeout is a fallback for backgrounded tabs or a cancelled CSS transition.
@@ -293,12 +293,41 @@ if (typeof document !== 'undefined') {
   document.addEventListener('shopify:section:load', () => initialize());
   window.addEventListener('resize', () => {
     const dialog = document.getElementById('lv-menu-dialog');
+    if (!window.matchMedia('(max-width: 749px)').matches) {
+      document.querySelector('#lv-profile[open]')?.close();
+    }
     const menu = instances.get(dialog);
     if (!dialog?.open || menu?.trigger?.getClientRects().length !== 0) return;
     dialog.close();
     menu.finish();
   });
   document.addEventListener('click', (event) => {
+    const tab = event.target.closest?.('.lv-mobile-bar > a');
+    if (tab && plainClick(event)) {
+      const current = tab.closest('dialog[open]');
+      if (current) {
+        const menu = instances.get(current);
+        if (menu) menu.close(true);
+        else {
+          current.close();
+          releasePanel(current);
+        }
+        if (current.id === tab.dataset.lvDialog) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          tab.focus({ preventScroll: true });
+          return;
+        }
+      }
+      if (tab.hasAttribute('data-lv-chat')) {
+        const chat = document.querySelector('shopify-chat');
+        if (typeof chat?.show === 'function') {
+          event.preventDefault();
+          chat.show();
+        }
+        return;
+      }
+    }
     const trigger = event.target.closest?.('[data-lv-dialog="lv-menu-dialog"]');
     if (!trigger || !plainClick(event)) return;
     const dialog = document.getElementById('lv-menu-dialog');

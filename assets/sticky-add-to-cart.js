@@ -88,6 +88,7 @@ class StickyAddToCartComponent extends Component {
 
     document.addEventListener(ThemeEvents.quantitySelectorUpdate, this.#handleQuantityUpdate, { signal });
     document.addEventListener('scroll', this.#handleScroll, { capture: true, passive: true, signal });
+    this.#mobile.addEventListener('change', () => this.#updateBarVisibility(), { signal });
     window.addEventListener('resize', this.#schedulePurchasePosition, { passive: true, signal });
     window.visualViewport?.addEventListener('resize', this.#schedulePurchasePosition, { passive: true, signal });
 
@@ -179,7 +180,7 @@ class StickyAddToCartComponent extends Component {
 
   /** @param {DOMRectReadOnly} [observedRect] */
   #checkPurchasePosition(observedRect) {
-    if (this.dataset.variantAvailable !== 'true' || this.#isChatActive()) return;
+    if (this.dataset.variantAvailable !== 'true') return;
     const button = this.#targetAddToCartButton;
     const rect = button?.isConnected ? observedRect ?? button.getBoundingClientRect() : null;
     let outside = false;
@@ -204,6 +205,27 @@ class StickyAddToCartComponent extends Component {
     this.#purchaseButtonOutsideViewport = outside;
     this.#footerVisible = footerVisible;
     this.#updateBarVisibility();
+  }
+
+  // Return to the full name or the actual product form, never a second picker.
+  showProduct() {
+    const title = document.querySelector('main .lv-pdp-title, main h1');
+    if (!title) return;
+    title.setAttribute('tabindex', '-1');
+    title.focus({ preventScroll: true });
+    title.scrollIntoView({ block: 'center' });
+  }
+
+  showOptions() {
+    const picker = document.querySelector(`main variant-picker[data-product-id="${this.dataset.productId}"]`);
+    if (!picker) return this.showProduct();
+    const controls = picker.querySelectorAll('[data-lv-picker-toggle], select, input:checked');
+    const control = Array.from(controls).find(el => el.matches('[data-lv-picker-toggle]') && el.getClientRects().length)
+      || Array.from(controls).find(el => el.getClientRects().length);
+    picker.scrollIntoView({ block: 'center', behavior: 'instant' });
+    if (!(control instanceof HTMLElement)) return;
+    control.focus({ preventScroll: true });
+    if (control.matches('[data-lv-picker-toggle][aria-expanded="false"]')) control.click();
   }
 
   // Public action handlers
@@ -399,6 +421,8 @@ class StickyAddToCartComponent extends Component {
    * @returns {boolean}
    */
   #isChatActive() {
+    // On mobile the navigation replaces the launcher. CSS covers an open chat.
+    if (this.#mobile.matches && document.body.classList.contains('lv-has-mobile-bar')) return false;
     if (!customElements.get('shopify-chat')) return false;
     return Boolean(document.querySelector('shopify-chat'));
   }

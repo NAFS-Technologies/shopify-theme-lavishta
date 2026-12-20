@@ -102,14 +102,14 @@
         data-singleton="{{ product.has_only_default_variant }}"
         data-single-option="{{ has_single_option }}"
       >
-        <p
-          class="sticky-add-to-cart__title"
+        <button type="button" on:click="/showProduct"
+          class="sticky-add-to-cart__title button-unstyled"
           data-testid="sticky-product-title"
         >
           {% render 'lv-display-title', product: product %}
-        </p>
-        <div
-          class="sticky-add-to-cart__variant"
+        </button>
+        <button type="button" on:click="/showOptions"
+          class="sticky-add-to-cart__variant button-unstyled"
           data-testid="sticky-variant-title"
           {% if product.has_only_default_variant %}
             style="display: none;"
@@ -121,7 +121,7 @@
             {% endif %}
             {{ variant_title }}
           {% endunless %}
-        </div>
+        </button>
       </div>
 
       <div
@@ -146,7 +146,7 @@
         >
           {% if current_variant.available %}
             <span class="svg-wrapper">
-              {{- 'icon-add-to-cart.svg' | inline_asset_content -}}
+              {% render 'lv-icon', name: 'cart' %}
             </span>
           {% endif %}
           <span class="add-to-cart-text__content">

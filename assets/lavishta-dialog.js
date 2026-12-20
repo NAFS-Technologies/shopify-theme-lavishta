@@ -23,6 +23,13 @@ export function showPanel(dialog, trigger) {
     }
     lockScroll(dialog);
   }
+  // A modal makes everything outside it inert. Keep the same four controls
+  // in the active dialog so they retain their listeners and tab order.
+  const bar = trigger?.closest?.('.lv-mobile-bar');
+  if (bar) {
+    dialog.append(bar);
+    trigger.setAttribute('aria-expanded', 'true');
+  }
   openers.set(dialog, trigger);
   return true;
 }
@@ -32,6 +39,11 @@ export function releasePanel(dialog) {
   if (dialog.open || !openers.has(dialog)) return;
   unlockScroll(dialog);
   const trigger = openers.get(dialog);
+  const bar = trigger?.closest?.('.lv-mobile-bar');
+  if (bar && bar.parentNode === dialog) {
+    document.getElementById('lv-profile').after(bar);
+    trigger.setAttribute('aria-expanded', 'false');
+  }
   openers.delete(dialog);
   return trigger;
 }

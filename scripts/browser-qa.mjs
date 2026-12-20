@@ -971,7 +971,7 @@ try{
     await page.emulateMedia({reducedMotion:width === 390 ? 'no-preference' : 'reduce'});
     await open(name,width);
     const toolbar = page.locator('results-list .lv-facet-toolbar');
-    const menuTrigger = page.locator('#header-component .lv-mobile-menu-trigger button');
+    const menuTrigger = page.locator(width < 750 ? '.lv-mobile-bar [data-lv-dialog="lv-menu-dialog"]' : '#header-component .lv-mobile-menu-trigger button');
     await toolbar.waitFor();
     await page.locator('#ResultsList').evaluate(e => { e.style.minBlockSize = '300vh'; });
     const scroll = top => page.evaluate(top => (innerWidth >= 990 ? document.querySelector('.page-wrapper') : document.scrollingElement).scrollTo({top,behavior:'instant'}),top);
@@ -1087,7 +1087,7 @@ try{
  });
  await interaction('Mobile menu, filters and quick view follow the visual viewport',async()=>{
   for(const [name,opener,panel] of [
-   ['navigation','#header-component .lv-mobile-menu-trigger button','#lv-menu-dialog'],
+   ['navigation','.lv-mobile-bar [data-lv-dialog="lv-menu-dialog"]','#lv-menu-dialog'],
    ['collection-facets','.lv-facet-trigger','#filters-drawer-panel'],
    ['index','.lv-card__add[data-lv-quick-view]:visible','#lv-quick-view-dialog'],
   ]){
@@ -1370,7 +1370,7 @@ try{
    await open('navigation',width,850);
    const header=page.locator('#header-component');
    const navigation=header.locator('.lv-desktop-navigation');
-   const menuTrigger=header.locator('.lv-mobile-menu-trigger button');
+   const menuTrigger=page.locator(width < 750 ? '.lv-mobile-bar [data-lv-dialog="lv-menu-dialog"]' : '#header-component .lv-mobile-menu-trigger button');
    const menu=page.locator('#lv-menu-dialog[open]');
    const scrollTo=top=>page.evaluate(top=>{
     const target=innerWidth>=990?document.querySelector('.page-wrapper'):document.scrollingElement;
@@ -1481,7 +1481,7 @@ try{
   assert.ok(await brands.locator('.lv-mega-title[href="/preview/brands.html"]').isVisible());
   await page.keyboard.press('Escape');
   await open('navigation',390,844);
-  await page.locator('#header-component .lv-mobile-menu-trigger [data-lv-dialog="lv-menu-dialog"]').click();
+  await page.locator('.lv-mobile-bar [data-lv-dialog="lv-menu-dialog"]').click();
   const mobileMenu=page.locator('#lv-menu-dialog');
   const mobileRoot=mobileMenu.locator('#lv-sm-home');
   assert.equal(await mobileRoot.locator('[data-lv-sm-push][aria-expanded="true"]').count(),0);
@@ -1546,7 +1546,7 @@ try{
   await more.press('ArrowDown');
   await verifyMore(more.locator('..').locator('.lv-mega-shop'));
   await open('navigation',390,844);
-  await page.locator('#header-component .lv-mobile-menu-trigger [data-lv-dialog="lv-menu-dialog"]').click();
+  await page.locator('.lv-mobile-bar [data-lv-dialog="lv-menu-dialog"]').click();
   const mobileMenu=page.locator('#lv-menu-dialog');
   const moreMobile=mobileMenu.locator('#lv-sm-shop');
   await moreMobile.waitFor({state:'hidden'});
@@ -1555,7 +1555,7 @@ try{
  });
  await interaction('side menu navigation, brand filter, keyboard and focus restoration',async()=>{
   await open('index',390,844);
-  const trigger=page.locator('#header-component .lv-mobile-menu-trigger [data-lv-dialog="lv-menu-dialog"]');
+  const trigger=page.locator('.lv-mobile-bar [data-lv-dialog="lv-menu-dialog"]');
   await trigger.click();
   const menu=page.locator('#lv-menu-dialog');
   await menu.waitFor();
@@ -1648,7 +1648,8 @@ try{
    await page.waitForFunction(()=>document.querySelector('.lv-nav-list--desktop > li > .lv-nav-disclosure')?.open);
    await page.setViewportSize({width:990,height:900});
    await page.waitForFunction(()=>!document.querySelector('.lv-nav-list--desktop > li > .lv-nav-disclosure')?.open);
-   assert.equal(await trigger.evaluate(el=>el===document.activeElement),true);
+   const tabletMenu = page.locator('#header-component .lv-mobile-menu-trigger button');
+   assert.equal(await tabletMenu.evaluate(el=>el===document.activeElement),true);
    await page.mouse.move(700,550);
    await page.setViewportSize({width:1440,height:900});
    assert.equal(await panel.isVisible(),false);
@@ -1656,26 +1657,53 @@ try{
    await page.emulateMedia({reducedMotion:'reduce'});
   }
  });
- await interaction('optional mobile cart badge and context-aware overlay visibility',async()=>{
+ await interaction('persistent mobile navigation switches panels and keeps one header bag',async()=>{
   await open('mobile-bar',390,844);
   const bar=page.locator('.lv-mobile-bar');
-  const badge=bar.locator('[data-lv-cart-count]');
-  await page.evaluate(()=>{const e=new Event('shopify:cart:lines-update');e.promise=Promise.resolve({cart:{totalQuantity:3}});document.dispatchEvent(e);});
-  await page.waitForFunction(()=>document.querySelector('[data-lv-cart-count]')?.textContent==='3');
-  assert.equal(await badge.isVisible(),true);
-  await bar.locator('[data-lv-dialog="lv-menu-dialog"]').click();
-  assert.equal(await bar.isVisible(),false);
-  await page.locator('[data-lv-sm-close]').click();
-  await page.waitForFunction(()=>!document.querySelector('#lv-menu-dialog')?.open);
+  const shop=bar.locator('[data-lv-dialog="lv-menu-dialog"]');
+  const profile=bar.locator('[data-lv-dialog="lv-profile"]');
+  assert.deepEqual(await bar.locator('a').allInnerTexts(),['Home','Shop','AI Chat','Profile']);
+  assert.equal(await bar.locator('[data-lv-cart]').count(),0);
+  assert.equal(await page.locator('#header-component .lv-mobile-menu-trigger').isVisible(),false);
+  await shop.click();
+  await page.locator('#lv-menu-dialog[open] [data-lv-sm-push]:visible').first().click();
+  await shop.click();
+  assert.equal(await page.locator('#lv-menu-dialog').isVisible(),false);
+  await shop.click();
+  await profile.click();
+  await page.locator('#lv-profile[open]').waitFor();
+  assert.equal(await page.locator('#lv-profile .lv-profile-rewards').getAttribute('href'),'/pages/lavishta-rewards');
+  assert.equal(await page.locator('#lv-menu-dialog').isVisible(),false);
+  await shop.click();
+  assert.equal(await page.locator('#lv-profile').isVisible(),false);
+  await page.keyboard.press('Escape');
+  await page.locator('#lv-menu-dialog').waitFor({state:'hidden'});
   assert.equal(await bar.isVisible(),true);
-  await page.evaluate(()=>{const e=new Event('shopify:cart:lines-update');e.promise=Promise.resolve({cart:{totalQuantity:0}});document.dispatchEvent(e);});
-  await page.waitForFunction(()=>document.querySelector('[data-lv-cart-count]')?.hidden);
-  // Fixture only: test the native purchase-bar state contract without making a purchase.
-  await page.evaluate(()=>{const dock=document.createElement('sticky-add-to-cart');dock.dataset.variantAvailable='true';dock.innerHTML='<div class="sticky-add-to-cart__bar" data-stuck="true"></div>';document.body.append(dock);});
-  assert.equal(await bar.isVisible(),false);
-  await page.evaluate(()=>{document.querySelector('sticky-add-to-cart .sticky-add-to-cart__bar').dataset.stuck='false';});
-  assert.equal(await bar.isVisible(),true);
-  await page.evaluate(()=>document.querySelector('sticky-add-to-cart')?.remove());
+  assert.ok(await bar.evaluate(el=>el.getBoundingClientRect().bottom===innerHeight));
+  await page.setViewportSize({width:320,height:680});
+  assert.ok(await page.locator('.lv-search-trigger-placeholder:visible').evaluate(el=>el.scrollWidth<=el.clientWidth));
+ });
+ await interaction('sticky purchase keeps long names and shades within the row above all four tabs',async()=>{
+  await open('product-fixture',320,680);
+  const dock=page.locator('.sticky-add-to-cart__bar');
+  await dock.evaluate(el=>{
+   el.dataset.stuck='true';
+   el.inert=false;
+   el.querySelector('.sticky-add-to-cart__title').textContent='LongName'.repeat(35);
+   const variant=el.querySelector('.sticky-add-to-cart__variant');
+   variant.style.display='';
+   variant.textContent='ExtraLongShade'.repeat(18);
+  });
+  for(const width of [320,360,430]){
+   await page.setViewportSize({width,height:680});
+   const bar=await page.locator('.lv-mobile-bar').boundingBox();
+   const row=await dock.boundingBox();
+   const button=await dock.locator('[ref="addToCartButton"]').boundingBox();
+   assert.ok(bar.height>=59 && row.height<=46 && Math.abs(row.y+row.height-bar.y)<1);
+   assert.ok(button.height>=44 && button.x+button.width<=width);
+   assert.equal(await dock.locator('.sticky-add-to-cart__price').isVisible(),false);
+   assert.ok(await dock.locator('.sticky-add-to-cart__info > button').evaluateAll(items=>items.length===2&&items.every(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth&&getComputedStyle(e).textOverflow==='ellipsis')));
+  }
  });
  await interaction('catalog anchor preserves actual product page, filter and sort',async()=>{
   await open('index',390,844);
@@ -2029,7 +2057,7 @@ try{
     await mobile.evaluate(()=>{ window.lvQATouchStarts=0;document.addEventListener('touchstart',()=>window.lvQATouchStarts++,{passive:true,capture:true}); });
     assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
     const menu=mobile.locator('#lv-menu-dialog');
-    await mobile.locator('#header-component .lv-mobile-menu-trigger [data-lv-dialog="lv-menu-dialog"]').tap();
+    await mobile.locator('.lv-mobile-bar [data-lv-dialog="lv-menu-dialog"]').tap();
     await menu.waitFor();
     assert.ok(await menu.evaluate(el=>el.open));
     assert.ok(await mobile.evaluate(()=>window.lvQATouchStarts>0),'Menu tap must deliver a touch event');

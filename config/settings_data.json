@@ -24,7 +24,7 @@
     "lv_accent": "#F00060",
     "lv_custom_navigation": true,
     "lv_menu": "lavishta-main-menu",
-    "lv_mobile_navigation": false,
+    "lv_mobile_navigation": true,
     "lv_brands_page": "brands",
     "lv_store_page": "store",
     "lv_sale_collection": "current-offers",
