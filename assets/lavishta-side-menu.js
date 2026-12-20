@@ -290,6 +290,14 @@ function initialize(root = document) {
 
 if (typeof document !== 'undefined') {
   initialize();
+  const bar = document.querySelector('.lv-mobile-bar');
+  const chatTab = bar?.querySelector('[data-lv-chat]');
+  const chat = document.querySelector('shopify-chat');
+  if (chat && chatTab) {
+    const sync = () => chatTab.setAttribute('aria-expanded', String(chat.hasAttribute('open')));
+    new MutationObserver(sync).observe(chat, { attributes: true, attributeFilter: ['open'] });
+    sync();
+  }
   document.addEventListener('shopify:section:load', () => initialize());
   window.addEventListener('resize', () => {
     const dialog = document.getElementById('lv-menu-dialog');
@@ -319,12 +327,16 @@ if (typeof document !== 'undefined') {
           return;
         }
       }
-      if (tab.hasAttribute('data-lv-chat')) {
-        const chat = document.querySelector('shopify-chat');
-        if (typeof chat?.show === 'function') {
+      if (chat?.hasAttribute('open')) {
+        chat.close();
+        if (tab === chatTab) {
           event.preventDefault();
-          chat.show();
+          tab.focus({ preventScroll: true });
+          return;
         }
+      } else if (tab === chatTab && typeof chat?.show === 'function') {
+        event.preventDefault();
+        chat.show();
         return;
       }
     }

@@ -1,4 +1,4 @@
-const textInput = 'input:is(:not([type]),[type=text],[type=search],[type=email],[type=tel],[type=number],[type=password],[type=url]),textarea,[contenteditable=true]';
+const textInput = 'input:is(:not([type]),[type=text],[type=search],[type=email],[type=tel],[type=number],[type=password],[type=url]),textarea,[contenteditable=true],shopify-chat[open]';
 
 export function initMobileExperience(doc = document, win = window) {
   const media = win.matchMedia('(max-width: 749px)');

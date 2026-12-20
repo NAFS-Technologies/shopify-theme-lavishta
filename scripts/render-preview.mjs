@@ -244,7 +244,7 @@ const base = { settings, collections, routes, shop, cart, request: { page_type: 
 // Shopify global drops remain accessible inside isolated Liquid render snippets.
 // Set them per fixture so an empty catalog never inherits populated fixture data.
 function renderFixture(name, context) {
-  engine.options.globals = {settings:context.settings, shop:context.shop, routes:context.routes, collections:context.collections, images:context.images, request:context.request, localization:context.localization, cart:context.cart, template:context.template, product:context.product, page:context.page, search:context.search, pages:context.pages ?? {campaigns:{url:'/preview/lookbook.html'}, 'skin-concerns':{handle:'skin-concerns',url:'/preview/skin-concerns.html'}}, section:context.section, blogs:context.blogs, blog:context.blog, article:context.article};
+  engine.options.globals = {settings:context.settings, shop:context.shop, routes:context.routes, collections:context.collections, images:context.images, request:context.request, localization:context.localization, cart:context.cart, template:context.template, product:context.product, page:context.page, search:context.search, pages:context.pages ?? {'lavishta-rewards':{url:'/pages/lavishta-rewards'},campaigns:{url:'/preview/lookbook.html'}, 'skin-concerns':{handle:'skin-concerns',url:'/preview/skin-concerns.html'}}, section:context.section, blogs:context.blogs, blog:context.blog, article:context.article};
   return engine.renderFile(name,context);
 }
 
@@ -354,6 +354,9 @@ async function savePage(filename, body, context, label) {
   // modules against synthetic drops. Lavishta modules below remain unmodified.
   html = html.replace(/<script[\s\S]*?<\/script>/g, '');
   let shell = await renderFixture('lv-scroll-top', context) + await renderFixture('lv-navigation-shell', context) + await renderFixture('lv-commerce-shell', context);
+  if (filename === 'mobile-bar.html') {
+    shell += '<div id="chat-drawer"><shopify-chat mode="standalone"></shopify-chat></div>';
+  }
   const imports = {
     '@shopify/events': '/preview/standard-events-stub.js',
     '@theme/utilities': '/preview/utilities-stub.js',

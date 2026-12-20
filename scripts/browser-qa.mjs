@@ -1662,7 +1662,7 @@ try{
   const bar=page.locator('.lv-mobile-bar');
   const shop=bar.locator('[data-lv-dialog="lv-menu-dialog"]');
   const profile=bar.locator('[data-lv-dialog="lv-profile"]');
-  assert.deepEqual(await bar.locator('a').allInnerTexts(),['Home','Shop','AI Chat','Profile']);
+  assert.deepEqual(await bar.locator('a').allInnerTexts(),['Home','Shop','Ask Ai','Rewards','Profile']);
   assert.equal(await bar.locator('[data-lv-cart]').count(),0);
   assert.equal(await page.locator('#header-component .lv-mobile-menu-trigger').isVisible(),false);
   await shop.click();
@@ -1672,7 +1672,8 @@ try{
   await shop.click();
   await profile.click();
   await page.locator('#lv-profile[open]').waitFor();
-  assert.equal(await page.locator('#lv-profile .lv-profile-rewards').getAttribute('href'),'/pages/lavishta-rewards');
+  assert.equal(await bar.locator('[data-lv-rewards]').getAttribute('href'),'/pages/lavishta-rewards');
+  assert.equal(await page.locator('#lv-profile .lv-profile-links a[href="/pages/lavishta-rewards"]').count(),0);
   assert.equal(await page.locator('#lv-menu-dialog').isVisible(),false);
   await shop.click();
   assert.equal(await page.locator('#lv-profile').isVisible(),false);
@@ -1681,9 +1682,61 @@ try{
   assert.equal(await bar.isVisible(),true);
   assert.ok(await bar.evaluate(el=>el.getBoundingClientRect().bottom===innerHeight));
   await page.setViewportSize({width:320,height:680});
-  assert.ok(await page.locator('.lv-search-trigger-placeholder:visible').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  const label=page.locator('.lv-search-trigger-placeholder:visible');
+  await page.evaluate(()=>document.fonts.ready);
+  await settledBox(label);
+  assert.ok(await label.evaluate(el=>el.scrollWidth<=el.clientWidth));
  });
- await interaction('sticky purchase keeps long names and shades within the row above all four tabs',async()=>{
+ const installChatFixture=()=>{
+   customElements.define('shopify-chat',class extends HTMLElement {
+    constructor(){
+     super();
+     this.attachShadow({mode:'open'}).innerHTML='<div part="dialog" style="position:fixed;inset-inline:0"><input type="text"></div>';
+    }
+    show(){this.setAttribute('open','');this.shadowRoot.querySelector('input').focus();}
+    close(){this.removeAttribute('open');}
+   });
+ };
+ await interaction('Ask Ai, Shop and Profile share visible navigation with the keyboard open',async()=>{
+  await open('mobile-bar',320,690);
+  await page.evaluate(installChatFixture);
+  const nav=page.locator('.lv-mobile-bar');
+  const ai=nav.locator('[data-lv-chat]');
+  const shop=nav.locator('[data-lv-dialog="lv-menu-dialog"]');
+  const profile=nav.locator('[data-lv-dialog="lv-profile"]');
+  await ai.press('Enter');
+  await page.evaluate(()=>{
+   Object.defineProperties(visualViewport,{height:{configurable:true,value:350},offsetTop:{configurable:true,value:16}});
+   visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await page.locator('body[data-lv-keyboard-open]').waitFor();
+  assert.equal(await ai.getAttribute('aria-expanded'),'true');
+  const chat=await page.locator('shopify-chat [part=dialog]').boundingBox();
+  const tabs=await nav.boundingBox();
+  assert.ok(chat.y>=16 && chat.y+chat.height<=tabs.y && tabs.y+tabs.height===366);
+  assert.ok(await nav.locator('a').evaluateAll(links=>links.length===5 && links.every(a=>{
+   const r=a.getBoundingClientRect();
+   return r.width>=44 && r.height>=44 && a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  })));
+  await shop.click();
+  await page.locator('#lv-menu-dialog[open]').waitFor();
+  assert.equal(await ai.getAttribute('aria-expanded'),'false');
+  await ai.click();
+  assert.equal(await page.locator('#lv-menu-dialog').isVisible(),false);
+  await profile.click();
+  await page.locator('#lv-profile[open]').waitFor();
+  assert.equal(await ai.getAttribute('aria-expanded'),'false');
+  await ai.click();
+  await ai.click();
+  assert.equal(await ai.getAttribute('aria-expanded'),'false');
+  await page.evaluate(()=>{
+   delete visualViewport.height;delete visualViewport.offsetTop;
+   visualViewport.dispatchEvent(new Event('resize'));
+  });
+  const after=await settledBox(nav);
+  assert.equal(after.y+after.height,690);
+ });
+ await interaction('sticky purchase keeps long names and shades within the row above all five tabs',async()=>{
   await open('product-fixture',320,680);
   const dock=page.locator('.sticky-add-to-cart__bar');
   await dock.evaluate(el=>{
@@ -2074,6 +2127,19 @@ try{
     await mobile.waitForFunction(()=>!document.querySelector('#lv-quick-view-dialog')?.open);
     assert.deepEqual(pageErrors,[]);
     report.deviceChecks.push({name,device,passed:true,capabilities,touchStarts:await mobile.evaluate(()=>window.lvQATouchStarts),viewport:await mobile.evaluate(()=>({width:innerWidth,height:innerHeight}))});
+    await mobile.goto(origin+'/preview/mobile-bar.html',{waitUntil:'load'});
+    await mobile.evaluate(installChatFixture);
+    await mobile.locator('[data-lv-chat]').tap();
+    await mobile.locator('shopify-chat[open] [part=dialog]').waitFor({timeout:6000});
+    await mobile.evaluate(()=>{
+     Object.defineProperty(visualViewport,'height',{configurable:true,value:390});
+     visualViewport.dispatchEvent(new Event('resize'));
+    });
+    await mobile.locator('body[data-lv-keyboard-open]').waitFor();
+    await mobile.locator('.lv-mobile-bar [data-lv-dialog="lv-profile"]').tap();
+    await mobile.locator('#lv-profile[open]').waitFor({timeout:6000});
+    assert.equal(await mobile.locator('shopify-chat[open]').count(),0);
+    assert.deepEqual(pageErrors,[]);
     await mobileContext.close();
    }finally{await mobileBrowser.close();}
   });

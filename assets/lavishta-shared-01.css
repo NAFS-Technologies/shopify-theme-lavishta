@@ -921,7 +921,7 @@ to{transform:scaleX(1)}
 .lv-theme .lv-mobile-bar > :is(a,button){flex:1 1 0;min-width:44px;max-width:100%;position:relative}
 .lv-theme .lv-mobile-bar > :is(a,button) > span:last-child{max-width:100%;overflow-wrap:anywhere;text-align:center}
 .lv-theme .lv-mobile-bar [aria-current="true"]{color:var(--lv-accent)}
-.lv-theme.lv-has-mobile-bar:has(dialog[open]:not(#lv-menu-dialog, #lv-profile), theme-drawer[open], shopify-chat[open]) .lv-mobile-bar,.lv-theme.lv-has-mobile-bar[data-lv-keyboard-open] .lv-mobile-bar{visibility:hidden;pointer-events:none}
+.lv-theme.lv-has-mobile-bar:has(dialog[open]:not(#lv-menu-dialog, #lv-profile), theme-drawer[open]) .lv-mobile-bar{visibility:hidden;pointer-events:none}
 .lv-theme[data-lv-keyboard-open] .sticky-add-to-cart__bar{visibility:hidden}
 .lv-theme .sticky-add-to-cart__bar{gap:8px}
 .lv-theme .sticky-add-to-cart__bar .sticky-add-to-cart__button{width:auto;min-width:44px;min-height:44px;flex:0 0 auto;padding-inline:12px;max-width:46%}

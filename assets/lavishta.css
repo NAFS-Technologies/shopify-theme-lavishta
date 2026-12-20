@@ -927,8 +927,7 @@ html:not(.shopify-design-mode) .lv-theme product-recommendations:has([data-has-r
   .lv-theme .lv-mobile-bar > :is(a,button) { flex:1 1 0; min-width:44px; max-width:100%; position:relative; }
   .lv-theme .lv-mobile-bar > :is(a,button) > span:last-child { max-width:100%; overflow-wrap:anywhere; text-align:center; }
   .lv-theme .lv-mobile-bar [aria-current="true"] {color:var(--lv-accent);}
-  .lv-theme.lv-has-mobile-bar:has(dialog[open]:not(#lv-menu-dialog, #lv-profile), theme-drawer[open], shopify-chat[open]) .lv-mobile-bar,
-  .lv-theme.lv-has-mobile-bar[data-lv-keyboard-open] .lv-mobile-bar {
+  .lv-theme.lv-has-mobile-bar:has(dialog[open]:not(#lv-menu-dialog, #lv-profile), theme-drawer[open]) .lv-mobile-bar {
     visibility: hidden;
     pointer-events: none;
   }

@@ -23,7 +23,7 @@ export function showPanel(dialog, trigger) {
     }
     lockScroll(dialog);
   }
-  // A modal makes everything outside it inert. Keep the same four controls
+  // A modal makes everything outside it inert. Keep the same controls
   // in the active dialog so they retain their listeners and tab order.
   const bar = trigger?.closest?.('.lv-mobile-bar');
   if (bar) {
