@@ -12,6 +12,9 @@
         <h2 id="lv-profile-title">{{ 'lavishta.navigation.profile' | t }}</h2>
         <button type="button" data-lv-dialog-close class="lv-icon-button" aria-label="{{ 'lavishta.actions.close' | t }}">{% render 'lv-icon', name: 'close' %}</button>
       </header>
+      {% if rewards_url != blank %}
+        <a class="lv-profile-rewards" href="{{ rewards_url | escape }}">{% render 'lv-icon', name: 'gift' %}Lavishta {{ 'lavishta.account.rewards' | t }}{% render 'lv-icon', name: 'arrow' %}</a>
+      {% endif %}
       {% if shop.customer_accounts_enabled %}
         <a href="{{ routes.account_url }}">{% render 'lv-icon', name: 'account' %}{{ 'lavishta.account.orders_and_profile' | t }}</a>
         <a href="{{ routes.account_addresses_url }}">{% render 'lv-icon', name: 'pin' %}{{ 'lavishta.navigation.addresses' | t }}</a>
@@ -45,7 +48,7 @@
     <a href="{{ routes.all_products_collection_url }}" {% if template.name == 'collection' or template.name == 'list-collections' or template.name == 'product' %}aria-current="true"{% endif %} {% if settings.lv_custom_navigation %}data-lv-dialog="lv-menu-dialog" aria-haspopup="dialog" aria-controls="lv-menu-dialog" aria-expanded="false"{% endif %}>{% render 'lv-icon', name: 'grid' %}{% render 'lv-icon', name: 'close' %}<span>{{ 'lavishta.navigation.shop' | t }}</span></a>
     <a href="https://m.me/160743568111742" data-lv-chat aria-expanded="false" aria-controls="chat-drawer">{% render 'lv-icon', name: 'sparkle' %}<span>{{ 'lavishta.navigation.ai_chat' | t }}</span></a>
     {% if rewards_url != blank %}
-      <a href="{{ rewards_url | escape }}" data-lv-rewards{% if request.path == rewards_url %} aria-current="page"{% endif %}>{% render 'lv-icon', name: 'gift' %}<span>{{ 'lavishta.account.rewards' | t }}</span></a>
+      <a href="#casa-home" data-lv-rewards aria-controls="casa-widget" aria-expanded="false" aria-haspopup="dialog">{% render 'lv-icon', name: 'gift' %}<span>{{ 'lavishta.account.rewards' | t }}</span></a>
     {% endif %}
     <a href="{{ routes.account_url }}" data-lv-dialog="lv-profile" aria-haspopup="dialog" aria-controls="lv-profile" aria-expanded="false">{% render 'lv-icon', name: 'account' %}<span>{{ 'lavishta.navigation.profile' | t }}</span></a>
   </nav>

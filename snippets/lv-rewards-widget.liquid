@@ -1,5 +1,5 @@
 {% doc %}
-  Styles the Member and referral views and makes Casa's referral controls keyboard accessible.
+  Connects the mobile Rewards tab to Casa and enhances its member and referral views.
 {% enddoc %}
 
 {% style %}
@@ -54,9 +54,30 @@
     });
   }
 
+  function connectRewardsTab(widget) {
+    const tab = document.querySelector('.lv-mobile-bar [data-lv-rewards]');
+    if (!tab) return;
+    const sync = () => {
+      const open = Boolean(widget.querySelector('.casa_popup-open'));
+      tab.setAttribute('aria-expanded', String(open));
+    };
+    new MutationObserver(sync).observe(widget, { childList: true, subtree: true });
+    sync();
+    tab.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      // Use Casa's own toggle. Its #casa-home link also works before the deferred launcher mounts.
+      const toggle = widget.querySelector('.casa_page [aria-haspopup="dialog"]');
+      const control = widget.querySelector('.casa_popup-cover.open') || toggle;
+      if (!control) return;
+      event.preventDefault();
+      control.click();
+    });
+  }
+
   const widget = document.getElementById('casa-widget');
   if (widget) {
     enhanceReferral(widget);
+    connectRewardsTab(widget);
   } else {
     const mount = new MutationObserver(() => {
       const root = document.getElementById('casa-widget');
@@ -64,6 +85,7 @@
       mount.disconnect();
       clearTimeout(mountTimeout);
       enhanceReferral(root);
+      connectRewardsTab(root);
     });
     mount.observe(document.body, { childList: true, subtree: true });
     const mountTimeout = setTimeout(() => mount.disconnect(), 30000);

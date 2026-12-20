@@ -1016,26 +1016,43 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
   }
 
   .lv-has-mobile-bar #chat-drawer shopify-chat:not([open]) { display: none; }
-  /* Inbox reserves keyboard space internally. Use the same visual viewport as
-     the tabs instead, so the composer never pays for the keyboard twice. */
+  /* Only the chat panel follows the visual viewport. The tabs stay at the
+     layout edge when browser toolbars collapse or Inbox changes its offset. */
+  .lv-has-mobile-bar {
+    --lv-chat-clearance: var(--lv-mobile-bar-offset);
+  }
+  .lv-has-mobile-bar[data-lv-keyboard-open] {
+    --lv-chat-clearance: 0px;
+  }
+  .lv-has-mobile-bar[data-lv-keyboard-open] .lv-mobile-bar { display: none; }
   .lv-has-mobile-bar #chat-drawer shopify-chat[mode='standalone']::part(dialog) {
-    bottom: calc(var(--lv-panel-bottom) + var(--lv-mobile-bar-offset) + var(--lv-preview-bar-height, 0px) + 4px);
-    height: calc(var(--lv-panel-height) - var(--lv-mobile-bar-offset) - var(--lv-preview-bar-height, 0px) - 8px);
+    bottom: calc(var(--lv-panel-bottom) + var(--lv-chat-clearance) + var(--lv-preview-bar-height, 0px) + 4px);
+    height: calc(var(--lv-panel-height) - var(--lv-chat-clearance) - var(--lv-preview-bar-height, 0px) - 8px);
     max-height: none;
     min-height: 0;
     padding-bottom: 0;
     transition: none;
   }
-  .lv-has-mobile-bar:has(shopify-chat[open]) > .lv-mobile-bar {
-    /* Above the Inbox and Casa stacking contexts while chatting. */
+  .lv-has-mobile-bar:has(shopify-chat[open], #casa-widget .casa_popup-open) > .lv-mobile-bar {
     z-index: 2147483002;
   }
   .lv-has-mobile-bar .lv-mobile-bar {
     height: var(--lv-mobile-bar-offset);
     padding-block: 0 env(safe-area-inset-bottom, 0px);
-    bottom: calc(var(--lv-panel-bottom) + var(--lv-preview-bar-height, 0px));
+    bottom: var(--lv-preview-bar-height, 0px);
     color: var(--lv-store-ink);
     background: white;
+    transition: none;
+    transform: none;
+  }
+  /* Casa renders its launcher and dialog as siblings. Keep the original
+     dialog, including its account, redemption and referral actions. */
+  body:has(.lv-mobile-bar [data-lv-rewards]) #casa-widget .casa_page { display: none !important; }
+  body:has(.lv-mobile-bar [data-lv-rewards]) #casa-widget .casa_popup-open {
+    top: var(--lv-panel-top) !important;
+    bottom: auto !important;
+    padding-bottom: 0;
+    max-height: calc(var(--lv-panel-height) - var(--lv-chat-clearance)) !important;
   }
   .lv-theme.lv-has-mobile-bar .lv-mobile-bar > a {
     height: 100%;
@@ -1051,11 +1068,11 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
   .lv-mobile-bar .lv-icon { width: 23px; height: 23px; }
   .lv-mobile-bar [data-lv-chat] svg,
   .lv-theme.lv-has-mobile-bar .lv-mobile-bar > a[aria-expanded='true'],
-  .lv-theme.lv-has-mobile-bar:not(:has(shopify-chat[open])) > .lv-mobile-bar > a[aria-current] {
+  .lv-theme.lv-has-mobile-bar:not(:has(shopify-chat[open], #casa-widget .casa_popup-open)) > .lv-mobile-bar > a[aria-current] {
     color: var(--lv-store-accent);
   }
   .lv-mobile-bar > a[aria-expanded='true']::before,
-  body:not(:has(shopify-chat[open])) > .lv-mobile-bar > a[aria-current]::before {
+  body:not(:has(shopify-chat[open], #casa-widget .casa_popup-open)) > .lv-mobile-bar > a[aria-current]::before {
     content: '';
     position: absolute;
     inset: 0 30% auto;
@@ -1080,7 +1097,7 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
     position: fixed;
-    inset: auto 0 var(--lv-panel-bottom);
+    inset: auto 0 0;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -1111,6 +1128,15 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
   .lv-profile-links :is(button, summary, a) { width: 100%; }
   .lv-profile-links header button { width: 44px; justify-content: center; }
   .lv-profile-links :is(a, summary) svg + svg { margin-inline-start: auto; }
+  .lv-profile-links a.lv-profile-rewards {
+    padding: 8px 14px;
+    min-height: 54px;
+    border-radius: 12px;
+    background: #fff2f7;
+    color: var(--lv-store-accent);
+    font-weight: 650;
+    margin-bottom: 8px;
+  }
   .lv-profile-links details[open] summary svg:last-child { rotate: 180deg; }
   .lv-profile-links [data-lv-list-content] a { font-size: 14px; }
   .lv-profile-links [data-lv-list-content] img { width: 42px; height: 42px; object-fit: contain; }

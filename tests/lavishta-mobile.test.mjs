@@ -86,6 +86,17 @@ test('keyboard state samples viewport updates together before the next paint',()
     flush();
     assert.equal(doc.body.style.getPropertyValue('--lv-visible-height'),'');
     viewport.scale=1;
+    doc.querySelector('input').focus();
+    flush();
+    const fullHeight = win.innerHeight;
+    viewportHeight = win.innerHeight = fullHeight - 270;
+    emit(win, 'resize');
+    flush();
+    assert.equal(doc.body.hasAttribute('data-lv-keyboard-open'),true);
+    viewportHeight = win.innerHeight = fullHeight;
+    emit(win, 'resize');
+    flush();
+    assert.equal(doc.body.hasAttribute('data-lv-keyboard-open'),false);
     media.matches=false;
     doc.querySelector('input').focus();
     emit(viewport, 'resize');

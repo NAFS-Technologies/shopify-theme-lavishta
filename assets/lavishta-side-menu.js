@@ -305,7 +305,7 @@ if (typeof document !== 'undefined') {
       document.querySelector('#lv-profile[open]')?.close();
     }
     const menu = instances.get(dialog);
-    if (!dialog?.open || menu?.trigger?.getClientRects().length !== 0) return;
+    if (!dialog?.open || document.body.hasAttribute('data-lv-keyboard-open') || menu?.trigger?.getClientRects().length !== 0) return;
     dialog.close();
     menu.finish();
   });
@@ -326,6 +326,9 @@ if (typeof document !== 'undefined') {
           tab.focus({ preventScroll: true });
           return;
         }
+      }
+      if (!tab.hasAttribute('data-lv-rewards')) {
+        document.querySelector('#casa-widget .casa_popup-cover.open')?.click();
       }
       if (chat?.hasAttribute('open')) {
         chat.close();

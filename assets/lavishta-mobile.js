@@ -5,6 +5,8 @@ export function initMobileExperience(doc = document, win = window) {
   const view = win.visualViewport;
   if (!view) return;
   let queued = false, resize = true, gap = 0;
+  // Some WebViews shrink both viewports when typing.
+  let width, base, shrink = 0;
   function setDimension(key, value) {
     const { style } = doc.body;
     if (style.getPropertyValue(key) !== value) style.setProperty(key, value);
@@ -12,14 +14,20 @@ export function initMobileExperience(doc = document, win = window) {
   function sample() {
     queued = false;
     const { body } = doc;
+    const typing = media.matches && doc.activeElement?.matches(textInput);
     if (resize) {
+      if (!typing || width !== win.innerWidth) {
+        width = win.innerWidth;
+        base = win.innerHeight;
+      }
+      shrink = base - win.innerHeight;
       resize = false;
       const height = view.scale === 1 ? view.height : 0;
       gap = height ? win.innerHeight - height : 0;
       setDimension('--lv-visible-height', gap > 1 ? height + 'px' : '');
     }
     setDimension('--lv-visible-top', gap > 1 ? view.offsetTop + 'px' : '');
-    body.toggleAttribute('data-lv-keyboard-open', !!(media.matches && gap > 120 && doc.activeElement?.matches(textInput)));
+    body.toggleAttribute('data-lv-keyboard-open', !!typing && (gap > 120 || shrink > 120));
   }
   function queue(event) {
     if (event.type === 'resize' || event.type === 'change') resize = true;

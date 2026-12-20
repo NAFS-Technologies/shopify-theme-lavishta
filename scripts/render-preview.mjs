@@ -355,7 +355,8 @@ async function savePage(filename, body, context, label) {
   html = html.replace(/<script[\s\S]*?<\/script>/g, '');
   let shell = await renderFixture('lv-scroll-top', context) + await renderFixture('lv-navigation-shell', context) + await renderFixture('lv-commerce-shell', context);
   if (filename === 'mobile-bar.html') {
-    shell += '<div id="chat-drawer"><shopify-chat mode="standalone"></shopify-chat></div>';
+    shell += '<div id="chat-drawer"><shopify-chat mode="standalone"></shopify-chat></div><div id="casa-widget"></div>';
+    shell += await renderFixture('lv-rewards-widget', context);
   }
   const imports = {
     '@shopify/events': '/preview/standard-events-stub.js',
