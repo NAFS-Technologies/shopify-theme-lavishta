@@ -1052,7 +1052,10 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
     top: var(--lv-panel-top) !important;
     bottom: auto !important;
     padding-bottom: 0;
-    max-height: calc(var(--lv-panel-height) - var(--lv-chat-clearance)) !important;
+    /* Casa also sets a shorter inline height on tall, narrow windows. */
+    --lv-rewards-height: calc(var(--lv-panel-height) - var(--lv-chat-clearance));
+    min-height: var(--lv-rewards-height) !important;
+    max-height: var(--lv-rewards-height) !important;
   }
   .lv-theme.lv-has-mobile-bar .lv-mobile-bar > a {
     height: 100%;

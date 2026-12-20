@@ -495,7 +495,7 @@ html.lv-js body.lv-purevea.lv-has-mobile-bar #header-component[data-lv-navigatio
 .lv-has-mobile-bar:has(shopify-chat[open], #casa-widget .casa_popup-open) > .lv-mobile-bar{z-index:2147483002}
 .lv-has-mobile-bar .lv-mobile-bar{height:var(--lv-mobile-bar-offset);padding-block:0 env(safe-area-inset-bottom, 0px);bottom:var(--lv-preview-bar-height, 0px);color:var(--lv-store-ink);background:white;transition:none;transform:none}
 body:has(.lv-mobile-bar [data-lv-rewards]) #casa-widget .casa_page{display:none !important}
-body:has(.lv-mobile-bar [data-lv-rewards]) #casa-widget .casa_popup-open{top:var(--lv-panel-top) !important;bottom:auto !important;padding-bottom:0;max-height:calc(var(--lv-panel-height) - var(--lv-chat-clearance)) !important}
+body:has(.lv-mobile-bar [data-lv-rewards]) #casa-widget .casa_popup-open{top:var(--lv-panel-top) !important;bottom:auto !important;padding-bottom:0;--lv-rewards-height: calc(var(--lv-panel-height) - var(--lv-chat-clearance));min-height:var(--lv-rewards-height) !important;max-height:var(--lv-rewards-height) !important}
 .lv-theme.lv-has-mobile-bar .lv-mobile-bar > a{height:100%;font:500 13px/1.25 var(--lv-store-font, sans-serif);color:inherit;gap:3px}
 .lv-mobile-bar > a:focus-visible{outline:2px solid var(--lv-store-accent);outline-offset:-3px;border-radius:8px}
 .lv-mobile-bar .lv-icon{width:23px;height:23px}

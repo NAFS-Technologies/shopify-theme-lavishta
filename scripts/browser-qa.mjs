@@ -1705,7 +1705,7 @@ try{
    root.innerHTML='<div class="casa_popup-cover"></div><div class="casa_page"><button aria-haspopup="dialog">Rewards</button></div>';
    const cover=root.firstElementChild;
    const style=document.createElement('style');
-   style.textContent='.casa_popup-open{position:fixed;inset:0;height:100%!important;max-height:unset!important;z-index:2147483000}';
+   style.textContent='.casa_popup-open{position:fixed;inset:0;height:580px!important;max-height:unset!important;z-index:2147483000}';
    document.head.append(style);
    root.querySelector('button').onclick=()=>{
     cover.classList.add('open');
@@ -1718,6 +1718,7 @@ try{
   const popup=page.locator('.casa_popup-open');
   assert.equal(await page.locator('#casa-widget button').isVisible(),false);
   for(const target of ['[data-lv-rewards]','[data-lv-chat]','[data-lv-dialog="lv-menu-dialog"]','[data-lv-dialog="lv-profile"]']){
+   if(target==='[data-lv-chat]')await page.setViewportSize({width:320,height:568});
    await rewards.click();
    await popup.waitFor({timeout:3000});
    assert.equal(await rewards.getAttribute('aria-expanded'),'true');
