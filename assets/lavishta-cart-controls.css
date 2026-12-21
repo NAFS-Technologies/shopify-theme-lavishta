@@ -2036,5 +2036,5 @@ shopify-accelerated-checkout-cart {
   summary { display: list-item; cursor: pointer; text-decoration: underline; padding-block: 6px; }
   select, button { max-width: 100%; min-height: 44px; padding-inline: 6px; font-size: 1rem; }
   select { width: 100%; }
-  button { text-decoration: underline; }
+  button { width: 100%; margin-block-start: 6px; text-decoration: none; }
 }
