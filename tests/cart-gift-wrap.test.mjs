@@ -59,6 +59,9 @@ function runCart(t) {
     } else if (url.endsWith('/update.js')) {
       for (const line of cart.items) if (line.key in (body.updates ?? {})) line.quantity = body.updates[line.key];
       cart.items = cart.items.filter((line) => line.quantity);
+      for (const [id, quantity] of Object.entries(body.updates ?? {})) {
+        if (/^\d+$/.test(id) && quantity > 0) cart.items.push({ key: id + ':new', variant_id: Number(id), quantity });
+      }
       Object.assign(cart.attributes, body.attributes);
     }
     const data = { ...structuredClone(cart), item_count: cart.items.length, sections: { cart: '<div></div>' } };
@@ -232,4 +235,32 @@ test('a wrapping add cleans up the paid line when outside code removed the final
   assert.deepEqual(cart.items, []);
   assert.equal(checkbox.checked, false);
   assert.deepEqual(mutations().map(({ url }) => url), ['/en/cart/add.js', '/en/cart/update.js']);
+});
+
+test('changing a shade replaces only that line and keeps its quantity in one request', async t => {
+  const { items, cart, mutations, window } = runCart(t);
+  const row = items.querySelector('[data-key="regular"]');
+  row.dataset.lvUndoVariant = '10';
+  row.dataset.lvUndoQuantity = '2';
+  row.querySelector('td').insertAdjacentHTML('beforeend',
+    '<details class="lv-cart-choice" open><select><option value="15">Warm Sand</option></select><button data-lv-change-option>Update</button></details>');
+  const confirmed = new Promise(resolve => items.addEventListener('cart-lines-update', event => resolve(event.promise), {once:true}));
+  const button = row.querySelector('button');
+  button.click();
+  button.click();
+  await confirmed;
+  await new Promise(resolve => window.setTimeout(resolve, 1));
+  assert.equal(mutations().length, 1);
+  assert.equal(mutations()[0].url, '/en/cart/update.js');
+  assert.deepEqual(mutations()[0].body.updates, { regular: 0, 15: 2 });
+  assert.deepEqual(cart.items.map(item => [item.variant_id, item.quantity]), [[12,1], [15,2]]);
+  assert.equal(button.disabled, false);
+});
+
+test('a stale or already present replacement must not overwrite another cart line', async t => {
+  const { items, cart, mutations } = runCart(t);
+  await items.updateQuantity({ line: 1, quantity: 2, action: 'change', variant: '12' });
+  await items.updateQuantity({ line: 1, quantity: 3, action: 'change', variant: '15' });
+  assert.equal(mutations().length, 0);
+  assert.deepEqual(cart.items.map(item => item.quantity), [2,1]);
 });

@@ -43,7 +43,7 @@ function announce(message, { cart = false, kind, source } = {}) {
       action.dataset.lvOpen = kind;
       action.setAttribute('aria-controls', `lv-${kind}-dialog`);
       action.textContent = kind === 'wishlist'
-        ? copy('View wishlist', 'পছন্দের তালিকা দেখুন')
+        ? copy('View Saved', 'পছন্দের তালিকা দেখুন')
         : copy('View compare list', 'তুলনার তালিকা দেখুন');
     }
   }

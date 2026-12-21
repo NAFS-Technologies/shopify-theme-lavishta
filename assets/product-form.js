@@ -574,7 +574,7 @@ export class ProductFormComponent extends Component {
     }, ERROR_MESSAGE_DISPLAY_DURATION);
   }
 
-  /** @param {{message?: string, cart?: boolean, unconfirmed?: boolean}} detail */
+  /** @param {{message?: string, cart?: boolean, unconfirmed?: boolean, variant?: string}} detail */
   #announceAdd(detail) {
     document.dispatchEvent(new CustomEvent('lv:cart-notice', { detail }));
   }

@@ -185,6 +185,13 @@ body.lv-purevea :where(main, #header-group, footer, dialog) :where(a, button, in
   opacity: 1;
 }
 
+/* Keep the floating control out of the way of keyboard focus on page links. */
+.lv-purevea:has(main :focus-visible) .lv-scroll-top[data-visible] {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
 .lv-scroll-top__ring {
   display: grid;
   place-items: center;

@@ -303,6 +303,7 @@ body.lv-purevea :where(main, #header-group, footer, dialog) :where(a, button, in
 .lv-purevea .lv-scroll-top{position:fixed;z-index:calc(var(--layer-sticky) - 2);inset-inline-end:14px;inset-block-end:calc(var(--lv-scroll-top-offset, 38px) + var(--lv-preview-bar-height, 0px) + env(safe-area-inset-bottom, 0px));display:grid;place-items:center;inline-size:44px;block-size:44px;padding:0;border-radius:50%;visibility:hidden;opacity:0;color:var(--lv-store-ink);cursor:pointer;transition:opacity 400ms, visibility 400ms}
 .lv-purevea .lv-scroll-top[hidden]{display:none}
 .lv-purevea .lv-scroll-top[data-visible]{visibility:visible;opacity:1}
+.lv-purevea:has(main :focus-visible) .lv-scroll-top[data-visible]{opacity:0;pointer-events:none;transition:none}
 .lv-scroll-top__ring{display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:50%;background:radial-gradient(closest-side, var(--lv-store-white) calc(100% - 2px), transparent calc(100% - 2px)), conic-gradient(var(--lv-store-ink) var(--lv-scroll-progress, 0deg), var(--lv-store-line) calc(var(--lv-scroll-progress, 0deg) + 1deg))}
 body.lv-purevea :is(.lv-promo, .lv-commerce-notice, .lv-cart-undo, .lv-variant-retry){border-radius:var(--lv-store-radius)}
 body.lv-purevea :is(.lv-cart-undo, .lv-variant-retry){border:0;background:var(--lv-store-paper)}
