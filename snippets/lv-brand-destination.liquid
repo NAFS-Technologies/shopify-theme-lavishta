@@ -20,6 +20,13 @@
   endcase
   assign brand_key = key | prepend: 'brand-'
   assign brand_collection = collections[brand_key]
+  if brand_collection.url == blank
+    assign clean_collection = collections[key]
+    assign title_suffix = clean_collection.title | slice: -12, 12
+    if title_suffix == ' at Lavishta'
+      assign brand_collection = clean_collection
+    endif
+  endif
   if brand_collection.url != blank
     echo brand_collection.url
   else

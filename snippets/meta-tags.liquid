@@ -15,7 +15,8 @@
     capture vendor_path
       render 'lv-brand-destination', brand: collection.current_vendor
     endcapture
-    if vendor_path contains '/collections/brand-'
+    assign native_vendor_path = collection.current_vendor | url_for_vendor
+    if vendor_path != native_vendor_path
       assign lv_canonical = request.origin | append: vendor_path
       assign og_url = lv_canonical
     endif

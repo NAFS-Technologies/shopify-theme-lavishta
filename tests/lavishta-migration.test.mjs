@@ -19,6 +19,24 @@ test('brand links resolve to published collections and otherwise use native vend
   }
   assert.equal(await render('brand-destination',{brand:'New Brand',collections:{}}),'/collections/vendors?q=New%20Brand');
 });
+test('brand links support renamed collections and retain prefixed handles for category collisions', async () => {
+  const collections = {
+    '3w-clinic': { title: '3W CLINIC at Lavishta', url: '/collections/3w-clinic' },
+    'ksecret-seoul': { title: 'KSecret at Lavishta', url: '/collections/ksecret-seoul' },
+    'brand-essence': { title: 'Essence at Lavishta', url: '/collections/brand-essence' },
+    essence: { title: 'Essences', url: '/collections/essence' },
+    skincare: { title: 'Skincare', url: '/collections/skincare' },
+  };
+  const cases = [
+    ['3W CLINIC', '/collections/3w-clinic'],
+    ['KSecret', '/collections/ksecret-seoul'],
+    ['Essence', '/collections/brand-essence'],
+    ['Skincare', '/collections/vendors?q=Skincare'],
+  ];
+  for (const [brand, url] of cases) {
+    assert.equal(await render('brand-destination', { brand, collections }), url);
+  }
+});
 test('recover only verified browser paths even when Shopify request.path is nil',async()=>{
   const src=(await render('legacy-shop',{})).match(/<script>([\s\S]*?)<\/script>/)[1];
   for(const pathname of ['/shop/face/blush/','/shop/makeup/face/blush','/shop/face/blush/page/3/','/shop/missing','/shop/https://example.com','/other']){
