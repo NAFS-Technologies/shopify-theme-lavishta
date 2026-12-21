@@ -23,6 +23,9 @@
     {% render 'price-filter', filter: filter, filter_style: filter_style, should_render_clear: show_clear, id_prefix: id_prefix %}
   {%- else -%}
     {%- assign active_value_count = filter.active_values | size -%}
+    {%- if filter.param_name == 'filter.p.vendor' and active_value_count > 1 -%}
+      {%- assign active_value_count = filter.active_values | map: 'value' | join: '|||' | downcase | split: '|||' | uniq | size -%}
+    {%- endif -%}
     {% render 'list-filter', filter: filter, filter_style: filter_style, active_value_count: active_value_count, should_render_clear: show_clear, show_swatch_label: show_swatch_label, in_drawer: in_drawer, sectionId: section_id %}
   {%- endif -%}
 {%- endfor -%}

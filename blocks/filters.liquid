@@ -49,6 +49,9 @@
       endif
     else
       assign active_value_count = filter.active_values | size
+      if filter.param_name == 'filter.p.vendor' and active_value_count > 1
+        assign active_value_count = filter.active_values | map: 'value' | join: '|||' | downcase | split: '|||' | uniq | size
+      endif
       assign total_active_values = total_active_values | plus: active_value_count
     endif
   endfor
