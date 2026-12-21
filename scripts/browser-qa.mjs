@@ -633,13 +633,14 @@ try{
   await open('index',1440);
   assert.equal(await page.locator('#header-component .lv-department-nav').evaluate(e=>getComputedStyle(e).maskImage),'none');
  });
- await interaction('Four curated K-beauty products align to both desktop gutters without an empty peek',async()=>{
+ await interaction('K-Beauty links open the full collection and four preview cards fill the desktop shelf',async()=>{
   for(const width of [1440,1920]){
    await open('index',width);
    const rail=page.locator('#shop-k-beauty .lv-product-rail');
-   // The local sample catalog can omit a curated production handle. Complete
-   // the layout-only fixture without modifying any real storefront product data.
-   await rail.evaluate(e=>{while(e.children.length<4){const item=document.createElement('div');item.className='lv-merch-item';item.setAttribute('aria-hidden','true');e.append(item)}});
+   for (const selector of ['.lv-campaign-tile__surface', '.lv-category', '#shop-k-beauty .lv-text-link']) {
+    const link=page.locator(selector).filter({hasText:'K-Beauty'});
+    assert.equal(await link.getAttribute('href'),'/collections/k-beauty');
+   }
    assert.equal(await rail.locator(':scope > .lv-merch-item').count(),4);
    const metrics=await rail.evaluate(e=>({client:e.clientWidth,scroll:e.scrollWidth,first:e.firstElementChild.getBoundingClientRect().left,last:e.lastElementChild.getBoundingClientRect().right,left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right}));
    assert.ok(metrics.scroll<=metrics.client+1,'Four cards do not create horizontal overflow');

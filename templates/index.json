@@ -37,10 +37,10 @@
           "type": "campaign",
           "settings": {
             "label": "Skincare",
-            "heading": "K-beauty edit",
+            "heading": "K-Beauty",
             "description": "Cleansers, toners and SPF.",
-            "cta": "Shop K-beauty",
-            "link": "/collections/k-beauty",
+            "cta": "Shop K-Beauty",
+            "link": "shopify://collections/k-beauty",
             "palette": "lilac",
             "lead": "anua-heartleaf-pore-control-cleansing-oil",
             "lead_image": 1,
@@ -119,8 +119,8 @@
           "type": "category",
           "settings": {
             "label": "K-Beauty",
-            "collection": "",
-            "link": "shopify://collections/k-beauty-edit",
+            "collection": "k-beauty",
+            "link": "",
             "search_term": "",
             "icon": "k-beauty",
             "tone": "lilac"
@@ -311,29 +311,24 @@
         "link": "shopify://pages/shade-finder"
       }
     },
-    "lv_kbeauty_edit": {
+    "lv_kbeauty": {
       "type": "lv-merch-rail",
       "settings": {
-        "heading": "Shop the K-beauty edit",
-        "products": [
-          "anua-heartleaf-pore-control-cleansing-oil",
-          "cosrx-advanced-snail-96-mucin-power-essence-100ml",
-          "im-from-rice-toner",
-          "beauty-of-joseon-relief-sun-rice-probiotics-spf50pa"
-        ],
+        "heading": "Shop K-Beauty",
+        "products": [],
         "discounted_only": false,
         "empty_message": "",
         "anchor": "shop-k-beauty",
-        "link": "shopify://collections/skincare",
+        "link": "",
         "description": "From your first cleanse to daily SPF.",
-        "collection": "",
+        "collection": "k-beauty",
         "use_sale": false,
         "use_current_collection": false,
         "ranked": false,
         "product_limit": 4,
         "desktop_cards": 4,
         "mobile_cards": "2.25",
-        "link_label": "Shop all skincare"
+        "link_label": "Shop all K-Beauty"
       }
     },
     "lv_skin_concerns": {
@@ -1284,7 +1279,7 @@
     "categories",
     "lv_makeup_edit",
     "lv_makeup_categories",
-    "lv_kbeauty_edit",
+    "lv_kbeauty",
     "lv_skin_concerns",
     "discover",
     "lv_video_edit",

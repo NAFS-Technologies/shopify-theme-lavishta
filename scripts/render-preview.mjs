@@ -219,6 +219,7 @@ products[1].price_varies=true;
 products[1].compare_at_price_varies=true;
 products[0].metafields.lavishta.related_products = { value: products.slice(1, 4) };
 const collections = { all: { id: 1, title: 'QA beauty collection', url: '/preview/index.html', products, products_count: products.length } };
+collections['k-beauty'] = { ...collections.all, handle: 'k-beauty', title: 'K-Beauty', url: '/collections/k-beauty' };
 const campaignArt = { sunscreen: products[2].featured_image, 'gift-picks': products[3].featured_image };
 for (const handle of [
   'acne-prone-skincare', 'dark-spot-skincare', 'dry-skin-skincare', 'sensitive-skin-skincare',
@@ -403,7 +404,7 @@ async function savePage(filename, body, context, label) {
   await fs.writeFile(path.join(output, filename), document);
 }
 
-const homeContext = { ...base, fixtureLinks: { 'shopify://products/lavishta-gift-card': '/preview/product-fixture.html', '/collections/all': '/preview/collection.html', 'shopify://pages/ingredients': '/preview/ingredients.html' } };
+const homeContext = { ...base, fixtureLinks: { 'shopify://products/lavishta-gift-card': '/preview/product-fixture.html', '/collections/all': '/preview/collection.html', 'shopify://pages/ingredients': '/preview/ingredients.html', 'shopify://collections/k-beauty': collections['k-beauty'].url } };
 await savePage('index.html', await renderTemplate('templates/index.json', homeContext), homeContext, 'V6 retail catalog layout');
 await savePage('index-motion.html', await renderTemplate('templates/index.json', homeContext), {...homeContext,motionEnabled:true}, 'Motion-enabled local performance fixture');
 // Exercise the optional tabbed shelves, hero and mobile bar separately from the published homepage.
