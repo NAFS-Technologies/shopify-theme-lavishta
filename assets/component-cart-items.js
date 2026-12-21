@@ -169,6 +169,7 @@ export class CartItemsComponent extends createViewEventElement(Component) {
   connectedCallback() {
     super.connectedCallback();
 
+    this.addEventListener('click', this.#changeOption);
     document.addEventListener(StandardEvents.cartLinesUpdate, this.#handleCartUpdate);
     document.addEventListener('reeltap:cart-updated', this.#handleReelTapCartUpdate);
     document.addEventListener(ThemeEvents.quantitySelectorUpdate, this.#queueQuantityChange);
@@ -180,6 +181,7 @@ export class CartItemsComponent extends createViewEventElement(Component) {
   disconnectedCallback() {
     super.disconnectedCallback();
 
+    this.removeEventListener('click', this.#changeOption);
     document.removeEventListener(StandardEvents.cartLinesUpdate, this.#handleCartUpdate);
     document.removeEventListener('reeltap:cart-updated', this.#handleReelTapCartUpdate);
     document.removeEventListener(ThemeEvents.quantitySelectorUpdate, this.#queueQuantityChange);
@@ -296,16 +298,45 @@ export class CartItemsComponent extends createViewEventElement(Component) {
     if (undo) document.dispatchEvent(new CustomEvent('lv:cart-removed',{detail:{...undo,sectionId}}));
   }
 
+  #changeOption = async event => {
+    const button = event.target.closest?.('[data-lv-change-option]');
+    if (!button || button.disabled) return;
+    const row = button.closest('[data-key]');
+    const variant = row.querySelector('.lv-cart-choice select').value;
+    if (variant === row.dataset.lvUndoVariant) {
+      button.closest('details').open = false;
+      return;
+    }
+    button.disabled = true;
+    try {
+      const result = await this.updateQuantity({
+        line: this.refs.cartItemRows.indexOf(row) + 1,
+        quantity: Number(row.dataset.lvUndoQuantity),
+        action: 'change', variant,
+      });
+      if (!result) return;
+      const updated = this.refs.cartItemRows.find(item => item.dataset.lvUndoVariant === variant);
+      updated?.querySelector('.lv-cart-choice summary')?.focus();
+      const item = result.items.find(line => String(line.variant_id) === variant);
+      if (item) document.dispatchEvent(new CustomEvent('lv:cart-notice', { detail: { message: item.title } }));
+    } finally {
+      button.disabled = false;
+    }
+  };
+
   /**
    * Updates the quantity.
    * @param {Object} config - The config.
    * @param {number} config.line - The line.
    * @param {number} config.quantity - The quantity.
    * @param {string} config.action - The action.
+   * @param {string} [config.variant] - A replacement for a plain cart line.
    */
   async updateQuantity(config) {
     const { line } = config;
-    const lineId = this.refs.cartItemRows[line - 1]?.dataset.key ?? '';
+    const row = this.refs.cartItemRows[line - 1];
+    const restoreQuantity = config.quantity > 0 && row?.contains?.(document.activeElement);
+    const lineId = row?.dataset.key ?? '';
     const performanceMarker = cartPerformance.createStartingMarker(`${config.action}:user-action`);
     let complete = () => {};
     const pending = new Promise((resolve) => { complete = resolve; });
@@ -321,13 +352,17 @@ export class CartItemsComponent extends createViewEventElement(Component) {
       this.#quantityMutations--;
       if (this.#quantityMutations === 0) this.#enableCartItems();
       CartItemsComponent.#pendingQuantityUpdates.delete(pending);
+      if (restoreQuantity && document.activeElement === document.body) {
+        const updated = this.refs.cartItemRows?.find(item => item.dataset.key === lineId);
+        updated?.querySelector('input[name="updates[]"], input[type="number"]')?.focus({ preventScroll: true });
+      }
       complete(!result);
       cartPerformance.measureFromMarker(performanceMarker);
     }
   }
 
   /**
-   * @param {{ line: number, quantity: number, action: string }} config
+   * @param {{ line: number, quantity: number, action: string, variant?: string }} config
    * @param {string} lineId
    */
   async #updateQuantity(config, lineId) {
@@ -349,9 +384,19 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         sectionRenderer.abortRender(sectionId);
       }
 
+      // A single update replaces an ordinary line. Never overwrite a second
+      // line or change a quantity that was edited in another tab.
+      const variant = config.variant;
+      if (variant) {
+        const current = await this.fetchCartData();
+        const original = current.items.find(item => item.key === lineId);
+        if (!original || original.quantity !== quantity || current.items.some(item =>
+          String(item.variant_id) === variant || item.parent_relationship?.parent?.key === lineId
+        )) throw new Error(cartUpdateErrorMessage());
+      }
       const wrappingKeys = this.#wrappingKeysToClear(lineId, quantity);
       const body = JSON.stringify({
-        ...(wrappingKeys.length
+        ...(variant ? { updates: { [lineId]: 0, [variant]: quantity } } : wrappingKeys.length
           ? { updates: Object.fromEntries([lineId, ...wrappingKeys].map((key) => [key, 0])), attributes: { 'Gift message': '' } }
           : { ...(lineId ? { id: lineId } : { line }), quantity }),
         sections: Array.from(sectionsToUpdate).join(','),
@@ -364,12 +409,12 @@ export class CartItemsComponent extends createViewEventElement(Component) {
         new CartLinesUpdateEvent({
           action: config.action === 'change' && quantity > 0 ? 'update' : 'remove',
           context: 'cart',
-          lines: [{ id: lineId, quantity }, ...wrappingKeys.map((id) => ({ id, quantity: 0 }))],
+          lines: variant ? [{ id: lineId, quantity: 0 }, { merchandiseId: variant, quantity }] : [{ id: lineId, quantity }, ...wrappingKeys.map((id) => ({ id, quantity: 0 }))],
           promise: deferredUpdatePromise.promise,
         })
       );
 
-      const url = wrappingKeys.length ? Theme.routes.cart_update_url : Theme.routes.cart_change_url;
+      const url = variant || wrappingKeys.length ? Theme.routes.cart_update_url : Theme.routes.cart_change_url;
       const response = await fetch(url, fetchConfig('json', { body }));
       const responseText = await response.text();
       let updatedCart = JSON.parse(responseText);
@@ -754,3 +799,51 @@ export class CartItemsComponent extends createViewEventElement(Component) {
 if (!customElements.get('cart-items-component')) {
   customElements.define('cart-items-component', CartItemsComponent);
 }
+
+// Ask Shopify for the current basket only when a shopper requests a quote.
+const quotes = new WeakMap();
+document.addEventListener('toggle', async ({ target }) => {
+  if (!target.matches?.('details.lv-delivery')) return;
+  quotes.get(target)?.abort();
+  if (!target.open) return;
+  const controller = new AbortController();
+  quotes.set(target, controller);
+  const { signal } = controller;
+  const subtotal = Number(target.dataset.cartTotal);
+  const output = target.querySelector('[role=status]');
+  const bn = document.documentElement.lang === 'bn';
+  const fallback = bn ? 'চেকআউটে খরচ ও সময় নিশ্চিত করুন।' : 'Confirm rates and timing at checkout.';
+  output.textContent = bn ? 'হিসাব করা হচ্ছে…' : 'Calculating delivery…';
+  const quote = async (action, method) => {
+    const route = (window.Shopify?.routes?.root || '/') + 'cart/' + action + '_shipping_rates.json';
+    const response = await fetch(route + '?shipping_address[country]=Bangladesh', { method, signal, cache: 'no-store' });
+    if (!response.ok) throw new Error();
+    return response;
+  };
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    await quote('prepare', 'POST');
+    for (const delay of [550, 900, 1600, 2400]) {
+      await new Promise(resolve => setTimeout(resolve, delay));
+      if (!target.isConnected || !target.open || subtotal !== Number(target.dataset.cartTotal)) return;
+      const data = await (await quote('async', 'GET')).json();
+      if (!data) continue;
+      const rates = data.shipping_rates.filter(rate => rate.currency === 'BDT' && Number.isFinite(Number(rate.price)));
+      if (!rates.length) break;
+      const lines = rates.map(rate => {
+        const price = Math.round(Number(rate.price) * 100);
+        const days = rate.delivery_days?.length ? rate.delivery_days.join('–') + (bn ? ' দিন' : ' days') : rate.description;
+        return rate.name + ' · ৳' + price / 100 + (days ? ' · ' + days : '') + (bn ? ' → মোট ৳' : ' → total ৳') + (subtotal + price) / 100;
+      });
+      if (target.open && subtotal === Number(target.dataset.cartTotal) && quotes.get(target) === controller) {
+        output.textContent = [...lines, fallback].join('\n');
+      }
+      return;
+    }
+  } catch {
+    // No automatic retry on failed requests or rate limits.
+  } finally {
+    clearTimeout(timer);
+  }
+  if (quotes.get(target) === controller) output.textContent = fallback;
+}, true);

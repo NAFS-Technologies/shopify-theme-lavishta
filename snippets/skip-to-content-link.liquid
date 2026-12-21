@@ -22,8 +22,14 @@
     inset-inline-start: -99999px;
   }
 
+  @media (min-width: 750px) {
+    .lv-skip-tabs { display: none; }
+  }
+
   .skip-to-content-link:focus {
-    z-index: var(--layer-temporary);
+    position: fixed;
+    max-width: calc(100vw - 2 * var(--margin-lg));
+    z-index: 2147483003;
     overflow: auto;
     width: auto;
     height: auto;

@@ -26,6 +26,39 @@ function clearFilterParameters(parameters) {
   }
 }
 
+// Preserve Shopify's original vendor strings in the URL, including case variants.
+const vendorKey = 'filter.p.vendor';
+function groupVendors(form) {
+  const groups = new Map();
+  for (const input of form.querySelectorAll('input[name="filter.p.vendor"]')) {
+    const key = input.value.trim().toLowerCase();
+    const first = groups.get(key);
+    if (!first) {
+      groups.set(key, input);
+      continue;
+    }
+    if (input.checked) first.checked = first.defaultChecked = true;
+    if (!input.disabled) {
+      first.disabled = false;
+      first.closest('li')?.classList.remove('facets__inputs-list-item--disabled');
+    }
+    input.closest('li')?.setAttribute('hidden', '');
+    input.dataset.vendorAlias = first.value;
+    input.disabled = true;
+  }
+  const seen = new Set();
+  for (const chip of form.querySelectorAll('[data-vendor]')) {
+    const key = chip.dataset.vendor.trim().toLowerCase();
+    const url = new URL(chip.dataset.url, location.href);
+    for (const value of url.searchParams.getAll(vendorKey)) {
+      if (value.trim().toLowerCase() === key) url.searchParams.delete(vendorKey, value);
+    }
+    chip.dataset.url = chip.querySelector('a').href = url.href;
+    chip.parentElement.hidden = seen.has(key);
+    seen.add(key);
+  }
+}
+
 function setCheckboxParameter(parameters, name, value, checked) {
   if (!checked) parameters.delete(name, value);
   else if (!parameters.has(name, value)) parameters.append(name, value);
@@ -108,6 +141,7 @@ class FacetsFormComponent extends Component {
 
   connectedCallback() {
     super.connectedCallback();
+    groupVendors(this);
     this.#drawer = this.closest('#filters-drawer');
     this.#drawer?.addEventListener('theme-drawer:open', this.#resetDraft);
     // In vertical filter mode the in-page filters take over at ≥750px, so a
@@ -233,6 +267,9 @@ class FacetsFormComponent extends Component {
     } else {
       url.search = formParameters.toString();
     }
+    for (const alias of this.querySelectorAll('input[data-vendor-alias]')) {
+      setCheckboxParameter(url.searchParams, vendorKey, alias.value, url.searchParams.has(vendorKey, alias.dataset.vendorAlias));
+    }
     url.searchParams.delete('page');
     url.hash = '';
     if (this.#drawer && url.href === window.location.href && !pending) return;
@@ -357,7 +394,11 @@ class FacetsFormComponent extends Component {
         if (updatedForm.dataset.pageType === 'search') updatedForm.#dispatchSearchUpdateEvent();
         else updatedForm.#dispatchCollectionUpdateEvent();
       }
+      newResults?.querySelectorAll('facets-form-component').forEach(groupVendors);
       restoreFacetFocus(newResults, focusBeforeMorph);
+      if (!restoreHistory && !drawer && matchMedia('(max-width: 749px)').matches) {
+        newResults?.querySelector('.lv-facet-toolbar')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
 
       return true;
     } catch {

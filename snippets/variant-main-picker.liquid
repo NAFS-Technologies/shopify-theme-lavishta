@@ -66,7 +66,9 @@
         {%- liquid
           assign swatch_count = product_option.values | map: 'swatch' | compact | size
           assign variant_style = block_settings.variant_style
-          assign lv_option_name = product_option.name | downcase | strip
+          capture lv_option_name
+            render 'lv-option-name', option: product_option
+          endcapture
           assign option_name_label = product_option.name
           if product_resource.gift_card? and lv_option_name == 'denominations' and template.suffix == 'gift-card'
             assign option_name_label = 'Choose an amount'
@@ -77,6 +79,9 @@
           assign lv_shade_count = product_option.values.size
           assign lv_enhanced_picker = false
           assign lv_searchable_option = false
+          if lv_option_name == 'size'
+            assign option_name_label = 'lavishta.shopping.size' | t
+          endif
           assign lv_is_shade = false
           if lv_option_name == 'shade' or lv_option_name == 'color' or lv_option_name == 'colour'
             assign lv_is_shade = true

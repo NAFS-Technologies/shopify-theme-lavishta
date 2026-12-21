@@ -88,6 +88,10 @@
   {% render 'measure-header-heights', only_on_desktop: true %}
 {% endif %}
 
+  {% if settings.desktop_media_position == 'left' and product_has_media and request.page_type == 'product' %}
+    {% assign product_href = '#ProductInformation-' | append: section_id %}
+    {% render 'skip-to-content-link', href: product_href, text: 'accessibility.skip_to_product_info' %}
+  {% endif %}
 <div
   class="section-background{% if settings.background_color != blank %} color-custom-{{ section_id }}{% endif %}"
 ></div>
@@ -96,10 +100,6 @@
   style="{% render 'spacing-style', settings: settings %} --gap: {{ settings.gap }}px;"
   data-testid="product-information"
 >
-  {% if settings.desktop_media_position == 'left' and product_has_media and request.page_type == 'product' %}
-    {% assign product_href = '#ProductInformation-' | append: section_id %}
-    {% render 'skip-to-content-link', href: product_href, text: 'accessibility.skip_to_product_info' %}
-  {% endif %}
   <product-component
     class="{{ product_grid_class }}{% if full_product_page %} lv-page-pdp-grid{% endif %}{% if pdp_pilot %} lv-pdp-pilot{% endif %}"
     data-product-grid-content

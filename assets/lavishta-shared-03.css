@@ -487,8 +487,9 @@ body.lv-purevea #header-component[data-lv-navigation]::after,body.lv-purevea :is
 }
 @media (max-width: 749px){
 html.lv-js body.lv-purevea.lv-has-mobile-bar #header-component[data-lv-navigation]{ & .header__row--top > .header__columns { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'logo search actions'; column-gap: clamp(5px, 2vw, 12px); } & .header__row--top > .header__columns:has(.lv-department-nav) { grid-template-areas: 'logo search actions' 'departments departments departments'; } & .lv-mobile-menu-trigger { display: none; } & .search-action { min-width: 0; width: 100%; } & .search-action button { width: 100%; justify-content: flex-start; gap: 4px; padding-inline: clamp(6px, 2.5vw, 14px); border-radius: 999px; border-block: 4px solid transparent; background: #f5f4f5 padding-box; color: #49454a; } & .search-action .lv-search-trigger-placeholder { display: block; font: 400 14px/1.3 var(--lv-store-font, sans-serif); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } & .search-action .lv-search-trigger-icon svg { color: #49454a; scale: 1; } }
+.lv-has-mobile-bar #shop-hcaptcha-badge-container{bottom:calc(var(--lv-mobile-bar-offset) + 12px) !important}
 .lv-has-mobile-bar #chat-drawer shopify-chat:not([open]){display:none}
-.lv-has-mobile-bar{--lv-chat-clearance: var(--lv-mobile-bar-offset)}
+.lv-has-mobile-bar{--lv-chat-clearance: var(--lv-mobile-bar-offset);--lv-navigation-accent: #d90063}
 .lv-has-mobile-bar[data-lv-keyboard-open]{--lv-chat-clearance: 0px}
 .lv-has-mobile-bar[data-lv-keyboard-open] .lv-mobile-bar{display:none}
 .lv-has-mobile-bar #chat-drawer shopify-chat[mode='standalone']::part(dialog){bottom:calc(var(--lv-panel-bottom) + var(--lv-chat-clearance) + var(--lv-preview-bar-height, 0px) + 4px);height:calc(var(--lv-panel-height) - var(--lv-chat-clearance) - var(--lv-preview-bar-height, 0px) - 8px);max-height:none;min-height:0;padding-bottom:0;transition:none}
@@ -497,9 +498,9 @@ html.lv-js body.lv-purevea.lv-has-mobile-bar #header-component[data-lv-navigatio
 body:has(.lv-mobile-bar [data-lv-rewards]) #casa-widget .casa_page{display:none !important}
 body:has(.lv-mobile-bar [data-lv-rewards]) #casa-widget .casa_popup-open{top:var(--lv-panel-top) !important;bottom:auto !important;padding-bottom:0;--lv-rewards-height: calc(var(--lv-panel-height) - var(--lv-chat-clearance));min-height:var(--lv-rewards-height) !important;max-height:var(--lv-rewards-height) !important}
 .lv-theme.lv-has-mobile-bar .lv-mobile-bar > a{height:100%;font:500 13px/1.25 var(--lv-store-font, sans-serif);color:inherit;gap:3px}
-.lv-mobile-bar > a:focus-visible{outline:2px solid var(--lv-store-accent);outline-offset:-3px;border-radius:8px}
+.lv-mobile-bar > a:focus-visible{outline:2px solid var(--lv-navigation-accent);outline-offset:-3px;border-radius:8px}
 .lv-mobile-bar .lv-icon{width:23px;height:23px}
-.lv-mobile-bar [data-lv-chat] svg,.lv-theme.lv-has-mobile-bar .lv-mobile-bar > a[aria-expanded='true'],.lv-theme.lv-has-mobile-bar:not(:has(shopify-chat[open], #casa-widget .casa_popup-open)) > .lv-mobile-bar > a[aria-current]{color:var(--lv-store-accent)}
+.lv-mobile-bar [data-lv-chat] svg,.lv-theme.lv-has-mobile-bar .lv-mobile-bar > a[aria-expanded='true'],.lv-theme.lv-has-mobile-bar:not(:has(shopify-chat[open], #casa-widget .casa_popup-open)) > .lv-mobile-bar > a[aria-current]{color:var(--lv-navigation-accent)}
 .lv-mobile-bar > a[aria-expanded='true']::before,body:not(:has(shopify-chat[open], #casa-widget .casa_popup-open)) > .lv-mobile-bar > a[aria-current]::before{content:'';position:absolute;inset:0 30% auto;height:2px;background:currentColor}
 .lv-mobile-bar [data-lv-dialog='lv-menu-dialog'][aria-expanded='true'] svg:first-child,.lv-mobile-bar :not([aria-expanded='true']) > svg + svg{display:none}
 body.lv-purevea.lv-theme #lv-menu-dialog.lv-page-navigation:has(> .lv-mobile-bar){width:100%;grid-template-rows:auto minmax(0, 1fr) auto auto;animation:none;transition:none;transform:none}
@@ -515,7 +516,7 @@ dialog > .lv-mobile-bar{position:static;grid-row:-2 / -1}
 .lv-profile-links :is(button, summary, a){width:100%}
 .lv-profile-links header button{width:44px;justify-content:center}
 .lv-profile-links :is(a, summary) svg + svg{margin-inline-start:auto}
-.lv-profile-links a.lv-profile-rewards{padding:8px 14px;min-height:54px;border-radius:12px;background:#fff2f7;color:var(--lv-store-accent);font-weight:650;margin-bottom:8px}
+.lv-profile-links a.lv-profile-rewards{padding:8px 14px;min-height:54px;border-radius:12px;background:#fff2f7;color:var(--lv-navigation-accent);font-weight:650;margin-bottom:8px}
 .lv-profile-links details[open] summary svg:last-child{rotate:180deg}
 .lv-profile-links [data-lv-list-content] a{font-size:14px}
 .lv-profile-links [data-lv-list-content] img{width:42px;height:42px;object-fit:contain}

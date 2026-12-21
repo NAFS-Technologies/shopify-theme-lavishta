@@ -32,7 +32,7 @@
       {% else %}
         <div class="lv-page-nav-child-head"><h2 id="{{ panel_id }}-title" class="lv-sm-panel-title" tabindex="-1">{{ link.title | escape }}</h2></div>
       {% endif %}
-      {% unless link.url == blank or link.url == '#' %}<a class="lv-sm-view-all" href="{{ link.url | escape }}">{% render 'lv-menu-all-title', link: link %} <span aria-hidden="true">→</span></a>{% endunless %}
+      {% unless feature_card != blank or link.url == blank or link.url == '#' %}<a class="lv-sm-view-all" href="{{ link.url | escape }}">{% render 'lv-menu-all-title', link: link %} <span aria-hidden="true">→</span></a>{% endunless %}
       <ul class="lv-sm-list lv-sm-surface" role="list">
         {% for child in link.links %}
           {% if child.type == 'page_link' or child.type == 'blog_link' or child.type == 'article_link' or child.url contains '/pages/' or child.url contains '/blogs/' %}{% continue %}{% endif %}
@@ -59,7 +59,7 @@
           {% else %}
             <div class="lv-page-nav-child-head"><h2 id="{{ child_id }}-title" class="lv-sm-panel-title" tabindex="-1">{{ child.title | escape }}</h2></div>
           {% endif %}
-          {% unless child.url == blank or child.url == '#' %}<a class="lv-sm-view-all" href="{{ child.url | escape }}">{% render 'lv-menu-all-title', link: child %} <span aria-hidden="true">→</span></a>{% endunless %}
+          {% unless child_feature != blank or child.url == blank or child.url == '#' %}<a class="lv-sm-view-all" href="{{ child.url | escape }}">{% render 'lv-menu-all-title', link: child %} <span aria-hidden="true">→</span></a>{% endunless %}
           <ul class="lv-sm-list lv-sm-surface" role="list">
             {% for grandchild in child.links %}
               {% if grandchild.type == 'page_link' or grandchild.type == 'blog_link' or grandchild.type == 'article_link' or grandchild.url contains '/pages/' or grandchild.url contains '/blogs/' %}{% continue %}{% endif %}

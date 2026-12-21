@@ -1670,8 +1670,11 @@ body.lv-purevea main[data-template^='product'] :is(.lv-detail, #lv-pdp-pilot-rev
   }
 }
 @media (max-width: 749px) {
+  html:has(> body.lv-purevea.lv-has-mobile-bar[data-lv-page='product']) {
+    scroll-padding-block-end: calc(var(--lv-mobile-bar-offset) + var(--lv-preview-bar-height, 0px) + 12px);
+  }
   html:has(> body.lv-purevea[data-lv-page='product'][data-lv-sticky-purchase]) {
-    scroll-padding-block-end: calc(var(--lv-sticky-purchase-height, 92px) + var(--lv-preview-bar-height, 0px) + 12px);
+    scroll-padding-block-end: calc(var(--lv-sticky-purchase-height, 45px) + var(--lv-mobile-bar-offset, 0px) + var(--lv-preview-bar-height, 0px) + 12px);
   }
 }
 

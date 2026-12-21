@@ -1015,11 +1015,15 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
     & .search-action .lv-search-trigger-icon svg { color: #49454a; scale: 1; }
   }
 
+  .lv-has-mobile-bar #shop-hcaptcha-badge-container {
+    bottom: calc(var(--lv-mobile-bar-offset) + 12px) !important;
+  }
   .lv-has-mobile-bar #chat-drawer shopify-chat:not([open]) { display: none; }
   /* Only the chat panel follows the visual viewport. The tabs stay at the
      layout edge when browser toolbars collapse or Inbox changes its offset. */
   .lv-has-mobile-bar {
     --lv-chat-clearance: var(--lv-mobile-bar-offset);
+    --lv-navigation-accent: #d90063;
   }
   .lv-has-mobile-bar[data-lv-keyboard-open] {
     --lv-chat-clearance: 0px;
@@ -1064,7 +1068,7 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
     gap: 3px;
   }
   .lv-mobile-bar > a:focus-visible {
-    outline: 2px solid var(--lv-store-accent);
+    outline: 2px solid var(--lv-navigation-accent);
     outline-offset: -3px;
     border-radius: 8px;
   }
@@ -1072,7 +1076,7 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
   .lv-mobile-bar [data-lv-chat] svg,
   .lv-theme.lv-has-mobile-bar .lv-mobile-bar > a[aria-expanded='true'],
   .lv-theme.lv-has-mobile-bar:not(:has(shopify-chat[open], #casa-widget .casa_popup-open)) > .lv-mobile-bar > a[aria-current] {
-    color: var(--lv-store-accent);
+    color: var(--lv-navigation-accent);
   }
   .lv-mobile-bar > a[aria-expanded='true']::before,
   body:not(:has(shopify-chat[open], #casa-widget .casa_popup-open)) > .lv-mobile-bar > a[aria-current]::before {
@@ -1136,7 +1140,7 @@ body.lv-purevea :is(#header-component[data-lv-navigation], #lv-menu-dialog.lv-pa
     min-height: 54px;
     border-radius: 12px;
     background: #fff2f7;
-    color: var(--lv-store-accent);
+    color: var(--lv-navigation-accent);
     font-weight: 650;
     margin-bottom: 8px;
   }

@@ -354,3 +354,9 @@ if (typeof document !== 'undefined') {
     if (opened !== false) event.preventDefault();
   }, true);
 }
+
+document.addEventListener('toggle', event => {
+  if (event.target.open && event.target.matches('#lv-profile details')) {
+    event.target.querySelector('lv-saved-products')?.render?.();
+  }
+}, true);

@@ -84,6 +84,20 @@
   // — the drawer is the source of truth for which mode the chat should
   // be in (open → managed, closed → standalone).
   customElements.whenDefined('shopify-chat').then(() => {
+    customElements.whenDefined('shopify-agent-runtime').then(() => {
+      const root = shopifyChat?.shadowRoot;
+      if (!root) return;
+      const label = () => {
+        const runtime = root.querySelector('shopify-agent-runtime')?.shadowRoot;
+        if (!runtime) return;
+        frames.observe(runtime, { childList: true, subtree: true });
+        const frame = runtime.querySelector('iframe[part="iframe"]');
+        if (frame && !frame.title) frame.title = 'Lavishta · Ask Ai';
+      };
+      const frames = new MutationObserver(label);
+      frames.observe(root, { childList: true, subtree: true });
+      label();
+    });
     const mode = chatDrawer?.hasAttribute('open') ? 'managed' : 'standalone';
     if (shopifyChat?.getAttribute('mode') !== mode) {
       // When switching managed → standalone (e.g. narrow viewport skipped

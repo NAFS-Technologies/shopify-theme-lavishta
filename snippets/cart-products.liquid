@@ -270,6 +270,20 @@
                             </div>
                           {%- endfor -%}
                         </dl>
+                        {%- if item.properties.size == 0 and item.selling_plan_allocation == null and item.parent_relationship.parent == null and item.product.gift_card? == false and item.product.variants.size > 1 and item.product.variants_count <= 250 -%}
+                          <details class="lv-cart-choice">
+                            <summary>{% if request.locale.iso_code == 'bn' %}অপশন বদলান{% else %}Change option{% endif %}</summary>
+                            <select aria-label="{{ item.product.title | escape }} · {{ item.product.options | join: ', ' | escape }}">
+                              {%- for choice in item.product.variants -%}
+                                {%- assign already_in_cart = cart | item_count_for_variant: choice.id -%}
+                                {%- if choice.id == item.variant_id or choice.available and already_in_cart == 0 -%}
+                                  <option value="{{ choice.id }}"{% if choice.id == item.variant_id %} selected{% endif %}>{{ choice.title | replace: escaped_comma, ', ' | escape }} · {{ choice.price | money }}</option>
+                                {%- endif -%}
+                              {%- endfor -%}
+                            </select>
+                            <button type="button" data-lv-change-option>{% if request.locale.iso_code == 'bn' %}আপডেট করুন{% else %}Update{% endif %}</button>
+                          </details>
+                        {%- endif -%}
                       {%- endif -%}
 
                       {%- liquid

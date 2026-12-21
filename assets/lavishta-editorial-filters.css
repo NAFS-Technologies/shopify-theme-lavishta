@@ -1020,10 +1020,21 @@ body.lv-purevea:has(#header-component:is([sticky='always'], [sticky='scroll-up']
   }
 }
 
-@media (max-width: 359px) {
-  body.lv-purevea .lv-page-catalog-results--collection .lv-facet-toolbar .lv-facet-count {
-    order: -1;
-    flex-basis: 100%;
-    text-align: start;
+@media (max-width: 749px) {
+  body.lv-purevea .lv-page-catalog-results .lv-facet-toolbar {
+    .lv-facet-tools--search .lv-facet-count { flex-basis: 0; }
+    :is(.lv-facet-trigger, .lv-compare-mode) { padding-inline: 8px; }
+    .lv-active-filters { display: flex; flex-wrap: nowrap; gap: 6px; padding-block: 0; }
+    .lv-active-filters__label { display: none; }
+    .lv-active-filters__list {
+      display: flex;
+      flex: 1 1 0;
+      flex-wrap: nowrap;
+      min-inline-size: 0;
+      overflow-x: auto;
+      padding: 4px;
+    }
+    .lv-active-filters__list li, .lv-active-filters__clear { flex: none; }
+    .lv-active-filters__chip { white-space: nowrap; }
   }
 }

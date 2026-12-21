@@ -81,7 +81,16 @@ function defineQuickOptions() {
           return button;
         });
         const results = panel.querySelector('[data-lv-picker-results]');
-        results.replaceChildren(...rows);
+        // Keep the native select index for selection, even when the display order changes.
+        const unavailable = row => {
+          const option = select.options[Number(row.dataset.lvPickerChoice)];
+          return option.disabled || option.dataset.optionAvailable === 'false';
+        };
+        if (search) {
+          const count = rows.filter(row => !unavailable(row)).length;
+          search.placeholder = search.getAttribute('aria-label') + ' · ' + count + (document.documentElement.lang === 'bn' ? 'টি স্টকে' : ' in stock');
+        }
+        results.replaceChildren(...rows.slice().sort((a, b) => Number(unavailable(a)) - Number(unavailable(b))));
         this.#filter(panel, '');
         this.#position(toggle, panel, 0);
         panel.style.removeProperty('--lv-picker-space');

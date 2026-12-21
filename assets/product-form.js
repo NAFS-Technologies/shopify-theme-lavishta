@@ -524,7 +524,7 @@ export class ProductFormComponent extends Component {
         this.refs.addToCartTextError?.classList.add('hidden');
         this.#pendingButton?.removeAttribute('data-lv-cart-pending');
         if (feedback) showCartAddFeedback(feedback);
-        this.#announceAdd({ cart: true });
+        this.#announceAdd({ cart: true, variant: (response.items?.[0] ?? response).variant_title });
       }
 
       // Bundled section HTML remains usable even if the separate cart read fails.

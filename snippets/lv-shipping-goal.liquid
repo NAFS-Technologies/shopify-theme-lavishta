@@ -38,3 +38,11 @@
     <small>{{ 'lavishta.cart.eligible_destinations_only' | t }}</small>
   </div>
 {%- endif -%}
+{%- if active_currency == 'BDT' and cart.requires_shipping -%}
+  <details class="lv-delivery" data-cart-total="{{ cart.total_price }}">
+    <summary>
+      {% if request.locale.iso_code == 'bn' %}ডেলিভারি খরচ ও আনুমানিক মোট{% else %}Delivery &amp; estimated totals{% endif %}
+    </summary>
+    <div role="status" aria-live="polite">{{ 'lavishta.cart.eligible_destinations_only' | t }}</div>
+  </details>
+{%- endif -%}

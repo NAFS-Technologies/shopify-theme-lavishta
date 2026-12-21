@@ -41,7 +41,9 @@
       {% form 'product', product, id: form_id, data-lv-product-form: '', class: 'lv-quick-form' %}
         {% assign volume = product.metafields.lavishta.volume.value %}
         {% liquid
-          assign quick_option = product.options.first | downcase | strip
+          capture quick_option
+            render 'lv-option-name', option: product.options_with_values.first
+          endcapture
           assign is_shade = false
           if quick_option == 'shade' or quick_option == 'color' or quick_option == 'colour'
             assign is_shade = true
@@ -64,6 +66,8 @@
           assign option_label = 'lavishta.shopping.choose_options' | t
           if product.has_only_default_variant
             assign option_label = 'lavishta.shopping.product' | t
+          elsif quick_option == 'size' and product.options.size == 1
+            assign option_label = 'lavishta.shopping.size' | t
           elsif is_shade and product.options.size == 1
             assign option_label = product.options.first
             if request.locale.iso_code == 'en' and option_label == quick_option

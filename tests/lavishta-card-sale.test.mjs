@@ -96,7 +96,9 @@ test('native rating fallbacks honor review settings and existing card block mark
 test('card details prioritize shades and keep merchant volume fallback', async () => {
   const shade = (await readFile(new URL('../snippets/lv-card-shade.liquid', import.meta.url), 'utf8'))
     .replace(/{%-?\s*doc\s*-?%}[\s\S]*?{%-?\s*enddoc\s*-?%}/, '');
-  const engine = new Liquid({ jsTruthy: false });
+  const root = fileURLToPath(new URL('../snippets/', import.meta.url));
+  const engine = new Liquid({ root, extname: '.liquid', jsTruthy: false });
+  engine.options.fs = { ...engine.options.fs, readFile: async file => readFileSync(file, 'utf8').replace(/{% doc %}[\s\S]*?{% enddoc %}/g, '') };
   engine.registerFilter('t', key => key);
   const option = (name, ...values) => ({ name, values: values.map(name => ({ name })) });
   let typeReads = 0;
@@ -113,6 +115,8 @@ test('card details prioritize shades and keep merchant volume fallback', async (
   assert.equal(typeReads, 0);
   assert.equal(await render([option('Size', '10 ml', '20 ml')]), 'lavishta.shopping.option_count');
   assert.equal(typeReads, 1);
+  assert.equal(await render([option('Color', '100g', '50gm')]), 'lavishta.shopping.option_count');
+  assert.equal(await render([option('Color', '02 Plum', '10 Gold')]), 'lavishta.shopping.shade_count');
 });
 
 test('shared card prices keep shelf and native pricing and purchase semantics', async () => {
@@ -252,4 +256,18 @@ test('shared card prices keep shelf and native pricing and purchase semantics', 
   assert.match(standardCard, /lv-card__saving">−20%/);
   assert.equal(laterImageReads, 0);
   assert.doesNotMatch(await merchandise(true), /lv-retail-card__rollover|lv-card__saving|lv-card__amounts|regular_price/);
+});
+
+test('a filter-selected shade still requires a choice and a single SKU stays one tap', async () => {
+  const source = readFileSync(new URL('../snippets/quick-add.liquid', import.meta.url), 'utf8');
+  const engine = new Liquid({ jsTruthy: false });
+  engine.registerFilter('t', key => key);
+  const rules = source.slice(source.indexOf('{% liquid'), source.indexOf("{% render 'fly-to-cart-styles'"));
+  for (const [variants_count, expected] of [[43, 'choose/true/false'], [2, 'choose/true/false'], [1, 'add/false/true']]) {
+    const selected = { id: '12', available: true };
+    const product = { variants_count, selected_variant: selected, selected_or_first_available_variant: selected,
+      options: ['Color'], options_with_values: [{ values: [{ name: 'Mint' }, { name: 'Beige' }] }] };
+    const rendered = await engine.parseAndRender(rules + '{{ initial_button }}/{{ render_choose }}/{{ render_add }}', { product });
+    assert.equal(rendered.trim(), expected);
+  }
 });

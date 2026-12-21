@@ -1,0 +1,23 @@
+{% doc %}
+  Recognize unit sizes stored in a color field without modifying the catalog.
+  @param {product_option} option - A product option and its values
+{% enddoc %}
+{%- liquid
+  assign name = option.name | downcase | strip
+  if name == 'color' or name == 'colour' or name == 'shade'
+    if option.values.size > 0 and option.values.size <= 50
+      assign name = 'size'
+      for entry in option.values
+        assign measure = entry.name | default: entry | downcase | strip | remove: ' '
+        assign number = measure | remove_last: 'ml' | remove_last: 'gm' | remove_last: 'g'
+        assign amount = number | plus: 0
+        assign remainder = number | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' | remove: '.'
+        if measure == number or amount <= 0 or remainder != blank
+          assign name = option.name | downcase | strip
+          break
+        endif
+      endfor
+    endif
+  endif
+  echo name
+-%}

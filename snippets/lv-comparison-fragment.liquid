@@ -14,6 +14,9 @@
       <span data-lv-field="Brand">{{ product.vendor | default: unspecified | escape_once }}</span>
       <span data-lv-field="Price">{% if product.price_varies %}{{ 'lavishta.shopping.from' | t }} {% endif %}{{ product.price | money }}</span>
       <span data-lv-field="Category">{{ product.type | default: unspecified | escape_once }}</span>
+      <span data-lv-field="Finish">{{ product.metafields.lavishta.finish.value | default: unspecified | escape_once }}</span>
+      <span data-lv-field="Coverage">{{ product.metafields.lavishta.coverage.value | default: unspecified | escape_once }}</span>
+      <span data-lv-field="Undertone">{{ product.metafields.lavishta.undertone.value | default: unspecified | escape_once }}</span>
       <span data-lv-field="Skin types">{{ product.metafields.lavishta.skin_types.value | join: ', ' | default: unspecified | escape_once }}</span>
       <span data-lv-field="Concerns">{{ product.metafields.lavishta.concerns.value | join: ', ' | default: unspecified | escape_once }}</span>
       <span data-lv-field="Key ingredients">{{ product.metafields.lavishta.key_ingredients.value | join: ', ' | default: unspecified | escape_once }}</span>

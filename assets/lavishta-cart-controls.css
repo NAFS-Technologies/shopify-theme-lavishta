@@ -2021,3 +2021,20 @@ shopify-accelerated-checkout-cart {
     height: 100%;
   }
 }
+
+.lv-delivery {
+  font-size: .875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+
+  summary { display: list-item; cursor: pointer; padding-block: 10px; font-weight: 600; }
+  [role=status] { white-space: pre-line; padding-bottom: 8px; }
+}
+.lv-cart-choice {
+  min-width: 0;
+  font-size: .875rem;
+  summary { display: list-item; cursor: pointer; text-decoration: underline; padding-block: 6px; }
+  select, button { max-width: 100%; min-height: 44px; padding-inline: 6px; font-size: 1rem; }
+  select { width: 100%; }
+  button { text-decoration: underline; }
+}

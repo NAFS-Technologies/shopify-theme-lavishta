@@ -1,3 +1,4 @@
+import { shoppingQuery, shoppingURL } from './lv-search-intent.js';
 import { Component } from '@theme/component';
 import { normalizeSectionId } from '@theme/section-renderer';
 import { RecentlyViewed } from '@theme/recently-viewed-products';
@@ -226,7 +227,7 @@ class PredictiveSearchComponent extends Component {
   }
 
   get #options() {
-    return Array.from(this.#results.querySelectorAll(RESULT_SELECTOR));
+    return Array.from(this.#results.querySelectorAll(RESULT_SELECTOR + ' ,button[role="option"]'));
   }
 
   #cancelSearch() {
@@ -334,6 +335,25 @@ class PredictiveSearchComponent extends Component {
     this.#cancelSearch();
     this.#selectOption(null);
     this.refs.resetButton.hidden = false;
+    const intent = shoppingQuery(query);
+    if (intent.maximum) {
+      // Predictive search cannot filter by price. Submit to the filtered catalog.
+      const submit = document.createElement('button');
+      submit.type = 'submit';
+      submit.className = 'button';
+      submit.textContent = (document.documentElement.lang === 'bn' ? 'খুঁজুন' : 'Search') + ' · ' + intent.q + ' ≤ ৳' + intent.maximum;
+      const list = document.createElement('div');
+      list.id = OPTIONS_ID + this.#idSuffix;
+      list.setAttribute('role', 'listbox');
+      list.setAttribute('aria-label', submit.textContent);
+      submit.setAttribute('role', 'option');
+      submit.setAttribute('aria-selected', 'false');
+      submit.id = 'lv-search-budget' + this.#idSuffix;
+      list.append(submit);
+      this.#results.replaceChildren(list);
+      this.#setState('results', submit.textContent);
+      return;
+    }
     if (!this.#predictiveSearchSupported) {
       this.#results.replaceChildren();
       this.#setState('unavailable', this.refs.searchError.textContent.trim());
@@ -360,7 +380,7 @@ class PredictiveSearchComponent extends Component {
 
     try {
       const url = new URL(Theme.routes.predictive_search_url, location.origin);
-      url.searchParams.set('q', query);
+      url.searchParams.set('q', shoppingQuery(query).q);
       url.searchParams.set('resources[type]', 'query,product,collection,page,article');
       url.searchParams.set('resources[limit]', '8');
       url.searchParams.set('resources[limit_scope]', 'each');
@@ -401,6 +421,11 @@ class PredictiveSearchComponent extends Component {
           option.href = url.href;
         }
       });
+      if (/[ঀ-৿]/.test(query) && shoppingQuery(query).q !== query) {
+        const hint = document.createElement('p');
+        hint.textContent = query + ' · ' + shoppingQuery(query).q;
+        markup.prepend(hint);
+      }
       // Own only the product links. Quick Shop stays in the card's regular tab order.
       markup.querySelector('[data-predictive-product-options]')?.setAttribute('aria-owns', productOptionIds.join(' '));
       this.#results.replaceWith(markup);
@@ -501,4 +526,22 @@ if (!customElements.get('predictive-search-component')) {
       modal.toggleDialog();
     }
   });
+}
+
+document.addEventListener('submit', event => {
+  const form = event.target;
+  if (event.defaultPrevented || !form.matches('form.predictive-search-form, form.search-page-input__parent')) return;
+  const url = new URL(form.action);
+  url.search = new URLSearchParams(new FormData(form));
+  const target = shoppingURL(url, url.searchParams.get('q') || '');
+  if (target) {
+    event.preventDefault();
+    location.assign(target.href);
+  }
+});
+
+if (document.body?.dataset.lvPage === 'search') {
+  const url = new URL(location.href);
+  const target = shoppingURL(url, url.searchParams.get('q') || '');
+  if (target && target.href !== url.href) location.replace(target.href);
 }

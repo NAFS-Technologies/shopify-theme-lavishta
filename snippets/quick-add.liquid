@@ -44,10 +44,9 @@
     assign first_option = product.options_with_values | first
     assign swatch_count = first_option.values | map: 'swatch' | compact | size
     assign render_choose = true
-    if product.selected_variant.available
-      assign initial_button = 'add'
-      assign render_add = true
-    elsif swatch_count > 0
+    # Shopify can preselect a variant for a filter or search match.
+    # Only a deliberate card swatch selection can enable direct add.
+    if swatch_count > 0
       assign render_add = true
     endif
   else

@@ -30,7 +30,7 @@
       {% else %}
         {%- for value in filter.active_values -%}
           <li>
-            <facet-remove-component data-url="{{ value.url_to_remove | escape }}">
+            <facet-remove-component {% if filter.param_name == 'filter.p.vendor' %}data-vendor="{{ value.value | escape }}" {% endif %}data-url="{{ value.url_to_remove | escape }}">
               <a class="lv-active-filters__chip" href="{{ value.url_to_remove | escape }}" on:click="/removeFilter?form=">
                 <span class="visually-hidden">{{ 'actions.remove' | t }} </span>
                 {% if value.swatch %}{% render 'swatch', swatch: value.swatch, mode: 'pill' %}{% endif %}
