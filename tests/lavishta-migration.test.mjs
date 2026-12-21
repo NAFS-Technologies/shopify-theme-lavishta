@@ -22,8 +22,7 @@ test('only recover known categories with a published destination',async()=>{
   const collections={blush:{url:'/collections/blush'}};
   for(const path of ['/shop/face/blush/','/shop/makeup/face/blush','/shop/face/blush/page/3/']){
     const text=await render('legacy-shop',{request:{path},collections});
-    assert.ok(text.includes('window.location.replace('));
-    assert.ok(text.includes('url=/collections/blush'));
+    assert.equal(text,'/collections/blush');
   }
   for(const path of ['/shop/missing','/shop/face/bronzer/','/shop/https://example.com']) assert.equal(await render('legacy-shop',{request:{path},collections}),'');
 });

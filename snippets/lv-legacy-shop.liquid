@@ -102,7 +102,4 @@
     assign target = collections[destination].url
   endif
 -%}
-{%- if target != blank -%}
-  <script>window.location.replace({{ target | json }} + window.location.search + window.location.hash);</script>
-  <noscript><meta http-equiv="refresh" content="0;url={{ target | escape }}"></noscript>
-{%- endif -%}
+{{- target -}}
