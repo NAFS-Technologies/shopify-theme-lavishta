@@ -165,7 +165,7 @@
                 data-parent-key="{{ item.parent_relationship.parent.key }}"
                 data-key="{{ item.key }}"
                 {% if item.properties._lv_gift_wrap == '1' %}data-lv-gift-wrap-line{% endif %}
-                {% if item.properties.size == 0 and item.selling_plan_allocation == null and item.item_components.size == 0 and item.parent_relationship.parent == null and item.product.gift_card? == false %}
+                {% if item.properties == blank and item.selling_plan_allocation == blank and item.item_components.size == 0 and item.parent_relationship.parent == blank and item.product.gift_card? != true %}
                   data-lv-undo-variant="{{ item.variant.id }}"
                   data-lv-undo-quantity="{{ item.quantity }}"
                 {% endif %}
@@ -270,7 +270,7 @@
                             </div>
                           {%- endfor -%}
                         </dl>
-                        {%- if item.properties.size == 0 and item.selling_plan_allocation == null and item.parent_relationship.parent == null and item.product.gift_card? == false and item.product.variants.size > 1 and item.product.variants_count <= 250 -%}
+                        {%- if item.properties == blank and item.selling_plan_allocation == blank and item.parent_relationship.parent == blank and item.product.gift_card? != true and item.product.variants.size > 1 and item.product.variants.size <= 50 -%}
                           <details class="lv-cart-choice">
                             <summary>{% if request.locale.iso_code == 'bn' %}অপশন বদলান{% else %}Change option{% endif %}</summary>
                             <select aria-label="{{ item.product.title | escape }} · {{ item.product.options | join: ', ' | escape }}">

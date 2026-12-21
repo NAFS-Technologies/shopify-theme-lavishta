@@ -36,7 +36,10 @@ test('native commerce integration retains real Shopify eligibility and confirmed
   const [cart,liquid,variants,form,zoom,layout]=await Promise.all(['assets/component-cart-items.js','snippets/cart-products.liquid','assets/variant-picker.js','assets/product-form.js','assets/zoom-dialog.js','layout/theme.liquid'].map(read));
   assert.match(cart,/await this\.updateQuantity\(\{line,quantity:0,action:'clear'\}\)/);
   assert.match(cart,/result\.items\.some/);
-  assert.match(liquid,/item\.properties\.size == 0 and item\.selling_plan_allocation == null/);
+  assert.match(liquid,/item\.properties == blank and item\.selling_plan_allocation == blank and item\.item_components\.size == 0 and item\.parent_relationship\.parent == blank and item\.product\.gift_card\? != true/);
+  assert.match(liquid,/item\.properties == blank and item\.selling_plan_allocation == blank .+item\.product\.variants\.size > 1/);
+  assert.match(cart,/original\.quantity !== quantity/);
+  assert.match(cart,/String\(item\.variant_id\) === variant/);
   assert.match(variants,/controller !== this\.#abortController/);
   assert.match(variants,/lvVariantRetry/);
   assert.match(form,/this\.refs\.variantId\.value = ''/);

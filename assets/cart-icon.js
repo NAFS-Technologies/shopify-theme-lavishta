@@ -79,7 +79,20 @@ class CartIcon extends Component {
   onCartUpdate = (event) => {
     event.promise
       ?.then(({ cart, detail }) => {
-        const itemCount = cart?.totalQuantity ?? (detail?.didError ? undefined : detail?.itemCount);
+        let itemCount = cart?.totalQuantity ?? (detail?.didError ? undefined : detail?.itemCount);
+        // A confirmed add can still have a failed follow-up cart read.
+        if (itemCount == null && !detail?.didError && detail?.sections) {
+          for (const html of Object.values(detail.sections)) {
+            if (typeof html !== 'string' || !html.includes('cartItemCount')) continue;
+            const template = document.createElement('template');
+            template.innerHTML = html;
+            const text = template.content.querySelector('[ref="cartItemCount"]')?.textContent?.trim();
+            if (text && /^\d+$/.test(text)) {
+              itemCount = Number(text);
+              break;
+            }
+          }
+        }
         this.#applyCartCount(itemCount, event.action === 'add' && !detail?.didError && !detail?.cartFeedbackShown);
       })
       .catch((error) => {
