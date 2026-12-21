@@ -1,105 +1,105 @@
-{%- comment -%}Shopify reserves /shop. Recover only known WooCommerce paths on the 404 template.{%- endcomment -%}
-{%- liquid
-  assign legacy = request.path | remove_first: '/shop/' | split: '/page/' | first
-  assign tail = legacy | slice: -1
-  if tail == '/'
-    assign path_length = legacy.size | minus: 1
-    assign legacy = legacy | slice: 0, path_length
-  endif
-  case legacy
-    when 'skin-care'
-      assign destination = 'skincare'
-    when 'k-beauty'
-      assign destination = 'k-beauty'
-    when 'makeup'
-      assign destination = 'makeup'
-    when 'face', 'makeup/face'
-      assign destination = 'face-makeup'
-    when 'eyes', 'makeup/eyes'
-      assign destination = 'eye-makeup'
-    when 'lips', 'makeup/lips'
-      assign destination = 'lip-makeup'
-    when 'hair', 'hair/hair-care'
-      assign destination = 'haircare'
-    when 'tool'
-      assign destination = 'beauty-tools'
-    when 'hair/hair-tool-hair', 'tool/hair-tool'
-      assign destination = 'hair-tool'
-    when 'tool/sponges-applicators'
-      assign destination = 'sponges-applicators'
-    when 'tool/brush-sets'
-      assign destination = 'brush-sets'
-    when 'tool/brush'
-      assign destination = 'brush'
-    when 'skin-care/cleanser', 'skin-care/face-wash', 'k-beauty/cleanser-k-beauty'
-      assign destination = 'cleansers'
-    when 'skin-care/moisturizer'
-      assign destination = 'moisturizer'
-    when 'skin-care/sunscreen'
-      assign destination = 'sunscreen'
-    when 'skin-care/face-toner'
-      assign destination = 'face-toner'
-    when 'skin-care/face-serum'
-      assign destination = 'face-serums'
-    when 'skin-care/eye-care'
-      assign destination = 'eye-care'
-    when 'skin-care/ampoule', 'k-beauty/ampoule-k-beauty'
-      assign destination = 'ampoule'
-    when 'skin-care/essence'
-      assign destination = 'essence'
-    when 'fragrance'
-      assign destination = 'fragrance'
-    when 'bath-body'
-      assign destination = 'bath-body'
-    when 'flash-sale'
-      assign destination = 'current-offers'
-    when 'face/glitter-eyeshadow', 'makeup/face/glitter-eyeshadow', 'eyes/glitter-eyeshadow', 'makeup/eyes/glitter-eyeshadow'
-      assign destination = 'glitter-eyeshadow'
-    when 'face/lip-tints-balms-face', 'makeup/face/lip-tints-balms-face', 'lips/lip-tints-balms', 'makeup/lips/lip-tints-balms'
-      assign destination = 'lip-tints-balms'
-    when 'face/blush', 'makeup/face/blush'
-      assign destination = 'blush'
-    when 'face/bronzer', 'makeup/face/bronzer'
-      assign destination = 'bronzer'
-    when 'face/contour', 'makeup/face/contour'
-      assign destination = 'contour'
-    when 'face/foundation', 'makeup/face/foundation'
-      assign destination = 'foundation'
-    when 'face/highlighter', 'makeup/face/highlighter'
-      assign destination = 'highlighter'
-    when 'face/face-primer', 'makeup/face/face-primer'
-      assign destination = 'face-primer'
-    when 'face/face-powder', 'makeup/face/face-powder'
-      assign destination = 'face-powder'
-    when 'face/setting-spray', 'makeup/face/setting-spray'
-      assign destination = 'setting-spray'
-    when 'face/concealer', 'makeup/face/concealer'
-      assign destination = 'concealer'
-    when 'eyes/brow', 'makeup/eyes/brow'
-      assign destination = 'brow'
-    when 'eyes/eyeliner', 'makeup/eyes/eyeliner'
-      assign destination = 'eyeliner'
-    when 'eyes/eyeshadow', 'makeup/eyes/eyeshadow'
-      assign destination = 'eyeshadow'
-    when 'eyes/mascara', 'makeup/eyes/mascara'
-      assign destination = 'mascara'
-    when 'eyes/eye-pencil', 'makeup/eyes/eye-pencil'
-      assign destination = 'eye-pencil'
-    when 'lips/lipstick', 'makeup/lips/lipstick'
-      assign destination = 'lipstick'
-    when 'lips/lip-oil', 'makeup/lips/lip-oil'
-      assign destination = 'lip-oil'
-    when 'lips/lip-gloss', 'makeup/lips/lip-gloss'
-      assign destination = 'lip-gloss'
-    when 'lips/lip-liner', 'makeup/lips/lip-liner'
-      assign destination = 'lip-liner'
-    when 'lips/lip-plumpers', 'makeup/lips/lip-plumpers'
-      assign destination = 'lip-plumpers'
-    when 'lips/lip-stain', 'makeup/lips/lip-stain'
-      assign destination = 'lip-stain'
-  endcase
-  if destination != blank
-    assign target = collections[destination].url
-  endif
--%}
-{{- target -}}
+{% comment %}request.path can be nil on Shopify 404s. Use only verified local destinations.{% endcomment %}
+<div hidden data-lv-legacy class="lv-container" style="text-align:center;padding-block:3rem">
+  <h1>This collection has moved</h1>
+  <a class="button">Shop the collection</a>
+</div>
+<script>
+  (() => {
+    const path = window.location.pathname.replace(/\/+$/, '').replace(/\/page\/\d+$/, '');
+    if (!path.startsWith('/shop/')) return;
+    const destinations = new Map([
+      ['/shop/skin-care', '/collections/skincare'],
+      ['/shop/k-beauty', '/collections/k-beauty'],
+      ['/shop/makeup', '/collections/makeup'],
+      ['/shop/face', '/collections/face-makeup'],
+      ['/shop/makeup/face', '/collections/face-makeup'],
+      ['/shop/eyes', '/collections/eye-makeup'],
+      ['/shop/makeup/eyes', '/collections/eye-makeup'],
+      ['/shop/lips', '/collections/lip-makeup'],
+      ['/shop/makeup/lips', '/collections/lip-makeup'],
+      ['/shop/hair', '/collections/haircare'],
+      ['/shop/hair/hair-care', '/collections/haircare'],
+      ['/shop/tool', '/collections/beauty-tools'],
+      ['/shop/hair/hair-tool-hair', '/collections/hair-tool'],
+      ['/shop/tool/hair-tool', '/collections/hair-tool'],
+      ['/shop/tool/sponges-applicators', '/collections/sponges-applicators'],
+      ['/shop/tool/brush-sets', '/collections/brush-sets'],
+      ['/shop/tool/brush', '/collections/brush'],
+      ['/shop/skin-care/cleanser', '/collections/cleansers'],
+      ['/shop/skin-care/face-wash', '/collections/cleansers'],
+      ['/shop/k-beauty/cleanser-k-beauty', '/collections/cleansers'],
+      ['/shop/skin-care/moisturizer', '/collections/moisturizer'],
+      ['/shop/skin-care/sunscreen', '/collections/sunscreen'],
+      ['/shop/skin-care/face-toner', '/collections/face-toner'],
+      ['/shop/skin-care/face-serum', '/collections/face-serums'],
+      ['/shop/skin-care/eye-care', '/collections/eye-care'],
+      ['/shop/skin-care/ampoule', '/collections/ampoule'],
+      ['/shop/k-beauty/ampoule-k-beauty', '/collections/ampoule'],
+      ['/shop/skin-care/essence', '/collections/essence'],
+      ['/shop/fragrance', '/collections/fragrance'],
+      ['/shop/bath-body', '/collections/bath-body'],
+      ['/shop/flash-sale', '/collections/current-offers'],
+      ['/shop/face/glitter-eyeshadow', '/collections/glitter-eyeshadow'],
+      ['/shop/makeup/face/glitter-eyeshadow', '/collections/glitter-eyeshadow'],
+      ['/shop/eyes/glitter-eyeshadow', '/collections/glitter-eyeshadow'],
+      ['/shop/makeup/eyes/glitter-eyeshadow', '/collections/glitter-eyeshadow'],
+      ['/shop/face/lip-tints-balms-face', '/collections/lip-tints-balms'],
+      ['/shop/makeup/face/lip-tints-balms-face', '/collections/lip-tints-balms'],
+      ['/shop/lips/lip-tints-balms', '/collections/lip-tints-balms'],
+      ['/shop/makeup/lips/lip-tints-balms', '/collections/lip-tints-balms'],
+      ['/shop/face/blush', '/collections/blush'],
+      ['/shop/makeup/face/blush', '/collections/blush'],
+      ['/shop/face/bronzer', '/collections/bronzer'],
+      ['/shop/makeup/face/bronzer', '/collections/bronzer'],
+      ['/shop/face/contour', '/collections/contour'],
+      ['/shop/makeup/face/contour', '/collections/contour'],
+      ['/shop/face/foundation', '/collections/foundation'],
+      ['/shop/makeup/face/foundation', '/collections/foundation'],
+      ['/shop/face/highlighter', '/collections/highlighter'],
+      ['/shop/makeup/face/highlighter', '/collections/highlighter'],
+      ['/shop/face/face-primer', '/collections/face-primer'],
+      ['/shop/makeup/face/face-primer', '/collections/face-primer'],
+      ['/shop/face/face-powder', '/collections/face-powder'],
+      ['/shop/makeup/face/face-powder', '/collections/face-powder'],
+      ['/shop/face/setting-spray', '/collections/setting-spray'],
+      ['/shop/makeup/face/setting-spray', '/collections/setting-spray'],
+      ['/shop/face/concealer', '/collections/concealer'],
+      ['/shop/makeup/face/concealer', '/collections/concealer'],
+      ['/shop/eyes/brow', '/collections/brow'],
+      ['/shop/makeup/eyes/brow', '/collections/brow'],
+      ['/shop/eyes/eyeliner', '/collections/eyeliner'],
+      ['/shop/makeup/eyes/eyeliner', '/collections/eyeliner'],
+      ['/shop/eyes/eyeshadow', '/collections/eyeshadow'],
+      ['/shop/makeup/eyes/eyeshadow', '/collections/eyeshadow'],
+      ['/shop/eyes/mascara', '/collections/mascara'],
+      ['/shop/makeup/eyes/mascara', '/collections/mascara'],
+      ['/shop/eyes/eye-pencil', '/collections/eye-pencil'],
+      ['/shop/makeup/eyes/eye-pencil', '/collections/eye-pencil'],
+      ['/shop/lips/lipstick', '/collections/lipstick'],
+      ['/shop/makeup/lips/lipstick', '/collections/lipstick'],
+      ['/shop/lips/lip-oil', '/collections/lip-oil'],
+      ['/shop/makeup/lips/lip-oil', '/collections/lip-oil'],
+      ['/shop/lips/lip-gloss', '/collections/lip-gloss'],
+      ['/shop/makeup/lips/lip-gloss', '/collections/lip-gloss'],
+      ['/shop/lips/lip-liner', '/collections/lip-liner'],
+      ['/shop/makeup/lips/lip-liner', '/collections/lip-liner'],
+      ['/shop/lips/lip-plumpers', '/collections/lip-plumpers'],
+      ['/shop/makeup/lips/lip-plumpers', '/collections/lip-plumpers'],
+      ['/shop/lips/lip-stain', '/collections/lip-stain'],
+      ['/shop/makeup/lips/lip-stain', '/collections/lip-stain'],
+    ]);
+    const url = destinations.get(path);
+    if (!url) return;
+    const target = url + window.location.search + window.location.hash;
+    const notice = document.querySelector('[data-lv-legacy]');
+    if (notice) {
+      notice.querySelector('a').href = target;
+      notice.hidden = false;
+      document.addEventListener('DOMContentLoaded', () => {
+        const main = document.getElementById('MainContent');
+        if (main && main.contains(notice)) main.replaceChildren(notice);
+      }, { once: true });
+    }
+    window.location.replace(target);
+  })();
+</script>

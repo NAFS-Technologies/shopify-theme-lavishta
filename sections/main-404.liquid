@@ -1,29 +1,5 @@
 {% unless request.design_mode %}
-<script>
-  (() => {
-    const path = window.location.pathname.replace(/\/+$/, '');
-    const collections = new Map([
-      ['/shop/face/blush', '/collections/blush'],
-      ['/shop/eyes/eyeliner', '/collections/eyeliner'],
-      ['/shop/eyes/eyeshadow', '/collections/eyeshadow'],
-      ['/shop/skin-care', '/collections/skincare'],
-      ['/shop/eyes/brow', '/collections/brow'],
-      ['/shop/face/concealer', '/collections/concealer'],
-      ['/shop/lips/lipstick', '/collections/lipstick'],
-      ['/shop/tool/hair-tool', '/collections/hair-tool'],
-      ['/shop/face/highlighter', '/collections/highlighter'],
-      ['/shop/lips/lip-gloss', '/collections/lip-gloss'],
-      ['/shop/lips/lip-liner', '/collections/lip-liner'],
-      ['/shop/face/setting-spray', '/collections/setting-spray'],
-      ['/shop/face/foundation', '/collections/foundation'],
-      ['/shop/skin-care/sunscreen', '/collections/sunscreen'],
-    ]);
-    const collection = collections.get(path);
-    if (collection) {
-      window.location.replace(collection + window.location.search + window.location.hash);
-    }
-  })();
-</script>
+  {% render 'lv-legacy-shop' %}
 {% endunless %}
 
 {% liquid

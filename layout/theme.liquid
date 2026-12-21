@@ -25,15 +25,6 @@
           window.location.replace({{ routes.all_products_collection_url | json }} + window.location.search + window.location.hash);
         </script>
         <noscript><meta http-equiv="refresh" content="0;url={{ routes.all_products_collection_url | escape }}"></noscript>
-      {%- elsif request.page_type == '404' -%}
-        {%- assign lv_prefix = request.path | slice: 0, 6 -%}
-        {%- if lv_prefix == '/shop/' -%}
-          {%- capture lv_legacy_url -%}{%- render 'lv-legacy-shop' -%}{%- endcapture -%}
-          {%- if lv_legacy_url != blank -%}
-            <script>window.location.replace({{ lv_legacy_url | json }} + window.location.search + window.location.hash);</script>
-            <meta http-equiv="refresh" content="0;url={{ lv_legacy_url | escape }}">
-          {%- endif -%}
-        {%- endif -%}
       {%- endif -%}
     {%- endunless -%}
     {%- if settings.favicon != blank -%}
@@ -208,15 +199,8 @@
         data-product-transition="{{ settings.transition_to_main_product }}"
         data-template="{{ template }}"
       >
-        {% if lv_legacy_url != blank %}
-          <div class="lv-container" style="text-align:center;padding-block:3rem">
-            <h1>This collection has moved</h1>
-            <a class="button" href="{{ lv_legacy_url | escape }}">Shop the collection</a>
-          </div>
-        {% else %}
         {% if settings.lv_breadcrumbs and request.page_type != 'index' and request.page_type != 'cart' and request.page_type != 'search' %}{% render 'lv-breadcrumbs' %}{% endif %}
         {{ content_for_layout }}
-        {% endif %}
       </main>
 
       <footer>
