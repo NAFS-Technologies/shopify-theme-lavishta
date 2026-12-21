@@ -27,6 +27,10 @@ export class CartQuantitySelectorComponent extends QuantitySelectorComponent {
     const { min, value } = this.getCurrentValues();
     const effectiveMax = this.getEffectiveMax();
 
+    if ((document.activeElement === minusButton && value <= min) ||
+        (document.activeElement === plusButton && effectiveMax !== null && value >= effectiveMax)) {
+      this.refs.quantityInput.focus({ preventScroll: true });
+    }
     // Cart buttons are always dynamically managed
     minusButton.disabled = value <= min;
     plusButton.disabled = effectiveMax !== null && value >= effectiveMax;

@@ -397,7 +397,13 @@ class FacetsFormComponent extends Component {
       newResults?.querySelectorAll('facets-form-component').forEach(groupVendors);
       restoreFacetFocus(newResults, focusBeforeMorph);
       if (!restoreHistory && !drawer && matchMedia('(max-width: 749px)').matches) {
-        newResults?.querySelector('.lv-facet-toolbar')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        const first = newResults?.querySelector('product-card');
+        const toolbar = newResults?.querySelector('.lv-facet-toolbar');
+        if (first && toolbar) {
+          const header = document.querySelector('#header-component');
+          const offset = (header?.offsetHeight ?? 0) + toolbar.offsetHeight + 12;
+          window.scrollBy({ top: first.getBoundingClientRect().top - offset, behavior: 'instant' });
+        }
       }
 
       return true;

@@ -66,9 +66,13 @@
         {%- liquid
           assign swatch_count = product_option.values | map: 'swatch' | compact | size
           assign variant_style = block_settings.variant_style
-          capture lv_option_name
+          assign lv_option_name = product_option.name | downcase | strip
+          capture unit_result
             render 'lv-option-name', option: product_option
           endcapture
+          if unit_result contains 'lv-unit-size'
+            assign lv_option_name = 'size'
+          endif
           assign option_name_label = product_option.name
           if product_resource.gift_card? and lv_option_name == 'denominations' and template.suffix == 'gift-card'
             assign option_name_label = 'Choose an amount'

@@ -1023,7 +1023,10 @@ body.lv-purevea:has(#header-component:is([sticky='always'], [sticky='scroll-up']
 @media (max-width: 749px) {
   body.lv-purevea .lv-page-catalog-results .lv-facet-toolbar {
     .lv-facet-tools--search .lv-facet-count { flex-basis: 0; }
-    :is(.lv-facet-trigger, .lv-compare-mode) { padding-inline: 8px; }
+    .lv-facet-tools .lv-facet-trigger,
+    .lv-compare-toolbar--compact .lv-compare-mode { padding-inline: 6px; gap: 4px; font-size: .8125rem; }
+    .lv-facet-count { min-inline-size: 58px; }
+    .lv-facet-trigger > .svg-wrapper { display: none; }
     .lv-active-filters { display: flex; flex-wrap: nowrap; gap: 6px; padding-block: 0; }
     .lv-active-filters__label { display: none; }
     .lv-active-filters__list {

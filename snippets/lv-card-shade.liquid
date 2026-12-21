@@ -4,9 +4,13 @@
 {% enddoc %}
 {%- liquid
   for option in product.options_with_values
-    capture option_name
+    assign option_name = option.name | downcase | strip
+    capture unit_result
       render 'lv-option-name', option: option
     endcapture
+    if unit_result contains 'lv-unit-size'
+      assign option_name = 'size'
+    endif
     if option_name == 'shade' or option_name == 'color' or option_name == 'colour'
       assign value_count = option.values.size
       if value_count > 1

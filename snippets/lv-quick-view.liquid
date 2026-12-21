@@ -41,9 +41,13 @@
       {% form 'product', product, id: form_id, data-lv-product-form: '', class: 'lv-quick-form' %}
         {% assign volume = product.metafields.lavishta.volume.value %}
         {% liquid
-          capture quick_option
+          assign quick_option = product.options.first | downcase | strip
+          capture unit_result
             render 'lv-option-name', option: product.options_with_values.first
           endcapture
+          if unit_result contains 'lv-unit-size'
+            assign quick_option = 'size'
+          endif
           assign is_shade = false
           if quick_option == 'shade' or quick_option == 'color' or quick_option == 'colour'
             assign is_shade = true

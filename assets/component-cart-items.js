@@ -802,8 +802,22 @@ if (!customElements.get('cart-items-component')) {
 
 // Ask Shopify for the current basket only when a shopper requests a quote.
 const quotes = new WeakMap();
-document.addEventListener('toggle', async ({ target }) => {
+const quoteObservers = new WeakMap();
+document.addEventListener('toggle', ({ target }) => {
   if (!target.matches?.('details.lv-delivery')) return;
+  quoteObservers.get(target)?.disconnect();
+  if (target.open) {
+    // Shopify morphs open details in place when cart lines change.
+    const observer = new MutationObserver(() => {
+      if (target.open && target.isConnected && target.querySelector('[data-lv-quote-pending]')) updateQuote(target);
+    });
+    observer.observe(target, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-lv-quote-pending'] });
+    quoteObservers.set(target, observer);
+  }
+  updateQuote(target);
+}, true);
+
+async function updateQuote(target) {
   quotes.get(target)?.abort();
   if (!target.open) return;
   const controller = new AbortController();
@@ -811,6 +825,7 @@ document.addEventListener('toggle', async ({ target }) => {
   const { signal } = controller;
   const subtotal = Number(target.dataset.cartTotal);
   const output = target.querySelector('[role=status]');
+  output.removeAttribute('data-lv-quote-pending');
   const bn = document.documentElement.lang === 'bn';
   const fallback = bn ? 'চেকআউটে খরচ ও সময় নিশ্চিত করুন।' : 'Confirm rates and timing at checkout.';
   output.textContent = bn ? 'হিসাব করা হচ্ছে…' : 'Calculating delivery…';
@@ -832,7 +847,10 @@ document.addEventListener('toggle', async ({ target }) => {
       if (!rates.length) break;
       const lines = rates.map(rate => {
         const price = Math.round(Number(rate.price) * 100);
-        const days = rate.delivery_days?.length ? rate.delivery_days.join('–') + (bn ? ' দিন' : ' days') : rate.description;
+        // Shopify's Bangladesh quotes can omit checkout's transit windows.
+        const typical = { 'Inside Dhaka City': '1–2', 'Outside Dhaka City': '3–5' }[rate.name];
+        const days = rate.delivery_days?.length ? rate.delivery_days.join('–') + (bn ? ' দিন' : ' days') :
+          rate.description || (typical && (bn ? 'সাধারণত ' + typical + ' কর্মদিবস' : 'typically ' + typical + ' business days'));
         return rate.name + ' · ৳' + price / 100 + (days ? ' · ' + days : '') + (bn ? ' → মোট ৳' : ' → total ৳') + (subtotal + price) / 100;
       });
       if (target.open && subtotal === Number(target.dataset.cartTotal) && quotes.get(target) === controller) {
@@ -846,4 +864,4 @@ document.addEventListener('toggle', async ({ target }) => {
     clearTimeout(timer);
   }
   if (quotes.get(target) === controller) output.textContent = fallback;
-}, true);
+}
