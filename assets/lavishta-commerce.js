@@ -115,8 +115,11 @@ function syncControlStates(controls) {
   }
 }
 
-function refreshLists(kind) {
-  refreshControls();
+function refreshLists(kind, handle) {
+  if (validHandle(handle)) {
+    const attr = kind === 'wishlist' ? 'data-lv-save' : 'data-lv-compare';
+    syncControlStates(document.querySelectorAll(`[${attr}="${handle}"]`));
+  } else refreshControls();
   document.querySelectorAll('lv-saved-products').forEach((element) => {
     if ((!kind || element.dataset.mode === kind) && !element.closest('dialog:not([open])')) element.requestRender();
   });
@@ -661,7 +664,7 @@ function prepareCommerceDialog(kind) {
   return dialog;
 }
 
-// Capture before Horizon card navigation and product view-transition listeners.
+// Run before card navigation.
 document.addEventListener('click', (event) => {
   const trigger = event.target instanceof Element ? event.target.closest('[data-lv-quick-view]') : null;
   if (!trigger || !plainClick(event)) return;
@@ -683,7 +686,7 @@ document.addEventListener('click', (event) => {
     }
     return;
   }
-  const saveButton = target?.closest('[data-lv-save], [data-lv-compare]');
+  const saveButton = target?.closest(cardSelector);
   if (saveButton) {
     event.preventDefault();
     event.stopPropagation();
@@ -695,7 +698,7 @@ document.addEventListener('click', (event) => {
       if (result.reason === 'limit') announce(copy(`You can ${kind === 'wishlist' ? 'save' : 'compare'} up to ${LIST_LIMITS[kind]} products. Remove a product to make room.`,`সর্বোচ্চ ${LIST_LIMITS[kind]}টি পণ্য রাখা যাবে। একটি পণ্য সরিয়ে নিন।`));
       return;
     }
-    refreshLists(kind);
+    refreshLists(kind, handle);
     const message = kind === 'wishlist'
       ? copy(result.added ? 'Saved on this browser.' : 'Removed from Saved.', result.added ? 'পছন্দের তালিকায় যোগ হয়েছে।' : 'পছন্দের তালিকা থেকে সরানো হয়েছে।')
       : copy(result.added ? 'Added to compare list.' : 'Removed from compare list.', result.added ? 'তুলনার তালিকায় যোগ হয়েছে।' : 'তুলনার তালিকা থেকে সরানো হয়েছে।');
@@ -762,7 +765,7 @@ document.addEventListener('submit', async (event) => {
 
 document.querySelectorAll('dialog.lv-commerce-dialog').forEach((dialog) => {
   dialog.addEventListener('close', () => {
-    // An unrelated drawer can keep its own scroll lock after this owner closes.
+    // Other drawers can still hold the lock.
     if (dialog.open) return;
     if (dialog.id === 'lv-quick-view-dialog') { quickRevision++; quickController?.abort(); }
     const trigger = releasePanel(dialog);
@@ -773,8 +776,7 @@ document.querySelectorAll('dialog.lv-commerce-dialog').forEach((dialog) => {
       if (activeSearch?.restoreQuickViewFocus?.(trigger)) return;
     }
     const active = document.activeElement;
-    // Native dialog close can already return focus before the close event is dispatched.
-    // Keep a focus target the shopper has moved to in the meantime.
+    // Preserve moved focus.
     if (active && active !== document.body && active !== trigger && !dialog.contains(active) && !active.closest('[data-lv-notice]')) return;
     const destination = trigger?.disabled && trigger.matches('.lv-compare-preview__open')
       ? trigger.closest('lv-compare-preview')?.headerControl()

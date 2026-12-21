@@ -22,7 +22,7 @@
       endfor
     endif
     if shop.vendors contains vendor_name
-      echo vendor_name | url_for_vendor
+      render 'lv-brand-destination', brand: vendor_name
     else
       assign label_handle = label | handleize
       assign label_vendor = ''
@@ -39,7 +39,7 @@
       endfor
       assign matched_vendor = matched_vendor | default: label_vendor
       if matched_vendor != blank
-        echo matched_vendor | url_for_vendor
+        render 'lv-brand-destination', brand: matched_vendor
       endif
     endif
   endif

@@ -8,12 +8,28 @@
   data-page-transition-enabled="{{ settings.page_transition_enabled }}"
 >
   <head>
+    <meta charset="utf-8">
+    <meta
+      http-equiv="X-UA-Compatible"
+      content="IE=edge"
+    >
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    >
+    {%- render 'lv-critical-product-image' -%}
+    {%- render 'lv-critical-catalog-image' -%}
     {%- unless request.design_mode -%}
       {%- if request.path == '/shop' or request.path == '/shop/' -%}
         <script>
           window.location.replace({{ routes.all_products_collection_url | json }} + window.location.search + window.location.hash);
         </script>
         <noscript><meta http-equiv="refresh" content="0;url={{ routes.all_products_collection_url | escape }}"></noscript>
+      {%- elsif request.page_type == '404' -%}
+        {%- assign lv_prefix = request.path | slice: 0, 6 -%}
+        {%- if lv_prefix == '/shop/' -%}
+          {%- render 'lv-legacy-shop' -%}
+        {%- endif -%}
       {%- endif -%}
     {%- endunless -%}
     {%- if settings.favicon != blank -%}
@@ -28,8 +44,6 @@
     {%- if request.page_type == 'index' -%}
       {%- render 'lv-business-structured-data' -%}
     {%- endif -%}
-    {%- render 'lv-critical-product-image' -%}
-    {%- render 'lv-critical-catalog-image' -%}
     {%- render 'lv-critical-fonts' -%}
     {%- render 'view-transition-opt-in' -%}
     {%- if request.page_type == 'product' and product.gift_card? == false -%}
@@ -60,11 +74,11 @@
         media.addEventListener('change',load);load();
       </script>
     {% endif %}
-    <script src="{{ 'lavishta-experience.js' | asset_url }}" type="module"></script>
-    <script src="{{ 'lavishta-premium.js' | asset_url }}" type="module"></script>
-    <script src="{{ 'lavishta-retail.js' | asset_url }}" type="module"></script>
+    <script src="{{ 'lavishta-experience.js' | asset_url }}" type="module" fetchpriority="low"></script>
+    <script src="{{ 'lavishta-premium.js' | asset_url }}" type="module" fetchpriority="low"></script>
+    <script src="{{ 'lavishta-retail.js' | asset_url }}" type="module" fetchpriority="low"></script>
     <script src="{{ 'lavishta-rail-cloud.js' | asset_url }}" type="module" fetchpriority="low"></script>
-    <script src="{{ 'lavishta-pages.js' | asset_url }}" type="module"></script>
+    <script src="{{ 'lavishta-pages.js' | asset_url }}" type="module" fetchpriority="low"></script>
     {% if settings.lv_custom_navigation or settings.lv_mobile_navigation or request.design_mode %}<script src="{{ 'lavishta-side-menu.js' | asset_url }}" type="module"></script>{% endif %}
     {% if request.page_type == 'collection' or request.page_type == 'search' %}<script src="{{ 'lavishta-catalog-return.js' | asset_url }}" type="module"></script>{% endif %}
 

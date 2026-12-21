@@ -81,9 +81,11 @@ export class SideMenu {
     this.stack = [];
     this.syncDepth();
     this.show(this.rootPanel.id, 'none', 0);
-    if (this.brandSearch) this.brandSearch.value = '';
-    this.brandLetter = 'all';
-    this.filterBrands();
+    if (this.brandSearch && (this.brandSearch.value || this.brandLetter !== 'all')) {
+      this.brandSearch.value = '';
+      this.brandLetter = 'all';
+      this.filterBrands();
+    }
   }
 
   syncDepth() {
@@ -110,7 +112,6 @@ export class SideMenu {
       });
       this.brandSearch = panel.querySelector('[data-lv-sm-brand-search]');
       this.featuredBrands = panel.querySelector('[data-lv-sm-featured-brands]');
-      this.filterBrands();
     }
     if (this.currentLabel) {
       this.currentLabel.textContent = this.stack.at(-1)?.trigger.textContent.trim() ?? '';
@@ -250,7 +251,10 @@ export class SideMenu {
       if (item.hidden !== hidden) item.hidden = hidden;
       if (!hidden) count++;
     });
-    panel.querySelectorAll('[data-lv-sm-letter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lvSmLetter === this.brandLetter)));
+    panel.querySelectorAll('[data-lv-sm-letter]').forEach(button => {
+      const state = String(button.dataset.lvSmLetter === this.brandLetter);
+      if (button.getAttribute('aria-pressed') !== state) button.setAttribute('aria-pressed', state);
+    });
     const empty = panel.querySelector('[data-lv-sm-no-brands]');
     if (empty) empty.hidden = count > 0;
   }

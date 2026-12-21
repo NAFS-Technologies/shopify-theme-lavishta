@@ -2,15 +2,6 @@
   Renders all meta tags for the page including Open Graph, Twitter Cards, and SEO tags.
 {% enddoc %}
 
-<meta charset="utf-8">
-<meta
-  http-equiv="X-UA-Compatible"
-  content="IE=edge"
->
-<meta
-  name="viewport"
-  content="width=device-width,initial-scale=1,viewport-fit=cover"
->
 <meta
   name="theme-color"
   content=""
@@ -19,6 +10,16 @@
 {%- liquid
   assign og_title = page_title | default: shop.name | escape
   assign og_url = canonical_url | default: request.origin
+  assign lv_canonical = canonical_url
+  if request.page_type == 'collection' and collection.current_vendor != blank and current_page == 1 and current_tags == blank
+    capture vendor_path
+      render 'lv-brand-destination', brand: collection.current_vendor
+    endcapture
+    if vendor_path contains '/collections/brand-'
+      assign lv_canonical = request.origin | append: vendor_path
+      assign og_url = lv_canonical
+    endif
+  endif
   assign og_type = 'website'
   assign seo_description = page_description | strip_html | strip
   assign share_image = page_image
@@ -183,7 +184,7 @@
 
 <link
   rel="canonical"
-  href="{{ canonical_url | escape }}"
+  href="{{ lv_canonical | escape }}"
 >
 
 {% if noindex %}

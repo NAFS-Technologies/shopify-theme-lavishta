@@ -12,7 +12,7 @@
 {% else %}
 <div class="lv-pdp-pilot__heading">
   {% if product.vendor != blank %}
-    <a class="lv-pdp-pilot__vendor" href="{{ product.vendor | url_for_vendor | escape }}">{{ product.vendor | escape }}</a>
+    <a class="lv-pdp-pilot__vendor" href="{% render 'lv-brand-destination', brand: product.vendor %}">{{ product.vendor | escape }}</a>
   {% endif %}
   <h1 class="lv-pdp-title">{% render 'lv-display-title', product: product %}</h1>
   {% assign rating = product.metafields.reviews.rating.value %}

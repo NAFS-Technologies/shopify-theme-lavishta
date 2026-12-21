@@ -97,7 +97,7 @@
       {%- if brand_feature == blank and shop.vendors contains 'Cerave' -%}
         {%- assign cerave_art = images['lavishta-collection-art-cerave-v1.webp'] -%}
         {%- if cerave_art != blank -%}
-          {%- assign cerave_url = 'Cerave' | url_for_vendor -%}
+          {%- capture cerave_url -%}{%- render 'lv-brand-destination', brand: 'Cerave' -%}{%- endcapture -%}
           {%- capture brand_feature -%}
             {%- render 'lv-mega-menu-tile', image: cerave_art, url: cerave_url, title: 'CeraVe' -%}
           {%- endcapture -%}

@@ -1,10 +1,22 @@
 /** Pure rules shared by the drawer and its tests. */
+const normalizedNames = new Map();
+const normalize = value => String(value).normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase().trim();
+let lastQuery, queryKey;
 export function brandMatches(name, query = '', letter = 'all') {
-  const normalize = (value) => String(value).normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase().trim();
-  const normalized = normalize(name);
+  if (!query && letter === 'all') return true;
+  if (query !== lastQuery) {
+    queryKey = normalize(query);
+    lastQuery = query;
+  }
+  let normalized = normalizedNames.get(name);
+  if (normalized === undefined) {
+    normalized = normalize(name);
+    if (normalizedNames.size >= 1024) normalizedNames.clear();
+    normalizedNames.set(name, normalized);
+  }
   const first = normalized.charAt(0);
   const selected = String(letter).toLowerCase();
-  return normalized.includes(normalize(query)) && (selected === 'all' || (selected === '#' ? !/^[a-z]$/.test(first) : first === selected));
+  return normalized.includes(queryKey) && (selected === 'all' || (selected === '#' ? !/^[a-z]$/.test(first) : first === selected));
 }
 export function edgeGesture(start, end, width, nested, rtl = false) {
   if (!start || !end || width <= 0 || end.time - start.time > 750) return null;

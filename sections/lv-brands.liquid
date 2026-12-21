@@ -15,6 +15,12 @@
         if brand_url == blank and shop.vendors contains block.settings.label
           assign brand_url = block.settings.label | url_for_vendor
         endif
+        if brand_url contains '/collections/vendors?'
+          assign brand_query = brand_url | split: 'q=' | last | split: '&' | first | replace: '+', ' ' | url_decode
+          capture brand_url
+            render 'lv-brand-destination', brand: brand_query
+          endcapture
+        endif
         assign brand_url = brand_url | default: search_url
         assign brand_key = block.settings.label | handleize
         assign brand_logo = block.settings.logo

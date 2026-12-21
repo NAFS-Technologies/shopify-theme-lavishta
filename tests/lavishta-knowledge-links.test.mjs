@@ -46,8 +46,7 @@ test('journal pages have a concise description and articles use their published 
  assert.equal(article.trim(),'Compare sizes and product formats.');
 });
 
-test('featured brands and directory entries link to Shopify vendor results', async () => {
+test('featured brands and directory entries use the shared collection resolver', async () => {
  const source = await readFile(new URL('../sections/lv-brand-directory.liquid', root), 'utf8');
- assert.match(source,/href="{{ brand_name \| url_for_vendor \| escape }}"/);
- assert.match(source,/href="{{ brand \| url_for_vendor \| escape }}"/);
+ for (const key of ['brand_name','brand']) assert.ok(source.includes(`render 'lv-brand-destination', brand: ${key} %}`));
 });

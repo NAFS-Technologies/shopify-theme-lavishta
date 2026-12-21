@@ -44,6 +44,35 @@
             "url": {{ contact_page.url | prepend: origin | json | replace: '</', '<\/' }}
           },
         {% endif %}
+        {% if shop.refund_policy.url != blank %}
+          "hasMerchantReturnPolicy": {
+            "@type": "MerchantReturnPolicy",
+            "applicableCountry": "BD",
+            "merchantReturnLink": {{ shop.refund_policy.url | prepend: origin | json }}
+          },
+        {% endif %}
+        {% if settings.lv_free_shipping_enabled and settings.lv_free_shipping_currency == 'BDT' and settings.lv_free_shipping_threshold == 3000 %}
+          "hasShippingService": {
+            "@type": "ShippingService",
+            "name": "Bangladesh delivery",
+            "description": "Inside Dhaka City costs BDT 70 and takes 1–2 business days. Outside Dhaka City costs BDT 120 and takes 3–5 business days. Delivery is free from BDT 3,000.",
+            "fulfillmentType": "https://schema.org/FulfillmentTypeDelivery",
+            "shippingConditions": [
+              {
+                "@type": "ShippingConditions",
+                "shippingDestination": {"@type":"DefinedRegion","addressCountry":"BD"},
+                "orderValue": {"@type":"MonetaryAmount","currency":"BDT","maxValue":2999.99},
+                "shippingRate": {"@type":"MonetaryAmount","currency":"BDT","maxValue":120}
+              },
+              {
+                "@type": "ShippingConditions",
+                "shippingDestination": {"@type":"DefinedRegion","addressCountry":"BD"},
+                "orderValue": {"@type":"MonetaryAmount","currency":"BDT","minValue":3000},
+                "shippingRate": {"@type":"MonetaryAmount","currency":"BDT","value":0}
+              }
+            ]
+          },
+        {% endif %}
         "sameAs": ["https://github.com/Lavishta"]
       }
     ]

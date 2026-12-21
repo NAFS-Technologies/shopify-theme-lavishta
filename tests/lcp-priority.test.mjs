@@ -20,9 +20,12 @@ test('head discovers responsive images and the critical font before the transiti
   const layout = await read('layout/theme.liquid');
   const transition = layout.indexOf("render 'view-transition-opt-in'");
   const metadata = layout.indexOf("render 'meta-tags'");
+  const viewport = layout.indexOf('name="viewport"');
+  assert.ok(viewport > layout.indexOf('<meta charset="utf-8">') && metadata > viewport);
   for (const name of ['lv-critical-product-image', 'lv-critical-catalog-image', 'lv-critical-fonts']) {
     const hint = layout.indexOf(`render '${name}'`);
-    assert.ok(metadata >= 0 && hint > metadata && hint < transition, name);
+    assert.ok(hint > viewport && hint < transition, name);
+    if (name !== 'lv-critical-fonts') assert.ok(hint < metadata, name);
   }
 });
 

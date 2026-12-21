@@ -43,7 +43,7 @@
         assign logo_key = 'lavishta-brand-logo-' | append: vendor_handle | append: '.png'
         assign brand_logo = images[logo_key]
       %}
-      <a href="{{ product.vendor | url_for_vendor | escape }}" class="lv-pdp-brand-card">
+      <a href="{% render 'lv-brand-destination', brand: product.vendor %}" class="lv-pdp-brand-card">
         <span class="lv-pdp-brand-card__mark" aria-hidden="true">
           {% if brand_logo != blank %}
             {{ brand_logo | image_url: width: 96 | image_tag: widths: '48, 96', sizes: '48px', loading: 'lazy', alt: '' }}

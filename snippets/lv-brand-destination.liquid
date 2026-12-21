@@ -1,0 +1,28 @@
+{% doc %}
+  Use each vendor's published collection when present and keep the native fallback.
+  @param {string} brand - Shopify vendor
+{% enddoc %}
+{%- liquid
+  assign key = brand | handleize
+  case key
+    when 'makeup-revolution'
+      assign key = 'revolution'
+    when 'complex-culture'
+      assign key = 'complex-culture-beauty'
+    when 'laroche-posay'
+      assign key = 'la-roche-posay'
+    when 'vichy'
+      assign key = 'vichy-capital'
+    when 'ksecret'
+      assign key = 'ksecret-seoul'
+    when 'dolce-gabbana'
+      assign key = 'dolcegabbana'
+  endcase
+  assign brand_key = key | prepend: 'brand-'
+  assign brand_collection = collections[brand_key]
+  if brand_collection.url != blank
+    echo brand_collection.url
+  else
+    echo brand | url_for_vendor
+  endif
+-%}

@@ -1,0 +1,37 @@
+{% doc %}
+  Keep the native ProductGroup and Offer graph. Shopify currently omits the
+  description on its individual Product nodes. Skip description enrichment for
+  single products, empty descriptions and future native variant descriptions.
+  @param {product} item - The actual product displayed by the section.
+{% enddoc %}
+{%- liquid
+  assign graph = item | structured_data
+  assign group_key = '"hasVariant":['
+  assign node_key = '"@type":"Product",'
+  if graph contains group_key and graph contains node_key
+    assign variants_graph = graph | split: group_key | last
+    unless variants_graph contains '"description":'
+      assign summary = item.description | strip_html | strip_newlines | strip | truncate: 300
+      if summary != blank
+        assign encoded = summary | json | replace: '</', '<\/'
+        assign expanded = node_key | append: '"description":' | append: encoded | append: ','
+        assign graph = graph | replace: node_key, expanded
+      endif
+    endunless
+  endif
+  # Google disallows whitespace in SKU. Omit only exact JSON fields, never rewrite inventory IDs.
+  if graph contains ',"sku":'
+    for option_variant in item.variants
+      if option_variant.sku contains ' '
+        assign literal = option_variant.sku | json | prepend: ',"sku":'
+        assign graph = graph | remove: literal
+        if literal contains '/'
+          assign slash = '%5C%2F' | url_decode
+          assign escaped_literal = literal | replace: '/', slash
+          assign graph = graph | remove: escaped_literal
+        endif
+      endif
+    endfor
+  endif
+  echo graph
+-%}

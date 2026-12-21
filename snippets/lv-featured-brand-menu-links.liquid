@@ -18,7 +18,7 @@
     {%- assign parts = entry | split: '|' -%}
     {%- assign vendor = parts.last -%}
     {%- if shop.vendors contains vendor -%}
-      {%- assign vendor_url = vendor | url_for_vendor -%}
+      {%- capture vendor_url -%}{%- render 'lv-brand-destination', brand: vendor -%}{%- endcapture -%}
       {%- if drawer -%}
         {%- render 'lv-side-menu-row', title: parts.first, url: vendor_url -%}
       {%- else -%}

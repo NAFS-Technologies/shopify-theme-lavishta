@@ -1,5 +1,10 @@
 {% if product != blank and product.vendor != blank and settings.lv_brand_discovery %}
+  {% capture vendor_url %}{% render 'lv-brand-destination', brand: product.vendor %}{% endcapture %}
   {% assign source = product.metafields.lavishta.brand_collection.value | default: section.settings.collection %}
+  {% if source == blank and vendor_url contains '/collections/brand-' %}
+    {% assign brand_path = vendor_url | split: '/' | last %}
+    {% assign source = collections[brand_path] %}
+  {% endif %}
   {% if source == blank %}{% assign brand_handle = product.vendor | handleize %}{% assign source = collections[brand_handle] %}{% endif %}
   {% assign count = 0 %}
   {% assign paired_ids = product.metafields.lavishta.related_products.value | map: 'id' %}
@@ -13,7 +18,6 @@
       {% endif %}
     {% endfor %}
   {% endcapture %}
-  {% assign vendor_url = product.vendor | url_for_vendor %}
   {% if count > 0 or request.design_mode %}
   <section class="lv-container lv-section lv-more-brand" aria-labelledby="lv-more-brand-{{ section.id }}">
     <div class="lv-section-heading">

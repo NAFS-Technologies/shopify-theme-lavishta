@@ -188,7 +188,7 @@
         {% if batch_count > 0 %}
           {% for batch in (1..batch_count) %}
             {% assign batch_offset = forloop.index0 | times: 50 %}
-            {% for vendor in brands limit: 50 offset: batch_offset %}<li class="lv-sm-row" data-lv-sm-brand="{{ vendor | escape }}"><a class="lv-sm-row__control" href="{{ vendor | url_for_vendor | escape }}">{{ vendor | escape }}</a></li>{% endfor %}
+            {% for vendor in brands limit: 50 offset: batch_offset %}<li class="lv-sm-row" data-lv-sm-brand="{{ vendor | escape }}"><a class="lv-sm-row__control" href="{% render 'lv-brand-destination', brand: vendor %}">{{ vendor | escape }}</a></li>{% endfor %}
           {% endfor %}
         {% endif %}
       </template>
