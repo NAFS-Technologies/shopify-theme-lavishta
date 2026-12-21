@@ -1,5 +1,6 @@
 {% if product != blank and product.vendor != blank and settings.lv_brand_discovery %}
   {% capture vendor_url %}{% render 'lv-brand-destination', brand: product.vendor %}{% endcapture %}
+  {% assign vendor_url = vendor_url | strip %}
   {% assign native_vendor_url = product.vendor | url_for_vendor %}
   {% assign source = product.metafields.lavishta.brand_collection.value | default: section.settings.collection %}
   {% if source == blank and vendor_url != native_vendor_url %}
