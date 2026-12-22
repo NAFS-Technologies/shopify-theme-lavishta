@@ -12,7 +12,8 @@
     "main": {
       "type": "lv-store",
       "settings": {
-        "heading": "Gulshan Experience Zone",
+        "heading": "Gulshan",
+        "accent": "Experience Zone",
         "intro": ""
       },
       "blocks": {
@@ -35,7 +36,9 @@
             "regular_schedule": true,
             "note": "",
             "map_embed": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4730.505269993032!2d90.4112786!3d23.7728824!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c7dbdd0e5539%3A0x28fda9c91ec7df8e!2sLavishta!5e0!3m2!1sen!2sbd!4v1797903528336!5m2!1sen!2sbd",
-            "phone_label": "01601-212340"
+            "phone_label": "01601-212340",
+            "show_miniature": true,
+            "map_label": "View map"
           }
         }
       },

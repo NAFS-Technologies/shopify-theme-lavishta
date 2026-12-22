@@ -1,5 +1,5 @@
 {% style %}
-  body.lv-purevea .lv-page-store { padding-block: clamp(22px, 3.5vw, 54px); }
+  body.lv-purevea .lv-section.lv-page-store { padding-block: clamp(16px, 2vw, 28px) clamp(24px, 3.5vw, 54px); }
   .lv-page-store .lv-visit {
     display: grid;
     align-items: center;
@@ -34,7 +34,7 @@
     border-radius: var(--lv-store-radius);
     background: var(--lv-store-paper);
   }
-  .lv-visit-links { margin-top: clamp(24px, 3.5vw, 48px); }
+  .lv-visit-links { margin-top: clamp(20px, 2.5vw, 36px); }
   .lv-visit-links .lv-store-tools {
     display: grid;
     gap: 0;
@@ -68,12 +68,111 @@
     .lv-visit-copy { gap: 16px; }
     .lv-store-tools a + a { border-top: 1px solid var(--lv-store-line); }
   }
+  .lv-visit--illustrated {
+    --visit-blush: #ffdae3;
+    overflow: hidden;
+    border-radius: var(--lv-store-radius);
+    background: linear-gradient(110deg, #fff0f4, var(--visit-blush) 46%);
+  }
+  .lv-page-store .lv-visit--illustrated { gap: 0; }
+  .lv-visit--illustrated .lv-visit-copy {
+    padding: clamp(28px, 3.5vw, 60px) 0 clamp(28px, 3.5vw, 60px) clamp(24px, 4vw, 68px);
+    gap: clamp(14px, 1.4vw, 24px);
+  }
+  body.lv-purevea .lv-page-store .lv-visit--illustrated .lv-heading {
+    font-size: clamp(42px, 5.1vw, 82px);
+    line-height: 1;
+    letter-spacing: -.06em;
+  }
+  .lv-visit--illustrated .lv-heading em {
+    display: block;
+    color: #c50057;
+    font: italic 400 .86em/1.08 Georgia, 'Times New Roman', serif;
+    letter-spacing: -.035em;
+  }
+  .lv-visit--illustrated .lv-visit-actions { margin-top: 5px; }
+  .lv-visit-art {
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+  }
+  .lv-visit-art > img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .lv-visit-art summary {
+    position: absolute;
+    z-index: 1;
+    right: 18px;
+    bottom: 18px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    color: var(--lv-store-ink);
+    background: var(--lv-store-white, white);
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 2px 10px rgb(62 4 24 / 10%);
+  }
+  .lv-visit-art summary::-webkit-details-marker { display: none; }
+  .lv-visit-art summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .lv-visit-art summary span { display: flex; gap: 6px; align-items: center; }
+  .lv-visit-art summary .lv-icon { width: 17px; height: 17px; }
+  .lv-visit-art details[open] summary { top: 14px; bottom: auto; right: 14px; }
+  .lv-visit-art details[open] summary span:first-child,
+  .lv-visit-art details:not([open]) summary span:last-child { display: none; }
+  .lv-visit-art .lv-visit-map { position: absolute; inset: 0; height: 100%; }
+  .lv-visit-links .lv-store-tools a { gap: 14px; }
+  .lv-store-tools a::before {
+    content: '';
+    flex: none;
+    width: clamp(46px, 5vw, 78px);
+    aspect-ratio: 1;
+    border-radius: var(--lv-store-radius);
+    background-size: cover;
+    background-position: center;
+  }
+  .lv-store-tools a[href$="/brands"]::before { background-image: url("{{ 'lv-category-k-beauty-editorial-w240.webp' | asset_url }}"); }
+  .lv-store-tools a[href$="/shade-finder"]::before { background-image: url("{{ 'lv-category-lipstick-editorial-w240.webp' | asset_url }}"); }
+  .lv-store-tools a[href$="/product-authenticity"]::before { background-image: url("{{ 'lv-category-skincare-editorial-w240.webp' | asset_url }}"); }
+  .lv-store-tools a::after { margin-inline-start: auto; }
+  @media (min-width: 750px) {
+    .lv-page-store .lv-visit--illustrated { grid-template-columns: 44% 56%; }
+    .lv-visit-art > img {
+      mask-image: linear-gradient(90deg, transparent, black 8%), linear-gradient(transparent, black 5%, black 94%, transparent);
+      mask-composite: intersect;
+    }
+  }
+  @media (min-width: 750px) and (max-width: 1040px) {
+    .lv-visit--illustrated .lv-visit-copy { padding-left: 24px; }
+    body.lv-purevea .lv-page-store .lv-visit-actions .lv-button { padding-inline: 12px; font-size: 14px; }
+  }
+  @media (max-width: 749px) {
+    .lv-visit-art { grid-row: 1; }
+    .lv-visit-art > img { mask-image: linear-gradient(black 92%, transparent); }
+    .lv-visit--illustrated { background: linear-gradient(var(--visit-blush) 32%, #fff3f6); }
+    .lv-visit--illustrated .lv-visit-copy { padding: 16px 20px 24px; }
+    .lv-visit-art summary { right: 12px; bottom: 12px; padding: 7px 12px; }
+    .lv-visit--illustrated .lv-visit-actions { gap: 8px; }
+    body.lv-purevea .lv-page-store .lv-visit--illustrated .lv-button { padding-inline: 12px; gap: 6px; font-size: 14px; }
+    .lv-visit-links .lv-store-tools a { padding-block: 10px; }
+  }
+  @media (max-width: 365px) {
+    .lv-visit--illustrated .lv-visit-copy { padding-inline: 14px; }
+    .lv-visit--illustrated .lv-visit-actions .lv-icon { display: none; }
+  }
 {% endstyle %}
 
 <section class="lv-section lv-store lv-page-store" aria-labelledby="StoreTitle-{{ section.id }}">
   <div class="lv-container">
     {% if section.blocks.size != 1 %}
-      <h1 class="lv-heading" id="StoreTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
+      <h1 class="lv-heading" id="StoreTitle-{{ section.id }}">{{ section.settings.heading | escape }}{% if section.settings.accent != blank %} <em>{{ section.settings.accent | escape }}</em>{% endif %}</h1>
       {% if section.settings.intro != blank %}<div class="rte">{{ section.settings.intro }}</div>{% endif %}
     {% endif %}
     {% for block in section.blocks %}
@@ -91,10 +190,10 @@
         assign address = block.settings.address | replace: '</p><p>', ', ' | replace: '<br>', ', ' | replace: '<br />', ', ' | strip_html | strip
         assign embed_origin = block.settings.map_embed | split: '?' | first
       %}
-      <article id="{{ location_id }}" class="lv-visit" {{ block.shopify_attributes }}>
+      <article id="{{ location_id }}" class="lv-visit{% if block.settings.show_miniature and location_image == blank %} lv-visit--illustrated{% endif %}" {{ block.shopify_attributes }}>
         <div class="lv-visit-copy">
           {% if section.blocks.size == 1 %}
-            <h1 class="lv-heading" id="StoreTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
+            <h1 class="lv-heading" id="StoreTitle-{{ section.id }}">{{ section.settings.heading | escape }}{% if section.settings.accent != blank %} <em>{{ section.settings.accent | escape }}</em>{% endif %}</h1>
             {% if section.settings.intro != blank %}<div class="rte">{{ section.settings.intro }}</div>{% endif %}
           {% else %}
             {% if block.settings.area != blank %}<p class="lv-support-overline">{{ block.settings.area | escape }}</p>{% endif %}
@@ -141,10 +240,28 @@
           {% if block.settings.email != blank %}<a href="mailto:{{ block.settings.email | strip | escape }}">{{ block.settings.email | escape }}</a>{% endif %}
           {% if block.settings.note != blank %}<p>{{ block.settings.note | escape }}</p>{% endif %}
         </div>
+        {% capture store_map %}
+          {% if embed_origin == 'https://www.google.com/maps/embed' %}
+            <iframe class="lv-visit-map" src="{{ block.settings.map_embed | escape }}" title="{{ shop.name | escape }} {{ block.settings.name | escape }}" width="600" height="380" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          {% endif %}
+        {% endcapture %}
         {% if location_image != blank %}
           <div class="lv-store-location__image">{{ location_image | image_url: width: 1400 | image_tag: widths: '480, 720, 960, 1200, 1400', sizes: '(min-width: 750px) 50vw, 100vw' }}</div>
-        {% elsif embed_origin == 'https://www.google.com/maps/embed' %}
-          <iframe class="lv-visit-map" src="{{ block.settings.map_embed | escape }}" title="{{ shop.name | escape }} {{ block.settings.name | escape }}" width="600" height="380" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        {% elsif block.settings.show_miniature %}
+          <div class="lv-visit-art">
+            <img src="{{ 'lv-gulshan-miniature.webp' | asset_url }}" alt="" width="1536" height="1024" fetchpriority="high">
+            {% if store_map != blank %}
+              <details>
+                <summary>
+                  <span>{% render 'lv-icon', name: 'pin' %}{{ block.settings.map_label | escape }}</span>
+                  <span>{% render 'lv-icon', name: 'close' %}{{ 'actions.close' | t }}</span>
+                </summary>
+                {{ store_map }}
+              </details>
+            {% endif %}
+          </div>
+        {% else %}
+          {{ store_map }}
         {% endif %}
       </article>
       {% if request.page_type == 'page' and template.suffix == 'store' and block.settings.name != blank and block.settings.address != blank %}
@@ -243,6 +360,7 @@
   "disabled_on": { "groups": ["header", "footer"] },
   "settings": [
     { "type": "text", "id": "heading", "label": "Heading", "default": "Beauty, in person." },
+    { "type": "text", "id": "accent", "label": "Second heading line" },
     { "type": "richtext", "id": "intro", "label": "Introduction", "default": "<p>Discover Lavishta at our Experience Zone in Gulshan, Dhaka.</p>" },
     { "type": "image_picker", "id": "image", "label": "Store photograph" }
   ],
@@ -264,6 +382,8 @@
     { "type": "text", "id": "phone", "label": "Phone" },
     { "type": "text", "id": "email", "label": "Email" },
     { "type": "text", "id": "phone_label", "label": "Local phone display" },
+    { "type": "checkbox", "id": "show_miniature", "label": "Use Gulshan illustration when there is no photo", "default": false },
+    { "type": "text", "id": "map_label", "label": "Map button", "default": "View map" },
     { "type": "url", "id": "map_embed", "label": "Google Maps embed URL" },
     { "type": "url", "id": "place_url", "label": "Map listing with photos" },
     { "type": "url", "id": "map_url", "label": "Map directions URL" },
