@@ -558,7 +558,9 @@ for (const name of ['brands', 'store', 'faq', 'ingredients', 'skin-concerns', 'a
   };
   const context = {
     ...base, ...(supportPage ? supportContext : {}), template: { name: 'page', suffix: name },
-    ...(name === 'brands' ? { shop: {...shop, vendors: [...shop.vendors, 'Arencia', 'Inglot', 'Color Wow']} } : {}),
+    ...(name === 'brands' ? {
+      shop: { ...shop, vendors: [...shop.vendors, ...Object.values((await json(templateName)).sections.main.blocks).map(block => block.settings.brand)] },
+    } : {}),
     fixtureProducts,
     ...(['ingredients', 'ingredient-detail'].includes(name) ? { pages: ingredientPages } : {}),
     ...(name === 'campaign' || name in campaignEditTitles ? {

@@ -95,6 +95,7 @@
     font-weight: 600;
   }
   .lv-index-tile .lv-featured-brand__logo img { width: 100%; height: 34px; object-fit: contain; }
+  .lv-index-tile .lv-featured-brand__logo img[src*="lv-brand-logo-huda-beauty.png"] { filter: brightness(0); }
   @media (prefers-reduced-motion: no-preference) and (hover: hover) {
     .lv-index-photo img { transition: transform .35s ease; }
     .lv-index-tile:hover .lv-index-photo img { transform: scale(calc(var(--zoom) * 1.05)); }
@@ -171,12 +172,20 @@
 {% unless request.design_mode %}<script src="{{ 'lavishta-beauty.js' | asset_url }}" type="module"></script>{% endunless %}
 {% assign brands = shop.vendors | sort_natural %}
 
-{% assign bundled_logos = 'arencia,color-wow,inglot,kitsch,maybelline,vaseline' | split: ',' %}
 {% capture featured_brands %}
   {% for block in section.blocks %}
     {% liquid
       assign brand_name = block.settings.brand | strip
       assign brand_handle = brand_name | handleize
+      assign logo_extension = ''
+      case brand_handle
+        when 'arencia', 'color-wow', 'inglot', 'kitsch', 'maybelline', 'vaseline'
+          assign logo_extension = '.webp'
+        when 'cerave', 'charlotte-tilbury', 'medicube', 'olaplex', 'sol-de-janeiro'
+          assign logo_extension = '.svg'
+        when 'huda-beauty'
+          assign logo_extension = '.png'
+      endcase
     %}
     {% if brands contains brand_name %}
       <li {{ block.shopify_attributes }}>
@@ -191,8 +200,8 @@
           <span class="lv-featured-brand__logo">
             {% if block.settings.image != blank %}
               {{ block.settings.image | image_url: width: 420 | image_tag: widths: '140, 280, 420', sizes: '138px', loading: 'eager', alt: brand_name }}
-            {% elsif bundled_logos contains brand_handle %}
-              {% assign logo_asset = 'lv-brand-logo-' | append: brand_handle | append: '.webp' %}
+            {% elsif logo_extension != blank %}
+              {% assign logo_asset = 'lv-brand-logo-' | append: brand_handle | append: logo_extension %}
               <img src="{{ logo_asset | asset_url }}" width="138" height="48" loading="eager" alt="{{ brand_name | escape }}">
             {% else %}
               <span class="lv-featured-brand__name">{{ brand_name | escape }}</span>

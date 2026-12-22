@@ -1953,7 +1953,8 @@ try{
     const {width,height}=el.getBoundingClientRect();
     return [width,height];
    }));
-   await page.route('**/assets/lv-brand-logo-arencia.webp',async route=>{await release.promise;await route.continue();},{times:1});
+   const holdLogo=async route=>{await release.promise;await route.continue();};
+   await page.route('**/assets/lv-brand-logo-*',holdLogo);
    let before;
    try{
     await page.goto(origin+'/preview/brands.html',{waitUntil:'commit'});
@@ -1963,7 +1964,10 @@ try{
     await page.evaluate(()=>document.fonts.ready.then(()=>{}));
     assert.equal(await image.evaluate(el=>el.complete),false);
     before=await geometry();
-   }finally{release.resolve();}
+   }finally{
+    release.resolve();
+    await page.unroute('**/assets/lv-brand-logo-*',holdLogo);
+   }
    await image.evaluate(el=>el.decode());
    assert.deepEqual(await geometry(),before,`Featured brand media at ${width}px`);
   }

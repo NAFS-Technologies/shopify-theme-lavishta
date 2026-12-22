@@ -15,68 +15,68 @@
         "heading": "Brands"
       },
       "blocks": {
-        "arencia": {
+        "charlotte_tilbury": {
           "type": "brand",
           "settings": {
-            "brand": "Arencia",
-            "photo": "shopify://shop_images/Fresh-Green-Rice-Mochi-Cleanser-120g-120g.jpg",
-            "zoom": 135,
-            "position": 100
-          }
-        },
-        "inglot": {
-          "type": "brand",
-          "settings": {
-            "brand": "Inglot",
-            "photo": "shopify://shop_images/AMC-Eyeliner-Gel-77-77.webp",
-            "zoom": 100,
+            "brand": "Charlotte Tilbury",
+            "photo": "shopify://shop_images/SUPERNUDES_LIPSTICK_EXCLUSIVE.webp",
+            "zoom": 105,
             "position": 50
           }
         },
-        "color_wow": {
+        "medicube": {
           "type": "brand",
           "settings": {
-            "brand": "Color Wow",
-            "photo": "shopify://shop_images/Style-on-Steroids-Texture-Spray-262ml.jpg",
-            "zoom": 130,
-            "position": 80
-          }
-        },
-        "vaseline": {
-          "type": "brand",
-          "settings": {
-            "brand": "Vaseline",
-            "photo": "shopify://shop_images/81x5dcynLoL._AC_SL1500.jpg",
-            "zoom": 165,
-            "position": 40
-          }
-        },
-        "maybelline": {
-          "type": "brand",
-          "settings": {
-            "brand": "Maybelline",
-            "photo": "shopify://shop_images/81R6WHl6ucL._SL1500.jpg",
-            "zoom": 100,
+            "brand": "Medicube",
+            "photo": "shopify://shop_images/Medicube-Collagen-Jelly-Cream-110ml-8.jpg",
+            "zoom": 105,
             "position": 50
           }
         },
-        "kitsch": {
+        "olaplex": {
           "type": "brand",
           "settings": {
-            "brand": "Kitsch",
-            "photo": "shopify://shop_images/Tart-Cherry-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
-            "zoom": 120,
-            "position": 70
+            "brand": "Olaplex",
+            "photo": "shopify://shop_images/no_change-Photoroom-4.webp",
+            "zoom": 155,
+            "position": 55
+          }
+        },
+        "huda_beauty": {
+          "type": "brand",
+          "settings": {
+            "brand": "Huda Beauty",
+            "photo": "shopify://shop_images/bcac2b67-a3c3-496f-89e5-8391463788c81707892570472-Huda-Beauty-Unisex-Blush-9341707892570254-4.jpg",
+            "zoom": 105,
+            "position": 55
+          }
+        },
+        "cerave": {
+          "type": "brand",
+          "settings": {
+            "brand": "Cerave",
+            "photo": "shopify://shop_images/xzegjoUVazFY7D9aFAWwOYChfR5ajJJ1wfxvdjHQ.webp",
+            "zoom": 115,
+            "position": 50
+          }
+        },
+        "sol_de_janeiro": {
+          "type": "brand",
+          "settings": {
+            "brand": "Sol De Janeiro",
+            "photo": "shopify://shop_images/Cheirosa-68-Jelly-Perfume-Balm-4g.jpg",
+            "zoom": 155,
+            "position": 55
           }
         }
       },
       "block_order": [
-        "arencia",
-        "kitsch",
-        "inglot",
-        "maybelline",
-        "color_wow",
-        "vaseline"
+        "charlotte_tilbury",
+        "medicube",
+        "olaplex",
+        "huda_beauty",
+        "cerave",
+        "sol_de_janeiro"
       ]
     }
   },
