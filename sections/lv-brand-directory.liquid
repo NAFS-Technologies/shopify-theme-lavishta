@@ -20,17 +20,11 @@
     font: italic 400 1em/1 Georgia, 'Times New Roman', serif;
     letter-spacing: -.035em;
   }
-  .lv-index-header a {
-    display: inline-flex;
-    gap: 6px;
-    align-items: center;
-    min-height: 44px;
+  .lv-index-header [data-lv-brand-count] {
     color: var(--lv-store-muted);
     font: 500 15px/1.3 var(--lv-store-font);
-    text-decoration: none;
+    font-variant-numeric: tabular-nums;
   }
-  .lv-index-header a .lv-icon { width: 16px; height: 16px; }
-  .lv-index-header a:hover { text-decoration: underline; text-underline-offset: 4px; }
   body.lv-purevea .lv-index-header .lv-page-brand-filters { flex: 1 1 260px; max-width: 470px; margin-inline-start: auto; }
   body.lv-purevea .lv-index-header .lv-brand-search input {
     border: 1px solid var(--lv-store-line);
@@ -163,7 +157,7 @@
   }
   @media (max-width: 699px) {
     body.lv-purevea .lv-index-header .lv-heading { font-size: clamp(30px, 9vw, 42px); }
-    .lv-index-header a { font-size: 14px; }
+    .lv-index-header [data-lv-brand-count] { font-size: 14px; }
     .lv-index-header { gap: 8px; justify-content: space-between; padding-block: 8px 16px; }
     body.lv-purevea .lv-index-header .lv-page-brand-filters { flex-basis: 100%; max-width: none; }
     body.lv-purevea .lv-page-brand-directory .lv-brand-alphabet { grid-template-columns: repeat(7, minmax(0, 1fr)); }
@@ -214,16 +208,13 @@
   <div class="lv-container">
     <header class="lv-index-header">
       <h1 class="lv-heading" id="BrandsTitle-{{ section.id }}">{{ section.settings.heading | escape }} <em>A–Z</em></h1>
-      <a href="#BrandDirectory-{{ section.id }}" aria-label="{{ 'lavishta.brands.browse_all_brands' | t }}">
-        <span role="status" aria-live="polite" aria-atomic="true" data-lv-brand-count>{{ 'lavishta.brands.brand_count_plural_pattern' | t: brand_count: brands.size }}</span>
-        {% render 'lv-icon', name: 'chevron' %}
-      </a>
+      <span role="status" aria-live="polite" aria-atomic="true" data-lv-brand-count>{{ 'lavishta.brands.brand_count_plural_pattern' | t: brand_count: brands.size }}</span>
       {% if brands.size > 0 %}
         <div class="lv-page-brand-filters" data-lv-brand-search-controls inert>
           <div class="lv-brand-search">
             <label for="BrandSearch-{{ section.id }}" class="visually-hidden">{{ 'lavishta.brands.find_a_brand' | t }}</label>
             {% render 'lv-icon', name: 'search' %}
-            <input id="BrandSearch-{{ section.id }}" type="search" placeholder="{{ 'lavishta.brands.search_brands' | t }}" autocomplete="off" data-lv-brand-search aria-controls="BrandList-{{ section.id }}">
+            <input id="BrandSearch-{{ section.id }}" type="search" placeholder="{{ 'lavishta.brands.search_brands' | t }}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-lv-brand-search aria-controls="BrandList-{{ section.id }}">
             <button type="button" data-lv-brand-clear aria-label="{{ 'lavishta.brands.clear_filters' | t }}">
               {% render 'lv-icon', name: 'close' %}
             </button>
@@ -283,7 +274,9 @@
       <div class="lv-brand-empty" data-lv-brand-empty{% if brands.size > 0 %} hidden{% endif %}>
         <p>{{ 'lavishta.brands.no_brands_found' | t }}</p>
         <button type="button" class="lv-merch-pill" data-lv-brand-reset hidden>{{ 'lavishta.brands.clear_filters' | t }}</button>
-        <a href="{{ routes.all_products_collection_url }}" class="lv-text-link">{{ 'lavishta.brands.explore_all_beauty' | t }}</a>
+        {% if brands.size == 0 %}
+          <a href="{{ routes.all_products_collection_url }}" class="lv-text-link">{{ 'lavishta.brands.explore_all_beauty' | t }}</a>
+        {% endif %}
       </div>
     </lv-brand-directory>
   </div>

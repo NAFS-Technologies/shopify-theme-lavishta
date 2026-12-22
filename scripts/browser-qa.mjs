@@ -2060,8 +2060,15 @@ try{
  });
  await interaction('Brand and ingredient directories provide direct keyboard navigation',async()=>{
   await open('brands',390,844);
-  await page.getByRole('link',{name:'Browse all brands'}).press('Enter');
-  assert.equal(await page.locator('lv-brand-directory').evaluate(el=>document.activeElement===el),true);
+  const input=page.locator('[data-lv-brand-search]');
+  const start=page.url();
+  await input.press('Enter');
+  assert.ok(await page.locator('[data-lv-brand-letter="all"]').evaluate(el=>document.activeElement===el));
+  await input.fill('QA Atelier');
+  await input.press('Escape');
+  assert.equal(await input.inputValue(),'');
+  assert.equal(page.url(),start);
+  assert.equal(await page.locator('a[href^="#BrandDirectory-"]').count(),0);
   await open('ingredients',390,844);
   const index=page.getByRole('navigation',{name:'Jump to an ingredient'});
   await index.getByRole('link',{name:'Niacinamide'}).press('Enter');
