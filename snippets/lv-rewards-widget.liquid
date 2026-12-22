@@ -93,6 +93,13 @@
 </script>
 
 {% stylesheet %}
+  @media (max-width: 749px) {
+    /* Override Casa's inline display on its automatic account-creation nudge. */
+    body[data-lv-page='product'] #casa_widget_popup2 {
+      display: none !important;
+    }
+  }
+
   #casa-widget .casa_tier-home .casa_inner-card,
   #casa-widget .casa_referral-logged-in .casa_referral-code-box {
     margin-block: 10px 12px;
