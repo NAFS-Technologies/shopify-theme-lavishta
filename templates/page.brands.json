@@ -12,62 +12,71 @@
     "main": {
       "type": "lv-brand-directory",
       "settings": {
-        "heading": "Brands",
-        "intro": "Find a brand or browse the full directory.",
-        "banner_image": "shopify://shop_images/lavishta-homepage-hero.jpg",
-        "banner_mobile_image": "shopify://shop_images/lavishta-hero-mobile.webp"
+        "heading": "Brands"
       },
       "blocks": {
         "arencia": {
           "type": "brand",
           "settings": {
             "brand": "Arencia",
-            "caption": "Skincare"
+            "photo": "shopify://shop_images/Fresh-Green-Rice-Mochi-Cleanser-120g-120g.jpg",
+            "zoom": 135,
+            "position": 100
           }
         },
         "inglot": {
           "type": "brand",
           "settings": {
             "brand": "Inglot",
-            "caption": "Makeup"
+            "photo": "shopify://shop_images/AMC-Eyeliner-Gel-77-77.webp",
+            "zoom": 100,
+            "position": 50
           }
         },
         "color_wow": {
           "type": "brand",
           "settings": {
             "brand": "Color Wow",
-            "caption": "Hair styling"
+            "photo": "shopify://shop_images/Style-on-Steroids-Texture-Spray-262ml.jpg",
+            "zoom": 130,
+            "position": 80
           }
         },
         "vaseline": {
           "type": "brand",
           "settings": {
             "brand": "Vaseline",
-            "caption": "Body care"
+            "photo": "shopify://shop_images/81x5dcynLoL._AC_SL1500.jpg",
+            "zoom": 165,
+            "position": 40
           }
         },
         "maybelline": {
           "type": "brand",
           "settings": {
             "brand": "Maybelline",
-            "caption": "Makeup"
+            "photo": "shopify://shop_images/81R6WHl6ucL._SL1500.jpg",
+            "zoom": 100,
+            "position": 50
           }
         },
         "kitsch": {
           "type": "brand",
           "settings": {
             "brand": "Kitsch",
-            "caption": "Hair & body mists"
+            "photo": "shopify://shop_images/Tart-Cherry-Hair-Body-Perfume-Mist-50ml-50ml.jpg",
+            "zoom": 120,
+            "position": 70
           }
         }
       },
       "block_order": [
         "arencia",
+        "kitsch",
         "inglot",
-        "color_wow",
-        "vaseline",
         "maybelline",
-        "kitsch"
+        "color_wow",
+        "vaseline"
       ]
     }
   },

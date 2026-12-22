@@ -34,7 +34,7 @@ if (typeof window !== 'undefined' && !customElements.get('lv-brand-directory')) 
       this.input = searchControls?.querySelector('[data-lv-brand-search]') || this.querySelector('[data-lv-brand-search]');
       this.featured = section.querySelector('[data-lv-brand-featured]');
       this.letters = [...this.querySelectorAll('[data-lv-brand-letter]')];
-      this.count = this.querySelector('[data-lv-brand-count]');
+      this.count = section.querySelector('[data-lv-brand-count]');
       this.empty = this.querySelector('[data-lv-brand-empty]');
       this.reset = this.querySelector('[data-lv-brand-reset]');
       this.activeLetter = 'all';
@@ -48,14 +48,19 @@ if (typeof window !== 'undefined' && !customElements.get('lv-brand-directory')) 
         button.addEventListener('click', () => {
           this.activeLetter = letter;
           this.filter();
+          if (this.querySelector('.lv-brand-list')?.getBoundingClientRect().top > window.innerHeight - 180) {
+            this.scrollIntoView({ block: 'start' });
+          }
         }, options);
       });
-      this.reset?.addEventListener('click', () => {
+      const clear = () => {
         this.activeLetter = 'all';
         if (this.input) this.input.value = '';
         this.filter();
         this.input?.focus();
-      }, options);
+      };
+      this.reset?.addEventListener('click', clear, options);
+      searchControls?.querySelector('[data-lv-brand-clear]')?.addEventListener('click', clear, options);
       this.filter();
       searchControls?.removeAttribute('inert');
       this.querySelector('[data-lv-brand-controls]')?.removeAttribute('inert');
@@ -67,6 +72,7 @@ if (typeof window !== 'undefined' && !customElements.get('lv-brand-directory')) 
 
     filter() {
       const query = brandSearchKey(normaliseBrand(this.input?.value || ''));
+      this.toggleAttribute('data-searching', Boolean(query));
       let visible = 0;
       for (const { node, searchKey, letter } of this.items) {
         const matches = (this.activeLetter === 'all' || this.activeLetter === letter) && searchKey.includes(query);
