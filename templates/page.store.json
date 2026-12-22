@@ -12,19 +12,30 @@
     "main": {
       "type": "lv-store",
       "settings": {
-        "heading": "Beauty, in person.",
-        "intro": "<p>Discover Lavishta at our Experience Zone in Gulshan, Dhaka.</p>"
+        "heading": "Lavishta Experience Zone in Gulshan, Dhaka",
+        "intro": "<p>Shop for Korean skincare and makeup in Niketan, or pick up an online order at House 37.</p>",
+        "cover": "shopify://shop_images/lavishta-brand-cover-1920x1080.jpg"
       },
       "blocks": {
         "location_1": {
           "type": "location",
           "settings": {
             "name": "Gulshan Experience Zone",
-            "area": "Gulshan, Dhaka",
-            "address": "<p>House 37, Road 6, Block D, Niketan, Gulshan 1, Dhaka 1212</p>",
-            "phone": "+8801601212340",
-            "map_url": "https://www.google.com/maps/search/?api=1&query=Lavishta%2C+House+37%2C+Road+6%2C+Block+D%2C+Niketan%2C+Gulshan+1%2C+Dhaka+1212",
-            "contact_url": "/pages/contact"
+            "area": "See the shop on Google Maps",
+            "place_url": "https://www.google.com/maps/search/?api=1&query=Lavishta%2C+Dhaka&query_place_id=ChIJOVUO3dvHVTcRjt_HHsmp_Sg",
+            "region": "Dhaka",
+            "address": "<p>House 37, Road 6, Block D, Niketan, Gulshan 1</p>",
+            "phone": "+880 1601 212340",
+            "map_url": "https://www.google.com/maps/dir/?api=1&destination=Lavishta%2C+House+37%2C+Road+6%2C+Niketan%2C+Dhaka&destination_place_id=ChIJOVUO3dvHVTcRjt_HHsmp_Sg",
+            "contact_url": "/pages/contact",
+            "city": "Dhaka",
+            "postal_code": "1212",
+            "country_code": "BD",
+            "address_bn": "বাড়ি ৩৭, রোড ৬, ব্লক ডি, নিকেতন, গুলশান ১, ঢাকা ১২১২",
+            "latitude": "23.7728824",
+            "longitude": "90.4112786",
+            "regular_schedule": true,
+            "note": "Visiting on a public holiday? Call first to check the hours."
           }
         }
       },

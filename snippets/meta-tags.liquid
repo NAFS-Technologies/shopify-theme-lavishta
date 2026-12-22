@@ -90,6 +90,8 @@
     assign og_type = 'article'
   elsif request.page_type == 'password'
     assign og_url = request.origin
+  elsif request.page_type == 'page' and page.handle == 'store' and share_image == blank
+    assign share_image = images['lavishta-brand-cover-1920x1080.jpg'] | default: shop.brand.cover_image
   elsif request.page_type == 'index' and share_image == blank
     assign share_image = shop.brand.cover_image
     if share_image == blank
