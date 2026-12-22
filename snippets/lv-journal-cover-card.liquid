@@ -1,0 +1,31 @@
+{%- doc -%}
+  Renders a magazine card for a public journal article.
+  @param {article} story - The Shopify article.
+  @param {string} sizes - The image's responsive sizes.
+  @param {boolean} [lead] - Render the lead cover and its summary.
+  @param {boolean} [eager] - Eagerly load the lead image.
+{%- enddoc -%}
+{%- capture desk -%}{%- render 'lv-journal-desk', story: story -%}{%- endcapture -%}
+{%- assign desk = desk | strip -%}
+{%- capture photo -%}{%- render 'lv-journal-photo', story: story, sizes: sizes, eager: eager -%}{%- endcapture -%}
+{%- if lead and photo != blank -%}
+  {%- capture second_photo -%}
+    {%- render 'lv-journal-photo', story: story, slot: 2, sizes: '(min-width: 1100px) 235px, 45vw' -%}
+  {%- endcapture -%}
+{%- endif -%}
+<article class="lv-magazine-card{% if lead %} lv-magazine-card--lead{% endif %}{% if photo == blank %} lv-magazine-card--type{% endif %}" data-journal-desk="{{ desk | handleize }}">
+  <a class="lv-magazine-card__link" href="{{ story.url }}">
+    {% unless lead %}{{ photo }}{% endunless %}
+    <div class="lv-magazine-card__copy">
+      <p class="lv-magazine-desk">{{ desk | escape }}</p>
+      <h3>{{ story.title | escape }}</h3>
+      {% if lead %}<p class="lv-magazine-card__dek">{{ story.excerpt_or_content | strip_html | strip | truncatewords: 30 | escape }}</p>{% endif %}
+    </div>
+    {% if lead and photo != blank %}
+      <div class="lv-magazine-card__art{% if second_photo != blank %} lv-magazine-card__art--pair{% endif %}">
+        {{ photo }}
+        {{ second_photo }}
+      </div>
+    {% endif %}
+  </a>
+</article>

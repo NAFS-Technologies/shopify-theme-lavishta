@@ -1,0 +1,375 @@
+/* Standalone editorial stylesheet, loaded only by the Beauty Journal. */
+.lv-magazine {
+  --lv-mag-ink: #2b1922;
+  --lv-mag-muted: #694f5b;
+  --lv-mag-rule: #e8d9df;
+  --lv-mag-paper: #fff9f7;
+  --lv-mag-rose: #f8e6eb;
+  --lv-mag-berry: #94134a;
+  --lv-mag-serif: Georgia, 'Times New Roman', serif;
+  --lv-mag-gap: clamp(1rem, 3vw, 2.25rem);
+  color: var(--lv-mag-ink);
+}
+
+.lv-magazine *,
+.lv-magazine *::before,
+.lv-magazine *::after { box-sizing: border-box; }
+
+.lv-magazine :where(h1, h2, h3, p, figure) { margin: 0; }
+.lv-magazine a:focus-visible { outline: 2px solid var(--lv-mag-berry); outline-offset: 4px; }
+.lv-magazine-index { padding-block: clamp(1.5rem, 4vw, 3.75rem) 4rem; }
+
+.lv-magazine-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-block-end: clamp(1rem, 3vw, 2rem);
+  border-block-end: 1px solid var(--lv-mag-ink);
+}
+
+.lv-magazine-masthead h1 {
+  font: 400 clamp(2.5rem, 8vw, 6.1rem)/.94 var(--lv-mag-serif);
+  letter-spacing: -.065em;
+  text-wrap: balance;
+}
+
+.lv-magazine-masthead p {
+  margin-block-start: .9rem;
+  color: var(--lv-mag-muted);
+  line-height: 1.5;
+}
+
+.lv-magazine-masthead a,
+.lv-magazine-story__footer > a {
+  color: var(--lv-mag-berry);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  padding-block: .375rem;
+}
+
+.lv-magazine-feature,
+.lv-magazine-archive { margin-block-start: clamp(1.75rem, 5vw, 4.5rem); }
+.lv-magazine-feature > h2,
+.lv-magazine-related > h2,
+.lv-magazine-archive__head h2 {
+  font: 400 clamp(1.75rem, 4vw, 2.75rem)/1.08 var(--lv-mag-serif);
+  letter-spacing: -.035em;
+}
+
+.lv-magazine-feature > h2,
+.lv-magazine-related > h2 { margin-block-end: 1rem; }
+
+.lv-magazine-feature__layout,
+.lv-magazine-feature__secondary,
+.lv-magazine-archive__grid,
+.lv-magazine-related__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--lv-mag-gap);
+}
+
+.lv-magazine-card {
+  --lv-mag-cover: var(--lv-mag-paper);
+  min-inline-size: 0;
+}
+
+.lv-magazine [data-journal-desk='fragrance'] { --lv-mag-cover: #fae8ec; }
+.lv-magazine [data-journal-desk='makeup'] { --lv-mag-cover: #f6e8e1; }
+.lv-magazine [data-journal-desk='skincare'] { --lv-mag-cover: #f0f1e8; }
+.lv-magazine [data-journal-desk='hair-body'] { --lv-mag-cover: #f2eee5; }
+.lv-magazine [data-journal-desk='gifts'] { --lv-mag-cover: #f6edf2; }
+.lv-magazine [data-journal-desk='shopping-notes'] { --lv-mag-cover: #f7ebe5; }
+
+.lv-magazine-card__link {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  block-size: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.lv-magazine-card__link:hover h3 { text-decoration: underline; text-underline-offset: .12em; }
+.lv-magazine-card__copy { padding-block: .875rem 1rem; border-block-end: 1px solid var(--lv-mag-rule); }
+.lv-magazine-desk {
+  margin-block-end: .42rem;
+  color: var(--lv-mag-berry);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .075em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.lv-magazine-card h3 {
+  font: 400 clamp(1.3rem, 2.6vw, 1.8rem)/1.14 var(--lv-mag-serif);
+  letter-spacing: -.025em;
+  text-wrap: pretty;
+}
+
+.lv-magazine-card__dek {
+  margin-block-start: .75rem;
+  color: var(--lv-mag-muted);
+  max-inline-size: 56ch;
+  line-height: 1.55;
+}
+
+.lv-magazine-photo { min-inline-size: 0; }
+.lv-magazine-photo__frame {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--lv-mag-cover, var(--lv-mag-paper));
+  aspect-ratio: 4 / 3;
+}
+
+.lv-magazine-photo img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  object-fit: cover;
+}
+
+.lv-magazine-photo--pack img {
+  box-sizing: border-box;
+  object-fit: contain;
+  padding: clamp(.5rem, 3vw, 1.75rem);
+  background: #fff;
+}
+
+.lv-magazine-photo figcaption {
+  margin-block-start: .55rem;
+  color: var(--lv-mag-muted);
+  font-size: .8125rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.lv-magazine-card--lead .lv-magazine-card__link {
+  grid-template-areas: "copy" "art";
+  grid-template-rows: auto auto;
+  align-items: center;
+  background: var(--lv-mag-cover);
+}
+.lv-magazine-card--lead .lv-magazine-card__copy { grid-area: copy; }
+.lv-magazine-card__art { grid-area: art; min-inline-size: 0; }
+.lv-magazine-card__art--pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .625rem;
+  padding: clamp(.75rem, 2.1vw, 1.5rem);
+}
+.lv-magazine-card--lead .lv-magazine-card__art--pair .lv-magazine-photo__frame {
+  aspect-ratio: 3 / 4;
+  background: #fff;
+}
+.lv-magazine-card--lead .lv-magazine-card__art--pair .lv-magazine-photo--pack img {
+  padding: .35rem;
+}
+@media (min-width: 68rem) {
+  .lv-magazine-card--lead .lv-magazine-card__link {
+    min-block-size: 22rem;
+    grid-template-areas: "copy art";
+    grid-template-columns: minmax(0, .97fr) minmax(0, 1.03fr);
+    grid-template-rows: 1fr;
+  }
+}
+
+.lv-magazine-card--lead .lv-magazine-card__copy {
+  padding: clamp(1.125rem, 4vw, 2.25rem);
+  border-block-end: 0;
+}
+.lv-magazine-card--lead h3 { font-size: clamp(2rem, 4vw, 4rem); }
+.lv-magazine-card--lead .lv-magazine-photo__frame { aspect-ratio: 16 / 10; }
+
+.lv-magazine-card--type .lv-magazine-card__link { display: block; }
+.lv-magazine-card--type .lv-magazine-card__copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  min-block-size: 11rem;
+  padding: clamp(1rem, 3vw, 1.625rem);
+  background: var(--lv-mag-cover);
+  border-block-start: 2px solid var(--lv-mag-berry);
+}
+
+.lv-magazine-archive__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.5rem;
+  padding-block-end: .875rem;
+  margin-block-end: 1.2rem;
+  border-block-end: 1px solid var(--lv-mag-rule);
+}
+
+.lv-magazine-topics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .2rem 1rem;
+}
+
+.lv-magazine-topics a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--lv-mag-muted);
+  text-decoration: none;
+  font-size: .825rem;
+}
+
+.lv-magazine-topics a:hover,
+.lv-magazine-topics a[aria-current='page'] {
+  color: var(--lv-mag-berry);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+.lv-native-article-section .lv-page-article:has(.lv-magazine-story) {
+  grid-column: 1 / -1;
+  inline-size: min(calc(100% - 2rem), 75rem);
+  max-inline-size: 75rem;
+  margin-inline: auto;
+}
+
+.lv-magazine-story,
+.lv-magazine-related { inline-size: 100%; min-inline-size: 0; }
+
+.lv-magazine-story__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--lv-mag-gap);
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: var(--lv-mag-cover, var(--lv-mag-paper));
+}
+
+.lv-magazine-story .lv-magazine-story__headline h1 {
+  font: 400 clamp(2.25rem, 6vw, 4.75rem)/1 var(--lv-mag-serif);
+  letter-spacing: -.055em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.lv-magazine-story__credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem .8rem;
+  margin-block-start: 1rem;
+  color: var(--lv-mag-muted);
+  font-size: .825rem;
+  line-height: 1.5;
+}
+
+.lv-magazine-story--comparison .lv-magazine-story__head { text-align: center; }
+.lv-magazine-story--comparison .lv-magazine-story__credits { justify-content: center; }
+.lv-magazine-story--notes .lv-magazine-story__head {
+  border-block-start: 3px solid var(--lv-mag-berry);
+  background: var(--lv-mag-paper);
+}
+.lv-magazine-story--notes .lv-magazine-story__headline { max-inline-size: 52rem; }
+
+.lv-magazine-story__comparison,
+.lv-magazine-story__reading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--lv-mag-gap);
+  margin-block-start: var(--lv-mag-gap);
+}
+
+.lv-magazine-story__comparison .lv-magazine-photo__frame { aspect-ratio: 4 / 3; }
+.lv-magazine-story__comparison--single .lv-magazine-photo { max-inline-size: 38rem; inline-size: 100%; margin-inline: auto; }
+.lv-magazine-story__reading { margin-block: clamp(2rem, 5vw, 4rem); }
+.lv-magazine-story__reading .lv-magazine-story__body {
+  max-inline-size: 66ch;
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin-inline: auto;
+  color: var(--lv-mag-ink);
+  font-size: clamp(1rem, 1.6vw, 1.125rem);
+  line-height: 1.72;
+  overflow-wrap: anywhere;
+}
+
+.lv-magazine-story__body p:first-child { font-size: 1.12em; line-height: 1.56; }
+.lv-magazine-story__body blockquote {
+  padding: 1rem 1.25rem;
+  margin-inline: 0;
+  border-inline-start: 3px solid var(--lv-mag-berry);
+  background: var(--lv-mag-paper);
+  color: var(--lv-mag-ink);
+  font-family: var(--lv-mag-serif);
+  font-size: 1.12em;
+}
+
+.lv-magazine-story__body a { text-underline-offset: .2em; }
+.lv-magazine-story__body table { max-inline-size: 100%; }
+.lv-magazine-story__body :where(th, td) {
+  padding: .625rem;
+  font-size: .875em;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.lv-magazine-story__body th { background: var(--lv-mag-rose); }
+.lv-magazine-story__body tr:nth-child(even) td { background: var(--lv-mag-paper); }
+
+.lv-magazine-story__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem 1.25rem;
+  padding-block: .6rem;
+  border-block: 1px solid var(--lv-mag-rule);
+}
+
+.lv-magazine-related { padding-block: 1rem clamp(2rem, 5vw, 4rem); }
+.lv-magazine-related__grid .lv-magazine-photo__frame { aspect-ratio: 16 / 10; }
+
+@media (min-width: 38rem) {
+  .lv-magazine-archive__grid,
+  .lv-magazine-related__grid,
+  .lv-magazine-feature__secondary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lv-magazine-story__comparison:not(.lv-magazine-story__comparison--single) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 52rem) {
+  .lv-magazine-feature__layout { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+  .lv-magazine-feature__secondary { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .lv-magazine-feature__secondary .lv-magazine-card__link {
+    grid-template-columns: minmax(0, .83fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+    min-block-size: 10rem;
+    gap: 1rem;
+    align-items: center;
+    border-block-end: 1px solid var(--lv-mag-rule);
+  }
+  .lv-magazine-feature__secondary .lv-magazine-card__copy { border-block-end: 0; }
+  .lv-magazine-feature__secondary .lv-magazine-card--type .lv-magazine-card__link { grid-template-columns: 1fr; }
+  .lv-magazine-feature__secondary .lv-magazine-photo__frame { aspect-ratio: 1; }
+  .lv-magazine-archive__grid,
+  .lv-magazine-related__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lv-magazine-story--feature .lv-magazine-story__head:not(.lv-magazine-story__head--type) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  }
+  .lv-magazine-story__reading--with-photo {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  }
+  .lv-magazine-story__reading--with-photo .lv-magazine-story__body { margin-inline-start: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-magazine *, .lv-magazine *::before, .lv-magazine *::after {
+    animation-duration: .01ms;
+    transition-duration: .01ms;
+  }
+}

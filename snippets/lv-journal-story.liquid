@@ -1,0 +1,85 @@
+{%- doc -%}
+  Renders the Beauty Journal story and its related reads.
+  @param {article} article - The Shopify article.
+  @param {section} section - The owning section.
+{%- enddoc -%}
+{{ 'lv-journal-magazine.css' | asset_url | stylesheet_tag }}
+{%- capture desk -%}{%- render 'lv-journal-desk', story: article -%}{%- endcapture -%}
+{%- liquid
+  assign desk = desk | strip
+  assign slug = article.handle | split: '/' | last
+  assign layout = 'feature'
+  if desk == 'Shopping notes' or article.content contains '<blockquote'
+    assign layout = 'notes'
+  endif
+  if article.content contains '<table' or slug == 'gingham-vs-gingham-fresh-236ml' or slug == 'victorias-secret-pure-seduction-mist-vs-lotion' or slug == 'beauty-barcode-edition-check'
+    assign layout = 'comparison'
+  endif
+-%}
+{%- capture cover -%}
+  {%- render 'lv-journal-photo',
+    story: article,
+    eager: true,
+    caption: true,
+    sizes: '(min-width: 1100px) 640px, (min-width: 800px) 51vw, calc(100vw - 32px)'
+  -%}
+{%- endcapture -%}
+{%- if cover == blank -%}
+  {%- assign layout = 'notes' -%}
+{%- endif -%}
+<article class="lv-magazine lv-magazine-story lv-magazine-story--{{ layout }}" data-journal-desk="{{ desk | handleize }}">
+  <header class="lv-magazine-story__head{% if cover == blank %} lv-magazine-story__head--type{% endif %}">
+    <div class="lv-magazine-story__headline">
+      <p class="lv-magazine-desk">{{ desk | escape }}</p>
+      <h1>{{ article.title | escape }}</h1>
+      <p class="lv-magazine-story__credits">
+        {% if article.author != blank %}<span>{{ article.author | escape }}</span>{% endif %}
+        {{ article.published_at | time_tag: format: 'date' }}
+      </p>
+    </div>
+    {% if cover != blank and layout == 'feature' %}
+      {{ cover }}
+    {% endif %}
+  </header>
+
+  {% if layout == 'comparison' %}
+    {%- capture other_cover -%}
+      {%- render 'lv-journal-photo',
+        story: article,
+        slot: 2,
+        caption: true,
+        sizes: '(min-width: 1100px) 560px, (min-width: 650px) 48vw, calc(100vw - 32px)'
+      -%}
+    {%- endcapture -%}
+    <div class="lv-magazine-story__comparison{% if other_cover == blank %} lv-magazine-story__comparison--single{% endif %}">
+      {{ cover }}
+      {{ other_cover }}
+    </div>
+  {% endif %}
+
+  <div class="lv-magazine-story__reading{% if layout == 'notes' and cover != blank %} lv-magazine-story__reading--with-photo{% endif %}">
+    <div class="blog-post-content rte lv-magazine-story__body">
+      <rte-formatter>
+        {{ article.content }}
+      </rte-formatter>
+    </div>
+    {% if layout == 'notes' and cover != blank %}
+      <div class="lv-magazine-story__sidebar">{{ cover }}</div>
+    {% endif %}
+  </div>
+
+  <footer class="lv-magazine-story__footer">
+    {% if pages['editorial-standards'].url != blank %}
+      <a href="{{ pages['editorial-standards'].url }}">{{ 'lavishta.journal.editorial_standards' | t }}</a>
+    {% endif %}
+    {% if article.tags.size > 0 %}
+      <nav class="lv-magazine-topics" aria-label="{{ 'lavishta.journal.topics' | t }}">
+        {% for tag in article.tags %}
+          {{ tag | link_to_tag: tag }}
+        {% endfor %}
+      </nav>
+    {% endif %}
+  </footer>
+</article>
+
+{% render 'lv-journal-related', story: article, desk: desk, section_id: section.id %}

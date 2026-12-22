@@ -1,0 +1,86 @@
+{%- doc -%}
+  Renders the curated Beauty Journal cover and its paginated archive.
+  @param {blog} blog - The Beauty Journal blog.
+  @param {section} section - The owning section and feature settings.
+{%- enddoc -%}
+{{ 'lv-journal-magazine.css' | asset_url | stylesheet_tag }}
+<section class="lv-magazine lv-magazine-index lv-container" data-testid="blog-posts">
+  {% paginate blog.articles by 12 %}
+    {% liquid
+      assign show_cover = false
+      if current_tags == blank and paginate.current_page == 1
+        assign show_cover = true
+      endif
+      assign features = section.settings.journal_features
+      assign lead = features[0] | default: articles['beauty-journal/gingham-vs-gingham-fresh-236ml']
+      assign feature_one = features[1] | default: articles['beauty-journal/mini-concealer-shade-matches']
+      assign feature_two = features[2] | default: articles['beauty-journal/relief-sun-vs-aqua-fresh']
+    %}
+    <header class="lv-magazine-masthead">
+      <div>
+        <h1>{{ blog.title | escape }}</h1>
+        {% if show_cover %}<p>Makeup, skincare and scent, with the details worth getting right.</p>{% endif %}
+      </div>
+      {% if pages['editorial-standards'].url != blank %}
+        <a href="{{ pages['editorial-standards'].url }}">{{ 'lavishta.journal.editorial_standards' | t }}</a>
+      {% endif %}
+    </header>
+
+    {% if show_cover and lead != blank %}
+      <section class="lv-magazine-feature" aria-labelledby="LvMagazinePicks-{{ section.id }}">
+        <h2 id="LvMagazinePicks-{{ section.id }}">Editor’s picks</h2>
+        <div class="lv-magazine-feature__layout">
+          {% render 'lv-journal-cover-card', story: lead, lead: true, eager: true, sizes: '(min-width: 1100px) 680px, (min-width: 780px) 62vw, calc(100vw - 32px)' %}
+          {% if feature_one != blank or feature_two != blank %}
+            <div class="lv-magazine-feature__secondary">
+              {% if feature_one != blank and feature_one.id != lead.id %}
+                {% render 'lv-journal-cover-card', story: feature_one, sizes: '(min-width: 780px) 290px, calc(100vw - 32px)' %}
+              {% endif %}
+              {% if feature_two != blank and feature_two.id != lead.id and feature_two.id != feature_one.id %}
+                {% render 'lv-journal-cover-card', story: feature_two, sizes: '(min-width: 780px) 290px, calc(100vw - 32px)' %}
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="lv-magazine-archive" aria-labelledby="LvMagazineArchive-{{ section.id }}">
+      <div class="lv-magazine-archive__head">
+        <h2 id="LvMagazineArchive-{{ section.id }}">{% if current_tags == blank %}All stories{% else %}{{ current_tags | join: ', ' | escape }}{% endif %}</h2>
+        {% if blog.all_tags.size > 0 %}
+          <nav class="lv-magazine-topics" aria-label="{{ 'lavishta.journal.topics' | t }}">
+            <a href="{{ blog.url }}"{% if current_tags == blank %} aria-current="page"{% endif %}>{{ 'lavishta.brands.all' | t }}</a>
+            {% assign journal_topics = 'Makeup,Sunscreen,K-beauty,Fragrance,Hair care,Beauty gifts,Shopping checks' | split: ',' %}
+            {% for tag in journal_topics %}
+              {% if blog.all_tags contains tag %}
+                {% assign topic_link = tag | link_to_tag: tag %}
+                {% if current_tags contains tag %}
+                  {{ topic_link | replace_first: '<a ', '<a aria-current="page" ' }}
+                {% else %}
+                  {{ topic_link }}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+          </nav>
+        {% endif %}
+      </div>
+      {% if blog.articles.size > 0 %}
+        <div class="lv-magazine-archive__grid">
+          {% for story in blog.articles %}
+            <div data-testid="blog-post-item">
+              {% render 'lv-journal-cover-card', story: story, sizes: '(min-width: 1100px) 390px, (min-width: 650px) 48vw, calc(100vw - 32px)' %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p>{{ 'lavishta.journal.no_posts_yet' | t }}</p>
+      {% endif %}
+      {% if paginate.pages > 1 %}
+        <nav class="lv-native-journal__pagination lv-magazine-pagination" aria-label="{{ 'content.pagination.nav_label' | t }}">
+          {{ paginate | default_pagination }}
+        </nav>
+      {% endif %}
+    </section>
+  {% endpaginate %}
+</section>

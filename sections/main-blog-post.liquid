@@ -29,6 +29,9 @@
     {% unless settings.lv_breadcrumbs %}
       <nav class="lv-page-article-back" aria-label="{{ blog.title | escape }}"><a class="lv-text-link" href="{{ blog.url }}">{% render 'lv-icon', name: 'left' %}{{ blog.title | escape }}</a></nav>
     {% endunless %}
+    {% if blog.handle == 'beauty-journal' %}
+      {% render 'lv-journal-story', article: article, section: section %}
+    {% else %}
     {% capture article_story %}
       {% if article_topic != blank %}<div class="lv-native-article-topic">{{ article_topic | link_to_tag: article_topic }}</div>{% endif %}
       {% content_for 'blocks' %}
@@ -67,6 +70,8 @@
         <h2 id="LvRelatedPosts-{{ section.id }}">{{ 'lavishta.journal.related_posts' | t }}</h2>
         <ul role="list">{{ related_posts }}</ul>
       </section>
+    {% endif %}
+
     {% endif %}
 
     {% if blog.comments_enabled? %}

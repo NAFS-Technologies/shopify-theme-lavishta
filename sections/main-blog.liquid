@@ -4,6 +4,9 @@
   endif
 %}
 
+{% if blog.handle == 'beauty-journal' %}
+  {% render 'lv-journal-magazine', blog: blog, section: section %}
+{% else %}
 <div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
 <div
   class="lv-retail-journal lv-page-journal lv-native-journal spacing-style{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
@@ -127,6 +130,8 @@
   {% endpaginate %}
 </div>
 
+{% endif %}
+
 {% javascript %}
   class LavishtaJournalRail extends HTMLElement {
     #disconnect;
@@ -207,6 +212,13 @@
     "groups": ["header"]
   },
   "settings": [
+    {
+      "type": "article_list",
+      "id": "journal_features",
+      "label": "Journal cover and features",
+      "info": "The first selection leads. Empty positions use the default stories.",
+      "limit": 3
+    },
     {
       "type": "color",
       "id": "background_color",

@@ -1,0 +1,25 @@
+{%- doc -%}
+  Returns the journal desk for a story.
+  @param {article} story - The Shopify article.
+{%- enddoc -%}
+{%- assign journal_slug = story.handle | split: '/' | last -%}
+{%- liquid
+  case journal_slug
+  when 'makeup-shade-finish-coverage-guide', 'mini-concealer-shade-matches', 'store-makeup-hot-dhaka-commute', 'foundation-shade-note-bangladesh', 'wrong-shade-delivery-lavishta', 'sheglam-foundation-shade-overlap', 'mac-macximal-mini-vs-full-size', 'maybelline-fit-me-128-220-shade-labels', 'la-girl-wink-line-duo-tip-guide', 'maybelline-sky-high-801-vs-802', 'nars-light-reflecting-vs-natural-radiant-shades', 'fit-me-pressed-vs-loose-powder', 'prepare-shade-visit-niketan', 'rhode-peptide-lip-tint-shade-labels', 'which-tarte-concealer-shade-to-buy-mini', 'conceal-correct-palette-vs-single-tube', 'check-stock-before-travelling-niketan', 'makeup-basket-budget-with-tools-owned', 'mac-deeper-foundation-shade-selector-audit', 'exact-mascara-replacement-before-event'
+    echo 'Makeup'
+  when 'how-to-choose-a-skincare-routine', 'choosing-sunscreen-spf-format-size', 'compare-korean-skincare-ingredients', 'relief-sun-vs-aqua-fresh', 'cosrx-snail-96-vs-92', 'cerave-cream-pump-vs-jar', 'cetaphil-236ml-cleanser-labels', 'cetaphil-cream-vs-lotion-pack-sizes', 'rice-water-bright-oil-vs-foam', 'cerave-cleanser-unit-prices', 'ordinary-niacinamide-30-vs-60ml', 'axis-y-glow-serum-5-vs-50ml', 'dr-althea-345-vs-purito-bamboo', 'cosrx-face-wash-gel-vs-salicylic', 'cosrx-master-patch-pack-count', 'sunscreen-price-per-10ml', 'cerave-four-cleanser-labels', 'simple-light-moisturiser-which-125ml', 'neutrogena-water-gel-vs-gel-cream-labels', 'ordinary-retinol-strength-storage-label', 'rice-cleanser-toner-sunscreen-labels', 'skin1004-centella-ampoule-labels-compared', 'im-from-rice-toner-and-tirtir-milk-skin-toner', 'korean-skincare-mini-pouch-volumes', 'neutrogena-ultra-sheer-spf-and-pack-labels', 'how-to-check-water-resistance-on-sunscreen', 'cerave-mineral-spf50-face-label', 'two-moisturizer-mini-price-checks', 'niacinamide-percent-serum-vs-toner', 'ceramide-names-cerave-vs-skin1004', 'reading-fragrance-claims-three-moisturizers', 'spf-pa-two-korean-sunscreen-labels', 'korean-morning-routine-replace-one-product', 'reduce-duplicate-korean-skincare-refills', 'missha-sun-milk-vs-isntree-sun-gel'
+    echo 'Skincare'
+  when 'fragrance-concentration-size-discovery-sets', 'body-mist-price-per-10ml', 'victorias-secret-pure-seduction-mist-vs-lotion', 'gingham-vs-gingham-fresh-236ml', 'edt-edp-mist-three-labels', 'choose-fragrance-discovery-set-gift'
+    echo 'Fragrance'
+  when 'haircare-product-format-guide', 'kitsch-leave-in-vs-fino-rinse-off', 'dove-scrub-label-and-price', 'vaseline-cocoa-radiant-gel-oil-vs-lotion', 'mielle-rosemary-mint-scalp-vs-ends', 'lady-speed-stick-invisible-dry-size-check', 'fino-230g-tub-700g-refill', 'where-three-scalp-products-fit-washday'
+    echo 'Hair & body'
+  when 'real-techniques-everyday-essentials-brush-numbers', 'real-techniques-sponge-cleaning-without-box', 'real-techniques-everyday-vs-eye-essentials', 'setting-powder-tools-compact-vs-brush', 'sponge-multipack-vs-what-you-will-use'
+    echo 'Beauty tools'
+  when 'beauty-gifts-in-bangladesh', 'beauty-gift-budget-dhaka', 'beauty-gift-birthday-delivery-deadline', 'lavishta-digital-gift-card-remaining-balance', 'remington-d3016gp-gift-set-contents', 'eye-makeup-gifts-liner-duo-vs-mascara', 'cosrx-snail-kit-four-mini-sizes', 'mac-clear-amped-vs-alex-consani-lip-set'
+    echo 'Gifts'
+  when 'compare-beauty-product-sizes-prices', 'check-skincare-sellers-bangladesh', 'cosmetics-expiry-batch-open-jar-label', 'how-to-read-a-beauty-stockist-directory', 'lavishta-shipping-threshold-checkout', 'beauty-barcode-edition-check', 'damaged-pump-seal-delivery'
+    echo 'Shopping notes'
+  else
+    echo 'Beauty Journal'
+  endcase
+-%}

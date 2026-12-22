@@ -1,0 +1,85 @@
+{%- doc -%}
+  Renders the article image or a catalog photo from a product linked in the story.
+  @param {article} story - The Shopify article.
+  @param {string} sizes - The image's responsive sizes.
+  @param {boolean} [eager] - Eagerly load the lead image.
+  @param {boolean} [caption] - Show the pictured product's credit.
+  @param {number} [slot] - Use the second distinct linked product for value 2.
+{%- enddoc -%}
+{%- liquid
+  assign cover = story.image
+  assign credit = blank
+  assign slug = story.handle | split: '/' | last
+  assign candidate = blank
+  if slot == 2 or slug == 'prepare-shade-visit-niketan'
+    assign cover = blank
+  endif
+  if cover == blank
+    assign product_parts = story.content | split: '/products/'
+    assign image_number = slot | default: 1
+    assign seen_handles = '|'
+    assign photos_found = 0
+    for part in product_parts offset: 1
+      assign next_handle = part | split: '"' | first | split: "'" | first | split: '?' | first | split: '#' | first
+      assign next_handle = next_handle | split: '<' | first | strip
+      assign handle_key = next_handle | prepend: '|' | append: '|'
+      if next_handle == blank or seen_handles contains handle_key
+        continue
+      endif
+      assign seen_handles = seen_handles | append: next_handle | append: '|'
+      assign linked_product = all_products[next_handle]
+      if linked_product.featured_image != blank
+        assign photos_found = photos_found | plus: 1
+        if photos_found == image_number
+          assign candidate = linked_product
+          break
+        endif
+      endif
+    endfor
+    if candidate == blank
+      case slug
+        when 'cerave-cleanser-unit-prices'
+          if slot == 2
+            assign image_handle = 'cerave-foaming-cleanser-for-normal-to-oily-skin'
+          else
+            assign image_handle = 'cerave-hydrating-cleanser-for-normal-to-dry-skin'
+          endif
+        when 'beauty-barcode-edition-check'
+          if slot == 2
+            assign image_handle = 'vaseline-intensive-care-cocoa-radiant-vitalizing-body-gel-oil-200ml'
+          else
+            assign image_handle = 'vaseline-intensive-care-cocoa-radiant-body-lotion-200ml'
+          endif
+      endcase
+    endif
+    if image_handle != blank
+      assign candidate = all_products[image_handle]
+    endif
+    if candidate != blank
+      assign cover = candidate.featured_image
+      assign credit = candidate.title
+    endif
+  endif
+  assign priority = 'auto'
+  assign loading = 'lazy'
+  if eager
+    assign loading = 'eager'
+    assign priority = 'high'
+  endif
+  if cover != blank
+    assign photo_alt = credit | default: cover.alt | default: story.title
+    unless caption
+      assign photo_alt = ''
+    endunless
+  endif
+-%}
+{%- if cover != blank -%}
+  <figure class="lv-magazine-photo{% if candidate != blank %} lv-magazine-photo--pack{% endif %}{% if caption %} lv-magazine-photo--captioned{% endif %}">
+    <div class="lv-magazine-photo__frame">
+      {{ cover | image_url: width: 1440 | image_tag: widths: '280, 420, 560, 750, 1000, 1200, 1440', sizes: sizes, loading: loading, fetchpriority: priority, alt: photo_alt }}
+    </div>
+    {% if caption and credit != blank %}
+      <figcaption>{{ credit | escape }} <span>· Product photo</span></figcaption>
+    {% endif %}
+  </figure>
+{%- endif -%}

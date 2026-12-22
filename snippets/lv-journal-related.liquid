@@ -1,0 +1,57 @@
+{%- doc -%}
+  Renders articles linked in the story with desk picks as a fallback.
+  @param {article} story - The current Shopify article.
+  @param {string} desk - The assigned editorial desk.
+  @param {string} section_id - The owning section identifier.
+{%- enddoc -%}
+{%- liquid
+  assign own_handle = story.handle | split: '/' | last
+  assign seen = '|' | append: own_handle | append: '|'
+  assign journal_href_parts = story.content | split: '/blogs/beauty-journal/'
+  assign pick_count = 0
+  case desk
+    when 'Makeup'
+      assign desk_picks = 'mini-concealer-shade-matches,foundation-shade-note-bangladesh,makeup-shade-finish-coverage-guide'
+    when 'Skincare'
+      assign desk_picks = 'relief-sun-vs-aqua-fresh,compare-korean-skincare-ingredients,how-to-choose-a-skincare-routine'
+    when 'Fragrance'
+      assign desk_picks = 'gingham-vs-gingham-fresh-236ml,body-mist-price-per-10ml,fragrance-concentration-size-discovery-sets'
+    when 'Hair & body'
+      assign desk_picks = 'kitsch-leave-in-vs-fino-rinse-off,mielle-rosemary-mint-scalp-vs-ends,haircare-product-format-guide'
+    when 'Beauty tools'
+      assign desk_picks = 'real-techniques-everyday-essentials-brush-numbers,real-techniques-sponge-cleaning-without-box,sponge-multipack-vs-what-you-will-use'
+    when 'Gifts'
+      assign desk_picks = 'beauty-gifts-in-bangladesh,beauty-gift-budget-dhaka,choose-fragrance-discovery-set-gift'
+    else
+      assign desk_picks = 'check-skincare-sellers-bangladesh,cosmetics-expiry-batch-open-jar-label,how-to-read-a-beauty-stockist-directory'
+  endcase
+-%}
+{%- capture picks -%}
+  {%- comment -%}Lead with existing article links, then fill any remaining places from the desk.{%- endcomment -%}
+  {%- assign desk_picks = desk_picks | split: ',' -%}
+  {%- assign suggestions = journal_href_parts | slice: 1, 12 | concat: desk_picks -%}
+  {%- for item in suggestions -%}
+    {%- liquid
+      assign handle = item | split: '"' | first | split: '#' | first | split: '?' | first | split: '<' | first | strip
+      assign marker = '|' | append: handle | append: '|'
+      if handle == blank or seen contains marker
+        continue
+      endif
+      assign lookup = 'beauty-journal/' | append: handle
+      assign linked_story = articles[lookup]
+      if linked_story == blank
+        continue
+      endif
+      assign seen = seen | append: handle | append: '|'
+      assign pick_count = pick_count | plus: 1
+    -%}
+    {% render 'lv-journal-cover-card', story: linked_story, sizes: '(min-width: 1100px) 360px, (min-width: 650px) 32vw, calc(100vw - 32px)' %}
+    {%- if pick_count == 3 -%}{%- break -%}{%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{% if pick_count > 0 %}
+  <section class="lv-magazine lv-magazine-related" aria-labelledby="LvMagazineRelated-{{ section_id }}">
+    <h2 id="LvMagazineRelated-{{ section_id }}">{{ 'lavishta.journal.related_posts' | t }}</h2>
+    <div class="lv-magazine-related__grid">{{ picks }}</div>
+  </section>
+{% endif %}
