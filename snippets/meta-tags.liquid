@@ -193,7 +193,7 @@
       endif
     endif
   -%}
-  {{ seo_title | escape }}
+  {{ seo_title | escape_once }}
   {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' | escape }}"{% endif -%}
   {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
   {%- assign normalized_title = seo_title | downcase -%}

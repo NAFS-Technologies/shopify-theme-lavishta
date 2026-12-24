@@ -138,3 +138,17 @@ test('normalizes saved and default catalog titles once', async () => {
     assert.equal(await renderTitle(title, { request: { page_type: type }, ...context }), expected.replaceAll('&', '&amp;'));
   }
 });
+
+test('renders Shopify-encoded names and brand suffixes exactly once', async () => {
+  for (const [type, stored, expected] of [
+    ['collection', 'COSRX Products &amp; Prices in Bangladesh | Lavishta', 'COSRX Products & Prices in Bangladesh | Lavishta'],
+    ['collection', 'A &amp; B Products &#38; Prices in Bangladesh', 'A & B Products & Prices in Bangladesh | Lavishta'],
+    ['collection', 'Bath &amp; Body in Bangladesh', 'Bath & Body Price in Bangladesh | Lavishta'],
+    ['product', 'Eye &amp; Lip &quot;Glow&quot; Set', 'Eye & Lip "Glow" Set Price in Bangladesh | Lavishta'],
+  ]) {
+    const context = stored.startsWith('COSRX') ? { collection: { title: 'COSRX at Lavishta' } } : {};
+    const doc = await renderMetadataDocument(type, stored, context);
+    assert.equal(doc.title, expected);
+    assert.equal(doc.querySelectorAll('title').length, 1);
+  }
+});

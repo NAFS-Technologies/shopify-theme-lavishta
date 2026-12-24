@@ -7,7 +7,9 @@
   @param {string} [layout_suffix] - Template suffix
 {% enddoc %}
 {%- liquid
-  assign base = source_title | strip
+  # Shopify can supply entity-encoded page titles. Match suffixes on plain ampersands.
+  assign base = source_title | strip | replace: '&amp;', '&' | replace: '&#38;', '&' | replace: '&#x26;', '&'
+  assign base = base | replace: '&quot;', '"' | replace: '&apos;', "'"
   assign suffix = ' Price in Bangladesh'
   assign short_suffix = ' Price in BD'
   if kind == 'collection'
