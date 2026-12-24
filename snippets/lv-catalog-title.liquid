@@ -1,0 +1,60 @@
+{% doc %}
+  Normalize stored SEO titles and Shopify's default titles without editing catalog data.
+  @param {string} source_title - Shopify page title
+  @param {string} kind - Page type
+  @param {product} [item] - Current product
+  @param {collection} [group] - Current collection
+  @param {string} [layout_suffix] - Template suffix
+{% enddoc %}
+{%- liquid
+  assign base = source_title | strip
+  assign suffix = ' Price in Bangladesh'
+  assign short_suffix = ' Price in BD'
+  if kind == 'collection'
+    assign ending = group.title | downcase | slice: -12, 12
+    assign prefix = group.handle | slice: 0, 6
+    assign saved = base | downcase
+    if layout_suffix == 'brand' or group.template_suffix == 'brand' or ending == ' at lavishta' or prefix == 'brand-' or group.current_vendor != blank or saved contains ' products & prices in '
+      assign suffix = ' Products & Prices in Bangladesh'
+      assign short_suffix = ' Products & Prices in BD'
+      if group.current_vendor != blank
+        assign base = group.current_vendor
+      endif
+    endif
+  elsif base == item.title
+    assign base = base | replace: ' - ', ' ' | replace: '  ', ' '
+  endif
+
+  assign endings_text = ' | lavishta, – lavishta, - lavishta, at lavishta, products & prices, products & price, product price, prices, price, in bangladesh, bangladesh, in bd, bd'
+  if kind == 'collection' and suffix contains 'Products'
+    assign endings_text = endings_text | append: ', products'
+  endif
+  assign endings = endings_text | split: ','
+  for pass in (1..8)
+    assign previous = base
+    assign lower = base | downcase
+    for tail in endings
+      assign length = tail | size
+      assign offset = 0 | minus: length
+      assign last_part = lower | slice: offset, length
+      if last_part == tail and base.size > length
+        assign keep = base.size | minus: length
+        assign base = base | slice: 0, keep | strip
+        break
+      endif
+    endfor
+    if previous == base
+      break
+    endif
+  endfor
+
+  assign lower = base | downcase
+  assign full = base | append: suffix
+  if lower contains ' in bangladesh' or lower contains ' price in bd' or lower contains ' prices in bd'
+    echo base
+  elsif full.size > 65
+    echo base | append: short_suffix
+  else
+    echo full
+  endif
+-%}

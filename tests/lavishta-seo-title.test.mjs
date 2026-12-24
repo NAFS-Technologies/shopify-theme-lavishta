@@ -81,7 +81,7 @@ test('uses the storefront display title and escapes it once for previews', async
 
 test('retains the page title in previews for non-product pages', async () => {
   const title = 'Makeup & Skincare | Lavishta';
-  assert.deepEqual(await renderMetadata('collection', title), { seo: title, openGraph: title, twitter: title });
+  assert.deepEqual(await renderMetadata('collection', title), { seo: 'Makeup & Skincare Price in Bangladesh | Lavishta', openGraph: title, twitter: title });
 });
 
 test('uses store-specific page descriptions as fallbacks for missing merchant descriptions', async () => {
@@ -117,5 +117,24 @@ test('keeps catalog pages indexable while leaving storefront utilities out of se
   for (const pageType of ['search', 'cart']) {
     const utility = await renderMetadataDocument(pageType, 'Shop');
     assert.equal(utility.querySelector('meta[name="robots"]').content, 'noindex');
+  }
+});
+
+test('normalizes saved and default catalog titles once', async () => {
+  const cases = [
+    ['Anua Heartleaf Pore Control Cleansing Oil Bangladesh | Lavishta', {}, 'Anua Heartleaf Pore Control Cleansing Oil Price in Bangladesh'],
+    ['Anua -  Cleanser 150ml', { product: { title: 'Anua -  Cleanser 150ml' } }, 'Anua Cleanser 150ml Price in Bangladesh | Lavishta'],
+    ['Tint PRICE IN BD Price in Bangladesh | Lavishta | LAVISHTA', {}, 'Tint Price in Bangladesh | Lavishta'],
+    ['Sunscreen in Bangladesh | Lavishta', { collection: {} }, 'Sunscreen Price in Bangladesh | Lavishta'],
+    ['COSRX at Lavishta', { collection: { title: 'COSRX at Lavishta' } }, 'COSRX Products & Prices in Bangladesh | Lavishta'],
+    ['Beauty Of Joseon Products & Prices in Bangladesh | Lavishta', { collection: {} }, 'Beauty Of Joseon Products & Prices in Bangladesh | Lavishta'],
+    ['Acme Products in Bangladesh', { collection: { handle: 'brand-acme' } }, 'Acme Products & Prices in Bangladesh | Lavishta'],
+    ['Acme', { collection: {}, template: { suffix: 'brand' } }, 'Acme Products & Prices in Bangladesh | Lavishta'],
+    ['A'.repeat(55), {}, 'A'.repeat(55) + ' Price in BD'],
+    ['Tint', { product: { metafields: { lavishta: { seo_title: { value: 'Custom | Lavishta' } } } } }, 'Custom | Lavishta'],
+  ];
+  for (const [title, context, expected] of cases) {
+    const type = context.collection ? 'collection' : 'product';
+    assert.equal(await renderTitle(title, { request: { page_type: type }, ...context }), expected.replaceAll('&', '&amp;'));
   }
 });

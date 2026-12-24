@@ -176,11 +176,28 @@
 {%- endif -%}
 
 <title>
-  {{ page_title | escape }}
-  {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+  {%- liquid
+    assign seo_title = page_title
+    if request.page_type == 'product' or request.page_type == 'collection'
+      assign title_override = product.metafields.lavishta.seo_title.value
+      if request.page_type == 'collection'
+        assign title_override = collection.metafields.lavishta.seo_title.value
+      endif
+      if title_override != blank
+        assign seo_title = title_override | strip
+      else
+        capture seo_title
+          render 'lv-catalog-title', source_title: page_title, kind: request.page_type, item: product, group: collection, layout_suffix: template.suffix
+        endcapture
+        assign seo_title = seo_title | strip
+      endif
+    endif
+  -%}
+  {{ seo_title | escape }}
+  {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' | escape }}"{% endif -%}
   {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-  {%- assign normalized_title = page_title | downcase -%}
-  {%- assign title_length = page_title | size -%}
+  {%- assign normalized_title = seo_title | downcase -%}
+  {%- assign title_length = seo_title | size -%}
   {%- unless normalized_title contains 'lavishta' -%}
     {%- if title_length <= 59 %} | Lavishta{% endif -%}
   {%- endunless -%}
